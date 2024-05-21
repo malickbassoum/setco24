@@ -1,7 +1,7 @@
 <mat-sidenav-container *ngIf="appService.coreLoaded" class="maarch-container" autosize>
     <mat-sidenav #snavLeft class="panel-left" [mode]="appService.getViewMode() ? 'over' : 'side'"
-        [fixedInViewport]="appService.getViewMode()" [opened]="appService.getViewMode() || headerService.hideSideBar ? false : true"
-        autoFocus="false" style="overflow-x:hidden;" [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()" [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" [ngStyle]="{'width': appService.getViewMode() ? '80%' : '350px'}">
+                 [fixedInViewport]="appService.getViewMode()" [opened]="appService.getViewMode() || headerService.hideSideBar ? false : true"
+                 autoFocus="false" style="overflow-x:hidden;" [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()" [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" [ngStyle]="{'width': appService.getViewMode() ? '80%' : '350px'}">
         <app-header-panel *ngIf="headerService.showhHeaderPanel && !headerService.hideSideBar"></app-header-panel>
         <app-menu-shortcut *ngIf="headerService.showMenuShortcut && !headerService.hideSideBar"></app-menu-shortcut>
         <app-menu-nav *ngIf="headerService.showMenuShortcut && !headerService.hideSideBar"></app-menu-nav>
@@ -12,7 +12,16 @@
         </ng-container>
         <div id="adminMenu" *ngIf="!headerService.hideSideBar" style="display: contents;"></div>
     </mat-sidenav>
-    <mat-sidenav-content>
+    <mat-sidenav-content class="maarch-content-root" style="position: relative">
         <router-outlet *ngIf="!loading"></router-outlet>
+        <button mat-mini-fab aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" style="z-index: 9999999;position:fixed;right:0;" (click)="snavRight.toggle()" cdkDragLockAxis="y">
+            <mat-icon class="fa-solid fa-robot" style="width:auto;height:auto;"></mat-icon>
+        </button>
     </mat-sidenav-content>
+    <mat-sidenav #snavRight [mode]="'over'"
+                 [fixedInViewport]="appService.getViewMode()"
+                 position="end"
+                 autoFocus="false" style="overflow-x:hidden;" [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()" [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" [ngStyle]="{'width': appService.getViewMode() ? '80%' : '400px'}">
+        <app-ragtime-bridge *ngIf="snavRight.opened"></app-ragtime-bridge>
+    </mat-sidenav>
 </mat-sidenav-container>
