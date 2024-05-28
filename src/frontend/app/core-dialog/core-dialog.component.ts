@@ -257,5 +257,6 @@ export class CoreDialogComponent implements OnInit {
     setIconLogo() {
         this.iconReg.addSvgIcon('maarchLogo', this.sanitizer.bypassSecurityTrustResourceUrl('../rest/images?image=onlyLogo'));
         this.iconReg.addSvgIcon('maarchLogoFull', this.sanitizer.bypassSecurityTrustResourceUrl('../rest/images?image=logo'));
+        this.iconReg.addSvgIcon('Maarchy', this.sanitizer.bypassSecurityTrustResourceUrl('assets/Maarchy.svg'));
     }
 }

@@ -26,9 +26,11 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
 export class AppComponent implements AfterViewInit {
 
     @ViewChild('snavLeft', { static: false }) snavLeft: MatSidenav;
+    @ViewChild('snavRight', { static: false }) snavRight: MatSidenav;
 
     debugMode: boolean = false;
     loading: boolean = true;
+    isSnavLeftInitiallyOpen: boolean;
 
     constructor(
         public translate: TranslateService,
@@ -44,6 +46,7 @@ export class AppComponent implements AfterViewInit {
                 setTimeout(() => {
                     this.headerService.sideNavLeft = this.snavLeft;
                     this.loading = false;
+                    
                 }, 0);
             })
         ).subscribe();
@@ -56,5 +59,19 @@ export class AppComponent implements AfterViewInit {
 
     ngAfterViewInit(): void {
         this.appService.setScreenWidth(window.innerWidth);
+    }
+
+    openRagtime() {
+        this.isSnavLeftInitiallyOpen = this.snavLeft.opened;
+        if (this.isSnavLeftInitiallyOpen) {
+            this.headerService.sideNavLeft.close();
+        }
+        this.snavRight.toggle();
+    }
+
+    onRightSidenavChange(opened: boolean) {
+        if (!opened && this.isSnavLeftInitiallyOpen) {
+            this.snavLeft.open();
+        }
     }
 }
