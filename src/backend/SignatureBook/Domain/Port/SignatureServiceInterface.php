@@ -14,20 +14,22 @@
 
 namespace MaarchCourrier\SignatureBook\Domain\Port;
 
+use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
+
 interface SignatureServiceInterface
 {
-    public function setConfig(SignatureServiceConfig $config): SignatureServiceInterface;
+    public function setConfig(SignatureBookServiceConfig $config): SignatureServiceInterface;
 
     public function applySignature(
         int $documentId,
-        string $hashSignature,
-        array $signatures,
-        string $certificate,
-        string $signatureContentLength,
-        string $signatureFieldName,
+        ?string $hashSignature,
+        ?array $signatures,
+        ?string $certificate,
+        ?string $signatureContentLength,
+        ?string $signatureFieldName,
         ?string $tmpUniqueId,
         string $accessToken,
-        string $cookieSession,
+        ?string $cookieSession,
         array $resourceToSign
     ): array|bool;
 

@@ -14,21 +14,22 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
+use Exception;
 use Firebase\JWT\JWT;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
-use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfig;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurlRequestErrorProblem;
+use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\CurlModel;
 
 class MaarchParapheurSignatureService implements SignatureServiceInterface
 {
-    private SignatureServiceConfig $config;
+    private SignatureBookServiceConfig $config;
 
-    public function setConfig(SignatureServiceConfig $config): MaarchParapheurSignatureService
+    public function setConfig(SignatureBookServiceConfig $config): MaarchParapheurSignatureService
     {
         $this->config = $config;
         return $this;
@@ -36,27 +37,28 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
 
     /**
      * @param int $documentId
-     * @param string $hashSignature
-     * @param array $signatures
-     * @param string $certificate
-     * @param string $signatureContentLength
-     * @param string $signatureFieldName
+     * @param string|null $hashSignature
+     * @param array|null $signatures
+     * @param string|null $certificate
+     * @param string|null $signatureContentLength
+     * @param string|null $signatureFieldName
      * @param string|null $tmpUniqueId
      * @param string $accessToken
-     * @param string $cookieSession
+     * @param string|null $cookieSession
      * @param array $resourceToSign
      * @return array|bool
+     * @throws Exception
      */
     public function applySignature(
         int $documentId,
-        string $hashSignature,
-        array $signatures,
-        string $certificate,
-        string $signatureContentLength,
-        string $signatureFieldName,
+        ?string $hashSignature,
+        ?array $signatures,
+        ?string $certificate,
+        ?string $signatureContentLength,
+        ?string $signatureFieldName,
         ?string $tmpUniqueId,
         string $accessToken,
-        string $cookieSession,
+        ?string $cookieSession,
         array $resourceToSign
     ): array|bool {
         $payloadToken = $resourceToSign;

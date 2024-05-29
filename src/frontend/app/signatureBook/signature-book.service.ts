@@ -8,16 +8,24 @@ import { NotificationService } from "@service/notification/notification.service"
 import { catchError, map, of, tap } from "rxjs";
 import { mapAttachment } from "./signature-book.utils";
 import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
+import { SelectedAttachment } from "@models/signature-book.model";
 
 @Injectable({
     providedIn: 'root'
 })
 export class SignatureBookService {
 
+    toolBarActive: boolean = false;
     resourcesListIds: number[] = [];
     docsToSign: Attachment[] = [];
     basketLabel: string = '';
     config = new SignatureBookConfig();
+
+    selectedAttachment: SelectedAttachment = new SelectedAttachment();
+
+    selectedDocToSign: SelectedAttachment = new SelectedAttachment();
+
+    selectedResources: Attachment[] = [];
 
     constructor(
         private http: HttpClient,
@@ -134,5 +142,14 @@ export class SignatureBookService {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    async toggleSelection(checked: boolean, userId: number, groupId: number, basketId: number, resource: Attachment): Promise<void> {
+        if (checked) {
+            const res: Attachment[] = (await this.initDocuments(userId, groupId, basketId, resource.resId)).resourcesToSign;
+            this.selectedResources = this.selectedResources.concat(res);
+        } else {
+            this.selectedResources = this.selectedResources.filter((doc: Attachment) => doc.resIdMaster !== resource.resId || doc.resId !== resource.resId);
+        }
     }
 }

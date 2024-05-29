@@ -168,6 +168,7 @@ import { SignatureBookHeaderComponent } from './signatureBook/header/signature-b
 import { ContinueVisaCircuitActionNewSbComponent } from './actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
 import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
 import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
+import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -326,7 +327,8 @@ export class MyHammerConfig extends HammerGestureConfig {
         SignatureBookHeaderComponent,
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
-        RagtimeBridgeComponent
+        RagtimeBridgeComponent,
+        ResourceToolbarComponent
     ],
     exports: [
         SharedModule
