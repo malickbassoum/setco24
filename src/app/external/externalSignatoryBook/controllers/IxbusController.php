@@ -17,7 +17,6 @@ namespace ExternalSignatoryBook\controllers;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Convert\controllers\ConvertPdfController;
-use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
@@ -48,7 +47,7 @@ class IxbusController
      *      - Impossible de trouver une correspondance à l'identifiant '{identifiant}' fourni
      *      - Impossible de trouver une correspondance à l'identifiant fourni
      */
-    private const GENERIC_ERRORS_HEX_IDENTIFIERS = [
+    private const array GENERIC_ERRORS_HEX_IDENTIFIERS = [
         'errorCode' => 1,
         'message'   => "Impossible de trouver une correspondance à l'identifiant"
     ];

@@ -56,12 +56,12 @@ use ZipArchive;
  */
 class FastParapheurController
 {
-    public const INVALID_DOC_ID_ERROR = "Internal error: Invalid docId";
-    public const INVALID_DOC_ID_TYPE_ERROR = "Internal error: Failed to convert value of type 'java.lang.String' to required type 'long'";
+    public const string INVALID_DOC_ID_ERROR = "Internal error: Invalid docId";
+    public const string INVALID_DOC_ID_TYPE_ERROR = "Internal error: Failed to convert value of type 'java.lang.String' to required type 'long'";
     /**
      * Dimensions are in mm.
      */
-    private const PICTOGRAM_DIMENSIONS = [
+    private const array PICTOGRAM_DIMENSIONS = [
         'height' => 20,
         'width' => 50,
     ];
@@ -1818,7 +1818,6 @@ class FastParapheurController
         $config = $args['config'];
 
         if (!empty($config['data']['integratedWorkflow']) && $config['data']['integratedWorkflow'] == 'true') {
-
             $steps = FastParapheurController::prepareSteps($args['steps']);
             if (isset($steps['error'])) {
                 return $steps;
