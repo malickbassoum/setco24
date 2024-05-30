@@ -56,12 +56,12 @@ use ZipArchive;
  */
 class FastParapheurController
 {
-    public const string INVALID_DOC_ID_ERROR = "Internal error: Invalid docId";
-    public const string INVALID_DOC_ID_TYPE_ERROR = "Internal error: Failed to convert value of type 'java.lang.String' to required type 'long'";
+    public const INVALID_DOC_ID_ERROR = "Internal error: Invalid docId";
+    public const INVALID_DOC_ID_TYPE_ERROR = "Internal error: Failed to convert value of type 'java.lang.String' to required type 'long'";
     /**
      * Dimensions are in mm.
      */
-    private const array PICTOGRAM_DIMENSIONS = [
+    private const PICTOGRAM_DIMENSIONS = [
         'height' => 20,
         'width' => 50,
     ];
