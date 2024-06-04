@@ -135,6 +135,7 @@ export class SignatureBookComponent implements OnDestroy {
                 this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
             }
             this.signatureBookService.docsToSign = data.resourcesToSign;
+            this.signatureBookService.externalDocumentId = data.externalDocumentId ?? null;
             this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
             this.attachments = data.resourcesAttached;
             this.loadingAttachments = false;

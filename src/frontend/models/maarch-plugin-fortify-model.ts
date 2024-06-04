@@ -14,6 +14,20 @@ export interface MaarchPluginFortifyInterface {
         sender: string;
         externalUserId: number;
         signatureBookConfig: SignatureBookConfigInterface,
-        digitalCertificate: boolean
+        digitalCertificate: boolean,
+        visaWorkflow: WorkflowItemsInterface[],
+        documentId: number
     };
+}
+
+export interface WorkflowItemsInterface {
+    // External user id
+    userId: number;
+
+    // User mode: 'sign' or 'visa'
+    mode: string;
+
+    processDate: string;
+
+    signaturePositions: string;
 }

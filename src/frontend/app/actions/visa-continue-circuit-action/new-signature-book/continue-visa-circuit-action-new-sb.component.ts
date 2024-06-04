@@ -18,7 +18,7 @@ import { SignatureBookService } from '@appRoot/signatureBook/signature-book.serv
 import { ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface } from "@models/actions.model";
 import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
-import { MaarchPluginFortifyInterface } from '@models/maarch-plugin-fortify-model';
+import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { StripTagsPipe } from 'ngx-pipes';
 import { Router } from '@angular/router';
 
@@ -49,6 +49,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     noteExpanded: boolean = false;
+
+    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
 
     constructor(
         public translate: TranslateService,
@@ -146,7 +148,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                     tap((data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
                             this.executeAction(realResSelected, this.formatDataToSend(data));
-                        } else if (!data) {
+                        } else {
                             this.loading = false;
                             this.noteExpanded = false;
                         }
@@ -225,7 +227,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 sender: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
-                digitalCertificate: this.parameters.digitalCertificate
+                digitalCertificate: this.parameters.digitalCertificate,
+                visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)),
+                documentId: this.signatureBookService.externalDocumentId
             },
         };
         return data;
