@@ -51,6 +51,10 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
                     'recipient_type',
                     'format',
                     'status',
+                    'origin',
+                    'origin_id',
+                    'relation',
+                    'attachment_type',
                     'external_id'
                 ]
         ]);
@@ -87,10 +91,10 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
      * @return void
      * @throws Exception
      */
-    public function updateAttachementStatus(int $resId): void
+    public function updateAttachementStatus(int $resId, string $status): void
     {
         AttachmentModel::update([
-            'set'   => ['status' => 'SIGN'],
+            'set'   => ['status' => $status],
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
@@ -156,6 +160,15 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
 
         AttachmentModel::update([
             'set'   => ['external_id' => json_encode($externalId)],
+            'where' => ['res_id = ?'],
+            'data'  => [$resId]
+        ]);
+    }
+
+    public function setNewVersion(int $resId, int $numVersion, string $origin, ?int $originId): void
+    {
+        AttachmentModel::update([
+            'set'   => ['relation' => $numVersion, 'origin' => $origin, 'origin_id' => $originId],
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);

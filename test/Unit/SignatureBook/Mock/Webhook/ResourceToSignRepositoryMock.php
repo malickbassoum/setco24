@@ -64,7 +64,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->signedVersionCreate = true;
     }
 
-    public function updateAttachementStatus(int $resId): void
+    public function updateAttachementStatus(int $resId, string $status): void
     {
         $this->attachmentUpdated = true;
     }
@@ -92,5 +92,10 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void
     {
         $this->attachmentUpdated = true;
+    }
+
+    public function setNewVersion(int $resId, int $numVersion, string $origin, ?int $originId): void
+    {
+        $this->signedVersionCreate = true;
     }
 }
