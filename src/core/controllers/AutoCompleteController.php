@@ -740,7 +740,7 @@ class AutoCompleteController
         } else {
             foreach ($users as $value) {
                 $externalId = json_decode($value['external_id'], true);
-                if ($externalId['internalParapheur'] ?? null){
+                if ($externalId['internalParapheur'] ?? null) {
                     $externalId = $externalId['internalParapheur'];
                 }
                 $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
