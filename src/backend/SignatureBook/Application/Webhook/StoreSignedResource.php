@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
-use DateTime;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;

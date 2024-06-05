@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
-use DateTime;
 use Docserver\controllers\DocserverController;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
