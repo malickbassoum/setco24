@@ -51,7 +51,6 @@ class WebhookCall
      * @return int|array
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem

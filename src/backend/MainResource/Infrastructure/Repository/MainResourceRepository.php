@@ -34,13 +34,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
     /**
      * @param int $resId
-     *
-     * @return ?MainResourceInterface
+     * @return MainResourceInterface|null
      * @throws Exception
      */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
-        $resource = ResModel::getById(['resId'  => $resId, 'select' => ['*']]);
+        $resource = ResModel::getById(['resId' => $resId, 'select' => ['*']]);
 
         if (empty($resource)) {
             return null;
@@ -59,6 +58,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setChrono($resource['alt_identifier'])
             ->setTypist($typist)
             ->setDocument($document)
-            ->setIntegration($integration);
+            ->setIntegration($integration)
+            ->setDocumentId($resource['external_id']);
     }
 }
