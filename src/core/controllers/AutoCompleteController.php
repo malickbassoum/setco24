@@ -23,6 +23,7 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use Group\models\PrivilegeModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -676,6 +677,7 @@ class AutoCompleteController
      */
     public static function getUsersForCircuit(Request $request, Response $response): Response
     {
+        $env = new Environment();
         $queryParams = $request->getQueryParams();
 
         $services = ['visa_documents', 'sign_document'];
@@ -717,7 +719,7 @@ class AutoCompleteController
         }
 
         $users = DatabaseModel::select([
-            'select'   => ['DISTINCT users.id', 'users.firstname', 'users.lastname'],
+            'select'   => ['DISTINCT users.id', 'users.firstname', 'users.lastname', 'users.external_id'],
             'table'    => ['users, usergroup_content'],
             'where'    => $requestData['where'],
             'data'     => $requestData['data'],
@@ -725,14 +727,31 @@ class AutoCompleteController
         ]);
 
         $data = [];
-        foreach ($users as $value) {
-            $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
-            $data[] = [
-                'type'        => 'user',
-                'id'          => $value['id'],
-                'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
-                'otherInfo'   => $entity['short_label'] ?? null
-            ];
+        if (!$env->isNewInternalParapheurEnabled()) {
+            foreach ($users as $value) {
+                $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
+                $data[] = [
+                    'type'        => 'user',
+                    'id'          => $value['id'],
+                    'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
+                    'otherInfo'   => $entity['short_label'] ?? null
+                ];
+            }
+        } else {
+            foreach ($users as $value) {
+                $externalId = json_decode($value['external_id'], true);
+                if ($externalId['internalParapheur'] ?? null){
+                    $externalId = $externalId['internalParapheur'];
+                }
+                $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
+                $data[] = [
+                    'type'        => 'user',
+                    'id'          => $value['id'],
+                    'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
+                    'otherInfo'   => $entity['short_label'] ?? null,
+                    'external_id' => $externalId
+                ];
+            }
         }
 
         return $response->withJson($data);

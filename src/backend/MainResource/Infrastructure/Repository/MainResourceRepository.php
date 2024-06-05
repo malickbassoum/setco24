@@ -27,6 +27,9 @@ use Resource\models\ResModel;
 
 class MainResourceRepository implements MainResourceRepositoryInterface
 {
+    /**
+     * @param UserFactoryInterface $userFactory
+     */
     public function __construct(
         private readonly UserFactoryInterface $userFactory
     ) {

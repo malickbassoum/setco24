@@ -14,11 +14,16 @@
 
 namespace MaarchCourrier\Core\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use SrcCore\models\CoreConfigModel;
 
 class Environment implements EnvironmentInterface
 {
+    /**
+     * @return bool
+     * @throws Exception
+     */
     public function isDebug(): bool
     {
         $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
@@ -26,6 +31,10 @@ class Environment implements EnvironmentInterface
         return !empty($config['debug']);
     }
 
+    /**
+     * @return bool
+     * @throws Exception
+     */
     public function isNewInternalParapheurEnabled(): bool
     {
         $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
