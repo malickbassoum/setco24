@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
+use DateTime;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
@@ -27,12 +28,25 @@ class StoreSignedResource
     ) {
     }
 
+
     public function store(SignedResource $signedResource): int
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
             $attachment = $this->resourceToSignRepository->getAttachmentInformations($signedResource->getResIdSigned());
+
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment);
-            $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned());
+            if ($attachment['attachment_type'] !== 'signed_response') {
+                $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'SIGN');
+            } else {
+                $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'OBS');
+                $this->resourceToSignRepository->setNewVersion(
+                    $id,
+                    (int)$attachment['relation'] + 1,
+                    $attachment['origin'],
+                    $attachment['origin_id'] ?? $signedResource->getResIdSigned()
+                );
+            }
+
             $this->resourceToSignRepository->setAttachmentExternalId(
                 $signedResource->getResIdSigned(),
                 $signedResource->getId()
