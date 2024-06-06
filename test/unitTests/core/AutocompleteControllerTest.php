@@ -243,7 +243,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         $fullRequest = $request->withQueryParams($aArgs);
 
         $response = $autocompleteController->getUsersForCircuit($fullRequest, new Response());
-        $responseBody = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsArray($responseBody);
         $this->assertNotEmpty($responseBody);
