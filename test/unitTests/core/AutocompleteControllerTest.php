@@ -11,12 +11,18 @@
 
 namespace MaarchCourrier\Tests\core;
 
+use Exception;
 use SrcCore\controllers\AutoCompleteController;
 use SrcCore\http\Response;
 use MaarchCourrier\Tests\CourrierTestCase;
+use Zend_Search_Lucene_Exception;
 
 class AutocompleteControllerTest extends CourrierTestCase
 {
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetContactsForGroups(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -43,6 +49,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetMaarchParapheurUsers(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -94,6 +104,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetCorrespondents(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -121,6 +135,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsers(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -149,6 +167,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsersForAdministration(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -204,6 +226,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsersForCircuit(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -217,7 +243,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         $fullRequest = $request->withQueryParams($aArgs);
 
         $response = $autocompleteController->getUsersForCircuit($fullRequest, new Response());
-        $responseBody = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody);
         $this->assertNotEmpty($responseBody);
@@ -232,6 +258,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetContactsCompany(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -262,6 +292,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $this->assertNotEmpty($contact->addressCountry);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetEntities(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -313,6 +347,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Zend_Search_Lucene_Exception
+     */
     public function testGetBanAddresses(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -365,6 +403,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $this->assertSame('Bad Request', $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetAvailableContactsForM2M(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -390,6 +432,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetFolders(): void
     {
         $GLOBALS['login'] = 'bblier';
@@ -424,6 +470,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetTags(): void
     {
         $autocompleteController = new AutoCompleteController();
