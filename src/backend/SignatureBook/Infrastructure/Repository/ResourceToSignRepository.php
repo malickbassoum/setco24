@@ -68,7 +68,18 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
      */
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
-        $infosResource = $this->getResourceInformations($resId);
+        //$infosResource = $this->getResourceInformations($resId);
+
+        //Récupération de la dernière version signée (si existante)
+        $lastSignedResource = AdrModel::getDocuments([
+            'select'  => ['version'],
+            'where'   => ['res_id = ?', 'type = ?'],
+            'data'    => [$resId, 'SIGN'],
+            'orderBy' => ['version DESC'],
+            'limit'   => 1
+        ]);
+
+        $version = (!empty($lastSignedResource[0])) ? (int) $lastSignedResource[0]['version'] + 1 : 1;
 
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
@@ -76,13 +87,16 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'docserverId' => $storeInformations['docserver_id'],
             'path'        => $storeInformations['directory'],
             'filename'    => $storeInformations['file_destination_name'],
-            'version'     => $infosResource['version'],
+            'version'     => $version,
             'fingerprint' => $storeInformations['fingerPrint']
         ]);
 
+        //Mise à jour de la version letterbox
+        $this->setVersionResource($resId, $version);
+
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?', 'version = ?'],
-            'data'  => [$resId, 'TNL', $infosResource['version']]
+            'data'  => [$resId, 'TNL', $version]
         ]);
     }
 
@@ -165,10 +179,19 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
-    public function setNewVersion(int $resId, int $numVersion, string $origin, ?int $originId): void
+    public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void
     {
         AttachmentModel::update([
             'set'   => ['relation' => $numVersion, 'origin' => $origin, 'origin_id' => $originId],
+            'where' => ['res_id = ?'],
+            'data'  => [$resId]
+        ]);
+    }
+
+    public function setVersionResource(int $resId, int $numVersion): void
+    {
+        ResModel::update([
+            'set'   => ['version' => $numVersion],
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);

@@ -34,5 +34,6 @@ interface ResourceToSignRepositoryInterface
 
     public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void;
 
-    public function setNewVersion(int $resId, int $numVersion, string $origin, ?int $originId): void;
+    public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void;
+    public function setVersionResource(int $resId, int $numVersion): void;
 }
