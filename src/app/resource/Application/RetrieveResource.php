@@ -15,6 +15,7 @@
 namespace Resource\Application;
 
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -32,6 +33,7 @@ class RetrieveResource
     private ResourceRepositoryInterface $resourceRepository;
     private ResourceFileInterface $resourceFile;
     private RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath;
+    private EnvironmentInterface $environment;
 
     /**
      * @param ResourceRepositoryInterface $resourceRepositoryInterface
@@ -41,11 +43,13 @@ class RetrieveResource
     public function __construct(
         ResourceRepositoryInterface $resourceRepositoryInterface,
         ResourceFileInterface $resourceFileInterface,
-        RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath
+        RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath,
+        EnvironmentInterface $environment
     ) {
         $this->resourceRepository = $resourceRepositoryInterface;
         $this->resourceFile = $resourceFileInterface;
         $this->retrieveResourceDocserverAndFilePath = $retrieveResourceDocserverAndFilePath;
+        $this->environment = $environment;
     }
 
     /**
@@ -103,7 +107,11 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        if ($watermark && $document->getType() !== 'SIGN') {
+        if ($this->environment->isNewInternalParapheurEnabled() && $document->getType() === 'SIGN') {
+            $watermark = false;
+        }
+
+        if ($watermark) {
             $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
             if (empty($fileContent)) {
                 $fileContent = $fileContentWithNoWatermark;
