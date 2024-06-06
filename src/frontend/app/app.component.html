@@ -14,15 +14,24 @@
     </mat-sidenav>
     <mat-sidenav-content class="maarch-content-root" style="position: relative">
         <router-outlet *ngIf="!loading"></router-outlet>
-        <button mat-fab color="primary" aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" style="z-index: 9999999;position:fixed;right:0;" (click)="openRagtime()" cdkDragLockAxis="y">
-            <mat-icon svgIcon="Maarchy"  style="width:130%;height:auto;position:absolute;top:-12px;left:-10px"></mat-icon>
+        <button mat-fab color="primary" aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" 
+        style="z-index: 9999999;position:fixed;right:65px;top:765px" 
+        (click)="openRagtime()" 
+        cdkDragLockAxis="y">
+            <mat-icon style="position:absolute;top:-12px;left:-10px">
+                <img src="assets/MaarchieLogo.png" style="height:280%;width:auto;">
+            </mat-icon>
         </button>
     </mat-sidenav-content>
     <mat-sidenav #snavRight [mode]="'over'"
                  [fixedInViewport]="appService.getViewMode()"
                  (openedChange)="onRightSidenavChange($event)"
                  position="end"
-                 autoFocus="false" style="overflow-x:hidden;" [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()" [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" [ngStyle]="{'width': appService.getViewMode() ? '80%' : '400px'}">
+                 autoFocus="false" 
+                 style="overflow-x:hidden;" 
+                 [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()" 
+                 [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" 
+                 [ngStyle]="{'width': appService.getViewMode() ? '80%' : '400px'}">
         <app-ragtime-bridge *ngIf="snavRight.opened"></app-ragtime-bridge>
     </mat-sidenav>
 </mat-sidenav-container>
