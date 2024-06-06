@@ -103,7 +103,7 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        if ($watermark) {
+        if ($watermark && $document->getType() !== 'SIGN') {
             $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
             if (empty($fileContent)) {
                 $fileContent = $fileContentWithNoWatermark;
@@ -144,7 +144,7 @@ class RetrieveResource
         return new ResourceConverted(
             $document['id'] ?? 0,
             $resId,
-            '',
+                $document['type'] ?? '',
             0,
             $document['docserver_id'],
             $document['path'],
