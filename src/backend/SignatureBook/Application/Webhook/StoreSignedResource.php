@@ -38,7 +38,7 @@ class StoreSignedResource
                 $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'SIGN');
             } else {
                 $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'OBS');
-                $this->resourceToSignRepository->setNewVersion(
+                $this->resourceToSignRepository->setNewVersionForAttachment(
                     $id,
                     (int)$attachment['relation'] + 1,
                     $attachment['origin'],

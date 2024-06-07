@@ -25,6 +25,9 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public bool $attachmentNotExists = false;
     public bool $resourceAlreadySigned = false;
     public bool $resIdConcordingWithResIdMaster = true;
+    public bool $newVersionAttachmentSet = false;
+    public bool $newVersionResourceSet = false;
+    public int $numNewVersionAttachment = 0;
 
     public array $resourceInformations = [
         'version'     => 1,
@@ -32,14 +35,19 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     ];
 
     public array $attachmentInformations = [
-        'res_id_master'  => 100,
-        'title'          => 'PDF_Reponse_blocsignature',
-        'typist'         => 19,
-        'identifier'     => 'MAARCH/2024D/1000',
-        'recipient_id'   => 6,
-        'recipient_type' => 'contact',
-        'format'         => 'pdf',
-        'external_id'    => '{"internalParapheur":20}'
+        'res_id_master'   => 100,
+        'title'           => 'PDF_Reponse_blocsignature',
+        'typist'          => 19,
+        'identifier'      => 'MAARCH/2024D/1000',
+        'recipient_id'    => 6,
+        'recipient_type'  => 'contact',
+        'format'          => 'pdf',
+        'status'          => 'TRA',
+        'origin'          => null,
+        'origin_id'       => null,
+        'relation'        => 1,
+        'attachment_type' => 'response_project',
+        'external_id'     => '{"internalParapheur":20}'
     ];
 
     public function getResourceInformations(int $resId): array
@@ -94,8 +102,14 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->attachmentUpdated = true;
     }
 
-    public function setNewVersion(int $resId, int $numVersion, string $origin, ?int $originId): void
+    public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void
     {
-        $this->signedVersionCreate = true;
+        $this->newVersionAttachmentSet = true;
+        $this->numNewVersionAttachment = $numVersion;
+    }
+
+    public function setVersionResource(int $resId, int $numVersion): void
+    {
+        $this->newVersionResourceSet = true;
     }
 }
