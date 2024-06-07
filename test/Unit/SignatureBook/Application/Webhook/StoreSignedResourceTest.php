@@ -48,8 +48,9 @@ class StoreSignedResourceTest extends TestCase
     /**
      * @throws StoreResourceProblem
      */
-    public function testCanStoreSignedVersionOfResource(): void
+    public function testCanCreateSignedVersionOfResource(): void
     {
+        $this->resourceToSignRepositoryMock->lastSignedResource = [];
         $signedResource = new SignedResource();
         $signedResource->setResIdSigned(100);
         $signedResource->setResIdMaster(null);
@@ -58,6 +59,27 @@ class StoreSignedResourceTest extends TestCase
 
         $newId = $this->storeSignedResource->store($signedResource);
         $this->assertSame($newId, $signedResource->getResIdSigned());
+        $this->assertSame(1, $this->resourceToSignRepositoryMock->numNewVersionResource);
+        $this->assertTrue($this->resourceToSignRepositoryMock->signedVersionCreate);
+    }
+
+    public function testCanCreateVersionOfResourceAlreadySigned(): void
+    {
+        $this->resourceToSignRepositoryMock->lastSignedResource = [
+            [
+                'version' => 1
+            ]
+        ];
+
+        $signedResource = new SignedResource();
+        $signedResource->setResIdSigned(100);
+        $signedResource->setResIdMaster(null);
+        $signedResource->setStatus("VAL");
+        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+
+        $newId = $this->storeSignedResource->store($signedResource);
+        $this->assertSame($newId, $signedResource->getResIdSigned());
+        $this->assertSame(2, $this->resourceToSignRepositoryMock->numNewVersionResource);
         $this->assertTrue($this->resourceToSignRepositoryMock->signedVersionCreate);
     }
 

@@ -68,8 +68,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
      */
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
-        //$infosResource = $this->getResourceInformations($resId);
-
         //Récupération de la dernière version signée (si existante)
         $lastSignedResource = AdrModel::getDocuments([
             'select'  => ['version'],
