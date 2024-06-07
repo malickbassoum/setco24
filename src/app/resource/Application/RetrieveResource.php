@@ -36,9 +36,9 @@ class RetrieveResource
     private EnvironmentInterface $environment;
 
     /**
-     * @param ResourceRepositoryInterface $resourceRepositoryInterface
-     * @param ResourceFileInterface $resourceFileInterface
-     * @param RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath
+     * @param  ResourceRepositoryInterface  $resourceRepositoryInterface
+     * @param  ResourceFileInterface  $resourceFileInterface
+     * @param  RetrieveDocserverAndFilePath  $retrieveResourceDocserverAndFilePath
      */
     public function __construct(
         ResourceRepositoryInterface $resourceRepositoryInterface,
@@ -55,8 +55,8 @@ class RetrieveResource
     /**
      * Retrieves the main file info with watermark.
      *
-     * @param int $resId The ID of the resource.
-     * @param bool $watermark
+     * @param  int  $resId  The ID of the resource.
+     * @param  bool  $watermark
      * @return ResourceFileInfo
      * @throws ConvertedResultException
      * @throws ParameterMustBeGreaterThanZeroException
@@ -137,7 +137,7 @@ class RetrieveResource
     }
 
     /**
-     * @param int $resId
+     * @param  int  $resId
      * @return ResourceConverted
      * @throws ConvertedResultException
      */
@@ -152,7 +152,7 @@ class RetrieveResource
         return new ResourceConverted(
             $document['id'] ?? 0,
             $resId,
-                $document['type'] ?? '',
+            $document['type'] ?? '',
             0,
             $document['docserver_id'],
             $document['path'],
