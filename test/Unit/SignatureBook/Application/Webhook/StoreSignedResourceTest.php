@@ -81,7 +81,7 @@ class StoreSignedResourceTest extends TestCase
     /**
      * @throws StoreResourceProblem
      */
-    public function testCanStoreSignedVersionOfAttachment(): void
+    public function testCanCreateSignedVersionOfAttachment(): void
     {
         $this->storeSignedResourceServiceMock->resIdNewSignedDoc = 1;
 
@@ -94,5 +94,25 @@ class StoreSignedResourceTest extends TestCase
         $newId = $this->storeSignedResource->store($signedResource);
         $this->assertSame($newId, $this->storeSignedResourceServiceMock->resIdNewSignedDoc);
         $this->assertTrue($this->resourceToSignRepositoryMock->attachmentUpdated);
+    }
+
+    public function testCanCreateVersionOfAttachmentAlreadySigned(): void
+    {
+        $this->resourceToSignRepositoryMock->attachmentInformations['attachment_type'] = 'signed_response';
+        $this->resourceToSignRepositoryMock->attachmentInformations['origin'] = '100,res_attachments';
+
+        $signedResource = new SignedResource();
+        $signedResource->setResIdSigned(101);
+        $signedResource->setResIdMaster(10);
+        $signedResource->setStatus("VAL");
+        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+
+        $newId = $this->storeSignedResource->store($signedResource);
+        $this->assertSame($newId, $this->storeSignedResourceServiceMock->resIdNewSignedDoc);
+        $this->assertTrue($this->resourceToSignRepositoryMock->newVersionAttachmentSet);
+        $this->assertSame(
+            (int)$this->resourceToSignRepositoryMock->attachmentInformations['relation'] + 1,
+            $this->resourceToSignRepositoryMock->numNewVersionAttachment
+        );
     }
 }
