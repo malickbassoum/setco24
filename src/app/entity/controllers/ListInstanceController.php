@@ -109,8 +109,10 @@ class ListInstanceController
         foreach ($listInstances as $key => $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(['select' => ['entity_label'], 'id' => $value['item_id']]);
             $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
-            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status']]);
+            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status', 'external_id']]);
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
+
+            $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'];
 
             $listInstances[$key]['item_type'] = 'user';
             $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
