@@ -12,6 +12,7 @@ namespace MaarchCourrier\Tests\app\resource\Application;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\Tests\app\resource\Mock\ResourceDataMock;
 use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
+use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use PHPUnit\Framework\TestCase;
 use Resource\Application\RetrieveDocserverAndFilePath;
 use Resource\Application\RetrieveResource;
@@ -33,11 +34,13 @@ class RetrieveResourceTest extends TestCase
     {
         $this->resourceDataMock = new ResourceDataMock();
         $this->resourceFileMock = new ResourceFileMock();
+        $environmentMock = new EnvironmentMock();
 
         $this->retrieveResource = new RetrieveResource(
             $this->resourceDataMock,
             $this->resourceFileMock,
-            new RetrieveDocserverAndFilePath($this->resourceDataMock, $this->resourceFileMock)
+            new RetrieveDocserverAndFilePath($this->resourceDataMock, $this->resourceFileMock),
+            $environmentMock
         );
     }
 
