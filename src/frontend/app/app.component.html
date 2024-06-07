@@ -15,11 +15,11 @@
     <mat-sidenav-content class="maarch-content-root" style="position: relative">
         <router-outlet *ngIf="!loading"></router-outlet>
         <button mat-fab color="primary" aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" 
-        style="z-index: 9999999;position:fixed;right:65px;top:765px" 
+        style="z-index: 9999999;position:fixed;right:65px;top:755px" 
         (click)="openRagtime()" 
         cdkDragLockAxis="y">
-            <mat-icon style="position:absolute;top:-12px;left:-10px">
-                <img src="assets/MaarchieLogo.png" style="height:280%;width:auto;">
+            <mat-icon style="position:absolute;top:-5px;left:-5px">
+                <img src="assets/MaarchieLogo.png" style="height:260%;width:auto;">
             </mat-icon>
         </button>
     </mat-sidenav-content>
