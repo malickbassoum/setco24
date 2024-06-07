@@ -28,6 +28,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public bool $newVersionAttachmentSet = false;
     public bool $newVersionResourceSet = false;
     public int $numNewVersionAttachment = 0;
+    public int $numNewVersionResource = 0;
 
     public array $resourceInformations = [
         'version'     => 1,
@@ -50,6 +51,12 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         'external_id'     => '{"internalParapheur":20}'
     ];
 
+    public array $lastSignedResource = [
+        [
+            'version' => 1
+        ]
+    ];
+
     public function getResourceInformations(int $resId): array
     {
         if ($this->resourceNotExists) {
@@ -69,6 +76,9 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
 
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
+        $this->numNewVersionResource =
+            (!empty($this->lastSignedResource[0])) ? (int) $this->lastSignedResource[0]['version'] + 1 : 1;
+
         $this->signedVersionCreate = true;
     }
 
