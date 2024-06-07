@@ -21,6 +21,7 @@ use Exception;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Parameter\models\ParameterModel;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
@@ -867,7 +868,9 @@ class ListTemplateController
             ['select' => ['*'], 'where' => ['list_template_id = ?'], 'data' => [$circuit['id']]]
         );
         foreach ($listTemplateItems as $key => $value) {
-            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status']]);
+            $user = UserModel::getById(
+                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id']]
+            );
             $listTemplateItems[$key]['isValid'] = true;
             if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
                 $listTemplateItems[$key]['isValid'] = false;
@@ -896,6 +899,14 @@ class ListTemplateController
             }
             if ($circuit['type'] == 'visaCircuit') {
                 $listTemplateItems[$key]['currentRole'] = $value['item_mode'];
+            }
+            $env = new Environment();
+            if ($env->isNewInternalParapheurEnabled()) {
+                $externalId = json_decode($user['external_id'], true);
+                if (isset($externalId['internalParapheur'])) {
+                    $externalId = $externalId['internalParapheur'];
+                }
+                $listTemplateItems[$key]['externalId'] = $externalId;
             }
         }
         $circuit['items'] = array_values($listTemplateItems);
