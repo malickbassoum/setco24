@@ -28,7 +28,7 @@ class MainResource implements MainResourceInterface
     private ?string $chrono;
     private Integration $integration;
     private Document $document;
-    private ?array $documentId;
+    private ?int $documentId;
 
     /**
      * @return int
@@ -163,12 +163,15 @@ class MainResource implements MainResourceInterface
     }
 
     /**
-     * @param $documentId
-     * @return $this
+     * @return int|null
      */
-    public function setDocumentId($documentId): MainResource
+    public function getDocumentId(): ?int
     {
-        $documentId = json_decode((string)$documentId ?? '', true);
+        return $this->documentId;
+    }
+
+    public function setDocumentId(int $documentId): MainResource
+    {
         $this->documentId = $documentId;
         return $this;
     }

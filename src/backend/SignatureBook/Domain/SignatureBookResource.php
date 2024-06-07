@@ -31,6 +31,7 @@ class SignatureBookResource implements JsonSerializable
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
+    private ?int $documentId;
 
     /**
      * @param MainResourceInterface $mainResource
@@ -44,7 +45,8 @@ class SignatureBookResource implements JsonSerializable
             ->setCreatorId($mainResource->getTypist()->getId())
             ->setChrono($mainResource->getChrono())
             ->setType('main_document')
-            ->setTypeLabel('Document Principal');
+            ->setTypeLabel('Document Principal')
+            ->setDocumentId($mainResource->getDocumentId());
     }
 
     /**
@@ -263,6 +265,24 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
+     * @return int
+     */
+    public function getDocumentId(): int
+    {
+        return $this->documentId;
+    }
+
+    /**
+     * @param int|null $documentId
+     * @return self
+     */
+    private function setDocumentId(?int $documentId): self
+    {
+        $this->documentId = $documentId;
+        return $this;
+    }
+
+    /**
      * @return array
      */
     public function jsonSerialize(): array
@@ -277,7 +297,8 @@ class SignatureBookResource implements JsonSerializable
             'typeLabel'   => $this->getTypeLabel(),
             'isConverted' => $this->isConverted(),
             'canModify'   => $this->isCanModify(),
-            'canDelete'   => $this->isCanDelete()
+            'canDelete'   => $this->isCanDelete(),
+            'documentId'  => $this->getDocumentId()
         ];
     }
 }
