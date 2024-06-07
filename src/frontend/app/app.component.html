@@ -14,7 +14,8 @@
     </mat-sidenav>
     <mat-sidenav-content class="maarch-content-root" style="position: relative">
         <router-outlet *ngIf="!loading"></router-outlet>
-        <button mat-fab color="primary" aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" 
+        <button *ngIf="showLogoRagtime"
+        mat-fab color="primary" aria-label="Open IA" cdkDrag cdkDragBoundary=".maarch-content-root" 
         style="z-index: 9999999;position:fixed;right:65px;top:755px" 
         (click)="openRagtime()" 
         cdkDragLockAxis="y">
@@ -23,7 +24,7 @@
             </mat-icon>
         </button>
     </mat-sidenav-content>
-    <mat-sidenav #snavRight [mode]="'over'"
+    <mat-sidenav #snavRight [mode]="'side'"
                  [fixedInViewport]="appService.getViewMode()"
                  (openedChange)="onRightSidenavChange($event)"
                  position="end"

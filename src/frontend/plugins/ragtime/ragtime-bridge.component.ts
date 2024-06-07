@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { PluginManagerService } from "@service/plugin-manager.service";
 import { HeaderService } from '@service/header.service';
 import { AuthService } from '@service/auth.service';
+import { RagtimeService } from './ragtime.service';
 
 @Component({
     selector: 'app-ragtime-bridge',
@@ -15,20 +16,42 @@ export class RagtimeBridgeComponent implements OnInit {
     pluginInstance: any = false;
     resId: number;
 
+    userId: number;
+    groupId: number;
+    basketId: number;
+    //resId: number;
+
     constructor(
         private pluginManagerService: PluginManagerService,
         private headerService: HeaderService,
         private authService: AuthService,
+        private ragtimeService: RagtimeService
     ) { }
 
     ngOnInit() {
+        window.addEventListener('message', this.handlePluginMessage.bind(this), false);
         this.initPlugin();
     }
 
+    handlePluginMessage(event: MessageEvent) {
+        if (event.data && event.data.type === 'closeSidenav') {
+            console.debug('1-this.snavRight.toggle()');
+            this.ragtimeService.closeSidenav();
+        }
+    }
+
     async initPlugin() {
-        const url = this.authService.getCachedUrl();
+        //const url = this.authService.getCachedUrl();
+
+        /*
+        const url = this.urlStorageService.getUrl();
+        console.debug('this.urlStorageService.getUrl() : ', this.urlStorageService.getUrl());
+
         const segments = url.split('/');
         const resId = segments[segments.length - 1];
+        */
+
+        const resId = this.ragtimeService.getResId();
         const extraData: any = { 
             additionalInfo: {
                 resId : resId,
@@ -38,4 +61,5 @@ export class RagtimeBridgeComponent implements OnInit {
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
     }
+
 }

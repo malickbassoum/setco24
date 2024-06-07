@@ -30,7 +30,7 @@ import { TechnicalInformationComponent } from '@appRoot/indexation/technical-inf
 import { NotesListComponent } from '@appRoot/notes/notes-list.component';
 import { AuthService } from '@service/auth.service';
 import { SessionStorageService } from '@service/session-storage.service';
-
+import { RagtimeService } from '@plugins/ragtime/ragtime.service';
 
 @Component({
     templateUrl: 'process.component.html',
@@ -199,7 +199,8 @@ export class ProcessComponent implements OnInit, OnDestroy {
         private router: Router,
         private route: ActivatedRoute,
         private _activatedRoute: ActivatedRoute,
-        private sessionStorage: SessionStorageService
+        private sessionStorage: SessionStorageService,
+        private ragtimeService: RagtimeService
     ) {
 
         // ngOnInit does not call if navigate in the same component route : must be in constructor for this case
@@ -230,6 +231,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        this.ragtimeService.showLogo();
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu', 'form');
         this.headerService.setHeader(this.translate.instant('lang.eventProcessDoc'));
     }
@@ -269,6 +271,8 @@ export class ProcessComponent implements OnInit, OnDestroy {
             mailtracking: false,
         };
 
+        this.ragtimeService.setResId(params['resId']);
+        
         this.headerService.sideBarButton = {
             icon: 'fa fa-inbox',
             label: this.translate.instant('lang.backBasket'),
@@ -716,6 +720,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     }
 
     async ngOnDestroy() {
+        this.ragtimeService.hideLogo();
         if (!this.detailMode && !this.logoutTrigger) {
             this.actionService.stopRefreshResourceLock();
             if (!this.actionService.actionEnded) {
