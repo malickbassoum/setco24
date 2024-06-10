@@ -36,4 +36,5 @@ interface ResourceToSignRepositoryInterface
 
     public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void;
     public function setVersionResource(int $resId, int $numVersion): void;
+    public function isLastStepVisaCircuit(int $resId): bool;
 }
