@@ -31,7 +31,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         ]);
     }
 
-    public function storeAttachement(SignedResource $signedResource, array $attachment): int|array
+    public function storeAttachement(SignedResource $signedResource, array $attachment, bool $storeSignedVersion): int|array
     {
         $data = [
             'title'                    => $attachment['title'],
@@ -41,7 +41,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'typist'                   => $attachment['typist'],
             'resIdMaster'              => $attachment['res_id_master'],
             'chrono'                   => $attachment['identifier'],
-            'type'                     => 'signed_response',
+            'type'                     => ($storeSignedVersion) ? 'signed_response' : $attachment['attachment_type'],
             'originId'                 => $signedResource->getResIdSigned(),
             'recipientId'              => $attachment['recipient_id'],
             'recipientType'            => $attachment['recipient_type'],

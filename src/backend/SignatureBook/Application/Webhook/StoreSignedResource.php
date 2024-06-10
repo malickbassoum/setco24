@@ -33,8 +33,10 @@ class StoreSignedResource
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
             $attachment = $this->resourceToSignRepository->getAttachmentInformations($signedResource->getResIdSigned());
 
-            $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment);
-            if ($attachment['attachment_type'] !== 'signed_response') {
+            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdMaster());
+
+            $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
+            if ($isLastStepVisa) {
                 $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'SIGN');
             } else {
                 $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'OBS');

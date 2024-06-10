@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
 
 use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
+use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use Resource\models\ResModel;
@@ -77,7 +78,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'limit'   => 1
         ]);
 
-        $version = (!empty($lastSignedResource[0])) ? (int) $lastSignedResource[0]['version'] + 1 : 1;
+        $version = (!empty($lastSignedResource[0])) ? (int)$lastSignedResource[0]['version'] + 1 : 1;
 
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
@@ -193,5 +194,27 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
+    }
+
+    public function isLastStepVisaCircuit(int $resId): bool
+    {
+        $currentStepVisa = 0;
+        $listInstances = ListInstanceModel::getVisaCircuitByResId(
+            [
+                'select' => [
+                    'process_date'
+                ],
+                'id'     => $resId
+            ]
+        );
+
+        foreach ($listInstances as $key => $instance) {
+            if (empty($instance['process_date'])) {
+                $currentStepVisa = $key;
+                break;
+            }
+        }
+
+        return ($currentStepVisa == count($listInstances) - 1);
     }
 }
