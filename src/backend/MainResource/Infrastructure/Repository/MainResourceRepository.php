@@ -54,9 +54,11 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '');
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
-        $documentId = json_decode($resource['external_id'], true);
-        if (!empty($documentId)) {
-            $documentId = $documentId['internalParapheur'];
+        $checkDocumentId = json_decode($resource['external_id'], true);
+        $documentId = null;
+
+        if (!empty($checkDocumentId)) {
+            $documentId = (int)($checkDocumentId['internalParapheur']) ?? null;
         }
 
         return (new MainResource())

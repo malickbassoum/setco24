@@ -170,7 +170,7 @@ class MainResource implements MainResourceInterface
         return $this->documentId;
     }
 
-    public function setDocumentId(int $documentId): MainResource
+    public function setDocumentId(?int $documentId): MainResource
     {
         $this->documentId = $documentId;
         return $this;

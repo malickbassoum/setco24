@@ -19,15 +19,12 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 interface MainResourceInterface
 {
     public function getResId(): int;
-
     public function getSubject(): ?string;
-
     public function getTypist(): UserInterface;
-
     public function getChrono(): ?string;
-
     public function getFilename(): ?string;
     public function getFileFormat(): ?string;
-
     public function isInSignatureBook(): ?bool;
+    public function getDocumentId(): ?int;
+    public function setDocumentId(?int $documentId): self;
 }
