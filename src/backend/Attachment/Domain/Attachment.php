@@ -31,117 +31,207 @@ class Attachment implements AttachmentInterface
     private int $relation;
     private AttachmentType $type;
     private Document $document;
+    private ?int $documentId = null;
 
+    /**
+     * @return int
+     */
     public function getResId(): int
     {
         return $this->resId;
     }
 
+    /**
+     * @param int $resId
+     * @return $this
+     */
     public function setResId(int $resId): Attachment
     {
         $this->resId = $resId;
         return $this;
     }
 
+    /**
+     * @return MainResourceInterface
+     */
     public function getMainResource(): MainResourceInterface
     {
         return $this->mainResource;
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return $this
+     */
     public function setMainResource(MainResourceInterface $mainResource): Attachment
     {
         $this->mainResource = $mainResource;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getTitle(): ?string
     {
         return $this->title;
     }
 
+    /**
+     * @param string|null $title
+     * @return $this
+     */
     public function setTitle(?string $title): Attachment
     {
         $this->title = $title;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getChrono(): ?string
     {
         return $this->chrono;
     }
 
+    /**
+     * @param string|null $chrono
+     * @return $this
+     */
     public function setChrono(?string $chrono): Attachment
     {
         $this->chrono = $chrono;
         return $this;
     }
 
+    /**
+     * @return UserInterface
+     */
     public function getTypist(): UserInterface
     {
         return $this->typist;
     }
 
+    /**
+     * @param UserInterface $typist
+     * @return $this
+     */
     public function setTypist(UserInterface $typist): Attachment
     {
         $this->typist = $typist;
         return $this;
     }
 
+    /**
+     * @return int
+     */
     public function getRelation(): int
     {
         return $this->relation;
     }
 
+    /**
+     * @param int $relation
+     * @return $this
+     */
     public function setRelation(int $relation): Attachment
     {
         $this->relation = $relation;
         return $this;
     }
 
+    /**
+     * @return AttachmentType
+     */
     public function getType(): AttachmentType
     {
         return $this->type;
     }
 
+    /**
+     * @param AttachmentType $type
+     * @return $this
+     */
     public function setType(AttachmentType $type): Attachment
     {
         $this->type = $type;
         return $this;
     }
 
+    /**
+     * @return string
+     */
     public function getTypeIdentifier(): string
     {
         return $this->type->getType();
     }
 
+    /**
+     * @return string
+     */
     public function getTypeLabel(): string
     {
         return $this->type->getLabel();
     }
 
+    /**
+     * @return bool
+     */
     public function isSignable(): bool
     {
         return $this->type->isSignable();
     }
 
+    /**
+     * @return Document
+     */
     public function getDocument(): Document
     {
         return $this->document;
     }
 
+    /**
+     * @param Document $document
+     * @return $this
+     */
     public function setDocument(Document $document): Attachment
     {
         $this->document = $document;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getFilename(): ?string
     {
         return $this->document->getFileName();
     }
 
+    /**
+     * @return string|null
+     */
     public function getFileFormat(): ?string
     {
         return $this->document->getFileExtension();
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getDocumentId(): ?int
+    {
+        return $this->documentId;
+    }
+
+    /**
+     * @param int|null $documentId
+     * @return $this
+     */
+    public function setDocumentId(?int $documentId): Attachment
+    {
+        $this->documentId = $documentId;
+        return $this;
     }
 }

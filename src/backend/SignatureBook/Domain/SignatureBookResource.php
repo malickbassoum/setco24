@@ -63,7 +63,8 @@ class SignatureBookResource implements JsonSerializable
             ->setCreatorId($attachment->getTypist()->getId())
             ->setSignedResId($attachment->getRelation())
             ->setType($attachment->getTypeIdentifier())
-            ->setTypeLabel($attachment->getTypeLabel());
+            ->setTypeLabel($attachment->getTypeLabel())
+            ->setDocumentId($attachment->getDocumentId());
     }
 
     /**

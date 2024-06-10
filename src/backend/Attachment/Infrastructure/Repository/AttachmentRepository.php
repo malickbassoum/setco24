@@ -28,12 +28,16 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
+    /**
+     * @param UserFactoryInterface $userFactory
+     */
     public function __construct(
         private readonly UserFactoryInterface $userFactory
     ) {
     }
 
     /**
+     * @param MainResourceInterface $mainResource
      * @return Attachment[]
      * @throws Exception
      */
@@ -51,8 +55,16 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         $data = AttachmentModel::get([
             'select' => [
-                'res_id', 'res_id_master', 'title', 'identifier', 'relation', 'attachment_type', 'filename', 'format',
-                'typist'
+                'res_id',
+                'res_id_master',
+                'title',
+                'identifier',
+                'relation',
+                'attachment_type',
+                'filename',
+                'format',
+                'typist',
+                'external_id'
             ],
             'where'  => ['res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"],
             'data'   => [$mainResource->getResId(), 'true']
@@ -67,6 +79,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setFileName($attachment['filename'])
                 ->setFileExtension($attachment['format']);
 
+            $checkDocumentId = json_decode($attachment['external_id'], true);
+            $documentId = null;
+
+            if (!empty($checkDocumentId)) {
+                $documentId = (int)($checkDocumentId['internalParapheur']) ?? null;
+            }
+
             $attachments[] = (new Attachment())
                 ->setResId($attachment['res_id'])
                 ->setMainResource($mainResource)
@@ -75,7 +94,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setTypist($typist)
                 ->setRelation($attachment['relation'])
                 ->setType($attachmentTypes[$attachment['attachment_type']])
-                ->setDocument($document);
+                ->setDocument($document)
+                ->setDocumentId($documentId);
         }
 
         return $attachments;
