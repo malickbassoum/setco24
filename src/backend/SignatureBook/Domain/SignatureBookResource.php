@@ -31,7 +31,7 @@ class SignatureBookResource implements JsonSerializable
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
-    private ?int $documentId;
+    private ?int $documentId = null;
 
     /**
      * @param MainResourceInterface $mainResource
