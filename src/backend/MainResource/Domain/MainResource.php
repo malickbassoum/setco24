@@ -28,7 +28,7 @@ class MainResource implements MainResourceInterface
     private ?string $chrono;
     private Integration $integration;
     private Document $document;
-    private ?int $documentId;
+    private ?int $documentId = null;
 
     /**
      * @return int
