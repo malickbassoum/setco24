@@ -229,7 +229,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
                 visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)),
-                documentId: this.signatureBookService.externalDocumentId
             },
         };
         return data;

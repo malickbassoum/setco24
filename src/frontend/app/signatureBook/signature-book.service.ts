@@ -31,8 +31,6 @@ export class SignatureBookService {
 
     selectedResourceCount: number = 0;
 
-    externalDocumentId: number = null;
-
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,

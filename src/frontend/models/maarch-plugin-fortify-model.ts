@@ -15,8 +15,7 @@ export interface MaarchPluginFortifyInterface {
         externalUserId: number;
         signatureBookConfig: SignatureBookConfigInterface,
         digitalCertificate: boolean,
-        visaWorkflow: WorkflowItemsInterface[],
-        documentId: number
+        visaWorkflow: WorkflowItemsInterface[]
     };
 }
 
