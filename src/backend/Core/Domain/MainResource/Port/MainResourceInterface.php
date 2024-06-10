@@ -18,13 +18,49 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 interface MainResourceInterface
 {
+    /**
+     * @return int
+     */
     public function getResId(): int;
+
+    /**
+     * @return string|null
+     */
     public function getSubject(): ?string;
+
+    /**
+     * @return UserInterface
+     */
     public function getTypist(): UserInterface;
+
+    /**
+     * @return string|null
+     */
     public function getChrono(): ?string;
+
+    /**
+     * @return string|null
+     */
     public function getFilename(): ?string;
+
+    /**
+     * @return string|null
+     */
     public function getFileFormat(): ?string;
+
+    /**
+     * @return bool|null
+     */
     public function isInSignatureBook(): ?bool;
+
+    /**
+     * @return int|null
+     */
     public function getDocumentId(): ?int;
+
+    /**
+     * @param int|null $documentId
+     * @return self
+     */
     public function setDocumentId(?int $documentId): self;
 }
