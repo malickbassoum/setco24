@@ -265,9 +265,9 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
-     * @return int
+     * @return int|null
      */
-    public function getDocumentId(): int
+    public function getDocumentId(): ?int
     {
         return $this->documentId;
     }
