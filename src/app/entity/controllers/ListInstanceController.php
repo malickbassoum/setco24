@@ -346,7 +346,8 @@ class ListInstanceController
                     if (empty($allowMultipleAvisAssignment)) {
                         ParameterModel::create([
                             'id'              => 'allowMultipleAvisAssignment',
-                            'description'     => "Un utilisateur peut fournir plusieurs avis tout en conservant le même rôle",
+                            'description'     => "Un utilisateur peut fournir plusieurs avis" .
+                                " tout en conservant le même rôle",
                             'param_value_int' => 0
                         ]);
                         $allowMultipleAvisAssignment = 0;
@@ -630,6 +631,7 @@ class ListInstanceController
         return ['success' => 'success'];
     }
 
+
     /**
      * @param Request $request
      * @param Response $response
@@ -771,9 +773,10 @@ class ListInstanceController
                     $listInstance['sequence'] < $minSequenceNoProcessDate
                 ) {
                     DatabaseModel::rollbackTransaction();
-                    return $response->withStatus(400)->withJson(
-                        ['errors' => "Body resources[{$resourceKey}] listInstances[{$key}] sequence is before already processed users"]
-                    );
+                    return $response->withStatus(400)->withJson([
+                        'errors' => "Body resources[{$resourceKey}] listInstances[{$key}]" .
+                            " sequence is before already processed users"
+                    ]);
                 }
 
                 if (!is_numeric($listInstance['item_id'])) {
