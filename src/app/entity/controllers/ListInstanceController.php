@@ -143,8 +143,7 @@ class ListInstanceController
             $listInstances[$key]['hasPrivilege'] = true;
             if (
                 empty($value['process_date']) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]
-                ) &&
+                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]) &&
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $value['item_id']])
             ) {
                 $listInstances[$key]['hasPrivilege'] = false;
@@ -796,8 +795,7 @@ class ListInstanceController
                 }
                 if ($args['type'] == 'visaCircuit') {
                     if (
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]
-                        ) &&
+                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]) &&
                         !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $user['id']])
                     ) {
                         $rawOriginalListInstances = array_column($originalListInstances, 'item_id');
