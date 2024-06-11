@@ -29,10 +29,17 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public bool $newVersionResourceSet = false;
     public int $numNewVersionAttachment = 0;
     public int $numNewVersionResource = 0;
+    public bool $lastStepVisa = false;
 
     public array $resourceInformations = [
-        'version'     => 1,
-        'external_id' => '{"internalParapheur":20}'
+        'version'      => 1,
+        'external_id'  => '{}',
+        'format'       => 'docx',
+        'docserver_id' => 'FASTHD_MAN',
+        'path'         => '2024/06/001',
+        'filename'     => 'toto.docx',
+        'fingerprint'  => '123456azerty',
+        'filesize'     => '123456',
     ];
 
     public array $attachmentInformations = [
@@ -77,7 +84,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
         $this->numNewVersionResource =
-            (!empty($this->lastSignedResource[0])) ? (int) $this->lastSignedResource[0]['version'] + 1 : 1;
+            (!empty($this->lastSignedResource[0])) ? (int)$this->lastSignedResource[0]['version'] + 1 : 1;
 
         $this->signedVersionCreate = true;
     }
@@ -118,8 +125,18 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->numNewVersionAttachment = $numVersion;
     }
 
-    public function setVersionResource(int $resId, int $numVersion): void
+    public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
     {
         $this->newVersionResourceSet = true;
+    }
+
+    public function setResourceInformations(int $resId, array $setValues): void
+    {
+        // TODO: Implement setResourceInformations() method.
+    }
+
+    public function isLastStepVisaCircuit(int $resId): bool
+    {
+        return $this->lastStepVisa;
     }
 }
