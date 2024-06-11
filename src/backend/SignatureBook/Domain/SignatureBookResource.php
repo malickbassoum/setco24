@@ -299,7 +299,7 @@ class SignatureBookResource implements JsonSerializable
             'isConverted' => $this->isConverted(),
             'canModify'   => $this->isCanModify(),
             'canDelete'   => $this->isCanDelete(),
-            'documentId'  => $this->getExternalDocumentId()
+            'externalDocumentId'  => $this->getExternalDocumentId()
         ];
     }
 }
