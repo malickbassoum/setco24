@@ -53,18 +53,30 @@ class StoreSignedResource
                 $signedResource->getId()
             );
         } else { //pour les resources
+            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
+
             $storeResource = $this->storeSignedResourceService->storeResource($signedResource);
             if (!empty($storeResource['errors'])) {
                 throw new StoreResourceProblem($storeResource['errors']);
             } else {
-                $this->resourceToSignRepository->createSignVersionForResource(
-                    $signedResource->getResIdSigned(),
-                    $storeResource
-                );
-                $this->resourceToSignRepository->setResourceExternalId(
-                    $signedResource->getResIdSigned(),
-                    $signedResource->getId()
-                );
+                if ($isLastStepVisa) {
+                    $this->resourceToSignRepository->createSignVersionForResource(
+                        $signedResource->getResIdSigned(),
+                        $storeResource
+                    );
+
+                    $this->resourceToSignRepository->setResourceExternalId(
+                        $signedResource->getResIdSigned(),
+                        $signedResource->getId()
+                    );
+                } else {
+                    $this->resourceToSignRepository->createIntermediateSignedVersionForResource(
+                        $signedResource->getResIdSigned(),
+                        $storeResource
+                    );
+                }
+
+
                 $id = $signedResource->getResIdSigned();
             }
         }

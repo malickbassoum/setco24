@@ -20,6 +20,7 @@ interface ResourceToSignRepositoryInterface
 
     public function getAttachmentInformations(int $resId): array;
 
+    public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void;
     public function createSignVersionForResource(int $resId, array $storeInformations): void;
 
     public function updateAttachementStatus(int $resId, string $status): void;
@@ -35,6 +36,6 @@ interface ResourceToSignRepositoryInterface
     public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void;
 
     public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void;
-    public function setVersionResource(int $resId, int $numVersion): void;
+    public function setResourceInformations(int $resId, array $setValues): void;
     public function isLastStepVisaCircuit(int $resId): bool;
 }
