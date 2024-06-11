@@ -126,7 +126,7 @@ class ListInstanceController
             $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status', 'external_id']]);
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
 
-            $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'];
+            $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'] ?? null;
 
             $listInstances[$key]['item_type'] = 'user';
             $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];

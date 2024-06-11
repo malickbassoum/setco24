@@ -905,8 +905,10 @@ class ListTemplateController
                 $externalId = json_decode($user['external_id'], true);
                 if (isset($externalId['internalParapheur'])) {
                     $externalId = $externalId['internalParapheur'];
+                    $listTemplateItems[$key]['externalId'] = $externalId;
+                } else {
+                    $listTemplateItems[$key]['externalId'] = null;
                 }
-                $listTemplateItems[$key]['externalId'] = $externalId;
             }
         }
         $circuit['items'] = array_values($listTemplateItems);
