@@ -53,6 +53,7 @@ class RetrieveProofFileTest extends TestCase
      */
     public function testCanGetProofFileForSignedResource(): void
     {
+        $this->resourceToSignRepositoryMock->resourceInformations['external_id'] = '{"internalParapheur":20}';
         $proofFile = $this->retrieveProofFile->execute($this->resId, false);
         $this->assertSame(
             $proofFile['encodedProofDocument'],
