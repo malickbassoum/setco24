@@ -43,7 +43,7 @@ class StoreSignedResourceServiceMock implements StoreSignedResourceServiceInterf
         ];
     }
 
-    public function storeAttachement(SignedResource $signedResource, array $attachment): int|array
+    public function storeAttachement(SignedResource $signedResource, array $attachment, bool $storeSignedVersion): int|array
     {
         if ($this->errorStorage) {
             return ['errors' => 'Error on attachment storage'];

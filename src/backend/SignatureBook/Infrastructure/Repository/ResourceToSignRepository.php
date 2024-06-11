@@ -115,35 +115,23 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
      */
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
-        //Récupération de la dernière version signée (si existante)
-        /*$lastSignedResource = AdrModel::getDocuments([
-            'select'  => ['version'],
-            'where'   => ['res_id = ?', 'type = ?'],
-            'data'    => [$resId, 'SIGN'],
-            'orderBy' => ['version DESC'],
-            'limit'   => 1
-        ]);
-
-        $version = (!empty($lastSignedResource[0])) ? (int)$lastSignedResource[0]['version'] + 1 : 1;*/
-        $version = 1;
-
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
             'type'        => 'SIGN',
             'docserverId' => $storeInformations['docserver_id'],
             'path'        => $storeInformations['directory'],
             'filename'    => $storeInformations['file_destination_name'],
-            'version'     => $version,
+            'version'     => 1,
             'fingerprint' => $storeInformations['fingerPrint']
         ]);
 
         //Mise à jour de la version letterbox
-        $setValues = ['version' => $version];
+        $setValues = ['version' => 1];
         $this->setResourceInformations($resId, $setValues);
 
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?', 'version = ?'],
-            'data'  => [$resId, 'TNL', $version]
+            'data'  => [$resId, 'TNL', 1]
         ]);
     }
 

@@ -37,9 +37,15 @@ class StoreSignedResource
 
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
             if ($isLastStepVisa) {
-                $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'SIGN');
+                $this->resourceToSignRepository->updateAttachementStatus(
+                    $signedResource->getResIdSigned(),
+                    'SIGN'
+                );
             } else {
-                $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned(), 'OBS');
+                $this->resourceToSignRepository->updateAttachementStatus(
+                    $signedResource->getResIdSigned(),
+                    'OBS'
+                );
                 $this->resourceToSignRepository->setNewVersionForAttachment(
                     $id,
                     (int)$attachment['relation'] + 1,
@@ -64,18 +70,16 @@ class StoreSignedResource
                         $signedResource->getResIdSigned(),
                         $storeResource
                     );
-
-                    $this->resourceToSignRepository->setResourceExternalId(
-                        $signedResource->getResIdSigned(),
-                        $signedResource->getId()
-                    );
                 } else {
                     $this->resourceToSignRepository->createIntermediateSignedVersionForResource(
                         $signedResource->getResIdSigned(),
                         $storeResource
                     );
                 }
-
+                $this->resourceToSignRepository->setResourceExternalId(
+                    $signedResource->getResIdSigned(),
+                    $signedResource->getId()
+                );
 
                 $id = $signedResource->getResIdSigned();
             }
