@@ -30,7 +30,19 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
      */
     public function getResourceInformations(int $resId): array
     {
-        return ResModel::getById(['resId' => $resId, 'select' => ['version', 'external_id']]);
+        return ResModel::getById([
+            'resId'  => $resId,
+            'select' => [
+                'format',
+                'docserver_id',
+                'path',
+                'filename',
+                'fingerprint',
+                'filesize',
+                'version',
+                'external_id'
+            ]
+        ]);
     }
 
     /**
@@ -61,6 +73,40 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
+    public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
+    {
+        $infosResource = $this->getResourceInformations($resId);
+
+        $version = (int)$infosResource['version'] + 1;
+        //Création ADR version courante
+        AdrModel::createDocumentAdr([
+            'resId'       => $resId,
+            'type'        => 'DOC',
+            'docserverId' => $infosResource['docserver_id'],
+            'path'        => $infosResource['path'],
+            'filename'    => $infosResource['filename'],
+            'version'     => $infosResource['version'],
+            'fingerprint' => $infosResource['fingerprint']
+        ]);
+
+
+        //Modifier les infos pour la pièce courante
+        $setValues = [
+            'version'      => $version,
+            'docserver_id' => $storeInformations['docserver_id'],
+            'path'         => $storeInformations['directory'],
+            'filename'     => $storeInformations['file_destination_name'],
+            'fingerprint'  => $storeInformations['fingerPrint'],
+            'format'       => 'pdf'
+        ];
+        $this->setResourceInformations($resId, $setValues);
+
+        AdrModel::deleteDocumentAdr([
+            'where' => ['res_id = ?', 'type = ?', 'version = ?'],
+            'data'  => [$resId, 'TNL', $version]
+        ]);
+    }
+
     /**
      * @param  int  $resId
      * @param  array  $storeInformations
@@ -70,7 +116,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
         //Récupération de la dernière version signée (si existante)
-        $lastSignedResource = AdrModel::getDocuments([
+        /*$lastSignedResource = AdrModel::getDocuments([
             'select'  => ['version'],
             'where'   => ['res_id = ?', 'type = ?'],
             'data'    => [$resId, 'SIGN'],
@@ -78,7 +124,8 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'limit'   => 1
         ]);
 
-        $version = (!empty($lastSignedResource[0])) ? (int)$lastSignedResource[0]['version'] + 1 : 1;
+        $version = (!empty($lastSignedResource[0])) ? (int)$lastSignedResource[0]['version'] + 1 : 1;*/
+        $version = 1;
 
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
@@ -91,7 +138,8 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
 
         //Mise à jour de la version letterbox
-        $this->setVersionResource($resId, $version);
+        $setValues = ['version' => $version];
+        $this->setResourceInformations($resId, $setValues);
 
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?', 'version = ?'],
@@ -187,10 +235,10 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
-    public function setVersionResource(int $resId, int $numVersion): void
+    public function setResourceInformations(int $resId, array $setValues): void
     {
         ResModel::update([
-            'set'   => ['version' => $numVersion],
+            'set'   => $setValues,
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
