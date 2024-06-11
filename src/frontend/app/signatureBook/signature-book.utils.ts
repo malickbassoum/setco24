@@ -15,6 +15,6 @@ export function mapAttachment(data: any): Attachment {
         canUpdate: data.canModify,
         stamps: [],
         isAttachment: data.resIdMaster !== null,
-        documentId: data.documentId ?? null
+        externalDocumentId: data.externalDocumentId ?? null
     });
 }

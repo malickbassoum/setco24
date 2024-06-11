@@ -63,7 +63,7 @@ export interface AttachmentInterface {
     /**
      * External resId
      */
-    documentId: number | null;
+    externalDocumentId: number | null;
 }
 
 export class Attachment implements AttachmentInterface {
@@ -81,7 +81,7 @@ export class Attachment implements AttachmentInterface {
     resourceUrn: string = '';
     stamps: StampInterface[] = [];
     isAttachment: boolean = false;
-    documentId: number = null;
+    externalDocumentId: number = null;
 
     constructor(json: any = null) {
         if (json) {
