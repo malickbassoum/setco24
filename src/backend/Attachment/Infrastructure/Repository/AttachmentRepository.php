@@ -79,11 +79,11 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setFileName($attachment['filename'])
                 ->setFileExtension($attachment['format']);
 
-            $checkDocumentId = json_decode($attachment['external_id'], true);
-            $documentId = null;
+            $checkExternalDocumentId = json_decode($attachment['external_id'], true);
+            $externalDocumentId = null;
 
-            if (!empty($checkDocumentId)) {
-                $documentId = (int)($checkDocumentId['internalParapheur']) ?? null;
+            if (!empty($checkExternalDocumentId)) {
+                $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
             }
 
             $attachments[] = (new Attachment())
@@ -95,7 +95,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setRelation($attachment['relation'])
                 ->setType($attachmentTypes[$attachment['attachment_type']])
                 ->setDocument($document)
-                ->setDocumentId($documentId);
+                ->setExternalDocumentId($externalDocumentId);
         }
 
         return $attachments;

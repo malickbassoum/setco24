@@ -56,11 +56,11 @@ interface MainResourceInterface
     /**
      * @return int|null
      */
-    public function getDocumentId(): ?int;
+    public function getExternalDocumentId(): ?int;
 
     /**
-     * @param int|null $documentId
+     * @param int|null $externalDocumentId
      * @return self
      */
-    public function setDocumentId(?int $documentId): self;
+    public function setExternalDocumentId(?int $externalDocumentId): self;
 }

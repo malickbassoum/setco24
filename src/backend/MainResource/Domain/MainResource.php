@@ -28,7 +28,7 @@ class MainResource implements MainResourceInterface
     private ?string $chrono;
     private Integration $integration;
     private Document $document;
-    private ?int $documentId = null;
+    private ?int $externalDocumentId = null;
 
     /**
      * @return int
@@ -165,18 +165,18 @@ class MainResource implements MainResourceInterface
     /**
      * @return int|null
      */
-    public function getDocumentId(): ?int
+    public function getExternalDocumentId(): ?int
     {
-        return $this->documentId;
+        return $this->externalDocumentId;
     }
 
     /**
-     * @param int|null $documentId
+     * @param int|null $externalDocumentId
      * @return $this
      */
-    public function setDocumentId(?int $documentId): MainResource
+    public function setExternalDocumentId(?int $externalDocumentId): MainResource
     {
-        $this->documentId = $documentId;
+        $this->externalDocumentId = $externalDocumentId;
         return $this;
     }
 }

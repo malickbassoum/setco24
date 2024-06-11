@@ -31,7 +31,7 @@ class Attachment implements AttachmentInterface
     private int $relation;
     private AttachmentType $type;
     private Document $document;
-    private ?int $documentId = null;
+    private ?int $externalDocumentId = null;
 
     /**
      * @return int
@@ -220,18 +220,18 @@ class Attachment implements AttachmentInterface
     /**
      * @return int|null
      */
-    public function getDocumentId(): ?int
+    public function getExternalDocumentId(): ?int
     {
-        return $this->documentId;
+        return $this->externalDocumentId;
     }
 
     /**
-     * @param int|null $documentId
+     * @param int|null $externalDocumentId
      * @return $this
      */
-    public function setDocumentId(?int $documentId): Attachment
+    public function setExternalDocumentId(?int $externalDocumentId): Attachment
     {
-        $this->documentId = $documentId;
+        $this->externalDocumentId = $externalDocumentId;
         return $this;
     }
 }

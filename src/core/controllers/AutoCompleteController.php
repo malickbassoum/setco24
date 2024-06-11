@@ -750,7 +750,7 @@ class AutoCompleteController
                         'id'          => $value['id'],
                         'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
                         'otherInfo'   => $entity['short_label'] ?? null,
-                        'externalId' => $externalId
+                        'externalId'  => $externalId
                     ];
                 }
             }

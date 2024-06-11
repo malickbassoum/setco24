@@ -54,11 +54,11 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '');
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
-        $checkDocumentId = json_decode($resource['external_id'], true);
-        $documentId = null;
+        $checkExternalDocumentId = json_decode($resource['external_id'], true);
+        $externalDocumentId = null;
 
-        if (!empty($checkDocumentId)) {
-            $documentId = (int)($checkDocumentId['internalParapheur']) ?? null;
+        if (!empty($checkExternalDocumentId)) {
+            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
         return (new MainResource())
@@ -68,6 +68,6 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setTypist($typist)
             ->setDocument($document)
             ->setIntegration($integration)
-            ->setDocumentId($documentId);
+            ->setExternalDocumentId($externalDocumentId);
     }
 }

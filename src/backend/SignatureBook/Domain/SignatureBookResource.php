@@ -31,7 +31,7 @@ class SignatureBookResource implements JsonSerializable
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
-    private ?int $documentId = null;
+    private ?int $externalDocumentId = null;
 
     /**
      * @param MainResourceInterface $mainResource
@@ -46,7 +46,7 @@ class SignatureBookResource implements JsonSerializable
             ->setChrono($mainResource->getChrono())
             ->setType('main_document')
             ->setTypeLabel('Document Principal')
-            ->setDocumentId($mainResource->getDocumentId());
+            ->setExternalDocumentId($mainResource->getExternalDocumentId());
     }
 
     /**
@@ -64,7 +64,7 @@ class SignatureBookResource implements JsonSerializable
             ->setSignedResId($attachment->getRelation())
             ->setType($attachment->getTypeIdentifier())
             ->setTypeLabel($attachment->getTypeLabel())
-            ->setDocumentId($attachment->getDocumentId());
+            ->setExternalDocumentId($attachment->getExternalDocumentId());
     }
 
     /**
@@ -268,18 +268,18 @@ class SignatureBookResource implements JsonSerializable
     /**
      * @return int|null
      */
-    public function getDocumentId(): ?int
+    public function getExternalDocumentId(): ?int
     {
-        return $this->documentId;
+        return $this->externalDocumentId;
     }
 
     /**
-     * @param int|null $documentId
+     * @param int|null $externalDocumentId
      * @return self
      */
-    private function setDocumentId(?int $documentId): self
+    private function setExternalDocumentId(?int $externalDocumentId): self
     {
-        $this->documentId = $documentId;
+        $this->externalDocumentId = $externalDocumentId;
         return $this;
     }
 
@@ -299,7 +299,7 @@ class SignatureBookResource implements JsonSerializable
             'isConverted' => $this->isConverted(),
             'canModify'   => $this->isCanModify(),
             'canDelete'   => $this->isCanDelete(),
-            'documentId'  => $this->getDocumentId()
+            'documentId'  => $this->getExternalDocumentId()
         ];
     }
 }
