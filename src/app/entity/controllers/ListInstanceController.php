@@ -40,7 +40,14 @@ class ListInstanceController
         'opinionCircuit' => 'AVIS_CIRCUIT'
     ];
 
-    public function getByResId(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function getByResId(Request $request, Response $response, array $args): Response
     {
         if (
             !Validator::intVal()->validate($args['resId']) ||
@@ -78,7 +85,14 @@ class ListInstanceController
         return $response->withJson(['listInstance' => $listInstances, 'hasHistory' => !empty($hasHistory)]);
     }
 
-    public function getVisaCircuitByResId(Request $request, Response $response, array $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function getVisaCircuitByResId(Request $request, Response $response, array $aArgs): Response
     {
         if (
             !Validator::intVal()->validate($aArgs['resId']) ||
@@ -129,7 +143,8 @@ class ListInstanceController
             $listInstances[$key]['hasPrivilege'] = true;
             if (
                 empty($value['process_date']) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]) &&
+                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]
+                ) &&
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $value['item_id']])
             ) {
                 $listInstances[$key]['hasPrivilege'] = false;
@@ -145,7 +160,14 @@ class ListInstanceController
         return $response->withJson(['circuit' => $listInstances, 'hasHistory' => count($hasHistory) > 1]);
     }
 
-    public function getOpinionCircuitByResId(Request $request, Response $response, array $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function getOpinionCircuitByResId(Request $request, Response $response, array $aArgs): Response
     {
         if (
             !Validator::intVal()->validate($aArgs['resId']) ||
@@ -201,7 +223,14 @@ class ListInstanceController
         return $response->withJson(['circuit' => $listInstances]);
     }
 
-    public function getParallelOpinionByResId(Request $request, Response $response, array $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function getParallelOpinionByResId(Request $request, Response $response, array $aArgs): Response
     {
         if (
             !Validator::intVal()->validate($aArgs['resId']) ||
@@ -259,7 +288,13 @@ class ListInstanceController
         return $response->withJson($listInstances);
     }
 
-    public function update(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response): Response
     {
         $fullRight = false;
 
@@ -268,20 +303,18 @@ class ListInstanceController
             PrivilegeController::hasPrivilege(['privilegeId' => 'update_diffusion_details', 'userId' => $GLOBALS['id']])
         ) {
             $fullRight = true;
-        } else {
-            if (
-                !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
-                )
-            ) {
-                return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
-            }
+        } elseif (
+            !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
+            )
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         $body = $request->getParsedBody();
@@ -365,6 +398,8 @@ class ListInstanceController
     }
 
     /**
+     * @param array $args
+     * @return array|string[]
      * @throws Exception
      */
     public static function updateListInstance(array $args): array
@@ -597,9 +632,13 @@ class ListInstanceController
     }
 
     /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
      * @throws Exception
      */
-    public function updateCircuits(Request $request, Response $response, array $args)
+    public function updateCircuits(Request $request, Response $response, array $args): Response
     {
         $body = $request->getParsedBody();
         if (!Validator::arrayType()->notEmpty()->validate($body)) {
@@ -757,7 +796,8 @@ class ListInstanceController
                 }
                 if ($args['type'] == 'visaCircuit') {
                     if (
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]) &&
+                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]
+                        ) &&
                         !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $user['id']])
                     ) {
                         $rawOriginalListInstances = array_column($originalListInstances, 'item_id');
@@ -932,7 +972,14 @@ class ListInstanceController
         return $response->withStatus(204);
     }
 
-    public function deleteCircuit(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function deleteCircuit(Request $request, Response $response, array $args): Response
     {
         if (
             !Validator::intVal()->validate($args['resId']) ||
