@@ -214,7 +214,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
-    public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void
+    public function setNewVersionForAttachment(int $resId, int $numVersion, ?string $origin, ?int $originId): void
     {
         AttachmentModel::update([
             'set'   => ['relation' => $numVersion, 'origin' => $origin, 'origin_id' => $originId],

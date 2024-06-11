@@ -58,12 +58,6 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         'external_id'     => '{"internalParapheur":20}'
     ];
 
-    public array $lastSignedResource = [
-        [
-            'version' => 1
-        ]
-    ];
-
     public function getResourceInformations(int $resId): array
     {
         if ($this->resourceNotExists) {
@@ -83,8 +77,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
 
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
-        $this->numNewVersionResource =
-            (!empty($this->lastSignedResource[0])) ? (int)$this->lastSignedResource[0]['version'] + 1 : 1;
+        $this->numNewVersionResource = 1;
 
         $this->signedVersionCreate = true;
     }
@@ -92,6 +85,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public function updateAttachementStatus(int $resId, string $status): void
     {
         $this->attachmentUpdated = true;
+        $this->attachmentInformations['status'] = $status;
     }
 
     public function isResourceSigned(int $resId): bool
@@ -119,7 +113,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->attachmentUpdated = true;
     }
 
-    public function setNewVersionForAttachment(int $resId, int $numVersion, string $origin, ?int $originId): void
+    public function setNewVersionForAttachment(int $resId, int $numVersion, ?string $origin, ?int $originId): void
     {
         $this->newVersionAttachmentSet = true;
         $this->numNewVersionAttachment = $numVersion;
@@ -128,11 +122,14 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
     {
         $this->newVersionResourceSet = true;
+        $this->numNewVersionResource = $this->resourceInformations['version'] + 1;
     }
 
     public function setResourceInformations(int $resId, array $setValues): void
     {
-        // TODO: Implement setResourceInformations() method.
+        foreach ($setValues as $key => $value) {
+            $this->resourceInformations[$key] = $value;
+        }
     }
 
     public function isLastStepVisaCircuit(int $resId): bool
