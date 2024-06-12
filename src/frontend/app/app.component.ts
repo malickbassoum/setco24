@@ -44,7 +44,6 @@ export class AppComponent implements AfterViewInit {
                 setTimeout(() => {
                     this.headerService.sideNavLeft = this.snavLeft;
                     this.loading = false;
-
                 }, 0);
             })
         ).subscribe();
