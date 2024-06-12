@@ -38,6 +38,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
+    blocOpened: boolean = true;
+
     constructor(
         public functionsService: FunctionsService,
         private http: HttpClient,

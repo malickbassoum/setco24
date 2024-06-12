@@ -59,3 +59,23 @@ export class SelectedAttachment implements SelectedAttachmentInterface {
         }
     }
 }
+
+export interface  SignatureBookContentHeaderInterface {
+    typistLabel: string;
+    creationDate: string;
+    format: string;
+    version: number;
+}
+
+export class SignatureBookContentHeader implements SignatureBookContentHeaderInterface {
+    typistLabel: string = '';
+    creationDate: string = '';
+    format: string = '';
+    version: number = null;
+
+    constructor(json = null) {
+        if (json) {
+            Object.assign(this, json)
+        }
+    }
+}
