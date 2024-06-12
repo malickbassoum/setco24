@@ -26,7 +26,6 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
 export class AppComponent implements AfterViewInit {
 
     @ViewChild('snavLeft', { static: false }) snavLeft: MatSidenav;
-    @ViewChild('snavRight', { static: false }) snavRight: MatSidenav;
 
     debugMode: boolean = false;
     loading: boolean = true;

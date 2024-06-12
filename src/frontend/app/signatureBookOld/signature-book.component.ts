@@ -20,7 +20,6 @@ import { NotesListComponent } from '../notes/notes-list.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 
-
 declare let $: any;
 
 @Component({
