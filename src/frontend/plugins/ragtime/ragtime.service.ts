@@ -7,6 +7,7 @@ import { HeaderService } from "@service/header.service";
 })
 export class RagtimeService {
     private resId: string | null = null;
+    private firstname: string | null = null;
 
     showLogo = false;
 
@@ -25,13 +26,16 @@ export class RagtimeService {
     }
 
     checkProperUrl(url : string) {
+        this.headerService.sideNavRight.close();
         if (url.includes('/signatureBookNew/users/') || url.includes('/signatureBook/users/')) {
             const resId = url.match(/resources\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
+            this.setFirstname(this.headerService.user.firstname);
             this.showLogo = true;
         } else if (url.includes('/process/users/')) {
             const resId = url.match(/resId\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
+            this.setFirstname(this.headerService.user.firstname);
             this.showLogo = true;
         } else {
             this.showLogo = false;
@@ -54,5 +58,13 @@ export class RagtimeService {
         if (!this.router.url.includes('/signatureBookNew/users/') && !this.router.url.includes('/signatureBook/users/')) {
             this.headerService.sideNavLeft.open();
         }
+    }
+
+    setFirstname(firstname: string): void {
+        this.firstname = firstname;
+    }
+
+    getFirstname(): string | null {
+        return this.firstname;
     }
 }

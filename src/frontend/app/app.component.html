@@ -19,10 +19,10 @@
     <mat-sidenav #snavRight [mode]="'side'"
                  [fixedInViewport]="appService.getViewMode()"
                  position="end"
-                 autoFocus="false"
-                 style="overflow-x:hidden;"
-                 [class.sideBarForm]="headerService.sideBarForm && !appService.getViewMode()"
-                 [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm"
+                 autoFocus="false" 
+                 style="overflow-x:hidden;" 
+                 [class.sideBarFormRagtime]="headerService.sideBarForm && !appService.getViewMode()" 
+                 [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" 
                  [ngStyle]="{'width': appService.getViewMode() ? '80%' : '400px'}">
         <app-ragtime-bridge *ngIf="snavRight.opened" [snavRight]="snavRight"></app-ragtime-bridge>
     </mat-sidenav>

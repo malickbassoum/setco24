@@ -1,9 +1,9 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { PluginManagerService } from "@service/plugin-manager.service";
-import { HeaderService } from '@service/header.service';
-import { AuthService } from '@service/auth.service';
 import { RagtimeService } from './ragtime.service';
 import { MatSidenav } from "@angular/material/sidenav";
+import { HttpClient } from '@angular/common/http';
+import { HeaderService } from '@service/header.service';
 
 @Component({
     selector: 'app-ragtime-bridge',
@@ -17,18 +17,12 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     @Input() snavRight: MatSidenav;
 
     pluginInstance: any = false;
-    resId: number;
-
-    userId: number;
-    groupId: number;
-    basketId: number;
-    //resId: number;
 
     constructor(
         private pluginManagerService: PluginManagerService,
         private headerService: HeaderService,
-        private authService: AuthService,
-        private ragtimeService: RagtimeService
+        private ragtimeService: RagtimeService,
+        public http: HttpClient
     ) { }
 
     ngOnInit() {
@@ -39,7 +33,7 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.ragtimeService.resetPanel();
-        this.ragtimeService.clearResId();
+        // this.ragtimeService.clearResId();
     }
 
     handlePluginMessage(event: MessageEvent) {
@@ -50,25 +44,16 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     }
 
     async initPlugin() {
-        //const url = this.authService.getCachedUrl();
-
-        /*
-        const url = this.urlStorageService.getUrl();
-        console.debug('this.urlStorageService.getUrl() : ', this.urlStorageService.getUrl());
-
-        const segments = url.split('/');
-        const resId = segments[segments.length - 1];
-        */
-
         const resId = this.ragtimeService.getResId();
-        const extraData: any = {
+        const firstname = this.ragtimeService.getFirstname();
+
+        const extraData: any = { 
             additionalInfo: {
                 resId : resId,
-                firstName : this.headerService.user.firstname
+                firstName : firstname
             },
         };
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
     }
-
 }

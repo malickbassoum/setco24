@@ -1011,7 +1011,6 @@ export class ProcessComponent implements OnInit, OnDestroy {
 
     goToResource(event: string = 'next' || 'previous') {
         this.sessionStorage.save('currentTool', this.currentTool);
-
         this.http.put(`../rest/resourcesList/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/locked`, { resources: this.allResources }).pipe(
             tap((data: any) => {
                 const allResourcesUnlock: number[] = [...data.resourcesToProcess];

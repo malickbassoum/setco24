@@ -18,6 +18,7 @@ export class HeaderService {
     showMenuNav: boolean = true;
 
     sideNavLeft: MatSidenav = null;
+    sideNavRight: MatSidenav = null;
     sideBarButton: any = null;
 
     currentBasketInfo: any = {
