@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyAutocompleteSelectedEvent as MatAutocompleteSelectedEvent, MatLegacyAutocompleteTrigger as MatAutocompleteTrigger } from '@angular/material/legacy-autocomplete';
@@ -22,7 +22,7 @@ export interface StateGroup {
     styleUrls: ['filters-tool.component.scss'],
     providers: [LatinisePipe],
 })
-export class FiltersToolComponent implements OnInit {
+export class FiltersToolComponent {
 
     @ViewChild(MatAutocompleteTrigger, { static: true }) autocomplete: MatAutocompleteTrigger;
 
@@ -64,11 +64,14 @@ export class FiltersToolComponent implements OnInit {
 
     isLoading: boolean = false;
 
-    constructor(public translate: TranslateService, public http: HttpClient, private filtersListService: FiltersListService, private fb: UntypedFormBuilder, private latinisePipe: LatinisePipe, public dialog: MatDialog) { }
-
-    ngOnInit(): void {
-
-    }
+    constructor(
+        public translate: TranslateService,
+        public http: HttpClient,
+        public dialog: MatDialog,
+        private filtersListService: FiltersListService,
+        private fb: UntypedFormBuilder,
+        private latinisePipe: LatinisePipe
+    ) { }
 
     changeOrderDir() {
         if (this.listProperties.orderDir === 'ASC') {

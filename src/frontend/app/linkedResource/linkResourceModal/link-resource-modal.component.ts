@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, ViewChild } from '@angular/core';
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
@@ -14,7 +14,7 @@ import { FunctionsService } from '@service/functions.service';
     templateUrl: 'link-resource-modal.component.html',
     styleUrls: ['link-resource-modal.component.scss'],
 })
-export class LinkResourceModalComponent implements OnInit {
+export class LinkResourceModalComponent {
 
     @ViewChild('appSearchResultList', { static: false }) appSearchResultList: SearchResultListComponent;
     @ViewChild('appCriteriaTool', { static: false }) appCriteriaTool: CriteriaToolComponent;
@@ -31,8 +31,6 @@ export class LinkResourceModalComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
         public dialogRef: MatDialogRef<LinkResourceModalComponent>) {
     }
-
-    ngOnInit(): void { }
 
     linkResources() {
         if (this.router.url.includes('indexing')) {

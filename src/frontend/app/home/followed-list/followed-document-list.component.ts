@@ -125,13 +125,13 @@ export class FollowedDocumentListComponent implements OnInit, OnDestroy {
 
         this.isLoadingResults = false;
 
-        this.route.params.subscribe(params => {
+        this.route.params.subscribe(() => {
 
             this.dragInit = true;
             this.destroy$.next(true);
 
             this.http.get('../rest/followedResources')
-                .subscribe((data: any) => {
+                .subscribe(() => {
                     this.headerService.setHeader(this.translate.instant('lang.followedMail'), '', 'fas fa-star');
                 });
             this.basketUrl = '../rest/followedResources';
@@ -351,7 +351,7 @@ export class FollowedDocumentListComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.request('DELETE', '../rest/resources/unfollow', { body: { resources: [row.resId] } })),
-            tap((data: any) => {
+            tap(() => {
                 this.headerService.nbResourcesFollowed--;
                 this.initResultList();
                 if (row.checked) {

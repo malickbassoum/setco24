@@ -121,7 +121,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 this[result.content]();
             }
         });
-        this.subscription2 = this.actionService.catchAction().subscribe((message: any) => {
+        this.subscription2 = this.actionService.catchAction().subscribe(() => {
             this.refreshDaoAfterAction();
         });
     }
