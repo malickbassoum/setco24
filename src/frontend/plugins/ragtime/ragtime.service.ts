@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NavigationEnd, Router } from "@angular/router";
+import { HeaderService } from "@service/header.service";
 
 @Injectable({
     providedIn: 'root',
@@ -10,22 +11,31 @@ export class RagtimeService {
     showLogo = false;
 
     constructor(
-        private router: Router
+        private router: Router,
+        private headerService: HeaderService
     ) {
+        setTimeout(() => {
+            this.checkProperUrl(this.router.url);
+        }, 0);
         this.router.events.subscribe((val) => {
             if (val instanceof NavigationEnd) {
-                if (val.url.includes('/signatureBookNew/users/') || val.url.includes('/signatureBook/users/')) {
-                    const resId = val.url.match(/resources\/[0-9]*/)[0].split('/')[1];
-                    this.setResId(resId);
-                    this.showLogo = true;
-                } else if (val.url.includes('/process/users/')) {
-                    const resId = val.url.match(/resId\/[0-9]*/)[0].split('/')[1];
-                    this.setResId(resId);
-                } else {
-                    this.showLogo = false;
-                }
+                this.checkProperUrl(val.url);
             }
         });
+    }
+
+    checkProperUrl(url : string) {
+        if (url.includes('/signatureBookNew/users/') || url.includes('/signatureBook/users/')) {
+            const resId = url.match(/resources\/[0-9]*/)[0].split('/')[1];
+            this.setResId(resId);
+            this.showLogo = true;
+        } else if (url.includes('/process/users/')) {
+            const resId = url.match(/resId\/[0-9]*/)[0].split('/')[1];
+            this.setResId(resId);
+            this.showLogo = true;
+        } else {
+            this.showLogo = false;
+        }
     }
 
     setResId(resId: string): void {
@@ -38,5 +48,11 @@ export class RagtimeService {
 
     clearResId(): void {
         this.resId = null;
+    }
+
+    resetPanel() {
+        if (!this.router.url.includes('/signatureBookNew/users/') && !this.router.url.includes('/signatureBook/users/')) {
+            this.headerService.sideNavLeft.open();
+        }
     }
 }

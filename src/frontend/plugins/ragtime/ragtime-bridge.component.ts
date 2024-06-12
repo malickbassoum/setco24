@@ -38,7 +38,7 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.headerService.sideNavLeft?.open();
+        this.ragtimeService.resetPanel();
         this.ragtimeService.clearResId();
     }
 
