@@ -19,7 +19,6 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { NotesListComponent } from '../notes/notes-list.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
-import { RagtimeService } from '@plugins/ragtime/ragtime.service';
 
 
 declare let $: any;
@@ -119,8 +118,7 @@ export class SignatureBookOldComponent implements OnInit, OnDestroy {
         private router: Router,
         private zone: NgZone,
         private notify: NotificationService,
-        private signatureBookService: SignatureBookService,
-        private ragtimeService: RagtimeService
+        private signatureBookService: SignatureBookService
     ) {
         (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.js';
 
@@ -224,9 +222,6 @@ export class SignatureBookOldComponent implements OnInit, OnDestroy {
 
                 });
         });
-
-        console.debug('this.ragtimeService.showLogo()');
-        this.ragtimeService.showLogo();
     }
 
     loadActions() {

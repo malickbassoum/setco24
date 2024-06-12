@@ -170,6 +170,7 @@ import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circ
 import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
 import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
+import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -330,6 +331,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
         RagtimeBridgeComponent,
+        RagtimeButtonComponent,
         ResourceToolbarComponent
     ],
     exports: [
