@@ -32,13 +32,16 @@ export class SignatureBookActionsComponent implements OnInit {
     leftActions: Action[] = [];
     rightActions: Action[] = [];
 
+    selectedRightAction: Action;
+    selectedLeftAction: Action;
+
     constructor(
         public http: HttpClient,
         public functions: FunctionsService,
+        public signatureBookService: SignatureBookService,
         private notify: NotificationService,
         private actionsService: ActionsService,
-        private router: Router,
-        private signatureBookService: SignatureBookService
+        private router: Router
     ) {
         /*this.subscription = this.actionsService
             .catchActionWithData()
@@ -71,6 +74,10 @@ export class SignatureBookActionsComponent implements OnInit {
                     tap((actions: Action[]) => {
                         this.leftActions = [actions[1]];
                         this.rightActions = actions.filter((action: Action, key: number) => key !== 1);
+
+                        this.selectedRightAction = this.rightActions[0];
+                        this.selectedLeftAction = this.leftActions[0];
+
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -83,7 +90,10 @@ export class SignatureBookActionsComponent implements OnInit {
     }
 
     async processAction(action: any) {
-        const resIds: number[] = this.signatureBookService.docsToSign.concat(this.signatureBookService.selectedResources).map((resource: Attachment) => resource.resIdMaster);
+        let resIds: number[] = [this.resId];
+        resIds = resIds.concat(this.signatureBookService.selectedResources.map((resource: Attachment) => resource.resIdMaster));
+        // Get docs to sign attached to the current resource by default if the selection is empty
+        const docsToSign: Attachment[] = this.signatureBookService.selectedResourceCount === 0 ? this.signatureBookService.docsToSign : this.signatureBookService.getAllDocsToSign();
         this.http
             .get(`../rest/resources/${this.resId}?light=true`)
             .pipe(
@@ -94,7 +104,7 @@ export class SignatureBookActionsComponent implements OnInit {
                         this.groupId,
                         this.basketId,
                         [... new Set(resIds)],
-                        { ...data, docsToSign: this.signatureBookService.docsToSign.concat(this.signatureBookService.selectedResources) },
+                        { ...data, docsToSign: [... new Set(docsToSign)] },
                         false
                     );
                 }),
@@ -120,5 +130,9 @@ export class SignatureBookActionsComponent implements OnInit {
             id: 'selectedStamp',
             data: userStamp,
         });
+    }
+
+    getActions(actionTarget: Action, actions: 'leftActions' | 'rightActions'): Action[] {
+        return this[actions].filter((action: Action) => action.id !== actionTarget.id);
     }
 }

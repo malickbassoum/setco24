@@ -126,7 +126,10 @@ class IxbusController
         $return = ['messageModels' => $curlResponse['response']['payload']];
 
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($config['data']['url'], '/') . '/api/parapheur/v1/nature/' . $args['natureId'] .
+            'url'     => rtrim(
+                $config['data']['url'],
+                '/'
+            ) . '/api/parapheur/v1/nature/' . $args['natureId'] .
                 '/redacteur',
             'headers' => ['IXBUS_API:' . $config['data']['tokenAPI']],
             'method'  => 'GET'
