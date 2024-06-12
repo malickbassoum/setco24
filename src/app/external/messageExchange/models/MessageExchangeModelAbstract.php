@@ -24,7 +24,10 @@ use Docserver\controllers\DocserverController;
 
 abstract class MessageExchangeModelAbstract
 {
+
     /**
+     * @param  array  $args
+     * @return array
      * @throws Exception
      */
     public static function get(array $args = []): array
@@ -45,10 +48,13 @@ abstract class MessageExchangeModelAbstract
         return $emails;
     }
 
+
     /**
+     * @param $aArgs
+     * @return array
      * @throws Exception
      */
-    public static function getMessageByReference($aArgs = [])
+    public static function getMessageByReference($aArgs = []) : array
     {
         ValidatorModel::notEmpty($aArgs, ['reference']);
         ValidatorModel::arrayType($aArgs, ['orderBy']);
@@ -68,10 +74,13 @@ abstract class MessageExchangeModelAbstract
         return $aReturn[0];
     }
 
+
     /**
+     * @param $aArgs
+     * @return array
      * @throws Exception
      */
-    public static function getMessageByIdentifier($aArgs = [])
+    public static function getMessageByIdentifier($aArgs = []) : array
     {
         ValidatorModel::notEmpty($aArgs, ['messageId']);
 
@@ -91,7 +100,10 @@ abstract class MessageExchangeModelAbstract
         return $aReturn[0];
     }
 
+
     /**
+     * @param  array  $aArgs
+     * @return bool
      * @throws Exception
      */
     public static function updateStatusMessage(array $aArgs): bool
@@ -110,7 +122,10 @@ abstract class MessageExchangeModelAbstract
         return true;
     }
 
+
     /**
+     * @param  array  $args
+     * @return bool
      * @throws Exception
      */
     public static function delete(array $args): bool
@@ -127,7 +142,10 @@ abstract class MessageExchangeModelAbstract
         return true;
     }
 
+
     /**
+     * @param  array  $args
+     * @return bool
      * @throws Exception
      */
     public static function deleteUnitIdentifier(array $args): bool
@@ -144,7 +162,10 @@ abstract class MessageExchangeModelAbstract
         return true;
     }
 
+
     /**
+     * @param  array  $aArgs
+     * @return bool
      * @throws Exception
      */
     public static function updateOperationDateMessage(array $aArgs): bool
@@ -163,7 +184,10 @@ abstract class MessageExchangeModelAbstract
         return true;
     }
 
+
     /**
+     * @param  array  $aArgs
+     * @return bool
      * @throws Exception
      */
     public static function updateReceptionDateMessage(array $aArgs): bool
@@ -193,12 +217,18 @@ abstract class MessageExchangeModelAbstract
         } else {
             $msec = $parts[1];
         }
-        $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT) . str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
+        $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT) .
+            str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT) .
+            str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
 
         return $uniqueId;
     }
 
+    /**
+     * @param $args
+     * @return array|Exception[]|string[]
+     * @throws Exception
+     */
     public static function insertMessage($args = []): array
     {
         $messageObject = $args['data'];
@@ -298,7 +328,10 @@ abstract class MessageExchangeModelAbstract
         return ['messageId' => $messageObject->messageId];
     }
 
+
     /**
+     * @param  array  $args
+     * @return array
      * @throws Exception
      */
     public static function getUnitIdentifierByMessageId(array $args): array
@@ -316,7 +349,10 @@ abstract class MessageExchangeModelAbstract
         return $messages;
     }
 
+
     /**
+     * @param  array  $args
+     * @return array
      * @throws Exception
      */
     public static function getUnitIdentifierByResId(array $args): array
@@ -333,7 +369,10 @@ abstract class MessageExchangeModelAbstract
         return $messages;
     }
 
+
     /**
+     * @param  array  $args
+     * @return bool
      * @throws Exception
      */
     public static function insertUnitIdentifier(array $args): bool

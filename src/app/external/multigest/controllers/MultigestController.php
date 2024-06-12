@@ -43,8 +43,8 @@ use User\models\UserModel;
 class MultigestController
 {
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      */
     public function getConfiguration(Request $request, Response $response): Response
@@ -64,8 +64,8 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      */
     public function updateConfiguration(Request $request, Response $response): Response
@@ -97,8 +97,8 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      * @throws Exception
      */
@@ -138,8 +138,8 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      * @throws Exception
      */
@@ -157,8 +157,8 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      * @throws Exception
      */
@@ -184,7 +184,9 @@ class MultigestController
 
         foreach ($body['entities'] as $entity) {
             if (!Validator::notEmpty()->intVal()->validate($entity)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Body entities contains non integer values']);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Body entities contains non integer values'
+                ]);
             }
         }
         $entities = EntityModel::get(['select' => ['id'], 'where' => ['id in (?)'], 'data' => [$body['entities']]]);
@@ -203,7 +205,9 @@ class MultigestController
         $account = json_encode($account);
 
         EntityModel::update([
-            'postSet' => ['external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"],
+            'postSet' => [
+                'external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"
+            ],
             'where'   => ['id in (?)'],
             'data'    => [$body['entities']]
         ]);
@@ -212,9 +216,9 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
      * @return Response
      * @throws Exception
      */
@@ -248,9 +252,9 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
      * @return Response
      * @throws Exception
      */
@@ -285,7 +289,9 @@ class MultigestController
 
         foreach ($body['entities'] as $entity) {
             if (!Validator::notEmpty()->intVal()->validate($entity)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Body entities contains non integer values']);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Body entities contains non integer values'
+                ]);
             }
         }
         $entities = EntityModel::get(['select' => ['id'], 'where' => ['id in (?)'], 'data' => [$body['entities']]]);
@@ -298,9 +304,9 @@ class MultigestController
             'id'       => $args['id'],
             'label'    => $body['label'],
             'login'    => $body['login'],
-            'password' => empty($body['password']) ? $externalId['multigest']['password'] : PasswordController::encrypt(
-                ['dataToEncrypt' => $body['password']]
-            ),
+            'password' => empty($body['password']) ?
+                $externalId['multigest']['password'] :
+                PasswordController::encrypt(['dataToEncrypt' => $body['password']]),
             'sasId'    => $body['sasId']
         ];
         $account = json_encode($account);
@@ -312,7 +318,9 @@ class MultigestController
         ]);
 
         EntityModel::update([
-            'postSet' => ['external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"],
+            'postSet' => [
+                'external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"
+            ],
             'where'   => ['id in (?)'],
             'data'    => [$body['entities']]
         ]);
@@ -331,9 +339,9 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
      * @return Response
      * @throws Exception
      */
@@ -365,8 +373,8 @@ class MultigestController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
      * @throws Exception
      */
@@ -403,7 +411,7 @@ class MultigestController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return string[]|true
      * @throws Exception
      */
@@ -469,7 +477,7 @@ class MultigestController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return string[]|true
      * @throws Exception
      */
@@ -563,10 +571,10 @@ class MultigestController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) .
             $document['filename'];
         if (!is_file($pathToDocument)) {
             return ['errors' => 'Document not found on docserver', 'lang' => 'documentNotFoundOnDocserver'];
@@ -810,10 +818,10 @@ class MultigestController
                 continue;
             }
             $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $adrInfo['path']
-            ) .
+                    '#',
+                    DIRECTORY_SEPARATOR,
+                    $adrInfo['path']
+                ) .
                 $adrInfo['filename'];
             if (!is_file($pathToDocument)) {
                 continue;
@@ -940,9 +948,9 @@ class MultigestController
     }
 
     /**
-     * @param array $document
-     * @param string $field
-     * @param array $rawContacts
+     * @param  array  $document
+     * @param  string  $field
+     * @param  array  $rawContacts
      * @return mixed|string
      * @throws Exception
      */
@@ -972,7 +980,10 @@ class MultigestController
             return '';
         }
         if ($field == 'initiatorLabel' && !empty($document['initiator'])) {
-            $initiator = EntityModel::getByEntityId(['entityId' => $document['initiator'], 'select' => ['entity_label']]);
+            $initiator = EntityModel::getByEntityId([
+                'entityId' => $document['initiator'],
+                'select'   => ['entity_label']
+            ]);
             if (!empty($initiator)) {
                 return $initiator['entity_label'];
             }
@@ -1005,7 +1016,9 @@ class MultigestController
         if (str_starts_with($field, 'senderAddress_')) {
             $contactIndex = MultigestController::fieldNameToIndex($field);
             if (!empty($rawContacts[$contactIndex])) {
-                return ContactController::getFormattedContactWithAddress(['contact' => $rawContacts[$contactIndex]])['contact']['otherInfo'];
+                return ContactController::getFormattedContactWithAddress(
+                    ['contact' => $rawContacts[$contactIndex]]
+                )['contact']['otherInfo'];
             } else {
                 return '';
             }
