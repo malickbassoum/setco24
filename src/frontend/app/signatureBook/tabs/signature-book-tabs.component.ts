@@ -22,24 +22,28 @@ export class MaarchSbTabsComponent implements OnInit {
         public signatureBookService: SignatureBookService,
     ) {}
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         if (this.position === 'left') {
             this.signatureBookService.selectedAttachment.index = this.selectedId;
+            this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedAttachment.attachment);
         } else if (this.position === 'right') {
             this.signatureBookService.selectedDocToSign.index = this.selectedId;
+            this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedDocToSign.attachment);
         }
     }
 
-    selectDocument(i: number, attachment: AttachmentInterface): void {
+    async selectDocument(i: number, attachment: AttachmentInterface): Promise<void> {
         this.selectedId = i;
 
         if (this.position === 'left') {
             this.signatureBookService.toolBarActive = false;
             this.signatureBookService.selectedAttachment.index = i;
             this.signatureBookService.selectedAttachment.attachment = attachment;
+            this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(attachment);
         } else if (this.position === 'right') {
             this.signatureBookService.selectedDocToSign.index = i;
             this.signatureBookService.selectedDocToSign.attachment = attachment;
+            this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(attachment);
         }
 
         this.actionsService.emitActionWithData({

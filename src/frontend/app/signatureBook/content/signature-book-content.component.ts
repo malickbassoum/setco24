@@ -38,6 +38,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
+    blocOpened: boolean = true;
 
     constructor(
         public functionsService: FunctionsService,
@@ -136,6 +137,20 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 this.signatureBookService.docsToSign[this.currentIndexDocument].stamps = data.stamps;
             })
         ).subscribe();
+    }
+
+    getLabel(): string {
+        return !this.functionsService.empty(this.documentData?.chrono)
+            ? `${this.documentData?.chrono}: ${this.documentData?.title}`
+            : `${this.documentData?.title}`;
+    }
+
+    getTitle(): string {
+        if (this.documentType === 'attachments') {
+            return `${this.getLabel()} (${this.documentData.typeLabel})`;
+        } else if (this.documentType === 'resources') {
+            return `${this.getLabel()}`;
+        }
     }
 
     loadContent(): Promise<boolean> {
