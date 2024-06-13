@@ -61,6 +61,7 @@ export class SelectedAttachment implements SelectedAttachmentInterface {
 }
 
 export interface  SignatureBookContentHeaderInterface {
+    typistId: number;
     typistLabel: string;
     creationDate: string;
     format: string;
@@ -68,6 +69,7 @@ export interface  SignatureBookContentHeaderInterface {
 }
 
 export class SignatureBookContentHeader implements SignatureBookContentHeaderInterface {
+    typistId: number = null;
     typistLabel: string = '';
     creationDate: string = '';
     format: string = '';

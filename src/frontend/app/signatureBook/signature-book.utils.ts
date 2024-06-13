@@ -1,7 +1,11 @@
 import { Attachment } from "@models/attachment.model";
 import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
 
-// Helper function to map attachment data
+/**
+ * Helper function to map attachment data
+ * @param data
+ * @returns Attachment
+ */
 export function mapAttachment(data: any): Attachment {
     return new Attachment({
         resId: data.resId,
@@ -21,8 +25,14 @@ export function mapAttachment(data: any): Attachment {
     });
 }
 
+/**
+ * Helper function to map content header data
+ * @param data
+ * @returns SignatureBookContentHeader
+ */
 export function mapFileInfo(data: { creationDate: string, user: { id: number, label: string }, document: { format: string, version: number } }): SignatureBookContentHeaderInterface {
     return new SignatureBookContentHeader ({
+        typistId: data.user.id,
         typistLabel: data.user.label,
         creationDate: data.creationDate,
         format: data.document.format,
