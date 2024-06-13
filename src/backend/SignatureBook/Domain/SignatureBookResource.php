@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
-use DateTimeInterface;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
