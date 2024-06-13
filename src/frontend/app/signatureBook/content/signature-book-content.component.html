@@ -1,7 +1,7 @@
 <div *ngIf="documentData && documentData.fileInformation !== null" class="resource-info" [class.banner-opened]="blocOpened" [class.banner-closed]="!blocOpened">
     <div *ngIf="documentData" class="title"
         [title]="getTitle()">
-        <button mat-icon-button tabindex="1" style="font-size: 23px; left: 8px; bottom: 1px;"
+        <button mat-icon-button tabindex="1" class="mat-icon-square"
             [title]="(!blocOpened ? 'lang.showInformationsBlock' : 'lang.hideInformationsBlock') | translate"
             (click)="blocOpened = !blocOpened; $event.stopPropagation()">
             <mat-icon class="far" [class.fa-plus-square]="!blocOpened" [class.fa-minus-square]="blocOpened"></mat-icon>
