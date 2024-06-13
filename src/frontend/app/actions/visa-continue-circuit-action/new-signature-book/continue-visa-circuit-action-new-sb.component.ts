@@ -217,7 +217,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     setPluginData(): MaarchPluginFortifyInterface {
-        if (this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]['mode'] === 'visa') {
+        if (this.data.resId.length === 1 && this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]['mode'] === 'visa') {
             this.parameters.digitalCertificate = false;
         }
         const data: MaarchPluginFortifyInterface = {
