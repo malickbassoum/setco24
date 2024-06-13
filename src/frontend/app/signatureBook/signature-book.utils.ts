@@ -1,6 +1,5 @@
-import { Attachment, AttachmentInterface } from "@models/attachment.model";
+import { Attachment } from "@models/attachment.model";
 import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
-import { SignatureBookService } from "./signature-book.service";
 
 // Helper function to map attachment data
 export function mapAttachment(data: any): Attachment {
@@ -18,15 +17,15 @@ export function mapAttachment(data: any): Attachment {
         stamps: [],
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,
-        fileInformation: null
+        fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null
     });
 }
 
-export async function mapFileInfo(data: any, attachment:AttachmentInterface, service: SignatureBookService): Promise<SignatureBookContentHeaderInterface> {
+export function mapFileInfo(data: { creationDate: string, user: { id: number, label: string }, document: { format: string, version: number } }): SignatureBookContentHeaderInterface {
     return new SignatureBookContentHeader ({
-        typistLabel: data.typistLabel,
+        typistLabel: data.user.label,
         creationDate: data.creationDate,
-        format: data.format,
-        version: data.relation ? data.relation : await service.getFileVersion(attachment.resId)
+        format: data.document.format,
+        version: data.document.version
     });
 }

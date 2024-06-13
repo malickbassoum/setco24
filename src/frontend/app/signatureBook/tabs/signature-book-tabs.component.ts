@@ -22,32 +22,24 @@ export class MaarchSbTabsComponent implements OnInit {
         public signatureBookService: SignatureBookService,
     ) {}
 
-    async ngOnInit(): Promise<void> {
+    ngOnInit(): void {
         if (this.position === 'left') {
             this.signatureBookService.selectedAttachment.index = this.selectedId;
-            if (this.signatureBookService.selectedAttachment.attachment) {
-                this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedAttachment.attachment);
-            }
         } else if (this.position === 'right') {
             this.signatureBookService.selectedDocToSign.index = this.selectedId;
-            if (this.signatureBookService.selectedDocToSign.attachment) {
-                this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedDocToSign.attachment);
-            }
         }
     }
 
-    async selectDocument(i: number, attachment: AttachmentInterface): Promise<void> {
+    selectDocument(i: number, attachment: AttachmentInterface): void {
         this.selectedId = i;
 
         if (this.position === 'left') {
             this.signatureBookService.toolBarActive = false;
             this.signatureBookService.selectedAttachment.index = i;
             this.signatureBookService.selectedAttachment.attachment = attachment;
-            this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(attachment);
         } else if (this.position === 'right') {
             this.signatureBookService.selectedDocToSign.index = i;
             this.signatureBookService.selectedDocToSign.attachment = attachment;
-            this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(attachment);
         }
 
         this.actionsService.emitActionWithData({
