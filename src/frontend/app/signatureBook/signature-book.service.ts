@@ -1,13 +1,13 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Attachment, AttachmentInterface } from "@models/attachment.model";
+import { Attachment } from "@models/attachment.model";
 import { ResourcesList } from "@models/resources-list.model";
 import { FiltersListService } from "@service/filtersList.service";
 import { HeaderService } from "@service/header.service";
 import { NotificationService } from "@service/notification/notification.service";
 import { catchError, map, of, tap } from "rxjs";
-import { mapAttachment, mapFileInfo } from "./signature-book.utils";
-import { SignatureBookConfig, SignatureBookConfigInterface, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
+import { mapAttachment } from "./signature-book.utils";
+import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { SelectedAttachment } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
 import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
@@ -221,53 +221,5 @@ export class SignatureBookService {
 
 
         return this.selectedResources;
-    }
-
-    getContentHeaderInfo(attachment: AttachmentInterface): Promise<SignatureBookContentHeaderInterface> {
-        return new Promise((resolve) => {
-            const type: string = attachment.isAttachment ? 'attachments' : 'resources';
-            if (type === 'attachments') {
-                this.http.get(`../rest/${type}/${attachment.resId}`).pipe(
-                    tap(async (data: any) => {
-                        const fileInformation: SignatureBookContentHeaderInterface = await mapFileInfo(data, attachment, this);
-                        resolve(fileInformation);
-                    }),
-                    catchError((err: any) => {
-                        this.notifications.handleSoftErrors(err);
-                        resolve(null);
-                        return of(false);
-                    })
-                ).subscribe();
-            } else {
-                this.http.get(`../rest/${type}/${attachment.resId}/fileInformation`).pipe(
-                    map((data: any) => data.information),
-                    tap(async (data: any) => {
-                        const fileInformation: SignatureBookContentHeaderInterface = await mapFileInfo(data, attachment, this);
-                        resolve(fileInformation);
-                    }),
-                    catchError((err: any) => {
-                        this.notifications.handleSoftErrors(err);
-                        resolve(null);
-                        return of(false);
-                    })
-                ).subscribe();
-            }
-        });
-    }
-
-    getFileVersion(resId: number): Promise<number> {
-        return new Promise((resolve) => {
-            this.http.get(`../rest/resources/${resId}/versionsInformations`).pipe(
-                map((data: any) => data.PDF),
-                tap((result: number[]) => {
-                    resolve(result[result.length - 1]);
-                }),
-                catchError((err: any) => {
-                    this.notifications.handleSoftErrors(err);
-                    resolve(null);
-                    return of(false);
-                })
-            ).subscribe();
-        });
     }
 }
