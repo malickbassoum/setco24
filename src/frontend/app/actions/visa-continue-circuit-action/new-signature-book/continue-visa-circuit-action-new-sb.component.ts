@@ -226,20 +226,20 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             translate: this.translate,
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
+                isUnitSignature: this.data.resIds.length === 1,
                 resources: this.data.resource.docsToSign,
                 sender: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
-                visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)),
-                isUnitSignature: this.data.resId.length === 1
+                visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate))
             },
         };
         return data;
     }
 
     canShowDigitalCertificate(): boolean {
-        if (this.data.resource.docsToSign.length === 1) {
+        if (this.data.resIds.length === 1) {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign'
         }
         return true;
