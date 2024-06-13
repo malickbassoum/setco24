@@ -14,8 +14,10 @@
 
 namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\DocumentStorage\Domain\Document;
 
 interface AttachmentInterface
 {
@@ -34,10 +36,10 @@ interface AttachmentInterface
      */
     public function getTitle(): ?string;
 
-    /**
-     * @return string|null
-     */
     public function getChrono(): ?string;
+
+    public function getDocument(): Document;
+    public function setDocument(Document $document): self;
 
     /**
      * @return UserInterface
@@ -84,4 +86,10 @@ interface AttachmentInterface
      * @return self
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
+    public function getVersion(): int;
+    public function setVersion(int $version): self;
+    public function getCreationDate(): DateTimeImmutable;
+    public function setCreationDate(DateTimeImmutable $date): self;
+    public function getModificationDate(): DateTimeImmutable;
+    public function setModificationDate(DateTimeImmutable $date): self;
 }

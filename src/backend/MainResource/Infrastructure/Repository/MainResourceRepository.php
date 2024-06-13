@@ -16,10 +16,11 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 
+use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -28,16 +29,17 @@ use Resource\models\ResModel;
 class MainResourceRepository implements MainResourceRepositoryInterface
 {
     /**
-     * @param UserFactoryInterface $userFactory
+     * @param UserRepositoryInterface $userRepository
      */
     public function __construct(
-        private readonly UserFactoryInterface $userFactory
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
     /**
      * @param int $resId
-     * @return MainResourceInterface|null
+     *
+     * @return ?MainResourceInterface
      * @throws Exception
      */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
@@ -48,7 +50,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             return null;
         }
 
-        $typist = $this->userFactory->createUserFromArray(['id' => $resource['typist']]);
+        $typist = $this->userRepository->getUserById((int)$resource['typist']);
 
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
@@ -68,6 +70,10 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setTypist($typist)
             ->setDocument($document)
             ->setIntegration($integration)
-            ->setExternalDocumentId($externalDocumentId);
+            ->setExternalDocumentId($externalDocumentId)
+            ->setIntegration($integration)
+            ->setVersion($resource['version'])
+            ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
+            ->setModificationDate(new DateTimeImmutable($resource['modification_date']));
     }
 }
