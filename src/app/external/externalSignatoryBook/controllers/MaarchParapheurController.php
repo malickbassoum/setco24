@@ -54,7 +54,7 @@ use ZipArchive;
 class MaarchParapheurController
 {
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return array
      * @throws Exception
      */
@@ -68,7 +68,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -91,7 +91,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return array|string[]
      * @throws CrossReferenceException
      * @throws FilterException
@@ -374,10 +374,10 @@ class MaarchParapheurController
                             return ['error' => 'Docserver does not exist ' . $adrInfo['docserver_id']];
                         }
                         $filePath = $docserverInfo['path_template'] . str_replace(
-                                '#',
-                                '/',
-                                $adrInfo['path']
-                            ) .
+                            '#',
+                            '/',
+                            $adrInfo['path']
+                        ) .
                             $adrInfo['filename'];
                         $docserverType = DocserverTypeModel::getById(
                             ['id' => $docserverInfo['docserver_type_id'], 'select' => ['fingerprint_mode']]
@@ -437,10 +437,10 @@ class MaarchParapheurController
                         return ['error' => 'Docserver does not exist ' . $adrInfo['docserver_id']];
                     }
                     $filePath = $docserverInfo['path_template'] . str_replace(
-                            '#',
-                            '/',
-                            $adrInfo['path']
-                        ) .
+                        '#',
+                        '/',
+                        $adrInfo['path']
+                    ) .
                         $adrInfo['filename'];
 
                     $encodedZipDocument = MaarchParapheurController::createZip(
@@ -747,9 +747,9 @@ class MaarchParapheurController
             } else {
                 $curlResponse = CurlModel::exec([
                     'url'       => rtrim(
-                            $aArgs['config']['data']['url'],
-                            '/'
-                        ) . '/rest/users/' . $value['userId'],
+                        $aArgs['config']['data']['url'],
+                        '/'
+                    ) . '/rest/users/' . $value['userId'],
                     'basicAuth' => [
                         'user'     => $aArgs['config']['data']['userId'],
                         'password' => $aArgs['config']['data']['password']
@@ -777,7 +777,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      */
     public static function setMetadata(array $args = []): array
@@ -801,7 +801,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return string
      */
     public static function createZip(array $aArgs): string
@@ -827,7 +827,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -846,7 +846,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return array
      * @throws Exception
      */
@@ -963,7 +963,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -971,9 +971,9 @@ class MaarchParapheurController
     {
         $response = CurlModel::exec([
             'url'       => rtrim(
-                    $args['config']['data']['url'],
-                    '/'
-                ) . '/rest/documents/' . $args['documentId'] .
+                $args['config']['data']['url'],
+                '/'
+            ) . '/rest/documents/' . $args['documentId'] .
                 '/workflow',
             'basicAuth' => [
                 'user'     => $args['config']['data']['userId'],
@@ -990,7 +990,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -998,9 +998,9 @@ class MaarchParapheurController
     {
         $response = CurlModel::exec([
             'url'       => rtrim(
-                    $args['config']['data']['url'],
-                    '/'
-                ) . '/rest/documents/' . $args['documentId'] .
+                $args['config']['data']['url'],
+                '/'
+            ) . '/rest/documents/' . $args['documentId'] .
                 '/proof?onlyProof=true',
             'basicAuth' => [
                 'user'     => $args['config']['data']['userId'],
@@ -1013,7 +1013,7 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -1022,9 +1022,9 @@ class MaarchParapheurController
         $type = $args['status'] == 'validated' ? '?type=esign' : '';
         $response = CurlModel::exec([
             'url'       => rtrim(
-                    $args['config']['data']['url'],
-                    '/'
-                ) . '/rest/documents/' . $args['documentId'] .
+                $args['config']['data']['url'],
+                '/'
+            ) . '/rest/documents/' . $args['documentId'] .
                 '/content' . $type,
             'basicAuth' => [
                 'user'     => $args['config']['data']['userId'],
@@ -1078,9 +1078,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1129,9 +1129,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1213,9 +1213,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1306,10 +1306,11 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public static function unlinkUserToMaarchParapheur(Request $request, Response $response, array $aArgs): Response
     {
@@ -1338,9 +1339,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1416,9 +1417,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1459,10 +1460,10 @@ class MaarchParapheurController
                 $signaturesId = [];
                 foreach ($userSignatures as $value) {
                     $pathToSignature = $docserver['path_template'] . str_replace(
-                            '#',
-                            '/',
-                            $value['signature_path']
-                        ) .
+                        '#',
+                        '/',
+                        $value['signature_path']
+                    ) .
                         $value['signature_file_name'];
                     if (is_file($pathToSignature)) {
                         $base64 = base64_encode(file_get_contents($pathToSignature));
@@ -1531,9 +1532,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -1616,9 +1617,9 @@ class MaarchParapheurController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */

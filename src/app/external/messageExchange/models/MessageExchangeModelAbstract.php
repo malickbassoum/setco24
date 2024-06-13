@@ -24,9 +24,8 @@ use Docserver\controllers\DocserverController;
 
 abstract class MessageExchangeModelAbstract
 {
-
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -36,13 +35,13 @@ abstract class MessageExchangeModelAbstract
         ValidatorModel::intType($args, ['limit', 'offset']);
 
         $emails = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['message_exchange'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'offset'    => empty($args['offset']) ? 0 : $args['offset'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['message_exchange'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'offset'   => empty($args['offset']) ? 0 : $args['offset'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $emails;
@@ -50,11 +49,11 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array
      * @throws Exception
      */
-    public static function getMessageByReference($aArgs = []) : array
+    public static function getMessageByReference(array $aArgs = []): array
     {
         ValidatorModel::notEmpty($aArgs, ['reference']);
         ValidatorModel::arrayType($aArgs, ['orderBy']);
@@ -76,20 +75,20 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array
      * @throws Exception
      */
-    public static function getMessageByIdentifier($aArgs = []) : array
+    public static function getMessageByIdentifier(array $aArgs = []): array
     {
         ValidatorModel::notEmpty($aArgs, ['messageId']);
 
         $aReturn = DatabaseModel::select(
             [
-            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'  => ['message_exchange'],
-            'where'  => ['message_id = ?'],
-            'data'   => [$aArgs['messageId']]
+                'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+                'table'  => ['message_exchange'],
+                'where'  => ['message_id = ?'],
+                'data'   => [$aArgs['messageId']]
             ]
         );
 
@@ -102,21 +101,21 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return bool
      * @throws Exception
      */
     public static function updateStatusMessage(array $aArgs): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['status','messageId']);
+        ValidatorModel::notEmpty($aArgs, ['status', 'messageId']);
 
         DatabaseModel::update([
-            'table'     => 'message_exchange',
-            'set'       => [
-                'status'     => $aArgs['status']
+            'table' => 'message_exchange',
+            'set'   => [
+                'status' => $aArgs['status']
             ],
-            'where'     => ['message_id = ?'],
-            'data'      => [$aArgs['messageId']]
+            'where' => ['message_id = ?'],
+            'data'  => [$aArgs['messageId']]
         ]);
 
         return true;
@@ -124,7 +123,7 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      * @throws Exception
      */
@@ -144,7 +143,7 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      * @throws Exception
      */
@@ -164,21 +163,21 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return bool
      * @throws Exception
      */
     public static function updateOperationDateMessage(array $aArgs): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['operation_date','message_id']);
+        ValidatorModel::notEmpty($aArgs, ['operation_date', 'message_id']);
 
         DatabaseModel::update([
-            'table'     => 'message_exchange',
-            'set'       => [
+            'table' => 'message_exchange',
+            'set'   => [
                 'operation_date' => $aArgs['operation_date']
             ],
-            'where'     => ['message_id = ?'],
-            'data'      => [$aArgs['message_id']]
+            'where' => ['message_id = ?'],
+            'data'  => [$aArgs['message_id']]
         ]);
 
         return true;
@@ -186,32 +185,33 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return bool
      * @throws Exception
      */
     public static function updateReceptionDateMessage(array $aArgs): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['reception_date','message_id']);
+        ValidatorModel::notEmpty($aArgs, ['reception_date', 'message_id']);
 
         DatabaseModel::update([
-            'table'     => 'message_exchange',
-            'set'       => [
+            'table' => 'message_exchange',
+            'set'   => [
                 'reception_date' => $aArgs['reception_date']
             ],
-            'where'     => ['message_id = ?'],
-            'data'      => [$aArgs['message_id']]
+            'where' => ['message_id = ?'],
+            'data'  => [$aArgs['message_id']]
         ]);
 
         return true;
     }
 
     /*** Generates a local unique identifier
-    @return string The unique id*/
+     * @return string The unique id
+     */
     public static function generateUniqueId(): string
     {
         $parts = explode('.', microtime(true));
-        $sec   = $parts[0];
+        $sec = $parts[0];
         if (!isset($parts[1])) {
             $msec = 0;
         } else {
@@ -225,16 +225,16 @@ abstract class MessageExchangeModelAbstract
     }
 
     /**
-     * @param $args
+     * @param array $args
      * @return array|Exception[]|string[]
      * @throws Exception
      */
-    public static function insertMessage($args = []): array
+    public static function insertMessage(array $args = []): array
     {
         $messageObject = $args['data'];
-        $type          = $args['type'];
-        $aArgs         = $args['dataExtension'];
-        $userId        = $args['userId'];
+        $type = $args['type'];
+        $aArgs = $args['dataExtension'];
+        $userId = $args['userId'];
 
         if (empty($messageObject->messageId)) {
             $messageObject->messageId = self::generateUniqueId();
@@ -268,19 +268,19 @@ abstract class MessageExchangeModelAbstract
             $resource = file_get_contents($filePath);
             $pathInfo = pathinfo($filePath);
             $storeResult = DocserverController::storeResourceOnDocServer([
-                'collId'            => 'archive_transfer_coll',
-                'docserverTypeId'   => 'ARCHIVETRANSFER',
-                'encodedResource'   => base64_encode($resource),
-                'format'            => $pathInfo['extension']
+                'collId'          => 'archive_transfer_coll',
+                'docserverTypeId' => 'ARCHIVETRANSFER',
+                'encodedResource' => base64_encode($resource),
+                'format'          => $pathInfo['extension']
             ]);
 
             if (!empty($storeResult['errors'])) {
                 return ['error' => $storeResult['errors']];
             }
             $docserverId = $storeResult['docserver_id'];
-            $filepath    = $storeResult['destination_dir'];
-            $filename    = $storeResult['file_destination_name'];
-            $docserver   = DocserverModel::getByDocserverId(['docserverId' => $docserverId]);
+            $filepath = $storeResult['destination_dir'];
+            $filename = $storeResult['file_destination_name'];
+            $docserver = DocserverModel::getByDocserverId(['docserverId' => $docserverId]);
 
             $docserverType = DocserverTypeModel::getById([
                 'id' => $docserver['docserver_type_id']
@@ -320,7 +320,7 @@ abstract class MessageExchangeModelAbstract
                     'fingerprint'                  => $fingerprint ?? null,
                     'filesize'                     => $filesize ?? null
                 ]
-                ]);
+            ]);
         } catch (Exception $e) {
             return ['error' => $e];
         }
@@ -330,7 +330,7 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -340,18 +340,18 @@ abstract class MessageExchangeModelAbstract
         ValidatorModel::stringType($args, ['messageId']);
 
         $messages = DatabaseModel::select([
-                'select' => empty($args['select']) ? ['*'] : $args['select'],
-                'table'  => ['unit_identifier'],
-                'where'  => ['message_id = ?'],
-                'data'   => [$args['messageId']]
-            ]);
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['unit_identifier'],
+            'where'  => ['message_id = ?'],
+            'data'   => [$args['messageId']]
+        ]);
 
         return $messages;
     }
 
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -360,18 +360,18 @@ abstract class MessageExchangeModelAbstract
         ValidatorModel::notEmpty($args, ['resId']);
 
         $messages = DatabaseModel::select([
-                'select' => empty($args['select']) ? ['*'] : $args['select'],
-                'table'  => ['unit_identifier'],
-                'where'  => ['res_id = ?'],
-                'data'   => [$args['resId']]
-            ]);
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['unit_identifier'],
+            'where'  => ['res_id = ?'],
+            'data'   => [$args['resId']]
+        ]);
 
         return $messages;
     }
 
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      * @throws Exception
      */
@@ -384,10 +384,10 @@ abstract class MessageExchangeModelAbstract
         $messages = DatabaseModel::insert([
             'table'         => 'unit_identifier',
             'columnsValues' => [
-                'message_id'   => $args['messageId'],
-                'tablename'    => $args['tableName'],
-                'res_id'       => $args['resId'],
-                'disposition'  => $args['disposition'] ?? null
+                'message_id'  => $args['messageId'],
+                'tablename'   => $args['tableName'],
+                'res_id'      => $args['resId'],
+                'disposition' => $args['disposition'] ?? null
             ]
         ]);
 

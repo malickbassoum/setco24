@@ -43,8 +43,8 @@ use User\models\UserModel;
 class MultigestController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function getConfiguration(Request $request, Response $response): Response
@@ -64,8 +64,8 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function updateConfiguration(Request $request, Response $response): Response
@@ -97,8 +97,8 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -138,8 +138,8 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -157,8 +157,8 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -216,9 +216,9 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -252,9 +252,9 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -339,9 +339,9 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -373,8 +373,8 @@ class MultigestController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -411,7 +411,7 @@ class MultigestController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string[]|true
      * @throws Exception
      */
@@ -477,7 +477,7 @@ class MultigestController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string[]|true
      * @throws Exception
      */
@@ -571,10 +571,10 @@ class MultigestController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $document['path']
-            ) .
+            '#',
+            DIRECTORY_SEPARATOR,
+            $document['path']
+        ) .
             $document['filename'];
         if (!is_file($pathToDocument)) {
             return ['errors' => 'Document not found on docserver', 'lang' => 'documentNotFoundOnDocserver'];
@@ -818,10 +818,10 @@ class MultigestController
                 continue;
             }
             $pathToDocument = $docserver['path_template'] . str_replace(
-                    '#',
-                    DIRECTORY_SEPARATOR,
-                    $adrInfo['path']
-                ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $adrInfo['path']
+            ) .
                 $adrInfo['filename'];
             if (!is_file($pathToDocument)) {
                 continue;
@@ -948,9 +948,9 @@ class MultigestController
     }
 
     /**
-     * @param  array  $document
-     * @param  string  $field
-     * @param  array  $rawContacts
+     * @param array $document
+     * @param string $field
+     * @param array $rawContacts
      * @return mixed|string
      * @throws Exception
      */

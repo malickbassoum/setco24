@@ -25,9 +25,9 @@ use SrcCore\models\CoreConfigModel;
 class AnnuaryController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -172,8 +172,9 @@ class AnnuaryController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function deleteEntityToOrganization(array $args): array
     {
@@ -278,7 +279,7 @@ class AnnuaryController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -371,7 +372,7 @@ class AnnuaryController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      */
     public static function isSiretNumber(array $args): bool
@@ -409,7 +410,7 @@ class AnnuaryController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|string[]
      * @throws Exception
      */
