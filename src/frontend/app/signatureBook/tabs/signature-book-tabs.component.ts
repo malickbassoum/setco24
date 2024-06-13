@@ -25,10 +25,14 @@ export class MaarchSbTabsComponent implements OnInit {
     async ngOnInit(): Promise<void> {
         if (this.position === 'left') {
             this.signatureBookService.selectedAttachment.index = this.selectedId;
-            this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedAttachment.attachment);
+            if (this.signatureBookService.selectedAttachment.attachment) {
+                this.signatureBookService.selectedAttachment.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedAttachment.attachment);
+            }
         } else if (this.position === 'right') {
             this.signatureBookService.selectedDocToSign.index = this.selectedId;
-            this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedDocToSign.attachment);
+            if (this.signatureBookService.selectedDocToSign.attachment) {
+                this.signatureBookService.selectedDocToSign.attachment.fileInformation = await this.signatureBookService.getContentHeaderInfo(this.signatureBookService.selectedDocToSign.attachment);
+            }
         }
     }
 
