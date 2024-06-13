@@ -48,9 +48,7 @@ class StoreSignedResource
                 );
                 $this->resourceToSignRepository->setNewVersionForAttachment(
                     $id,
-                    (int)$attachment['relation'] + 1,
-                    $attachment['origin'],
-                    $attachment['origin_id'] ?? $signedResource->getResIdSigned()
+                    (int)$attachment['relation'] + 1
                 );
             }
 

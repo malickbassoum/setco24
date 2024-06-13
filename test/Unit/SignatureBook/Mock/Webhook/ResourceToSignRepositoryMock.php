@@ -113,7 +113,7 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->attachmentUpdated = true;
     }
 
-    public function setNewVersionForAttachment(int $resId, int $numVersion, ?string $origin, ?int $originId): void
+    public function setNewVersionForAttachment(int $resId, int $numVersion): void
     {
         $this->newVersionAttachmentSet = true;
         $this->numNewVersionAttachment = $numVersion;

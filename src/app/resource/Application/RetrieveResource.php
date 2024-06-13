@@ -84,7 +84,6 @@ class RetrieveResource
         $format = $document->getFormat();
         $subject = $document->getSubject();
         $creatorId = $document->getTypist();
-        $externalId = $document->getExternalId();
 
         $document = $this->getConvertedResourcePdfById($resId);
 
@@ -108,7 +107,7 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        if ($this->environment->isNewInternalParapheurEnabled() && !empty($externalId)) {
+        if ($this->environment->isNewInternalParapheurEnabled()) {
             $watermark = false;
         }
 
