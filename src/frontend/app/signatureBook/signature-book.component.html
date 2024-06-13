@@ -43,6 +43,8 @@
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"
                             style="display: contents;"
+                            [blocOpened]="showLeftContentHeader"
+                            (blocUpdated)="setBlocValue($event, 'leftContent')"
                         ></app-maarch-sb-content>
                     </div>
                 </div>
@@ -56,6 +58,8 @@
                                 <app-maarch-sb-content *ngIf="!loadingDocsToSign"
                                     position="right"
                                     style="display: contents;"
+                                    [blocOpened]="showRightContentHeader"
+                                    (blocUpdated)="setBlocValue($event, 'rightContent')"
                                 ></app-maarch-sb-content>
                                 <app-maarch-sb-actions
                                     *ngIf="!loadingDocsToSign"
