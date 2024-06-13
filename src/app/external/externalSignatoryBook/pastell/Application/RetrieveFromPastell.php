@@ -97,7 +97,9 @@ class RetrieveFromPastell
                         $title = $documentType == 'resLetterbox' ? $value['subject'] : $value['title'];
                         $this->documentLink->removeExternalLink($value['res_id'], $title, $type, $value['external_id']);
                     } catch (Throwable $th) {
-                        $errors[$key] = "[SCRIPT] Failed to remove document link: MaarchCourrier docId {$value['res_id']}, document type $type, parapheur docId {$value['external_id']}";
+                        $errors[$key] = "[SCRIPT] Failed to remove document link: " .
+                            "MaarchCourrier docId {$value['res_id']}, document type $type," .
+                            " parapheur docId {$value['external_id']}";
                         $errors[$key] .= ". Error: {$th->getMessage()}.";
                     }
                 }
