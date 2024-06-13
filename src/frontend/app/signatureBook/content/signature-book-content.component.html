@@ -1,7 +1,11 @@
-<div *ngIf="documentData && documentData.fileInformation !== null" class="resource-info" [class.banner-opened]="blocOpened" [class.banner-closed]="!blocOpened">
+<div *ngIf="documentData" class="resource-info" [class.banner-opened]="blocOpened" [class.banner-closed]="!blocOpened">
     <div *ngIf="documentData" class="title"
-        [title]="getTitle()">
-        <button mat-icon-button tabindex="1" class="mat-icon-square"
+        [title]="getTitle()"
+        [attr.aria-label]="getTitle()">
+        <button *ngIf="documentData.fileInformation !== null"
+            mat-icon-button
+            tabindex="1"
+            class="mat-icon-square"
             [title]="(!blocOpened ? 'lang.showInformationsBlock' : 'lang.hideInformationsBlock') | translate"
             (click)="blocOpened = !blocOpened; $event.stopPropagation()">
             <mat-icon class="far" [class.fa-plus-square]="!blocOpened" [class.fa-minus-square]="blocOpened"></mat-icon>
@@ -10,23 +14,31 @@
         <small class="subSubject" [title]="documentData?.typeLabel">{{documentData?.typeLabel}}</small>
         <div *ngIf="blocOpened" class="title-divider"></div>
     </div>
-    <div class="content">
-        <div class="content-item" [title]="('lang.createdBy' | translate) + ' : ' + documentData.fileInformation.typistLabel">
+    <div *ngIf="documentData.fileInformation !== null" class="content">
+        <div class="content-item"
+            [title]="('lang.createdBy' | translate) + ' : ' + documentData.fileInformation.typistLabel"
+            [attr.aria-label]="('lang.createdBy' | translate) + ' : ' + documentData.fileInformation.typistLabel">
             <div>{{'lang.createdBy' | translate}}</div>
             <div class="content-item-value">{{ documentData.fileInformation.typistLabel }}</div>
         </div>
 
-        <div class="content-item" [title]="('lang.creationDate' | translate) + ' : ' + (documentData.fileInformation.creationDate | fullDate)">
+        <div class="content-item"
+            [title]="('lang.creationDate' | translate) + ' : ' + (documentData.fileInformation.creationDate | fullDate)"
+            [attr.aria-label]="('lang.creationDate' | translate) + ' : ' + (documentData.fileInformation.creationDate | fullDate)">
             <div>{{'lang.creationDate' | translate}}</div>
             <div class="content-item-value" style="width: 220px;">{{ documentData.fileInformation.creationDate | fullDate }}</div>
         </div>
 
-        <div class="content-item" [title]="('lang.version' | translate) + ' : ' + documentData.fileInformation.version">
+        <div class="content-item"
+            [title]="('lang.version' | translate) + ' : ' + documentData.fileInformation.version"
+            [attr.aria-label]="('lang.version' | translate) + ' : ' + documentData.fileInformation.version">
             <div>{{'lang.version' | translate}}</div>
             <div class="content-item-value">{{ documentData.fileInformation.version }}</div>
         </div>
 
-        <div class="content-item" style="margin-right: -70px;" [title]="('lang.format' | translate) + ' : ' + documentData.fileInformation.format">
+        <div class="content-item" style="margin-right: -70px;"
+            [title]="('lang.format' | translate) + ' : ' + documentData.fileInformation.format"
+            [attr.aria-label]="('lang.format' | translate) + ' : ' + documentData.fileInformation.format">
             <div>{{'lang.format' | translate}}</div>
             <div class="content-item-value">{{ documentData.fileInformation.format }}</div>
         </div>
