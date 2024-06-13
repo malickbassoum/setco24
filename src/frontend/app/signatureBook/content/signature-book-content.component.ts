@@ -20,8 +20,10 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() position: 'left' | 'right' = 'right';
+    @Input() blocOpened: boolean = false;
 
     @Output() documentChangeEnd = new EventEmitter<any>();
+    @Output() blocUpdated = new EventEmitter<boolean>();
 
     subscription: Subscription;
 
@@ -38,7 +40,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
-    blocOpened: boolean = false;
 
     constructor(
         public functionsService: FunctionsService,
@@ -116,6 +117,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.blocUpdated.emit(this.blocOpened)
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
         this.subscriptionDocument?.unsubscribe();

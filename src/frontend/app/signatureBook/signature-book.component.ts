@@ -46,6 +46,9 @@ export class SignatureBookComponent implements OnDestroy {
     canGoToPrevious: boolean = false;
     hidePanel: boolean = true;
 
+    showRightContentHeader: boolean = false;
+    showLeftContentHeader: boolean = false;
+
     constructor(
         public http: HttpClient,
         public signatureBookService: SignatureBookService,
@@ -178,5 +181,16 @@ export class SignatureBookComponent implements OnDestroy {
 
     docsToSignUpdated(updatedDocsToSign: Attachment[]): void {
         this.docsToSign = updatedDocsToSign;
+    }
+
+    setBlocValue(value: boolean, target: string = 'leftContent' || 'rightContent'): void {
+        /**
+         * Get the last banner position after navigation
+         */
+        if (target === 'leftContent') {
+            this.showLeftContentHeader = value;
+        } else {
+            this.showRightContentHeader = value;
+        }
     }
 }
