@@ -38,4 +38,7 @@ interface AttachmentInterface
     public function isSignable(): bool;
     public function getFilename(): ?string;
     public function getFileFormat(): ?string;
+    public function getExternalId(): ?array;
+    public function getRecipientId(): ?int;
+    public function getRecipientType(): ?string;
 }

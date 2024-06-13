@@ -22,4 +22,10 @@ interface AttachmentRepositoryInterface
      * @return AttachmentInterface[]
      */
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array;
+
+    /**
+     * @param  int  $resId
+     * @return AttachmentInterface
+     */
+    public function getAttachmentByResId(int $resId): AttachmentInterface;
 }

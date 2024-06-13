@@ -31,6 +31,9 @@ class Attachment implements AttachmentInterface
     private int $relation;
     private AttachmentType $type;
     private Document $document;
+    private ?array $externalId;
+    private ?int $recipientId;
+    private ?string $recipientType;
 
     public function getResId(): int
     {
@@ -143,5 +146,37 @@ class Attachment implements AttachmentInterface
     public function getFileFormat(): ?string
     {
         return $this->document->getFileExtension();
+    }
+
+    public function getExternalId(): ?array
+    {
+        return $this->externalId;
+    }
+    public function setExternalId(?array $externalId): Attachment
+    {
+        $this->externalId = $externalId;
+        return $this;
+    }
+
+    public function getRecipientId(): ?int
+    {
+        return $this->recipientId;
+    }
+
+    public function setRecipientId(int $recipientId): Attachment
+    {
+        $this->recipientId = $recipientId;
+        return $this;
+    }
+
+    public function getRecipientType(): ?string
+    {
+        return $this->recipientType;
+    }
+
+    public function setRecipientType(string $recipientType): Attachment
+    {
+        $this->recipientType = $recipientType;
+        return $this;
     }
 }

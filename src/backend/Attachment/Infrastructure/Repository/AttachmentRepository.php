@@ -21,6 +21,7 @@ use Attachment\models\AttachmentTypeModel;
 use Exception;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
@@ -79,5 +80,39 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
 
         return $attachments;
+    }
+
+    public function getAttachmentByResId(int $resId): AttachmentInterface
+    {
+        $data = AttachmentModel::getById([
+            'id'     => $resId,
+            'select' =>
+                [
+                    'res_id_master',
+                    'title',
+                    'typist',
+                    'identifier',
+                    'recipient_id',
+                    'recipient_type',
+                    'format',
+                    'status',
+                    'origin',
+                    'origin_id',
+                    'relation',
+                    'attachment_type',
+                    'external_id'
+                ]
+        ]);
+
+        $typist = $this->userFactory->createUserFromArray(['id' => $data['typist']]);
+
+        $externalId = json_decode($data['external_id'], true);
+        return (new Attachment())
+            ->setTitle($data['title'])
+            ->setResId($data['relation'])
+            ->setTypist($typist)
+            ->setExternalId($externalId)
+            ->setRecipientId($data['recipient_id'])
+            ->setRecipientType($data['recipient_type']);
     }
 }
