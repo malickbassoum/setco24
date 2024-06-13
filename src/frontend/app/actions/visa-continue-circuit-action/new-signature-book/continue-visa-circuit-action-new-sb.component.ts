@@ -232,8 +232,16 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
                 visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)),
+                isUnitSignature: this.data.resId.length === 1
             },
         };
         return data;
+    }
+
+    canShowDigitalCertificate(): boolean {
+        if (this.data.resource.docsToSign.length === 1) {
+            return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign'
+        }
+        return true;
     }
 }
