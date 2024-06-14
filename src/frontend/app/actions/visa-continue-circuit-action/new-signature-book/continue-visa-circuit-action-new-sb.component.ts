@@ -245,7 +245,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
-        const workflow: WorkflowItemsInterface[] = items.map((user: any) => ({
+        const workflow: WorkflowItemsInterface[] = items.map((user: { userId: number, mode: string, signaturePositions: [] }) => ({
             userId: user.userId,
             mode: user.mode,
             signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
