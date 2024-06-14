@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook\UseCase;
 
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\RetrieveSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\UseCase\WebhookCall;
@@ -30,6 +31,7 @@ use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\SignatureHistoryServiceSpy;
@@ -69,11 +71,13 @@ class WebhookCallTest extends TestCase
         $resourceToSignRepository = new ResourceToSignRepositoryMock();
         $attachmentRepository = new AttachmentRepositoryMock();
         $mainResourceRepository = new MainResourceRepositoryMock();
+        $visaWorkflowRepository = new VisaWorkflowRepositoryMock();
         $storeSignedResourceService = new StoreSignedResourceServiceMock();
         $this->historyService = new SignatureHistoryServiceSpy();
         $userRepository = new UserRepositoryMock();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureServiceMock();
 
+        $mainResourceRepository->mainResource = (new MainResource());
         $webhookValidation = new WebhookValidation(
             $attachmentRepository, $mainResourceRepository, $userRepository, $currentUserInformations
         );
@@ -83,7 +87,9 @@ class WebhookCallTest extends TestCase
         $storeSignedResource = new StoreSignedResource(
             $resourceToSignRepository,
             $storeSignedResourceService,
-            $attachmentRepository
+            $attachmentRepository,
+            $mainResourceRepository,
+            $visaWorkflowRepository
         );
 
         $this->webhookCall = new WebhookCall(
