@@ -27,6 +27,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdMasterNotCorresponding
 use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
@@ -67,13 +68,14 @@ class WebhookCallTest extends TestCase
         $currentUserInformations = new CurrentUserInformationsMock();
         $resourceToSignRepository = new ResourceToSignRepositoryMock();
         $attachmentRepository = new AttachmentRepositoryMock();
+        $mainResourceRepository = new MainResourceRepositoryMock();
         $storeSignedResourceService = new StoreSignedResourceServiceMock();
         $this->historyService = new SignatureHistoryServiceSpy();
         $userRepository = new UserRepositoryMock();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureServiceMock();
 
         $webhookValidation = new WebhookValidation(
-            $resourceToSignRepository, $userRepository, $currentUserInformations
+            $attachmentRepository, $mainResourceRepository, $userRepository, $currentUserInformations
         );
         $retrieveSignedResource = new RetrieveSignedResource(
             $currentUserInformations, $maarchParapheurSignatureService
