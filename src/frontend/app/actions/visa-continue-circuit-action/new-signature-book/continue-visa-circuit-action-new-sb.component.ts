@@ -245,13 +245,22 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
-        const workflow: WorkflowItemsInterface[] = items.map((user: { userId: number, mode: string, signaturePositions: [] }) => ({
-            userId: user.userId,
-            mode: user.mode,
-            signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
-            signaturePositions: user.signaturePositions ?? []
-        }));
-
+        let workflow: WorkflowItemsInterface[] = [];
+        if (this.data.resIds.length === 1) {
+            workflow = items.map((user: { userId: number, mode: string, signaturePositions: any[] }) => ({
+                userId: user.userId,
+                mode: user.mode,
+                signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
+                signaturePositions: user.signaturePositions ?? []
+            }));
+        } else {
+            workflow = [{
+                userId: this.headerService.user.externalId.internalParapheur,
+                mode: this.parameters.digitalCertificate ? 'sign' : 'visa',
+                signatureMode: this.parameters.digitalCertificate ? 'rgs_2stars' : 'stamp',
+                signaturePositions: []
+            }];
+        }
         return workflow;
     }
 }

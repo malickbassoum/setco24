@@ -26,6 +26,8 @@ export interface WorkflowItemsInterface {
     // User mode: 'sign' or 'visa'
     mode: string;
 
+    signatureMode: string;
+
     processDate?: string;
 
     signaturePositions: any[];
