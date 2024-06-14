@@ -30,12 +30,12 @@ export function mapAttachment(data: any): Attachment {
  * @param data
  * @returns SignatureBookContentHeader
  */
-export function mapFileInfo(data: { creationDate: string, user: { id: number, label: string }, document: { format: string, version: number } }): SignatureBookContentHeaderInterface {
+export function mapFileInfo(data: { creationDate: string, user: { id: number, label: string }, version: number, format: string }): SignatureBookContentHeaderInterface {
     return new SignatureBookContentHeader ({
         typistId: data.user.id,
         typistLabel: data.user.label,
         creationDate: data.creationDate,
-        format: data.document.format,
-        version: data.document.version
+        format: data.format,
+        version: data.version
     });
 }
