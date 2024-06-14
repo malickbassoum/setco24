@@ -30,5 +30,4 @@ interface ResourceToSignRepositoryInterface
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void;
 
     public function setResourceInformations(int $resId, array $setValues): void;
-    public function isLastStepVisaCircuit(int $resId): bool;
 }

@@ -25,7 +25,6 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public bool $resourceAlreadySigned = false;
     public bool $newVersionResourceSet = false;
     public int $numNewVersionResource = 0;
-    public bool $lastStepVisa = false;
 
     public array $resourceInformations = [
         'version'      => 1,
@@ -105,10 +104,5 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         foreach ($setValues as $key => $value) {
             $this->resourceInformations[$key] = $value;
         }
-    }
-
-    public function isLastStepVisaCircuit(int $resId): bool
-    {
-        return $this->lastStepVisa;
     }
 }

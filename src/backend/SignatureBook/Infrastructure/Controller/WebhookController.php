@@ -32,6 +32,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureHistoryService;
 use MaarchCourrier\SignatureBook\Infrastructure\StoreSignedResourceService;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
@@ -78,19 +79,24 @@ class WebhookController
         ) : [];
 
         //Initialisation
+        $userFactory = new UserFactory();
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
         $attachmentRepository = new AttachmentRepository(
             new UserFactory(),
-            new MainResourceRepository(new UserFactory())
+            new MainResourceRepository($userFactory)
         );
+        $mainResourceRepository = new MainResourceRepository($userFactory);
+        $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
+
         $storeSignedResourceService = new StoreSignedResourceService();
         $signatureHistoryService = new SignatureHistoryService();
         $userRepository = new UserRepository();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureService();
 
         $webhookValidation = new WebhookValidation(
-            $resourceToSignRepository,
+            $attachmentRepository,
+            $mainResourceRepository,
             $userRepository,
             $currentUserInformations
         );
@@ -101,7 +107,9 @@ class WebhookController
         $storeSignedResource = new StoreSignedResource(
             $resourceToSignRepository,
             $storeSignedResourceService,
-            $attachmentRepository
+            $attachmentRepository,
+            $mainResourceRepository,
+            $visaWorkflowRepository
         );
 
         $webhookCall = new WebhookCall(

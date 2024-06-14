@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\StoreSignedResourceServiceMock;
 use MaarchCourrier\User\Domain\User;
@@ -33,6 +34,7 @@ class StoreSignedResourceTest extends TestCase
     private ResourceToSignRepositoryMock $resourceToSignRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
+    private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private StoreSignedResourceServiceMock $storeSignedResourceServiceMock;
     private StoreSignedResource $storeSignedResource;
     private array $returnFromCurlRequestParapheur = [];
@@ -44,11 +46,14 @@ class StoreSignedResourceTest extends TestCase
         $this->storeSignedResourceServiceMock = new StoreSignedResourceServiceMock();
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+        $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
 
         $this->storeSignedResource = new StoreSignedResource(
             $this->resourceToSignRepositoryMock,
             $this->storeSignedResourceServiceMock,
-            $this->attachmentRepositoryMock
+            $this->attachmentRepositoryMock,
+            $this->mainResourceRepositoryMock,
+            $this->visaWorkflowRepositoryMock
         );
 
         $this->returnFromCurlRequestParapheur = [
@@ -108,7 +113,7 @@ class StoreSignedResourceTest extends TestCase
      */
     public function testCanCreateIntermediateSignedVersionOfResource(): void
     {
-        $this->resourceToSignRepositoryMock->lastStepVisa = false;
+        $this->visaWorkflowRepositoryMock->lastStepVisa = false;
 
         $signedResource = new SignedResource();
         $signedResource->setResIdSigned(100);
@@ -127,7 +132,7 @@ class StoreSignedResourceTest extends TestCase
 
     public function testCanCreateFinalSignedVersionOrResource(): void
     {
-        $this->resourceToSignRepositoryMock->lastStepVisa = true;
+        $this->visaWorkflowRepositoryMock->lastStepVisa = true;
 
         $signedResource = new SignedResource();
         $signedResource->setResIdSigned(100);
@@ -146,7 +151,7 @@ class StoreSignedResourceTest extends TestCase
      */
     public function testCanCreateIntermediateSignedVersionOfAttachment(): void
     {
-        $this->resourceToSignRepositoryMock->lastStepVisa = false;
+        $this->visaWorkflowRepositoryMock->lastStepVisa = false;
         $currentVersion = $this->attachmentRepositoryMock->attachment->getRelation();
 
         $this->storeSignedResourceServiceMock->resIdNewSignedDoc = 1;
@@ -163,9 +168,13 @@ class StoreSignedResourceTest extends TestCase
         $this->assertSame($currentVersion + 1, $this->attachmentRepositoryMock->attachment->getRelation());
     }
 
+    /**
+     * @return void
+     * @throws StoreResourceProblem
+     */
     public function testCanCreateFinalSignedVersionOrAttachment(): void
     {
-        $this->resourceToSignRepositoryMock->lastStepVisa = true;
+        $this->visaWorkflowRepositoryMock->lastStepVisa = true;
 
         $signedResource = new SignedResource();
         $signedResource->setResIdSigned(101);
@@ -179,7 +188,9 @@ class StoreSignedResourceTest extends TestCase
         $this->assertSame('SIGN', $this->attachmentRepositoryMock->attachment->getStatus());
     }
 
+
     /**
+     * @return void
      * @throws StoreResourceProblem
      */
     public function testCannotStoreSignedVersionOfResourceIfStorageFunctionError(): void

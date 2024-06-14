@@ -15,8 +15,10 @@
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
@@ -25,7 +27,9 @@ class StoreSignedResource
     public function __construct(
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
         private readonly StoreSignedResourceServiceInterface $storeSignedResourceService,
-        private readonly AttachmentRepositoryInterface $attachmentRepository
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository
     ) {
     }
 
@@ -34,8 +38,10 @@ class StoreSignedResource
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
             $attachment = $this->attachmentRepository->getAttachmentByResId($signedResource->getResIdSigned());
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdMaster());
 
-            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdMaster());
+            //$isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdMaster());
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
 
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
 
@@ -56,7 +62,9 @@ class StoreSignedResource
                 ['external_id' => json_encode($externalId)]
             );
         } else { //pour les resources
-            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdSigned());
+            //$isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
 
             $storeResource = $this->storeSignedResourceService->storeResource($signedResource);
             if (!empty($storeResource['errors'])) {

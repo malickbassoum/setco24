@@ -183,26 +183,4 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'data'  => [$resId]
         ]);
     }
-
-    public function isLastStepVisaCircuit(int $resId): bool
-    {
-        $currentStepVisa = 0;
-        $listInstances = ListInstanceModel::getVisaCircuitByResId(
-            [
-                'select' => [
-                    'process_date'
-                ],
-                'id'     => $resId
-            ]
-        );
-
-        foreach ($listInstances as $key => $instance) {
-            if (empty($instance['process_date'])) {
-                $currentStepVisa = $key;
-                break;
-            }
-        }
-
-        return ($currentStepVisa == count($listInstances) - 1);
-    }
 }

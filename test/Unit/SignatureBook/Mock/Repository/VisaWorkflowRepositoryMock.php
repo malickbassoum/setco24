@@ -13,6 +13,7 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
 {
     public bool $isActiveWorkflow = false;
     public bool $return = true;
+    public bool $lastStepVisa = false;
 
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
@@ -24,4 +25,8 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
         return User::createFromArray(['id' => $mainResource->getTypist()->getId()]);
     }
 
+    public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool
+    {
+        return $this->lastStepVisa;
+    }
 }

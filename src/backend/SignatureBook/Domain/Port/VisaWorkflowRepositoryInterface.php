@@ -24,4 +24,6 @@ interface VisaWorkflowRepositoryInterface
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool;
 
     public function getCurrentStepUserByMainResource(MainResourceInterface $mainResource): ?UserInterface;
+
+    public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool;
 }
