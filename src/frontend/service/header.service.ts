@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { MatSidenav } from '@angular/material/sidenav';
 import { FoldersService } from '../app/folder/folders.service';
 import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
+import { PluginConfigInterface } from "@service/plugin-manager.service";
 
 @Injectable({
     providedIn: 'root'
@@ -32,6 +33,7 @@ export class HeaderService {
     subHeaderMessage: string = '';
     user: any = { firstname: '', lastname: '', groups: [], privileges: [], preferences: [], featureTour: [], externalId: null };
     nbResourcesFollowed: number = 0;
+    plugins: PluginConfigInterface[];
     base64: string = null;
 
     private portalHost: DomPortalOutlet;

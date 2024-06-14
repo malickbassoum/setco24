@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { NavigationEnd, Router } from "@angular/router";
 import { HeaderService } from "@service/header.service";
+import { PrivilegeService } from "@service/privileges.service";
 
 @Injectable({
     providedIn: 'root',
@@ -14,7 +15,8 @@ export class RagtimeService {
 
     constructor(
         private router: Router,
-        private headerService: HeaderService
+        private headerService: HeaderService,
+        private privilegeService: PrivilegeService
     ) {
         setTimeout(() => {
             this.checkProperUrl(this.router.url);
@@ -32,12 +34,12 @@ export class RagtimeService {
             const resId = url.match(/resources\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
             this.setFirstname(this.headerService.user.firstname);
-            this.showLogo = true;
+            this.showLogo = this.privilegeService.hasCurrentUserPrivilege('ragtime_plugin');
         } else if (url.includes('/process/users/')) {
             const resId = url.match(/resId\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
             this.setFirstname(this.headerService.user.firstname);
-            this.showLogo = true;
+            this.showLogo = this.privilegeService.hasCurrentUserPrivilege('ragtime_plugin');
         } else {
             this.showLogo = false;
         }
