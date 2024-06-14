@@ -26,6 +26,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdMasterNotCorrespondingProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
@@ -65,6 +66,7 @@ class WebhookCallTest extends TestCase
     {
         $currentUserInformations = new CurrentUserInformationsMock();
         $resourceToSignRepository = new ResourceToSignRepositoryMock();
+        $attachmentRepository = new AttachmentRepositoryMock();
         $storeSignedResourceService = new StoreSignedResourceServiceMock();
         $this->historyService = new SignatureHistoryServiceSpy();
         $userRepository = new UserRepositoryMock();
@@ -76,7 +78,11 @@ class WebhookCallTest extends TestCase
         $retrieveSignedResource = new RetrieveSignedResource(
             $currentUserInformations, $maarchParapheurSignatureService
         );
-        $storeSignedResource = new StoreSignedResource($resourceToSignRepository, $storeSignedResourceService);
+        $storeSignedResource = new StoreSignedResource(
+            $resourceToSignRepository,
+            $storeSignedResourceService,
+            $attachmentRepository
+        );
 
         $this->webhookCall = new WebhookCall(
             $webhookValidation,
@@ -125,7 +131,8 @@ class WebhookCallTest extends TestCase
         $this->assertIsArray($return);
         $this->assertSame(
             $return['message'],
-            'Status of signature is ' . $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['message']
+            'Status of signature is ' .
+            $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['message']
         );
     }
 
@@ -150,7 +157,8 @@ class WebhookCallTest extends TestCase
         $this->assertIsArray($return);
         $this->assertSame(
             $return['message'],
-            'Status of signature is ' . $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['error']
+            'Status of signature is ' .
+            $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['error']
         );
     }
 }

@@ -137,20 +137,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
 
     /**
      * @param  int  $resId
-     * @return void
-     * @throws Exception
-     */
-    public function updateAttachementStatus(int $resId, string $status): void
-    {
-        AttachmentModel::update([
-            'set'   => ['status' => $status],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
-
-    /**
-     * @param  int  $resId
      * @return bool
      */
     public function isResourceSigned(int $resId): bool
@@ -201,27 +187,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
-    public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void
-    {
-        $externalId = [
-            'internalParapheur' => $parapheurDocumentId
-        ];
-
-        AttachmentModel::update([
-            'set'   => ['external_id' => json_encode($externalId)],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
-
-    public function setNewVersionForAttachment(int $resId, int $numVersion): void
-    {
-        AttachmentModel::update([
-            'set'   => ['relation' => $numVersion],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
 
     public function setResourceInformations(int $resId, array $setValues): void
     {

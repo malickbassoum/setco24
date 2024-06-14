@@ -14,12 +14,49 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
      * @var AttachmentInterface[]
      */
     public array $attachmentsInSignatureBook = [];
-    
+    public AttachmentInterface $attachment;
+    public bool $resourceUpdated = false;
+    public bool $isAttachmentSigned = false;
+
     /**
      * @return AttachmentInterface[]
      */
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array
     {
         return $this->attachmentsInSignatureBook;
+    }
+
+    public function getAttachmentByResId(int $resId): AttachmentInterface
+    {
+        return $this->attachment;
+    }
+
+    public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface
+    {
+        $this->resourceUpdated = true;
+        foreach ($values as $key => $value) {
+            switch ($key) {
+                case 'title':
+                    $attachment->setTitle($value);
+                    break;
+                case 'status':
+                    $attachment->setStatus($value);
+                    break;
+                case 'relation':
+                    $attachment->setRelation($value);
+                    break;
+                case 'external_id':
+                    $attachment->setExternalId(json_decode($value,true));
+                    break;
+                default :
+                    break;
+            }
+        }
+        return $attachment;
+    }
+
+    public function isSigned(AttachmentInterface $attachment): bool
+    {
+        return $this->isAttachmentSigned;
     }
 }

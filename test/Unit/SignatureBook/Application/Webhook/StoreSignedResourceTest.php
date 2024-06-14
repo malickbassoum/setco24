@@ -14,28 +14,41 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook;
 
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\StoreSignedResourceServiceMock;
+use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
 class StoreSignedResourceTest extends TestCase
 {
     private ResourceToSignRepositoryMock $resourceToSignRepositoryMock;
+    private AttachmentRepositoryMock $attachmentRepositoryMock;
+    private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private StoreSignedResourceServiceMock $storeSignedResourceServiceMock;
     private StoreSignedResource $storeSignedResource;
     private array $returnFromCurlRequestParapheur = [];
+    private User $user;
 
     protected function setUp(): void
     {
         $this->resourceToSignRepositoryMock = new ResourceToSignRepositoryMock();
         $this->storeSignedResourceServiceMock = new StoreSignedResourceServiceMock();
+        $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
 
         $this->storeSignedResource = new StoreSignedResource(
             $this->resourceToSignRepositoryMock,
-            $this->storeSignedResourceServiceMock
+            $this->storeSignedResourceServiceMock,
+            $this->attachmentRepositoryMock
         );
 
         $this->returnFromCurlRequestParapheur = [
@@ -55,21 +68,39 @@ class StoreSignedResourceTest extends TestCase
             'filesize'     => '123456',
         ];
 
-        $this->resourceToSignRepositoryMock->attachmentInformations = [
-            'res_id_master'   => 100,
-            'title'           => 'PDF_Reponse_blocsignature',
-            'typist'          => 19,
-            'identifier'      => 'MAARCH/2024D/1000',
-            'recipient_id'    => 6,
-            'recipient_type'  => 'contact',
-            'format'          => 'pdf',
-            'status'          => 'TRA',
-            'origin'          => null,
-            'origin_id'       => null,
-            'relation'        => 1,
-            'attachment_type' => 'response_project',
-            'external_id'     => '{"internalParapheur":20}'
-        ];
+        $this->user = new User();
+        $this->user->setId(1);
+
+        $document = (new Document())
+            ->setFileName('the-file.pdf')
+            ->setFileExtension('pdf');
+
+        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+            ->setResId(100)
+            ->setSubject('Courrier Test')
+            ->setTypist($this->user)
+            ->setChrono('MAARCH/2024/1')
+            ->setDocument($document);
+
+        $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+    }
+
+    private function makeAttachment(Document $document) : Attachment
+    {
+        $signableAttachmentType = (new AttachmentType())
+            ->setType('response_project')
+            ->setLabel('Projet de réponse')
+            ->setSignable(true);
+
+        return (new Attachment())
+            ->setChrono('MAARCH/2024D/1000')
+            ->setTitle('PDF_Reponse_blocsignature')
+            ->setTypist($this->user)
+            ->setRecipientId(6)
+            ->setRecipientType('contact')
+            ->setRelation(1)
+            ->setExternalId(["internalParapheur" => 20])
+            ->setType($signableAttachmentType);
     }
 
     /**
@@ -116,7 +147,7 @@ class StoreSignedResourceTest extends TestCase
     public function testCanCreateIntermediateSignedVersionOfAttachment(): void
     {
         $this->resourceToSignRepositoryMock->lastStepVisa = false;
-        $this->resourceToSignRepositoryMock->attachmentInformations['origin'] = false;
+        $currentVersion = $this->attachmentRepositoryMock->attachment->getRelation();
 
         $this->storeSignedResourceServiceMock->resIdNewSignedDoc = 1;
 
@@ -126,20 +157,15 @@ class StoreSignedResourceTest extends TestCase
         $signedResource->setStatus("VAL");
         $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
 
-        $newId = $this->storeSignedResource->store($signedResource);
-        $this->assertTrue($this->resourceToSignRepositoryMock->attachmentUpdated);
-        $this->assertSame('OBS', $this->resourceToSignRepositoryMock->attachmentInformations['status']);
-        $this->assertSame(
-            $this->resourceToSignRepositoryMock->attachmentInformations['relation'] + 1,
-            $this->resourceToSignRepositoryMock->numNewVersionAttachment
-        );
+        $this->storeSignedResource->store($signedResource);
+        $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
+        $this->assertSame('OBS', $this->attachmentRepositoryMock->attachment->getStatus());
+        $this->assertSame($currentVersion + 1, $this->attachmentRepositoryMock->attachment->getRelation());
     }
 
     public function testCanCreateFinalSignedVersionOrAttachment(): void
     {
         $this->resourceToSignRepositoryMock->lastStepVisa = true;
-
-        $this->resourceToSignRepositoryMock->attachmentInformations['origin'] = '100,res_attachments';
 
         $signedResource = new SignedResource();
         $signedResource->setResIdSigned(101);
@@ -149,8 +175,8 @@ class StoreSignedResourceTest extends TestCase
 
         $newId = $this->storeSignedResource->store($signedResource);
         $this->assertSame($newId, $this->storeSignedResourceServiceMock->resIdNewSignedDoc);
-        $this->assertSame('SIGN', $this->resourceToSignRepositoryMock->attachmentInformations['status']);
-        $this->assertTrue($this->resourceToSignRepositoryMock->attachmentUpdated);
+        $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
+        $this->assertSame('SIGN', $this->attachmentRepositoryMock->attachment->getStatus());
     }
 
     /**
