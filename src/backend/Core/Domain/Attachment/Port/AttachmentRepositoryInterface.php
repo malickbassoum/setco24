@@ -27,7 +27,8 @@ interface AttachmentRepositoryInterface
      * @param  int  $resId
      * @return AttachmentInterface
      */
-    public function getAttachmentByResId(int $resId): AttachmentInterface;
+    public function getAttachmentByResId(int $resId): ?AttachmentInterface;
     public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface;
     public function isSigned(AttachmentInterface $attachment): bool;
+    public function checkConcordanceResIdAndResIdMaster(AttachmentInterface $attachment, MainResourceInterface $mainResource): bool;
 }

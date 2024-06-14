@@ -23,7 +23,6 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
     public bool $resourceNotExists = false;
     public bool $attachmentNotExists = false;
     public bool $resourceAlreadySigned = false;
-    public bool $resIdConcordingWithResIdMaster = true;
     public bool $newVersionResourceSet = false;
     public int $numNewVersionResource = 0;
     public bool $lastStepVisa = false;
@@ -89,10 +88,6 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         return $this->resourceAlreadySigned;
     }
 
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool
-    {
-        return $this->resIdConcordingWithResIdMaster;
-    }
 
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {

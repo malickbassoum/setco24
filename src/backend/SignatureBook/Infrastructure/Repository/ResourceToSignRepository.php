@@ -162,18 +162,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         return ($infos['status'] === 'SIGN');
     }
 
-    /**
-     * @param  int  $resId
-     * @param  int  $resIdMaster
-     * @return bool
-     * @throws Exception
-     */
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool
-    {
-        $infos = $this->getAttachmentInformations($resId);
-        return ($infos['res_id_master'] === $resIdMaster);
-    }
-
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {
         $externalId = [
@@ -186,7 +174,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'data'  => [$resId]
         ]);
     }
-
 
     public function setResourceInformations(int $resId, array $setValues): void
     {

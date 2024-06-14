@@ -85,7 +85,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $attachments;
     }
 
-    public function getAttachmentByResId(int $resId): AttachmentInterface
+    public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
         /* Types d'attachements */
         $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
@@ -107,6 +107,10 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     'format', 'status', 'origin', 'origin_id', 'relation', 'attachment_type', 'external_id'
                 ]
         ]);
+
+        if (empty($data)) {
+            return null;
+        }
 
         $typist = $this->userFactory->createUserFromArray(['id' => $data['typist']]);
 
@@ -157,5 +161,12 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     public function isSigned(AttachmentInterface $attachment): bool
     {
         return ($attachment->getStatus() === 'SIGN');
+    }
+
+    public function checkConcordanceResIdAndResIdMaster(
+        AttachmentInterface $attachment,
+        MainResourceInterface $mainResource
+    ): bool {
+        return ($attachment->getMainResource()->getResId() === $mainResource->getResId());
     }
 }

@@ -27,8 +27,6 @@ interface ResourceToSignRepositoryInterface
 
     public function isAttachementSigned(int $resId): bool;
 
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool;
-
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void;
 
     public function setResourceInformations(int $resId, array $setValues): void;
