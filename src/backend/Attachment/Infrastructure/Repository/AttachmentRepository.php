@@ -169,7 +169,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     $externalId = json_decode($value,true)['internalParapheur'];
                     $attachment->setExternalDocumentId($externalId);
                     break;
-                default :
+                default:
                     break;
             }
         }
