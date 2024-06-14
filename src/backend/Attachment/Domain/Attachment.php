@@ -34,6 +34,7 @@ class Attachment implements AttachmentInterface
     private ?array $externalId;
     private ?int $recipientId;
     private ?string $recipientType;
+    private string $status;
 
     public function getResId(): int
     {
@@ -177,6 +178,17 @@ class Attachment implements AttachmentInterface
     public function setRecipientType(string $recipientType): Attachment
     {
         $this->recipientType = $recipientType;
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): Attachment
+    {
+        $this->status = $status;
         return $this;
     }
 }

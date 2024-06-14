@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
@@ -23,7 +24,8 @@ class StoreSignedResource
 {
     public function __construct(
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
-        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService
+        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService,
+        private readonly AttachmentRepositoryInterface $attachmentRepository
     ) {
     }
 
@@ -31,31 +33,29 @@ class StoreSignedResource
     public function store(SignedResource $signedResource): int
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
-            $attachment = $this->resourceToSignRepository->getAttachmentInformations($signedResource->getResIdSigned());
+            $attachment = $this->attachmentRepository->getAttachmentByResId($signedResource->getResIdSigned());
 
             $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdMaster());
 
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
+
             if ($isLastStepVisa) {
-                $this->resourceToSignRepository->updateAttachementStatus(
-                    $signedResource->getResIdSigned(),
-                    'SIGN'
-                );
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
             } else {
-                $this->resourceToSignRepository->updateAttachementStatus(
-                    $signedResource->getResIdSigned(),
-                    'OBS'
-                );
-                $this->resourceToSignRepository->setNewVersionForAttachment(
-                    $id,
-                    (int)$attachment['relation'] + 1
-                );
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'OBS']);
+
+                $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
+                $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
             }
 
-            $this->resourceToSignRepository->setAttachmentExternalId(
-                $signedResource->getResIdSigned(),
-                $signedResource->getId()
+            $externalId = [
+                'internalParapheur' => $signedResource->getId()
+            ];
+            $this->attachmentRepository->updateAttachment(
+                $attachment,
+                ['external_id' => json_encode($externalId)]
             );
+
         } else { //pour les resources
             $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
 

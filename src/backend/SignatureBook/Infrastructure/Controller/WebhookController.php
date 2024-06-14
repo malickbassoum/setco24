@@ -16,6 +16,8 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Webhook\RetrieveSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\UseCase\WebhookCall;
@@ -35,6 +37,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\StoreSignedResourceService;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\User\Infrastructure\UserFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
@@ -43,9 +46,9 @@ use stdClass;
 class WebhookController
 {
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
      * @return Response
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
@@ -77,6 +80,10 @@ class WebhookController
         //Initialisation
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
+        $attachmentRepository = new AttachmentRepository(
+            new UserFactory(),
+            new MainResourceRepository(new UserFactory())
+        );
         $storeSignedResourceService = new StoreSignedResourceService();
         $signatureHistoryService = new SignatureHistoryService();
         $userRepository = new UserRepository();
@@ -91,7 +98,11 @@ class WebhookController
             $currentUserInformations,
             $maarchParapheurSignatureService
         );
-        $storeSignedResource = new StoreSignedResource($resourceToSignRepository, $storeSignedResourceService);
+        $storeSignedResource = new StoreSignedResource(
+            $resourceToSignRepository,
+            $storeSignedResourceService,
+            $attachmentRepository
+        );
 
         $webhookCall = new WebhookCall(
             $webhookValidation,

@@ -24,13 +24,15 @@ use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
     public function __construct(
-        private readonly UserFactoryInterface $userFactory
+        private readonly UserFactoryInterface $userFactory,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository
     ) {
     }
 
@@ -53,7 +55,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $data = AttachmentModel::get([
             'select' => [
                 'res_id', 'res_id_master', 'title', 'identifier', 'relation', 'attachment_type', 'filename', 'format',
-                'typist'
+                'typist', 'status'
             ],
             'where'  => ['res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"],
             'data'   => [$mainResource->getResId(), 'true']
@@ -76,7 +78,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setTypist($typist)
                 ->setRelation($attachment['relation'])
                 ->setType($attachmentTypes[$attachment['attachment_type']])
-                ->setDocument($document);
+                ->setDocument($document)
+                ->setStatus($attachment['status']);
         }
 
         return $attachments;
@@ -84,35 +87,75 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
     public function getAttachmentByResId(int $resId): AttachmentInterface
     {
+        /* Types d'attachements */
+        $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
+        $attachmentTypes = array_column($attachmentTypes, null, 'type_id');
+
+        foreach ($attachmentTypes as $type => $attachmentType) {
+            $attachmentTypes[$type] = (new AttachmentType())
+                ->setType($type)
+                ->setLabel($attachmentType['label'])
+                ->setSignable($attachmentType['signable']);
+        }
+        /****/
+
         $data = AttachmentModel::getById([
             'id'     => $resId,
             'select' =>
                 [
-                    'res_id_master',
-                    'title',
-                    'typist',
-                    'identifier',
-                    'recipient_id',
-                    'recipient_type',
-                    'format',
-                    'status',
-                    'origin',
-                    'origin_id',
-                    'relation',
-                    'attachment_type',
-                    'external_id'
+                    'res_id_master', 'title', 'typist', 'identifier', 'recipient_id', 'recipient_type',
+                    'format', 'status', 'origin', 'origin_id', 'relation', 'attachment_type', 'external_id'
                 ]
         ]);
 
         $typist = $this->userFactory->createUserFromArray(['id' => $data['typist']]);
 
         $externalId = json_decode($data['external_id'], true);
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
         return (new Attachment())
             ->setTitle($data['title'])
             ->setResId($data['relation'])
             ->setTypist($typist)
             ->setExternalId($externalId)
             ->setRecipientId($data['recipient_id'])
-            ->setRecipientType($data['recipient_type']);
+            ->setRecipientType($data['recipient_type'])
+            ->setStatus($data['status'])
+            ->setChrono($data['identifier'] ?? '')
+            ->setType($attachmentTypes[$data['attachment_type']])
+            ->setMainResource($mainResource);
+    }
+
+    public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface
+    {
+        AttachmentModel::update([
+            'set'   => $values,
+            'where' => ['res_id = ?'],
+            'data'  => [$attachment->getResId()]
+        ]);
+
+        foreach ($values as $key => $value) {
+            switch ($key) {
+                case 'title':
+                    $attachment->setTitle($value);
+                    break;
+                case 'status':
+                    $attachment->setStatus($value);
+                    break;
+                case 'relation':
+                    $attachment->setRelation($value);
+                    break;
+                case 'external_id':
+                    $attachment->setExternalId($value);
+                    break;
+                default :
+                    break;
+            }
+        }
+        return $attachment;
+    }
+
+    public function isSigned(AttachmentInterface $attachment): bool
+    {
+        return ($attachment->getStatus() === 'SIGN');
     }
 }

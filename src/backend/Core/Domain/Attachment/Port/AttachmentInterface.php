@@ -41,4 +41,5 @@ interface AttachmentInterface
     public function getExternalId(): ?array;
     public function getRecipientId(): ?int;
     public function getRecipientType(): ?string;
+    public function getStatus(): string;
 }
