@@ -29,11 +29,6 @@ interface AttachmentRepositoryInterface
      */
     public function getAttachmentByResId(int $resId): ?AttachmentInterface;
 
-    /**
-     * @param  AttachmentInterface  $attachment
-     * @param  array  $values
-     * @return AttachmentInterface
-     */
     public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface;
 
     /**

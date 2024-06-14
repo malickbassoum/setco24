@@ -106,7 +106,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $attachments;
     }
 
-    public function getAttachmentByResId(int $resId): AttachmentInterface
+    public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
 
         $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
@@ -127,6 +127,10 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     'format', 'status', 'origin', 'origin_id', 'relation', 'attachment_type', 'external_id'
                 ]
         ]);
+
+        if (empty($data)) {
+            return null;
+        }
 
         $typist = $this->userFactory->createUserFromArray(['id' => $data['typist']]);
 

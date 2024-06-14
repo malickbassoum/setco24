@@ -31,6 +31,7 @@ use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 
 class WebhookValidation
 {
+
     /**
      * @param  AttachmentRepositoryInterface  $attachmentRepository
      * @param  MainResourceRepositoryInterface  $mainResourceRepository
