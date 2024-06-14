@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
+use DateTimeInterface;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -234,11 +235,11 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     public function jsonSerialize(): array
     {
         return [
-            'resId'            => $this->getResId(),
-            'resIdMaster'      => $this->getResIdMaster(),
-            'title'            => $this->getTitle(),
-            'chrono'           => $this->getChrono(),
-            'creator'          => [
+            'resId'                 => $this->getResId(),
+            'resIdMaster'           => $this->getResIdMaster(),
+            'title'                 => $this->getTitle(),
+            'chrono'                => $this->getChrono(),
+            'creator'               => [
                 'id'    => $this->getCreator()->getId(),
                 'label' => $this->getCreator()->getFullName(),
             ],
