@@ -42,7 +42,6 @@ interface MainResourceInterface
      * @return string|null
      */
     public function getChrono(): ?string;
-
     public function setChrono(?string $chrono): self;
     public function getDocument(): Document;
     public function setDocument(Document $document): self;

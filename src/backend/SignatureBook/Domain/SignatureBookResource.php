@@ -14,30 +14,19 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookResourceInterface;
 
-class SignatureBookResource implements JsonSerializable
+class SignatureBookResource implements SignatureBookResourceInterface, JsonSerializable
 {
-    private int $resId;
-    private ?int $resIdMaster = null;
-    private string $title;
-    private string $chrono;
-    private UserInterface $creator;
-    private ?int $signedResId = null;
-    private string $type;
-    private string $typeLabel;
+    private MainResourceInterface|AttachmentInterface $resource;
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
-    private ?int $externalDocumentId = null;
-    private int $version;
-    private DateTimeImmutable $creationDate;
-    private DateTimeImmutable $modificationDate;
 
     /**
      * @param MainResourceInterface $mainResource
@@ -46,17 +35,7 @@ class SignatureBookResource implements JsonSerializable
     public static function createFromMainResource(MainResourceInterface $mainResource): SignatureBookResource
     {
         return (new SignatureBookResource())
-            ->setResId($mainResource->getResId())
-            ->setTitle($mainResource->getSubject())
-            ->setCreator($mainResource->getTypist())
-            ->setChrono($mainResource->getChrono())
-            ->setType('main_document')
-            ->setTypeLabel('Document Principal')
-            ->setExternalDocumentId($mainResource->getExternalDocumentId())
-            ->setTypeLabel('Document Principal')
-            ->setVersion($mainResource->getVersion())
-            ->setCreationDate($mainResource->getCreationDate())
-            ->setModificationDate($mainResource->getModificationDate());
+            ->setResource($mainResource);
     }
 
     /**
@@ -66,19 +45,26 @@ class SignatureBookResource implements JsonSerializable
     public static function createFromAttachment(AttachmentInterface $attachment): SignatureBookResource
     {
         return (new SignatureBookResource())
-            ->setResId($attachment->getResId())
-            ->setResIdMaster($attachment->getMainResource()->getResId())
-            ->setTitle($attachment->getTitle())
-            ->setChrono($attachment->getChrono())
-            ->setCreator($attachment->getTypist())
-            ->setSignedResId($attachment->getRelation())
-            ->setType($attachment->getTypeIdentifier())
-            ->setTypeLabel($attachment->getTypeLabel())
-            ->setExternalDocumentId($attachment->getExternalDocumentId())
-            ->setTypeLabel($attachment->getTypeLabel())
-            ->setVersion($attachment->getVersion())
-            ->setCreationDate($attachment->getCreationDate())
-            ->setModificationDate($attachment->getModificationDate());
+            ->setResource($attachment);
+    }
+
+    /**
+     * @return MainResourceInterface|AttachmentInterface
+     */
+    public function getResource(): MainResourceInterface|AttachmentInterface
+    {
+        return $this->resource;
+    }
+
+    /**
+     * @param MainResourceInterface|AttachmentInterface $resource
+     *
+     * @return $this
+     */
+    public function setResource(MainResourceInterface|AttachmentInterface $resource): self
+    {
+        $this->resource = $resource;
+        return $this;
     }
 
     /**
@@ -86,37 +72,15 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getResId(): int
     {
-        return $this->resId;
+        return $this->resource->getResId();
     }
 
     /**
-     * @param int $resId
-     *
-     * @return SignatureBookResource
-     */
-    public function setResId(int $resId): self
-    {
-        $this->resId = $resId;
-        return $this;
-    }
-
-    /**
-     * @return ?int
+     * @return int|null
      */
     public function getResIdMaster(): ?int
     {
-        return $this->resIdMaster;
-    }
-
-    /**
-     * @param ?int $resIdMaster
-     *
-     * @return SignatureBookResource
-     */
-    public function setResIdMaster(?int $resIdMaster): self
-    {
-        $this->resIdMaster = $resIdMaster;
-        return $this;
+        return $this->resource instanceof AttachmentInterface ? $this->resource->getMainResource()->getResId() : null;
     }
 
     /**
@@ -124,18 +88,8 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getTitle(): string
     {
-        return $this->title;
-    }
-
-    /**
-     * @param string $title
-     *
-     * @return SignatureBookResource
-     */
-    public function setTitle(string $title): self
-    {
-        $this->title = $title;
-        return $this;
+        return $this->resource instanceof AttachmentInterface ?
+            $this->resource->getTitle() : $this->resource->getSubject();
     }
 
     /**
@@ -143,18 +97,7 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getChrono(): string
     {
-        return $this->chrono;
-    }
-
-    /**
-     * @param string $chrono
-     *
-     * @return SignatureBookResource
-     */
-    public function setChrono(string $chrono): self
-    {
-        $this->chrono = $chrono;
-        return $this;
+        return $this->resource->getChrono();
     }
 
     /**
@@ -162,37 +105,15 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getCreator(): UserInterface
     {
-        return $this->creator;
+        return $this->resource->getTypist();
     }
 
     /**
-     * @param UserInterface $user
-     *
-     * @return SignatureBookResource
-     */
-    public function setCreator(UserInterface $user): self
-    {
-        $this->creator = $user;
-        return $this;
-    }
-
-    /**
-     * @return ?int
+     * @return int|null
      */
     public function getSignedResId(): ?int
     {
-        return $this->signedResId;
-    }
-
-    /**
-     * @param ?int $signedResId
-     *
-     * @return SignatureBookResource
-     */
-    public function setSignedResId(?int $signedResId): self
-    {
-        $this->signedResId = $signedResId;
-        return $this;
+        return $this->resource instanceof AttachmentInterface ? $this->resource->getRelation() : null;
     }
 
     /**
@@ -200,18 +121,7 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getType(): string
     {
-        return $this->type;
-    }
-
-    /**
-     * @param string $type
-     *
-     * @return SignatureBookResource
-     */
-    public function setType(string $type): self
-    {
-        $this->type = $type;
-        return $this;
+        return $this->resource instanceof AttachmentInterface ? $this->resource->getTypeIdentifier() : 'main_document';
     }
 
     /**
@@ -219,18 +129,7 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getTypeLabel(): string
     {
-        return $this->typeLabel;
-    }
-
-    /**
-     * @param string $typeLabel
-     *
-     * @return SignatureBookResource
-     */
-    public function setTypeLabel(string $typeLabel): self
-    {
-        $this->typeLabel = $typeLabel;
-        return $this;
+        return $this->resource instanceof AttachmentInterface ? $this->resource->getTypeLabel() : 'Document Principal';
     }
 
     /**
@@ -291,46 +190,30 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
+     * @return string
+     */
+    public function getOriginalFormat(): string
+    {
+        return $this->resource->getDocument()->getFileExtension();
+    }
+
+    /**
+     * @return int
+     */
+    /**
      * @return int|null
      */
     public function getExternalDocumentId(): ?int
     {
-        return $this->externalDocumentId;
+        return $this->resource->getExternalDocumentId();
     }
 
     /**
-     * @param int|null $externalDocumentId
-     * @return self
-     */
-    private function setExternalDocumentId(?int $externalDocumentId): self
-    {
-        $this->externalDocumentId = $externalDocumentId;
-        return $this;
-    }
-
-    /**
-     * @return array
+     * @return int
      */
     public function getVersion(): int
     {
-        return $this->version;
-    }
-
-    public function setVersion(int $version): SignatureBookResource
-    {
-        $this->version = $version;
-        return $this;
-    }
-
-    /**
-     * @param DateTimeImmutable $creationDate
-     *
-     * @return $this
-     */
-    public function setCreationDate(DateTimeImmutable $creationDate): self
-    {
-        $this->creationDate = $creationDate;
-        return $this;
+        return $this->resource->getVersion();
     }
 
     /**
@@ -338,18 +221,7 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getCreationDate(): string
     {
-        return $this->creationDate->format(DateTimeInterface::ATOM);
-    }
-
-    /**
-     * @param DateTimeImmutable $modificationDate
-     *
-     * @return $this
-     */
-    public function setModificationDate(DateTimeImmutable $modificationDate): self
-    {
-        $this->modificationDate = $modificationDate;
-        return $this;
+        return $this->resource->getCreationDate()->format(DateTimeInterface::ATOM);
     }
 
     /**
@@ -357,30 +229,31 @@ class SignatureBookResource implements JsonSerializable
      */
     public function getModificationDate(): string
     {
-        return $this->modificationDate->format(DateTimeInterface::ATOM);
+        return $this->resource->getModificationDate()->format(DateTimeInterface::ATOM);
     }
 
     public function jsonSerialize(): array
     {
         return [
-            'resId'                 => $this->getResId(),
-            'resIdMaster'           => $this->getResIdMaster(),
-            'title'                 => $this->getTitle(),
-            'chrono'                => $this->getChrono(),
-            'creator'               => [
+            'resId'            => $this->getResId(),
+            'resIdMaster'      => $this->getResIdMaster(),
+            'title'            => $this->getTitle(),
+            'chrono'           => $this->getChrono(),
+            'creator'          => [
                 'id'    => $this->getCreator()->getId(),
                 'label' => $this->getCreator()->getFullName(),
             ],
-            'signedResId'           => $this->getSignedResId(),
+                'signedResId'       => $this->getSignedResId(),
             'type'                  => $this->getType(),
             'typeLabel'             => $this->getTypeLabel(),
             'isConverted'           => $this->isConverted(),
             'canModify'             => $this->isCanModify(),
             'canDelete'             => $this->isCanDelete(),
             'externalDocumentId'    => $this->getExternalDocumentId(),
+            'originalFormat'        => $this->getOriginalFormat(),
             'version'               => $this->getVersion(),
             'creationDate'          => $this->getCreationDate(),
-            'modificationDate'      => $this->getModificationDate()
+            'modificationDate'      => $this->getModificationDate(),
         ];
     }
 }
