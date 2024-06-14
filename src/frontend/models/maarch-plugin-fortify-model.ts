@@ -28,5 +28,5 @@ export interface WorkflowItemsInterface {
 
     processDate?: string;
 
-    signaturePositions: string;
+    signaturePositions: any[];
 }
