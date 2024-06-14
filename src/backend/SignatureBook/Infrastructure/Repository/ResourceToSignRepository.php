@@ -16,7 +16,6 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
 
 use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
-use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use Resource\models\ResModel;
