@@ -55,7 +55,6 @@ class StoreSignedResource
                 $attachment,
                 ['external_id' => json_encode($externalId)]
             );
-
         } else { //pour les resources
             $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
 

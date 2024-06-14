@@ -147,7 +147,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 case 'external_id':
                     $attachment->setExternalId($value);
                     break;
-                default :
+                default:
                     break;
             }
         }
