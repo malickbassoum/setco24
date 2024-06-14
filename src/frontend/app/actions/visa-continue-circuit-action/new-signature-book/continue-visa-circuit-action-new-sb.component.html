@@ -180,7 +180,7 @@
                     [adminMode]="false"
                     [resId]="data.resIds[0]"
                     [target]="'action'"
-                    (initWorkflow)="visaWorkflow = $event"
+                    (workflowLoaded)="visaWorkflow = $event"
                     #appVisaWorkflow>
                 </app-visa-workflow>
             </mat-sidenav>
@@ -188,7 +188,11 @@
     </div>
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button mat-button color="primary" [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0"
+        <button
+            mat-raised-button
+            mat-button
+            color="primary"
+            [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0)"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>

@@ -226,13 +226,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             translate: this.translate,
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
-                isUnitSignature: this.data.resIds.length === 1,
                 resources: this.data.resource.docsToSign,
                 sender: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
-                visaWorkflow: this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate))
+                visaWorkflow: this.data.resIds.length === 1 ? this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate))) : []
             },
         };
         return data;
@@ -243,5 +242,16 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign'
         }
         return true;
+    }
+
+    getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
+        const workflow: WorkflowItemsInterface[] = items.map((user: any) => ({
+            userId: user.userId,
+            mode: user.mode,
+            signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
+            signaturePositions: user.signaturePositions ?? []
+        }));
+
+        return workflow;
     }
 }

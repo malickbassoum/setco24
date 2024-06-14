@@ -38,7 +38,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     @Output() workflowUpdated = new EventEmitter<any>();
     @Output() refreshActionsList = new EventEmitter<boolean>();
-    @Output() initWorkflow = new EventEmitter<{ currentUserIndex: number, items: WorkflowItemsInterface[]}>();
+    @Output() workflowLoaded = new EventEmitter<{ currentUserIndex: number, items: WorkflowItemsInterface[]}>();
 
     @ViewChild('searchVisaSignUserInput', { static: false }) searchVisaSignUserInput: ElementRef;
 
@@ -273,7 +273,7 @@ export class VisaWorkflowComponent implements OnInit {
                         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
                     }
                     this.hasHistory = data.hasHistory;
-                    this.initWorkflow.emit(
+                    this.workflowLoaded.emit(
                         {
                             currentUserIndex: this.getCurrentVisaUserIndex(),
                             items: this.visaWorkflow.items.map((user: any) => ({
