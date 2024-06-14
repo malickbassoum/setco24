@@ -8,6 +8,7 @@ import { HeaderService } from "@service/header.service";
 export class RagtimeService {
     private resId: string | null = null;
     private firstname: string | null = null;
+    private pluginUrl: string | null = null;
 
     showLogo = false;
 
@@ -66,5 +67,13 @@ export class RagtimeService {
 
     getFirstname(): string | null {
         return this.firstname;
+    }
+
+    setPluginUrl(pluginUrl: string): void {
+        this.pluginUrl = pluginUrl;
+    }
+
+    getPluginUrl(): string | null {
+        return this.pluginUrl;
     }
 }

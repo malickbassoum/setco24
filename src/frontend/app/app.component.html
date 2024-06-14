@@ -24,6 +24,6 @@
                  [class.sideBarFormRagtime]="headerService.sideBarForm && !appService.getViewMode()" 
                  [class.sideBarFormMobile]="appService.getViewMode() && headerService.sideBarForm" 
                  [ngStyle]="{'width': appService.getViewMode() ? '80%' : '400px'}">
-        <app-ragtime-bridge *ngIf="snavRight.opened" [snavRight]="snavRight"></app-ragtime-bridge>
+        <app-ragtime-bridge [snavRight]="snavRight"></app-ragtime-bridge>
     </mat-sidenav>
 </mat-sidenav-container>

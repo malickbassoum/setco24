@@ -55,5 +55,6 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
         };
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
+        this.ragtimeService.setPluginUrl(this.pluginInstance.pluginUrl);
     }
 }
