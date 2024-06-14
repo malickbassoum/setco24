@@ -231,7 +231,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
-                visaWorkflow: this.data.resIds.length === 1 ? this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate))) : []
+                visaWorkflow: this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)))
             },
         };
         return data;
