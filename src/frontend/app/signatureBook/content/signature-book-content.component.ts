@@ -20,10 +20,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() position: 'left' | 'right' = 'right';
-    @Input() blocOpened: boolean = false;
 
     @Output() documentChangeEnd = new EventEmitter<any>();
-    @Output() blocUpdated = new EventEmitter<boolean>();
 
     subscription: Subscription;
 
@@ -117,7 +115,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.blocUpdated.emit(this.blocOpened)
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
         this.subscriptionDocument?.unsubscribe();
@@ -139,20 +136,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 this.signatureBookService.docsToSign[this.currentIndexDocument].stamps = data.stamps;
             })
         ).subscribe();
-    }
-
-    getLabel(): string {
-        return !this.functionsService.empty(this.documentData?.chrono)
-            ? `${this.documentData?.chrono}: ${this.documentData?.title}`
-            : `${this.documentData?.title}`;
-    }
-
-    getTitle(): string {
-        if (this.documentType === 'attachments') {
-            return `${this.getLabel()} (${this.documentData.typeLabel})`;
-        } else if (this.documentType === 'resources') {
-            return `${this.getLabel()}`;
-        }
     }
 
     loadContent(): Promise<boolean> {
