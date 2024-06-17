@@ -46,9 +46,6 @@ export class SignatureBookComponent implements OnDestroy {
     canGoToPrevious: boolean = false;
     hidePanel: boolean = true;
 
-    showRightContentHeader: boolean = false;
-    showLeftContentHeader: boolean = false;
-
     constructor(
         public http: HttpClient,
         public signatureBookService: SignatureBookService,
