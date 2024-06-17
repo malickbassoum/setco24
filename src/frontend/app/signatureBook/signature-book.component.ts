@@ -182,15 +182,4 @@ export class SignatureBookComponent implements OnDestroy {
     docsToSignUpdated(updatedDocsToSign: Attachment[]): void {
         this.docsToSign = updatedDocsToSign;
     }
-
-    setBlocValue(value: boolean, target: string = 'leftContent' || 'rightContent'): void {
-        /**
-         * Get the last banner position after navigation
-         */
-        if (target === 'leftContent') {
-            this.showLeftContentHeader = value;
-        } else {
-            this.showRightContentHeader = value;
-        }
-    }
 }
