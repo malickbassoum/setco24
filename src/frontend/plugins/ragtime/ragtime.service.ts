@@ -44,7 +44,7 @@ export class RagtimeService {
             this.showLogo = false;
         }
     }
-
+    
     setResId(resId: string): void {
         this.resId = resId;
     }
@@ -59,7 +59,7 @@ export class RagtimeService {
 
     resetPanel() {
         if (!this.router.url.includes('/signatureBookNew/users/') && !this.router.url.includes('/signatureBook/users/')) {
-            this.headerService.sideNavLeft.open();
+            this.headerService.sideNavLeft?.open();
         }
     }
 
