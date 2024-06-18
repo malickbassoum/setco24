@@ -135,12 +135,15 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $typist = $this->userFactory->createUserFromArray(['id' => $data['typist']]);
 
         $externalId = json_decode($data['external_id'], true);
+        $externalId = !empty($externalId['internalParapheur']) ? $externalId['internalParapheur'] : null;
+
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
 
         return (new Attachment())
             ->setTitle($data['title'])
             ->setResId($data['relation'])
             ->setTypist($typist)
+            ->setRelation($data['relation'])
             ->setExternalDocumentId($externalId)
             ->setRecipientId($data['recipient_id'])
             ->setRecipientType($data['recipient_type'])
