@@ -107,10 +107,6 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        /*if ($this->environment->isNewInternalParapheurEnabled()) {
-            $watermark = false;
-        }*/
-
         if ($watermark) {
             $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
             if (empty($fileContent)) {
