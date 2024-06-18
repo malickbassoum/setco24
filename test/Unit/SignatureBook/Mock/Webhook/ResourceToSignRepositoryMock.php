@@ -20,16 +20,11 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
 {
     public bool $signedVersionCreate = false;
     public bool $resourceUpdated = false;
-    public bool $attachmentUpdated = false;
     public bool $resourceNotExists = false;
     public bool $attachmentNotExists = false;
     public bool $resourceAlreadySigned = false;
-    public bool $resIdConcordingWithResIdMaster = true;
-    public bool $newVersionAttachmentSet = false;
     public bool $newVersionResourceSet = false;
-    public int $numNewVersionAttachment = 0;
     public int $numNewVersionResource = 0;
-    public bool $lastStepVisa = false;
 
     public array $resourceInformations = [
         'version'      => 1,
@@ -82,12 +77,6 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         $this->signedVersionCreate = true;
     }
 
-    public function updateAttachementStatus(int $resId, string $status): void
-    {
-        $this->attachmentUpdated = true;
-        $this->attachmentInformations['status'] = $status;
-    }
-
     public function isResourceSigned(int $resId): bool
     {
         return $this->resourceAlreadySigned;
@@ -98,25 +87,10 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         return $this->resourceAlreadySigned;
     }
 
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool
-    {
-        return $this->resIdConcordingWithResIdMaster;
-    }
 
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {
         $this->resourceUpdated = true;
-    }
-
-    public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void
-    {
-        $this->attachmentUpdated = true;
-    }
-
-    public function setNewVersionForAttachment(int $resId, int $numVersion): void
-    {
-        $this->newVersionAttachmentSet = true;
-        $this->numNewVersionAttachment = $numVersion;
     }
 
     public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
@@ -130,10 +104,5 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         foreach ($setValues as $key => $value) {
             $this->resourceInformations[$key] = $value;
         }
-    }
-
-    public function isLastStepVisaCircuit(int $resId): bool
-    {
-        return $this->lastStepVisa;
     }
 }

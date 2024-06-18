@@ -60,4 +60,15 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 
         return $this->userFactory->createUserFromArray(['id' => $currentStep['item_id']]);
     }
+
+    public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool
+    {
+        $listInstances = ListInstanceModel::get([
+            'select'    => ['COUNT(*)'],
+            'where'     => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
+            'data'      => [$mainResource->getResId(), ['visa', 'sign']]
+        ]);
+
+        return ((int)$listInstances[0]['count'] == 1);
+    }
 }

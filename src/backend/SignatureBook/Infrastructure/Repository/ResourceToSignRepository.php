@@ -16,7 +16,6 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
 
 use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
-use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use Resource\models\ResModel;
@@ -137,20 +136,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
 
     /**
      * @param  int  $resId
-     * @return void
-     * @throws Exception
-     */
-    public function updateAttachementStatus(int $resId, string $status): void
-    {
-        AttachmentModel::update([
-            'set'   => ['status' => $status],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
-
-    /**
-     * @param  int  $resId
      * @return bool
      */
     public function isResourceSigned(int $resId): bool
@@ -176,18 +161,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         return ($infos['status'] === 'SIGN');
     }
 
-    /**
-     * @param  int  $resId
-     * @param  int  $resIdMaster
-     * @return bool
-     * @throws Exception
-     */
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool
-    {
-        $infos = $this->getAttachmentInformations($resId);
-        return ($infos['res_id_master'] === $resIdMaster);
-    }
-
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {
         $externalId = [
@@ -201,28 +174,6 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
-    public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void
-    {
-        $externalId = [
-            'internalParapheur' => $parapheurDocumentId
-        ];
-
-        AttachmentModel::update([
-            'set'   => ['external_id' => json_encode($externalId)],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
-
-    public function setNewVersionForAttachment(int $resId, int $numVersion): void
-    {
-        AttachmentModel::update([
-            'set'   => ['relation' => $numVersion],
-            'where' => ['res_id = ?'],
-            'data'  => [$resId]
-        ]);
-    }
-
     public function setResourceInformations(int $resId, array $setValues): void
     {
         ResModel::update([
@@ -230,27 +181,5 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
-    }
-
-    public function isLastStepVisaCircuit(int $resId): bool
-    {
-        $currentStepVisa = 0;
-        $listInstances = ListInstanceModel::getVisaCircuitByResId(
-            [
-                'select' => [
-                    'process_date'
-                ],
-                'id'     => $resId
-            ]
-        );
-
-        foreach ($listInstances as $key => $instance) {
-            if (empty($instance['process_date'])) {
-                $currentStepVisa = $key;
-                break;
-            }
-        }
-
-        return ($currentStepVisa == count($listInstances) - 1);
     }
 }

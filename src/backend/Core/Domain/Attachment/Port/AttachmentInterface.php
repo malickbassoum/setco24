@@ -85,7 +85,18 @@ interface AttachmentInterface
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
 
+    /**
+     * @return int|null
+     */
     public function getRecipientId(): ?int;
 
+    /**
+     * @return string|null
+     */
     public function getRecipientType(): ?string;
+
+    /**
+     * @return string
+     */
+    public function getStatus(): string;
 }

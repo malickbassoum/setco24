@@ -14,8 +14,11 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
@@ -23,7 +26,10 @@ class StoreSignedResource
 {
     public function __construct(
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
-        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService
+        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository
     ) {
     }
 
@@ -31,33 +37,32 @@ class StoreSignedResource
     public function store(SignedResource $signedResource): int
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
-            $attachment = $this->resourceToSignRepository->getAttachmentInformations($signedResource->getResIdSigned());
+            $attachment = $this->attachmentRepository->getAttachmentByResId($signedResource->getResIdSigned());
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdMaster());
 
-            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdMaster());
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
 
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
+
             if ($isLastStepVisa) {
-                $this->resourceToSignRepository->updateAttachementStatus(
-                    $signedResource->getResIdSigned(),
-                    'SIGN'
-                );
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
             } else {
-                $this->resourceToSignRepository->updateAttachementStatus(
-                    $signedResource->getResIdSigned(),
-                    'OBS'
-                );
-                $this->resourceToSignRepository->setNewVersionForAttachment(
-                    $id,
-                    (int)$attachment['relation'] + 1
-                );
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'OBS']);
+
+                $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
+                $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
             }
 
-            $this->resourceToSignRepository->setAttachmentExternalId(
-                $signedResource->getResIdSigned(),
-                $signedResource->getId()
+            $externalId = [
+                'internalParapheur' => $signedResource->getId()
+            ];
+            $this->attachmentRepository->updateAttachment(
+                $attachment,
+                ['external_id' => json_encode($externalId)]
             );
         } else { //pour les resources
-            $isLastStepVisa = $this->resourceToSignRepository->isLastStepVisaCircuit($signedResource->getResIdSigned());
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdSigned());
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
 
             $storeResource = $this->storeSignedResourceService->storeResource($signedResource);
             if (!empty($storeResource['errors'])) {
@@ -85,4 +90,5 @@ class StoreSignedResource
 
         return $id;
     }
+
 }
