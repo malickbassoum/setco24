@@ -141,7 +141,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         return (new Attachment())
             ->setTitle($data['title'])
-            ->setResId($data['relation'])
+            ->setResId($resId)
             ->setTypist($typist)
             ->setRelation($data['relation'])
             ->setExternalDocumentId($externalId)

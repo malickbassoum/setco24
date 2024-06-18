@@ -37,7 +37,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         $data = [
             'title'                    => $attachment->getTitle(),
             'encodedFile'              => $signedResource->getEncodedContent(),
-            'status'                   => 'TRA',
+            'status'                   => ($storeSignedVersion) ? 'TRA' : 'FRZ',
             'format'                   => 'pdf',
             'typist'                   => $attachment->getTypist()->getId(),
             'resIdMaster'              => $attachment->getMainResource()->getResId(),
