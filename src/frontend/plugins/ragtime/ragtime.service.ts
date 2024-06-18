@@ -29,7 +29,7 @@ export class RagtimeService {
     }
 
     checkProperUrl(url : string) {
-        this.headerService.sideNavRight.close();
+        this.headerService.sideNavRight?.close();
         if (url.includes('/signatureBookNew/users/') || url.includes('/signatureBook/users/')) {
             const resId = url.match(/resources\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
@@ -44,7 +44,7 @@ export class RagtimeService {
             this.showLogo = false;
         }
     }
-    
+
     setResId(resId: string): void {
         this.resId = resId;
     }
