@@ -31,5 +31,3 @@ interface ResourceToSignRepositoryInterface
 
     public function setResourceInformations(int $resId, array $setValues): void;
 }
-
-

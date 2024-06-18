@@ -126,5 +126,4 @@ class WebhookValidation
 
         return $signedResource;
     }
-
 }
