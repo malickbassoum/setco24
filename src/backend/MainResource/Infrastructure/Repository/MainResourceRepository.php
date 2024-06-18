@@ -27,6 +27,9 @@ use Resource\models\ResModel;
 
 class MainResourceRepository implements MainResourceRepositoryInterface
 {
+    /**
+     * @param UserFactoryInterface $userFactory
+     */
     public function __construct(
         private readonly UserFactoryInterface $userFactory
     ) {
@@ -34,13 +37,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
     /**
      * @param int $resId
-     *
-     * @return ?MainResourceInterface
+     * @return MainResourceInterface|null
      * @throws Exception
      */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
-        $resource = ResModel::getById(['resId'  => $resId, 'select' => ['*']]);
+        $resource = ResModel::getById(['resId' => $resId, 'select' => ['*']]);
 
         if (empty($resource)) {
             return null;
@@ -52,6 +54,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '');
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
+        $checkExternalDocumentId = json_decode($resource['external_id'], true);
+        $externalDocumentId = null;
+
+        if (!empty($checkExternalDocumentId)) {
+            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+        }
 
         return (new MainResource())
             ->setResId($resId)
@@ -59,6 +67,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setChrono($resource['alt_identifier'])
             ->setTypist($typist)
             ->setDocument($document)
-            ->setIntegration($integration);
+            ->setIntegration($integration)
+            ->setExternalDocumentId($externalDocumentId);
     }
 }

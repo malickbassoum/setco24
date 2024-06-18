@@ -31,8 +31,12 @@ class SignatureBookResource implements JsonSerializable
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
+    private ?int $externalDocumentId = null;
 
-
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return SignatureBookResource
+     */
     public static function createFromMainResource(MainResourceInterface $mainResource): SignatureBookResource
     {
         return (new SignatureBookResource())
@@ -41,9 +45,14 @@ class SignatureBookResource implements JsonSerializable
             ->setCreatorId($mainResource->getTypist()->getId())
             ->setChrono($mainResource->getChrono())
             ->setType('main_document')
-            ->setTypeLabel('Document Principal');
+            ->setTypeLabel('Document Principal')
+            ->setExternalDocumentId($mainResource->getExternalDocumentId());
     }
 
+    /**
+     * @param AttachmentInterface $attachment
+     * @return SignatureBookResource
+     */
     public static function createFromAttachment(AttachmentInterface $attachment): SignatureBookResource
     {
         return (new SignatureBookResource())
@@ -54,9 +63,13 @@ class SignatureBookResource implements JsonSerializable
             ->setCreatorId($attachment->getTypist()->getId())
             ->setSignedResId($attachment->getRelation())
             ->setType($attachment->getTypeIdentifier())
-            ->setTypeLabel($attachment->getTypeLabel());
+            ->setTypeLabel($attachment->getTypeLabel())
+            ->setExternalDocumentId($attachment->getExternalDocumentId());
     }
 
+    /**
+     * @return int
+     */
     public function getResId(): int
     {
         return $this->resId;
@@ -64,8 +77,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param int $resId
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setResId(int $resId): self
     {
@@ -74,7 +86,7 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
-     * @return ?int
+     * @return int|null
      */
     public function getResIdMaster(): ?int
     {
@@ -82,9 +94,8 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
-     * @param ?int $resIdMaster
-     *
-     * @return SignatureBookResource
+     * @param int|null $resIdMaster
+     * @return $this
      */
     public function setResIdMaster(?int $resIdMaster): self
     {
@@ -102,8 +113,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param string $title
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setTitle(string $title): self
     {
@@ -121,8 +131,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param string $chrono
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setChrono(string $chrono): self
     {
@@ -140,8 +149,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param int $creatorId
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setCreatorId(int $creatorId): self
     {
@@ -150,7 +158,7 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
-     * @return ?int
+     * @return int|null
      */
     public function getSignedResId(): ?int
     {
@@ -158,9 +166,8 @@ class SignatureBookResource implements JsonSerializable
     }
 
     /**
-     * @param ?int $signedResId
-     *
-     * @return SignatureBookResource
+     * @param int|null $signedResId
+     * @return $this
      */
     public function setSignedResId(?int $signedResId): self
     {
@@ -178,8 +185,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param string $type
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setType(string $type): self
     {
@@ -197,8 +203,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param string $typeLabel
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setTypeLabel(string $typeLabel): self
     {
@@ -216,8 +221,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param bool $isConverted
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setIsConverted(bool $isConverted): self
     {
@@ -235,8 +239,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param bool $canModify
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setCanModify(bool $canModify): self
     {
@@ -254,8 +257,7 @@ class SignatureBookResource implements JsonSerializable
 
     /**
      * @param bool $canDelete
-     *
-     * @return SignatureBookResource
+     * @return $this
      */
     public function setCanDelete(bool $canDelete): self
     {
@@ -263,6 +265,27 @@ class SignatureBookResource implements JsonSerializable
         return $this;
     }
 
+    /**
+     * @return int|null
+     */
+    public function getExternalDocumentId(): ?int
+    {
+        return $this->externalDocumentId;
+    }
+
+    /**
+     * @param int|null $externalDocumentId
+     * @return self
+     */
+    private function setExternalDocumentId(?int $externalDocumentId): self
+    {
+        $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    /**
+     * @return array
+     */
     public function jsonSerialize(): array
     {
         return [
@@ -275,7 +298,8 @@ class SignatureBookResource implements JsonSerializable
             'typeLabel'   => $this->getTypeLabel(),
             'isConverted' => $this->isConverted(),
             'canModify'   => $this->isCanModify(),
-            'canDelete'   => $this->isCanDelete()
+            'canDelete'   => $this->isCanDelete(),
+            'externalDocumentId'  => $this->getExternalDocumentId()
         ];
     }
 }

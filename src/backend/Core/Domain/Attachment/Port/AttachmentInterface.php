@@ -19,23 +19,69 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 interface AttachmentInterface
 {
+    /**
+     * @return int
+     */
     public function getResId(): int;
 
+    /**
+     * @return MainResourceInterface
+     */
     public function getMainResource(): MainResourceInterface;
 
+    /**
+     * @return string|null
+     */
     public function getTitle(): ?string;
 
+    /**
+     * @return string|null
+     */
     public function getChrono(): ?string;
 
+    /**
+     * @return UserInterface
+     */
     public function getTypist(): UserInterface;
 
+    /**
+     * @return int
+     */
     public function getRelation(): int;
 
+    /**
+     * @return string
+     */
     public function getTypeIdentifier(): string;
 
+    /**
+     * @return string
+     */
     public function getTypeLabel(): string;
 
+    /**
+     * @return bool
+     */
     public function isSignable(): bool;
+
+    /**
+     * @return string|null
+     */
     public function getFilename(): ?string;
+
+    /**
+     * @return string|null
+     */
     public function getFileFormat(): ?string;
+
+    /**
+     * @return int|null
+     */
+    public function getExternalDocumentId(): ?int;
+
+    /**
+     * @param int|null $externalDocumentId
+     * @return self
+     */
+    public function setExternalDocumentId(?int $externalDocumentId): self;
 }
