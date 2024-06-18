@@ -58,4 +58,3 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         return $id;
     }
 }
-

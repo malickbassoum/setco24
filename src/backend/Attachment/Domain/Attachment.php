@@ -274,6 +274,7 @@ class Attachment implements AttachmentInterface
         return $this;
     }
 
+
     /**
      * @return string
      */
@@ -281,6 +282,7 @@ class Attachment implements AttachmentInterface
     {
         return $this->status;
     }
+
 
     /**
      * @param  string  $status

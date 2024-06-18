@@ -90,5 +90,5 @@ class StoreSignedResource
 
         return $id;
     }
-
 }
+
