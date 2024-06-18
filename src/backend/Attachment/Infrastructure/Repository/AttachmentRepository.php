@@ -175,6 +175,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $attachment;
     }
 
+
     public function isSigned(AttachmentInterface $attachment): bool
     {
         return ($attachment->getStatus() === 'SIGN');
