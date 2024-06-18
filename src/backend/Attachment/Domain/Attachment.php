@@ -33,6 +33,9 @@ class Attachment implements AttachmentInterface
     private Document $document;
     private ?int $externalDocumentId = null;
 
+    private ?int $recipientId;
+    private ?string $recipientType;
+
     /**
      * @return int
      */
@@ -232,6 +235,28 @@ class Attachment implements AttachmentInterface
     public function setExternalDocumentId(?int $externalDocumentId): Attachment
     {
         $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    public function getRecipientId(): ?int
+    {
+        return $this->recipientId;
+    }
+
+    public function setRecipientId(int $recipientId): Attachment
+    {
+        $this->recipientId = $recipientId;
+        return $this;
+    }
+
+    public function getRecipientType(): ?string
+    {
+        return $this->recipientType;
+    }
+
+    public function setRecipientType(string $recipientType): Attachment
+    {
+        $this->recipientType = $recipientType;
         return $this;
     }
 }
