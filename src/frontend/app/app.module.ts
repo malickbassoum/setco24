@@ -173,6 +173,8 @@ import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-re
 import {
     MaarchSbInformationComponent
 } from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
+import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -334,7 +336,9 @@ export class MyHammerConfig extends HammerGestureConfig {
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
         ResourceToolbarComponent,
-        DashboardResumeComponent
+        DashboardResumeComponent,
+        EditorManagerComponent,
+        EditorManagerModalComponent
     ],
     exports: [
         SharedModule
