@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 
+use Convert\models\AdrModel;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
@@ -69,5 +70,17 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setDocument($document)
             ->setIntegration($integration)
             ->setExternalDocumentId($externalDocumentId);
+    }
+
+    public function isMainResourceSigned(MainResourceInterface $mainResource): bool
+    {
+        $signedDocument = AdrModel::getDocuments([
+            'select' => ['id'],
+            'where'  => ['res_id = ?', 'type = ?'],
+            'data'   => [$mainResource->getResId(), 'SIGN'],
+            'limit'  => 1
+        ]);
+
+        return (!empty($signedDocument));
     }
 }

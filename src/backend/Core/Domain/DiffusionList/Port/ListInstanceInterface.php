@@ -1,0 +1,23 @@
+<?php
+
+namespace MaarchCourrier\Core\Domain\DiffusionList\Port;
+
+interface ListInstanceInterface
+{
+    public function getListInstanceId(): int;
+    public function setListInstanceId(int $listInstanceId): ListInstanceInterface;
+    public function getResId(): int;
+    public function setResId(int $resId): ListInstanceInterface;
+    public function getSequence(): int;
+    public function setSequence(int $sequence): ListInstanceInterface;
+    public function getItemId(): int;
+    public function setItemId(int $itemId): ListInstanceInterface;
+    public function getItemType(): string;
+    public function setItemType(string $itemType): ListInstanceInterface;
+    public function isRequestedSignature(): bool;
+    public function setRequestedSignature(bool $requestedSignature): ListInstanceInterface;
+    public function getProcessDate(): ?\DateTimeInterface;
+    public function setProcessDate(\DateTimeInterface $processDate): ListInstanceInterface;
+    public function getSignatory(): bool;
+    public function setSignatory(bool $signatory): ListInstanceInterface;
+}

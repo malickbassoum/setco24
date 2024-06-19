@@ -11,9 +11,15 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 {
     public ?MainResource $mainResource = null;
+    public bool $isResourceSigned = false;
 
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
         return $this->mainResource;
+    }
+
+    public function isMainResourceSigned(MainResourceInterface $mainResource): bool
+    {
+        return $this->isResourceSigned;
     }
 }

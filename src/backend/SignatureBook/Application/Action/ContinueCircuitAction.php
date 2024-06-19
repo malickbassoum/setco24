@@ -14,9 +14,11 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
@@ -35,6 +37,8 @@ class ContinueCircuitAction
         private readonly CurrentUserInterface $currentUser,
         private readonly SignatureServiceInterface $signatureService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly bool $isNewSignatureBookEnabled
     ) {
     }
@@ -67,9 +71,12 @@ class ContinueCircuitAction
 
         if (isset($data[$resId])) {
             foreach ($data[$resId] as $document) {
+                $isUserSignatory = false;
+
                 $missingData = [];
 
                 if (!empty($data['digitalCertificate'])) {
+                    $isUserSignatory = true;
                     $requiredData = [
                         'resId',
                         'documentId',
@@ -140,6 +147,10 @@ class ContinueCircuitAction
                         $resourceToSign['resIdMaster'] = $resId;
                     }
 
+                    if (!empty($document['signatures'])) {
+                        $isUserSignatory = true;
+                    }
+
                     $applySuccess = $this->signatureService
                         ->setConfig($signatureBook)
                         ->applySignature(
@@ -154,6 +165,12 @@ class ContinueCircuitAction
                             $document['cookieSession'] ?? null,
                             $resourceToSign
                         );
+                }
+
+                if ($isUserSignatory) {
+                    $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+                    $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
+                    $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
                 }
 
                 if (is_array($applySuccess)) {

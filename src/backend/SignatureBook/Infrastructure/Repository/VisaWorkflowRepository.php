@@ -17,9 +17,12 @@ declare(strict_types=1);
 namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
 
 use Entity\models\ListInstanceModel;
+use Exception;
+use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 
 class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
@@ -70,5 +73,46 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
         ]);
 
         return ((int)$listInstances[0]['count'] == 1);
+    }
+
+    public function getCurrentStepByMainResource(MainResourceInterface $mainResource): ?ListInstanceInterface
+    {
+        $currentStepVisaWorkflow = ListInstanceModel::get([
+            'select'    => ['*'],
+            'where'     => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
+            'data'      => [$mainResource->getResId(), ['visa', 'sign']],
+            'orderBy'   => ['listinstance_id ASC'],
+            'limit'     => 1
+        ]);
+
+        if (empty($currentStepVisaWorkflow)) {
+            return null;
+        }
+        $currentStepVisaWorkflow = $currentStepVisaWorkflow[0];
+
+        return (new ListInstance())
+            ->setListInstanceId($currentStepVisaWorkflow['listinstance_id'])
+            ->setItemId($currentStepVisaWorkflow['item_id'])
+            ->setItemType($currentStepVisaWorkflow['item_type'])
+            ->setProcessDate($currentStepVisaWorkflow['process_date'])
+            ->setSequence($currentStepVisaWorkflow['sequence'])
+            ->setRequestedSignature($currentStepVisaWorkflow['requested_signature'])
+            ->setResId($currentStepVisaWorkflow['res_id'])
+            ->setSignatory($currentStepVisaWorkflow['signatory']);
+    }
+
+    /**
+     * @param  ListInstanceInterface  $listInstance
+     * @param  array  $values
+     * @return void
+     * @throws Exception
+     */
+    public function updateListInstance(ListInstanceInterface $listInstance, array $values): void
+    {
+        ListInstanceModel::update([
+            'set'   => $values,
+            'where' => ['listinstance_id = ?'],
+            'data'  => [$listInstance->getListInstanceId()]
+        ]);
     }
 }

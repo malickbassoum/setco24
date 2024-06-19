@@ -110,7 +110,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
     public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
-
         $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
         $attachmentTypes = array_column($attachmentTypes, null, 'type_id');
 

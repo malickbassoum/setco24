@@ -20,9 +20,11 @@ use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmp
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 
@@ -35,6 +37,9 @@ class ContinueCircuitActionTest extends TestCase
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
 
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
+
+    private MainResourceRepositoryMock $mainResourceRepositoryMock;
+    private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
 
     private array $dataMainDocument = [
         "resId"                  => 1,
@@ -74,10 +79,16 @@ class ContinueCircuitActionTest extends TestCase
         $this->currentUserRepositoryMock = new CurrentUserInformationsMock();
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
+
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+        $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+
         $this->continueCircuitAction = new ContinueCircuitAction(
             $this->currentUserRepositoryMock,
             $this->signatureServiceMock,
             $this->configLoaderMock,
+            $this->mainResourceRepositoryMock,
+            $this->visaWorkflowRepositoryMock,
             true
         );
     }
