@@ -170,6 +170,8 @@ import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circ
 import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
 import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -330,7 +332,9 @@ export class MyHammerConfig extends HammerGestureConfig {
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
         ResourceToolbarComponent,
-        DashboardResumeComponent
+        DashboardResumeComponent,
+        EditorManagerComponent,
+        EditorManagerModalComponent
     ],
     exports: [
         SharedModule

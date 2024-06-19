@@ -1,0 +1,18 @@
+<ng-container *ngIf="!loading && !onError">
+    <app-onlyoffice-viewer
+            *ngIf="editor.mode === 'onlyoffice'"
+            #editorComp
+            class="editor-container"
+            [params]="editor.options"
+            [file]="file"
+            [hideCloseEditor]="true"
+            [editMode]="true"
+            (triggerModifiedDocument)="modified = true"
+    ></app-onlyoffice-viewer>
+    <button mat-raised-button  color="primary"
+            [disabled]="!modified || processing"
+            [title]="'lang.saveModifications' | translate"
+            (click)="saveFile()">
+        {{ 'lang.validate' | translate }}
+    </button>
+</ng-container>
