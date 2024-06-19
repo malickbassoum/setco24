@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
+use Group\controllers\PrivilegeController;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
@@ -58,6 +59,10 @@ class RetrieveProofFileController
      */
     public function getResourceProofFile(Request $request, Response $response, array $args): Response
     {
+        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'download_proof_file', 'userId' => $GLOBALS['id']])) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
+        }
+
         $queryParams = $request->getQueryParams();
 
         $retrieveProofFile = $this->retrieveProofFileConstruct();
