@@ -68,7 +68,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 'format',
                 'typist',
                 'external_id',
-                'status'
+                'status',
+                'origin_id'
             ],
             'where'  => ['res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"],
             'data'   => [$mainResource->getResId(), 'true']
@@ -100,7 +101,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setType($attachmentTypes[$attachment['attachment_type']])
                 ->setDocument($document)
                 ->setExternalDocumentId($externalDocumentId)
-                ->setStatus($attachment['status']);
+                ->setStatus($attachment['status'])
+                ->setOriginId($attachment['origin_id']);
         }
 
         return $attachments;
@@ -150,6 +152,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setStatus($data['status'])
             ->setChrono($data['identifier'] ?? '')
             ->setType($attachmentTypes[$data['attachment_type']])
+            ->setOriginId($data['origin_id'])
             ->setMainResource($mainResource);
     }
 

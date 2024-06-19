@@ -43,7 +43,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'resIdMaster'              => $attachment->getMainResource()->getResId(),
             'chrono'                   => $attachment->getChrono(),
             'type'                     => ($storeSignedVersion) ? 'signed_response' : $attachment->getType()->getType(),
-            'originId'                 => $signedResource->getResIdSigned(),
+            'originId'                 => (!empty($attachment->getOriginId())) ? $attachment->getOriginId() : $signedResource->getResIdSigned(),
             'recipientId'              => $attachment->getRecipientId(),
             'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,

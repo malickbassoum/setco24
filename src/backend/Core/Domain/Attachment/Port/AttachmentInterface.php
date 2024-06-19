@@ -99,4 +99,6 @@ interface AttachmentInterface
      * @return string
      */
     public function getStatus(): string;
+
+    public function getOriginId(): ?int;
 }
