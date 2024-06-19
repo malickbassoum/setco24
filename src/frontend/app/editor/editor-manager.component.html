@@ -6,9 +6,38 @@
             [params]="editor.options"
             [file]="file"
             [hideCloseEditor]="true"
+            [hideFullscreenButton]="true"
+            [hideCollapseButton]="true"
             [editMode]="true"
             (triggerModifiedDocument)="modified = true"
+            (triggerCloseEditor)="processError.emit(true)"
     ></app-onlyoffice-viewer>
+    <app-collabora-online-viewer
+            *ngIf="editor.mode === 'collaboraOnline'"
+            #editorComp
+            class="editor-container"
+            [params]="editor.options"
+            [file]="file"
+            [hideCloseEditor]="true"
+            [hideFullscreenButton]="true"
+            [hideCollapseButton]="true"
+            [editMode]="true"
+            (triggerCloseEditor)="processError.emit(true)"
+            (triggerModifiedDocument)="modified = true"
+    ></app-collabora-online-viewer>
+    <app-office-sharepoint-viewer
+        *ngIf="editor.mode === 'office365sharepoint'"
+        #editorComp
+        class="editor-container"
+        [params]="editor.options"
+        [file]="file"
+        [hideDownloadButton]="true"
+        [hideCancelButton]="true"
+        [primaryColor]="true"
+        [editMode]="true"
+        (triggerCloseEditor)="processError.emit(true)"
+        (triggerModifiedDocument)="modified = true"
+    ></app-office-sharepoint-viewer>
     <button mat-raised-button  color="primary"
             [disabled]="!modified || processing"
             [title]="'lang.saveModifications' | translate"

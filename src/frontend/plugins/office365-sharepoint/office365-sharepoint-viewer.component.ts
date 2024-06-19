@@ -19,6 +19,9 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     @Input() editMode: boolean = false;
     @Input() file: any = {};
     @Input() params: any = {};
+    @Input() hideDownloadButton: boolean = false;
+    @Input() hideCancelButton: boolean = false;
+    @Input() primaryColor: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
