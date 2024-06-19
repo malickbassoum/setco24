@@ -24,6 +24,9 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     @Input() file: any = {};
     @Input() params: any = {};
     @Input() loading: boolean = false;
+    @Input() hideCloseEditor: boolean = false;
+    @Input() hideFullscreenButton: boolean = false;
+    @Input() hideCollapseButton: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();

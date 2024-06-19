@@ -33,7 +33,9 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     @Input() editMode: boolean = false;
     @Input() file: any = {};
     @Input() params: any = {};
-    @Input() hideCloseEditor: any = false;
+    @Input() hideCloseEditor: boolean = false;
+    @Input() hideFullscreenButton: boolean = false;
+    @Input() hideCollapseButton: boolean = false;
     @Input() loading: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
@@ -358,11 +360,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     }
 
     isLocked() {
-        if (this.isSaving) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.isSaving;
     }
 
     getFile() {
