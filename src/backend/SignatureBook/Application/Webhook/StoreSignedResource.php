@@ -44,6 +44,14 @@ class StoreSignedResource
 
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
 
+            $externalId = [
+                'internalParapheur' => $signedResource->getId()
+            ];
+            $attachment = $this->attachmentRepository->updateAttachment(
+                $attachment,
+                ['external_id' => json_encode($externalId)]
+            );
+
             if ($isLastStepVisa) {
                 $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
             } else {
@@ -51,15 +59,15 @@ class StoreSignedResource
 
                 $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
                 $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
-            }
 
-            $externalId = [
-                'internalParapheur' => $signedResource->getId()
-            ];
-            $this->attachmentRepository->updateAttachment(
-                $attachment,
-                ['external_id' => json_encode($externalId)]
-            );
+                $externalId = [
+                    'internalParapheur' => $attachment->getExternalDocumentId()
+                ];
+                $this->attachmentRepository->updateAttachment(
+                    $newAttachment,
+                    ['external_id' => json_encode($externalId)]
+                );
+            }
         } else { //pour les resources
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdSigned());
             $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
