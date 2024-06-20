@@ -15,6 +15,8 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use Exception;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
@@ -82,6 +84,22 @@ class ContinueCircuitActionTest extends TestCase
 
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+
+        $this->mainResourceRepositoryMock->mainResource =
+            (new MainResource())
+                ->setResId(100)
+                ->setSubject('Courrier test');
+
+        $this->visaWorkflowRepositoryMock->listInstance =
+            (new ListInstance())
+                ->setResId(100)
+                ->setSequence(1)
+                ->setItemId(10)
+                ->setItemType('user_id')
+                ->setSignatory(true)
+                ->setRequestedSignature(true)
+                ->setListInstanceId(1);
+
 
         $this->continueCircuitAction = new ContinueCircuitAction(
             $this->currentUserRepositoryMock,
