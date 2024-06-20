@@ -11,7 +11,7 @@ import {
     JavaEditorConfig,
     OnlyOfficeConfig,
     ResourceFileInterface, SharepointConfig
-} from "@appRoot/editor/editor-manager.model";
+} from "@models/editor-manager.model";
 
 @Component({
     selector: 'app-editor-manager',

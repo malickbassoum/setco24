@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { Observable, of } from 'rxjs';
-import { JavaEditorOptionsInterface } from "@appRoot/editor/editor-manager.model";
+import { JavaEditorOptionsInterface } from "@models/editor-manager.model";
 
 @Component({
     selector: 'app-java-editor',

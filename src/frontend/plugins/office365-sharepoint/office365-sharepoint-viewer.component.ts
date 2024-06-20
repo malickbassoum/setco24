@@ -6,7 +6,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { of, Subject } from 'rxjs';
-import { SharepointOptionsInterface } from "@appRoot/editor/editor-manager.model";
+import { SharepointOptionsInterface } from "@models/editor-manager.model";
 
 @Component({
     selector: 'app-office-sharepoint-viewer',
