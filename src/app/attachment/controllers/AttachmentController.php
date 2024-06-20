@@ -224,9 +224,15 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"'
             ]
         ]);
-        if (empty($attachment) || !in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+        if (empty($attachment)) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
+        } elseif (!in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+            return $response->withStatus(400)->withJson([
+                'errors' => 'Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited.' .
+                    'Current status is ' . $attachment['status']
+            ]);
         }
+
         if (
             !AttachmentController::canUpdateAttachment(['attachment' => $attachment]) &&
             !SignatureBookController::isResourceInSignatureBook([
