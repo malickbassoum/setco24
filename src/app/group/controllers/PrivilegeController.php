@@ -171,6 +171,8 @@ class PrivilegeController
                 $privilege = new VisaDocumentPrivilege();
             } elseif ($args['privilegeId'] == 'sign_document') {
                 $privilege = new SignDocumentPrivilege();
+            } elseif ($args['privilegeId'] == 'download_proof_file') {
+                $privilege = new DownloadProofFilePrivilege();
             }
             if (!empty($privilege)) {
                 $externalId = json_decode($group['external_id'], true);
