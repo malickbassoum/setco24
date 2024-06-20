@@ -19,7 +19,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { ScriptInjectorService } from '@service/script-injector.service';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
-import { OnlyOfficeOptionsInterface } from "@appRoot/editor/editor-manager.model";
+import { OnlyOfficeOptionsInterface } from "@models/editor-manager.model";
 
 declare let $: any;
 declare let DocsAPI: any;

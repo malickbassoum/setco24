@@ -10,7 +10,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
-import { CollaboraOnlineOptionsInterface } from "@appRoot/editor/editor-manager.model";
+import { CollaboraOnlineOptionsInterface } from "@models/editor-manager.model";
 
 declare let $: any;
 
