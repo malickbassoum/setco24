@@ -2876,5 +2876,7 @@
     "refusalActionsDesc": "Actions liées au bouton de refus dans le parapheur interne",
     "closeEditorQuestion": "Fermer l'éditeur ?",
     "sharepointEnvironmentInitialize": "Préparation de l'environnement SharePoint",
-    "accessToEditor": "Accéder à l'éditeur"
+    "accessToEditor": "Accéder à l'éditeur",
+    "editionEnded": "Édition terminée",
+    "environmentInitialize": "Préparation de l'environnement"
 }

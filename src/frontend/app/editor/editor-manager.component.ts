@@ -5,6 +5,7 @@ import { HeaderService } from "@service/header.service";
 import { catchError, exhaustMap, finalize, map, take, tap } from "rxjs/operators";
 import { of } from "rxjs";
 import { NotificationService } from "@service/notification/notification.service";
+import { AuthService } from "@service/auth.service";
 
 @Component({
     selector: 'app-editor-manager',
@@ -48,7 +49,8 @@ export class EditorManagerComponent implements OnInit {
         public translate: TranslateService,
         public http: HttpClient,
         public headerService: HeaderService,
-        private notificationService: NotificationService
+        private notificationService: NotificationService,
+        private authService: AuthService
     ) { }
 
     async ngOnInit() {
@@ -62,6 +64,8 @@ export class EditorManagerComponent implements OnInit {
         this.editor.options.objectType = this.isAttachment ? 'attachmentModification' : 'resourceModification';
         if (this.headerService.user.preferences.documentEdition === 'java') {
             this.editor.mode = 'java';
+            this.editor.options.cookie = document.cookie;
+            this.editor.options.authToken = this.authService.getToken();
             this.editor.async = true;
         } else if (this.headerService.user.preferences.documentEdition === 'onlyoffice') {
             this.editor.mode = 'onlyoffice';

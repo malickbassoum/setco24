@@ -38,6 +38,17 @@
         (triggerCloseEditor)="processError.emit(true)"
         (triggerModifiedDocument)="modified = true"
     ></app-office-sharepoint-viewer>
+    <app-java-editor
+            *ngIf="editor.mode === 'java'"
+            #editorComp
+            class="editor-container"
+            [params]="editor.options"
+            [file]="file"
+            [hideCancelButton]="true"
+            [primaryColor]="true"
+            (triggerCloseEditor)="processError.emit(true)"
+            (triggerModifiedDocument)="modified = true"
+    ></app-java-editor>
     <button mat-raised-button  color="primary"
             [disabled]="!modified || processing"
             [title]="'lang.saveModifications' | translate"
