@@ -229,7 +229,7 @@ class AttachmentController
         } elseif (!in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
             return $response->withStatus(400)->withJson([
                 'errors' => 'Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited.' .
-                    'Current status is ' . $attachment['status']
+                    ' Current status is ' . $attachment['status']
             ]);
         }
 
