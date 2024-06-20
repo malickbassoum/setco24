@@ -10,6 +10,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
+import { CollaboraOnlineOptionsInterface } from "@appRoot/editor/editor-manager.model";
 
 declare let $: any;
 
@@ -22,7 +23,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
 
     @Input() editMode: boolean = false;
     @Input() file: any = {};
-    @Input() params: any = {};
+    @Input() params: CollaboraOnlineOptionsInterface;
     @Input() loading: boolean = false;
     @Input() hideCloseEditor: boolean = false;
     @Input() hideFullscreenButton: boolean = false;

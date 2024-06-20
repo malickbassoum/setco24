@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { Observable, of } from 'rxjs';
+import { JavaEditorOptionsInterface } from "@appRoot/editor/editor-manager.model";
 
 @Component({
     selector: 'app-java-editor',
@@ -16,7 +17,7 @@ import { Observable, of } from 'rxjs';
 export class JavaEditorComponent implements OnInit, OnDestroy {
 
     @Input() file: any = {};
-    @Input() params: any = {};
+    @Input() params: JavaEditorOptionsInterface;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
 

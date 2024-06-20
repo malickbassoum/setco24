@@ -6,6 +6,12 @@ import { catchError, exhaustMap, finalize, map, take, tap } from "rxjs/operators
 import { of } from "rxjs";
 import { NotificationService } from "@service/notification/notification.service";
 import { AuthService } from "@service/auth.service";
+import {
+    CollaboraOnlineConfig,
+    JavaEditorConfig,
+    OnlyOfficeConfig,
+    ResourceFileInterface, SharepointConfig
+} from "@appRoot/editor/editor-manager.model";
 
 @Component({
     selector: 'app-editor-manager',
@@ -28,16 +34,9 @@ export class EditorManagerComponent implements OnInit {
     onError: boolean = false;
     processing: boolean = false;
 
-    editor: any = {
-        mode: '',
-        async: true,
-        options: {
-            docUrl: null,
-            dataToMerge: null
-        }
-    };
+    editor: any;
 
-    file: any = {
+    file: ResourceFileInterface = {
         name: '',
         content: null,
         format: null
@@ -60,23 +59,38 @@ export class EditorManagerComponent implements OnInit {
     }
 
     setEditor() {
-        this.editor.options.objectId = this.resId;
-        this.editor.options.objectType = this.isAttachment ? 'attachmentModification' : 'resourceModification';
         if (this.headerService.user.preferences.documentEdition === 'java') {
-            this.editor.mode = 'java';
-            this.editor.options.cookie = document.cookie;
-            this.editor.options.authToken = this.authService.getToken();
-            this.editor.async = true;
+            this.editor = new JavaEditorConfig({
+                options: {
+                    objectId : this.resId,
+                    objectType: this.isAttachment ? 'attachmentModification' : 'resourceModification',
+                    cookie: document.cookie,
+                    authToken: this.authService.getToken()
+                }
+            });
+
         } else if (this.headerService.user.preferences.documentEdition === 'onlyoffice') {
-            this.editor.mode = 'onlyoffice';
-            this.editor.async = false;
-            this.editor.options.docUrl = 'rest/onlyOffice/mergedFile';
+            this.editor = new OnlyOfficeConfig({
+                options: {
+                    objectId : this.resId,
+                    objectType: this.isAttachment ? 'attachmentModification' : 'resourceModification',
+                    docUrl: 'rest/onlyOffice/mergedFile'
+                }
+            });
         } else if (this.headerService.user.preferences.documentEdition === 'collaboraonline') {
-            this.editor.mode = 'collaboraOnline';
-            this.editor.async = false;
+            this.editor = new CollaboraOnlineConfig({
+                options: {
+                    objectId : this.resId,
+                    objectType: this.isAttachment ? 'attachmentModification' : 'resourceModification',
+                }
+            });
         } else if (this.headerService.user.preferences.documentEdition === 'office365sharepoint') {
-            this.editor.mode = 'office365sharepoint';
-            this.editor.async = true;
+            this.editor = new SharepointConfig({
+                options: {
+                    objectId : this.resId,
+                    objectType: this.isAttachment ? 'attachmentModification' : 'resourceModification',
+                }
+            });
         }
     }
 
