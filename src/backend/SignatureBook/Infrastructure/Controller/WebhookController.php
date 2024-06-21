@@ -79,19 +79,19 @@ class WebhookController
         ) : [];
 
         //Initialisation
+        $userRepository = new UserRepository();
         $userFactory = new UserFactory();
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
         $attachmentRepository = new AttachmentRepository(
-            new UserFactory(),
-            new MainResourceRepository($userFactory)
+            $userRepository,
+            new MainResourceRepository($userRepository)
         );
-        $mainResourceRepository = new MainResourceRepository($userFactory);
+        $mainResourceRepository = new MainResourceRepository($userRepository);
         $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
 
         $storeSignedResourceService = new StoreSignedResourceService();
         $signatureHistoryService = new SignatureHistoryService();
-        $userRepository = new UserRepository();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureService();
 
         $webhookValidation = new WebhookValidation(

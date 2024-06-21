@@ -62,7 +62,7 @@ class RetrieveSignatureBookController
             new SignatureBookRepository(),
             new SignatureMainDocumentRepository(),
             new ConvertPdfService(),
-            new AttachmentRepository(new UserRepository(), new MainResourceRepository(new UserFactory())),
+            new AttachmentRepository(new UserRepository(), new MainResourceRepository(new UserRepository())),
             new PrivilegeChecker(),
             new VisaWorkflowRepository(new UserFactory())
         );
