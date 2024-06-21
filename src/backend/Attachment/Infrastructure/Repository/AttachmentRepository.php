@@ -90,7 +90,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setDocument($document)
                 ->setExternalDocumentId($externalDocumentId)
                 ->setStatus($attachment['status'])
-                ->setOriginId($attachment['origin_id']);
+                ->setOriginId($attachment['origin_id'])
                 ->setVersion($attachment['relation'])
                 ->setCreationDate(new DateTimeImmutable($attachment['creation_date']))
                 ->setModificationDate(new DateTimeImmutable($attachment['modification_date']));

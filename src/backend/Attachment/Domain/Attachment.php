@@ -258,9 +258,8 @@ class Attachment implements AttachmentInterface
     public function setRecipientId(int $recipientId): Attachment
     {
         $this->recipientId = $recipientId;
+        return $this;
     }
-
-    
 
     /**
      * @return string|null
