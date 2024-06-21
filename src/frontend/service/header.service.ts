@@ -33,7 +33,7 @@ export class HeaderService {
     subHeaderMessage: string = '';
     user: any = { firstname: '', lastname: '', groups: [], privileges: [], preferences: [], featureTour: [], externalId: null };
     nbResourcesFollowed: number = 0;
-    plugins: PluginConfigInterface[];
+    plugins: PluginConfigInterface[] = [];
     base64: string = null;
 
     private portalHost: DomPortalOutlet;
