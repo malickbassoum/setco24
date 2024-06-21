@@ -60,7 +60,10 @@ class ParseIParapheurLog
         }
 
         if ($iParapheurHistory->MessageRetour->codeRetour == $this->pastellStates->getErrorCode()) {
-            return ['error' => 'Log KO in iParapheur : [' . $iParapheurHistory->MessageRetour->severite . '] ' . $iParapheurHistory->MessageRetour->message];
+            return [
+                'error' => 'Log KO in iParapheur : [' . $iParapheurHistory->MessageRetour->severite . '] ' .
+                    $iParapheurHistory->MessageRetour->message
+            ];
         }
         foreach ($iParapheurHistory->LogDossier->LogDossier as $historyLog) {
             $status = $historyLog->status;
@@ -72,8 +75,14 @@ class ParseIParapheurLog
                 $return = $this->handleValidate($resId, $idFolder, false);
                 $return['signatory'] = $historyLog->nom ?? '';
                 break;
-            } elseif ($status == $this->pastellStates->getRefusedSign() || $status == $this->pastellStates->getRefusedVisa()) {
-                $return = $this->handleRefused((string)$historyLog->nom ?? '', (string)$historyLog->annotation ?? '');
+            } elseif (
+                $status == $this->pastellStates->getRefusedSign() ||
+                $status == $this->pastellStates->getRefusedVisa()
+            ) {
+                $return = $this->handleRefused(
+                    (string)$historyLog->nom ?? '',
+                        (string)$historyLog->annotation ?? ''
+                );
                 $return['signatory'] = (string)$historyLog->nom ?? '';
                 break;
             }

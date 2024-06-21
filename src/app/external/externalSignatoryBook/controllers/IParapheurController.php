@@ -308,15 +308,18 @@ class IParapheurController
             }
         }
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-                            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0" xmlns:xm="http://www.w3.org/2005/05/xmlmime">
+                            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0" xmlns:xm="http://www.w3.org/2005/05/xmlmime">
                                <soapenv:Header/>
                                <soapenv:Body>
                                   <ns:CreerDossierRequest>
-                                     <ns:TypeTechnique>' . $aArgs['config']['data']['defaultType'] . '</ns:TypeTechnique>
+                                     <ns:TypeTechnique>' . $aArgs['config']['data']['defaultType'] .
+            '</ns:TypeTechnique>
                                      <ns:SousType>' . $aArgs['sousType'] . '</ns:SousType>
                                      <ns:DossierID>' . $dossierId . '</ns:DossierID>
                                      <ns:DossierTitre>' . $dossierTitre . '_' . $dossierId . '</ns:DossierTitre>
-                                     <ns:DocumentPrincipal xm:contentType="application/pdf">' . $b64Attachment . '</ns:DocumentPrincipal>
+                                     <ns:DocumentPrincipal xm:contentType="application/pdf">' . $b64Attachment .
+            '</ns:DocumentPrincipal>
                                      <ns:DocumentsSupplementaires></ns:DocumentsSupplementaires>
                                      <ns:DocumentsAnnexes>' . $annexesXmlPostString . '</ns:DocumentsAnnexes>
                                      <ns:MetaData>
@@ -360,7 +363,8 @@ class IParapheurController
     public static function download($aArgs): array
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
                   <ns:GetDossierRequest>' . $aArgs['documentId'] . '</ns:GetDossierRequest>
@@ -399,7 +403,8 @@ class IParapheurController
         foreach ($aArgs['idsToRetrieve'][$version] as $resId => $value) {
             if (!empty($value['external_id'])) {
                 $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-                <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+                <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+                    ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                     <soapenv:Header/> 
                     <soapenv:Body> 
                         <ns:GetHistoDossierRequest>' . $value['external_id'] . '</ns:GetHistoDossierRequest> 
@@ -543,7 +548,8 @@ class IParapheurController
     public static function getType($aArgs): array|bool
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
                   <ns:GetListeTypesRequest></ns:GetListeTypesRequest>
@@ -582,10 +588,12 @@ class IParapheurController
     public static function getSousType($aArgs): mixed
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
-                  <ns:GetListeSousTypesRequest>' . $aArgs['config']['data']['defaultType'] . '</ns:GetListeSousTypesRequest>
+                  <ns:GetListeSousTypesRequest>' . $aArgs['config']['data']['defaultType'] .
+            '</ns:GetListeSousTypesRequest>
                </soapenv:Body>
             </soapenv:Envelope>';
 
