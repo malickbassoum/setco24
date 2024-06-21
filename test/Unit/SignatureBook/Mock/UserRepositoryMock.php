@@ -26,6 +26,17 @@ class UserRepositoryMock implements UserRepositoryInterface
         if ($userId <= 0 || !$this->doesUserExist) {
             return null;
         }
-        return User::createFromArray(['id' => $userId]);
+
+        $userArray = [
+            'id'          => $userId,
+            'user_id'     => 'testLogin',
+            'firstName'   => 'first',
+            'lastName'    => 'last',
+            'mail'        => 'test@test.com',
+            'phone'       => '0712345678',
+            'external_id' => '[]'
+        ];
+
+        return User::createFromArray($userArray);
     }
 }

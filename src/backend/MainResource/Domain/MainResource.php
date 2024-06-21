@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\MainResource\Domain;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
@@ -29,6 +30,9 @@ class MainResource implements MainResourceInterface
     private Integration $integration;
     private Document $document;
     private ?int $externalDocumentId = null;
+    private int $version = 1;
+    private DateTimeImmutable $creationDate;
+    private DateTimeImmutable $modificationDate;
 
     /**
      * @return int
@@ -177,6 +181,63 @@ class MainResource implements MainResourceInterface
     public function setExternalDocumentId(?int $externalDocumentId): MainResource
     {
         $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    /**
+     * @param int $version
+     *
+     * @return MainResourceInterface
+     */
+    public function setVersion(int $version): MainResourceInterface
+    {
+        $this->version = $version;
+        return $this;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getCreationDate(): DateTimeImmutable
+    {
+        return $this->creationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return MainResourceInterface
+     */
+    public function setCreationDate(DateTimeImmutable $date): MainResourceInterface
+    {
+        $this->creationDate = $date;
+        return $this;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getModificationDate(): DateTimeImmutable
+    {
+        return $this->modificationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return MainResourceInterface
+     */
+    public function setModificationDate(DateTimeImmutable $date): MainResourceInterface
+    {
+        $this->modificationDate = $date;
         return $this;
     }
 }

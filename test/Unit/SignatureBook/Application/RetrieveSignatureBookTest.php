@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application;
 
+use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
@@ -76,7 +77,9 @@ class RetrieveSignatureBookTest extends TestCase
             ->setTypist($this->user)
             ->setChrono('MAARCH/2024/1')
             ->setDocument($document)
-            ->setIntegration($integration);
+            ->setIntegration($integration)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setModificationDate(new DateTimeImmutable());
 
         $this->attachmentRepositoryMock->attachmentsInSignatureBook = $this->makeAttachmentList($document);
 
@@ -113,7 +116,9 @@ class RetrieveSignatureBookTest extends TestCase
             ->setTypist($this->user)
             ->setRelation(1)
             ->setType($signableAttachmentType)
-            ->setDocument($document);
+            ->setDocument($document)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setModificationDate(new DateTimeImmutable());
         $list[] = (new Attachment())
             ->setResId(2)
             ->setTitle('Piece identité')
@@ -122,7 +127,9 @@ class RetrieveSignatureBookTest extends TestCase
             ->setTypist($this->user)
             ->setRelation(1)
             ->setType($nonSignableAttachmentType)
-            ->setDocument($document);
+            ->setDocument($document)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setModificationDate(new DateTimeImmutable());
 
         return $list;
     }

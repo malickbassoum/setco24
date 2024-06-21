@@ -16,6 +16,9 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\DocumentStorage\Domain;
 
+/**
+ * Class of the original document (not converted)
+ */
 class Document
 {
     private string $fileName;

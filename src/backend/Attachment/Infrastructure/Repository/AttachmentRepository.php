@@ -18,21 +18,22 @@ namespace MaarchCourrier\Attachment\Infrastructure\Repository;
 
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
+use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
     /**
-     * @param UserFactoryInterface $userFactory
+     * @param UserRepositoryInterface $userRepository
      */
     public function __construct(
-        private readonly UserFactoryInterface $userFactory
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
@@ -54,18 +55,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
 
         $data = AttachmentModel::get([
-            'select' => [
-                'res_id',
-                'res_id_master',
-                'title',
-                'identifier',
-                'relation',
-                'attachment_type',
-                'filename',
-                'format',
-                'typist',
-                'external_id'
-            ],
+            'select' => ['*'],
             'where'  => ['res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"],
             'data'   => [$mainResource->getResId(), 'true']
         ]);
@@ -73,7 +63,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         /** @var Attachment[] $attachments */
         $attachments = [];
         foreach ($data as $attachment) {
-            $typist = $this->userFactory->createUserFromArray(['id' => $attachment['typist']]);
+            $typist = $this->userRepository->getUserById((int)$attachment['typist']);
 
             $document = (new Document())
                 ->setFileName($attachment['filename'])
@@ -95,7 +85,11 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 ->setRelation($attachment['relation'])
                 ->setType($attachmentTypes[$attachment['attachment_type']])
                 ->setDocument($document)
-                ->setExternalDocumentId($externalDocumentId);
+                ->setExternalDocumentId($externalDocumentId)
+                ->setDocument($document)
+                ->setVersion($attachment['relation'])
+                ->setCreationDate(new DateTimeImmutable($attachment['creation_date']))
+                ->setModificationDate(new DateTimeImmutable($attachment['modification_date']));
         }
 
         return $attachments;
