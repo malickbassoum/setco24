@@ -79,10 +79,9 @@ class ParseIParapheurLog
                 $status == $this->pastellStates->getRefusedSign() ||
                 $status == $this->pastellStates->getRefusedVisa()
             ) {
-                $return = $this->handleRefused(
-                    (string)$historyLog->nom ?? '',
-                        (string)$historyLog->annotation ?? ''
-                );
+                $nom = (string)$historyLog->nom ?? '';
+                $annotation = (string)$historyLog->annotation ?? '';
+                $return = $this->handleRefused($nom, $annotation);
                 $return['signatory'] = (string)$historyLog->nom ?? '';
                 break;
             }
