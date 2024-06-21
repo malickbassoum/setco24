@@ -125,7 +125,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
 
         $typist = $this->userRepository->getUserById((int)$data['typist']);
-        
         $externalId = json_decode($data['external_id'], true);
         $externalId = !empty($externalId['internalParapheur']) ? $externalId['internalParapheur'] : null;
 
