@@ -41,9 +41,9 @@ class ListInstanceController
     ];
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -86,9 +86,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -123,8 +123,10 @@ class ListInstanceController
         foreach ($listInstances as $key => $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(['select' => ['entity_label'], 'id' => $value['item_id']]);
             $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
-            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status']]);
+            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status', 'external_id']]);
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
+
+            $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'] ?? null;
 
             $listInstances[$key]['item_type'] = 'user';
             $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
@@ -158,9 +160,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -221,9 +223,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -286,8 +288,8 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -300,20 +302,18 @@ class ListInstanceController
             PrivilegeController::hasPrivilege(['privilegeId' => 'update_diffusion_details', 'userId' => $GLOBALS['id']])
         ) {
             $fullRight = true;
-        } else {
-            if (
-                !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
-                )
-            ) {
-                return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
-            }
+        } elseif (
+            !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
+            )
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         $body = $request->getParsedBody();
@@ -398,6 +398,8 @@ class ListInstanceController
     }
 
     /**
+     * @param array $args
+     * @return array|string[]
      * @throws Exception
      */
     public static function updateListInstance(array $args): array
@@ -631,9 +633,9 @@ class ListInstanceController
 
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -972,9 +974,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */

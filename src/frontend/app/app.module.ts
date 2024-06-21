@@ -172,6 +172,9 @@ import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
 import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
 import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import {
+    MaarchSbInformationComponent
+} from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -262,6 +265,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         MaarchSbTabsComponent,
         MaarchSbContentComponent,
         MaarchSbTabsComponent,
+        MaarchSbInformationComponent,
         VisaWorkflowModalComponent,
         DevLangComponent,
         DevToolComponent,

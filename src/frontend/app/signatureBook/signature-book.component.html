@@ -52,7 +52,7 @@
                             <mat-drawer class="drawer-stamps-list" mode="over" #drawerStamps>
                                 <app-maarch-sb-stamps [userId]="userId" (stampsLoaded)="defaultUserStamp = $event"></app-maarch-sb-stamps>
                             </mat-drawer>
-                            <mat-drawer-content style="display: flex; flex-direction: column">
+                            <mat-drawer-content style="display: flex; flex-direction: column; overflow-x: hidden;">
                                 <app-maarch-sb-content *ngIf="!loadingDocsToSign"
                                     position="right"
                                     style="display: contents;"

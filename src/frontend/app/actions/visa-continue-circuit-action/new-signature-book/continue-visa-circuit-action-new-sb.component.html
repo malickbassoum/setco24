@@ -7,8 +7,10 @@
         </div>
         <mat-sidenav-container autosize style="height:100%;">
             <mat-sidenav-content style="background: white;padding:10px;">
-                <div class="digital-certificate" [attr.aria-label]="'lang.digitalCertificate' | translate">
-                    <mat-checkbox *ngIf="!loading && data.resource.docsToSign.length > 0"
+                <div *ngIf="!loading && canShowDigitalCertificate()"
+                    class="digital-certificate"
+                    [attr.aria-label]="'lang.digitalCertificate' | translate">
+                    <mat-checkbox
                         name="digitalCertificate"
                         color="primary"
                         [title]="'lang.digitalCertificate' | translate"
@@ -162,7 +164,7 @@
                     </mat-expansion-panel>
                 </div>
             </mat-sidenav-content>
-            <mat-sidenav *ngIf="data.resIds.length > 0" #snav2 class="visa-workflow-sidenav"
+            <mat-sidenav *ngIf="data.resIds.length === 1" #snav2 class="visa-workflow-sidenav"
                 position='end'
                 autoFocus="false"
                 fixedTopGap="56"
@@ -174,15 +176,23 @@
                     <mat-icon class="fas fa-list-ol"></mat-icon>
                     <span>{{'lang.visaWorkflow' | translate}}</span>
                 </mat-toolbar>
-                <app-visa-workflow [adminMode]="false" [resId]="data.resIds[0]"
-                    #appVisaWorkflow [target]="'action'">
+                <app-visa-workflow
+                    [adminMode]="false"
+                    [resId]="data.resIds[0]"
+                    [target]="'action'"
+                    (workflowLoaded)="visaWorkflow = $event"
+                    #appVisaWorkflow>
                 </app-visa-workflow>
             </mat-sidenav>
         </mat-sidenav-container>
     </div>
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button mat-button color="primary" [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0"
+        <button
+            mat-raised-button
+            mat-button
+            color="primary"
+            [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0)"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Attachment\Domain;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -31,117 +32,267 @@ class Attachment implements AttachmentInterface
     private int $relation;
     private AttachmentType $type;
     private Document $document;
+    private ?int $externalDocumentId = null;
+    private int $version = 1;
+    private DateTimeImmutable $creationDate;
+    private DateTimeImmutable $modificationDate;
 
+    /**
+     * @return int
+     */
     public function getResId(): int
     {
         return $this->resId;
     }
 
+    /**
+     * @param int $resId
+     * @return $this
+     */
     public function setResId(int $resId): Attachment
     {
         $this->resId = $resId;
         return $this;
     }
 
+    /**
+     * @return MainResourceInterface
+     */
     public function getMainResource(): MainResourceInterface
     {
         return $this->mainResource;
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return $this
+     */
     public function setMainResource(MainResourceInterface $mainResource): Attachment
     {
         $this->mainResource = $mainResource;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getTitle(): ?string
     {
         return $this->title;
     }
 
+    /**
+     * @param string|null $title
+     * @return $this
+     */
     public function setTitle(?string $title): Attachment
     {
         $this->title = $title;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getChrono(): ?string
     {
         return $this->chrono;
     }
 
+    /**
+     * @param string|null $chrono
+     * @return $this
+     */
     public function setChrono(?string $chrono): Attachment
     {
         $this->chrono = $chrono;
         return $this;
     }
 
+    /**
+     * @return UserInterface
+     */
     public function getTypist(): UserInterface
     {
         return $this->typist;
     }
 
+    /**
+     * @param UserInterface $typist
+     * @return $this
+     */
     public function setTypist(UserInterface $typist): Attachment
     {
         $this->typist = $typist;
         return $this;
     }
 
+    /**
+     * @return int
+     */
     public function getRelation(): int
     {
         return $this->relation;
     }
 
+    /**
+     * @param int $relation
+     * @return $this
+     */
     public function setRelation(int $relation): Attachment
     {
         $this->relation = $relation;
         return $this;
     }
 
+    /**
+     * @return AttachmentType
+     */
     public function getType(): AttachmentType
     {
         return $this->type;
     }
 
+    /**
+     * @param AttachmentType $type
+     * @return $this
+     */
     public function setType(AttachmentType $type): Attachment
     {
         $this->type = $type;
         return $this;
     }
 
+    /**
+     * @return string
+     */
     public function getTypeIdentifier(): string
     {
         return $this->type->getType();
     }
 
+    /**
+     * @return string
+     */
     public function getTypeLabel(): string
     {
         return $this->type->getLabel();
     }
 
+    /**
+     * @return bool
+     */
     public function isSignable(): bool
     {
         return $this->type->isSignable();
     }
 
+    /**
+     * @return Document
+     */
     public function getDocument(): Document
     {
         return $this->document;
     }
 
+    /**
+     * @param Document $document
+     * @return $this
+     */
     public function setDocument(Document $document): Attachment
     {
         $this->document = $document;
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
     public function getFilename(): ?string
     {
         return $this->document->getFileName();
     }
 
+    /**
+     * @return string|null
+     */
     public function getFileFormat(): ?string
     {
         return $this->document->getFileExtension();
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getExternalDocumentId(): ?int
+    {
+        return $this->externalDocumentId;
+    }
+
+    /**
+     * @param int|null $externalDocumentId
+     * @return $this
+     */
+    public function setExternalDocumentId(?int $externalDocumentId): Attachment
+    {
+        $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    /**
+     * @param int $version
+     *
+     * @return Attachment
+     */
+    public function setVersion(int $version): Attachment
+    {
+        $this->version = $version;
+        return $this;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getCreationDate(): DateTimeImmutable
+    {
+        return $this->creationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return Attachment
+     */
+    public function setCreationDate(DateTimeImmutable $date): Attachment
+    {
+        $this->creationDate = $date;
+        return $this;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getModificationDate(): DateTimeImmutable
+    {
+        return $this->modificationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return Attachment
+     */
+    public function setModificationDate(DateTimeImmutable $date): Attachment
+    {
+        $this->modificationDate = $date;
+        return $this;
     }
 }

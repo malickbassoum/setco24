@@ -34,9 +34,9 @@ interface UserInterface
 
     /**
      * @param int $id
-     * @return void
+     * @return UserInterface
      */
-    public function setId(int $id): void;
+    public function setId(int $id): UserInterface;
 
     /**
      * @return array
@@ -70,6 +70,11 @@ interface UserInterface
      * @return UserInterface
      */
     public function setLastname(string $lastname): UserInterface;
+
+    /**
+     * @return string
+     */
+    public function getFullName(): string;
 
     /**
      * @return string

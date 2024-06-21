@@ -15,6 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
 import { UserWorkflow } from '@models/user-workflow.model';
+import { WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 
 @Component({
     selector: 'app-visa-workflow',
@@ -37,6 +38,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     @Output() workflowUpdated = new EventEmitter<any>();
     @Output() refreshActionsList = new EventEmitter<boolean>();
+    @Output() workflowLoaded = new EventEmitter<{ currentUserIndex: number, items: WorkflowItemsInterface[]}>();
 
     @ViewChild('searchVisaSignUserInput', { static: false }) searchVisaSignUserInput: ElementRef;
 
@@ -271,6 +273,17 @@ export class VisaWorkflowComponent implements OnInit {
                         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
                     }
                     this.hasHistory = data.hasHistory;
+                    this.workflowLoaded.emit(
+                        {
+                            currentUserIndex: this.getCurrentVisaUserIndex(),
+                            items: this.visaWorkflow.items.map((user: any) => ({
+                                userId: user.externalId,
+                                mode: user.currentRole,
+                                processDate: user.process_date,
+                                signaturePositions: []
+                            }))
+                        }
+                    );
                 }),
                 finalize(() => {
                     this.loading = false;

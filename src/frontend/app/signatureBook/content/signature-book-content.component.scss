@@ -9,33 +9,10 @@
     }
 }
 
-.title-container {
-    font-size: 20px;
-    font-weight: bold;
-    color: var(--maarch-color-primary);
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 10px;
-}
-
 iframe {
     height: 100%;
     width: 100%;
     border: none;
-}
-
-.subject {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box !important;
-}
-
-.subSubject {
-    color: var(--maarch-color-secondary);
-    align-self: flex-end;
 }
 
 .loading {
