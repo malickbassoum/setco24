@@ -84,4 +84,8 @@ export class PluginManagerService {
             return false;
         }
     }
+
+    getPluginUrl(idPlugin: string): string {
+        return this.headerService.plugins.find((plugin) => plugin.id === idPlugin)?.url;
+    }
 }

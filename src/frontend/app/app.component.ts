@@ -30,7 +30,6 @@ export class AppComponent implements AfterViewInit {
 
     debugMode: boolean = false;
     loading: boolean = true;
-    isPluginRagtimeLoaded: boolean= false;
 
     constructor(
         public translate: TranslateService,
@@ -59,11 +58,5 @@ export class AppComponent implements AfterViewInit {
 
     ngAfterViewInit(): void {
         this.appService.setScreenWidth(window.innerWidth);
-        this.isPluginRagtimeLoaded=true;
-    }
-
-    onLogoRagtimeLoaded() {
-        // Plugin Ragtime is ready, logo url is set
-        this.isPluginRagtimeLoaded = false;
     }
 }

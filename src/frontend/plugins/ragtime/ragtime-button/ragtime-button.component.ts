@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { RagtimeService } from "@plugins/ragtime/ragtime.service";
 import { MatSidenav } from "@angular/material/sidenav";
+import { PluginManagerService } from "@service/plugin-manager.service";
 
 @Component({
     selector: 'app-ragtime-button',
@@ -14,13 +15,12 @@ export class RagtimeButtonComponent implements OnInit {
     pluginUrl: string;
 
     constructor(
-        public ragtimeService: RagtimeService
+        public ragtimeService: RagtimeService,
+        private pluginManagerService: PluginManagerService
     ) { }
 
     ngOnInit() {
-        setTimeout(async () => {
-            this.pluginUrl=this.ragtimeService.getPluginUrl();
-        });
+        this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
     }
 
     openRagtime() {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { PluginManagerService } from "@service/plugin-manager.service";
 import { RagtimeService } from './ragtime.service';
 import { MatSidenav } from "@angular/material/sidenav";
@@ -15,8 +15,7 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() snavRight: MatSidenav | null;
-    @Output() pluginReady = new EventEmitter<void>();
-    
+
     pluginInstance: any = false;
 
     constructor(
@@ -48,7 +47,7 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
         const resId = this.ragtimeService.getResId();
         const firstname = this.ragtimeService.getFirstname();
 
-        const extraData: any = { 
+        const extraData: any = {
             additionalInfo: {
                 resId : resId,
                 firstName : firstname
@@ -56,7 +55,5 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
         };
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
-        this.ragtimeService.setPluginUrl(this.pluginInstance.pluginUrl);
-        this.pluginReady.emit();
     }
 }
