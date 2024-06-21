@@ -1,4 +1,4 @@
-import { StampInterface } from "@models/signature-book.model";
+import { SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
 
 export interface AttachmentInterface {
     /**
@@ -64,6 +64,7 @@ export interface AttachmentInterface {
      * External resId
      */
     externalDocumentId: number | null;
+    fileInformation: SignatureBookContentHeaderInterface
 }
 
 export class Attachment implements AttachmentInterface {
@@ -82,6 +83,7 @@ export class Attachment implements AttachmentInterface {
     stamps: StampInterface[] = [];
     isAttachment: boolean = false;
     externalDocumentId: number = null;
+    fileInformation: SignatureBookContentHeaderInterface = null;
 
     constructor(json: any = null) {
         if (json) {

@@ -79,8 +79,10 @@
             *ngIf="currentTool === 'attachments'"
             [resId]="resId"
             [target]="'process'"
+            [canAdd]="false"
             [canDelete]="false"
             [canModify]="false"
+            [hideIntegrationActions]="true"
             (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
     >
     </app-attachments-list>

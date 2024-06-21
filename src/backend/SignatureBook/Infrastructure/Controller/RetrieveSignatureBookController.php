@@ -28,6 +28,7 @@ use MaarchCourrier\SignatureBook\Application\RetrieveSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\SignatureBookRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
@@ -55,13 +56,13 @@ class RetrieveSignatureBookController
         }
 
         $retrieve = new RetrieveSignatureBook(
-            new MainResourceRepository(new UserFactory()),
+            new MainResourceRepository(new UserRepository()),
             new CurrentUserInformations(),
             new MainResourcePerimeterCheckerService(),
             new SignatureBookRepository(),
             new SignatureMainDocumentRepository(),
             new ConvertPdfService(),
-            new AttachmentRepository(new UserFactory(), new MainResourceRepository(new UserFactory())),
+            new AttachmentRepository(new UserRepository(), new MainResourceRepository(new UserFactory())),
             new PrivilegeChecker(),
             new VisaWorkflowRepository(new UserFactory())
         );

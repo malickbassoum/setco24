@@ -170,6 +170,9 @@ import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circ
 import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
 import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import {
+    MaarchSbInformationComponent
+} from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -260,6 +263,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         MaarchSbTabsComponent,
         MaarchSbContentComponent,
         MaarchSbTabsComponent,
+        MaarchSbInformationComponent,
         VisaWorkflowModalComponent,
         DevLangComponent,
         DevToolComponent,

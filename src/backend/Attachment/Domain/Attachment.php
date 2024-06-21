@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Attachment\Domain;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -36,6 +37,9 @@ class Attachment implements AttachmentInterface
     private ?string $recipientType;
     private string $status;
     private ?int $originId;
+    private int $version = 1;
+    private DateTimeImmutable $creationDate;
+    private DateTimeImmutable $modificationDate;
 
     /**
      * @return int
@@ -254,8 +258,9 @@ class Attachment implements AttachmentInterface
     public function setRecipientId(int $recipientId): Attachment
     {
         $this->recipientId = $recipientId;
-        return $this;
     }
+
+    
 
     /**
      * @return string|null
@@ -275,6 +280,24 @@ class Attachment implements AttachmentInterface
         return $this;
     }
 
+    /**
+     * @return int
+     */
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    /**
+     * @param int $version
+     *
+     * @return Attachment
+     */
+    public function setVersion(int $version): Attachment
+    {
+        $this->version = $version;
+        return $this;
+    }
 
     /**
      * @return string
@@ -283,7 +306,6 @@ class Attachment implements AttachmentInterface
     {
         return $this->status;
     }
-
 
     /**
      * @param  string  $status
@@ -303,6 +325,43 @@ class Attachment implements AttachmentInterface
     public function setOriginId(?int $originId): Attachment
     {
         $this->originId = $originId;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getCreationDate(): DateTimeImmutable
+    {
+        return $this->creationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return Attachment
+     */
+    public function setCreationDate(DateTimeImmutable $date): Attachment
+    {
+        $this->creationDate = $date;
+        return $this;
+    }
+
+    /**
+     * @return DateTimeImmutable
+     */
+    public function getModificationDate(): DateTimeImmutable
+    {
+        return $this->modificationDate;
+    }
+
+    /**
+     * @param DateTimeImmutable $date
+     *
+     * @return Attachment
+     */
+    public function setModificationDate(DateTimeImmutable $date): Attachment
+    {
+        $this->modificationDate = $date;
         return $this;
     }
 }

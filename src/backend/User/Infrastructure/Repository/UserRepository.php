@@ -14,19 +14,29 @@
 
 namespace MaarchCourrier\User\Infrastructure\Repository;
 
+use Exception;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\User\Domain\User;
 use User\models\UserModel;
 
 class UserRepository implements UserRepositoryInterface
 {
+    /**
+     * @param int $userId
+     *
+     * @return ?User
+     * @throws Exception
+     */
     public function getUserById(int $userId): ?User
     {
         if ($userId <= 0) {
             return null;
         }
 
-        $user = UserModel::getById(['id' => $userId, 'select' => ['id']]);
+        $user = UserModel::getById([
+            'id'     => $userId,
+            'select' => ['id', 'user_id', 'firstName', 'lastName', 'mail', 'phone', 'external_id']
+        ]);
 
         if (empty($user)) {
             return null;
