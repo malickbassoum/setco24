@@ -324,6 +324,7 @@ class Attachment implements AttachmentInterface
     public function setOriginId(?int $originId): Attachment
     {
         $this->originId = $originId;
+        return $this;
     }
 
     /**
