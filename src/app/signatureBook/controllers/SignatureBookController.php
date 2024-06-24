@@ -1023,7 +1023,7 @@ class SignatureBookController
         }
 
         AttachmentModel::update([
-            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null],
+            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null, 'external_id' => '{}'],
             'where' => ['res_id = ?'],
             'data'  => [$args['id']]
         ]);
