@@ -777,6 +777,12 @@ class SignatureBookController
             'data'  => [$listInstance[0]['listinstance_id']]
         ]);
 
+        ResModel::update([
+            'set'   => ['external_id' => '{}'],
+            'where' => ['res_id = ?'],
+            'data'  => [$args['resId']]
+        ]);
+
         HistoryController::add([
             'tableName' => 'res_letterbox',
             'recordId'  => $args['resId'],
