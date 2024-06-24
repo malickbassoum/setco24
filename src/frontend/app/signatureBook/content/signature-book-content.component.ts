@@ -134,7 +134,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             },
             email: this.headerService.user.mail,
             currentLang: this.translateService.instant('lang.language'),
-            canEditOriginalDocument: true,
+            canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction
         };

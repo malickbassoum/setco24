@@ -120,6 +120,8 @@ export class SignatureBookComponent implements OnDestroy {
 
     async initDocuments(): Promise<void>{
         await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: any) => {
+            this.signatureBookService.canUpdateResources = data.canUpdateResources;
+
             this.signatureBookService.selectedAttachment = new SelectedAttachment();
             this.signatureBookService.selectedDocToSign = new SelectedAttachment();
 
