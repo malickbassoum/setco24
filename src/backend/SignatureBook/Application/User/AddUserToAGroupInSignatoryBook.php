@@ -21,6 +21,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterfa
 use MaarchCourrier\SignatureBook\Domain\Problem\AddUserToAGroupInSignatoryBookFailedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\GroupExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
 class AddUserToAGroupInSignatoryBook
 {
@@ -34,6 +35,7 @@ class AddUserToAGroupInSignatoryBook
      * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function addUserToGroup(UserInterface $user, GroupInterface $group): UserInterface
     {
@@ -45,10 +47,14 @@ class AddUserToAGroupInSignatoryBook
 
         $groupExternalId = $group->getExternalId();
         $userExternalId = $user->getExternalId();
-        if (!empty($groupExternalId['internalParapheur']) && !empty($userExternalId['internalParapheur'])) {
-            $isUserAddedToGroup = $this->signatureBookUserService->addUserToGroup($group, $user);
-            if (!empty($isUserAddedToGroup['errors'])) {
-                throw new AddUserToAGroupInSignatoryBookFailedProblem($isUserAddedToGroup);
+        if (!empty($groupExternalId['internalParapheur'])) {
+            if (!empty($userExternalId['internalParapheur'])) {
+                $isUserAddedToGroup = $this->signatureBookUserService->addUserToGroup($group, $user);
+                if (!empty($isUserAddedToGroup['errors'])) {
+                    throw new AddUserToAGroupInSignatoryBookFailedProblem($isUserAddedToGroup);
+                }
+            } else {
+                throw new UserExternalIdNotFoundProblem();
             }
         } else {
             throw new GroupExternalIdNotFoundProblem();
