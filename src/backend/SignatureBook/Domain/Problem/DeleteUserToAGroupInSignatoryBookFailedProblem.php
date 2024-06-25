@@ -24,7 +24,8 @@ class DeleteUserToAGroupInSignatoryBookFailedProblem extends Problem
             500,
             [
                 'errors' => $content["errors"]
-            ]
+            ],
+            'DeleteUserToAGroupInSignatoryBookFailed'
         );
     }
 }

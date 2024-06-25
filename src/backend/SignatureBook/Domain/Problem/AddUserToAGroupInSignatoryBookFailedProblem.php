@@ -25,7 +25,8 @@ class AddUserToAGroupInSignatoryBookFailedProblem extends Problem
             500,
             [
                 'errors' => $content["errors"]
-            ]
+            ],
+            'AddUserToAGroupInSignatoryBookFailed'
         );
     }
 }

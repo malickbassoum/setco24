@@ -453,6 +453,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupAdded'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
@@ -467,6 +472,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupDeleted'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
