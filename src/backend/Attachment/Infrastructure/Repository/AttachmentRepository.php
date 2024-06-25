@@ -165,8 +165,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     $attachment->setRelation($value);
                     break;
                 case 'external_id':
-                    $externalId = json_decode($value, true)['internalParapheur'];
-                    $attachment->setExternalDocumentId($externalId);
+                    if (!empty(json_decode($value, true)['internalParapheur'])) {
+                        $externalId = json_decode($value, true)['internalParapheur'];
+                        $attachment->setExternalDocumentId($externalId);
+                    } else {
+                        $attachment->setExternalDocumentId(null);
+                    }
+
                     break;
                 default:
                     break;

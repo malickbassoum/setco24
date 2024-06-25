@@ -29,7 +29,10 @@ class InterruptCircuitAction
         $attachments = $this->attachmentRepository->getAttachmentsInSignatureBookByMainResource($mainResource);
 
         foreach ($attachments as $attachment) {
-            $this->attachmentRepository->updateAttachment($attachment, ['status' => 'TRA']);
+            $this->attachmentRepository->updateAttachment(
+                $attachment,
+                ['status' => 'TRA', 'external_id' => '{}']
+            );
         }
         return true;
     }
