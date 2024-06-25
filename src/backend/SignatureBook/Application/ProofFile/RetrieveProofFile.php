@@ -3,11 +3,14 @@
 namespace MaarchCourrier\SignatureBook\Application\ProofFile;
 
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
@@ -16,6 +19,7 @@ class RetrieveProofFile
 {
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
+        private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly SignatureBookProofServiceInterface $proofService,
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
@@ -34,6 +38,12 @@ class RetrieveProofFile
      */
     public function execute(int $resId, bool $isAttachment): array
     {
+        $currentUser = $this->currentUser->getCurrentUser();
+        $canDownloadProofFile = $this->privilegeChecker->hasPrivilege($currentUser, new DownloadProofFilePrivilege());
+
+        if (!$canDownloadProofFile){
+            throw new PrivilegeForbiddenProblem((new DownloadProofFilePrivilege())->getName());
+        }
         $infosDoc = ($isAttachment) ? $this->resourceToSignRepository->getAttachmentInformations($resId)
             : $this->resourceToSignRepository->getResourceInformations($resId);
 
