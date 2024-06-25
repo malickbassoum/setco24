@@ -38,6 +38,7 @@ use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use History\models\HistoryModel;
+use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\AddUserToAGroupInSignatoryBookFactory;
@@ -1707,7 +1708,7 @@ class UserController
 
         $env = new Environment();
         $externalId = json_decode($group['external_id'], true);
-
+        $problem = null;
         if ($env->isNewInternalParapheurEnabled()) {
             $userId = (int)$aArgs['id'];
             $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
@@ -1717,7 +1718,11 @@ class UserController
                 ->setExternalId($userExternalId);
             $addUserToGroup = (new AddUserToAGroupInSignatoryBookFactory())
                 ->create();
-            $addUserToGroup->addUserToGroup($newUser, $newGroup);
+            try {
+                $addUserToGroup->addUserToGroup($newUser, $newGroup);
+            } catch (Problem $e) {
+                $problem = $e;
+            }
         }
 
         $baskets = GroupBasketModel::get(
@@ -1744,7 +1749,8 @@ class UserController
 
         return $response->withJson([
             'groups'  => UserModel::getGroupsById(['id' => $aArgs['id']]),
-            'baskets' => BasketModel::getBasketsByLogin(['login' => $user['user_id']])
+            'baskets' => BasketModel::getBasketsByLogin(['login' => $user['user_id']]),
+            'problem' => $problem
         ]);
     }
 
@@ -1832,7 +1838,7 @@ class UserController
 
         $env = new Environment();
         $groupExternalId = json_decode($group['external_id'], true);
-
+        $problem = null;
         if ($env->isNewInternalParapheurEnabled()) {
             $userId = (int)$aArgs['id'];
             $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
@@ -1843,7 +1849,11 @@ class UserController
                 ->setExternalId($userExternalId);
             $deleteUserToGroup = (new DeleteUserToAGroupInSignatoryBookFactory())
                 ->create();
-            $deleteUserToGroup->deleteUserToAGroup($newUser, $newGroup);
+            try {
+                $deleteUserToGroup->deleteUserToAGroup($newUser, $newGroup);
+            } catch (Problem $e) {
+                $problem = $e;
+            }
         }
 
         $user = UserModel::getById(['id' => $aArgs['id'], 'select' => ['user_id']]);
@@ -1860,6 +1870,7 @@ class UserController
             'groups'            => UserModel::getGroupsById(['id' => $aArgs['id']]),
             'baskets'           => BasketModel::getBasketsByLogin(['login' => $user['user_id']]),
             'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $aArgs['id']]),
+            'problem'           => $problem
         ]);
     }
 
