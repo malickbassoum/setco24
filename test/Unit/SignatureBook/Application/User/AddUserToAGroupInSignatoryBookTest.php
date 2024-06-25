@@ -18,6 +18,7 @@ use MaarchCourrier\SignatureBook\Application\User\AddUserToAGroupInSignatoryBook
 use MaarchCourrier\SignatureBook\Domain\Problem\AddUserToAGroupInSignatoryBookFailedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\GroupExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\User\MaarchParapheurUserServiceMock;
 use MaarchCourrier\User\Domain\User;
@@ -41,9 +42,10 @@ class AddUserToAGroupInSignatoryBookTest extends TestCase
 
     /**
      * @return void
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws GroupExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
+     * @throws GroupExternalIdNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testAddUserToGroupSuccessfully(): void
     {
@@ -58,10 +60,10 @@ class AddUserToAGroupInSignatoryBookTest extends TestCase
         $this->assertTrue($this->signatureBookUserServiceMock->addUserToGroupIsCalled);
     }
 
+
     /**
-     * @return void
-     * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
      */
     public function testThrowsProblemWhenSignatureBookConfigNotFound(): void
@@ -76,10 +78,10 @@ class AddUserToAGroupInSignatoryBookTest extends TestCase
         $this->addUserToAGroupInSignatoryBook->addUserToGroup($user, $group);
     }
 
+
     /**
-     * @return void
      * @throws SignatureBookNoConfigFoundProblem
-     * @throws GroupExternalIdNotFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
      */
     public function testThrowsProblemWhenGroupExternalIdNotFound(): void
@@ -93,10 +95,29 @@ class AddUserToAGroupInSignatoryBookTest extends TestCase
     }
 
     /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
+     * @throws AddUserToAGroupInSignatoryBookFailedProblem
+     * @throws GroupExternalIdNotFoundProblem
+     */
+    public function testThrowsProblemWhenUserExternalIdNotFound(): void
+    {
+        $groupExternalId['internalParapheur'] = 5;
+        $user = new User();
+        $group = (new Group())->setExternalId($groupExternalId);
+
+        $this->expectException(UserExternalIdNotFoundProblem::class);
+
+        $this->addUserToAGroupInSignatoryBook->addUserToGroup($user, $group);
+    }
+
+
+    /**
      * @return void
      * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testThrowsProblemWhenAddUserToGroupFails(): void
     {

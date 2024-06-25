@@ -20,6 +20,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterfa
 use MaarchCourrier\SignatureBook\Domain\Problem\DeleteUserToAGroupInSignatoryBookFailedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\GroupExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
 class DeleteUserToAGroupInSignatoryBook
 {
@@ -33,6 +34,7 @@ class DeleteUserToAGroupInSignatoryBook
      * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
      * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function deleteUserToAGroup(UserInterface $user, GroupInterface $group): UserInterface
     {
@@ -44,10 +46,14 @@ class DeleteUserToAGroupInSignatoryBook
 
         $groupExternalId = $group->getExternalId();
         $userExternalId = $user->getExternalId();
-        if (!empty($groupExternalId['internalParapheur']) && !empty($userExternalId['internalParapheur'])) {
-            $isUserDeletedToGroup = $this->signatureBookUserService->deleteUserToGroup($user, $group);
-            if (!empty($isUserDeletedToGroup['errors'])) {
-                throw new DeleteUserToAGroupInSignatoryBookFailedProblem($isUserDeletedToGroup);
+        if (!empty($groupExternalId['internalParapheur'])) {
+            if (!empty($userExternalId['internalParapheur'])) {
+                $isUserDeletedToGroup = $this->signatureBookUserService->deleteUserToGroup($user, $group);
+                if (!empty($isUserDeletedToGroup['errors'])) {
+                    throw new DeleteUserToAGroupInSignatoryBookFailedProblem($isUserDeletedToGroup);
+                }
+            } else {
+                throw new UserExternalIdNotFoundProblem();
             }
         } else {
             throw new GroupExternalIdNotFoundProblem();

@@ -18,6 +18,7 @@ use MaarchCourrier\SignatureBook\Application\User\DeleteUserToAGroupInSignatoryB
 use MaarchCourrier\SignatureBook\Domain\Problem\DeleteUserToAGroupInSignatoryBookFailedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\GroupExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\User\MaarchParapheurUserServiceMock;
 use MaarchCourrier\User\Domain\User;
@@ -44,6 +45,7 @@ class DeleteUserToAGroupInSignatoryBookTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
      * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testThrowsProblemWhenSignatureBookConfigNotFound(): void
     {
@@ -63,9 +65,10 @@ class DeleteUserToAGroupInSignatoryBookTest extends TestCase
 
     /**
      * @return void
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws GroupExternalIdNotFoundProblem
      * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     * @throws GroupExternalIdNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testThrowsProblemWhenGroupExternalIdNotFound(): void
     {
@@ -81,10 +84,30 @@ class DeleteUserToAGroupInSignatoryBookTest extends TestCase
     }
 
     /**
-     * @return void
-     * @throws SignatureBookNoConfigFoundProblem
      * @throws GroupExternalIdNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
      * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     */
+    public function testThrowsProblemWhenUserExternalIdNotFound(): void
+    {
+        $groupExternalId['internalParapheur'] = 5;
+        $user = new User();
+        $group = (new Group())->setExternalId($groupExternalId);
+
+        $this->expectException(UserExternalIdNotFoundProblem::class);
+
+        $this->deleteUserToAGroupInSignatoryBook->deleteUserToAGroup(
+            $user,
+            $group
+        );
+    }
+
+    /**
+     * @return void
+     * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     * @throws GroupExternalIdNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testThrowsProblemWhenDeleteUserToGroupFails(): void
     {
@@ -104,9 +127,10 @@ class DeleteUserToAGroupInSignatoryBookTest extends TestCase
 
     /**
      * @return void
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws GroupExternalIdNotFoundProblem
      * @throws DeleteUserToAGroupInSignatoryBookFailedProblem
+     * @throws GroupExternalIdNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
      */
     public function testDeletesUserToGroupSuccessfully(): void
     {
