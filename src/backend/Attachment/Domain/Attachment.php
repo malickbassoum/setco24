@@ -252,10 +252,10 @@ class Attachment implements AttachmentInterface
     }
 
     /**
-     * @param  int  $recipientId
+     * @param  ?int  $recipientId
      * @return $this
      */
-    public function setRecipientId(int $recipientId): Attachment
+    public function setRecipientId(?int $recipientId): Attachment
     {
         $this->recipientId = $recipientId;
         return $this;
@@ -270,10 +270,10 @@ class Attachment implements AttachmentInterface
     }
 
     /**
-     * @param  string  $recipientType
+     * @param  ?string  $recipientType
      * @return $this
      */
-    public function setRecipientType(string $recipientType): Attachment
+    public function setRecipientType(?string $recipientType): Attachment
     {
         $this->recipientType = $recipientType;
         return $this;
