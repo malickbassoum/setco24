@@ -41,7 +41,7 @@ class RetrieveProofFile
         $currentUser = $this->currentUser->getCurrentUser();
         $canDownloadProofFile = $this->privilegeChecker->hasPrivilege($currentUser, new DownloadProofFilePrivilege());
 
-        if (!$canDownloadProofFile){
+        if (!$canDownloadProofFile) {
             throw new PrivilegeForbiddenProblem((new DownloadProofFilePrivilege())->getName());
         }
         $infosDoc = ($isAttachment) ? $this->resourceToSignRepository->getAttachmentInformations($resId)
