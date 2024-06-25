@@ -14,7 +14,6 @@
 
 namespace Resource\Infrastructure;
 
-use MaarchCourrier\Core\Infrastructure\Environment;
 use Resource\Application\RetrieveOriginalResource;
 use Resource\Application\RetrieveResource;
 use Resource\Application\RetrieveDocserverAndFilePath;
@@ -32,9 +31,8 @@ class RetrieveResourceFactory
         $resourceData = new ResourceData();
         $resourceFile = new ResourceFile();
         $resourceDocserverFilePathFingerPrint = new RetrieveDocserverAndFilePath($resourceData, $resourceFile);
-        $environnement = new Environment();
 
-        return new RetrieveResource($resourceData, $resourceFile, $resourceDocserverFilePathFingerPrint, $environnement);
+        return new RetrieveResource($resourceData, $resourceFile, $resourceDocserverFilePathFingerPrint);
     }
 
     /**
