@@ -13,7 +13,7 @@ import { ResourcesListComponent } from './resourcesList/resources-list.component
 import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { UserStampInterface } from '@models/user-stamp.model';
-import { SelectedAttachment } from "@models/signature-book.model";
+import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -119,7 +119,7 @@ export class SignatureBookComponent implements OnDestroy {
     }
 
     async initDocuments(): Promise<void>{
-        await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: any) => {
+        await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
             this.signatureBookService.canUpdateResources = data.canUpdateResources;
 
             this.signatureBookService.selectedAttachment = new SelectedAttachment();
