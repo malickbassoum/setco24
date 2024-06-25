@@ -44,7 +44,8 @@ class AddUserToAGroupInSignatoryBook
         $this->signatureBookUserService->setConfig($signatureBook);
 
         $groupExternalId = $group->getExternalId();
-        if (!empty($groupExternalId['internalParapheur'])) {
+        $userExternalId = $user->getExternalId();
+        if (!empty($groupExternalId['internalParapheur']) && !empty($userExternalId['internalParapheur'])) {
             $isUserAddedToGroup = $this->signatureBookUserService->addUserToGroup($group, $user);
             if (!empty($isUserAddedToGroup['errors'])) {
                 throw new AddUserToAGroupInSignatoryBookFailedProblem($isUserAddedToGroup);

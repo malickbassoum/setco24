@@ -43,7 +43,8 @@ class DeleteUserToAGroupInSignatoryBook
         $this->signatureBookUserService->setConfig($signatureBook);
 
         $groupExternalId = $group->getExternalId();
-        if (!empty($groupExternalId['internalParapheur'])) {
+        $userExternalId = $user->getExternalId();
+        if (!empty($groupExternalId['internalParapheur']) && !empty($userExternalId['internalParapheur'])) {
             $isUserDeletedToGroup = $this->signatureBookUserService->deleteUserToGroup($user, $group);
             if (!empty($isUserDeletedToGroup['errors'])) {
                 throw new DeleteUserToAGroupInSignatoryBookFailedProblem($isUserDeletedToGroup);
