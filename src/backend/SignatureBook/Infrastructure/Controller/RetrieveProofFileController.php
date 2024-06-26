@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief RetrieveProofFileController Controller
+ * @brief Retrieve Proof File Controller
  * @author dev@maarch.org
  */
 
