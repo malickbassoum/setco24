@@ -22,6 +22,7 @@ use Group\models\GroupModel;
 use Group\models\PrivilegeModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Group\Domain\Group;
+use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\VisaDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\GetSignatureBookGroupPrivilegesFailedProblem;
@@ -94,6 +95,8 @@ class PrivilegeController
                 $privilege = new VisaDocumentPrivilege();
             } elseif ($args['privilegeId'] == 'sign_document') {
                 $privilege = new SignDocumentPrivilege();
+            } elseif ($args['privilegeId'] == 'download_proof_file') {
+                $privilege = new DownloadProofFilePrivilege();
             }
             if (!empty($privilege)) {
                 $externalId = json_decode($group['external_id'], true);
@@ -168,6 +171,8 @@ class PrivilegeController
                 $privilege = new VisaDocumentPrivilege();
             } elseif ($args['privilegeId'] == 'sign_document') {
                 $privilege = new SignDocumentPrivilege();
+            } elseif ($args['privilegeId'] == 'download_proof_file') {
+                $privilege = new DownloadProofFilePrivilege();
             }
             if (!empty($privilege)) {
                 $externalId = json_decode($group['external_id'], true);
