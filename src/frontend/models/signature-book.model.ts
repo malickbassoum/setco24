@@ -1,4 +1,4 @@
-import { AttachmentInterface } from "@models/attachment.model";
+import { Attachment, AttachmentInterface } from "@models/attachment.model";
 
 export interface StampInterface {
     /**
@@ -80,4 +80,13 @@ export class SignatureBookContentHeader implements SignatureBookContentHeaderInt
             Object.assign(this, json)
         }
     }
+}
+
+/**
+ * Formated response for initDocuments() from signature-book.service
+ */
+export interface SignatureBookDataReturnInterface {
+    resourcesToSign: Attachment[],
+    resourcesAttached: Attachment[],
+    canUpdateResources: boolean;
 }

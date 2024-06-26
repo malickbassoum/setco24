@@ -17,7 +17,7 @@ import { FunctionsService } from "@service/functions.service";
     providedIn: 'root'
 })
 export class SignatureBookService {
-
+    canUpdateResources: boolean = false;
     toolBarActive: boolean = false;
     resourcesListIds: number[] = [];
     docsToSign: Attachment[] = [];
@@ -69,7 +69,11 @@ export class SignatureBookService {
                     // Mapping resources attached as annex
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
-                    return { resourcesToSign: resourcesToSign, resourcesAttached: resourcesAttached };
+                    const otherData = data;
+                    delete otherData.resourcesAttached;
+                    delete otherData.resourcesToSign;
+
+                    return { resourcesToSign: resourcesToSign, resourcesAttached: resourcesAttached, ...otherData };
                 }),
                 tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
                     resolve(data);
