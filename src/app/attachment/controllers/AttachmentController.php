@@ -253,7 +253,7 @@ class AttachmentController
         $body = $request->getParsedBody();
 
         $queryParams = $request->getQueryParams();
-        $onlyDocument = !empty($queryParams['onlyDocument']);
+        $onlyDocument = !empty($queryParams['onlyDocument'] ?? null);
 
         if (empty($body)) {
             return $response->withStatus(400)->withJson(['errors' => 'Body is not set or empty']);
