@@ -67,7 +67,7 @@ export class DocserversComponent {
                 this.nextStep.emit();
             }),
             catchError(() => {
-                this.notify.error(this.translate.instant('lang.pathUnreacheable'));
+                this.notify.error(this.translate.instant('lang.pathUnreachable'));
                 this.stepFormGroup.controls['stateStep'].setValue('');
                 return of(false);
             })

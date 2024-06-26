@@ -60,7 +60,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
                     this.viewDocRoute = (this.tile.views as any[]).find((viewItem: any) => viewItem.id === this.view && viewItem.target === this.externalSignatoryBook.signatoryBookEnabled)?.viewDocRoute;
                 } else {
                     this.onError = true;
-                    this.errorMessage = this.translate.instant('lang.acountNotLinkedToExternalSignatoryBook');
+                    this.errorMessage = this.translate.instant('lang.accountNotLinkedToExternalSignatoryBook');
                 }
             } else {
                 this.onError = true;

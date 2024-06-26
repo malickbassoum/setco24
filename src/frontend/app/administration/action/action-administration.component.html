@@ -19,7 +19,7 @@
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <div *ngIf="action.is_system === true" class="alert alert-danger" role="alert">
-                        <b>{{'lang.isSytemAction' | translate}} !</b> {{'lang.doNotModifyUnlessExpert' | translate}}
+                        <b>{{'lang.isSystemAction' | translate}} !</b> {{'lang.doNotModifyUnlessExpert' | translate}}
                     </div>
                     <form class="form-horizontal" (ngSubmit)="onSubmit()" #actionsFormUp="ngForm">
                         <div class="form-group">
