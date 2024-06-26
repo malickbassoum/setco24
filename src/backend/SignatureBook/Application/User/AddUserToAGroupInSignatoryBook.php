@@ -47,7 +47,6 @@ class AddUserToAGroupInSignatoryBook
 
         $groupExternalId = $group->getExternalId();
         $userExternalId = $user->getExternalId();
-        //$userExternalId = json_decode($userExternalId['external_id'], true);
         if (!empty($groupExternalId['internalParapheur'])) {
             if (!empty($userExternalId['internalParapheur'])) {
                 $isUserAddedToGroup = $this->signatureBookUserService->addUserToGroup($group, $user);
