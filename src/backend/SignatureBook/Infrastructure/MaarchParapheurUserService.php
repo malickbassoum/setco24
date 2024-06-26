@@ -179,7 +179,6 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
     {
         $externalId = $group->getExternalId();
         $userExternalId =  $user->getExternalId();
-        $userExternalId = json_decode($userExternalId['external_id'], true);
         $data = ['userId' => $userExternalId['internalParapheur']];
 
         $response = CurlModel::exec([

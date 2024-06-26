@@ -1712,6 +1712,7 @@ class UserController
         if ($env->isNewInternalParapheurEnabled()) {
             $userId = (int)$aArgs['id'];
             $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
+            $userExternalId = json_decode($userExternalId['external_id'], true);
             $newGroup = (new Group())->setExternalId($externalId);
             $newUser = (new User())
                 ->setId($userId)
