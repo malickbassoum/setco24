@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookGroupServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\VisaDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\GetSignatureBookGroupPrivilegesFailedProblem;
@@ -64,6 +65,12 @@ class AddPrivilegeGroupInSignatoryBook
                 if ($privilege instanceof SignDocumentPrivilege || $privilege instanceof VisaDocumentPrivilege) {
                     $privileges = [
                         'indexation',
+                        'manage_documents',
+                    ];
+                }
+
+                if ($privilege instanceof DownloadProofFilePrivilege) {
+                    $privileges = [
                         'manage_documents',
                     ];
                 }

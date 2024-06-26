@@ -108,9 +108,9 @@ export class AttachmentsListComponent implements OnInit {
         public externalSignatoryBook: ExternalSignatoryBookManagerService,
         public functions: FunctionsService,
         public signatureBookService: SignatureBookService,
+        public privilegeService: PrivilegeService,
         private notify: NotificationService,
         private headerService: HeaderService,
-        private privilegeService: PrivilegeService,
         private route: ActivatedRoute
     ) { }
 

@@ -10,6 +10,10 @@ import { NotificationService } from '@service/notification/notification.service'
 import { PluginManagerService } from '@service/plugin-manager.service';
 import { Subscription, catchError, finalize, of, tap } from 'rxjs';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
+import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
+import { filter } from "rxjs/operators";
+import { MatDialogRef } from "@angular/material/dialog";
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -22,6 +26,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @Input() position: 'left' | 'right' = 'right';
 
     @Output() documentChangeEnd = new EventEmitter<any>();
+
+    editDocumentAction = new EventEmitter<boolean>();
 
     subscription: Subscription;
 
@@ -38,7 +44,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
-
     constructor(
         public functionsService: FunctionsService,
         private http: HttpClient,
@@ -47,7 +52,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
-        private signatureBookService: SignatureBookService
+        private signatureBookService: SignatureBookService,
+        public dialog: MatDialog,
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -128,7 +134,9 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             },
             email: this.headerService.user.mail,
             currentLang: this.translateService.instant('lang.language'),
-            documentChangeEnd: this.documentChangeEnd
+            canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
+            documentChangeEnd: this.documentChangeEnd,
+            editDocumentAction: this.editDocumentAction
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
@@ -136,6 +144,25 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 this.signatureBookService.docsToSign[this.currentIndexDocument].stamps = data.stamps;
             })
         ).subscribe();
+        this.editDocumentAction.pipe(
+            tap(() => {
+                this.openDocumentEditor();
+            })
+        ).subscribe();
+    }
+
+    getLabel(): string {
+        return !this.functionsService.empty(this.documentData?.chrono)
+            ? `${this.documentData?.chrono}: ${this.documentData?.title}`
+            : `${this.documentData?.title}`;
+    }
+
+    getTitle(): string {
+        if (this.documentType === 'attachments') {
+            return `${this.getLabel()} (${this.documentData.typeLabel})`;
+        } else if (this.documentType === 'resources') {
+            return `${this.getLabel()}`;
+        }
     }
 
     loadContent(): Promise<boolean> {
@@ -176,5 +203,26 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 )
                 .subscribe();
         });
+    }
+
+    openDocumentEditor() {
+        const dialogRef: MatDialogRef<EditorManagerModalComponent, any> = this.dialog.open(EditorManagerModalComponent, {
+            panelClass: 'maarch-full-height-modal',
+            disableClose: true,
+            width: '99vw',
+            maxWidth: '99vw',
+            data: {
+                resId: this.documentData.resId,
+                isAttachment: this.documentData.isAttachment,
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((data: any) => !this.functionsService.empty(data)),
+            tap((data: any) => {
+                if (data === 'fileSaved') {
+                    this.initDocToSign();
+                }
+            }),
+        ).subscribe();
     }
 }

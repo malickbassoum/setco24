@@ -6,6 +6,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { of, Subject } from 'rxjs';
+import { SharepointOptionsInterface } from "@models/editor-manager.model";
 
 @Component({
     selector: 'app-office-sharepoint-viewer',
@@ -18,7 +19,10 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
 
     @Input() editMode: boolean = false;
     @Input() file: any = {};
-    @Input() params: any = {};
+    @Input() params: SharepointOptionsInterface;
+    @Input() hideDownloadButton: boolean = false;
+    @Input() hideCancelButton: boolean = false;
+    @Input() primaryColor: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();

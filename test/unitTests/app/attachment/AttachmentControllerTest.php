@@ -155,7 +155,7 @@ class AttachmentControllerTest extends CourrierTestCase
 
         $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$originalAttachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Attachment does not exist', $responseBody['errors']);
+        $this->assertSame('Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited. Current status is OBS', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
 
         $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId * 1000]);

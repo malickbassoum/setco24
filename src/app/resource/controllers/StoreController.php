@@ -609,16 +609,23 @@ class StoreController
             );
         }
 
-        $preparedData = [
-            'title'             => $args['title'] ?? null,
-            'recipient_id'      => $args['recipientId'] ?? null,
-            'recipient_type'    => $args['recipientType'] ?? null,
-            'attachment_type'   => $args['type'],
-            'validation_date'   => $args['validationDate'] ?? null,
-            'effective_date'    => $args['effectiveDate'] ?? null,
-            'modified_by'       => $GLOBALS['id'],
-            'modification_date' => 'CURRENT_TIMESTAMP'
-        ];
+        if ($args['onlyDocument']) {
+            $preparedData = [
+                'modified_by'       => $GLOBALS['id'],
+                'modification_date' => 'CURRENT_TIMESTAMP'
+            ];
+        } else {
+            $preparedData = [
+                'title'             => $args['title'] ?? null,
+                'recipient_id'      => $args['recipientId'] ?? null,
+                'recipient_type'    => $args['recipientType'] ?? null,
+                'attachment_type'   => $args['type'],
+                'validation_date'   => $args['validationDate'] ?? null,
+                'effective_date'    => $args['effectiveDate'] ?? null,
+                'modified_by'       => $GLOBALS['id'],
+                'modification_date' => 'CURRENT_TIMESTAMP'
+            ];
+        }
 
         if (!empty($chrono)) {
             $preparedData['identifier'] = $chrono;

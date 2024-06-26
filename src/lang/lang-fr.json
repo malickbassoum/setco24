@@ -2862,9 +2862,10 @@
     "hideVisaWorkflow": "Masquer le circuit de visa",
     "seenAsVisaUser": "Vous serez considéré comme <b color=\"warn\">viseur</b>.",
     "resourceOverview": "Vue d'ensemble du courrier",
-    "downloadProof": "Télécharger le faisceau de preuve",
+    "downloadProof": "Télécharger le faisceau de preuves",
+    "downloadProofDesc": "Permettre de télécharger le faisceau de preuves d'un document transmis pour signature",
     "selectedRes": "courrier(s) sélectionné(s)",
-    "externalIdNotFoundProblemProof": "Le faisceau de preuve est indisponible pour ce document",
+    "externalIdNotFoundProblemProof": "Le faisceau de preuves est indisponible pour ce document",
     "emptyDocsToSign": "Aucun document à signer",
     "internalParaphActions": "Actions du parapheur électronique",
     "moveAction": "Déplacer l'action",
@@ -2877,4 +2878,9 @@
     "groupNotSynchronizedWithSignatureBook": "Une erreur est survenue. <br>Les privilèges de visa / signature du groupe ne peuvent être activées. <br>Veuillez contacter votre administrateur",
     "DeleteUserToAGroupInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé du groupe dans l'API parapheur",
     "AddUserToAGroupInSignatoryBookFailed": "L'utilisateur n'a pas pu être ajouté au groupe dans l'API parapheur"
+    "closeEditorQuestion": "Fermer l'éditeur ?",
+    "sharepointEnvironmentInitialize": "Préparation de l'environnement SharePoint",
+    "accessToEditor": "Accéder à l'éditeur",
+    "editionEnded": "Édition terminée",
+    "environmentInitialize": "Préparation de l'environnement"
 }
