@@ -170,7 +170,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         MainResourceInterface $mainResource = null
     ): Attachment {
         $typist = $this->userRepository->getUserById((int)$data['typist']);
-        $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
+        if (empty($mainResource)) {
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
+        }
 
         $document = (new Document())
             ->setFileName($data['filename'])
