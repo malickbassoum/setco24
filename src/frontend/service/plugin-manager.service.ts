@@ -7,6 +7,7 @@ import { HeaderService } from "@service/header.service";
 export interface PluginConfigInterface {
     id: string;
     url: string;
+    config: object;
 }
 
 @Injectable({
@@ -53,6 +54,7 @@ export class PluginManagerService {
             extraData = {
                 ...extraData,
                 pluginUrl: this.headerService.plugins.find((plugin) => plugin.id === pluginName).url,
+                pluginConfig: this.headerService.plugins.find((plugin) => plugin.id === pluginName)?.config,
             };
             remoteComponent.instance.init({ ...this, ...extraData });
             return remoteComponent.instance;
