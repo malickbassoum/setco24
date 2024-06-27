@@ -162,7 +162,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
                 'Accept: application/json',
             ]
         ]);
-        if ($response['code'] === 200) {
+        if ($response['code'] <= 204) {
             return true;
         } else {
             return $response['response'] ?? ['errors' => 'Failed to delete the user in Maarch Parapheur.'];

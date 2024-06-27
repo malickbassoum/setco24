@@ -571,7 +571,7 @@ class UserController
                 ->setFirstname($body['firstname'])
                 ->setLastname($body['lastname'])
                 ->setMail($body['mail'])
-                ->setLogin($user['user_id'])
+                ->setLogin($body['user_id'])
                 ->setPhone($body['phone'] ?? '')
                 ->setExternalId($body['external_id']);
 
