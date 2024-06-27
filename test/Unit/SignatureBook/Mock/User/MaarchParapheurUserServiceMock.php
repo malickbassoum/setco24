@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\User;
 
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
@@ -27,6 +28,10 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     public array|bool $deletedUser = false;
     public bool $deleteUserCalled = false;
     public bool $userExists = false;
+    public bool|array $addUserToGroup = false;
+    public bool $addUserToGroupIsCalled = false;
+    public bool|array $deleteUserToGroup = false;
+    public bool $deleteUserToGroupCalled = false;
 
     public SignatureBookServiceConfig $config;
 
@@ -81,5 +86,18 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     {
         $this->config = $config;
         return $this;
+    }
+
+
+    public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool
+    {
+        $this->addUserToGroupIsCalled = true;
+        return $this->addUserToGroup;
+    }
+
+    public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool
+    {
+        $this->deleteUserToGroupCalled = true;
+        return $this->deleteUserToGroup;
     }
 }

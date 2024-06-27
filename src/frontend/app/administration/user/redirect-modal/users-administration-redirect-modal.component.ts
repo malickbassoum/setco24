@@ -196,8 +196,13 @@ export class UsersAdministrationRedirectModalComponent implements OnInit {
     deleteUser() {
         return new Promise((resolve) => {
             this.http.delete(`../rest/users/${this.data.user.id}`).pipe(
-                tap(() => {
+                tap((returnData: any) => {
                     this.notify.success(this.translate.instant('lang.userDeleted') + ' « ' + this.data.user.user_id + ' »');
+                    if (returnData?.problem?.lang) {
+                        setTimeout(()=> {
+                            this.notify.error(this.translate.instant('lang.' + returnData.problem.lang));
+                        }, 1000)
+                    }
                     resolve(true);
                 }),
                 catchError((err: any) => {

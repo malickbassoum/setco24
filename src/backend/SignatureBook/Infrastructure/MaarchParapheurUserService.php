@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
@@ -59,7 +60,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         if ($response['code'] === 200) {
             return true;
         } else {
-            return $response['errors'];
+            return $response['response'];
         }
     }
 
@@ -94,7 +95,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         if ($response['code'] === 200) {
             return $response['response']['id'];
         } else {
-            return $response['errors'] ??
+            return $response['response'] ??
                 ['errors' => 'Error occurred during the creation of the Maarch Parapheur user.'];
         }
     }
@@ -134,7 +135,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         if ($response['code'] === 200) {
             return true;
         } else {
-            return $response['errors'] ?? ['errors' => 'Failed to update the user in Maarch Parapheur.'];
+            return $response['response'] ?? ['errors' => 'Failed to update the user in Maarch Parapheur.'];
         }
     }
 
@@ -161,10 +162,73 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
                 'Accept: application/json',
             ]
         ]);
-        if ($response['code'] === 200) {
+        if ($response['code'] <= 204) {
             return true;
         } else {
-            return $response['errors'] ?? ['errors' => 'Failed to delete the user in Maarch Parapheur.'];
+            return $response['response'] ?? ['errors' => 'Failed to delete the user in Maarch Parapheur.'];
+        }
+    }
+
+    /**
+     * @param GroupInterface $group
+     * @param UserInterface $user
+     * @return array|true
+     * @throws Exception
+     */
+    public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool
+    {
+        $externalId = $group->getExternalId();
+        $userExternalId =  $user->getExternalId();
+        $data = ['userId' => $userExternalId['internalParapheur']];
+
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/groups/' .
+                $externalId['internalParapheur'] . '/users',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'    => 'PUT',
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json',
+            ],
+            'body'      => json_encode($data),
+        ]);
+
+        if ($response['code'] === 204) {
+            return true;
+        } else {
+            return $response['response']  ??
+                ['errors' => 'An error occurred when adding the user to the group.'];
+        }
+    }
+
+
+    public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool
+    {
+        $groupExternalId = $group->getExternalId();
+        $userExternalId =  $user->getExternalId();
+
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/groups/' .
+                $groupExternalId['internalParapheur'] . '/users/' . $userExternalId['internalParapheur'],
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'    => 'DELETE',
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json',
+            ],
+        ]);
+
+        if ($response['code'] <= 204) {
+            return true;
+        } else {
+            return $response['response'] ??
+                ['errors' => 'An error occurred when deleting the user to the group.'];
         }
     }
 }
