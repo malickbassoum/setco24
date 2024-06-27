@@ -19,7 +19,6 @@ use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -616,14 +615,6 @@ class ActionMethodController
         $set = ['process_date' => 'CURRENT_TIMESTAMP'];
         if ($listInstance[0]['item_id'] != $GLOBALS['id']) {
             $set['delegate'] = $GLOBALS['id'];
-        }
-
-        if ($listInstance[0]['requested_signature']) {
-            // Test si la pièce est signée
-            $resourceRepository = new ResourceToSignRepository();
-            if ($resourceRepository->isResourceSigned($args['resId'])) {
-                $set['signatory'] = "true";
-            }
         }
 
         ListInstanceModel::update([

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\SignatureBook\Domain\Port;
 
+use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
@@ -24,4 +25,9 @@ interface VisaWorkflowRepositoryInterface
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool;
 
     public function getCurrentStepUserByMainResource(MainResourceInterface $mainResource): ?UserInterface;
+
+    public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool;
+
+    public function getCurrentStepByMainResource(MainResourceInterface $mainResource): ?ListInstanceInterface;
+    public function updateListInstance(ListInstanceInterface $listInstance, array $values): void;
 }

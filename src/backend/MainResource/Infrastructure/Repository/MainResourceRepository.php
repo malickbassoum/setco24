@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 
+use Convert\models\AdrModel;
 use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -75,5 +76,17 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']));
+    }
+
+    public function isMainResourceSigned(MainResourceInterface $mainResource): bool
+    {
+        $signedDocument = AdrModel::getDocuments([
+            'select' => ['id'],
+            'where'  => ['res_id = ?', 'type = ?'],
+            'data'   => [$mainResource->getResId(), 'SIGN'],
+            'limit'  => 1
+        ]);
+
+        return (!empty($signedDocument));
     }
 }

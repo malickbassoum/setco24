@@ -1101,8 +1101,8 @@ class AttachmentController
 
         $watermark = true;
 
-        if (isset($data['watermark'])) {
-            $watermark = $data['watermark'];
+        if (isset($data['watermark']) && $data['watermark'] === "false") {
+            $watermark = false;
         }
 
         if ($watermark) {

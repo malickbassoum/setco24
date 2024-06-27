@@ -19,4 +19,5 @@ namespace MaarchCourrier\Core\Domain\MainResource\Port;
 interface MainResourceRepositoryInterface
 {
     public function getMainResourceByResId(int $resId): ?MainResourceInterface;
+    public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
 }

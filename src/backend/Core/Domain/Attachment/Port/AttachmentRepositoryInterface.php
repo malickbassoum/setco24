@@ -22,4 +22,25 @@ interface AttachmentRepositoryInterface
      * @return AttachmentInterface[]
      */
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array;
+
+    /**
+     * @param  int  $resId
+     * @return AttachmentInterface|null
+     */
+    public function getAttachmentByResId(int $resId): ?AttachmentInterface;
+
+    public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface;
+
+    /**
+     * @param  AttachmentInterface  $attachment
+     * @return bool
+     */
+    public function isSigned(AttachmentInterface $attachment): bool;
+
+    /**
+     * @param  AttachmentInterface  $attachment
+     * @param  MainResourceInterface  $mainResource
+     * @return bool
+     */
+    public function checkConcordanceResIdAndResIdMaster(AttachmentInterface $attachment, MainResourceInterface $mainResource): bool;
 }

@@ -15,14 +15,18 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use Exception;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 
@@ -35,6 +39,9 @@ class ContinueCircuitActionTest extends TestCase
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
 
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
+
+    private MainResourceRepositoryMock $mainResourceRepositoryMock;
+    private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
 
     private array $dataMainDocument = [
         "resId"                  => 1,
@@ -74,10 +81,32 @@ class ContinueCircuitActionTest extends TestCase
         $this->currentUserRepositoryMock = new CurrentUserInformationsMock();
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
+
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+        $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+
+        $this->mainResourceRepositoryMock->mainResource =
+            (new MainResource())
+                ->setResId(100)
+                ->setSubject('Courrier test');
+
+        $this->visaWorkflowRepositoryMock->listInstance =
+            (new ListInstance())
+                ->setResId(100)
+                ->setSequence(1)
+                ->setItemId(10)
+                ->setItemType('user_id')
+                ->setSignatory(true)
+                ->setRequestedSignature(true)
+                ->setListInstanceId(1);
+
+
         $this->continueCircuitAction = new ContinueCircuitAction(
             $this->currentUserRepositoryMock,
             $this->signatureServiceMock,
             $this->configLoaderMock,
+            $this->mainResourceRepositoryMock,
+            $this->visaWorkflowRepositoryMock,
             true
         );
     }
