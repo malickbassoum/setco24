@@ -1943,7 +1943,8 @@ class UserControllerTest extends CourrierTestCase
         //  DELETE
         $request = $this->createRequest('DELETE');
         $response = $userController->delete($request, new Response(), ['id' => self::$id]);
-        $this->assertSame(204, $response->getStatusCode());
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertArrayHasKey('problem', json_decode((string)$response->getBody(), true));
 
         //  READ
         $request = $this->createRequest('GET');

@@ -916,6 +916,7 @@ class UserController
             'data'  => [$args['id']]
         ]);
 
+        $problem = null;
         $env = new Environment();
         $externalId = json_decode($user['external_id'], true);
         if ($env->isNewInternalParapheurEnabled()) {
@@ -925,7 +926,11 @@ class UserController
 
                 $deletedUserFactory = new DeleteUserInSignatoryBookFactory();
                 $deleteUser = $deletedUserFactory->create();
-                $deleteUser->deleteUser($userDel);
+                try {
+                    $deleteUser->deleteUser($userDel);
+                } catch (Problem $p) {
+                    $problem = $p;
+                }
             }
         }
         UserModel::delete(['id' => $args['id']]);
@@ -938,7 +943,7 @@ class UserController
             'info'      => _USER_DELETED . " {$user['firstname']} {$user['lastname']}"
         ]);
 
-        return $response->withStatus(204);
+        return $response->withJson(['problem' => $problem]);
     }
 
     /**

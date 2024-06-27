@@ -2875,11 +2875,12 @@
     "validationActionsDesc": "Actions liées au bouton de validation dans le parapheur interne",
     "refusalActionsDesc": "Actions liées au bouton de refus dans le parapheur interne",
     "userGroupNotSynchronizedWithSignatureBook": "Une erreur est survenue. <br>Les privilèges de visa / signature du groupe ne peuvent être activés. <br>Veuillez contacter votre administrateur",
-    "DeleteUserToAGroupInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé du groupe dans l'API parapheur",
+    "deleteUserToAGroupInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé du groupe dans l'API parapheur",
     "AddUserToAGroupInSignatoryBookFailed": "L'utilisateur n'a pas pu être ajouté au groupe dans l'API parapheur",
     "closeEditorQuestion": "Fermer l'éditeur ?",
     "sharepointEnvironmentInitialize": "Préparation de l'environnement SharePoint",
     "accessToEditor": "Accéder à l'éditeur",
     "editionEnded": "Édition terminée",
-    "environmentInitialize": "Préparation de l'environnement"
+    "environmentInitialize": "Préparation de l'environnement",
+    "deleteUserInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé dans l'API parapheur"
 }
