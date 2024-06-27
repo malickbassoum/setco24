@@ -75,17 +75,19 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $this->fetchAndMapAttachments($mainResource, $where, $data);
     }
 
+    /**
+     * @param int $resId
+     *
+     * @return AttachmentInterface|null
+     * @throws Exception
+     */
     public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
         $attachmentTypes = $this->getAttachmentTypes();
 
         $data = AttachmentModel::getById([
             'id'     => $resId,
-            'select' => [
-                'res_id_master', 'title', 'typist', 'identifier', 'recipient_id',
-                'recipient_type', 'format', 'status', 'origin', 'origin_id',
-                'relation', 'attachment_type', 'external_id'
-            ]
+            'select' => ['*']
         ]);
 
         if (empty($data)) {
@@ -95,6 +97,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $this->mapAttachment($data, $attachmentTypes);
     }
 
+    /**
+     * @param AttachmentInterface $attachment
+     * @param array $values
+     *
+     * @return AttachmentInterface
+     * @throws Exception
+     */
     public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface
     {
         AttachmentModel::update([
@@ -107,11 +116,22 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $attachment;
     }
 
+    /**
+     * @param AttachmentInterface $attachment
+     *
+     * @return bool
+     */
     public function isSigned(AttachmentInterface $attachment): bool
     {
         return ($attachment->getStatus() === 'SIGN');
     }
 
+    /**
+     * @param AttachmentInterface $attachment
+     * @param MainResourceInterface $mainResource
+     *
+     * @return bool
+     */
     public function checkConcordanceResIdAndResIdMaster(
         AttachmentInterface $attachment,
         MainResourceInterface $mainResource
@@ -119,6 +139,10 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return ($attachment->getMainResource()->getResId() === $mainResource->getResId());
     }
 
+    /**
+     * @return array
+     * @throws Exception
+     */
     private function getAttachmentTypes(): array
     {
         $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
@@ -134,6 +158,14 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $attachmentTypes;
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param array $where
+     * @param array $data
+     *
+     * @return array
+     * @throws Exception
+     */
     private function fetchAndMapAttachments(MainResourceInterface $mainResource, array $where, array $data): array
     {
         $attachmentTypes = $this->getAttachmentTypes();
@@ -147,6 +179,14 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return $this->mapAttachments($attachmentsData, $attachmentTypes, $mainResource);
     }
 
+    /**
+     * @param array $attachmentsData
+     * @param array $attachmentTypes
+     * @param MainResourceInterface $mainResource
+     *
+     * @return array
+     * @throws Exception
+     */
     private function mapAttachments(array $attachmentsData, array $attachmentTypes, MainResourceInterface $mainResource): array
     {
         $attachments = [];
@@ -204,12 +244,23 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setModificationDate(new DateTimeImmutable($data['modification_date']));
     }
 
+    /**
+     * @param string|null $externalId
+     *
+     * @return int|null
+     */
     private function getInternalParapheurFromExternalId(?string $externalId): ?int
     {
         $decoded = json_decode($externalId, true);
         return !empty($decoded['internalParapheur']) ? (int)$decoded['internalParapheur'] : null;
     }
 
+    /**
+     * @param AttachmentInterface $attachment
+     * @param array $values
+     *
+     * @return void
+     */
     private function updateAttachmentProperties(AttachmentInterface $attachment, array $values): void
     {
         foreach ($values as $key => $value) {
