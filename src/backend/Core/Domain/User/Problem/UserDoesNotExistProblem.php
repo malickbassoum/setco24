@@ -18,10 +18,11 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class UserDoesNotExistProblem extends Problem
 {
-    public function __construct()
+    public function __construct(?int $userId = null)
     {
+        $message = empty($userId) ? "User does not exist" : "User '$userId' does not exist";
         parent::__construct(
-            "User does not exist",
+            $message,
             400
         );
     }

@@ -49,6 +49,19 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
+     * @param AttachmentInterface[] $attachments
+     * @return SignatureBookResource[]
+     */
+    public static function createFromAttachments(array $attachments): array
+    {
+        $resources = [];
+        foreach ($attachments as $attachment) {
+            $resources[] = self::createFromAttachment($attachment);
+        }
+        return $resources;
+    }
+
+    /**
      * @return MainResourceInterface|AttachmentInterface
      */
     public function getResource(): MainResourceInterface|AttachmentInterface

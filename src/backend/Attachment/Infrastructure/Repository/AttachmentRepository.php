@@ -33,6 +33,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 {
     /**
      * @param UserRepositoryInterface $userRepository
+     * @param MainResourceRepositoryInterface $mainResourceRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
@@ -47,102 +48,51 @@ class AttachmentRepository implements AttachmentRepositoryInterface
      */
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array
     {
-        $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
-        $attachmentTypes = array_column($attachmentTypes, null, 'type_id');
+        $where = [
+            'res_id_master = ?',
+            'in_signature_book = ?',
+            "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"
+        ];
+        $data = [$mainResource->getResId(), 'true'];
 
-        foreach ($attachmentTypes as $type => $attachmentType) {
-            $attachmentTypes[$type] = (new AttachmentType())
-                ->setType($type)
-                ->setLabel($attachmentType['label'])
-                ->setSignable($attachmentType['signable']);
-        }
+        return $this->fetchAndMapAttachments($mainResource, $where, $data);
+    }
 
-        $data = AttachmentModel::get([
-            'select' => ['*'],
-            'where'  => ['res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS', 'SIGN')"],
-            'data'   => [$mainResource->getResId(), 'true']
-        ]);
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return Attachment[]
+     * @throws Exception
+     */
+    public function getAttachmentsWithAnInternalParapheur(MainResourceInterface $mainResource): array
+    {
+        $where = [
+            'res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS')",
+            "external_id->>'internalParapheur' IS NOT NULL"
+        ];
+        $data = [$mainResource->getResId(), 'true'];
 
-        /** @var Attachment[] $attachments */
-        $attachments = [];
-        foreach ($data as $attachment) {
-            $typist = $this->userRepository->getUserById((int)$attachment['typist']);
-
-            $document = (new Document())
-                ->setFileName($attachment['filename'])
-                ->setFileExtension($attachment['format']);
-
-            $checkExternalDocumentId = json_decode($attachment['external_id'], true);
-            $externalDocumentId = null;
-
-            if (!empty($checkExternalDocumentId)) {
-                $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
-            }
-
-            $attachments[] = (new Attachment())
-                ->setResId($attachment['res_id'])
-                ->setMainResource($mainResource)
-                ->setTitle($attachment['title'])
-                ->setChrono($attachment['identifier'] ?? '')
-                ->setTypist($typist)
-                ->setRelation($attachment['relation'])
-                ->setType($attachmentTypes[$attachment['attachment_type']])
-                ->setDocument($document)
-                ->setExternalDocumentId($externalDocumentId)
-                ->setStatus($attachment['status'])
-                ->setOriginId($attachment['origin_id'])
-                ->setVersion($attachment['relation'])
-                ->setCreationDate(new DateTimeImmutable($attachment['creation_date']))
-                ->setModificationDate(new DateTimeImmutable($attachment['modification_date']));
-        }
-
-        return $attachments;
+        return $this->fetchAndMapAttachments($mainResource, $where, $data);
     }
 
     public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
-        $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
-        $attachmentTypes = array_column($attachmentTypes, null, 'type_id');
-
-        foreach ($attachmentTypes as $type => $attachmentType) {
-            $attachmentTypes[$type] = (new AttachmentType())
-                ->setType($type)
-                ->setLabel($attachmentType['label'])
-                ->setSignable($attachmentType['signable']);
-        }
+        $attachmentTypes = $this->getAttachmentTypes();
 
         $data = AttachmentModel::getById([
             'id'     => $resId,
-            'select' =>
-                [
-                    'res_id_master', 'title', 'typist', 'identifier', 'recipient_id', 'recipient_type',
-                    'format', 'status', 'origin', 'origin_id', 'relation', 'attachment_type', 'external_id'
-                ]
+            'select' => [
+                'res_id_master', 'title', 'typist', 'identifier', 'recipient_id',
+                'recipient_type', 'format', 'status', 'origin', 'origin_id',
+                'relation', 'attachment_type', 'external_id'
+            ]
         ]);
 
         if (empty($data)) {
             return null;
         }
 
-        $typist = $this->userRepository->getUserById((int)$data['typist']);
-        $externalId = json_decode($data['external_id'], true);
-        $externalId = !empty($externalId['internalParapheur']) ? $externalId['internalParapheur'] : null;
-
-        $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
-
-        return (new Attachment())
-            ->setTitle($data['title'])
-            ->setResId($resId)
-            ->setTypist($typist)
-            ->setRelation($data['relation'])
-            ->setExternalDocumentId($externalId)
-            ->setRecipientId($data['recipient_id'])
-            ->setRecipientType($data['recipient_type'])
-            ->setStatus($data['status'])
-            ->setChrono($data['identifier'] ?? '')
-            ->setType($attachmentTypes[$data['attachment_type']])
-            ->setOriginId($data['origin_id'])
-            ->setMainResource($mainResource);
+        return $this->mapAttachment($data, $attachmentTypes);
     }
 
     public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface
@@ -153,25 +103,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             'data'  => [$attachment->getResId()]
         ]);
 
-        foreach ($values as $key => $value) {
-            switch ($key) {
-                case 'title':
-                    $attachment->setTitle($value);
-                    break;
-                case 'status':
-                    $attachment->setStatus($value);
-                    break;
-                case 'relation':
-                    $attachment->setRelation($value);
-                    break;
-                case 'external_id':
-                    $externalId = json_decode($value, true)['internalParapheur'];
-                    $attachment->setExternalDocumentId($externalId);
-                    break;
-                default:
-                    break;
-            }
-        }
+        $this->updateAttachmentProperties($attachment, $values);
         return $attachment;
     }
 
@@ -185,5 +117,116 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         MainResourceInterface $mainResource
     ): bool {
         return ($attachment->getMainResource()->getResId() === $mainResource->getResId());
+    }
+
+    private function getAttachmentTypes(): array
+    {
+        $attachmentTypes = AttachmentTypeModel::get(['select' => ['type_id', 'label', 'signable']]);
+        $attachmentTypes = array_column($attachmentTypes, null, 'type_id');
+
+        foreach ($attachmentTypes as $type => $attachmentType) {
+            $attachmentTypes[$type] = (new AttachmentType())
+                ->setType($type)
+                ->setLabel($attachmentType['label'])
+                ->setSignable($attachmentType['signable']);
+        }
+
+        return $attachmentTypes;
+    }
+
+    private function fetchAndMapAttachments(MainResourceInterface $mainResource, array $where, array $data): array
+    {
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $attachmentsData = AttachmentModel::get([
+            'select' => ['*'],
+            'where'  => $where,
+            'data'   => $data
+        ]);
+
+        return $this->mapAttachments($attachmentsData, $attachmentTypes, $mainResource);
+    }
+
+    private function mapAttachments(array $attachmentsData, array $attachmentTypes, MainResourceInterface $mainResource): array
+    {
+        $attachments = [];
+        foreach ($attachmentsData as $data) {
+            $attachments[] = $this->mapAttachment($data, $attachmentTypes, $mainResource);
+        }
+        return $attachments;
+    }
+
+    /**
+     * @param array $data
+     * @param array $attachmentTypes
+     * @param MainResourceInterface|null $mainResource If null then we fetch main resource
+     *
+     * @return Attachment
+     * @throws Exception
+     */
+    private function mapAttachment(
+        array $data,
+        array $attachmentTypes,
+        MainResourceInterface $mainResource = null
+    ): Attachment {
+        $typist = $this->userRepository->getUserById((int)$data['typist']);
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
+
+        $document = (new Document())
+            ->setFileName($data['filename'])
+            ->setFileExtension($data['format']);
+
+        $checkExternalDocumentId = json_decode($data['external_id'], true);
+        $externalDocumentId = null;
+
+        if (!empty($checkExternalDocumentId)) {
+            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+        }
+
+        return (new Attachment())
+            ->setResId($data['res_id'])
+            ->setMainResource($mainResource)
+            ->setTitle($data['title'])
+            ->setChrono($data['identifier'] ?? '')
+            ->setTypist($typist)
+            ->setRelation($data['relation'])
+            ->setType($attachmentTypes[$data['attachment_type']])
+            ->setDocument($document)
+            ->setExternalDocumentId($externalDocumentId)
+            ->setRecipientId($data['recipient_id'])
+            ->setRecipientType($data['recipient_type'])
+            ->setStatus($data['status'])
+            ->setOriginId($data['origin_id'])
+            ->setVersion($data['relation'])
+            ->setCreationDate(new DateTimeImmutable($data['creation_date']))
+            ->setModificationDate(new DateTimeImmutable($data['modification_date']));
+    }
+
+    private function getInternalParapheurFromExternalId(?string $externalId): ?int
+    {
+        $decoded = json_decode($externalId, true);
+        return !empty($decoded['internalParapheur']) ? (int)$decoded['internalParapheur'] : null;
+    }
+
+    private function updateAttachmentProperties(AttachmentInterface $attachment, array $values): void
+    {
+        foreach ($values as $key => $value) {
+            switch ($key) {
+                case 'title':
+                    $attachment->setTitle($value);
+                    break;
+                case 'status':
+                    $attachment->setStatus($value);
+                    break;
+                case 'relation':
+                    $attachment->setRelation($value);
+                    break;
+                case 'external_id':
+                    $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 }

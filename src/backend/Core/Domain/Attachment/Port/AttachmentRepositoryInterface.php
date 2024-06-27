@@ -24,6 +24,11 @@ interface AttachmentRepositoryInterface
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array;
 
     /**
+     * @return AttachmentInterface[]
+     */
+    public function getAttachmentsWithAnInternalParapheur(MainResourceInterface $mainResource): array;
+
+    /**
      * @param  int  $resId
      * @return AttachmentInterface|null
      */

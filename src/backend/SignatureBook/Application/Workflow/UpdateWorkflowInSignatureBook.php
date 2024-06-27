@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Update Workflow In Signature Book
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\SignatureBook\Application\Workflow;
+
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\Problem;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserIsNotSyncInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Port\Workflow\SignatureBookWorkflowServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
+use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\SignatureBook\Domain\SignatureMode;
+
+class UpdateWorkflowInSignatureBook
+{
+    /**
+     * @param SignatureServiceConfigLoaderInterface $signatureServiceJsonConfigLoader
+     * @param SignatureBookWorkflowServiceInterface $signatureBookWorkflowService
+     * @param UserRepositoryInterface $userRepository
+     * @param MainResourceRepositoryInterface $mainResourceRepository
+     * @param AttachmentRepositoryInterface $attachmentRepository
+     */
+    public function __construct(
+        private readonly SignatureServiceConfigLoaderInterface $signatureServiceJsonConfigLoader,
+        private readonly SignatureBookWorkflowServiceInterface $signatureBookWorkflowService,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly AttachmentRepositoryInterface $attachmentRepository
+    ) {
+    }
+
+    /**
+     * @param array $resourcesWithListInstance
+     *
+     * @return Problem|bool
+     */
+    public function update(array $resourcesWithListInstance): Problem|bool
+    {
+        $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
+        if ($signatureBook === null) {
+            return new SignatureBookNoConfigFoundProblem();
+        }
+        $this->signatureBookWorkflowService->setConfig($signatureBook);
+
+        foreach ($resourcesWithListInstance as $resourceId => $listInstances) {
+            $list = [];
+            foreach ($listInstances as $instance) {
+                $user = $this->userRepository->getUserById($instance['item_id']);
+                if ($user === null) {
+                    return new UserDoesNotExistProblem($instance['item_id']);
+                }
+                if ($user->getInternalParapheur() === null) {
+                    return new UserIsNotSyncInSignatureBookProblem($instance['item_id']);
+                }
+
+                $list[] = [
+                    'userId'             => $user->getInternalParapheur(),
+                    'mode'               => Mode::from($instance['item_mode'])->value,
+                    'signatureMode'      => SignatureMode::RGS_KEY->value,
+                    'signaturePositions' => []
+                ];
+            }
+
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
+            if ($mainResource === null) {
+                return new ResourceDoesNotExistProblem();
+            }
+
+            $mainResourceToSing = [];
+            if ($mainResource->getExternalDocumentId() !== null) {
+                $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
+            }
+            $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
+            $resourcesToSign = array_merge(
+                $mainResourceToSing,
+                SignatureBookResource::createFromAttachments($attachments)
+            );
+
+            foreach ($resourcesToSign as $resource) {
+                $result = $this->signatureBookWorkflowService->doesWorkflowExists($resource);
+                if (is_array($result) && !empty($result['error'])) {
+                    return new CheckWorkflowExistenceInSignatureBookProblem($result['error'], (int)$result['code']);
+                }
+
+                if (!empty($resource->getExternalDocumentId())) {
+                    $result = $this->signatureBookWorkflowService->updateWorkflow($resource, $list);
+                    if (is_array($result) && !empty($result['error'])) {
+                        return new CouldNotUpdateWorkflowInSignatureBookProblem($result['error'], (int)$result['code']);
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\Attachment\Mock;
 
-use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -15,6 +14,10 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
      * @var AttachmentInterface[]
      */
     public array $attachmentsInSignatureBook = [];
+    /**
+     * @var AttachmentInterface[]
+     */
+    public array $attachmentsInSignatureBookWithAnInternalParapheur = [];
     public AttachmentInterface $attachment;
     public bool $resourceUpdated = false;
     public bool $isAttachmentSigned = false;
@@ -27,6 +30,11 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     public function getAttachmentsInSignatureBookByMainResource(MainResourceInterface $mainResource): array
     {
         return $this->attachmentsInSignatureBook;
+    }
+
+    public function getAttachmentsWithAnInternalParapheur(MainResourceInterface $mainResource): array
+    {
+        return $this->attachmentsInSignatureBookWithAnInternalParapheur;
     }
 
     public function getAttachmentByResId(int $resId): ?AttachmentInterface

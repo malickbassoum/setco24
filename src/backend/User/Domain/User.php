@@ -14,9 +14,10 @@
 
 namespace MaarchCourrier\User\Domain;
 
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
-class User implements UserInterface, \JsonSerializable
+class User implements UserInterface, JsonSerializable
 {
     private int $id;
     private array $externalId = [];
@@ -176,6 +177,14 @@ class User implements UserInterface, \JsonSerializable
     {
         $this->phone = $phone;
         return $this;
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getInternalParapheur(): ?int
+    {
+        return $this->getExternalId()['internalParapheur'] ?? null;
     }
 
     public function jsonSerialize(): array

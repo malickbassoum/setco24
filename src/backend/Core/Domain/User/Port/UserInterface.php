@@ -108,4 +108,9 @@ interface UserInterface
      * @return UserInterface
      */
     public function setPhone(?string $phone): UserInterface;
+
+    /**
+     * @return int|null
+     */
+    public function getInternalParapheur(): ?int;
 }

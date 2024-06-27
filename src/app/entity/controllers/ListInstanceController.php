@@ -21,6 +21,9 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Core\Domain\Problem\Problem;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\UpdateWorkflowInSignatureBookFactory;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -666,6 +669,7 @@ class ListInstanceController
             }
         }
 
+        $listInstancesForSignatureBook = [];
         DatabaseModel::beginTransaction();
 
         foreach ($body['resources'] as $resourceKey => $resource) {
@@ -917,6 +921,12 @@ class ListInstanceController
                 ['resId' => $resource['resId'], 'userId' => $GLOBALS['id']]
             );
             foreach ($listInstances as $key => $listInstance) {
+                if (empty($listInstance['process_date'] ?? null)) {
+                    $listInstancesForSignatureBook[$resource['resId']][$key] = [
+                        'item_id'   => $listInstance['item_id'],
+                        'item_mode' => $listInstance['item_mode']
+                    ];
+                }
                 ListInstanceModel::create([
                     'res_id'              => $resource['resId'],
                     'sequence'            => $key,
@@ -966,6 +976,16 @@ class ListInstanceController
                 'moduleId'  => 'listinstance',
                 'eventId'   => 'listinstanceCreation',
             ]);
+        }
+
+        $env = new Environment();
+        if ($args['type'] == 'visaCircuit' && $env->isNewInternalParapheurEnabled()) {
+            $updateWorkflowInSignatureBook = (new UpdateWorkflowInSignatureBookFactory())->create();
+            $updated = $updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
+            if ($updated instanceof Problem) {
+                DatabaseModel::rollbackTransaction();
+                throw $updated;
+            }
         }
 
         DatabaseModel::commitTransaction();
