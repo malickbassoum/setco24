@@ -23,7 +23,7 @@ class GroupExternalIdNotFoundProblem extends Problem
         parent::__construct(
             "The group is not synchronized with the signature book",
             500,
-            lang: "groupNotSynchronizedWithSignatureBook"
+            lang: "userGroupNotSynchronizedWithSignatureBook"
         );
     }
 }
