@@ -33,6 +33,10 @@ class Attachment implements AttachmentInterface
     private AttachmentType $type;
     private Document $document;
     private ?int $externalDocumentId = null;
+    private ?int $recipientId;
+    private ?string $recipientType;
+    private string $status;
+    private ?int $originId;
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
@@ -240,6 +244,42 @@ class Attachment implements AttachmentInterface
     }
 
     /**
+     * @return int|null
+     */
+    public function getRecipientId(): ?int
+    {
+        return $this->recipientId;
+    }
+
+    /**
+     * @param  ?int  $recipientId
+     * @return $this
+     */
+    public function setRecipientId(?int $recipientId): Attachment
+    {
+        $this->recipientId = $recipientId;
+        return $this;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getRecipientType(): ?string
+    {
+        return $this->recipientType;
+    }
+
+    /**
+     * @param  ?string  $recipientType
+     * @return $this
+     */
+    public function setRecipientType(?string $recipientType): Attachment
+    {
+        $this->recipientType = $recipientType;
+        return $this;
+    }
+
+    /**
      * @return int
      */
     public function getVersion(): int
@@ -255,6 +295,35 @@ class Attachment implements AttachmentInterface
     public function setVersion(int $version): Attachment
     {
         $this->version = $version;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    /**
+     * @param  string  $status
+     * @return $this
+     */
+    public function setStatus(string $status): Attachment
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function getOriginId(): ?int
+    {
+        return $this->originId;
+    }
+
+    public function setOriginId(?int $originId): Attachment
+    {
+        $this->originId = $originId;
         return $this;
     }
 

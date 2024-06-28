@@ -63,6 +63,7 @@
                         class="button-item"
                         name="putInSignatureBook"
                         mat-menu-item
+                        *ngIf="!hideIntegrationActions"
                         [title]="'lang.putInSignatureBook' | translate"
                         [disabled]="attachment.status === 'FRZ' || !attachment.canUpdate"
                         (click)="$event.stopPropagation(); setInSignatureBook(attachment); menuTrigger.closeMenu()">
@@ -72,6 +73,7 @@
                     <button
                         class="button-item"
                         mat-menu-item
+                        *ngIf="!hideIntegrationActions"
                         [title]="'lang.putInSendAttach' | translate"
                         [disabled]="!mailevaEnabled"
                         (click)="$event.stopPropagation(); setInSendAttachment(attachment); menuTrigger.closeMenu()">
@@ -80,7 +82,7 @@
                         </mat-checkbox>
                         {{'lang.putInSendAttach' | translate}}
                     </button>
-                    <button *ngIf="!loading && attachment.status === 'SIGN' && signatureBookService.config.isNewInternalParaph"
+                    <button *ngIf="!loading && attachment.status === 'SIGN' && signatureBookService.config.isNewInternalParaph && privilegeService.hasCurrentUserPrivilege('download_proof_file')"
                         mat-menu-item
                         [title]="'lang.downloadProof' | translate"
                         [disabled]="downloadingProof"
@@ -140,7 +142,7 @@
             </div>
         </mat-card>
     </div>
-    <button mat-fab class="addPj" [class.addPjPanel]="target === 'panel'" [class.addPjProcess]="target === 'process'" color="primary" [title]="'lang.addAttachment' | translate" (click)="createAttachment()">
+    <button mat-fab *ngIf="canAdd" class="addPj" [class.addPjPanel]="target === 'panel'" [class.addPjProcess]="target === 'process'" color="primary" [title]="'lang.addAttachment' | translate" (click)="createAttachment()">
         <mat-icon class="fa fa-plus"></mat-icon>
     </button>
 </ng-template>

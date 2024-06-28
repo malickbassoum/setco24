@@ -86,6 +86,23 @@ interface AttachmentInterface
      * @return self
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
+
+    /**
+     * @return int|null
+     */
+    public function getRecipientId(): ?int;
+
+    /**
+     * @return string|null
+     */
+    public function getRecipientType(): ?string;
+
+    /**
+     * @return string
+     */
+    public function getStatus(): string;
+
+    public function getOriginId(): ?int;
     public function getVersion(): int;
     public function setVersion(int $version): self;
     public function getCreationDate(): DateTimeImmutable;

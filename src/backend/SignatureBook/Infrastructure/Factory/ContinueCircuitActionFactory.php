@@ -16,10 +16,14 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Factory;
 
 use Exception;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\User\Infrastructure\UserFactory;
 
 class ContinueCircuitActionFactory
 {
@@ -34,10 +38,16 @@ class ContinueCircuitActionFactory
         $IsNewInternalParapheurEnabled = $IsNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
         $SignatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
 
+        $userFactory = new UserFactory();
+        $userRepository = new UserRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository);
+        $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
         return new ContinueCircuitAction(
             $currentUser,
             $signatureService,
             $SignatureServiceConfigLoader,
+            $mainResourceRepository,
+            $visaWorkflowRepository,
             $IsNewInternalParapheurEnabled
         );
     }

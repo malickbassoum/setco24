@@ -777,6 +777,22 @@ class SignatureBookController
             'data'  => [$listInstance[0]['listinstance_id']]
         ]);
 
+
+        $lastSignedVersion = AdrModel::getDocuments([
+            'select'  => ['version'],
+            'where'   => ['type = ?', 'res_id = ?'],
+            'data'    => ['PDF', $args['resId']],
+            'orderBy' => ['id desc'],
+            'limit'   => 1
+        ]);
+
+        $lastSignedVersionNum = (!empty($lastSignedVersion[0]['version'])) ? $lastSignedVersion[0]['version'] : 1;
+        ResModel::update([
+            'set'   => ['external_id' => '{}', 'version' => $lastSignedVersionNum],
+            'where' => ['res_id = ?'],
+            'data'  => [$args['resId']]
+        ]);
+
         HistoryController::add([
             'tableName' => 'res_letterbox',
             'recordId'  => $args['resId'],
@@ -1023,7 +1039,7 @@ class SignatureBookController
         }
 
         AttachmentModel::update([
-            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null],
+            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null, 'external_id' => '{}'],
             'where' => ['res_id = ?'],
             'data'  => [$args['id']]
         ]);

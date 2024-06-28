@@ -13,10 +13,10 @@
                     {{'lang.activateAbsence' | translate}}
                 </p>
             </a>
-            <a mat-list-item *ngIf="user.status === 'ABS'" (click)="desactivateAbsence()">
+            <a mat-list-item *ngIf="user.status === 'ABS'" (click)="deactivateAbsence()">
                 <mat-icon color="accent" mat-list-icon class="fa fa-check"></mat-icon>
                 <p mat-line>
-                    {{'lang.desactivateAbsence' | translate}}
+                    {{'lang.deactivateAbsence' | translate}}
                 </p>
             </a>
             <a mat-list-item *ngIf="user.canSendActivationNotification" [disabled]="!authService.mailServerOnline" (click)="resendActivationNotification()">
@@ -81,7 +81,7 @@
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <div *ngIf="!authService.mailServerOnline && creationMode">
-                        <div class="alert-message alert-message-danger" role="alert" style="max-width: 100%" 
+                        <div class="alert-message alert-message-danger" role="alert" style="max-width: 100%"
                             [innerHTML]="'lang.mailServerOfflineMsg' | translate :{action:('lang.receiveActivationNotification' | translate)}"></div>
                     </div>
                     <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="initService()">

@@ -304,7 +304,7 @@ class ConvertPdfController
             $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['version']]);
 
             $convertedDocument = AdrModel::getDocuments([
-                'select'  => ['id', 'docserver_id', 'path', 'filename', 'fingerprint'],
+                'select'  => ['id', 'docserver_id', 'path', 'filename', 'fingerprint', 'type'],
                 'where'   => ['res_id = ?', 'type in (?)', 'version = ?'],
                 'data'    => [$args['resId'], ['PDF', 'SIGN'], $resource['version']],
                 'orderBy' => ["type='SIGN' DESC"],

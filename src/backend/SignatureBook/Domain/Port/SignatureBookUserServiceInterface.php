@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Domain\Port;
 
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
@@ -49,4 +50,8 @@ interface SignatureBookUserServiceInterface
      * @return SignatureBookUserServiceInterface
      */
     public function setConfig(SignatureBookServiceConfig $config): SignatureBookUserServiceInterface;
+
+    public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool;
+
+    public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool;
 }

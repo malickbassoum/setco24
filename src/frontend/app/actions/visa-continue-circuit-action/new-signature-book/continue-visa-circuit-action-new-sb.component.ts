@@ -21,6 +21,7 @@ import { Attachment } from "@models/attachment.model";
 import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { StripTagsPipe } from 'ngx-pipes';
 import { Router } from '@angular/router';
+import { PrivilegeService } from "@service/privileges.service";
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -63,7 +64,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         private pluginManagerService: PluginManagerService,
         private authService: AuthService,
         private headerService: HeaderService,
-        private router: Router
+        private router: Router,
+        private privilegeService: PrivilegeService
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -217,7 +219,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     setPluginData(): MaarchPluginFortifyInterface {
-        if (this.data.resIds.length === 1 && this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]['mode'] === 'visa') {
+        if (!this.canShowDigitalCertificate()) {
             this.parameters.digitalCertificate = false;
         }
         const data: MaarchPluginFortifyInterface = {
@@ -239,9 +241,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
 
     canShowDigitalCertificate(): boolean {
         if (this.data.resIds.length === 1) {
-            return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign'
+            return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
         }
-        return true;
+        return this.privilegeService.hasCurrentUserPrivilege('sign_document');
     }
 
     getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {

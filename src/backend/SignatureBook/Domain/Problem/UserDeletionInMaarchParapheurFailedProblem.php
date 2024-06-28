@@ -28,7 +28,8 @@ class UserDeletionInMaarchParapheurFailedProblem extends Problem
             403,
             [
                 'errors' => $content['errors']
-            ]
+            ],
+            'deleteUserInSignatoryBookFailed'
         );
     }
 }

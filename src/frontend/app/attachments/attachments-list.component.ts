@@ -51,6 +51,8 @@ export class AttachmentsListComponent implements OnInit {
     @Input() autoOpenCreation: boolean = false;
     @Input() canModify: boolean = null;
     @Input() canDelete: boolean = null;
+    @Input() canAdd: boolean = true;
+    @Input() hideIntegrationActions: boolean = false;
     @Input() isModal: boolean = false;
 
     @Output() reloadBadgeAttachments = new EventEmitter<string>();
@@ -106,9 +108,9 @@ export class AttachmentsListComponent implements OnInit {
         public externalSignatoryBook: ExternalSignatoryBookManagerService,
         public functions: FunctionsService,
         public signatureBookService: SignatureBookService,
+        public privilegeService: PrivilegeService,
         private notify: NotificationService,
         private headerService: HeaderService,
-        private privilegeService: PrivilegeService,
         private route: ActivatedRoute
     ) { }
 
@@ -237,7 +239,7 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     showAttachment(attachment: any) {
-        this.dialogRef = this.dialog.open(AttachmentPageComponent, { height: '99vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', panelClass: 'attachment-modal-container', disableClose: true, data: { resId: attachment.resId, editMode : attachment.canUpdate } });
+        this.dialogRef = this.dialog.open(AttachmentPageComponent, { height: '99vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', panelClass: 'attachment-modal-container', disableClose: true, data: { resId: attachment.resId, editMode : (attachment.canUpdate && this.canModify) } });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'success'),

@@ -20,17 +20,14 @@ interface ResourceToSignRepositoryInterface
 
     public function getAttachmentInformations(int $resId): array;
 
+    public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void;
     public function createSignVersionForResource(int $resId, array $storeInformations): void;
-
-    public function updateAttachementStatus(int $resId): void;
 
     public function isResourceSigned(int $resId): bool;
 
     public function isAttachementSigned(int $resId): bool;
 
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool;
-
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void;
 
-    public function setAttachmentExternalId(int $resId, int $parapheurDocumentId): void;
+    public function setResourceInformations(int $resId, array $setValues): void;
 }

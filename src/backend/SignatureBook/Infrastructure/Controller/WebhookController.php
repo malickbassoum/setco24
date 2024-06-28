@@ -16,6 +16,8 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Webhook\RetrieveSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\UseCase\WebhookCall;
@@ -30,11 +32,13 @@ use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureHistoryService;
 use MaarchCourrier\SignatureBook\Infrastructure\StoreSignedResourceService;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\User\Infrastructure\UserFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
@@ -43,9 +47,9 @@ use stdClass;
 class WebhookController
 {
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
      * @return Response
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
@@ -75,15 +79,24 @@ class WebhookController
         ) : [];
 
         //Initialisation
+        $userRepository = new UserRepository();
+        $userFactory = new UserFactory();
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            new MainResourceRepository($userRepository)
+        );
+        $mainResourceRepository = new MainResourceRepository($userRepository);
+        $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
+
         $storeSignedResourceService = new StoreSignedResourceService();
         $signatureHistoryService = new SignatureHistoryService();
-        $userRepository = new UserRepository();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureService();
 
         $webhookValidation = new WebhookValidation(
-            $resourceToSignRepository,
+            $attachmentRepository,
+            $mainResourceRepository,
             $userRepository,
             $currentUserInformations
         );
@@ -91,7 +104,13 @@ class WebhookController
             $currentUserInformations,
             $maarchParapheurSignatureService
         );
-        $storeSignedResource = new StoreSignedResource($resourceToSignRepository, $storeSignedResourceService);
+        $storeSignedResource = new StoreSignedResource(
+            $resourceToSignRepository,
+            $storeSignedResourceService,
+            $attachmentRepository,
+            $mainResourceRepository,
+            $visaWorkflowRepository
+        );
 
         $webhookCall = new WebhookCall(
             $webhookValidation,
