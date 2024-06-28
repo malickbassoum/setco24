@@ -117,7 +117,7 @@ class InterruptCircuitActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             []
         );
-        $this->assertSame('TRA', $this->attachmentRepositoryMock->attachment->getStatus());
+        $this->assertSame('A_TRA', $this->attachmentRepositoryMock->attachment->getStatus());
     }
 
     public function testCanExecuteActionIfAttachmentsListIsEmpty(): void

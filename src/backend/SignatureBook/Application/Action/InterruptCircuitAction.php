@@ -65,7 +65,7 @@ class InterruptCircuitAction
         foreach ($this->attachments as $attachment) {
             $this->attachmentRepository->updateAttachment(
                 $attachment,
-                ['status' => 'TRA']
+                ['status' => 'A_TRA']
             );
         }
     }
