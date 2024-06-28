@@ -7,8 +7,12 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -17,15 +21,23 @@ class InterruptCircuitActionTest extends TestCase
     private InterruptCircuitAction $interruptCircuitAction;
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
-
+    private CurrentUserInformationsMock $currentUserRepositoryMock;
+    private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
+    private MaarchParapheurSignatureServiceMock $signatureServiceMock;
     protected function setUp(): void
     {
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
+        $this->currentUserRepositoryMock = new CurrentUserInformationsMock();
+        $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
+        $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
 
         $this->interruptCircuitAction = new InterruptCircuitAction(
+            $this->currentUserRepositoryMock,
             $this->mainResourceRepositoryMock,
             $this->attachmentRepositoryMock,
+            $this->signatureServiceMock,
+            $this->configLoaderMock,
             true
         );
 
@@ -53,18 +65,30 @@ class InterruptCircuitActionTest extends TestCase
 
     public function testNewParapheurIsEnabled(): void
     {
-        $result = $this->interruptCircuitAction->unfreezeAttachments(
-            $this->attachmentRepositoryMock->attachment->getResId()
+        $result = $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
         );
         $this->assertTrue($result);
+    }
+
+    public function testCannotRefuseIfTheSignatureBookConfigIsNotFound(): void
+    {
+        $this->configLoaderMock->signatureServiceConfigLoader = null;
+        $this->expectException(SignatureBookNoConfigFoundProblem::class);
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
+        );
     }
 
     public function testCanUnfreezeAttachment(): void
     {
         $this->attachmentRepositoryMock->attachmentsInSignatureBook[] = $this->attachmentRepositoryMock->attachment;
 
-        $result = $this->interruptCircuitAction->unfreezeAttachments(
-            $this->attachmentRepositoryMock->attachment->getResId()
+        $result = $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
         );
         $this->assertSame('TRA', $this->attachmentRepositoryMock->attachment->getStatus());
     }
@@ -73,8 +97,9 @@ class InterruptCircuitActionTest extends TestCase
     {
         $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
 
-        $result = $this->interruptCircuitAction->unfreezeAttachments(
-            $this->attachmentRepositoryMock->attachment->getResId()
+        $result = $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
         );
         $this->assertTrue($result);
     }
@@ -84,8 +109,9 @@ class InterruptCircuitActionTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource = null;
 
         $this->expectException(MainResourceDoesNotExistProblem::class);
-        $this->interruptCircuitAction->unfreezeAttachments(
-            $this->attachmentRepositoryMock->attachment->getResId()
+        $result = $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
         );
     }
 }

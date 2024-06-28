@@ -871,7 +871,7 @@ class ActionMethodController
 
         $interruptCircuitAction = InterruptCircuitActionFactory::create();
         try {
-            $interruptCircuitAction->unfreezeAttachments($args['resId']);
+            $interruptCircuitAction->execute($args['resId'], $args['note']);
         } catch (Throwable $th) {
             return ['errors' => [$th->getMessage()]];
         }

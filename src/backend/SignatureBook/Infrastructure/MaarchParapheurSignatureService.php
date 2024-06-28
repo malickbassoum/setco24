@@ -134,4 +134,33 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
 
         return ['response' => $curlResponseContent];
     }
+
+    public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/2',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'note'       => $note ?? "",
+                'signatures' => []
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while applying the signature';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return true;
+    }
 }

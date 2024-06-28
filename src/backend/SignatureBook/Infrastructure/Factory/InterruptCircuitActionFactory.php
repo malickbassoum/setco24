@@ -7,6 +7,9 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
+use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
+use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class InterruptCircuitActionFactory
@@ -17,17 +20,17 @@ class InterruptCircuitActionFactory
      */
     public static function create(): InterruptCircuitAction
     {
-        $IsNewInternalParapheurEnabled = new Environment();
-        $IsNewInternalParapheurEnabled = $IsNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
-
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository);
         $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
 
         return new InterruptCircuitAction(
+            new CurrentUserInformations(),
             $mainResourceRepository,
             $attachmentRepository,
-            $IsNewInternalParapheurEnabled
+            new MaarchParapheurSignatureService(),
+            new SignatureServiceJsonConfigLoader(),
+            (new Environment())->isNewInternalParapheurEnabled()
         );
     }
 }
