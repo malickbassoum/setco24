@@ -18,7 +18,6 @@ use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Problem\UserIsNotSyncInSignatureBookProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
@@ -101,17 +100,28 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotGetSignatureServiceConfigExpectProblem(): void
     {
         $this->signatureServiceConfigLoaderMock->isFileLoaded = false;
-        $result = $this->updateWorkflowInSignatureBook->update([]);
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new SignatureBookNoConfigFoundProblem());
+        $this->expectException(SignatureBookNoConfigFoundProblem::class);
+        $this->updateWorkflowInSignatureBook->update([]);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testGetSignatureServiceJsonConfig(): void
     {
@@ -121,6 +131,12 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotGetUserFromListInstanceExpectProblem(): void
     {
@@ -133,15 +149,18 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
             ]
         ];
         $this->userRepositoryMock->doesUserExist = false;
-
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
-
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new UserDoesNotExistProblem(10));
+        $this->expectException(UserDoesNotExistProblem::class);
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotGetUserInternalParapheurFromListInstanceExpectProblem(): void
     {
@@ -154,14 +173,18 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
             ]
         ];
         $this->userRepositoryMock->doesInternalParapheurExist = false;
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
-
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new UserIsNotSyncInSignatureBookProblem(10));
+        $this->expectException(UserIsNotSyncInSignatureBookProblem::class);
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotGetUnknownMainResourceExpectProblem(): void
     {
@@ -174,15 +197,18 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
             ]
         ];
         $this->mainResourceRepositoryMock->mainResource = null;
-
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
-
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new ResourceDoesNotExistProblem());
+        $this->expectException(ResourceDoesNotExistProblem::class);
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotCheckMainResourceWorkflowExistenceInSignatureBookExpectProblem(): void
     {
@@ -198,14 +224,19 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(1);
         $this->signatureBookWorkflowServiceMock->doesWorkflowExist = false;
 
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
+        $this->expectException(CheckWorkflowExistenceInSignatureBookProblem::class);
 
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new CheckWorkflowExistenceInSignatureBookProblem("error message from api", 400));
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotCheckAttachmentResourceWorkflowExistenceInSignatureBookExpectProblem(): void
     {
@@ -222,14 +253,19 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
         ];
         $this->signatureBookWorkflowServiceMock->doesWorkflowExist = false;
 
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
+        $this->expectException(CheckWorkflowExistenceInSignatureBookProblem::class);
 
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new CheckWorkflowExistenceInSignatureBookProblem("error message from api", 400));
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotUpdateMainResourceWorkflowInSignatureBookExpectProblem(): void
     {
@@ -244,14 +280,19 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(1);
         $this->signatureBookWorkflowServiceMock->didWorkflowUpdated = false;
 
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
+        $this->expectException(CouldNotUpdateWorkflowInSignatureBookProblem::class);
 
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new CouldNotUpdateWorkflowInSignatureBookProblem("error message from api", 400));
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
     public function testCannotUpdateAttachmentResourceWorkflowInSignatureBookExpectProblem(): void
     {
@@ -268,16 +309,21 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
         ];
         $this->signatureBookWorkflowServiceMock->didWorkflowUpdated = false;
 
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
+        $this->expectException(CouldNotUpdateWorkflowInSignatureBookProblem::class);
 
-        $this->assertInstanceOf(Problem::class, $result);
-        $this->assertEquals($result, new CouldNotUpdateWorkflowInSignatureBookProblem("error message from api", 400));
+        $this->updateWorkflowInSignatureBook->update($listInstance);
     }
 
     /**
      * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
-    public function testUpdateResourceWorkflowInSignatureBookExpectNoProblem(): void
+    public function testExpectUseUserRoleVisaWhenCannotFindTheUnknownUserRoleInListInstance(): void
     {
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(1);
         $this->attachmentRepositoryMock->attachmentsInSignatureBookWithAnInternalParapheur = [
@@ -287,14 +333,18 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId() => [
                 [
                     'item_id'   => 10,
-                    'item_mode' => 'visa',
+                    'item_mode' => 'error',
                 ]
             ]
         ];
 
-        $result = $this->updateWorkflowInSignatureBook->update($listInstance);
+        $this->updateWorkflowInSignatureBook->update($listInstance);
 
-        $this->assertNotInstanceOf(Problem::class, $result);
-        $this->assertTrue($result);
+        $this->assertNotEmpty($this->signatureBookWorkflowServiceMock->workflowsToUpdateInSignatureBook);
+        $this->assertArrayHasKey('mode', $this->signatureBookWorkflowServiceMock->workflowsToUpdateInSignatureBook[0]);
+        $this->assertSame(
+            'visa',
+            $this->signatureBookWorkflowServiceMock->workflowsToUpdateInSignatureBook[0]['mode']
+        );
     }
 }

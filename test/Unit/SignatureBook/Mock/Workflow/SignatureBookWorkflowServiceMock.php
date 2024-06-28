@@ -23,6 +23,7 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
     public SignatureBookServiceConfig $config;
     public bool $doesWorkflowExist = true;
     public bool $didWorkflowUpdated = true;
+    public ?array $workflowsToUpdateInSignatureBook = null;
 
     /**
      * @inheritDoc
@@ -51,6 +52,7 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
      */
     public function updateWorkflow(SignatureBookResource $resource, array $workflow): bool|array
     {
+        $this->workflowsToUpdateInSignatureBook = $workflow;
         if (!$this->didWorkflowUpdated) {
             return [
                 'code' => 400,

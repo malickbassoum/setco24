@@ -22,7 +22,10 @@ class UserIsNotSyncInSignatureBookProblem extends Problem
     {
         parent::__construct(
             "User '$userId' is not sync in signature book",
-            400
+            400,
+            [
+                'userId' => $userId
+            ]
         );
     }
 }

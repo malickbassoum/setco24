@@ -18,8 +18,14 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class CheckWorkflowExistenceInSignatureBookProblem extends Problem
 {
-    public function __construct(string $detail, int $status, array $context = [])
+    public function __construct(string $detail)
     {
-        parent::__construct($detail, $status, $context);
+        parent::__construct(
+            "Fail to check workflow existence in signature book : $detail",
+            400,
+            [
+                'error' => $detail
+            ]
+        );
     }
 }

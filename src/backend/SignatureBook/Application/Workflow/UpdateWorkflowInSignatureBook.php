@@ -51,13 +51,19 @@ class UpdateWorkflowInSignatureBook
     /**
      * @param array $resourcesWithListInstance
      *
-     * @return Problem|bool
+     * @return void
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
      */
-    public function update(array $resourcesWithListInstance): Problem|bool
+    public function update(array $resourcesWithListInstance): void
     {
         $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
-            return new SignatureBookNoConfigFoundProblem();
+            throw new SignatureBookNoConfigFoundProblem();
         }
         $this->signatureBookWorkflowService->setConfig($signatureBook);
 
@@ -66,15 +72,22 @@ class UpdateWorkflowInSignatureBook
             foreach ($listInstances as $instance) {
                 $user = $this->userRepository->getUserById($instance['item_id']);
                 if ($user === null) {
-                    return new UserDoesNotExistProblem($instance['item_id']);
+                    throw new UserDoesNotExistProblem($instance['item_id']);
                 }
                 if ($user->getInternalParapheur() === null) {
-                    return new UserIsNotSyncInSignatureBookProblem($instance['item_id']);
+                    throw new UserIsNotSyncInSignatureBookProblem($instance['item_id']);
+                }
+
+                $userMode = Mode::tryFrom($instance['item_mode']);
+                if ($userMode === null) {
+                    $userMode = Mode::VISA->value;
+                } else {
+                    $userMode = $userMode->value;
                 }
 
                 $list[] = [
                     'userId'             => $user->getInternalParapheur(),
-                    'mode'               => Mode::from($instance['item_mode'])->value,
+                    'mode'               => $userMode,
                     'signatureMode'      => SignatureMode::RGS_KEY->value,
                     'signaturePositions' => []
                 ];
@@ -82,7 +95,7 @@ class UpdateWorkflowInSignatureBook
 
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
             if ($mainResource === null) {
-                return new ResourceDoesNotExistProblem();
+                throw new ResourceDoesNotExistProblem();
             }
 
             $mainResourceToSing = [];
@@ -96,20 +109,18 @@ class UpdateWorkflowInSignatureBook
             );
 
             foreach ($resourcesToSign as $resource) {
-                $result = $this->signatureBookWorkflowService->doesWorkflowExists($resource);
-                if (is_array($result) && !empty($result['error'])) {
-                    return new CheckWorkflowExistenceInSignatureBookProblem($result['error'], (int)$result['code']);
-                }
-
                 if (!empty($resource->getExternalDocumentId())) {
+                    $result = $this->signatureBookWorkflowService->doesWorkflowExists($resource);
+                    if (is_array($result) && !empty($result['error'])) {
+                        throw new CheckWorkflowExistenceInSignatureBookProblem($result['error']);
+                    }
+
                     $result = $this->signatureBookWorkflowService->updateWorkflow($resource, $list);
                     if (is_array($result) && !empty($result['error'])) {
-                        return new CouldNotUpdateWorkflowInSignatureBookProblem($result['error'], (int)$result['code']);
+                        throw new CouldNotUpdateWorkflowInSignatureBookProblem($result['error']);
                     }
                 }
             }
         }
-
-        return true;
     }
 }

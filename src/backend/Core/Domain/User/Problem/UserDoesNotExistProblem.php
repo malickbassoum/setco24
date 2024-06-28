@@ -23,7 +23,10 @@ class UserDoesNotExistProblem extends Problem
         $message = empty($userId) ? "User does not exist" : "User '$userId' does not exist";
         parent::__construct(
             $message,
-            400
+            400,
+            [
+                'userId' => $userId
+            ]
         );
     }
 }

@@ -980,11 +980,12 @@ class ListInstanceController
 
         $env = new Environment();
         if ($args['type'] == 'visaCircuit' && $env->isNewInternalParapheurEnabled()) {
-            $updateWorkflowInSignatureBook = (new UpdateWorkflowInSignatureBookFactory())->create();
-            $updated = $updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
-            if ($updated instanceof Problem) {
+            try {
+                $updateWorkflowInSignatureBook = (new UpdateWorkflowInSignatureBookFactory())->create();
+                $updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
+            } catch (Problem $problem) {
                 DatabaseModel::rollbackTransaction();
-                throw $updated;
+                throw $problem;
             }
         }
 
