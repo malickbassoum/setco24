@@ -51,16 +51,20 @@ class InterruptCircuitActionTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource = (new MainResource())
             ->setResId(100)
             ->setTypist($user)
-            ->setDocument($document);
+            ->setDocument($document)
+            ->setExternalDocumentId(10)
+        ;
 
         $this->attachmentRepositoryMock->attachment = (new Attachment())
             ->setResId(1)
             ->setMainResource($this->mainResourceRepositoryMock->mainResource)
             ->setStatus('FRZ')
 
-            ->setDocument($document);
+            ->setDocument($document)
+            ->setExternalDocumentId(20);
 
 
+        $this->signatureServiceMock->refuseSignature = false;
     }
 
     public function testNewParapheurIsEnabled(): void
@@ -80,6 +84,29 @@ class InterruptCircuitActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             []
         );
+    }
+
+    public function testCanRefuseInParapheurIfExternalIdSetForMainResourceOnly(): void
+    {
+        $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
+
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
+        );
+        $this->assertTrue($this->signatureServiceMock->refuseSignature);
+    }
+
+    public function testCanRefuseInParapheurIfExternalIdSetForAttachmentOnly(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(null);
+        $this->attachmentRepositoryMock->attachmentsInSignatureBook[] = $this->attachmentRepositoryMock->attachment;
+
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            []
+        );
+        $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
 
     public function testCanUnfreezeAttachment(): void
@@ -106,11 +133,12 @@ class InterruptCircuitActionTest extends TestCase
 
     public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
     {
+        $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
         $this->mainResourceRepositoryMock->mainResource = null;
 
         $this->expectException(MainResourceDoesNotExistProblem::class);
         $result = $this->interruptCircuitAction->execute(
-            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            $resId,
             []
         );
     }
