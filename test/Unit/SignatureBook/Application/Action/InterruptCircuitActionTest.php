@@ -5,12 +5,12 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
-use Resource\Domain\Exceptions\ResourceDoesNotExistException;
 
 class InterruptCircuitActionTest extends TestCase
 {
@@ -83,7 +83,7 @@ class InterruptCircuitActionTest extends TestCase
     {
         $this->mainResourceRepositoryMock->mainResource = null;
 
-        $this->expectException(ResourceDoesNotExistException::class);
+        $this->expectException(MainResourceDoesNotExistProblem::class);
         $this->interruptCircuitAction->unfreezeAttachments(
             $this->attachmentRepositoryMock->attachment->getResId()
         );

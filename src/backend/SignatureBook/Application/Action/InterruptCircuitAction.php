@@ -4,7 +4,7 @@ namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 
 class InterruptCircuitAction
 {
@@ -23,7 +23,7 @@ class InterruptCircuitAction
 
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
         if (!$mainResource) {
-            throw new ResourceDoesNotExistException();
+            throw new MainResourceDoesNotExistProblem();
         }
 
         $attachments = $this->attachmentRepository->getAttachmentsInSignatureBookByMainResource($mainResource);
@@ -31,7 +31,7 @@ class InterruptCircuitAction
         foreach ($attachments as $attachment) {
             $this->attachmentRepository->updateAttachment(
                 $attachment,
-                ['status' => 'TRA', 'external_id' => '{}']
+                ['status' => 'TRA']
             );
         }
         return true;
