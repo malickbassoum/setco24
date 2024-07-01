@@ -56,4 +56,6 @@ interface SignatureServiceInterface
      * @return array
      */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array;
+
+    public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool;
 }
