@@ -27,6 +27,8 @@ use MaarchCourrier\SignatureBook\Domain\Problem\GroupUpdateInSignatureBookFailed
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateGroupInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\ReassignUsersToGroupInSignatoryBookFactory;
+use MaarchCourrier\User\Domain\User;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -357,12 +359,20 @@ class GroupController
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
-        $newGroup = GroupModel::getById(['id' => $aArgs['newGroupId'], 'select' => ['group_id']]);
+        $newGroup = GroupModel::getById(['id' => $aArgs['newGroupId'], 'select' => ['group_id', 'external_id']]);
         if (empty($newGroup)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
-        $oldGroupUsers = GroupModel::getUsersById(['id' => $aArgs['id'], 'select' => ['users.id']]);
+        $oldGroupUsers = GroupModel::getUsersById(
+            [
+                'id' => $aArgs['id'], 'select' => ['users.id', 'users.external_id']
+            ]);
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
+
+
+        $usersExternalId = array_map(function ($entry) {
+            return $entry['external_id'];
+        }, $oldGroupUsers);
 
         //Mapped array to have only user_id
         $oldGroupUsers = array_map(function ($entry) {
@@ -378,6 +388,22 @@ class GroupController
             if (in_array($user, $newGroupUsers)) {
                 $ignoredUsers[] = $user;
             }
+        }
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $users = [];
+            foreach ($usersExternalId as $user) {
+                $usersExternalId = json_decode($user, true);
+                $user = (new User())->setExternalId($usersExternalId);
+                $users[] = $user;
+            }
+            $groupExternalId = json_decode($newGroup['external_id'], true);
+            $group = (new Group())->setExternalId($groupExternalId);
+
+            $reassignUsers = (new ReassignUsersToGroupInSignatoryBookFactory())
+                ->create();
+            $reassignUsers->reassignUsers($group, $users);
         }
 
         $where = ['group_id = ?'];

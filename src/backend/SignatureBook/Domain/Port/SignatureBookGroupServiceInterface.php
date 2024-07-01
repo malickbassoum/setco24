@@ -52,4 +52,5 @@ interface SignatureBookGroupServiceInterface
      * @return array|bool
      */
     public function updatePrivilege(GroupInterface $group, string $privilege, bool $checked): array|bool;
+
 }
