@@ -8,7 +8,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 
 class ReassignUsersToGroupInSignatoryBookFactory
 {
-
     public function create(): ReassignUsersToGroupInSignatoryBook
     {
         $signatureBookUser = new MaarchParapheurUserService();

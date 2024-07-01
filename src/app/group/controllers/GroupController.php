@@ -366,7 +366,8 @@ class GroupController
         $oldGroupUsers = GroupModel::getUsersById(
             [
                 'id' => $aArgs['id'], 'select' => ['users.id', 'users.external_id']
-            ]);
+            ]
+        );
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
 
 
