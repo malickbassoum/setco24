@@ -2,11 +2,13 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\ProofFile;
 
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurProofServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
@@ -20,7 +22,7 @@ class RetrieveProofFileTest extends TestCase
     private MaarchParapheurProofServiceMock $maarchParapheurProofServiceMock;
     private ResourceToSignRepositoryMock $resourceToSignRepositoryMock;
     private SignatureServiceConfigLoaderMock $signatureBookConfigRepositoryMock;
-
+    private PrivilegeCheckerMock $privilegeCheckerMock;
     private RetrieveProofFile $retrieveProofFile;
 
     private int $resId = 100;
@@ -31,19 +33,35 @@ class RetrieveProofFileTest extends TestCase
         $this->signatureBookConfigRepositoryMock = new SignatureServiceConfigLoaderMock();
         $this->resourceToSignRepositoryMock = new ResourceToSignRepositoryMock();
         $this->maarchParapheurProofServiceMock = new MaarchParapheurProofServiceMock();
+        $this->privilegeCheckerMock = new PrivilegeCheckerMock();
 
         $this->retrieveProofFile = new RetrieveProofFile(
             $this->currentUserInformationsMock,
+            $this->privilegeCheckerMock,
             $this->maarchParapheurProofServiceMock,
             $this->resourceToSignRepositoryMock,
             $this->signatureBookConfigRepositoryMock,
         );
 
+        $this->privilegeCheckerMock->hasPrivilege = true;
         $this->resourceToSignRepositoryMock->resourceNotExists = false;
         $this->resourceToSignRepositoryMock->attachmentNotExists = false;
         $this->resourceToSignRepositoryMock->resourceAlreadySigned = true;
     }
 
+    /**
+     * @return void
+     * @throws DocumentIsNotSignedProblem
+     * @throws ExternalIdNotFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotGetProofFileIfPrivilegeIsForbidden(): void
+    {
+        $this->privilegeCheckerMock->hasPrivilege = false;
+        $this->expectException(PrivilegeForbiddenProblem::class);
+        $this->retrieveProofFile->execute($this->resId, false);
+    }
     /**
      * @return void
      * @throws ResourceDoesNotExistProblem

@@ -378,7 +378,7 @@ export class GroupAdministrationComponent implements OnInit {
             'role': this.group.role
         };
         this.http.post('../rest/users/' + newUser.id + '/groups', groupReq)
-            .subscribe(() => {
+            .subscribe((data : any) => {
                 const displayName = newUser.idToDisplay.split(' ');
                 const user = {
                     id: newUser.id,
@@ -392,6 +392,12 @@ export class GroupAdministrationComponent implements OnInit {
                 this.usersDataSource.paginator = this.paginator;
                 this.usersDataSource.sort = this.sortUsers;
                 this.notify.success(this.translate.instant('lang.userAdded'));
+                // Recover the problem sent by the back (users can be added to a group even if they are not in sync)
+                if (data?.problem?.lang) {
+                    setTimeout(() => {
+                        this.notify.error(this.translate.instant('lang.' + data.problem.lang))
+                    }, 1000);
+                }
             }, (err) => {
                 this.notify.error(err.error.errors);
             });

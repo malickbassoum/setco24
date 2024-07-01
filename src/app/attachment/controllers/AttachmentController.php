@@ -224,9 +224,15 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"'
             ]
         ]);
-        if (empty($attachment) || !in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+        if (empty($attachment)) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
+        } elseif (!in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+            return $response->withStatus(400)->withJson([
+                'errors' => 'Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited.' .
+                    ' Current status is ' . $attachment['status']
+            ]);
         }
+
         if (
             !AttachmentController::canUpdateAttachment(['attachment' => $attachment]) &&
             !SignatureBookController::isResourceInSignatureBook([
@@ -246,9 +252,12 @@ class AttachmentController
 
         $body = $request->getParsedBody();
 
+        $queryParams = $request->getQueryParams();
+        $onlyDocument = !empty($queryParams['onlyDocument'] ?? null);
+
         if (empty($body)) {
             return $response->withStatus(400)->withJson(['errors' => 'Body is not set or empty']);
-        } elseif (!Validator::stringType()->notEmpty()->validate($body['type'])) {
+        } elseif (!Validator::stringType()->notEmpty()->validate($body['type']) && !$onlyDocument) {
             return $response->withStatus(400)->withJson(['errors' => 'Body type is empty or not a string']);
         }
 
@@ -259,23 +268,34 @@ class AttachmentController
             ]);
         }
 
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id']]);
-        $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
-        if (empty($attachmentsTypes[$body['type']])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Body type does not exist']);
-        }
-
         $control = ResourceControlController::controlFileData(['body' => $body]);
         if (!empty($control['errors'])) {
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
-        $control = AttachmentController::controlRecipient(['body' => $body]);
-        if (!empty($control['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+
+        if (!$onlyDocument) {
+            $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id']]);
+            $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+            if (empty($attachmentsTypes[$body['type']])) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body type does not exist']);
+            }
+
+            $control = AttachmentController::controlRecipient(['body' => $body]);
+            if (!empty($control['errors'])) {
+                return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+            }
+            $control = AttachmentController::controlDates(['body' => $body]);
+            if (!empty($control['errors'])) {
+                return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+            }
         }
-        $control = AttachmentController::controlDates(['body' => $body]);
-        if (!empty($control['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+
+        if ($onlyDocument) {
+            $body = [
+                'encodedFile'  => $body['encodedFile'],
+                'format'       => $body['format'],
+                'onlyDocument' => true
+            ];
         }
 
         $body['id'] = $args['id'];

@@ -483,6 +483,12 @@ export class PrivilegeService {
             'unit': 'visaWorkflow'
         },
         {
+            'id': 'download_proof_file',
+            'label': 'lang.downloadProof',
+            'comment': 'lang.downloadProofDesc',
+            'unit': 'visaWorkflow'
+        },
+        {
             'id': 'print_folder_doc',
             'label': 'lang.printFolderDoc',
             'comment': 'lang.printFolderDoc',
