@@ -4,7 +4,6 @@ namespace MaarchCourrier\SignatureBook\Application\Group;
 
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookGroupServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AddUserToAGroupInSignatoryBookFailedProblem;
