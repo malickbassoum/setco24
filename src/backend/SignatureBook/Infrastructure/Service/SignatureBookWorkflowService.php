@@ -69,10 +69,10 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
      * @param SignatureBookResource $resource
      * @param array $workflow
      *
-     * @return bool
+     * @return bool|array
      * @throws Exception
      */
-    public function updateWorkflow(SignatureBookResource $resource, array $workflow): bool
+    public function updateWorkflow(SignatureBookResource $resource, array $workflow): bool|array
     {
         $response = CurlModel::exec([
             'url'       => rtrim($this->config->getUrl(), '/') .
@@ -92,7 +92,10 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
         if ($response['code'] === 200) {
             return true;
         } else {
-            return false;
+            return [
+                'code' => $response['code'],
+                'error' => $response['response']['errors']
+            ];
         }
     }
 }

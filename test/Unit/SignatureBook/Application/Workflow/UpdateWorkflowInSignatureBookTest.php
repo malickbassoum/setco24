@@ -27,6 +27,7 @@ use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureB
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\SignatureMode;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
@@ -345,6 +346,10 @@ class UpdateWorkflowInSignatureBookTest extends TestCase
         $this->assertSame(
             'visa',
             $this->signatureBookWorkflowServiceMock->workflowsToUpdateInSignatureBook[0]['mode']
+        );
+        $this->assertSame(
+            SignatureMode::STAMP->value,
+            $this->signatureBookWorkflowServiceMock->workflowsToUpdateInSignatureBook[0]['signatureMode']
         );
     }
 }

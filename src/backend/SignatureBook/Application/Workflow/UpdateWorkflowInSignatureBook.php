@@ -77,17 +77,23 @@ class UpdateWorkflowInSignatureBook
                     throw new UserIsNotSyncInSignatureBookProblem($instance['item_id']);
                 }
 
+                $signatureMode = SignatureMode::RGS_KEY->value;
                 $userMode = Mode::tryFrom($instance['item_mode']);
                 if ($userMode === null) {
                     $userMode = Mode::VISA->value;
+                    $signatureMode = SignatureMode::STAMP->value;
                 } else {
                     $userMode = $userMode->value;
+                }
+
+                if ($userMode === Mode::VISA->value) {
+                    $signatureMode = SignatureMode::STAMP->value;
                 }
 
                 $list[] = [
                     'userId'             => $user->getInternalParapheur(),
                     'mode'               => $userMode,
-                    'signatureMode'      => SignatureMode::RGS_KEY->value,
+                    'signatureMode'      => $signatureMode,
                     'signaturePositions' => []
                 ];
             }

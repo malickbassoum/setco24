@@ -17,4 +17,5 @@ namespace MaarchCourrier\SignatureBook\Domain;
 enum SignatureMode: string
 {
     case RGS_KEY = 'rgs_2stars';
+    case STAMP = 'stamp';
 }
