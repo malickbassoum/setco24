@@ -20,6 +20,7 @@ use MaarchCourrier\User\Domain\User;
 class UserRepositoryMock implements UserRepositoryInterface
 {
     public bool $doesUserExist = true;
+    public bool $doesInternalParapheurExist = false;
 
     public function getUserById(int $userId): ?User
     {
@@ -36,6 +37,10 @@ class UserRepositoryMock implements UserRepositoryInterface
             'phone'       => '0712345678',
             'external_id' => '[]'
         ];
+
+        if ($this->doesInternalParapheurExist) {
+            $userArray['external_id'] = '{"internalParapheur": 1}';
+        }
 
         return User::createFromArray($userArray);
     }
