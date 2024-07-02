@@ -371,9 +371,9 @@ class GroupController
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
 
         $users = array_map(function ($entry) {
-            $test['id'] = $entry['id'];
-            $test['external_id'] = $entry['external_id'];
-            return $test;
+            $user['id'] = $entry['id'];
+            $user['external_id'] = $entry['external_id'];
+            return $user;
         }, $oldGroupUsers);
 
         //Mapped array to have only user_id
