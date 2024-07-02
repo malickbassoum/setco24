@@ -24,13 +24,15 @@ export class SignatureBookService {
     basketLabel: string = '';
     config: SignatureBookConfig = new SignatureBookConfig();
 
+    isCurrentResourceSelected: boolean = false;
+
     selectedAttachment: SelectedAttachment = new SelectedAttachment();
 
     selectedDocToSign: SelectedAttachment = new SelectedAttachment();
 
     selectedResources: Attachment[] = [];
 
-    selectedResourceCount: number = 0;
+    selectedMailsCount: number = 0;
 
     basketGroupActions: BasketGroupListActionInterface[] = []
 
@@ -203,7 +205,12 @@ export class SignatureBookService {
         } else {
             this.selectedResources = this.selectedResources.filter((doc: Attachment) => doc.resIdMaster !== resId);
         }
+        this.selectedMailsCount = [...new Set(this.selectedResources.map((attach: Attachment) => attach.resIdMaster))].length;
         return true;
+    }
+
+    isSelectedResource(resId: number) {
+        return this.selectedResources.find((doc: Attachment) => doc.resIdMaster === resId) !== undefined;
     }
 
     getAllDocsToSign(): Attachment[] {

@@ -73,3 +73,32 @@
     padding: 0;
 }
 
+.checkbox-mass-sign {
+    margin-top: 7px;
+}
+
+.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
+    transform: scale(1.7);
+}
+
+.checkbox-mass-sign ::ng-deep .mat-checkbox-background {
+    transform: scale(1.5);
+}
+
+.checkbox-mass-sign ::ng-deep .mat-checkbox-layout {
+    display: flex;
+}
+
+.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
+    border-color: white;
+    background: white;
+}
+
+.checkbox-mass-sign ::ng-deep .mat-checkbox-label {
+    color: white;
+}
+
+.checkbox-mass-sign ::ng-deep .mat-badge-content {
+    top: -16px;
+    right: -20px !important;
+}
