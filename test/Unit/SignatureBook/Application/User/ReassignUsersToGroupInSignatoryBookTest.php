@@ -99,7 +99,10 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
         $groupExternalId = ['internalParapheur' => 5];
         $group = (new Group())->setExternalId($groupExternalId);
         $userExternalId = ['internalParapheur' => 15];
-        $user = (new User())->setExternalId($userExternalId);
+        $userId = 10;
+        $user = (new User())
+            ->setId($userId)
+            ->setExternalId($userExternalId);
 
         $this->signatureBookUserServiceMock->addUserToGroup = [
                 'errors' => 'An error occurred when adding the user to the group.'
@@ -123,7 +126,10 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
         $userExternalId = ['internalParapheur' => 15];
         $user[] = (new User())->setExternalId($userExternalId);
         $userExternalId = ['internalParapheur' => 14];
-        $user[] = (new User())->setExternalId($userExternalId);
+        $userId = 10;
+        $user[] = (new User())
+            ->setId($userId)
+            ->setExternalId($userExternalId);
 
 
         $this->reassignUsersToGroupInSignatoryBook->reassignUsers($group, $user);
