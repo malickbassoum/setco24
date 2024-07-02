@@ -370,9 +370,10 @@ class GroupController
         );
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
 
-
-        $usersExternalId = array_map(function ($entry) {
-            return $entry['external_id'];
+        $users = array_map(function ($entry) {
+            $test['id'] = $entry['id'];
+            $test['external_id'] = $entry['external_id'];
+            return $test;
         }, $oldGroupUsers);
 
         //Mapped array to have only user_id
@@ -393,18 +394,20 @@ class GroupController
 
         $env = new Environment();
         if ($env->isNewInternalParapheurEnabled()) {
-            $users = [];
-            foreach ($usersExternalId as $user) {
-                $usersExternalId = json_decode($user, true);
-                $user = (new User())->setExternalId($usersExternalId);
-                $users[] = $user;
+            $usersToReassign = [];
+            foreach ($users as $user) {
+                $usersExternalId = json_decode($user['external_id'], true);
+                $user = (new User())
+                    ->setId($user['id'])
+                    ->setExternalId($usersExternalId);
+                $usersToReassign[] = $user;
             }
             $groupExternalId = json_decode($newGroup['external_id'], true);
             $group = (new Group())->setExternalId($groupExternalId);
 
             $reassignUsers = (new ReassignUsersToGroupInSignatoryBookFactory())
                 ->create();
-            $reassignUsers->reassignUsers($group, $users);
+            $reassignUsers->reassignUsers($group, $usersToReassign);
         }
 
         $where = ['group_id = ?'];
