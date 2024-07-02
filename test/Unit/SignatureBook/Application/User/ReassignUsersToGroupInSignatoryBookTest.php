@@ -46,7 +46,7 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
      * @throws UserExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
      */
-    public function testThrowsProblemWhenSignatureBookConfigNotFound(): void
+    public function testCannotReassignUsersWhenSignatureBookConfigNotFound(): void
     {
         $this->signatureServiceJsonConfigLoaderMock->signatureServiceConfigLoader = null;
 
@@ -63,7 +63,7 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
      * @throws UserExternalIdNotFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
      */
-    public function testThrowsProblemWhenGroupExternalIdNotFound(): void
+    public function testCannotReassignUsersWhenGroupExternalIdNotFound(): void
     {
         $group = (new Group())->setExternalId([]);
         $user = new User();
@@ -78,7 +78,7 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws AddUserToAGroupInSignatoryBookFailedProblem
      */
-    public function testThrowsProblemWhenUserExternalIdNotFound(): void
+    public function testCannotReassignUsersWhenUserExternalIdNotFound(): void
     {
         $groupExternalId = ['internalParapheur' => 5];
         $group = (new Group())->setExternalId($groupExternalId);
@@ -94,7 +94,7 @@ class ReassignUsersToGroupInSignatoryBookTest extends TestCase
      * @throws GroupExternalIdNotFoundProblem
      * @throws UserExternalIdNotFoundProblem
      */
-    public function testThrowsProblemWhenAddUserToGroupFails(): void
+    public function testCannotReassignUsersWhenAddUserToGroupFails(): void
     {
         $groupExternalId = ['internalParapheur' => 5];
         $group = (new Group())->setExternalId($groupExternalId);
