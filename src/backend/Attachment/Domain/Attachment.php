@@ -19,8 +19,10 @@ namespace MaarchCourrier\Attachment\Domain;
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\ExternalStateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 
 class Attachment implements AttachmentInterface
 {
@@ -33,6 +35,7 @@ class Attachment implements AttachmentInterface
     private AttachmentType $type;
     private Document $document;
     private ?int $externalDocumentId = null;
+    private ?ExternalState $externalState = null;
     private ?int $recipientId;
     private ?string $recipientType;
     private string $status;
@@ -240,6 +243,17 @@ class Attachment implements AttachmentInterface
     public function setExternalDocumentId(?int $externalDocumentId): Attachment
     {
         $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    public function getExternalState(): ?ExternalState
+    {
+        return $this->externalState;
+    }
+
+    public function setExternalState(?ExternalStateInterface $externalState): Attachment
+    {
+        $this->externalState = $externalState;
         return $this;
     }
 

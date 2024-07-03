@@ -18,8 +18,10 @@ namespace MaarchCourrier\MainResource\Domain;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\ExternalStateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 
 class MainResource implements MainResourceInterface
 {
@@ -30,6 +32,7 @@ class MainResource implements MainResourceInterface
     private Integration $integration;
     private Document $document;
     private ?int $externalDocumentId = null;
+    private ?ExternalState $externalState = null;
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
@@ -181,6 +184,17 @@ class MainResource implements MainResourceInterface
     public function setExternalDocumentId(?int $externalDocumentId): MainResource
     {
         $this->externalDocumentId = $externalDocumentId;
+        return $this;
+    }
+
+    public function getExternalState(): ?ExternalState
+    {
+        return $this->externalState;
+    }
+
+    public function setExternalState(?ExternalStateInterface $externalState): MainResource
+    {
+        $this->externalState = $externalState;
         return $this;
     }
 

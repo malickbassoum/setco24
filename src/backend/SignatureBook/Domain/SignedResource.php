@@ -29,6 +29,8 @@ class SignedResource implements JsonSerializable
     private ?DateTimeInterface $signatureDate = null;
     private ?string $encodedContent = null;
 
+    private ExternalState $externalState;
+
     public function getId(): int
     {
         return $this->id;
@@ -110,6 +112,16 @@ class SignedResource implements JsonSerializable
         $this->resIdMaster = $resIdMaster;
     }
 
+    public function getExternalState(): ExternalState
+    {
+        return $this->externalState;
+    }
+
+    public function setExternalState(ExternalState $externalState): void
+    {
+        $this->externalState = $externalState;
+    }
+
     public function jsonSerialize(): array
     {
         $array = [];
@@ -143,4 +155,6 @@ class SignedResource implements JsonSerializable
 
         return $array;
     }
+
+
 }

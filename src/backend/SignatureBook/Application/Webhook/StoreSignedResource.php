@@ -52,12 +52,23 @@ class StoreSignedResource
                 ['external_id' => json_encode($externalId)]
             );
 
+            $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
+            $externalState = [
+                'hasDigitalSignature' => $signedResource->getExternalState()->getHasDigitalSignature(),
+                'hasStampSignature' => $signedResource->getExternalState()->getHasStampSignature()
+            ];
+
+            $this->attachmentRepository->updateAttachment(
+                $newAttachment,
+                ['external_state' => json_encode($externalState)]
+            );
+
             if ($isLastStepVisa) {
                 $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
+
             } else {
                 $this->attachmentRepository->updateAttachment($attachment, ['status' => 'OBS']);
 
-                $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
                 $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
 
                 $externalId = [

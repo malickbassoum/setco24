@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\IdParapheurIsMissingProblem;
@@ -102,6 +103,16 @@ class WebhookValidation
         if ($body['signatureState']['updatedDate'] !== null) {
             $signedResource->setSignatureDate(new DateTime($body['signatureState']['updatedDate']));
         }
+
+        $externalState = new ExternalState();
+        if ($body['signatureState']['hasDigitalSignature'] !== null) {
+            $externalState->setHasDigitalSignature($body['signatureState']['hasDigitalSignature']);
+        }
+
+        if ($body['signatureState']['hasStampSignature'] !== null) {
+            $externalState->setHasStampSignature($body['signatureState']['hasStampSignature']);
+        }
+        $signedResource->setExternalState($externalState);
 
         if (isset($decodedToken['resIdMaster'])) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($decodedToken['resId']);

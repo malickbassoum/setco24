@@ -28,6 +28,7 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
@@ -225,6 +226,12 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
+        $checkExternalState = json_decode($data['external_state'],true);
+        $externalState = new ExternalState();
+        if (!empty($checkExternalState)) {
+            $externalState->setHasDigitalSignature($checkExternalState['hasDigitalSignature']) ?? null;
+            $externalState->setHasStampSignature($checkExternalState['hasStampSignature']) ?? null;
+        }
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -235,6 +242,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setType($attachmentTypes[$data['attachment_type']])
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalState($externalState)
             ->setRecipientId($data['recipient_id'])
             ->setRecipientType($data['recipient_type'])
             ->setStatus($data['status'])
@@ -253,6 +261,15 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     {
         $decoded = json_decode($externalId, true);
         return !empty($decoded['internalParapheur']) ? (int)$decoded['internalParapheur'] : null;
+    }
+
+    private function getExternalStateFromString(?string $externalStateString): ExternalState
+    {
+        $decoded = json_decode($externalStateString, true);
+        $externalState = new ExternalState();
+        $externalState->setHasDigitalSignature($decoded['hasDigitalSignature'] ?? null);
+        $externalState->setHasStampSignature($decoded['hasStampSignature'] ?? null);
+        return $externalState;
     }
 
     /**
@@ -276,6 +293,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     break;
                 case 'external_id':
                     $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
+                    break;
+                case 'external_state':
+                    $attachment->setExternalState($this->getExternalStateFromString($value));
                     break;
                 default:
                     break;
