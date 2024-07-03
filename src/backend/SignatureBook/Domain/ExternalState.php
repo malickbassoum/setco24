@@ -62,7 +62,7 @@ class ExternalState implements ExternalStateInterface
         $decoded = json_decode($externalState, true);
 
         return (new ExternalState())
-            ->setHasStampSignature($decoded['hasDigitalSignature'] ?? null)
-            ->setHasDigitalSignature($decoded['hasStampSignature'] ?? null);
+            ->setHasStampSignature($decoded['hasStampSignature'] ?? null)
+            ->setHasDigitalSignature($decoded['hasDigitalSignature'] ?? null);
     }
 }
