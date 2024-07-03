@@ -52,6 +52,11 @@ export interface AttachmentInterface {
     canUpdate: boolean;
 
     /**
+     * Boolean indicating whether the attachment is already signed with certificate
+     */
+    hasDigitalSignature: boolean;
+
+    /**
      * Urn of document content
      */
     resourceUrn: string;
@@ -79,6 +84,7 @@ export class Attachment implements AttachmentInterface {
     canConvert: boolean = false;
     canDelete: boolean = false;
     canUpdate: boolean = false;
+    hasDigitalSignature: boolean = false;
     resourceUrn: string = '';
     stamps: StampInterface[] = [];
     isAttachment: boolean = false;
