@@ -50,7 +50,8 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         'origin_id'       => null,
         'relation'        => 1,
         'attachment_type' => 'response_project',
-        'external_id'     => '{"internalParapheur":20}'
+        'external_id'     => '{"internalParapheur":20}',
+        'external_state'  => '{"hasDigitalSignature":true,"hasStampSignature":true}'
     ];
 
     public function getResourceInformations(int $resId): array

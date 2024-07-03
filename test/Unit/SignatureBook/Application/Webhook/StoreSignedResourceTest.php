@@ -19,6 +19,7 @@ use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
@@ -39,6 +40,7 @@ class StoreSignedResourceTest extends TestCase
     private StoreSignedResource $storeSignedResource;
     private array $returnFromCurlRequestParapheur = [];
     private User $user;
+    private SignedResource $signedResource;
 
     protected function setUp(): void
     {
@@ -88,6 +90,16 @@ class StoreSignedResourceTest extends TestCase
             ->setDocument($document);
 
         $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+
+        $externalState = (new ExternalState())
+            ->setHasStampSignature(false)
+            ->setHasDigitalSignature(true);
+
+        $this->signedResource = new SignedResource();
+        $this->signedResource->setResIdSigned(100);
+        $this->signedResource->setExternalState($externalState);
+        $this->signedResource->setStatus("VAL");
+        $this->signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
     }
 
     private function makeAttachment(Document $document) : Attachment
@@ -115,14 +127,10 @@ class StoreSignedResourceTest extends TestCase
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = false;
 
-        $signedResource = new SignedResource();
-        $signedResource->setResIdSigned(100);
-        $signedResource->setResIdMaster(null);
-        $signedResource->setStatus("VAL");
-        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+        $this->signedResource->setResIdMaster(null);
 
-        $newId = $this->storeSignedResource->store($signedResource);
-        $this->assertSame($newId, $signedResource->getResIdSigned());
+        $newId = $this->storeSignedResource->store($this->signedResource);
+        $this->assertSame($newId, $this->signedResource->getResIdSigned());
         $this->assertSame(
             $this->resourceToSignRepositoryMock->resourceInformations['version'] + 1,
             $this->resourceToSignRepositoryMock->numNewVersionResource
@@ -134,14 +142,10 @@ class StoreSignedResourceTest extends TestCase
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = true;
 
-        $signedResource = new SignedResource();
-        $signedResource->setResIdSigned(100);
-        $signedResource->setResIdMaster(null);
-        $signedResource->setStatus("VAL");
-        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+        $this->signedResource->setResIdMaster(null);
 
-        $newId = $this->storeSignedResource->store($signedResource);
-        $this->assertSame($newId, $signedResource->getResIdSigned());
+        $newId = $this->storeSignedResource->store($this->signedResource);
+        $this->assertSame($newId, $this->signedResource->getResIdSigned());
         $this->assertSame(1, $this->resourceToSignRepositoryMock->numNewVersionResource);
         $this->assertTrue($this->resourceToSignRepositoryMock->signedVersionCreate);
     }
@@ -149,20 +153,16 @@ class StoreSignedResourceTest extends TestCase
     /**
      * @throws StoreResourceProblem
      */
-    public function testCanCreateIntermediateSignedVersionOfAttachment(): void
+    public function testCanCreateIntermediateSignedVersionOfAttachmentWithCertificateOnly(): void
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = false;
         $currentVersion = $this->attachmentRepositoryMock->attachment->getRelation();
 
         $this->storeSignedResourceServiceMock->resIdNewSignedDoc = 1;
 
-        $signedResource = new SignedResource();
-        $signedResource->setResIdSigned(100);
-        $signedResource->setResIdMaster(10);
-        $signedResource->setStatus("VAL");
-        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+        $this->signedResource->setResIdMaster(10);
 
-        $this->storeSignedResource->store($signedResource);
+        $this->storeSignedResource->store($this->signedResource);
         $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
         $this->assertSame('OBS', $this->attachmentRepositoryMock->attachment->getStatus());
         $this->assertSame($currentVersion + 1, $this->attachmentRepositoryMock->attachment->getRelation());
@@ -172,17 +172,13 @@ class StoreSignedResourceTest extends TestCase
      * @return void
      * @throws StoreResourceProblem
      */
-    public function testCanCreateFinalSignedVersionOrAttachment(): void
+    public function testCanCreateFinalSignedVersionOfAttachment(): void
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = true;
 
-        $signedResource = new SignedResource();
-        $signedResource->setResIdSigned(101);
-        $signedResource->setResIdMaster(10);
-        $signedResource->setStatus("VAL");
-        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+        $this->signedResource->setResIdMaster(10);
 
-        $newId = $this->storeSignedResource->store($signedResource);
+        $newId = $this->storeSignedResource->store($this->signedResource);
         $this->assertSame($newId, $this->storeSignedResourceServiceMock->resIdNewSignedDoc);
         $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
         $this->assertSame('SIGN', $this->attachmentRepositoryMock->attachment->getStatus());
@@ -197,13 +193,9 @@ class StoreSignedResourceTest extends TestCase
     {
         $this->storeSignedResourceServiceMock->errorStorage = true;
 
-        $signedResource = new SignedResource();
-        $signedResource->setResIdSigned(10);
-        $signedResource->setResIdMaster(null);
-        $signedResource->setStatus("VAL");
-        $signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
+        $this->signedResource->setResIdMaster(null);
 
         $this->expectException(StoreResourceProblem::class);
-        $newId = $this->storeSignedResource->store($signedResource);
+        $newId = $this->storeSignedResource->store($this->signedResource);
     }
 }

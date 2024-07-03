@@ -105,13 +105,14 @@ class WebhookValidation
         }
 
         $externalState = new ExternalState();
-        if ($body['signatureState']['hasDigitalSignature'] !== null) {
+        if (array_key_exists('hasDigitalSignature', $body['signatureState'])) {
             $externalState->setHasDigitalSignature($body['signatureState']['hasDigitalSignature']);
         }
 
-        if ($body['signatureState']['hasStampSignature'] !== null) {
+        if (array_key_exists('hasStampSignature', $body['signatureState'])) {
             $externalState->setHasStampSignature($body['signatureState']['hasStampSignature']);
         }
+
         $signedResource->setExternalState($externalState);
 
         if (isset($decodedToken['resIdMaster'])) {

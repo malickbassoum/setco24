@@ -18,8 +18,8 @@ use MaarchCourrier\Core\Domain\SignatureBook\Port\ExternalStateInterface;
 
 class ExternalState implements ExternalStateInterface
 {
-    private ?bool $hasStampSignature;
-    private ?bool $hasDigitalSignature;
+    private ?bool $hasStampSignature = null;
+    private ?bool $hasDigitalSignature = null;
 
     /**
      * @return bool|null

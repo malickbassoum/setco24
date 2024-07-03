@@ -7,6 +7,7 @@ namespace MaarchCourrier\Tests\Unit\Attachment\Mock;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 
 class AttachmentRepositoryMock implements AttachmentRepositoryInterface
 {
@@ -62,6 +63,9 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                 case 'external_id':
                     $externalId = json_decode($value,true)['internalParapheur'];
                     $attachment->setExternalDocumentId($externalId);
+                    break;
+                case 'external_state':
+                    $attachment->setExternalState(ExternalState::createFromString($value));
                     break;
                 default :
                     break;
