@@ -155,6 +155,4 @@ class SignedResource implements JsonSerializable
 
         return $array;
     }
-
-
 }
