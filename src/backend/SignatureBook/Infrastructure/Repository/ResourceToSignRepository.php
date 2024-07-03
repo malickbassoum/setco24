@@ -32,14 +32,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         return ResModel::getById([
             'resId'  => $resId,
             'select' => [
-                'format',
-                'docserver_id',
-                'path',
-                'filename',
-                'fingerprint',
-                'filesize',
-                'version',
-                'external_id'
+                '*'
             ]
         ]);
     }

@@ -25,6 +25,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use Resource\models\ResModel;
 
 class MainResourceRepository implements MainResourceRepositoryInterface
@@ -64,6 +65,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
+        $externalState = ExternalState::createFromString($resource['external_state']);
         return (new MainResource())
             ->setResId($resId)
             ->setSubject($resource['subject'])
@@ -72,6 +74,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setDocument($document)
             ->setIntegration($integration)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalState($externalState)
             ->setIntegration($integration)
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))

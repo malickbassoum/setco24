@@ -20,4 +20,5 @@ interface ExternalStateInterface
     public function setHasStampSignature(?bool $hasStampSignature): self;
     public function getHasDigitalSignature(): ?bool;
     public function setHasDigitalSignature(?bool $hasDigitalSignature): self;
+    public static function createFromString(string $externalState): ExternalStateInterface;
 }

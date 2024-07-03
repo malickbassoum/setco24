@@ -226,12 +226,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
-        $checkExternalState = json_decode($data['external_state'],true);
-        $externalState = new ExternalState();
-        if (!empty($checkExternalState)) {
-            $externalState->setHasDigitalSignature($checkExternalState['hasDigitalSignature']) ?? null;
-            $externalState->setHasStampSignature($checkExternalState['hasStampSignature']) ?? null;
-        }
+        $externalState = ExternalState::createFromString($data['external_state']);
+
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -263,15 +259,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         return !empty($decoded['internalParapheur']) ? (int)$decoded['internalParapheur'] : null;
     }
 
-    private function getExternalStateFromString(?string $externalStateString): ExternalState
-    {
-        $decoded = json_decode($externalStateString, true);
-        $externalState = new ExternalState();
-        $externalState->setHasDigitalSignature($decoded['hasDigitalSignature'] ?? null);
-        $externalState->setHasStampSignature($decoded['hasStampSignature'] ?? null);
-        return $externalState;
-    }
-
     /**
      * @param AttachmentInterface $attachment
      * @param array $values
@@ -295,7 +282,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
                     break;
                 case 'external_state':
-                    $attachment->setExternalState($this->getExternalStateFromString($value));
+                    $attachment->setExternalState(ExternalState::createFromString($value));
                     break;
                 default:
                     break;

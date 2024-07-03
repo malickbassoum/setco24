@@ -55,7 +55,7 @@ class StoreSignedResource
             $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
             $externalState = [
                 'hasDigitalSignature' => $signedResource->getExternalState()->getHasDigitalSignature(),
-                'hasStampSignature' => $signedResource->getExternalState()->getHasStampSignature()
+                'hasStampSignature'   => $signedResource->getExternalState()->getHasStampSignature()
             ];
 
             $this->attachmentRepository->updateAttachment(
@@ -65,11 +65,13 @@ class StoreSignedResource
 
             if ($isLastStepVisa) {
                 $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
-
             } else {
                 $this->attachmentRepository->updateAttachment($attachment, ['status' => 'OBS']);
 
-                $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
+                $this->attachmentRepository->updateAttachment(
+                    $newAttachment,
+                    ['relation' => $attachment->getRelation() + 1]
+                );
 
                 $externalId = [
                     'internalParapheur' => $attachment->getExternalDocumentId()
@@ -101,6 +103,15 @@ class StoreSignedResource
                 $this->resourceToSignRepository->setResourceExternalId(
                     $signedResource->getResIdSigned(),
                     $signedResource->getId()
+                );
+
+                $externalState = [
+                    'hasDigitalSignature' => $signedResource->getExternalState()->getHasDigitalSignature(),
+                    'hasStampSignature'   => $signedResource->getExternalState()->getHasStampSignature()
+                ];
+                $this->resourceToSignRepository->setResourceInformations(
+                    $signedResource->getResIdSigned(),
+                    ['external_state' => json_encode($externalState)]
                 );
 
                 $id = $signedResource->getResIdSigned();

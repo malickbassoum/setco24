@@ -56,4 +56,13 @@ class ExternalState implements ExternalStateInterface
         $this->hasDigitalSignature = $hasDigitalSignature;
         return $this;
     }
+
+    public static function createFromString(string $externalState): ExternalStateInterface
+    {
+        $decoded = json_decode($externalState, true);
+
+        return (new ExternalState())
+            ->setHasStampSignature($decoded['hasDigitalSignature'] ?? null)
+            ->setHasDigitalSignature($decoded['hasStampSignature'] ?? null);
+    }
 }
