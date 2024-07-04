@@ -25,6 +25,7 @@ use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
+// phpcs:disable
 // SAMPLE COMMANDS :
 // (in root app)
 // Launch index fulltext for specific document (for res_letterbox) :
@@ -39,18 +40,17 @@ use User\models\UserModel;
 // --collId      : letterbox_coll / attachments_coll / attachments_version_col;
 // --userId      : technical identifer user (for saving log);
 // --mode        : 'reindex' - 'reindex-full' => usefull to re analyse fulltext result;
-
-// phpcs:ignore
-FullTextScript::initalize($argv);
+// phpcs:enable
 
 class FullTextScript
 {
     /**
-     * @param $args
+     * @param array $args
+     *
      * @return void
      * @throws Exception
      */
-    public static function initalize($args): void
+    public static function initialize(array $args): void
     {
         $customId = '';
         $resId = '';
@@ -103,6 +103,7 @@ class FullTextScript
 
     /**
      * @param array $args
+     *
      * @return string[]
      * @throws Exception
      */
@@ -160,6 +161,7 @@ class FullTextScript
 
     /**
      * @param array $args
+     *
      * @return void
      * @throws Exception
      */
@@ -173,22 +175,20 @@ class FullTextScript
 
         if ($args['mode'] == 'reindex') {
             $resIdsToReindex = FullTextController::getFailedAndWithoutIndexes(['collId' => $args['collId']]);
+        } elseif ($args['collId'] == 'letterbox_coll') {
+            $resIdsToReindex = ResModel::get([
+                'select'  => ['res_id'],
+                'where'   => ['status NOT IN (?)'],
+                'data'    => [['DEL']],
+                'orderBy' => ['res_id ASC'],
+            ]);
         } else {
-            if ($args['collId'] == 'letterbox_coll') {
-                $resIdsToReindex = ResModel::get([
-                    'select'  => ['res_id'],
-                    'where'   => ['status NOT IN (?)'],
-                    'data'    => [['DEL']],
-                    'orderBy' => ['res_id ASC'],
-                ]);
-            } else {
-                $resIdsToReindex = AttachmentModel::get([
-                    'select'  => ['res_id'],
-                    'where'   => ['status NOT IN (?)'],
-                    'data'    => [['DEL', 'OBS', 'TMP']],
-                    'orderBy' => ['res_id ASC'],
-                ]);
-            }
+            $resIdsToReindex = AttachmentModel::get([
+                'select'  => ['res_id'],
+                'where'   => ['status NOT IN (?)'],
+                'data'    => [['DEL', 'OBS', 'TMP']],
+                'orderBy' => ['res_id ASC'],
+            ]);
         }
 
         if (count($resIdsToReindex) == 0) {
@@ -209,4 +209,11 @@ class FullTextScript
             }
         }
     }
+}
+
+// phpcs:ignore
+try {
+    FullTextScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[FullTextScript][initialize][Error][{$e->getMessage()}]\n";
 }
