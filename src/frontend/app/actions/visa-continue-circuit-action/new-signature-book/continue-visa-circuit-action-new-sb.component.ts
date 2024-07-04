@@ -218,6 +218,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return false;
     }
 
+    atLeastOneDocumentHasDigitalSignature(): boolean {
+        if (this.data.resource.docsToSign.length > 0) {
+            return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.hasDigitalSignature === true);
+        }
+        return false;
+    }
+
     setPluginData(): MaarchPluginFortifyInterface {
         if (!this.canShowDigitalCertificate()) {
             this.parameters.digitalCertificate = false;

@@ -13,7 +13,8 @@
                     <mat-checkbox
                         name="digitalCertificate"
                         color="primary"
-                        [title]="'lang.digitalCertificate' | translate"
+                        [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
+                        [disabled]="atLeastOneDocumentHasDigitalSignature()"
                         [(ngModel)]="parameters.digitalCertificate">
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
