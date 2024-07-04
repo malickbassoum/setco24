@@ -2845,6 +2845,7 @@
     "applyStamp": "Apposer la griffe sur le document",
     "stampIsDisabled": "Ce document a été signé électroniquement. Il n'est pas possible d'apposer de griffe avec le rôle de viseur.",
     "digitalSignatureIsMandatory": "Au moins un document possède un certificat électronique. Obligation de signer électroniquement avec le rôle de signataire",
+    "stampIsMandatory": "Au moins un document n'a pas de griffe. En l'absence de certificat, une griffe sur chaque document est requise.",
     "noStamp": "Aucune griffe",
     "noDocumentToSign": "Aucun document à viser / signer",
     "noAnnex": "Aucune pièce jointe en annexe",
