@@ -141,7 +141,7 @@ class RetrieveSignatureBook
             ->setCanUpdateResources($canUpdateDocuments)
             ->setHasActiveWorkflow($hasActiveWorkflow)
             ->setIsCurrentWorkflowUser($isCurrentUserWorkflow)
-            ->setCurrentWorkflowRole($currentStepWorkflow->getItemMode());
+            ->setCurrentWorkflowRole(($currentStepWorkflow) ? $currentStepWorkflow->getItemMode() : null);
 
         return $signatureBook;
     }
