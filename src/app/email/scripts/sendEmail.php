@@ -14,8 +14,9 @@
 
 namespace Email\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Email\controllers\EmailController;
@@ -30,10 +31,9 @@ use User\models\UserModel;
 //encryptKey = $argv[4];
 //options    = $argv[5];
 
-// phpcs:ignore
+// phpcs:disable
 $options = empty($argv[5]) ? null : unserialize($argv[5]);
 
-// phpcs:ignore
 EmailScript::send([
     'customId'   => $argv[1],
     'emailId'    => $argv[2],
@@ -41,11 +41,13 @@ EmailScript::send([
     'encryptKey' => $argv[4],
     'options'    => $options
 ]);
+// phpcs:enable
 
 class EmailScript
 {
     /**
      * @param array $args
+     *
      * @return array
      * @throws Exception
      */

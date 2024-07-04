@@ -30,16 +30,23 @@ use User\models\UserModel;
 // ARGS
 // --encodedData : All data encoded in base64
 
-// phpcs:ignore
-ExportSedaScript::initialize($argv);
+// phpcs:disable
+try {
+    ExportSedaScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[ExportSedaScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class ExportSedaScript
 {
     /**
-     * @param $args
+     * @param array $args
+     *
      * @return void
+     * @throws Exception
      */
-    public static function initialize($args): void
+    public static function initialize(array $args): void
     {
         if (array_search('--encodedData', $args) > 0) {
             $cmd = array_search('--encodedData', $args);
