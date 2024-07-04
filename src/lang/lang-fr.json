@@ -2843,6 +2843,7 @@
     "notAllowedResourcesDesc": "Certains documents sont en dehors de votre périmètre. Seules les données suivantes seront visibles : <br><b>Numéro Chrono, Objet, Statut et Libellé du dossier</b>.",
     "myStamps": "Mes griffes",
     "applyStamp": "Apposer la griffe sur le document",
+    "stampIsDisabled": "Ce document a été signé électroniquement. Il n'est pas possible d'apposer de griffe avec le rôle de viseur.",
     "noStamp": "Aucune griffe",
     "noDocumentToSign": "Aucun document à viser / signer",
     "noAnnex": "Aucune pièce jointe en annexe",

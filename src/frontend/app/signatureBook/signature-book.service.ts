@@ -36,6 +36,8 @@ export class SignatureBookService {
 
     basketGroupActions: BasketGroupListActionInterface[] = [];
 
+    currentWorkflowRole: string = '';
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
@@ -79,9 +81,12 @@ export class SignatureBookService {
                     // Mapping resources attached as annex
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
+                    this.currentWorkflowRole = data.currentWorkflowRole;
+
                     const otherData = data;
                     delete otherData.resourcesAttached;
                     delete otherData.resourcesToSign;
+                    delete otherData.currentWorkflowRole;
 
                     return { resourcesToSign: resourcesToSign, resourcesAttached: resourcesAttached, ...otherData };
                 }),

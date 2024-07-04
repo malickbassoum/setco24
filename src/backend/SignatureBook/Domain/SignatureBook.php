@@ -30,6 +30,7 @@ class SignatureBook implements JsonSerializable
     private bool $canUpdateResources = false;
     private bool $hasActiveWorkflow = false;
     private bool $isCurrentWorkflowUser = false;
+    private ?string $currentWorkflowRole = null;
 
     /**
      * @return SignatureBookResource[]
@@ -165,6 +166,17 @@ class SignatureBook implements JsonSerializable
         return $this;
     }
 
+    public function getCurrentWorkflowRole(): ?string
+    {
+        return $this->currentWorkflowRole;
+    }
+
+    public function setCurrentWorkflowRole(?string $currentWorkflowRole): self
+    {
+        $this->currentWorkflowRole = $currentWorkflowRole;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -174,6 +186,7 @@ class SignatureBook implements JsonSerializable
             'canUpdateResources'    => $this->isCanUpdateResources(),
             'hasActiveWorkflow'     => $this->isHasActiveWorkflow(),
             'isCurrentWorkflowUser' => $this->isCurrentWorkflowUser(),
+            'currentWorkflowRole'   => $this->getCurrentWorkflowRole()
         ];
     }
 }

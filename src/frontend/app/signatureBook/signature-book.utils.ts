@@ -18,6 +18,7 @@ export function mapAttachment(data: any): Attachment {
         canConvert: data.isConverted,
         canDelete: data.canDelete,
         canUpdate: data.canModify,
+        hasDigitalSignature: data.hasDigitalSignature,
         stamps: [],
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,

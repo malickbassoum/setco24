@@ -132,13 +132,16 @@ class RetrieveSignatureBook
             $isCurrentUserWorkflow = $currentWorkflowUser->getId() === $currentUser->getId();
         }
 
+        $currentStepWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($resource);
+
         $signatureBook = new SignatureBook();
         $signatureBook->setResourcesToSign($resourcesToSign)
             ->setResourcesAttached($resourcesAttached)
             ->setCanSignResources($canSignResources)
             ->setCanUpdateResources($canUpdateDocuments)
             ->setHasActiveWorkflow($hasActiveWorkflow)
-            ->setIsCurrentWorkflowUser($isCurrentUserWorkflow);
+            ->setIsCurrentWorkflowUser($isCurrentUserWorkflow)
+            ->setCurrentWorkflowRole($currentStepWorkflow->getItemMode());
 
         return $signatureBook;
     }

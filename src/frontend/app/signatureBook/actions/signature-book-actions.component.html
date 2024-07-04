@@ -102,16 +102,17 @@
                 tabindex="5"
                 mat-button
                 class="sign-button"
-                [title]="'lang.applyStamp' | translate"
+                [title]="(signatureBookService.selectedDocToSign.attachment.hasDigitalSignature && signatureBookService.currentWorkflowRole === 'visa') ? ('lang.stampIsDisabled' | translate) : ('lang.applyStamp' | translate)"
                 *ngIf="userStamp?.contentUrl"
-                [disabled]="userStamp === null"
+                [disabled]="userStamp === null || (signatureBookService.selectedDocToSign.attachment.hasDigitalSignature && signatureBookService.currentWorkflowRole === 'visa')"
                 [style.backgroundImage]="'url(' + (userStamp?.contentUrl | secureUrl | async) + ')'"
                 (click)="signWithStamp(userStamp)"
         ></button>
         <button *ngIf="userStamp !== undefined" mat-button
                 tabindex="6"
                 class="open-sign-list-button"
-                [title]="'lang.displayStampsList' | translate"
+                [title]="(signatureBookService.selectedDocToSign.attachment.hasDigitalSignature && signatureBookService.currentWorkflowRole === 'visa') ? ('lang.stampIsDisabled' | translate) : ('lang.displayStampsList' | translate)"
+                [disabled]="signatureBookService.selectedDocToSign.attachment.hasDigitalSignature && signatureBookService.currentWorkflowRole === 'visa'"
                 (click)="openSignaturesList()">
             <mat-icon class="fa fa-angle-right" aria-hidden="true"></mat-icon>
         </button>

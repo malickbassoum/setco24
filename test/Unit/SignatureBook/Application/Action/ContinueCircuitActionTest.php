@@ -100,6 +100,7 @@ class ContinueCircuitActionTest extends TestCase
                 ->setSequence(1)
                 ->setItemId(10)
                 ->setItemType('user_id')
+                ->setItemMode('sign')
                 ->setSignatory(true)
                 ->setRequestedSignature(true)
                 ->setListInstanceId(1);
