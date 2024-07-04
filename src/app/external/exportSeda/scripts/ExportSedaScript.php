@@ -14,8 +14,9 @@
 
 namespace ExportSeda\controllers;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use Configuration\models\ConfigurationModel;
