@@ -14,8 +14,9 @@
 
 namespace Convert\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use Convert\controllers\FullTextController;
@@ -40,6 +41,12 @@ use User\models\UserModel;
 // --collId      : letterbox_coll / attachments_coll / attachments_version_col;
 // --userId      : technical identifer user (for saving log);
 // --mode        : 'reindex' - 'reindex-full' => usefull to re analyse fulltext result;
+
+try {
+    FullTextScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[FullTextScript][initialize][Error][{$e->getMessage()}]\n";
+}
 // phpcs:enable
 
 class FullTextScript
@@ -209,11 +216,4 @@ class FullTextScript
             }
         }
     }
-}
-
-// phpcs:ignore
-try {
-    FullTextScript::initialize($argv);
-} catch (Exception $e) {
-    echo "[FullTextScript][initialize][Error][{$e->getMessage()}]\n";
 }
