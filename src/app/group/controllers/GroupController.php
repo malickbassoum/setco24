@@ -365,7 +365,7 @@ class GroupController
         }
         $oldGroupUsers = GroupModel::getUsersById(
             [
-                'id' => $aArgs['id'], 'select' => ['users.id', 'users.external_id']
+                'id' => $aArgs['id'], 'select' => ['users.id', 'users.external_id', 'users.user_id']
             ]
         );
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
@@ -373,6 +373,7 @@ class GroupController
         $users = array_map(function ($entry) {
             $user['id'] = $entry['id'];
             $user['external_id'] = $entry['external_id'];
+            $user['login'] = $entry['user_id'];
             return $user;
         }, $oldGroupUsers);
 
@@ -399,6 +400,7 @@ class GroupController
                 $usersExternalId = json_decode($user['external_id'], true);
                 $user = (new User())
                     ->setId($user['id'])
+                    ->setLogin($user['login'])
                     ->setExternalId($usersExternalId);
                 $usersToReassign[] = $user;
             }
