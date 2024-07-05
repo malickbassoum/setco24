@@ -81,12 +81,9 @@ class User implements UserInterface, JsonSerializable
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getFirstname(): string
+    public function getFirstname(): ?string
     {
-        return $this->firstname;
+        return $this->firstname ?? null;
     }
 
     /**
@@ -99,12 +96,9 @@ class User implements UserInterface, JsonSerializable
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getLastname(): string
+    public function getLastname(): ?string
     {
-        return $this->lastname;
+        return $this->lastname ?? null;
     }
 
     /**
@@ -117,20 +111,14 @@ class User implements UserInterface, JsonSerializable
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getFullName(): string
+    public function getFullName(): ?string
     {
-        return $this->firstname . ' ' . $this->lastname;
+        return ($this->firstname ?? null) . ' ' . ($this->lastname ?? null);
     }
 
-    /**
-     * @return string
-     */
-    public function getMail(): string
+    public function getMail(): ?string
     {
-        return $this->mail;
+        return $this->mail ?? null;
     }
 
     /**
@@ -161,12 +149,9 @@ class User implements UserInterface, JsonSerializable
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getPhone(): string
+    public function getPhone(): ?string
     {
-        return $this->phone;
+        return $this->phone ?? null;
     }
 
     /**
