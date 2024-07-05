@@ -75,7 +75,7 @@ export class InstallActionComponent implements OnInit, AfterViewInit {
                 resolve(true);
             } else {
                 this.http[this.data[index].route.method.toLowerCase()](this.data[index].route.url, this.data[index].body).pipe(
-                    tap((data: any) => {
+                    tap(() => {
                         this.steps[index].state = 'OK';
                         this.installerService.setStep(this.steps[index]);
                         resolve(true);
