@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -25,9 +26,12 @@ use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\UpdateWorkflowInSignatureBookInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 
 class ContinueCircuitAction
@@ -53,6 +57,34 @@ class ContinueCircuitAction
     }
 
     /**
+     * @param  string  $currentRole
+     * @param  MainResourceInterface  $mainResource
+     * @param  array  $data
+     * @return void
+     * @throws DigitalSignatureIsMandatoryProblem
+     * @throws SignatureIsMandatoryProblem
+     * @throws StampSignatureForbiddenProblem
+     */
+    private function validateBeforeExecution(string $currentRole, MainResourceInterface $mainResource, array $data): void
+    {
+        foreach ($data[$mainResource->getResId()] as $document) {
+            if ($currentRole == 'sign') {
+                if (empty($document['certificate']) && empty($document['signatures'])) {
+                    throw new SignatureIsMandatoryProblem();
+                }
+
+                if (empty($document['certificate']) && $mainResource->getExternalState()->getHasDigitalSignature()) {
+                    throw new DigitalSignatureIsMandatoryProblem();
+                }
+            } else {
+                if (!empty($document['signatures']) && $mainResource->getExternalState()->getHasDigitalSignature()) {
+                    throw new StampSignatureForbiddenProblem();
+                }
+            }
+        }
+    }
+
+    /**
      * @param int $resId
      * @param array $data
      * @param array $note
@@ -60,9 +92,12 @@ class ContinueCircuitAction
      * @return bool
      * @throws CurrentTokenIsNotFoundProblem
      * @throws DataToBeSentToTheParapheurAreEmptyProblem
+     * @throws DigitalSignatureIsMandatoryProblem
      * @throws NoDocumentsInSignatureBookForThisId
      * @throws SignatureBookNoConfigFoundProblem
+     * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
+     * @throws StampSignatureForbiddenProblem
      */
     public function execute(int $resId, array $data, array $note): bool
     {
@@ -83,9 +118,14 @@ class ContinueCircuitAction
             throw new NoDocumentsInSignatureBookForThisId();
         }
 
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+        $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
+
+        $currentRole = $currentStepVisaWorkflow->getItemMode();
+        $this->validateBeforeExecution($currentRole, $mainResource, $data);
+
         foreach ($data[$resId] as $document) {
             $isUserSignatory = false;
-
             $missingData = [];
 
             if (!empty($data['digitalCertificate'])) {
@@ -227,8 +267,6 @@ class ContinueCircuitAction
             }
 
             if ($isUserSignatory) {
-                $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-                $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
                 $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
             }
 
