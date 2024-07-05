@@ -2882,5 +2882,6 @@
     "accessToEditor": "Accéder à l'éditeur",
     "editionEnded": "Édition terminée",
     "environmentInitialize": "Préparation de l'environnement",
-    "deleteUserInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé dans l'API parapheur"
+    "deleteUserInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé dans l'API parapheur",
+    "markAsTargetActionMass": "Marquer comme éligible aux actions du parapheur"
 }

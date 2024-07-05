@@ -75,6 +75,7 @@ export class SignatureBookComponent implements OnDestroy {
     @HostListener('window:unload', [ '$event' ])
     async unloadHandler(): Promise<void> {
         this.unlockResource();
+        this.signatureBookService.resetSelection();
     }
 
     initParams(): void {
@@ -159,7 +160,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.subscription.unsubscribe();
         this.processActionSubscription.unsubscribe();
         this.unlockResource();
-        this.signatureBookService.selectedResources = [];
+        this.signatureBookService.resetSelection();
     }
 
     async unlockResource(): Promise<void> {

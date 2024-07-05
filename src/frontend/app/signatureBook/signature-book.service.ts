@@ -34,7 +34,7 @@ export class SignatureBookService {
 
     selectedMailsCount: number = 0;
 
-    basketGroupActions: BasketGroupListActionInterface[] = []
+    basketGroupActions: BasketGroupListActionInterface[] = [];
 
     constructor(
         private http: HttpClient,
@@ -44,6 +44,14 @@ export class SignatureBookService {
         private translate: TranslateService,
         private functions: FunctionsService
     ) {}
+
+    resetSelection(): void {
+        this.isCurrentResourceSelected = false;
+        this.selectedAttachment = new SelectedAttachment();
+        this.selectedDocToSign = new SelectedAttachment();
+        this.selectedResources = [];
+        this.selectedMailsCount = 0;
+    }
 
     getInternalSignatureBookConfig(): Promise<SignatureBookConfigInterface | null> {
         return new Promise((resolve) => {
