@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from '@appRoot/app.component';
 import { MissingTranslationHandler, TranslateCompiler, TranslateLoader, TranslateModule, TranslateParser, TranslateService, TranslateStore } from "@ngx-translate/core";
@@ -12,11 +12,12 @@ import { PrivilegeService } from '@service/privileges.service';
 import { DatePipe } from '@angular/common';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { Observable, of } from 'rxjs';
-import { AppService } from '@service/app.service';
 import { CoreDialogComponent } from '@appRoot/core-dialog/core-dialog.component';
 import * as langFrJson from '@langs/lang-fr.json';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { FiltersListService } from '@service/filtersList.service';
+import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
+import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
 
 
 class FakeLoader implements TranslateLoader {
@@ -56,7 +57,7 @@ describe('AppComponent', () => {
                 FiltersListService
             ],
             declarations: [
-                AppComponent, CoreDialogComponent
+                AppComponent, CoreDialogComponent, RagtimeButtonComponent, RagtimeBridgeComponent
             ]
         }).compileComponents();
         httpCtl = TestBed.inject(HttpTestingController);
@@ -70,11 +71,14 @@ describe('AppComponent', () => {
         expect(app).toBeTruthy();
     }));
 
-    it('should render title', () => {
-        TestBed.inject(AppService).coreLoaded = true;
+    it('should render title', fakeAsync(() => {
         const fixture = TestBed.createComponent(AppComponent);
         const compiled = fixture.nativeElement;
         fixture.detectChanges();
+        tick();
+        fixture.componentInstance.appService.coreLoaded = true;
+        fixture.detectChanges();
+        tick();
         expect(compiled.querySelector('.maarch-container')).toBeTruthy();
-    });
+    }));
 });

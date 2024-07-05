@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, HostListener, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, HostListener, AfterViewInit } from '@angular/core';
 import { MAT_LEGACY_TOOLTIP_DEFAULT_OPTIONS as MAT_TOOLTIP_DEFAULT_OPTIONS, MatLegacyTooltipDefaultOptions as MatTooltipDefaultOptions } from '@angular/material/legacy-tooltip';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
@@ -26,6 +26,7 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
 export class AppComponent implements AfterViewInit {
 
     @ViewChild('snavLeft', { static: false }) snavLeft: MatSidenav;
+    @ViewChild('snavRight', { static: false }) snavRight: MatSidenav;
 
     debugMode: boolean = false;
     loading: boolean = true;
@@ -43,6 +44,7 @@ export class AppComponent implements AfterViewInit {
             tap(() => {
                 setTimeout(() => {
                     this.headerService.sideNavLeft = this.snavLeft;
+                    this.headerService.sideNavRight = this.snavRight;
                     this.loading = false;
                 }, 0);
             })
