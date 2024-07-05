@@ -92,6 +92,7 @@ describe('SignatureBook Service', () => {
         httpCtl = TestBed.inject(HttpTestingController);
     });
     it('select a mail store resources to sign in service', fakeAsync(() => {
+        signatureBookService.resetSelection();
         signatureBookService.toggleSelection(true, 1, 1, 1, 100);
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
@@ -100,6 +101,7 @@ describe('SignatureBook Service', () => {
         expect(signatureBookService.selectedMailsCount).toEqual(1);
     }));
     it('deselect a mail remove resources to sign stored in service', fakeAsync(() => {
+        signatureBookService.resetSelection();
         signatureBookService.toggleSelection(true, 1, 1, 1, 100);
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
