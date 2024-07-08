@@ -158,13 +158,13 @@ export class SignatureBookActionsComponent implements OnInit {
     }
 
     canShowStamps(): boolean {
-        const selectedDoc = this.signatureBookService.selectedDocToSign;
+        const selectedDocAttachment = this.signatureBookService.selectedDocToSign.attachment;
 
-        if (!selectedDoc || selectedDoc.length === 0) {
+        if (!selectedDocAttachment) {
             return true;
         }
 
-        const hasDigitalSignature = selectedDoc.attachment.hasDigitalSignature ?? false;
+        const hasDigitalSignature = selectedDocAttachment.hasDigitalSignature ?? false;
         if (!hasDigitalSignature) {
             return true;
         } else {
