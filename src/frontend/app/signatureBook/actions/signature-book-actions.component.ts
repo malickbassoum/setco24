@@ -158,7 +158,8 @@ export class SignatureBookActionsComponent implements OnInit {
     }
 
     canShowStamps(): boolean {
-        if (!this.signatureBookService.selectedDocToSign.attachment.hasDigitalSignature) {
+        const hasDigitalSignature = this.signatureBookService.selectedDocToSign.attachment.hasDigitalSignature ?? false;
+        if (!hasDigitalSignature) {
             return true;
         } else {
             return this.signatureBookService.currentWorkflowRole !== 'visa';
