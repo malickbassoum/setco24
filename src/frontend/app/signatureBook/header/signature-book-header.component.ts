@@ -32,6 +32,11 @@ export class SignatureBookHeaderComponent {
         private router: Router
     ) { }
 
+    async toggleCurrentResource(state: boolean) {
+        await this.signatureBookService.toggleSelection(state, this.userId, this.groupId, this.basketId, this.resId);
+        this.signatureBookService.isCurrentResourceSelected = state;
+    }
+
     goToResource(event: string = 'next' || 'previous'): void {
         this.actionService.goToResource(this.signatureBookService.resourcesListIds, this.userId, this.groupId, this.basketId).subscribe(((resourcesToProcess: number[]) => {
             const allResourcesUnlock: number[] = resourcesToProcess;

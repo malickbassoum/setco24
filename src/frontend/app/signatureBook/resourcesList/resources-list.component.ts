@@ -28,7 +28,6 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
     @Output() closeDrawerResList = new EventEmitter<void>();
 
     resources: ResourcesList[] = [];
-    selectedResourceCount: number = 0;
 
     loading: boolean = true;
     endList: boolean = false;
@@ -155,6 +154,9 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
     }
 
     appendData(data: ResourcesList[], mode: 'before' | 'after' = 'after') {
+        data.forEach((resource) => {
+            resource.selected = !!(this.signatureBookService.isCurrentResourceSelected && this.resId);
+        });
         let concatArray: ResourcesList[] = [];
         if (mode === 'before') {
             concatArray = data.concat(this.resources);
@@ -253,9 +255,6 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         const res = await this.signatureBookService.toggleSelection(state, this.userId, this.groupId, this.basketId, resource.resId);
         if (!res) {
             this.notifications.error(this.translate.instant('lang.emptyDocsToSign'));
-            resource.selected = false;
         }
-        this.selectedResourceCount = this.resources.filter((res => res.selected)).length;
-        this.signatureBookService.selectedResourceCount = this.selectedResourceCount;
     }
 }

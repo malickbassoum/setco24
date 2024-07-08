@@ -28,6 +28,16 @@
                 <mat-icon class="fa fa-angle-left" style="height: auto" aria-hidden="true"></mat-icon>
                 <span style="margin-left: 18px;">{{ 'lang.prevParaph' | translate }}</span>
             </button>
+            <div style="display: flex;flex-direction: column;font-size: 10px;color: white;align-items: center;">
+                <mat-checkbox
+                        class="checkbox-mass-sign"
+                        [title]="'lang.markAsTargetActionMass' | translate"
+                        [matBadgeHidden]="signatureBookService.selectedMailsCount <= 0"
+                        [matBadge]="signatureBookService.selectedMailsCount"
+                        [checked]="signatureBookService.isSelectedResource(resId)"
+                        (change)="toggleCurrentResource($event.checked)">
+                </mat-checkbox>
+            </div>
             <button mat-button class="next-button" tabindex="4"
                     [title]="'lang.nextParaph' | translate"
                     [disabled]="!canGoToNext"
