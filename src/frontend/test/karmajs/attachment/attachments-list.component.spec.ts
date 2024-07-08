@@ -272,6 +272,7 @@ describe('AttachmentsListComponent', () => {
                 canDelete: true,
                 signable: true,
                 hideMainInfo: false,
+                hasDigitalSignature:false,
                 thumbnail: '../rest/attachments/' + 68 + '/thumbnail'
             },
             {
@@ -296,6 +297,7 @@ describe('AttachmentsListComponent', () => {
                 canDelete: true,
                 signable: false,
                 hideMainInfo: false,
+                hasDigitalSignature:false,
                 thumbnail: '../rest/attachments/' + 67 + '/thumbnail'
             }
         ];
