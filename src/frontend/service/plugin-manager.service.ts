@@ -2,11 +2,12 @@ import { Injectable, ViewContainerRef } from '@angular/core';
 import { loadRemoteModule } from '@angular-architects/module-federation';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from './notification/notification.service';
-import { AuthService } from './auth.service';
+import { HeaderService } from "@service/header.service";
 
 export interface PluginConfigInterface {
     id: string;
     url: string;
+    config: object;
 }
 
 @Injectable({
@@ -16,7 +17,7 @@ export class PluginManagerService {
     plugins: any = {};
     constructor(
         private httpClient: HttpClient,
-        private authService: AuthService,
+        private headerService: HeaderService,
         private notificationService: NotificationService
     ) {}
 
@@ -52,7 +53,8 @@ export class PluginManagerService {
             );
             extraData = {
                 ...extraData,
-                pluginUrl: this.authService.plugins.find((plugin) => plugin.id === pluginName).url,
+                pluginUrl: this.headerService.plugins.find((plugin) => plugin.id === pluginName).url,
+                pluginConfig: this.headerService.plugins.find((plugin) => plugin.id === pluginName)?.config,
             };
             remoteComponent.instance.init({ ...this, ...extraData });
             return remoteComponent.instance;
@@ -61,6 +63,10 @@ export class PluginManagerService {
             console.error(error);
             return false;
         }
+    }
+
+    isPluginLoaded(idPlugin: string) : boolean {
+        return this.plugins[idPlugin] !== undefined;
     }
 
     loadRemotePlugin(plugin: PluginConfigInterface): Promise<any> {
@@ -79,5 +85,9 @@ export class PluginManagerService {
             console.error(`Destroy plugin failed : ${error}`);
             return false;
         }
+    }
+
+    getPluginUrl(idPlugin: string): string {
+        return this.headerService.plugins.find((plugin) => plugin.id === idPlugin)?.url;
     }
 }

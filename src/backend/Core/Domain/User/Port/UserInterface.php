@@ -49,10 +49,7 @@ interface UserInterface
      */
     public function setExternalId(array $externalId): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getFirstname(): string;
+    public function getFirstname(): ?string;
 
     /**
      * @param string $firstname
@@ -60,10 +57,7 @@ interface UserInterface
      */
     public function setFirstname(string $firstname): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getLastname(): string;
+    public function getLastname(): ?string;
 
     /**
      * @param string $lastname
@@ -71,15 +65,9 @@ interface UserInterface
      */
     public function setLastname(string $lastname): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getFullName(): string;
+    public function getFullName(): ?string;
 
-    /**
-     * @return string
-     */
-    public function getMail(): string;
+    public function getMail(): ?string;
 
     /**
      * @param string $mail
@@ -98,10 +86,7 @@ interface UserInterface
      */
     public function setLogin(string $login): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getPhone(): string;
+    public function getPhone(): ?string;
 
     /**
      * @param string|null $phone
