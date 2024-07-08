@@ -217,7 +217,7 @@ export class SignatureBookService {
         return true;
     }
 
-    isSelectedResource(resId: number) {
+    isSelectedResource(resId: number): boolean {
         return this.selectedResources.find((doc: Attachment) => doc.resIdMaster === resId) !== undefined;
     }
 
