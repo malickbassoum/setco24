@@ -49,10 +49,19 @@
             (triggerCloseEditor)="processError.emit(true)"
             (triggerModifiedDocument)="modified = true"
     ></app-java-editor>
-    <button mat-raised-button  color="primary"
+    <div mat-dialog-actions class="actions">
+        <button mat-raised-button  color="primary"
             [disabled]="!modified || processing"
             [title]="'lang.saveModifications' | translate"
             (click)="saveFile()">
-        {{ 'lang.validate' | translate }}
-    </button>
+                {{ 'lang.validate' | translate }}
+        </button>
+        <button mat-raised-button  color="default"
+            [title]="'lang.cancel' | translate"
+            [disabled]="processing"
+            (click)="closeModal()">
+                {{ 'lang.cancel' | translate }}
+        </button>
+    </div>
+
 </ng-container>
