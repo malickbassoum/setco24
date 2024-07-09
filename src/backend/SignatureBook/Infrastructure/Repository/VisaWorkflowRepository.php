@@ -23,7 +23,9 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
+use SrcCore\models\DatabaseModel;
 
 class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 {
@@ -36,6 +38,7 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
      * @param MainResourceInterface $mainResource
      *
      * @return bool
+     * @throws Exception
      */
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
@@ -52,6 +55,7 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
      * @param MainResourceInterface $mainResource
      *
      * @return ?UserInterface
+     * @throws Exception
      */
     public function getCurrentStepUserByMainResource(MainResourceInterface $mainResource): ?UserInterface
     {
@@ -94,6 +98,7 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
             ->setListInstanceId($currentStepVisaWorkflow['listinstance_id'])
             ->setItemId($currentStepVisaWorkflow['item_id'])
             ->setItemType($currentStepVisaWorkflow['item_type'])
+            ->setItemMode(Mode::from($currentStepVisaWorkflow['item_mode']))
             ->setProcessDate($currentStepVisaWorkflow['process_date'])
             ->setSequence($currentStepVisaWorkflow['sequence'])
             ->setRequestedSignature($currentStepVisaWorkflow['requested_signature'])
@@ -114,5 +119,55 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
             'where' => ['listinstance_id = ?'],
             'data'  => [$listInstance->getListInstanceId()]
         ]);
+    }
+
+    public function hasAnElectronicStepValidated(MainResourceInterface $mainResource): bool
+    {
+        $result = ListInstanceModel::get([
+            'select'  => ['1'],
+            'where'   => [
+                'res_id = ?',
+                'item_type = ?',
+                'item_mode = ?',
+                'difflist_type = ?',
+                'process_date IS NOT NULL',
+                'signatory = ?',
+                'requested_signature = ?'
+            ],
+            'data'    => [$mainResource->getResId(), 'user_id', 'sign', 'VISA_CIRCUIT', 'true', 'true'],
+            'orderBy' => ['listinstance_id DESC'],
+            'limit'   => 1
+        ]);
+
+        return empty($result);
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return ListInstanceInterface[]
+     * @throws Exception
+     */
+    public function getActiveVisaWorkflowByMainResource(MainResourceInterface $mainResource): array
+    {
+        $list = DatabaseModel::select([
+            'select'    => ['listinstance.*'],
+            'table'     => ['listinstance', 'users'],
+            'left_join' => ['listinstance.item_id = users.id'],
+            'where'     => ['res_id = ?', 'item_type = ?', 'difflist_type = ?', 'process_date IS NULL'],
+            'data'      => [$mainResource->getResId(), 'user_id', 'VISA_CIRCUIT'],
+            'order_by'  => ['listinstance_id ASC'],
+        ]);
+
+        if (empty($list)) {
+            return [];
+        }
+
+        $workflow = [];
+        foreach ($list as $item) {
+            $workflow []= ListInstance::createFromArray($item);
+        }
+
+        return $workflow;
     }
 }

@@ -15,11 +15,14 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory;
 
 use Exception;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
+use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -34,21 +37,33 @@ class ContinueCircuitActionFactory
     {
         $currentUser = new CurrentUserInformations();
         $signatureService = new MaarchParapheurSignatureService();
-        $IsNewInternalParapheurEnabled = new Environment();
-        $IsNewInternalParapheurEnabled = $IsNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
-        $SignatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
+        $isNewInternalParapheurEnabled = new Environment();
+        $isNewInternalParapheurEnabled = $isNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
+        $signatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
 
         $userFactory = new UserFactory();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository);
         $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
+        $updateWorkflowInSignatureBook = new UpdateWorkflowInSignatureBook(
+            new SignatureServiceJsonConfigLoader(),
+            new SignatureBookWorkflowService(),
+            $userRepository,
+            $mainResourceRepository,
+            new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository
+            )
+        );
+
         return new ContinueCircuitAction(
             $currentUser,
             $signatureService,
-            $SignatureServiceConfigLoader,
+            $signatureServiceConfigLoader,
             $mainResourceRepository,
             $visaWorkflowRepository,
-            $IsNewInternalParapheurEnabled
+            $isNewInternalParapheurEnabled,
+            $updateWorkflowInSignatureBook
         );
     }
 }

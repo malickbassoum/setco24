@@ -2,8 +2,11 @@
 
 namespace MaarchCourrier\Core\Domain\DiffusionList\Port;
 
+use MaarchCourrier\SignatureBook\Domain\Mode;
+
 interface ListInstanceInterface
 {
+    public static function createFromArray(array $values): ListInstanceInterface;
     public function getListInstanceId(): int;
     public function setListInstanceId(int $listInstanceId): ListInstanceInterface;
     public function getResId(): int;
@@ -14,6 +17,8 @@ interface ListInstanceInterface
     public function setItemId(int $itemId): ListInstanceInterface;
     public function getItemType(): string;
     public function setItemType(string $itemType): ListInstanceInterface;
+    public function getItemMode(): Mode;
+    public function setItemMode(Mode $itemMode): ListInstanceInterface;
     public function isRequestedSignature(): bool;
     public function setRequestedSignature(bool $requestedSignature): ListInstanceInterface;
     public function getProcessDate(): ?\DateTimeInterface;

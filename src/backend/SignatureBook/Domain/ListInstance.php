@@ -23,9 +23,28 @@ class ListInstance implements ListInstanceInterface
     private int $sequence;
     private int $itemId;
     private string $itemType;
+    private Mode $itemMode;
     private bool $requestedSignature;
     private bool $signatory;
     private ?\DateTimeInterface $processDate;
+
+    /**
+     * @throws \Exception
+     */
+    public static function createFromArray(array $values): ListInstanceInterface
+    {
+        $processDate = empty($values['process_date'] ?? null) ? null : new \DateTime($values['process_date']);
+        return (new ListInstance())
+            ->setListInstanceId($values['listinstance_id'])
+            ->setResId($values['res_id'])
+            ->setSequence($values['sequence'])
+            ->setItemId($values['item_id'])
+            ->setItemType($values['item_type'])
+            ->setItemMode(Mode::from($values['item_mode']))
+            ->setRequestedSignature($values['requested_signature'])
+            ->setSignatory($values['signatory'])
+            ->setProcessDate($processDate);
+    }
 
     public function getListInstanceId(): int
     {
@@ -79,6 +98,17 @@ class ListInstance implements ListInstanceInterface
     public function setItemType(string $itemType): ListInstance
     {
         $this->itemType = $itemType;
+        return $this;
+    }
+
+    public function getItemMode(): Mode
+    {
+        return $this->itemMode;
+    }
+
+    public function setItemMode(Mode $itemMode): ListInstance
+    {
+        $this->itemMode = $itemMode;
         return $this;
     }
 

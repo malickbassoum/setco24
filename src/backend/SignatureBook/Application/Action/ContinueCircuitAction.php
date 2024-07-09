@@ -15,7 +15,12 @@
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserIsNotSyncInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
+use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
@@ -24,6 +29,8 @@ use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmp
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
 
 class ContinueCircuitAction
 {
@@ -31,7 +38,10 @@ class ContinueCircuitAction
      * @param CurrentUserInterface $currentUser
      * @param SignatureServiceInterface $signatureService
      * @param SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
+     * @param MainResourceRepositoryInterface $mainResourceRepository
+     * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param bool $isNewSignatureBookEnabled
+     * @param UpdateWorkflowInSignatureBook $updateWorkflowInSignatureBook
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -39,7 +49,8 @@ class ContinueCircuitAction
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
-        private readonly bool $isNewSignatureBookEnabled
+        private readonly bool $isNewSignatureBookEnabled,
+        private readonly UpdateWorkflowInSignatureBook $updateWorkflowInSignatureBook
     ) {
     }
 
@@ -47,12 +58,18 @@ class ContinueCircuitAction
      * @param int $resId
      * @param array $data
      * @param array $note
+     *
      * @return bool
      * @throws CurrentTokenIsNotFoundProblem
      * @throws DataToBeSentToTheParapheurAreEmptyProblem
      * @throws NoDocumentsInSignatureBookForThisId
      * @throws SignatureBookNoConfigFoundProblem
      * @throws SignatureNotAppliedProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotSyncInSignatureBookProblem
+     * @throws CheckWorkflowExistenceInSignatureBookProblem
+     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
      */
     public function execute(int $resId, array $data, array $note): bool
     {
@@ -68,6 +85,33 @@ class ContinueCircuitAction
         if (empty($accessToken)) {
             throw new CurrentTokenIsNotFoundProblem();
         }
+
+        // get if a user sign electronically before
+        // and check an electronic signature was before and current step has no electronic check
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+        if (
+            !$this->visaWorkflowRepository->hasAnElectronicStepValidated($mainResource) &&
+            empty($data['digitalCertificate'])
+        ) {
+            // if true : get, change and update current workflow for all documents
+            $workflowList = $this->visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+
+            // only change the current step but keep the others
+            $listInstancesForSignatureBook = [];
+            foreach ($workflowList as $key => $workflow) {
+                $listInstancesForSignatureBook[$mainResource->getResId()][$key] = [
+                    'item_id'   => $workflow->getItemId(),
+                    'item_mode' => $workflow->getItemMode()->value
+                ];
+                if ($key === 0) {
+                    $listInstancesForSignatureBook[$mainResource->getResId()][$key]['item_mode'] = Mode::VISA->value;
+                }
+            }
+
+            // send the update workflow
+            $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
+        }
+
 
         if (isset($data[$resId])) {
             foreach ($data[$resId] as $document) {
