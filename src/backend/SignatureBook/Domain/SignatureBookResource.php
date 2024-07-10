@@ -18,6 +18,7 @@ use DateTimeInterface;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookResourceInterface;
 
@@ -226,7 +227,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
      */
     public function hasDigitalSignature(): bool
     {
-        return $this->resource->getExternalState()->getHasDigitalSignature() ?? false;
+        return $this->resource instanceof HasSignatureInterface ? $this->resource->getHasDigitalSignature() : false;
     }
 
     /**

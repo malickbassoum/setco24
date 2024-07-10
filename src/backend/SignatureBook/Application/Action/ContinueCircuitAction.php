@@ -73,11 +73,11 @@ class ContinueCircuitAction
                     throw new SignatureIsMandatoryProblem();
                 }
 
-                if (empty($document['certificate']) && $mainResource->getExternalState()->getHasDigitalSignature()) {
+                if (empty($document['certificate']) && $mainResource->getHasDigitalSignature()) {
                     throw new DigitalSignatureIsMandatoryProblem();
                 }
             } else {
-                if (!empty($document['signatures']) && $mainResource->getExternalState()->getHasDigitalSignature()) {
+                if (!empty($document['signatures']) && $mainResource->getHasDigitalSignature()) {
                     throw new StampSignatureForbiddenProblem();
                 }
             }

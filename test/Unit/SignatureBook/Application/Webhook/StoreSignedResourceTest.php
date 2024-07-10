@@ -19,7 +19,6 @@ use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
-use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
@@ -91,9 +90,7 @@ class StoreSignedResourceTest extends TestCase
 
         $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
 
-        $externalState = (new ExternalState())
-            ->setHasStampSignature(false)
-            ->setHasDigitalSignature(true);
+        $externalState = ["hasStampSignature" => false, "hasDigitalSignature" => true];
 
         $this->signedResource = new SignedResource();
         $this->signedResource->setResIdSigned(100);

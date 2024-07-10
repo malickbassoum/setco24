@@ -47,8 +47,8 @@ class WebhookValidationTest extends TestCase
             'state'               => 'VAL',
             'message'             => '',
             'updatedDate'         => "2024-03-01T13:19:59+01:00",
-            'hasDigitalSignature' => true,
-            'hasStampSignature'   => true
+            'hasDigitalSignature' => "true",
+            'hasStampSignature'   => "true"
         ],
         'payload'        => [
             'idParapheur' => 30
@@ -123,8 +123,8 @@ class WebhookValidationTest extends TestCase
                 'state'               => 'VAL',
                 'message'             => '',
                 'updatedDate'         => "2024-03-01T13:19:59+01:00",
-                'hasDigitalSignature' => true,
-                'hasStampSignature'   => true
+                'hasDigitalSignature' => "true",
+                'hasStampSignature'   => "true"
             ],
             'payload'        => [
                 'idParapheur' => 30
@@ -160,8 +160,8 @@ class WebhookValidationTest extends TestCase
         $this->assertSame($signedResource->getResIdSigned(), $this->decodedToken['resId']);
         $this->assertSame($signedResource->getResIdMaster(), $this->decodedToken['resIdMaster']);
         $this->assertSame($signedResource->getStatus(), $this->bodySentByMP['signatureState']['state']);
-        $this->assertTrue($signedResource->getExternalState()->getHasDigitalSignature());
-        $this->assertTrue($signedResource->getExternalState()->getHasStampSignature());
+        $this->assertTrue($signedResource->getHasDigitalSignature());
+        $this->assertTrue($signedResource->getHasStampSignature());
     }
 
     /**

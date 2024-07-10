@@ -28,7 +28,6 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
-use MaarchCourrier\SignatureBook\Domain\ExternalState;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
@@ -226,8 +225,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
-        $externalState = ExternalState::createFromString($data['external_state']);
-
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -238,7 +235,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setType($attachmentTypes[$data['attachment_type']])
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
-            ->setExternalState($externalState)
+            ->setExternalState(json_decode($data['external_state'], true))
             ->setRecipientId($data['recipient_id'])
             ->setRecipientType($data['recipient_type'])
             ->setStatus($data['status'])
@@ -282,7 +279,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
                     break;
                 case 'external_state':
-                    $attachment->setExternalState(ExternalState::createFromString($value));
+                    $attachment->setExternalState(json_decode($value,true));
                     break;
                 default:
                     break;

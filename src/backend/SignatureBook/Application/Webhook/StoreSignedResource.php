@@ -54,8 +54,8 @@ class StoreSignedResource
 
             $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
             $externalState = [
-                'hasDigitalSignature' => $signedResource->getExternalState()->getHasDigitalSignature(),
-                'hasStampSignature'   => $signedResource->getExternalState()->getHasStampSignature()
+                'hasDigitalSignature' => $signedResource->getHasDigitalSignature(),
+                'hasStampSignature'   => $signedResource->getHasStampSignature()
             ];
 
             $this->attachmentRepository->updateAttachment(
@@ -106,8 +106,8 @@ class StoreSignedResource
                 );
 
                 $externalState = [
-                    'hasDigitalSignature' => $signedResource->getExternalState()->getHasDigitalSignature(),
-                    'hasStampSignature'   => $signedResource->getExternalState()->getHasStampSignature()
+                    'hasDigitalSignature' => $signedResource->getHasDigitalSignature(),
+                    'hasStampSignature'   => $signedResource->getHasStampSignature()
                 ];
                 $this->resourceToSignRepository->setResourceInformations(
                     $signedResource->getResIdSigned(),

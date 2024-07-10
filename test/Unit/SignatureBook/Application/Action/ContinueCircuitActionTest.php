@@ -16,7 +16,6 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use Exception;
 use MaarchCourrier\MainResource\Domain\MainResource;
-use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
@@ -249,7 +248,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->dataMainDocument['certificate'] = '';
         $this->dataMainDocument['hashSignature'] = '';
 
-        $externalState = (new ExternalState())->setHasDigitalSignature(true);
+        $externalState = ["hasDigitalSignature" => true];
         $this->mainResourceRepositoryMock->mainResource
             ->setExternalDocumentId(99)
             ->setExternalState($externalState);
@@ -266,7 +265,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->dataMainDocument['certificate'] = '';
         $this->dataMainDocument['hashSignature'] = '';
 
-        $externalState = (new ExternalState())->setHasDigitalSignature(true);
+        $externalState = ["hasDigitalSignature" => true];
         $this->mainResourceRepositoryMock->mainResource
             ->setExternalDocumentId(99)
             ->setExternalState($externalState);
@@ -278,7 +277,7 @@ class ContinueCircuitActionTest extends TestCase
     public function testCanExecuteActionAsVisaUserWithStampOnNotCertifiedDocument(): void
     {
         $this->visaWorkflowRepositoryMock->listInstance->setItemMode('visa');
-        $externalState = (new ExternalState())->setHasDigitalSignature(false);
+        $externalState = ["hasDigitalSignature" => false];
         $this->mainResourceRepositoryMock->mainResource
             ->setExternalState($externalState);
 

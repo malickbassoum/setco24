@@ -16,7 +16,6 @@ namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\SignatureBook\Port\ExternalStateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
@@ -88,8 +87,8 @@ interface AttachmentInterface
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
 
-    public function getExternalState(): ?ExternalStateInterface;
-    public function setExternalState(?ExternalStateInterface $externalState): self;
+    public function getExternalState(): array;
+    public function setExternalState(array $externalState): self;
     /**
      * @return int|null
      */

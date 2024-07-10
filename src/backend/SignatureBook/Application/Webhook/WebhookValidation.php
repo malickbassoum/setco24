@@ -20,7 +20,6 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use MaarchCourrier\SignatureBook\Domain\ExternalState;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\IdParapheurIsMissingProblem;
@@ -104,13 +103,13 @@ class WebhookValidation
             $signedResource->setSignatureDate(new DateTime($body['signatureState']['updatedDate']));
         }
 
-        $externalState = new ExternalState();
+        $externalState = [];
         if (array_key_exists('hasDigitalSignature', $body['signatureState'])) {
-            $externalState->setHasDigitalSignature($body['signatureState']['hasDigitalSignature']);
+            $externalState['hasDigitalSignature'] = ($body['signatureState']['hasDigitalSignature'] === 'true');
         }
 
         if (array_key_exists('hasStampSignature', $body['signatureState'])) {
-            $externalState->setHasStampSignature($body['signatureState']['hasStampSignature']);
+            $externalState['hasStampSignature'] = ($body['signatureState']['hasStampSignature'] === 'true');
         }
 
         $signedResource->setExternalState($externalState);
