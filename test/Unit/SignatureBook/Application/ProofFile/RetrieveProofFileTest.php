@@ -62,6 +62,30 @@ class RetrieveProofFileTest extends TestCase
         $this->expectException(PrivilegeForbiddenProblem::class);
         $this->retrieveProofFile->execute($this->resId, false);
     }
+
+    public function testCannotGetProofFileIfExternalIdNotFound(): void
+    {
+        $this->resourceToSignRepositoryMock->resourceInformations['external_id'] = null;
+        $this->expectException(ExternalIdNotFoundProblem::class);
+        $this->retrieveProofFile->execute($this->resId, false);
+    }
+
+    /**
+     * @return void
+     * @throws DocumentIsNotSignedProblem
+     * @throws ExternalIdNotFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotGetProofFileIfConfigNotFound(): void
+    {
+        $this->signatureBookConfigRepositoryMock->isFileLoaded = false;
+        $this->resourceToSignRepositoryMock->resourceInformations['external_id'] = '{"internalParapheur":20}';
+
+        $this->expectException(SignatureBookNoConfigFoundProblem::class);
+        $this->retrieveProofFile->execute($this->resId, false);
+    }
+
     /**
      * @return void
      * @throws ResourceDoesNotExistProblem
