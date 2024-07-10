@@ -165,7 +165,7 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 
         $workflow = [];
         foreach ($list as $item) {
-            $workflow []= ListInstance::createFromArray($item);
+            $workflow[] = ListInstance::createFromArray($item);
         }
 
         return $workflow;
