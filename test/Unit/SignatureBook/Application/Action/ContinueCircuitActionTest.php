@@ -16,17 +16,21 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use Exception;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Workflow\SignatureBookWorkflowServiceMock;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 
@@ -107,7 +111,14 @@ class ContinueCircuitActionTest extends TestCase
             $this->configLoaderMock,
             $this->mainResourceRepositoryMock,
             $this->visaWorkflowRepositoryMock,
-            true
+            true,
+            new UpdateWorkflowInSignatureBook(
+                $this->configLoaderMock,
+                new SignatureBookWorkflowServiceMock(),
+                new UserRepositoryMock(),
+                $this->mainResourceRepositoryMock,
+                new AttachmentRepositoryMock()
+            )
         );
     }
 

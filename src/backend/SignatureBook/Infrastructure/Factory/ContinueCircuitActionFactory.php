@@ -46,7 +46,7 @@ class ContinueCircuitActionFactory
         $mainResourceRepository = new MainResourceRepository($userRepository);
         $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
         $updateWorkflowInSignatureBook = new UpdateWorkflowInSignatureBook(
-            new SignatureServiceJsonConfigLoader(),
+            $signatureServiceConfigLoader,
             new SignatureBookWorkflowService(),
             $userRepository,
             $mainResourceRepository,
