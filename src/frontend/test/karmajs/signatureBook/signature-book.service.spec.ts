@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 import { NotificationService } from "@service/notification/notification.service";
@@ -91,25 +91,38 @@ describe('SignatureBook Service', () => {
         signatureBookService = TestBed.inject(SignatureBookService);
         httpCtl = TestBed.inject(HttpTestingController);
     });
+
     it('select a mail store resources to sign in service', fakeAsync(() => {
         signatureBookService.resetSelection();
         signatureBookService.toggleSelection(true, 1, 1, 1, 100);
+
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
+
         tick(300);
-        tick();
+
         expect(signatureBookService.selectedResources.length).toEqual(2);
         expect(signatureBookService.selectedMailsCount).toEqual(1);
+
+        flush();
     }));
+
     it('deselect a mail remove resources to sign stored in service', fakeAsync(() => {
         signatureBookService.resetSelection();
         signatureBookService.toggleSelection(true, 1, 1, 1, 100);
+
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
+
         tick();
+
         signatureBookService.toggleSelection(false, 1, 1, 1, 100);
+
         tick();
+
         expect(signatureBookService.selectedResources.length).toEqual(0);
         expect(signatureBookService.selectedMailsCount).toEqual(0);
+
+        flush();
     }));
 });
