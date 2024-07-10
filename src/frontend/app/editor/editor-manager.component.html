@@ -1,3 +1,6 @@
+<div *ngIf="loading || processing" class="loading" style="display:flex;height:100%;">
+    <mat-spinner style="margin:auto;"></mat-spinner>
+</div>
 <ng-container *ngIf="!loading && !onError">
     <app-onlyoffice-viewer
             *ngIf="editor.mode === 'onlyoffice'"
@@ -49,6 +52,15 @@
             (triggerCloseEditor)="processError.emit(true)"
             (triggerModifiedDocument)="modified = true"
     ></app-java-editor>
+    <button *ngIf="modified && ['collaboraOnline', 'onlyoffice'].indexOf(editor.mode) > -1"
+        mat-fab
+        class="save-modifications"
+        color="accent"
+        [disabled]="processing"
+        [title]="'lang.saveModifications' | translate"
+        (click)="saveFile()">
+        <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
+    </button>
     <div mat-dialog-actions class="actions">
         <button mat-raised-button  color="primary"
             [disabled]="!modified || processing"
@@ -63,5 +75,4 @@
                 {{ 'lang.cancel' | translate }}
         </button>
     </div>
-
 </ng-container>

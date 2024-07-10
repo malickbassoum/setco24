@@ -13,7 +13,7 @@ import {
     ResourceFileInterface, SharepointConfig
 } from "@models/editor-manager.model";
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 
 
 @Component({
@@ -57,13 +57,13 @@ export class EditorManagerComponent implements OnInit {
         private authService: AuthService,
     ) { }
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.setEditor();
         await this.loadResource();
         this.loading = false;
     }
 
-    setEditor() {
+    setEditor(): void {
         if (this.headerService.user.preferences.documentEdition === 'java') {
             this.editor = new JavaEditorConfig({
                 options: {
@@ -125,7 +125,7 @@ export class EditorManagerComponent implements OnInit {
         })
     }
 
-    base64ToArrayBuffer(base64: string) {
+    base64ToArrayBuffer(base64: string): ArrayBuffer {
         const binary_string = window.atob(base64);
         const len = binary_string.length;
         const bytes = new Uint8Array(len);
@@ -135,13 +135,12 @@ export class EditorManagerComponent implements OnInit {
         return bytes.buffer;
     }
 
-    setOnError() {
+    setOnError(): void {
         this.onError = true;
         this.processError.emit(true);
     }
 
-
-    saveFile() {
+    saveFile(): void {
         this.processing = true;
         this.editorComp?.getFile().pipe(
             take(1),
@@ -185,7 +184,17 @@ export class EditorManagerComponent implements OnInit {
         }
     }
 
-    openConfirmModification() {
-        return this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.confirm'), msg: this.translate.instant('lang.saveModifiedData'), buttonValidate: this.translate.instant('lang.yes'), buttonCancel: this.translate.instant('lang.no') } });
+    openConfirmModification(): MatDialogRef<ConfirmComponent> {
+        return this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: this.translate.instant('lang.confirm'),
+                msg: this.translate.instant('lang.saveModifiedData'),
+                buttonValidate: this.translate.instant('lang.yes'),
+                buttonCancel: this.translate.instant('lang.no')
+            }
+        });
     }
 }
