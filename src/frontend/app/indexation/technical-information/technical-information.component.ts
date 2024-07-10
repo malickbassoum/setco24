@@ -134,5 +134,6 @@ export class TechnicalInformationComponent implements OnInit {
         return Object.keys(this.customsData).length === 0;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     originalOrder = (a: KeyValue<string, any>, b: KeyValue<string, any>): number => 0;
 }
