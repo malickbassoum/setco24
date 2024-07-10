@@ -279,7 +279,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
                     break;
                 case 'external_state':
-                    $attachment->setExternalState(json_decode($value,true));
+                    $attachment->setExternalState(json_decode($value, true));
                     break;
                 default:
                     break;

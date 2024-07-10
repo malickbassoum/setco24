@@ -64,7 +64,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                     $attachment->setExternalDocumentId($externalId);
                     break;
                 case 'external_state':
-                    $attachment->setExternalState($value);
+                    $attachment->setExternalState(json_decode($value,true));
                     break;
                 default :
                     break;
