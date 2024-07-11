@@ -100,7 +100,7 @@ export class EditorManagerComponent implements OnInit {
             return this.http.get(resourceUrl).pipe(
                 tap((data: any) => {
                     if (data.extension === 'pdf') {
-                        this.notificationService.error(`Can't edit this file format: ${data.extension}`);
+                        this.notificationService.error(this.translate.instant('lang.cannotEditFile'));
                         this.setOnError();
                         resolve(false);
                     }
