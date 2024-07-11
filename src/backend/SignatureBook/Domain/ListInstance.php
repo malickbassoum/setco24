@@ -140,7 +140,7 @@ class ListInstance implements ListInstanceInterface
         return $this;
     }
 
-    public function getSignatory(): bool
+    public function isSignatory(): bool
     {
         return $this->signatory;
     }

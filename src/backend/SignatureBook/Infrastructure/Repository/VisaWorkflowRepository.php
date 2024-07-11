@@ -121,27 +121,6 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
         ]);
     }
 
-    public function hasAnElectronicStepValidated(MainResourceInterface $mainResource): bool
-    {
-        $result = ListInstanceModel::get([
-            'select'  => ['1'],
-            'where'   => [
-                'res_id = ?',
-                'item_type = ?',
-                'item_mode = ?',
-                'difflist_type = ?',
-                'process_date IS NOT NULL',
-                'signatory = ?',
-                'requested_signature = ?'
-            ],
-            'data'    => [$mainResource->getResId(), 'user_id', 'sign', 'VISA_CIRCUIT', 'true', 'true'],
-            'orderBy' => ['listinstance_id DESC'],
-            'limit'   => 1
-        ]);
-
-        return empty($result);
-    }
-
     /**
      * @param MainResourceInterface $mainResource
      *

@@ -23,6 +23,6 @@ interface ListInstanceInterface
     public function setRequestedSignature(bool $requestedSignature): ListInstanceInterface;
     public function getProcessDate(): ?\DateTimeInterface;
     public function setProcessDate(\DateTimeInterface $processDate): ListInstanceInterface;
-    public function getSignatory(): bool;
+    public function isSignatory(): bool;
     public function setSignatory(bool $signatory): ListInstanceInterface;
 }

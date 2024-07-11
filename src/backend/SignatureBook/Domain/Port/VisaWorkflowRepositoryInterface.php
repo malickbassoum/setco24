@@ -27,8 +27,6 @@ interface VisaWorkflowRepositoryInterface
     public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool;
     public function getCurrentStepByMainResource(MainResourceInterface $mainResource): ?ListInstanceInterface;
     public function updateListInstance(ListInstanceInterface $listInstance, array $values): void;
-    public function hasAnElectronicStepValidated(MainResourceInterface $mainResource): bool;
-
     /**
      * @param MainResourceInterface $mainResource
      *

@@ -14,23 +14,21 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
+use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
-use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\User\Problem\UserIsNotSyncInSignatureBookProblem;
-use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\Workflow\UpdateWorkflowInSignatureBookInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
+use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 
 class ContinueCircuitAction
 {
@@ -41,7 +39,7 @@ class ContinueCircuitAction
      * @param MainResourceRepositoryInterface $mainResourceRepository
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param bool $isNewSignatureBookEnabled
-     * @param UpdateWorkflowInSignatureBook $updateWorkflowInSignatureBook
+     * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -50,7 +48,7 @@ class ContinueCircuitAction
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly bool $isNewSignatureBookEnabled,
-        private readonly UpdateWorkflowInSignatureBook $updateWorkflowInSignatureBook
+        private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
     ) {
     }
 
@@ -65,11 +63,6 @@ class ContinueCircuitAction
      * @throws NoDocumentsInSignatureBookForThisId
      * @throws SignatureBookNoConfigFoundProblem
      * @throws SignatureNotAppliedProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws UserDoesNotExistProblem
-     * @throws UserIsNotSyncInSignatureBookProblem
-     * @throws CheckWorkflowExistenceInSignatureBookProblem
-     * @throws CouldNotUpdateWorkflowInSignatureBookProblem
      */
     public function execute(int $resId, array $data, array $note): bool
     {
@@ -86,147 +79,166 @@ class ContinueCircuitAction
             throw new CurrentTokenIsNotFoundProblem();
         }
 
-        // get if a user sign electronically before
-        // and check an electronic signature was before and current step has no electronic check
-        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-        if (
-            !$this->visaWorkflowRepository->hasAnElectronicStepValidated($mainResource) &&
-            empty($data['digitalCertificate'])
-        ) {
-            // if true : get, change and update current workflow for all documents
-            $workflowList = $this->visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
-
-            // only change the current step but keep the others
-            $listInstancesForSignatureBook = [];
-            foreach ($workflowList as $key => $workflow) {
-                $listInstancesForSignatureBook[$mainResource->getResId()][$key] = [
-                    'item_id'   => $workflow->getItemId(),
-                    'item_mode' => $workflow->getItemMode()->value
-                ];
-                if ($key === 0) {
-                    $listInstancesForSignatureBook[$mainResource->getResId()][$key]['item_mode'] = Mode::VISA->value;
-                }
-            }
-
-            // send the update workflow
-            $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
+        if (!isset($data[$resId])) {
+            throw new NoDocumentsInSignatureBookForThisId();
         }
 
+        foreach ($data[$resId] as $document) {
+            $isUserSignatory = false;
 
-        if (isset($data[$resId])) {
-            foreach ($data[$resId] as $document) {
-                $isUserSignatory = false;
+            $missingData = [];
 
-                $missingData = [];
+            if (!empty($data['digitalCertificate'])) {
+                $isUserSignatory = true;
+                $requiredData = [
+                    'resId',
+                    'documentId',
+                    'hashSignature',
+                    'certificate',
+                    'signatureContentLength',
+                    'signatureFieldName',
+                    'cookieSession'
+                ];
 
-                if (!empty($data['digitalCertificate'])) {
+                foreach ($requiredData as $requiredDatum) {
+                    if (empty($document[$requiredDatum])) {
+                        $missingData[] = $requiredDatum;
+                    }
+                }
+
+                if (!empty($missingData)) {
+                    throw new DataToBeSentToTheParapheurAreEmptyProblem($missingData);
+                }
+
+                $document['documentId'] = intval($document['documentId'] ?? 0);
+
+                $resourceToSign = [
+                    'resId' => $document['resId']
+                ];
+
+                if (isset($document['isAttachment']) && $document['isAttachment']) {
+                    $resourceToSign['resIdMaster'] = $resId;
+                }
+
+                $applySuccess = $this->signatureService
+                    ->setConfig($signatureBook)
+                    ->applySignature(
+                        $document['documentId'],
+                        $document['hashSignature'],
+                        $document['signatures'] ?? [],
+                        $document['certificate'],
+                        $document['signatureContentLength'],
+                        $document['signatureFieldName'],
+                        $document['tmpUniqueId'] ?? null,
+                        $accessToken,
+                        $document['cookieSession'],
+                        $resourceToSign
+                    );
+            } else {
+                $requiredData = [
+                    'resId',
+                    'documentId'
+                ];
+
+                foreach ($requiredData as $requiredDatum) {
+                    if (empty($document[$requiredDatum])) {
+                        $missingData[] = $requiredDatum;
+                    }
+                }
+
+                if (!empty($missingData)) {
+                    throw new DataToBeSentToTheParapheurAreEmptyProblem($missingData);
+                }
+
+                $document['documentId'] = intval($document['documentId'] ?? 0);
+
+                $resourceToSign = [
+                    'resId' => $document['resId']
+                ];
+
+                if (isset($document['isAttachment']) && $document['isAttachment']) {
+                    $resourceToSign['resIdMaster'] = $resId;
+                }
+
+                if (!empty($document['signatures'])) {
                     $isUserSignatory = true;
-                    $requiredData = [
-                        'resId',
-                        'documentId',
-                        'hashSignature',
-                        'certificate',
-                        'signatureContentLength',
-                        'signatureFieldName',
-                        'cookieSession'
-                    ];
+                }
 
-                    foreach ($requiredData as $requiredDatum) {
-                        if (empty($document[$requiredDatum])) {
-                            $missingData[] = $requiredDatum;
+                // Update the current step from signatory to validator
+                // If user is a signatory and have no digital certificate selected
+                $mainResource = (new MainResource())
+                    ->setResId($resId)
+                    ->setExternalDocumentId($document['documentId']);
+                $currentStep = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
+
+                if (
+                    $currentStep !== null &&
+                    $currentStep->getItemType() == 'user_id' &&
+                    !$currentStep->isSignatory() &&
+                    $currentStep->isRequestedSignature() &&
+                    $currentStep->getItemMode() === Mode::SIGN
+                ) {
+                    // if true : get, change and update current workflow for all documents
+                    $workflowList = $this->visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+
+                    // only change the current step but keep the others
+                    $listInstancesForSignatureBook = [];
+                    foreach ($workflowList as $key => $workflow) {
+                        $listInstancesForSignatureBook[$mainResource->getResId()][$key] = [
+                            'item_id'   => $workflow->getItemId(),
+                            'item_mode' => $workflow->getItemMode()->value
+                        ];
+                        if ($key === 0) {
+                            $listInstancesForSignatureBook[$mainResource->getResId()][$key]['item_mode'] = Mode::VISA->value;
                         }
                     }
 
-                    if (!empty($missingData)) {
-                        throw new DataToBeSentToTheParapheurAreEmptyProblem($missingData);
-                    }
-
-                    $document['documentId'] = intval($document['documentId'] ?? 0);
-
-                    $resourceToSign = [
-                        'resId' => $document['resId']
-                    ];
-
-                    if (isset($document['isAttachment']) && $document['isAttachment']) {
-                        $resourceToSign['resIdMaster'] = $resId;
-                    }
-
-                    $applySuccess = $this->signatureService
-                        ->setConfig($signatureBook)
-                        ->applySignature(
-                            $document['documentId'],
-                            $document['hashSignature'],
-                            $document['signatures'] ?? [],
-                            $document['certificate'],
-                            $document['signatureContentLength'],
-                            $document['signatureFieldName'],
-                            $document['tmpUniqueId'] ?? null,
-                            $accessToken,
-                            $document['cookieSession'],
-                            $resourceToSign
+                    // which signature book resource to apply the update
+                    if (empty($document['isAttachment'] ?? false)) {
+                        $resourceToUpdate = SignatureBookResource::createFromMainResource($mainResource);
+                    } else {
+                        $resourceToUpdate = SignatureBookResource::createFromAttachment(
+                            (new Attachment())
+                                ->setResId($document['resId'])
+                                ->setMainResource($mainResource)
+                                ->setExternalDocumentId($document['documentId'])
                         );
-                } else {
-                    $requiredData = [
-                        'resId',
-                        'documentId'
-                    ];
-
-                    foreach ($requiredData as $requiredDatum) {
-                        if (empty($document[$requiredDatum])) {
-                            $missingData[] = $requiredDatum;
-                        }
                     }
 
-                    if (!empty($missingData)) {
-                        throw new DataToBeSentToTheParapheurAreEmptyProblem($missingData);
-                    }
-
-                    $document['documentId'] = intval($document['documentId'] ?? 0);
-
-                    $resourceToSign = [
-                        'resId' => $document['resId']
-                    ];
-
-                    if (isset($document['isAttachment']) && $document['isAttachment']) {
-                        $resourceToSign['resIdMaster'] = $resId;
-                    }
-
-                    if (!empty($document['signatures'])) {
-                        $isUserSignatory = true;
-                    }
-
-                    $applySuccess = $this->signatureService
-                        ->setConfig($signatureBook)
-                        ->applySignature(
-                            $document['documentId'],
-                            $document['hashSignature'] ?? null,
-                            $document['signatures'] ?? [],
-                            $document['certificate'] ?? null,
-                            $document['signatureContentLength'] ?? null,
-                            $document['signatureFieldName'] ?? null,
-                            $document['tmpUniqueId'] ?? null,
-                            $accessToken,
-                            $document['cookieSession'] ?? null,
-                            $resourceToSign
-                        );
+                    // send the update workflow
+                    $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook, [$resourceToUpdate]);
                 }
 
-                if ($isUserSignatory) {
-                    $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-                    $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
-                    $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
-                }
 
-                if (is_array($applySuccess)) {
-                    $error = $applySuccess['errors'];
-                    if (!empty($applySuccess['context'])) {
-                        $error .= " (Message = " . $applySuccess['context']['message'] . ")";
-                    }
-                    throw new SignatureNotAppliedProblem($error);
-                }
+                $applySuccess = $this->signatureService
+                    ->setConfig($signatureBook)
+                    ->applySignature(
+                        $document['documentId'],
+                        $document['hashSignature'] ?? null,
+                        $document['signatures'] ?? [],
+                        $document['certificate'] ?? null,
+                        $document['signatureContentLength'] ?? null,
+                        $document['signatureFieldName'] ?? null,
+                        $document['tmpUniqueId'] ?? null,
+                        $accessToken,
+                        $document['cookieSession'] ?? null,
+                        $resourceToSign
+                    );
             }
-        } else {
-            throw new NoDocumentsInSignatureBookForThisId();
+
+            if ($isUserSignatory) {
+                $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+                $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
+                $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
+            }
+
+            if (is_array($applySuccess)) {
+                $error = $applySuccess['errors'];
+                if (!empty($applySuccess['context'])) {
+                    $error .= " (Message = " . $applySuccess['context']['message'] . ")";
+                }
+                throw new SignatureNotAppliedProblem($error);
+            }
         }
 
         return true;
