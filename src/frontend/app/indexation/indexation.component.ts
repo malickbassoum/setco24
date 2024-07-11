@@ -144,7 +144,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                         label: action.label,
                         component: action.component,
                         enabled: action.enabled,
-                        default: index === 0 ? true : false,
+                        default: index === 0,
                         categoryUse: action.categories
                     }));
                     return data;
@@ -284,11 +284,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                 };
             }
         }
-        if (action.categoryUse.indexOf(this.indexingForm.getCategory()) > -1) {
-            return true;
-        } else {
-            return false;
-        }
+        return action.categoryUse.indexOf(this.indexingForm.getCategory()) > -1;
     }
 
     hasActions() {

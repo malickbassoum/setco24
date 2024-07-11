@@ -68,10 +68,10 @@ abstract class ResModelAbstract
 
     /**
      * @param array $args
-     * @return array|mixed
+     * @return array
      * @throws Exception
      */
-    public static function getById(array $args)
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);

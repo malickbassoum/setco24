@@ -123,10 +123,10 @@
                         <mat-icon class="fa fa-trash" color="warn"></mat-icon>
                         <span>{{'lang.removeFile' | translate}}</span>
                     </button>
-                    <button mat-menu-item *ngIf="!loading && resId !== null && file?.subinfos?.signedDocVersions && signatureBookService.config.isNewInternalParaph"
+                    <button mat-menu-item *ngIf="!loading && resId !== null && file?.subinfos?.signedDocVersions && signatureBookService.config.isNewInternalParaph && privilegeService.hasCurrentUserPrivilege('download_proof_file')"
                         [title]="'lang.downloadProof' | translate"
                         [disabled]="downloadingProof"
-                        (click)="$event.stopPropagation(); downloadProof(resId)">
+                        (click)="$event.stopPropagation(); downloadProof({resId: resId, chrono: chrono})">
                         <mat-icon color="primary" class="fas fa-award" style="font-size: 17px;"></mat-icon>
                         <span style="white-space: pre-wrap;">{{'lang.downloadProof' | translate}}</span>
                     </button>

@@ -1,4 +1,4 @@
-import { AttachmentInterface } from "@models/attachment.model";
+import { Attachment, AttachmentInterface } from "@models/attachment.model";
 
 export interface StampInterface {
     /**
@@ -58,4 +58,35 @@ export class SelectedAttachment implements SelectedAttachmentInterface {
             Object.assign(this, json);
         }
     }
+}
+
+export interface  SignatureBookContentHeaderInterface {
+    typistId: number;
+    typistLabel: string;
+    creationDate: string;
+    format: string;
+    version: number;
+}
+
+export class SignatureBookContentHeader implements SignatureBookContentHeaderInterface {
+    typistId: number = null;
+    typistLabel: string = '';
+    creationDate: string = '';
+    format: string = '';
+    version: number = null;
+
+    constructor(json = null) {
+        if (json) {
+            Object.assign(this, json)
+        }
+    }
+}
+
+/**
+ * Formated response for initDocuments() from signature-book.service
+ */
+export interface SignatureBookDataReturnInterface {
+    resourcesToSign: Attachment[],
+    resourcesAttached: Attachment[],
+    canUpdateResources: boolean;
 }

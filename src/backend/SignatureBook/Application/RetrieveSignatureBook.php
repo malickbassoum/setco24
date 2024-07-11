@@ -32,6 +32,17 @@ use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 
 class RetrieveSignatureBook
 {
+    /**
+     * @param MainResourceRepositoryInterface $mainResourceRepository
+     * @param CurrentUserInterface $currentUser
+     * @param MainResourcePerimeterCheckerInterface $mainResourceAccessControl
+     * @param SignatureBookRepositoryInterface $signatureBookRepository
+     * @param SignatureMainDocumentRepositoryInterface $signatureMainDocument
+     * @param ConvertPdfServiceInterface $convertPdfService
+     * @param AttachmentRepositoryInterface $attachmentRepository
+     * @param PrivilegeCheckerInterface $privilegeChecker
+     * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
+     */
     public function __construct(
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly CurrentUserInterface $currentUser,
@@ -47,11 +58,10 @@ class RetrieveSignatureBook
 
     /**
      * @param int $resId
-     *
      * @return SignatureBook
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
-     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
      */
     public function getSignatureBook(int $resId): SignatureBook
     {

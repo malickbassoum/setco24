@@ -1,13 +1,4 @@
-<div *ngIf="documentData" class="title-container"
-    [title]="getTitle()">
-    <i
-        class="far fa-plus-square"
-        [title]="'lang.showInformationsBlock' | translate"
-        style="cursor: pointer"
-    ></i>
-    <span class="subject">{{getLabel()}}</span>
-    <small class="subSubject">{{documentData?.typeLabel}}</small>
-</div>
+<app-maarch-sb-information *ngIf="!loading" [position]="position" [documentData]="documentData"></app-maarch-sb-information>
 <div class="sbContent-container">
     <div *ngIf="loading" class="loading">
         <mat-spinner style="margin:auto;"></mat-spinner>

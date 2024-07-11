@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
-class ListInstance
+use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
+
+class ListInstance implements ListInstanceInterface
 {
     private int $listInstanceId;
     private int $resId;
@@ -22,6 +24,7 @@ class ListInstance
     private int $itemId;
     private string $itemType;
     private bool $requestedSignature;
+    private bool $signatory;
     private ?\DateTimeInterface $processDate;
 
     public function getListInstanceId(): int
@@ -99,5 +102,16 @@ class ListInstance
     {
         $this->processDate = $processDate;
         return $this;
+    }
+
+    public function setSignatory(bool $signatory): ListInstance
+    {
+        $this->signatory = $signatory;
+        return $this;
+    }
+
+    public function getSignatory(): bool
+    {
+        return $this->signatory;
     }
 }

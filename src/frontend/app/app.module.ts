@@ -167,8 +167,17 @@ import { ResourcesListComponent } from './signatureBook/resourcesList/resources-
 import { SignatureBookHeaderComponent } from './signatureBook/header/signature-book-header.component';
 import { ContinueVisaCircuitActionNewSbComponent } from './actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
 import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
+import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
 import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
+import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
+import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import {
+    MaarchSbInformationComponent
+} from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
+import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
+import { JavaEditorComponent } from "@plugins/java-editor/java-editor.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -259,6 +268,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         MaarchSbTabsComponent,
         MaarchSbContentComponent,
         MaarchSbTabsComponent,
+        MaarchSbInformationComponent,
         VisaWorkflowModalComponent,
         DevLangComponent,
         DevToolComponent,
@@ -328,7 +338,14 @@ export class MyHammerConfig extends HammerGestureConfig {
         SignatureBookHeaderComponent,
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
-        ResourceToolbarComponent
+        RagtimeBridgeComponent,
+        RagtimeButtonComponent,
+        ResourceToolbarComponent,
+        ResourceToolbarComponent,
+        DashboardResumeComponent,
+        EditorManagerComponent,
+        EditorManagerModalComponent,
+        JavaEditorComponent
     ],
     exports: [
         SharedModule

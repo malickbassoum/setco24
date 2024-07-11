@@ -9,19 +9,22 @@ import { catchError, map, of, tap } from "rxjs";
 import { mapAttachment } from "./signature-book.utils";
 import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { SelectedAttachment } from "@models/signature-book.model";
-import { DatePipe } from "@angular/common";
 import { TranslateService } from "@ngx-translate/core";
+import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
+import { FunctionsService } from "@service/functions.service";
 
 @Injectable({
     providedIn: 'root'
 })
 export class SignatureBookService {
-
+    canUpdateResources: boolean = false;
     toolBarActive: boolean = false;
     resourcesListIds: number[] = [];
     docsToSign: Attachment[] = [];
     basketLabel: string = '';
     config: SignatureBookConfig = new SignatureBookConfig();
+
+    isCurrentResourceSelected: boolean = false;
 
     selectedAttachment: SelectedAttachment = new SelectedAttachment();
 
@@ -29,16 +32,26 @@ export class SignatureBookService {
 
     selectedResources: Attachment[] = [];
 
-    selectedResourceCount: number = 0;
+    selectedMailsCount: number = 0;
+
+    basketGroupActions: BasketGroupListActionInterface[] = [];
 
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
         private filtersListService: FiltersListService,
         private headerService: HeaderService,
-        private datePipe: DatePipe,
-        private translate: TranslateService
+        private translate: TranslateService,
+        private functions: FunctionsService
     ) {}
+
+    resetSelection(): void {
+        this.isCurrentResourceSelected = false;
+        this.selectedAttachment = new SelectedAttachment();
+        this.selectedDocToSign = new SelectedAttachment();
+        this.selectedResources = [];
+        this.selectedMailsCount = 0;
+    }
 
     getInternalSignatureBookConfig(): Promise<SignatureBookConfigInterface | null> {
         return new Promise((resolve) => {
@@ -66,7 +79,11 @@ export class SignatureBookService {
                     // Mapping resources attached as annex
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
-                    return { resourcesToSign: resourcesToSign, resourcesAttached: resourcesAttached };
+                    const otherData = data;
+                    delete otherData.resourcesAttached;
+                    delete otherData.resourcesToSign;
+
+                    return { resourcesToSign: resourcesToSign, resourcesAttached: resourcesAttached, ...otherData };
                 }),
                 tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
                     resolve(data);
@@ -86,10 +103,15 @@ export class SignatureBookService {
             const filters: string = this.filtersListService.getUrlFilters();
 
             this.http.get(`../rest/resourcesList/users/${userId}/groups/${groupId}/baskets/${basketId}?limit=${limit}&offset=${offset}${filters}`).pipe(
-                map((data: any) => {
-                    this.resourcesListIds = data.allResources;
-                    this.basketLabel = data.basketLabel;
-                    const resourcesList: ResourcesList[] = data.resources.map((resource: any) => new ResourcesList({
+                map((result: any) => {
+                    this.resourcesListIds = result.allResources;
+                    this.basketLabel = result.basketLabel;
+
+                    if (result.defaultAction.data?.actions?.length > 0) {
+                        this.basketGroupActions = JSON.parse(JSON.stringify(result.defaultAction.data.actions));
+                    }
+
+                    const resourcesList: ResourcesList[] = result.resources.map((resource: any) => new ResourcesList({
                         resId: resource.resId,
                         subject: resource.subject,
                         chrono: resource.chrono,
@@ -150,16 +172,19 @@ export class SignatureBookService {
         ).subscribe();
     }
 
-    downloadProof(resId: number, isAttachment: boolean): Promise<boolean> {
+    downloadProof(data: {resId: number, chrono: string}, isAttachment: boolean): Promise<boolean> {
         const type: string = isAttachment ? 'attachments' : 'resources';
         return new Promise((resolve) => {
-            this.http.get(`../rest/${type}/${resId}/proofSignature`, { responseType: 'blob' as 'json' })
+            this.http.get(`../rest/${type}/${data.resId}/proofSignature`, { responseType: 'blob' as 'json' })
                 .pipe(
-                    tap((data: any) => {
-                        const today = new Date();
-                        const filename = 'proof_' + resId + '_' + this.datePipe.transform(today, 'dd-MM-y') + '.' + data.type.replace('application/', '');
+                    tap((result: any) => {
+                        let chronoOrResId: string = data.resId.toString();
+                        if (!this.functions.empty(data.chrono)) {
+                            chronoOrResId = data.chrono.replace(/\//g, '_');
+                        }
+                        const filename = 'proof_' + chronoOrResId + '.' + result.type.replace('application/', '');
                         const downloadLink = document.createElement('a');
-                        downloadLink.href = window.URL.createObjectURL(data);
+                        downloadLink.href = window.URL.createObjectURL(result);
                         downloadLink.setAttribute('download', filename);
                         document.body.appendChild(downloadLink);
                         downloadLink.click();
@@ -188,7 +213,12 @@ export class SignatureBookService {
         } else {
             this.selectedResources = this.selectedResources.filter((doc: Attachment) => doc.resIdMaster !== resId);
         }
+        this.selectedMailsCount = [...new Set(this.selectedResources.map((attach: Attachment) => attach.resIdMaster))].length;
         return true;
+    }
+
+    isSelectedResource(resId: number): boolean {
+        return this.selectedResources.find((doc: Attachment) => doc.resIdMaster === resId) !== undefined;
     }
 
     getAllDocsToSign(): Attachment[] {

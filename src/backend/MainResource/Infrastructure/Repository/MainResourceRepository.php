@@ -16,10 +16,12 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 
+use Convert\models\AdrModel;
+use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -27,8 +29,11 @@ use Resource\models\ResModel;
 
 class MainResourceRepository implements MainResourceRepositoryInterface
 {
+    /**
+     * @param UserRepositoryInterface $userRepository
+     */
     public function __construct(
-        private readonly UserFactoryInterface $userFactory
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
@@ -40,18 +45,24 @@ class MainResourceRepository implements MainResourceRepositoryInterface
      */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
-        $resource = ResModel::getById(['resId'  => $resId, 'select' => ['*']]);
+        $resource = ResModel::getById(['resId' => $resId, 'select' => ['*']]);
 
         if (empty($resource)) {
             return null;
         }
 
-        $typist = $this->userFactory->createUserFromArray(['id' => $resource['typist']]);
+        $typist = $this->userRepository->getUserById((int)$resource['typist']);
 
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '');
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
+        $checkExternalDocumentId = json_decode($resource['external_id'], true);
+        $externalDocumentId = null;
+
+        if (!empty($checkExternalDocumentId)) {
+            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+        }
 
         return (new MainResource())
             ->setResId($resId)
@@ -59,6 +70,23 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setChrono($resource['alt_identifier'])
             ->setTypist($typist)
             ->setDocument($document)
-            ->setIntegration($integration);
+            ->setIntegration($integration)
+            ->setExternalDocumentId($externalDocumentId)
+            ->setIntegration($integration)
+            ->setVersion($resource['version'])
+            ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
+            ->setModificationDate(new DateTimeImmutable($resource['modification_date']));
+    }
+
+    public function isMainResourceSigned(MainResourceInterface $mainResource): bool
+    {
+        $signedDocument = AdrModel::getDocuments([
+            'select' => ['id'],
+            'where'  => ['res_id = ?', 'type = ?'],
+            'data'   => [$mainResource->getResId(), 'SIGN'],
+            'limit'  => 1
+        ]);
+
+        return (!empty($signedDocument));
     }
 }

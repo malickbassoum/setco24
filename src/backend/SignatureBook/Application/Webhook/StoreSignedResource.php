@@ -14,8 +14,11 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
@@ -23,33 +26,72 @@ class StoreSignedResource
 {
     public function __construct(
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
-        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService
+        private readonly StoreSignedResourceServiceInterface $storeSignedResourceService,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository
     ) {
     }
+
 
     public function store(SignedResource $signedResource): int
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
-            $attachment = $this->resourceToSignRepository->getAttachmentInformations($signedResource->getResIdSigned());
-            $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment);
-            $this->resourceToSignRepository->updateAttachementStatus($signedResource->getResIdSigned());
-            $this->resourceToSignRepository->setAttachmentExternalId(
-                $signedResource->getResIdSigned(),
-                $signedResource->getId()
+            $attachment = $this->attachmentRepository->getAttachmentByResId($signedResource->getResIdSigned());
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdMaster());
+
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
+
+            $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
+
+            $externalId = [
+                'internalParapheur' => $signedResource->getId()
+            ];
+            $attachment = $this->attachmentRepository->updateAttachment(
+                $attachment,
+                ['external_id' => json_encode($externalId)]
             );
+
+            if ($isLastStepVisa) {
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'SIGN']);
+            } else {
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'OBS']);
+
+                $newAttachment = $this->attachmentRepository->getAttachmentByResId($id);
+                $this->attachmentRepository->updateAttachment($newAttachment, ['relation' => $attachment->getRelation() + 1]);
+
+                $externalId = [
+                    'internalParapheur' => $attachment->getExternalDocumentId()
+                ];
+                $this->attachmentRepository->updateAttachment(
+                    $newAttachment,
+                    ['external_id' => json_encode($externalId)]
+                );
+            }
         } else { //pour les resources
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($signedResource->getResIdSigned());
+            $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
+
             $storeResource = $this->storeSignedResourceService->storeResource($signedResource);
             if (!empty($storeResource['errors'])) {
                 throw new StoreResourceProblem($storeResource['errors']);
             } else {
-                $this->resourceToSignRepository->createSignVersionForResource(
-                    $signedResource->getResIdSigned(),
-                    $storeResource
-                );
+                if ($isLastStepVisa) {
+                    $this->resourceToSignRepository->createSignVersionForResource(
+                        $signedResource->getResIdSigned(),
+                        $storeResource
+                    );
+                } else {
+                    $this->resourceToSignRepository->createIntermediateSignedVersionForResource(
+                        $signedResource->getResIdSigned(),
+                        $storeResource
+                    );
+                }
                 $this->resourceToSignRepository->setResourceExternalId(
                     $signedResource->getResIdSigned(),
                     $signedResource->getId()
                 );
+
                 $id = $signedResource->getResIdSigned();
             }
         }

@@ -18,8 +18,25 @@ use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
 interface SignatureServiceInterface
 {
+    /**
+     * @param SignatureBookServiceConfig $config
+     * @return SignatureServiceInterface
+     */
     public function setConfig(SignatureBookServiceConfig $config): SignatureServiceInterface;
 
+    /**
+     * @param int $documentId
+     * @param string|null $hashSignature
+     * @param array|null $signatures
+     * @param string|null $certificate
+     * @param string|null $signatureContentLength
+     * @param string|null $signatureFieldName
+     * @param string|null $tmpUniqueId
+     * @param string $accessToken
+     * @param string|null $cookieSession
+     * @param array $resourceToSign
+     * @return array|bool
+     */
     public function applySignature(
         int $documentId,
         ?string $hashSignature,
@@ -33,5 +50,12 @@ interface SignatureServiceInterface
         array $resourceToSign
     ): array|bool;
 
+    /**
+     * @param string $accessToken
+     * @param string $urlRetrieveDoc
+     * @return array
+     */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array;
+
+    public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool;
 }

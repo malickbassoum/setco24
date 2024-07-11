@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Group Controller
+ * @author dev@maarch.org
+ */
+
 namespace Group\controllers;
 
 use Action\models\ActionModel;
@@ -8,6 +20,15 @@ use Entity\models\EntityModel;
 use Exception;
 use Group\models\PrivilegeModel;
 use Group\models\GroupModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Group\Domain\Group;
+use MaarchCourrier\SignatureBook\Domain\Problem\GroupCreateInSignatureBookFailedProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\GroupUpdateInSignatureBookFailedProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\ReassignUsersToGroupInSignatoryBookFactory;
+use MaarchCourrier\User\Domain\User;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -35,6 +56,7 @@ class GroupController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -62,6 +84,7 @@ class GroupController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $aArgs): Response
     {
@@ -81,6 +104,10 @@ class GroupController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws GroupCreateInSignatureBookFailedProblem
+     * @throws GroupUpdateInSignatureBookFailedProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws Exception
      */
     public function create(Request $request, Response $response): Response
     {
@@ -111,12 +138,29 @@ class GroupController
             return $response->withStatus(400)->withJson(['errors' => _INVALID_CLAUSE]);
         }
 
+        $env = new Environment();
+        $externalId = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $group = (new Group())
+                ->setLabel($data['group_desc'])
+                ->setExternalId(null);
+
+            $createGroupFactory = new CreateAndUpdateGroupInSignatoryBookFactory();
+            $createGroup = $createGroupFactory->create();
+            $group = $createGroup->createAndUpdateGroup($group);
+            $externalId = [
+                'external_id ' => json_encode($group->getExternalId()),
+            ];
+        }
+
         GroupModel::create(
             [
                 'groupId'     => $data['group_id'],
                 'description' => $data['group_desc'],
                 'clause'      => $data['security']['where_clause'],
-                'comment'     => $data['security']['maarch_comment'] ?? null
+                'comment'     => $data['security']['maarch_comment'] ?? null,
+                'external_id' => $externalId['external_id '] ?? '{}'
             ]
         );
 
@@ -133,6 +177,10 @@ class GroupController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws GroupCreateInSignatureBookFailedProblem
+     * @throws GroupUpdateInSignatureBookFailedProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws Exception
      */
     public function update(Request $request, Response $response, array $aArgs): Response
     {
@@ -140,7 +188,7 @@ class GroupController
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
-        $group = GroupModel::getById(['id' => $aArgs['id']]);
+        $group = GroupModel::getById(['id' => $aArgs['id'], 'select' => ['external_id', 'group_id']]);
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
@@ -160,8 +208,22 @@ class GroupController
             return $response->withStatus(400)->withJson(['errors' => _INVALID_CLAUSE]);
         }
 
+        $env = new Environment();
+        $externalId = json_decode($group['external_id'], true);
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $groupToUpdate = (new Group())
+                ->setLabel($data['description'])
+                ->setExternalId($externalId);
+
+            $createGroupFactory = new CreateAndUpdateGroupInSignatoryBookFactory();
+            $createGroup = $createGroupFactory->create();
+            $createGroup->createAndUpdateGroup($groupToUpdate);
+            $externalId = $groupToUpdate->getExternalId();
+        }
+
         GroupModel::update([
-            'set'   => ['group_desc' => $data['description']],
+            'set'   => ['group_desc' => $data['description'], 'external_id' => json_encode($externalId)],
             'where' => ['id = ?'],
             'data'  => [$aArgs['id']]
         ]);
@@ -182,6 +244,7 @@ class GroupController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function delete(Request $request, Response $response, array $aArgs): Response
     {
@@ -192,6 +255,17 @@ class GroupController
         $group = GroupModel::getById(['id' => $aArgs['id']]);
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
+        }
+        $env = new Environment();
+        $externalId = json_decode($group['external_id'], true);
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $groupToDelete = (new Group())
+                ->setExternalId($externalId);
+
+            $deleteGroupFactory = new DeleteGroupInSignatoryBookFactory();
+            $deleteGroup = $deleteGroupFactory->create();
+            $deleteGroup->deleteGroup($groupToDelete);
         }
 
         GroupModel::delete(['id' => $aArgs['id']]);
@@ -209,6 +283,7 @@ class GroupController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getDetailledById(Request $request, Response $response, array $args): Response
     {
@@ -272,6 +347,7 @@ class GroupController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function reassignUsers(Request $request, Response $response, array $aArgs): Response
     {
@@ -283,12 +359,23 @@ class GroupController
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
-        $newGroup = GroupModel::getById(['id' => $aArgs['newGroupId'], 'select' => ['group_id']]);
+        $newGroup = GroupModel::getById(['id' => $aArgs['newGroupId'], 'select' => ['group_id', 'external_id']]);
         if (empty($newGroup)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
-        $oldGroupUsers = GroupModel::getUsersById(['id' => $aArgs['id'], 'select' => ['users.id']]);
+        $oldGroupUsers = GroupModel::getUsersById(
+            [
+                'id' => $aArgs['id'], 'select' => ['users.id', 'users.external_id', 'users.user_id']
+            ]
+        );
         $newGroupUsers = GroupModel::getUsersById(['id' => $aArgs['newGroupId'], 'select' => ['users.id']]);
+
+        $users = array_map(function ($entry) {
+            $user['id'] = $entry['id'];
+            $user['external_id'] = $entry['external_id'];
+            $user['login'] = $entry['user_id'];
+            return $user;
+        }, $oldGroupUsers);
 
         //Mapped array to have only user_id
         $oldGroupUsers = array_map(function ($entry) {
@@ -304,6 +391,25 @@ class GroupController
             if (in_array($user, $newGroupUsers)) {
                 $ignoredUsers[] = $user;
             }
+        }
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $usersToReassign = [];
+            foreach ($users as $user) {
+                $usersExternalId = json_decode($user['external_id'], true);
+                $user = (new User())
+                    ->setId($user['id'])
+                    ->setLogin($user['login'])
+                    ->setExternalId($usersExternalId);
+                $usersToReassign[] = $user;
+            }
+            $groupExternalId = json_decode($newGroup['external_id'], true);
+            $group = (new Group())->setExternalId($groupExternalId);
+
+            $reassignUsers = (new ReassignUsersToGroupInSignatoryBookFactory())
+                ->create();
+            $reassignUsers->reassignUsers($group, $usersToReassign);
         }
 
         $where = ['group_id = ?'];

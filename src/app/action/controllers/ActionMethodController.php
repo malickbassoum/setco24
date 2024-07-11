@@ -19,7 +19,7 @@ use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -618,14 +618,6 @@ class ActionMethodController
             $set['delegate'] = $GLOBALS['id'];
         }
 
-        if ($listInstance[0]['requested_signature']) {
-            // Test si la pièce est signée
-            $resourceRepository = new ResourceToSignRepository();
-            if ($resourceRepository->isResourceSigned($args['resId'])) {
-                $set['signatory'] = "true";
-            }
-        }
-
         ListInstanceModel::update([
             'set'   => $set,
             'where' => ['listinstance_id = ?'],
@@ -876,6 +868,13 @@ class ActionMethodController
     {
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
+
+        $interruptCircuitAction = InterruptCircuitActionFactory::create();
+        try {
+            $interruptCircuitAction->execute($args['resId'], $args['note']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
+        }
 
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id'],

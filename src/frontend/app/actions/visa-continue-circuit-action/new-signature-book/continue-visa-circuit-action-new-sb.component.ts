@@ -18,9 +18,10 @@ import { SignatureBookService } from '@appRoot/signatureBook/signature-book.serv
 import { ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface } from "@models/actions.model";
 import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
-import { MaarchPluginFortifyInterface } from '@models/maarch-plugin-fortify-model';
+import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { StripTagsPipe } from 'ngx-pipes';
 import { Router } from '@angular/router';
+import { PrivilegeService } from "@service/privileges.service";
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -50,6 +51,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
 
     noteExpanded: boolean = false;
 
+    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -61,7 +64,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         private pluginManagerService: PluginManagerService,
         private authService: AuthService,
         private headerService: HeaderService,
-        private router: Router
+        private router: Router,
+        private privilegeService: PrivilegeService
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -146,7 +150,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                     tap((data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
                             this.executeAction(realResSelected, this.formatDataToSend(data));
-                        } else if (!data) {
+                        } else {
                             this.loading = false;
                             this.noteExpanded = false;
                         }
@@ -215,6 +219,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     setPluginData(): MaarchPluginFortifyInterface {
+        if (!this.canShowDigitalCertificate()) {
+            this.parameters.digitalCertificate = false;
+        }
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
             notification: this.notify,
@@ -225,9 +232,37 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 sender: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
-                digitalCertificate: this.parameters.digitalCertificate
+                digitalCertificate: this.parameters.digitalCertificate,
+                visaWorkflow: this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)))
             },
         };
         return data;
+    }
+
+    canShowDigitalCertificate(): boolean {
+        if (this.data.resIds.length === 1) {
+            return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
+        }
+        return this.privilegeService.hasCurrentUserPrivilege('sign_document');
+    }
+
+    getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
+        let workflow: WorkflowItemsInterface[] = [];
+        if (this.data.resIds.length === 1) {
+            workflow = items.map((user: { userId: number, mode: string, signaturePositions: any[] }) => ({
+                userId: user.userId,
+                mode: user.mode,
+                signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
+                signaturePositions: user.signaturePositions ?? []
+            }));
+        } else {
+            workflow = [{
+                userId: this.headerService.user.externalId.internalParapheur,
+                mode: this.parameters.digitalCertificate ? 'sign' : 'visa',
+                signatureMode: this.parameters.digitalCertificate ? 'rgs_2stars' : 'stamp',
+                signaturePositions: []
+            }];
+        }
+        return workflow;
     }
 }

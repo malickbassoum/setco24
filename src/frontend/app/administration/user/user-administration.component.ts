@@ -14,7 +14,7 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { AccountLinkComponent } from './account-link/account-link.component';
 import { AppService } from '@service/app.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.component';
+import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.component';
 import { InputCorrespondentGroupComponent } from '../contact/group/inputCorrespondent/input-correspondent-group.component';
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
@@ -453,6 +453,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupAdded'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
@@ -467,6 +472,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupDeleted'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
@@ -768,7 +778,7 @@ export class UserAdministrationComponent implements OnInit {
             });
     }
 
-    desactivateAbsence() {
+    deactivateAbsence() {
         this.http.put('../rest/users/' + this.serialId + '/status', { 'status': 'OK' })
             .subscribe((data: any) => {
                 this.user.status = data.user.status;

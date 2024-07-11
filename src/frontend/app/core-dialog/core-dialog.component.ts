@@ -171,7 +171,7 @@ export class CoreDialogComponent implements OnInit {
                         this.authService.authUri = data.authUri;
                         this.authService.maarchUrl = data.maarchUrl;
                         this.authService.idleTime = data.idleTime;
-                        this.authService.plugins = data.plugins;
+                        this.headerService.plugins = data.plugins;
                         this.pluginManagerService.storePlugins(data.plugins);
 
 

@@ -8,12 +8,13 @@
  */
 
 /**
- * @brief RetrieveProofFileController Controller
+ * @brief Retrieve Proof File Controller
  * @author dev@maarch.org
  */
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
+use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
@@ -33,16 +34,12 @@ class RetrieveProofFileController
      */
     private function retrieveProofFileConstruct(): RetrieveProofFile
     {
-        $currentUserInformations = new CurrentUserInformations();
-        $resourceToSignRepository = new ResourceToSignRepository();
-        $maarchParapheurProofService = new MaarchParapheurProofService();
-        $SignatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
-
         return new RetrieveProofFile(
-            $currentUserInformations,
-            $maarchParapheurProofService,
-            $resourceToSignRepository,
-            $SignatureServiceConfigLoader
+            new CurrentUserInformations(),
+            new PrivilegeChecker(),
+            new MaarchParapheurProofService(),
+            new ResourceToSignRepository(),
+            new SignatureServiceJsonConfigLoader()
         );
     }
 

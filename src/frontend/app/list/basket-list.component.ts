@@ -398,11 +398,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 key.label = key.displayLabel === undefined ? this.translate.instant('lang.' + key.value) : key.displayLabel;
             });
 
-            if (this.selectedRes.indexOf(element['resId']) === -1) {
-                element['checked'] = false;
-            } else {
-                element['checked'] = true;
-            }
+            element['checked'] = this.selectedRes.indexOf(element['resId']) !== -1;
         });
         return data;
     }
@@ -493,7 +489,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 const file = new Blob([data], { type: 'application/pdf' });
                 const fileURL = URL.createObjectURL(file);
                 const newWindow = window.open();
-                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" frameborder="0" allowfullscreen></iframe>`);
+                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" allowfullscreen></iframe>`);
                 newWindow.document.title = row.chrono;
             }),
             catchError((err: any) => {

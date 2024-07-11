@@ -14,9 +14,10 @@
 
 namespace MaarchCourrier\User\Domain;
 
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
-class User implements UserInterface
+class User implements UserInterface, JsonSerializable
 {
     private int $id;
     private array $externalId = [];
@@ -34,9 +35,14 @@ class User implements UserInterface
      */
     public static function createFromArray(array $array = []): User
     {
-        $user = new User();
-        $user->setId($array['id'] ?? 0);
-        return $user;
+        return (new User())
+            ->setId($array['id'] ?? 0)
+            ->setExternalId(json_decode($array['external_id'] ?? '[]', true))
+            ->setFirstname($array['firstname'] ?? '')
+            ->setLastname($array['lastname'] ?? '')
+            ->setMail($array['mail'] ?? '')
+            ->setLogin($array['login'] ?? '')
+            ->setPhone($array['phone'] ?? '');
     }
 
     /**
@@ -49,10 +55,12 @@ class User implements UserInterface
 
     /**
      * @param int $id
+     * @return $this
      */
-    public function setId(int $id): void
+    public function setId(int $id): User
     {
         $this->id = $id;
+        return $this;
     }
 
     /**
@@ -73,55 +81,51 @@ class User implements UserInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getFirstname(): string
+    public function getFirstname(): ?string
     {
-        return $this->firstname;
+        return $this->firstname ?? null;
     }
 
     /**
      * @param string $firstname
-     * @return UserInterface
+     * @return User
      */
-    public function setFirstname(string $firstname): UserInterface
+    public function setFirstname(string $firstname): User
     {
         $this->firstname = $firstname;
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getLastname(): string
+    public function getLastname(): ?string
     {
-        return $this->lastname;
+        return $this->lastname ?? null;
     }
 
     /**
      * @param string $lastname
-     * @return UserInterface
+     * @return User
      */
-    public function setLastname(string $lastname): UserInterface
+    public function setLastname(string $lastname): User
     {
         $this->lastname = $lastname;
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getMail(): string
+    public function getFullName(): ?string
     {
-        return $this->mail;
+        return ($this->firstname ?? null) . ' ' . ($this->lastname ?? null);
+    }
+
+    public function getMail(): ?string
+    {
+        return $this->mail ?? null;
     }
 
     /**
      * @param string $mail
-     * @return UserInterface
+     * @return User
      */
-    public function setMail(string $mail): UserInterface
+    public function setMail(string $mail): User
     {
         $this->mail = $mail;
         return $this;
@@ -137,29 +141,48 @@ class User implements UserInterface
 
     /**
      * @param string $login
-     * @return UserInterface
+     * @return User
      */
-    public function setLogin(string $login): UserInterface
+    public function setLogin(string $login): User
     {
         $this->login = $login;
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getPhone(): string
+    public function getPhone(): ?string
     {
-        return $this->phone;
+        return $this->phone ?? null;
     }
 
     /**
      * @param string|null $phone
-     * @return UserInterface
+     * @return User
      */
-    public function setPhone(?string $phone): UserInterface
+    public function setPhone(?string $phone): User
     {
         $this->phone = $phone;
         return $this;
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getInternalParapheur(): ?int
+    {
+        return $this->getExternalId()['internalParapheur'] ?? null;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id'         => $this->getId(),
+            'externalId' => $this->getExternalId(),
+            'firstname'  => $this->getFirstname(),
+            'lastname'   => $this->getLastname(),
+            'fullName'   => $this->getFullName(),
+            'mail'       => $this->getMail(),
+            'login'      => $this->getLogin(),
+            'phone'      => $this->getPhone()
+        ];
     }
 }
