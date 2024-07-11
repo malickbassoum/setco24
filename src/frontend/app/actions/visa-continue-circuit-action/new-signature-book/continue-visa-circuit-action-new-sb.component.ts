@@ -254,10 +254,14 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     canHadStampSignature(): boolean {
-        return (
-            this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' ||
-            (this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'visa' && !this.atLeastOneDocumentHasDigitalSignature())
-        );
+        if (this.visaWorkflow.items.length > 0){
+            return (
+                this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' ||
+                (this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'visa' && !this.atLeastOneDocumentHasDigitalSignature())
+            );
+        }
+
+        return true;
     }
 
     getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
