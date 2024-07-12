@@ -105,18 +105,18 @@ class UpdateWorkflowInSignatureBook implements UpdateWorkflowInSignatureBookInte
                 throw new ResourceDoesNotExistProblem();
             }
 
-            $mainResourceToSing = [];
-            if ($mainResource->getExternalDocumentId() !== null) {
-                $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
-            }
-            $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
-            $resourcesToSign = array_merge(
-                $mainResourceToSing,
-                SignatureBookResource::createFromAttachments($attachments)
-            );
-
-            if (empty($resourcesToSign) && !empty($resourcesToUpdate)) {
+            if (!empty($resourcesToUpdate)) {
                 $resourcesToSign = $resourcesToUpdate;
+            } else {
+                $mainResourceToSing = [];
+                if ($mainResource->getExternalDocumentId() !== null) {
+                    $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
+                }
+                $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
+                $resourcesToSign = array_merge(
+                    $mainResourceToSing,
+                    SignatureBookResource::createFromAttachments($attachments)
+                );
             }
 
             foreach ($resourcesToSign as $resource) {

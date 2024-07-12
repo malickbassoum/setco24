@@ -167,8 +167,7 @@ class ContinueCircuitAction
                 // Update the current step from signatory to validator
                 // If user is a signatory and have no digital certificate selected
                 $mainResource = (new MainResource())
-                    ->setResId($resId)
-                    ->setExternalDocumentId($document['documentId']);
+                    ->setResId($resId);
                 $currentStep = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
 
                 if (
@@ -195,6 +194,7 @@ class ContinueCircuitAction
 
                     // which signature book resource to apply the update
                     if (empty($document['isAttachment'] ?? false)) {
+                        $mainResource->setExternalDocumentId($document['documentId']);
                         $resourceToUpdate = SignatureBookResource::createFromMainResource($mainResource);
                     } else {
                         $resourceToUpdate = SignatureBookResource::createFromAttachment(
