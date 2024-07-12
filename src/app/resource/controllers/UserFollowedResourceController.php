@@ -169,7 +169,9 @@ class UserFollowedResourceController
                     'priorities.color AS "priorities.color"',
                     'res_letterbox.filename as res_filename',
                     'res_letterbox.retention_frozen',
-                    'res_letterbox.binding'
+                    'res_letterbox.binding',
+                    'res_letterbox.creation_date',
+                    'res_letterbox.process_limit_date'
                 ];
                 $tableFunction = ['status', 'priorities'];
                 $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
