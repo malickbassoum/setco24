@@ -98,8 +98,9 @@ describe('SignatureBook Service', () => {
 
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
+
         tick(300);
-        tick();
+
         expect(signatureBookService.selectedResources.length).toEqual(2);
         expect(signatureBookService.selectedMailsCount).toEqual(1);
 
