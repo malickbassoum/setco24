@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 use Exception;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
@@ -27,6 +28,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Spy\UpdateWorkflowInSignatureBookSpy;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 
@@ -42,6 +44,7 @@ class ContinueCircuitActionTest extends TestCase
 
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
+    private UpdateWorkflowInSignatureBookSpy $updateWorkflowInSignatureBookSpy;
 
     private array $dataMainDocument = [
         "resId"                  => 1,
@@ -84,6 +87,7 @@ class ContinueCircuitActionTest extends TestCase
 
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+        $this->updateWorkflowInSignatureBookSpy = new UpdateWorkflowInSignatureBookSpy();
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
@@ -107,7 +111,8 @@ class ContinueCircuitActionTest extends TestCase
             $this->configLoaderMock,
             $this->mainResourceRepositoryMock,
             $this->visaWorkflowRepositoryMock,
-            true
+            true,
+            $this->updateWorkflowInSignatureBookSpy
         );
     }
 
@@ -209,5 +214,98 @@ class ContinueCircuitActionTest extends TestCase
             )
         );
         $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$dataMainDocument]], []);
+    }
+
+    public function currentStepPayloadDataWithoutDigitalCertificateProvider(): array
+    {
+        return [
+            'Of main document' => [
+                'inputData' => [
+                    "digitalCertificate" => false, $this->dataMainDocument['resId'] => [$this->dataMainDocument]
+                ]
+            ],
+            'Of attachment' => [
+                'inputData' => [
+                    "digitalCertificate" => false, $this->dataAttachment['resId'] => [$this->dataAttachment]
+                ]
+            ]
+        ];
+    }
+
+    /**
+     * @dataProvider currentStepPayloadDataWithoutDigitalCertificateProvider
+     */
+    public function testCanChangeTheCurrentWorkflowStepFromSignatoryToViewerWithNoDigitalCertificate(
+        array $inputData
+    ): void {
+        unset(
+            $this->dataMainDocument['certificate'],
+            $this->dataMainDocument['hashSignature'],
+            $this->dataMainDocument['signatureContentLength'],
+            $this->dataMainDocument['cookieSession'],
+            $this->dataMainDocument['tmpUniqueId']
+        );
+        $this->dataMainDocument['signatures'] = [];
+
+        $listinstance = (new ListInstance())
+            ->setResId(1)
+            ->setSequence(1)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::SIGN)
+            ->setRequestedSignature(true)
+            ->setListInstanceId(1);
+        $this->visaWorkflowRepositoryMock->listInstance = $listinstance;
+        $this->visaWorkflowRepositoryMock->activeWorkflow[] = $listinstance;
+
+        $this->continueCircuitAction->execute(1, $inputData, []);
+
+        $this->assertNotEmpty($this->updateWorkflowInSignatureBookSpy->passedResourcesWithListInstance);
+        $this->assertSame(
+            Mode::VISA->value,
+            $this->updateWorkflowInSignatureBookSpy->passedResourcesWithListInstance[1][0]['item_mode']
+        );
+    }
+
+    public function currentStepPayloadDataWithDigitalCertificateProvider(): array
+    {
+        return [
+            'Of main document' => [
+                'inputData' => [
+                    "digitalCertificate" => true, $this->dataMainDocument['resId'] => [$this->dataMainDocument]
+                ]
+            ],
+            'Of attachment' => [
+                'inputData' => [
+                    "digitalCertificate" => true, $this->dataAttachment['resId'] => [$this->dataAttachment]
+                ]
+            ]
+        ];
+    }
+
+    /**
+     * @dataProvider currentStepPayloadDataWithDigitalCertificateProvider
+     */
+    public function testCannotChangeTheCurrentWorkflowStepFromSignatoryToViewerWithDigitalCertificate(
+        array $inputData
+    ): void {
+        $listinstance = (new ListInstance())
+            ->setResId(1)
+            ->setSequence(1)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::SIGN)
+            ->setRequestedSignature(true)
+            ->setListInstanceId(1);
+        $this->visaWorkflowRepositoryMock->listInstance = $listinstance;
+        $this->visaWorkflowRepositoryMock->activeWorkflow[] = $listinstance;
+
+        $this->continueCircuitAction->execute(1, $inputData, []);
+
+        $this->assertEmpty(
+            $this->updateWorkflowInSignatureBookSpy->passedResourcesWithListInstance
+        );
     }
 }

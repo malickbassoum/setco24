@@ -17,8 +17,12 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
     public bool $return = true;
     public bool $lastStepVisa = false;
     public bool $listinstanceUpdated = false;
-
     public ?ListInstance $listInstance = null;
+    /**
+     * @var ListInstance[]
+     */
+    public array $activeWorkflow = [];
+
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
         return $this->isActiveWorkflow;
@@ -42,5 +46,10 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
     public function updateListInstance(ListInstanceInterface $listInstance, array $values): void
     {
         $this->listinstanceUpdated = true;
+    }
+
+    public function getActiveVisaWorkflowByMainResource(MainResourceInterface $mainResource): array
+    {
+        return $this->activeWorkflow;
     }
 }

@@ -22,6 +22,7 @@ use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Problem\UserIsNotSyncInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\SignatureBookWorkflowServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\Workflow\UpdateWorkflowInSignatureBookInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
@@ -29,7 +30,7 @@ use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\SignatureMode;
 
-class UpdateWorkflowInSignatureBook
+class UpdateWorkflowInSignatureBook implements UpdateWorkflowInSignatureBookInterface
 {
     /**
      * @param SignatureServiceConfigLoaderInterface $signatureServiceJsonConfigLoader
@@ -49,6 +50,7 @@ class UpdateWorkflowInSignatureBook
 
     /**
      * @param array $resourcesWithListInstance
+     * @param SignatureBookResource[] $resourcesToUpdate
      *
      * @return void
      * @throws CheckWorkflowExistenceInSignatureBookProblem
@@ -58,7 +60,7 @@ class UpdateWorkflowInSignatureBook
      * @throws UserDoesNotExistProblem
      * @throws UserIsNotSyncInSignatureBookProblem
      */
-    public function update(array $resourcesWithListInstance): void
+    public function update(array $resourcesWithListInstance, array $resourcesToUpdate = []): void
     {
         $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
@@ -103,15 +105,19 @@ class UpdateWorkflowInSignatureBook
                 throw new ResourceDoesNotExistProblem();
             }
 
-            $mainResourceToSing = [];
-            if ($mainResource->getExternalDocumentId() !== null) {
-                $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
+            if (!empty($resourcesToUpdate)) {
+                $resourcesToSign = $resourcesToUpdate;
+            } else {
+                $mainResourceToSing = [];
+                if ($mainResource->getExternalDocumentId() !== null) {
+                    $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
+                }
+                $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
+                $resourcesToSign = array_merge(
+                    $mainResourceToSing,
+                    SignatureBookResource::createFromAttachments($attachments)
+                );
             }
-            $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
-            $resourcesToSign = array_merge(
-                $mainResourceToSing,
-                SignatureBookResource::createFromAttachments($attachments)
-            );
 
             foreach ($resourcesToSign as $resource) {
                 if (!empty($resource->getExternalDocumentId())) {
