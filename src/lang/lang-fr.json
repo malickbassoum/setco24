@@ -2884,5 +2884,6 @@
     "environmentInitialize": "Préparation de l'environnement",
     "deleteUserInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé dans l'API parapheur",
     "markAsTargetActionMass": "Marquer comme éligible aux actions du parapheur",
-    "activateRagtime": "Activer l'assistant IA à la rédaction"
+    "activateRagtime": "Activer l'assistant IA à la rédaction",
+    "cannotEditFile": "Ce type de fichier n'est pas éditable"
 }
