@@ -66,6 +66,7 @@ class RetrieveSignatureBookController
             new PrivilegeChecker(),
             new VisaWorkflowRepository(new UserFactory())
         );
-        return $response->withJson($retrieve->getSignatureBook($args['resId']));
+        $signatureBook = $retrieve->getSignatureBook($args['resId']);
+        return $response->withJson($signatureBook);
     }
 }

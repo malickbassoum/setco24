@@ -156,4 +156,19 @@ export class SignatureBookActionsComponent implements OnInit {
             data: userStamp,
         });
     }
+
+    canShowStamps(): boolean {
+        const selectedDocAttachment = this.signatureBookService.selectedDocToSign.attachment;
+
+        if (!selectedDocAttachment) {
+            return true;
+        }
+
+        const hasDigitalSignature = selectedDocAttachment.hasDigitalSignature ?? false;
+        if (!hasDigitalSignature) {
+            return true;
+        } else {
+            return this.signatureBookService.currentWorkflowRole !== 'visa';
+        }
+    }
 }

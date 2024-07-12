@@ -18,10 +18,11 @@ namespace MaarchCourrier\MainResource\Domain;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
-class MainResource implements MainResourceInterface
+class MainResource implements MainResourceInterface, HasSignatureInterface
 {
     private int $resId;
     private ?string $subject;
@@ -30,6 +31,7 @@ class MainResource implements MainResourceInterface
     private Integration $integration;
     private Document $document;
     private ?int $externalDocumentId = null;
+    private array $externalState = [];
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
@@ -184,6 +186,17 @@ class MainResource implements MainResourceInterface
         return $this;
     }
 
+    public function getExternalState(): array
+    {
+        return $this->externalState;
+    }
+
+    public function setExternalState(array $externalState): MainResource
+    {
+        $this->externalState = $externalState;
+        return $this;
+    }
+
     /**
      * @return int
      */
@@ -239,5 +252,15 @@ class MainResource implements MainResourceInterface
     {
         $this->modificationDate = $date;
         return $this;
+    }
+
+    public function getHasStampSignature(): ?bool
+    {
+        return $this->externalState['hasStampSignature'] ?? false;
+    }
+
+    public function getHasDigitalSignature(): ?bool
+    {
+        return $this->externalState['hasDigitalSignature'] ?? false;
     }
 }

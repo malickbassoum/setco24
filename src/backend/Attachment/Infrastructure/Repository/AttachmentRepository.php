@@ -235,6 +235,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setType($attachmentTypes[$data['attachment_type']])
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalState(json_decode($data['external_state'], true))
             ->setRecipientId($data['recipient_id'])
             ->setRecipientType($data['recipient_type'])
             ->setStatus($data['status'])
@@ -276,6 +277,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     break;
                 case 'external_id':
                     $attachment->setExternalDocumentId($this->getInternalParapheurFromExternalId($value));
+                    break;
+                case 'external_state':
+                    $attachment->setExternalState(json_decode($value, true));
                     break;
                 default:
                     break;

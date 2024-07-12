@@ -47,13 +47,13 @@ class WebhookCallTest extends TestCase
     private array $bodySentByMP = [
         'identifier'     => 'TDy3w2zAOM41M216',
         'signatureState' => [
-            'error'       => '',
-            'state'       => 'VAL',
-            'message'     => '',
-            'updatedDate' => null
+            'error'               => '',
+            'state'               => 'VAL',
+            'message'             => '',
+            'updatedDate'         => null
         ],
-        'payload'   => [
-            'idParapheur'   => 30
+        'payload'        => [
+            'idParapheur' => 30
         ],
         'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQiOjE1OSwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
         'retrieveDocUri' => "https://192.168.1.151/maarch-parapheur-api/rest/documents/11/content?mode=base64&type=esign"
@@ -109,8 +109,28 @@ class WebhookCallTest extends TestCase
      * @throws UserDoesNotExistProblem
      * @throws NoEncodedContentRetrievedProblem
      */
-    public function testWebhookCallSuccess(): void
+    public function testWebhookCallSuccessIfSignatureParametersAreNotSet(): void
     {
+        $return = $this->webhookCall->execute($this->bodySentByMP, $this->decodedToken);
+        $this->assertTrue($this->historyService->addedInHistoryValidation);
+        $this->assertIsInt($return);
+    }
+
+    /**
+     * @throws AttachmentOutOfPerimeterProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws ResourceIdEmptyProblem
+     * @throws ResourceIdMasterNotCorrespondingProblem
+     * @throws RetrieveDocumentUrlEmptyProblem
+     * @throws StoreResourceProblem
+     * @throws UserDoesNotExistProblem
+     * @throws NoEncodedContentRetrievedProblem
+     */
+    public function testWebhookCallSuccessIfSignatureParametersAreSet(): void
+    {
+        $this->bodySentByMP['signatureState']['hasDigitalSignature'] = true;
+        $this->bodySentByMP['signatureState']['hasStampSignature'] = true;
+
         $return = $this->webhookCall->execute($this->bodySentByMP, $this->decodedToken);
         $this->assertTrue($this->historyService->addedInHistoryValidation);
         $this->assertIsInt($return);

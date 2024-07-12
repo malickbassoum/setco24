@@ -67,6 +67,8 @@ interface MainResourceInterface
      * @return self
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
+    public function getExternalState(): array;
+    public function setExternalState(array $externalState): self;
     public function getVersion(): int;
     public function setVersion(int $version): self;
     public function getCreationDate(): DateTimeImmutable;

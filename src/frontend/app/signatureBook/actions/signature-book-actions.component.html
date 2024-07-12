@@ -98,25 +98,31 @@
         <mat-spinner class="spinner-white" diameter="50" aria-hidden="true"></mat-spinner>
     </div>
     <div *ngIf="userStamp !== undefined" class="sign-button-container">
-        <button
-                tabindex="5"
-                mat-button
-                class="sign-button"
-                [title]="'lang.applyStamp' | translate"
-                *ngIf="userStamp?.contentUrl"
-                [disabled]="userStamp === null"
-                [style.backgroundImage]="'url(' + (userStamp?.contentUrl | secureUrl | async) + ')'"
-                (click)="signWithStamp(userStamp)"
-        ></button>
-        <button *ngIf="userStamp !== undefined" mat-button
-                tabindex="6"
-                class="open-sign-list-button"
-                [title]="'lang.displayStampsList' | translate"
-                (click)="openSignaturesList()">
-            <mat-icon class="fa fa-angle-right" aria-hidden="true"></mat-icon>
-        </button>
-        <div *ngIf="!userStamp?.contentUrl" class="no-stamp">
-            {{ 'lang.noStamp' | translate }}
-        </div>
+        <ng-container *ngIf="canShowStamps()">
+            <button
+                    tabindex="5"
+                    mat-button
+                    class="sign-button"
+                    [title]="'lang.applyStamp' | translate"
+                    *ngIf="userStamp?.contentUrl"
+                    [style.backgroundImage]="'url(' + (userStamp?.contentUrl | secureUrl | async) + ')'"
+                    (click)="signWithStamp(userStamp)"
+            ></button>
+            <button *ngIf="userStamp !== undefined" mat-button
+                    tabindex="6"
+                    class="open-sign-list-button"
+                    [title]="'lang.displayStampsList' | translate"
+                    (click)="openSignaturesList()">
+                <mat-icon class="fa fa-angle-right" aria-hidden="true"></mat-icon>
+            </button>
+            <div *ngIf="!userStamp?.contentUrl" class="no-stamp">
+                {{ 'lang.noStamp' | translate }}
+            </div>
+        </ng-container>
+        <ng-container *ngIf="!canShowStamps()">
+            <div class="sign-button-not-allowed" [title]="'lang.stampIsDisabled' | translate">
+                <i class="fa-solid fa-ban"></i>
+            </div>
+        </ng-container>
     </div>
 </div>

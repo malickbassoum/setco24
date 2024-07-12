@@ -167,7 +167,8 @@ class ResController extends ResourceControlController
             'integrations',
             'retention_frozen',
             'binding',
-            'external_id'
+            'external_id',
+            'external_state'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -342,6 +343,11 @@ class ResController extends ResourceControlController
 
         $formattedData['canUpdate'] = ResController::canUpdateFile(['resource' => $formattedData]);
         $formattedData['canDelete'] = false;
+
+        $externalState = json_decode($document['external_state'], true);
+        if (array_key_exists('hasDigitalSignature', $externalState)) {
+            $formattedData['hasDigitalSignature'] = $externalState['hasDigitalSignature'];
+        }
 
         return $response->withJson($formattedData);
     }

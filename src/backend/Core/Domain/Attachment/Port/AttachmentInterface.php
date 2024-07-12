@@ -87,6 +87,8 @@ interface AttachmentInterface
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
 
+    public function getExternalState(): array;
+    public function setExternalState(array $externalState): self;
     /**
      * @return int|null
      */

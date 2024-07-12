@@ -33,6 +33,7 @@ const resMock = {
             "isConverted": true,
             "canModify": false,
             "canDelete": false,
+            "hasDigitalSignature":false,
             "externalDocumentId": 167,
             "originalFormat": "pdf",
             "version": 2,
@@ -54,6 +55,7 @@ const resMock = {
             "isConverted": true,
             "canModify": true,
             "canDelete": false,
+            "hasDigitalSignature":false,
             "externalDocumentId": null,
             "originalFormat": "pdf",
             "version": 1,
@@ -65,7 +67,8 @@ const resMock = {
     "canSignResources": true,
     "canUpdateResources": false,
     "hasActiveWorkflow": false,
-    "isCurrentWorkflowUser": false
+    "isCurrentWorkflowUser": false,
+    "currentWorkflowRole": "sign"
 };
 
 describe('SignatureBook Service', () => {
@@ -99,7 +102,7 @@ describe('SignatureBook Service', () => {
         const req = httpCtl.expectOne('../rest/signatureBook/users/1/groups/1/baskets/1/resources/100');
         req.flush(resMock);
 
-        tick(300);
+        tick(600);
 
         expect(signatureBookService.selectedResources.length).toEqual(2);
         expect(signatureBookService.selectedMailsCount).toEqual(1);

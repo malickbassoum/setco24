@@ -13,7 +13,8 @@
                     <mat-checkbox
                         name="digitalCertificate"
                         color="primary"
-                        [title]="'lang.digitalCertificate' | translate"
+                        [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
+                        [disabled]="atLeastOneDocumentHasDigitalSignature()"
                         [(ngModel)]="parameters.digitalCertificate">
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
@@ -36,15 +37,13 @@
                         <mat-icon class="fa fa-stream material-icons"></mat-icon>
                     </button>
                 </div>
-                <app-maarch-message *ngIf="!loading && data.resIds.length > 0 && atLeastOneDocumentHasNoStamp()"
+                <app-maarch-message *ngIf="!loading && data.resIds.length > 0 && atLeastOneDocumentHasNoStamp() && canHadStampSignature()"
                     [mode]="'warning'">
                     <div class="at-least-no-one-stamp" role="alert"
-                        [title]="'lang.atLeastOneDocumentHasNoStamp' | translate | stripTags"
                         [title]="'lang.atLeastOneDocumentHasNoStamp' | translate | stripTags"
                         [innerHTML]="'lang.atLeastOneDocumentHasNoStamp' | translate">
                     </div>
                     <div *ngIf="!parameters.digitalCertificate" class="at-least-no-one-stamp" role="alert"
-                        [attr.aria-label]="'lang.seenAsVisaUser' | translate | stripTags"
                         [attr.aria-label]="'lang.seenAsVisaUser' | translate | stripTags"
                         [innerHTML]="'lang.seenAsVisaUser' | translate"></div>
                 </app-maarch-message>
@@ -128,7 +127,7 @@
                                     <div class="chrono-stamp"
                                         [attr.aria-label]="('lang.chrono' | translate) + ' : ' + resource.chrono">
                                         <span class="chrono" [title]="resource.chrono">{{resource.chrono}}</span>
-                                        <div *ngIf="resource.stamps.length === 0"
+                                        <div *ngIf="resource.stamps.length === 0 && canHadStampSignature()"
                                             class="empty-stamp-warn"
                                             [title]="'lang.noStampDesc' | translate">
                                             <mat-icon class="fas fa-circle-exclamation" color="warn"></mat-icon>
@@ -192,7 +191,8 @@
             mat-raised-button
             mat-button
             color="primary"
-            [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0)"
+            [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
+            [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0) || (atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>

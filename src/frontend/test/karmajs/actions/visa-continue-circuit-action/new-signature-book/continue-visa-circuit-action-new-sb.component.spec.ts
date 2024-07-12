@@ -183,6 +183,7 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "isConverted": true,
                     "canModify": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": [
                         {
                             "encodedImage": "iVBORw0KGgoBBBNSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
@@ -206,6 +207,7 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "isConverted": true,
                     "canModify": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": []
                 },
                 {
@@ -219,6 +221,7 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "isConverted": true,
                     "canModify": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": []
                 },
                 {
@@ -232,6 +235,7 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "isConverted": true,
                     "canModify": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": [
                         {
                             "encodedImage": "iVBORw0KGgoAAAANSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",

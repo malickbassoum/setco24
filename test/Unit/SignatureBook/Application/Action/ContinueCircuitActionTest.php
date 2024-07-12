@@ -20,9 +20,12 @@ use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
@@ -91,19 +94,31 @@ class ContinueCircuitActionTest extends TestCase
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
-                ->setResId(100)
+                ->setResId(1)
                 ->setSubject('Courrier test');
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
-                ->setResId(100)
+                ->setResId(1)
                 ->setSequence(1)
                 ->setItemId(10)
                 ->setItemType('user_id')
+                ->setItemMode(Mode::SIGN)
                 ->setSignatory(true)
                 ->setRequestedSignature(true)
                 ->setListInstanceId(1);
 
+
+        // Ajout du certificat électronique pour le document principal
+        $this->dataMainDocument['certificate'] = 'certificate';
+        $this->dataMainDocument['hashSignature'] = 'a41584bdd99fbfeabc7b45f6fa89a4fa075b3070d44b869af35cea87a1584caa568f696d0c9dabad2481dfb
+            bc016fd3562fa009d1b3f3cb31e76adfe5cd5b6026a30d5c1bf78e0d85250bd3709ac45a48276242abf3840f55f00ccbade965c202b
+            e107c2df02622974c795bb07537de9a8df6cf0c9497c08f261e89ee4617bec';
+
+        // Ajout de la griffe pour le document principal
+        $this->dataMainDocument['signatures'] = [
+            'signatures1' => 'signature'
+        ];
 
         $this->continueCircuitAction = new ContinueCircuitAction(
             $this->currentUserRepositoryMock,
@@ -214,6 +229,60 @@ class ContinueCircuitActionTest extends TestCase
             )
         );
         $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$dataMainDocument]], []);
+    }
+
+    public function testCannotExecuteActionAsSignatoryWithoutStampAndWithoutCertificate(): void
+    {
+        $this->dataMainDocument['certificate'] = '';
+        $this->dataMainDocument['hashSignature'] = '';
+
+        // Ajout de la griffe pour le document principal
+        $this->dataMainDocument['signatures'] = [];
+
+        $this->expectException(SignatureIsMandatoryProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+    }
+
+    public function testCannotExecuteActionAsSignatoryWithoutCertificateOnCertifiedDocument(): void
+    {
+        $this->dataMainDocument['certificate'] = '';
+        $this->dataMainDocument['hashSignature'] = '';
+
+        $externalState = ["hasDigitalSignature" => true];
+        $this->mainResourceRepositoryMock->mainResource
+            ->setExternalDocumentId(99)
+            ->setExternalState($externalState);
+
+
+        $this->expectException(DigitalSignatureIsMandatoryProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+    }
+
+    public function testCannotExecuteActionAsVisaUserWithStampOnCertifiedDocument(): void
+    {
+        $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
+
+        $this->dataMainDocument['certificate'] = '';
+        $this->dataMainDocument['hashSignature'] = '';
+
+        $externalState = ["hasDigitalSignature" => true];
+        $this->mainResourceRepositoryMock->mainResource
+            ->setExternalDocumentId(99)
+            ->setExternalState($externalState);
+
+        $this->expectException(StampSignatureForbiddenProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+    }
+
+    public function testCanExecuteActionAsVisaUserWithStampOnNotCertifiedDocument(): void
+    {
+        $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
+        $externalState = ["hasDigitalSignature" => false];
+        $this->mainResourceRepositoryMock->mainResource
+            ->setExternalState($externalState);
+
+        $result = $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->assertTrue($result);
     }
 
     public function currentStepPayloadDataWithoutDigitalCertificateProvider(): array

@@ -43,10 +43,12 @@ class WebhookValidationTest extends TestCase
     private array $bodySentByMP = [
         'identifier'     => 'TDy3w2zAOM41M216',
         'signatureState' => [
-            'error'       => '',
-            'state'       => 'VAL',
-            'message'     => '',
-            'updatedDate' => "2024-03-01T13:19:59+01:00"
+            'error'               => '',
+            'state'               => 'VAL',
+            'message'             => '',
+            'updatedDate'         => "2024-03-01T13:19:59+01:00",
+            'hasDigitalSignature' => "true",
+            'hasStampSignature'   => "true"
         ],
         'payload'        => [
             'idParapheur' => 30
@@ -117,10 +119,12 @@ class WebhookValidationTest extends TestCase
         $this->bodySentByMP = [
             'identifier'     => 'TDy3w2zAOM41M216',
             'signatureState' => [
-                'error'       => '',
-                'state'       => 'VAL',
-                'message'     => '',
-                'updatedDate' => null
+                'error'               => '',
+                'state'               => 'VAL',
+                'message'             => '',
+                'updatedDate'         => "2024-03-01T13:19:59+01:00",
+                'hasDigitalSignature' => "true",
+                'hasStampSignature'   => "true"
             ],
             'payload'        => [
                 'idParapheur' => 30
@@ -156,6 +160,8 @@ class WebhookValidationTest extends TestCase
         $this->assertSame($signedResource->getResIdSigned(), $this->decodedToken['resId']);
         $this->assertSame($signedResource->getResIdMaster(), $this->decodedToken['resIdMaster']);
         $this->assertSame($signedResource->getStatus(), $this->bodySentByMP['signatureState']['state']);
+        $this->assertTrue($signedResource->getHasDigitalSignature());
+        $this->assertTrue($signedResource->getHasStampSignature());
     }
 
     /**

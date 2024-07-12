@@ -218,6 +218,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return false;
     }
 
+    atLeastOneDocumentHasDigitalSignature(): boolean {
+        if (this.data.resource.docsToSign.length > 0) {
+            return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.hasDigitalSignature === true);
+        }
+        return false;
+    }
+
     setPluginData(): MaarchPluginFortifyInterface {
         if (!this.canShowDigitalCertificate()) {
             this.parameters.digitalCertificate = false;
@@ -244,6 +251,17 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
         }
         return this.privilegeService.hasCurrentUserPrivilege('sign_document');
+    }
+
+    canHadStampSignature(): boolean {
+        if (this.visaWorkflow.items.length > 0){
+            return (
+                this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' ||
+                (this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'visa' && !this.atLeastOneDocumentHasDigitalSignature())
+            );
+        }
+
+        return true;
     }
 
     getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {

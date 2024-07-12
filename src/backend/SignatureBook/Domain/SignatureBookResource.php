@@ -18,6 +18,7 @@ use DateTimeInterface;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookResourceInterface;
 
@@ -29,7 +30,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     private bool $canDelete = false;
 
     /**
-     * @param MainResourceInterface $mainResource
+     * @param  MainResourceInterface  $mainResource
      * @return SignatureBookResource
      */
     public static function createFromMainResource(MainResourceInterface $mainResource): SignatureBookResource
@@ -39,7 +40,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param AttachmentInterface $attachment
+     * @param  AttachmentInterface  $attachment
      * @return SignatureBookResource
      */
     public static function createFromAttachment(AttachmentInterface $attachment): SignatureBookResource
@@ -49,7 +50,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param AttachmentInterface[] $attachments
+     * @param  AttachmentInterface[]  $attachments
      * @return SignatureBookResource[]
      */
     public static function createFromAttachments(array $attachments): array
@@ -70,7 +71,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param MainResourceInterface|AttachmentInterface $resource
+     * @param  MainResourceInterface|AttachmentInterface  $resource
      *
      * @return $this
      */
@@ -154,7 +155,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param bool $isConverted
+     * @param  bool  $isConverted
      *
      * @return SignatureBookResource
      */
@@ -173,7 +174,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param bool $canModify
+     * @param  bool  $canModify
      *
      * @return SignatureBookResource
      */
@@ -192,7 +193,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param bool $canDelete
+     * @param  bool  $canDelete
      *
      * @return SignatureBookResource
      */
@@ -222,6 +223,14 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
+     * @return bool
+     */
+    public function hasDigitalSignature(): bool
+    {
+        return $this->resource instanceof HasSignatureInterface ? $this->resource->getHasDigitalSignature() : false;
+    }
+
+    /**
      * @return int
      */
     public function getVersion(): int
@@ -248,25 +257,26 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     public function jsonSerialize(): array
     {
         return [
-            'resId'                 => $this->getResId(),
-            'resIdMaster'           => $this->getResIdMaster(),
-            'title'                 => $this->getTitle(),
-            'chrono'                => $this->getChrono(),
-            'creator'               => [
+            'resId'               => $this->getResId(),
+            'resIdMaster'         => $this->getResIdMaster(),
+            'title'               => $this->getTitle(),
+            'chrono'              => $this->getChrono(),
+            'creator'             => [
                 'id'    => $this->getCreator()->getId(),
                 'label' => $this->getCreator()->getFullName(),
             ],
-                'signedResId'       => $this->getSignedResId(),
-            'type'                  => $this->getType(),
-            'typeLabel'             => $this->getTypeLabel(),
-            'isConverted'           => $this->isConverted(),
-            'canModify'             => $this->isCanModify(),
-            'canDelete'             => $this->isCanDelete(),
-            'externalDocumentId'    => $this->getExternalDocumentId(),
-            'originalFormat'        => $this->getOriginalFormat(),
-            'version'               => $this->getVersion(),
-            'creationDate'          => $this->getCreationDate(),
-            'modificationDate'      => $this->getModificationDate(),
+            'signedResId'         => $this->getSignedResId(),
+            'type'                => $this->getType(),
+            'typeLabel'           => $this->getTypeLabel(),
+            'isConverted'         => $this->isConverted(),
+            'canModify'           => $this->isCanModify(),
+            'canDelete'           => $this->isCanDelete(),
+            'externalDocumentId'  => $this->getExternalDocumentId(),
+            'hasDigitalSignature' => $this->hasDigitalSignature(),
+            'originalFormat'      => $this->getOriginalFormat(),
+            'version'             => $this->getVersion(),
+            'creationDate'        => $this->getCreationDate(),
+            'modificationDate'    => $this->getModificationDate(),
         ];
     }
 }

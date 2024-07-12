@@ -103,6 +103,17 @@ class WebhookValidation
             $signedResource->setSignatureDate(new DateTime($body['signatureState']['updatedDate']));
         }
 
+        $externalState = [];
+        if (array_key_exists('hasDigitalSignature', $body['signatureState'])) {
+            $externalState['hasDigitalSignature'] = ($body['signatureState']['hasDigitalSignature'] === 'true');
+        }
+
+        if (array_key_exists('hasStampSignature', $body['signatureState'])) {
+            $externalState['hasStampSignature'] = ($body['signatureState']['hasStampSignature'] === 'true');
+        }
+
+        $signedResource->setExternalState($externalState);
+
         if (isset($decodedToken['resIdMaster'])) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($decodedToken['resId']);
             if (empty($attachment)) {

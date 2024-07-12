@@ -72,6 +72,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setDocument($document)
             ->setIntegration($integration)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalState(json_decode($resource['external_state'], true))
             ->setIntegration($integration)
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
