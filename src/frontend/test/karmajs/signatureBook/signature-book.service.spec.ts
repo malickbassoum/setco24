@@ -67,7 +67,8 @@ const resMock = {
     "canSignResources": true,
     "canUpdateResources": false,
     "hasActiveWorkflow": false,
-    "isCurrentWorkflowUser": false
+    "isCurrentWorkflowUser": false,
+    "currentWorkflowRole": "sign"
 };
 
 describe('SignatureBook Service', () => {
