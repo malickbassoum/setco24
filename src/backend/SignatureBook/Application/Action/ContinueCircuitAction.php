@@ -65,10 +65,10 @@ class ContinueCircuitAction
      * @throws SignatureIsMandatoryProblem
      * @throws StampSignatureForbiddenProblem
      */
-    private function validateBeforeExecution(string $currentRole, MainResourceInterface $mainResource, array $data): void
+    private function validateBeforeExecution(Mode $currentRole, MainResourceInterface $mainResource, array $data): void
     {
         foreach ($data[$mainResource->getResId()] as $document) {
-            if ($currentRole == 'sign') {
+            if ($currentRole == Mode::SIGN) {
                 if (empty($document['certificate']) && empty($document['signatures'])) {
                     throw new SignatureIsMandatoryProblem();
                 }

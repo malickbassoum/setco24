@@ -94,16 +94,16 @@ class ContinueCircuitActionTest extends TestCase
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
-                ->setResId(100)
+                ->setResId(1)
                 ->setSubject('Courrier test');
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
-                ->setResId(100)
+                ->setResId(1)
                 ->setSequence(1)
                 ->setItemId(10)
                 ->setItemType('user_id')
-                ->setItemMode('sign')
+                ->setItemMode(Mode::SIGN)
                 ->setSignatory(true)
                 ->setRequestedSignature(true)
                 ->setListInstanceId(1);
@@ -143,8 +143,8 @@ class ContinueCircuitActionTest extends TestCase
     public function testTheNewInternalParapheurIsEnabled(): void
     {
         $result = $this->continueCircuitAction->execute(
-            100,
-            ["digitalCertificate" => true, "100" => [$this->dataMainDocument]],
+            1,
+            ["digitalCertificate" => true, "1" => [$this->dataMainDocument]],
             []
         );
         self::assertTrue($result);
@@ -156,8 +156,8 @@ class ContinueCircuitActionTest extends TestCase
     public function testCanSignMainDocumentAndAttachmentIfAllDataAreSet(): void
     {
         $result = $this->continueCircuitAction->execute(
-            100,
-            ["digitalCertificate" => true, "100" => [$this->dataMainDocument, $this->dataAttachment]],
+            1,
+            ["digitalCertificate" => true, "1" => [$this->dataMainDocument, $this->dataAttachment]],
             []
         );
         self::assertTrue($result);
@@ -169,7 +169,7 @@ class ContinueCircuitActionTest extends TestCase
     public function testCannotSignIfThereIsNotDocumentInDataForSelectedResId(): void
     {
         $this->expectException(NoDocumentsInSignatureBookForThisId::class);
-        $this->continueCircuitAction->execute(2, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(2, ["1" => [$this->dataMainDocument]], []);
     }
 
     /**
@@ -179,7 +179,7 @@ class ContinueCircuitActionTest extends TestCase
     {
         $this->configLoaderMock->signatureServiceConfigLoader = null;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
-        $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
     }
 
     /**
@@ -189,7 +189,7 @@ class ContinueCircuitActionTest extends TestCase
     {
         $this->currentUserRepositoryMock->token = '';
         $this->expectException(CurrentTokenIsNotFoundProblem::class);
-        $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
     }
 
     /**
@@ -204,7 +204,7 @@ class ContinueCircuitActionTest extends TestCase
     {
         $this->signatureServiceMock->applySignature = ['errors' => 'An error has occurred'];
         $this->expectException(SignatureNotAppliedProblem::class);
-        $this->continueCircuitAction->execute(100, ["digitalCertificate" => true, "100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$this->dataMainDocument]], []);
     }
 
     /**
@@ -228,7 +228,7 @@ class ContinueCircuitActionTest extends TestCase
                 ['resId', 'hashSignature, signatureContentLength, signatureFieldName']
             )
         );
-        $this->continueCircuitAction->execute(100, ["digitalCertificate" => true, "100" => [$dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$dataMainDocument]], []);
     }
 
     public function testCannotExecuteActionAsSignatoryWithoutStampAndWithoutCertificate(): void
@@ -240,7 +240,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->dataMainDocument['signatures'] = [];
 
         $this->expectException(SignatureIsMandatoryProblem::class);
-        $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
     }
 
     public function testCannotExecuteActionAsSignatoryWithoutCertificateOnCertifiedDocument(): void
@@ -255,12 +255,12 @@ class ContinueCircuitActionTest extends TestCase
 
 
         $this->expectException(DigitalSignatureIsMandatoryProblem::class);
-        $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
     }
 
     public function testCannotExecuteActionAsVisaUserWithStampOnCertifiedDocument(): void
     {
-        $this->visaWorkflowRepositoryMock->listInstance->setItemMode('visa');
+        $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
 
         $this->dataMainDocument['certificate'] = '';
         $this->dataMainDocument['hashSignature'] = '';
@@ -271,17 +271,17 @@ class ContinueCircuitActionTest extends TestCase
             ->setExternalState($externalState);
 
         $this->expectException(StampSignatureForbiddenProblem::class);
-        $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
     }
 
     public function testCanExecuteActionAsVisaUserWithStampOnNotCertifiedDocument(): void
     {
-        $this->visaWorkflowRepositoryMock->listInstance->setItemMode('visa');
+        $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
         $externalState = ["hasDigitalSignature" => false];
         $this->mainResourceRepositoryMock->mainResource
             ->setExternalState($externalState);
 
-        $result = $this->continueCircuitAction->execute(100, ["100" => [$this->dataMainDocument]], []);
+        $result = $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
         $this->assertTrue($result);
     }
 
