@@ -39,7 +39,9 @@
               "./node_modules/jstree-bootstrap-theme/dist/jstree.min.js",
               "./node_modules/jquery.nicescroll/dist/jquery.nicescroll.min.js",
               "./node_modules/tooltipster/dist/js/tooltipster.bundle.min.js",
-              "./node_modules/tinymce/tinymce.min.js"
+              "./node_modules/tinymce/tinymce.min.js",
+              "./node_modules/pdfjs-dist/build/pdf.js",
+              "./node_modules/pdfjs-dist/build/pdf.worker.js"
             ],
             "assets": [
               "./src/frontend/assets",
@@ -132,7 +134,9 @@
               "./node_modules/jstree-bootstrap-theme/dist/jstree.min.js",
               "./node_modules/jquery.nicescroll/dist/jquery.nicescroll.min.js",
               "./node_modules/tooltipster/dist/js/tooltipster.bundle.min.js",
-              "./node_modules/tinymce/tinymce.min.js"
+              "./node_modules/tinymce/tinymce.min.js",
+              "./node_modules/pdfjs-dist/build/pdf.js",
+              "./node_modules/pdfjs-dist/build/pdf.worker.js"
             ]
           }
         }
