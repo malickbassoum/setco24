@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
     templateUrl: 'tile-view-summary.component.html',
     styleUrls: ['tile-view-summary.component.scss'],
 })
-export class TileViewSummaryComponent implements OnInit, AfterViewInit {
+export class TileViewSummaryComponent {
 
     @Input() countResources: any[];
     @Input() icon: string = '';
@@ -25,10 +25,6 @@ export class TileViewSummaryComponent implements OnInit, AfterViewInit {
         public appService: AppService,
         private dashboardService: DashboardService,
     ) { }
-
-    ngOnInit(): void { }
-
-    ngAfterViewInit(): void { }
 
     goTo() {
         const data = { ...this.tile.parameters, ...this.tile };

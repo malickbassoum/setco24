@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, ViewChild, EventEmitter, Output } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DiffusionsListComponent } from '../../diffusions/diffusions-list.component';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
@@ -14,7 +14,7 @@ declare let $: any;
     templateUrl: 'panel-list.component.html',
     styleUrls: ['panel-list.component.scss'],
 })
-export class PanelListComponent implements OnInit {
+export class PanelListComponent {
 
     @Output() refreshBadgeNotes = new EventEmitter<string>();
     @Output() refreshBadgeAttachments = new EventEmitter<string>();
@@ -40,8 +40,6 @@ export class PanelListComponent implements OnInit {
     currentResource: any = {};
 
     constructor(public translate: TranslateService) { }
-
-    ngOnInit(): void { }
 
     loadComponent(mode: string, data: any) {
 
