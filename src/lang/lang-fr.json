@@ -2856,7 +2856,7 @@
     "toggleResListDrawer": "Ouvrir/Fermer le panneau latéral",
     "nextParaph": "Parapheur suivant",
     "prevParaph": "Parapheur précédent",
-    "docsToSign": "document(s) à signer",
+    "docsToVisaSign": "document(s) à viser/signer",
     "toggleVisaWorkflow": "Afficher/Masquer le circuit de visa",
     "digitalCertificate": "Certificat électronique",
     "atLeastOneDocumentHasNoStamp": "Au moins un document n'a <b color=\"warn\">pas de griffe.</b>",

@@ -152,7 +152,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             toggleVisaWorkflowBtn.click();
 
             expect(container.length).toEqual(1);
-            expect(containerTitle.innerHTML.trim()).toEqual('4 document(s) à signer');
+            expect(containerTitle.innerHTML.trim()).toEqual('4 document(s) à viser/signer');
             expect(containerContent.length).toEqual(4);
             expect(emptyStampWarn.length).toEqual(2);
             expect(nativeElement.querySelector('.visa-workflow-sidenav')).toBeDefined();
