@@ -84,7 +84,7 @@ class SendToPastell
 
         return [
             'sended' => [
-                'letterbox_coll'   => [
+                'letterbox_coll' => [
                     $resId => $sentResource['resource'] ?? null
                 ],
                 'attachments_coll' => $sentResource['attachments']
@@ -182,8 +182,13 @@ class SendToPastell
      * @param array $annexes
      * @return array|string[]
      */
-    public function sendFolderToPastell(int $resId, string $title, string $sousType, string $filePath, array $annexes = []): array
-    {
+    public function sendFolderToPastell(
+        int $resId,
+        string $title,
+        string $sousType,
+        string $filePath,
+        array $annexes = []
+    ): array {
         $config = $this->pastellConfig->getPastellConfig();
 
         // Checking folder creation

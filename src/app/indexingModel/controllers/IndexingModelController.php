@@ -17,6 +17,7 @@
 namespace IndexingModel\controllers;
 
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Entity\models\EntityModel;
 use Exception;
 use Group\controllers\PrivilegeController;
@@ -341,7 +342,7 @@ class IndexingModelController
                     continue;
                 }
                 if ($customField['type'] == 'date') {
-                    $date = new \DateTime($field['default_value']);
+                    $date = new DateTime($field['default_value']);
                     $field['default_value'] = $date->format('Y-m-d');
                 }
             }
@@ -361,6 +362,10 @@ class IndexingModelController
                 'unit'           => $field['unit'],
                 'allowed_values' => !isset($field['allowedValues']) ? null : json_encode($field['allowedValues']),
             ]);
+        }
+
+        if ($body['private'] === 'false' && empty($body['entities'])) {
+            $body['entities'] = ['ALL_ENTITIES'];
         }
 
         if (in_array(IndexingModelController::ALL_ENTITIES, $body['entities'] ?? [])) {
@@ -547,7 +552,7 @@ class IndexingModelController
                             continue;
                         }
                         if ($customField['type'] == 'date') {
-                            $date = new \DateTime($field['default_value']);
+                            $date = new DateTime($field['default_value']);
                             $field['default_value'] = $date->format('Y-m-d');
                         }
                     }
@@ -649,7 +654,7 @@ class IndexingModelController
                 $customFieldId = explode('_', $field['identifier'])[1];
                 $customField = CustomFieldModel::getById(['id' => $customFieldId, 'select' => ['type']]);
                 if ($customField['type'] == 'date') {
-                    $date = new \DateTime($field['default_value']);
+                    $date = new DateTime($field['default_value']);
                     $field['default_value'] = $date->format('Y-m-d');
                 }
             }
@@ -842,12 +847,12 @@ class IndexingModelController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function disable(Request $request, Response $response, array $args): Response
     {
-        if (
-            !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']])
-        ) {
+        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']]
+        )) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
@@ -881,12 +886,12 @@ class IndexingModelController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function enable(Request $request, Response $response, array $args): Response
     {
-        if (
-            !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']])
-        ) {
+        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']]
+        )) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
