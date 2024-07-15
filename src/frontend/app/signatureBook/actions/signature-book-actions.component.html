@@ -115,9 +115,6 @@
                     (click)="openSignaturesList()">
                 <mat-icon class="fa fa-angle-right" aria-hidden="true"></mat-icon>
             </button>
-            <div *ngIf="!userStamp?.contentUrl" class="no-stamp">
-                {{ 'lang.noStamp' | translate }}
-            </div>
         </ng-container>
         <ng-container *ngIf="!canShowStamps()">
             <div class="sign-button-not-allowed" [title]="'lang.stampIsDisabled' | translate">

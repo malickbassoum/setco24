@@ -112,7 +112,6 @@ describe('SignatureBookActionsComponent', () => {
             tick(300);
 
             expect(component.loading).toBe(false);
-            expect(fixture.debugElement.nativeElement.querySelector('.no-stamp')).toBeTruthy();
             expect(fixture.debugElement.nativeElement.querySelector('.sign-button')).toBeFalsy();
         }));
     });
