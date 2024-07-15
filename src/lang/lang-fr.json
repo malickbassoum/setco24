@@ -2856,6 +2856,7 @@
     "toggleResListDrawer": "Ouvrir/Fermer le panneau latéral",
     "nextParaph": "Parapheur suivant",
     "prevParaph": "Parapheur précédent",
+    "docsToVisaSign": "document(s) à viser/signer",
     "docsToSign": "document(s) à signer",
     "toggleVisaWorkflow": "Afficher/Masquer le circuit de visa",
     "digitalCertificate": "Certificat électronique",
