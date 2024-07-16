@@ -66,7 +66,7 @@
                             [disabled]="availableValidationsActions.length === 0"
                             (click)="moveAllActions('availableValidationsActions', 'availableRefusalActions', 'reject')">
                             <mat-icon
-                                class="fas fa-arrow-right"
+                                class="fas fa-circle-arrow-right"
                                 color="primary"
                                 aria-hidden="true">
                             </mat-icon>
@@ -83,11 +83,14 @@
                             cdkDrag
                             [title]="action.actionLabel"
                             [attr.aria-label]="action.actionLabel">
-                                {{action.actionLabel}}
+                                <div class="action-label">
+                                    <mat-icon class="fas fa-bars"></mat-icon>
+                                    <span>{{action.actionLabel}}</span>
+                                </div>
                                 <button mat-icon-button
                                     [title]="'lang.moveAction' | translate"
                                     (click)="moveAction(action, 'availableValidationsActions', 'availableRefusalActions', 'reject')">
-                                    <mat-icon class="a fa-plus" color="primary"></mat-icon>
+                                    <mat-icon class="fas fa-arrow-right" color="primary"></mat-icon>
                                 </button>
                             </div>
                         <div *ngIf="availableValidationsActions.length === 0" class="empty-data">{{'lang.noDataAvailable' | translate}}</div>
@@ -115,7 +118,7 @@
                             [disabled]="availableRefusalActions.length === 0"
                             (click)="moveAllActions('availableRefusalActions', 'availableValidationsActions', 'valid')">
                             <mat-icon
-                                class="fas fa-arrow-left"
+                                class="fas fa-circle-arrow-left"
                                 color="primary"
                                 aria-hidden="true">
                             </mat-icon>
@@ -129,11 +132,14 @@
                             class="columns"
                             [title]="action.actionLabel"
                             [attr.aria-label]="action.actionLabel">
-                            {{action.actionLabel}}
+                            <div class="action-label">
+                                <mat-icon class="fas fa-bars"></mat-icon>
+                                <span>{{action.actionLabel}}</span>
+                            </div>
                             <button mat-icon-button
                                 [title]="'lang.moveAction' | translate"
                                 (click)="moveAction(action, 'availableRefusalActions', 'availableValidationsActions', 'valid')">
-                                <mat-icon class="a fa-plus" color="primary"></mat-icon>
+                                <mat-icon class="fas fa-arrow-left" color="primary"></mat-icon>
                             </button>
                             </div>
                         <div *ngIf="availableRefusalActions.length === 0" class="empty-data">{{'lang.noDataAvailable' | translate}}</div>
