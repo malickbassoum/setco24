@@ -85,7 +85,6 @@
     "psr/log": "3.0.0",
     "psr/cache": "3.0.0",
     "slim/psr7": "^1.6",
-    "smalot/pdfparser": "^2.3",
     "ext-openssl": "*"
   },
   "require-dev": {
