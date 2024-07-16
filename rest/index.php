@@ -307,11 +307,6 @@ $app->put('/entities/{id}/annuaries', \MessageExchange\controllers\AnnuaryContro
 $app->get('/entityTypes', \Entity\controllers\EntityController::class . ':getTypes');
 $app->post('/entitySeparators', \Entity\controllers\EntitySeparatorController::class . ':create');
 
-//ExternalSignatoryBook
-$app->get('/xParaphWorkflow', \ExternalSignatoryBook\controllers\XParaphController::class . ':getWorkflow');
-$app->post('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':createXparaphAccount');
-$app->delete('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':deleteXparaphAccount');
-
 //Folders
 $app->get('/folders', \Folder\controllers\FolderController::class . ':get');
 $app->post('/folders', \Folder\controllers\FolderController::class . ':create');
