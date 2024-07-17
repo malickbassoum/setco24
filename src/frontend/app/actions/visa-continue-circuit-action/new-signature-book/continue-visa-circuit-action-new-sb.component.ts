@@ -266,8 +266,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     canShowDigitalCertificate(): boolean {
         if (this.data.resIds.length === 1) {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
+        } else {
+            if (this.hasOnlyVisaUsers()) {
+                return false;
+            }
+            return this.privilegeService.hasCurrentUserPrivilege('sign_document');
         }
-        return this.privilegeService.hasCurrentUserPrivilege('sign_document');
     }
 
     canHadStampSignature(): boolean {
@@ -288,5 +292,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             signatureMode: user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp',
             signaturePositions: []
         }));
+    }
+
+    hasOnlyVisaUsers(): boolean {
+        const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
+            return attachment.visaWorkflow.every((item) => item.mode === 'visa');
+        });
+
+        return allItemsVisa;
     }
 }
