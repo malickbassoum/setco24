@@ -112,15 +112,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             };
             req.flush(mockResponse);
 
-            spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve({ resourcesInformations: {
-                warning: [
-                    {
-                        "alt_identifier": "MAARCH/2023A/47",
-                        "res_id": 146,
-                        "reason": "userHasntSigned"
-                    }
-                ]
-            } }));
+            spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve(true));
 
             // Ensure async operations are completed
             flush();

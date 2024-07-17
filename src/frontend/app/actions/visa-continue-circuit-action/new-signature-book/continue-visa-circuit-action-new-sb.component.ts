@@ -121,21 +121,22 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                                 }
                             });
                         }
-
-                        Object.keys(data.visaWorkflow).forEach((resId: string) => {
-                            (this.data.resource.docsToSign as Attachment[])
-                                .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
-                                .forEach((item: Attachment) => {
-                                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
-                                });
-                        });
+                        if (!this.functions.empty(data.visaWorkflow)) {
+                            Object.keys(data.visaWorkflow).forEach((resId: string) => {
+                                (this.data.resource.docsToSign as Attachment[])
+                                    .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
+                                    .forEach((item: Attachment) => {
+                                        item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                                    });
+                            });
+                        }
 
                         resolve(true);
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
                         resolve(false);
-                        this.dialogRef.close();
+                        this.dialogRef?.close();
                         return of(false);
                     })
                 ).subscribe();
