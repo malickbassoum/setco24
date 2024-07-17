@@ -14,9 +14,10 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 
-class ListInstance implements ListInstanceInterface
+class ListInstance implements ListInstanceInterface, JsonSerializable
 {
     private int $listInstanceId;
     private int $resId;
@@ -143,5 +144,20 @@ class ListInstance implements ListInstanceInterface
     public function isSignatory(): bool
     {
         return $this->signatory;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'listinstance_id'     => $this->listInstanceId,
+            'res_id'              => $this->resId,
+            'sequence'            => $this->sequence,
+            'item_id'             => $this->itemId,
+            'item_type'           => $this->itemType,
+            'item_mode'           => $this->itemMode,
+            'requested_signature' => $this->requestedSignature,
+            'signatory'           => $this->signatory,
+            'process_date'        => $this->processDate
+        ];
     }
 }
