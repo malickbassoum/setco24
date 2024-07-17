@@ -1764,12 +1764,16 @@ class PreProcessActionController
             $mainResourceRepository = new MainResourceRepository(new UserRepository());
             $attachmentRepository = new AttachmentRepository(new UserRepository(), $mainResourceRepository);
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
+
+            $visaWorkflows = [];
         }
 
         foreach ($body['resources'] as $resId) {
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+
+                $visaWorkflows[$resId] = $activeVisaWorkflow;
             }
 
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
@@ -1802,7 +1806,6 @@ class PreProcessActionController
                     ];
 
                     if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['activeVisaWorkflow'] = $activeVisaWorkflow;
                         $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
                     }
 
@@ -1815,7 +1818,6 @@ class PreProcessActionController
                     ];
 
                     if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['activeVisaWorkflow'] = $activeVisaWorkflow;
                         $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
                     }
 
@@ -1829,7 +1831,6 @@ class PreProcessActionController
                 ];
 
                 if ($env->isNewInternalParapheurEnabled()) {
-                    $warningInfo['activeVisaWorkflow'] = $activeVisaWorkflow;
                     $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
                     if (!$warningInfo['hasDigitalSignature']) {
@@ -1870,7 +1871,6 @@ class PreProcessActionController
                     'mailing'        => $mailing
                 ];
                 if ($env->isNewInternalParapheurEnabled()) {
-                    $successInfo['activeVisaWorkflow'] = $activeVisaWorkflow;
                     $successInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
                     if (!$successInfo['hasDigitalSignature']) {
@@ -1884,6 +1884,12 @@ class PreProcessActionController
                 }
                 $resourcesInformations['success'][] = $successInfo;
             }
+        }
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            return $response->withJson(
+                ['resourcesInformations' => $resourcesInformations, 'visaWorkflow' => $visaWorkflows]
+            );
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
