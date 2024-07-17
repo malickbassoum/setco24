@@ -86,7 +86,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         this.loading = false;
     }
 
-    checkSignatureBook() {
+    checkSignatureBook(): Promise<boolean> {
         this.resourcesErrors = [];
         this.resourcesWarnings = [];
 
@@ -104,8 +104,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                         '/checkContinueVisaCircuit',
                     { resources: this.data.resIds }
                 )
-                .subscribe(
-                    (data: any) => {
+                .pipe(
+                    tap((data: any) => {
                         if (!this.functions.empty(data.resourcesInformations.warning)) {
                             this.resourcesWarnings = (data.resourcesInformations.warning as any[]).filter((warning: any) => warning.reason !== 'userHasntSigned');
                         }
@@ -121,17 +121,28 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                                 }
                             });
                         }
+
+                        Object.keys(data.visaWorkflow).forEach((resId: string) => {
+                            (this.data.resource.docsToSign as Attachment[])
+                                .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
+                                .forEach((item: Attachment) => {
+                                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                                });
+                        });
+
                         resolve(true);
-                    },
-                    (err: any) => {
+                    }),
+                    catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
+                        resolve(false);
                         this.dialogRef.close();
-                    }
-                );
+                        return of(false);
+                    })
+                ).subscribe();
         });
     }
 
-    async onSubmit() {
+    async onSubmit(): Promise<void> {
         this.loading = true;
         const realResSelected: number[] = this.data.resIds.filter(
             (resId: any) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
@@ -166,7 +177,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         }
     }
 
-    executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null) {
+    executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null): void {
         const dataToSend : ContinueVisaCircuitDataToSendInterface = {
             resources : realResSelected,
             note: this.noteEditor.getNote(),
@@ -207,7 +218,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return formatedData;
     }
 
-    isValidAction() {
+    isValidAction(): boolean {
         return !this.noResourceToProcess;
     }
 
@@ -240,7 +251,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
-                visaWorkflow: this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)))
             },
         };
         return data;
@@ -264,23 +274,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return true;
     }
 
-    getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
-        let workflow: WorkflowItemsInterface[] = [];
-        if (this.data.resIds.length === 1) {
-            workflow = items.map((user: { userId: number, mode: string, signaturePositions: any[] }) => ({
-                userId: user.userId,
-                mode: user.mode,
-                signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
-                signaturePositions: user.signaturePositions ?? []
-            }));
-        } else {
-            workflow = [{
-                userId: this.headerService.user.externalId.internalParapheur,
-                mode: this.parameters.digitalCertificate ? 'sign' : 'visa',
-                signatureMode: this.parameters.digitalCertificate ? 'rgs_2stars' : 'stamp',
-                signaturePositions: []
-            }];
-        }
-        return workflow;
+    formatVisaWorkflow(visaWorkflow: any[]): WorkflowItemsInterface[] {
+        return visaWorkflow.map((user: any) => ({
+            userId: user.externalId,
+            mode: user.item_mode,
+            signatureMode: user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp',
+            signaturePositions: []
+        }));
     }
 }
