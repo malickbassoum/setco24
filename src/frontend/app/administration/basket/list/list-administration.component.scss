@@ -285,7 +285,7 @@
 
 .toggle-all-data {
   float: right;
-  font-size: 14px;
+  font-size: 18px;
   opacity: 1;
   cursor: pointer;
 }
@@ -377,7 +377,7 @@
 
 #validationActionsDiv, #refusalActionsDiv {
   .mat-icon-button {
-    font-size: 20px;
+    font-size: 15px;
   }
 }
 
@@ -396,5 +396,12 @@
 
 .available-data {
   width: 100% !important;
+}
+
+.action-label {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
 }
 
