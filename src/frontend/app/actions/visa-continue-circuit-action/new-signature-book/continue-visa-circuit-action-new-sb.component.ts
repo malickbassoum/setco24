@@ -53,6 +53,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
 
     visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
 
+    isEmptyWorkflow: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -129,6 +131,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                                         item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
                                     });
                             });
+                        }
+
+                        if ((this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
+                            this.isEmptyWorkflow = true;
                         }
 
                         resolve(true);

@@ -37,6 +37,9 @@
                         <mat-icon class="fa fa-stream material-icons"></mat-icon>
                     </button>
                 </div>
+                <app-maarch-message *ngIf="!loading && isEmptyWorkflow" mode="danger">
+                    <span>{{'lang.isEmptyWorkflow' | translate}}</span>
+                </app-maarch-message>
                 <app-maarch-message *ngIf="!loading && data.resIds.length > 0 && atLeastOneDocumentHasNoStamp() && canHadStampSignature()"
                     [mode]="'warning'">
                     <div class="at-least-no-one-stamp" role="alert"
@@ -192,7 +195,7 @@
             mat-button
             color="primary"
             [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
-            [disabled]="loading || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0) || (atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)"
+            [disabled]="loading || isEmptyWorkflow || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0) || (atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>

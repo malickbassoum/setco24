@@ -2888,5 +2888,6 @@
     "deleteUserInSignatoryBookFailed": "L'utilisateur n'a pas pu être supprimé dans l'API parapheur",
     "markAsTargetActionMass": "Marquer comme éligible aux actions du parapheur",
     "activateRagtime": "Activer l'assistant IA à la rédaction",
-    "cannotEditFile": "Ce type de fichier n'est pas éditable"
+    "cannotEditFile": "Ce type de fichier n'est pas éditable",
+    "isEmptyWorkflow": "Aucun circuit de visa n'a été défini pour le(s) document(s) à viser/signer"
 }
