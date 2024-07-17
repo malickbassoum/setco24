@@ -23,6 +23,7 @@ class ListInstance implements ListInstanceInterface, JsonSerializable
     private int $resId;
     private int $sequence;
     private int $itemId;
+    private ?int $externalId = null;
     private string $itemType;
     private Mode $itemMode;
     private bool $requestedSignature;
@@ -146,6 +147,17 @@ class ListInstance implements ListInstanceInterface, JsonSerializable
         return $this->signatory;
     }
 
+    public function getExternalId(): ?int
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(?int $externalId): ListInstance
+    {
+        $this->externalId = $externalId;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -154,6 +166,7 @@ class ListInstance implements ListInstanceInterface, JsonSerializable
             'sequence'            => $this->sequence,
             'item_id'             => $this->itemId,
             'item_type'           => $this->itemType,
+            'externalId'          => $this->externalId,
             'item_mode'           => $this->itemMode,
             'requested_signature' => $this->requestedSignature,
             'signatory'           => $this->signatory,
