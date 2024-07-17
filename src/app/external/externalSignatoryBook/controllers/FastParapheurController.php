@@ -1987,7 +1987,7 @@ class FastParapheurController
                 if (!empty($step['externalInformations'])) {
                     $validActionByRole = "Signé par: \${OTP_INFOS[firstname,lastname]}";
                 }
-            } elseif ($step['action'] === 'visa')  {
+            } elseif ($step['action'] === 'visa') {
                 $type = 'pictogramme-visa';
                 $role = 'VALIDEUR';
                 $validActionByRole = "Validé par: \${{$role}}";
