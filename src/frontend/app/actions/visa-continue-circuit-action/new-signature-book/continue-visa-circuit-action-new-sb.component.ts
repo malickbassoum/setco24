@@ -268,6 +268,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
         } else {
             if (this.hasOnlyVisaUsers()) {
+                this.parameters.digitalCertificate = false;
                 return false;
             }
             return this.privilegeService.hasCurrentUserPrivilege('sign_document');
