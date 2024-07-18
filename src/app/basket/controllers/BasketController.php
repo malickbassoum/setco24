@@ -676,7 +676,7 @@ class BasketController
             $listEventData = [
                 'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
                 'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
-                'actions'            => $data['list_event_data']['actions']
+                'actions'            => $data['list_event_data']['actions'] ?? null
             ];
         }
 
