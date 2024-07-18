@@ -297,7 +297,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
 
     hasOnlyVisaUsers(): boolean {
         const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
-            return attachment.visaWorkflow.every((item) => item.mode === 'visa');
+            return attachment.visaWorkflow[0].mode === 'visa';
         });
 
         return allItemsVisa;
