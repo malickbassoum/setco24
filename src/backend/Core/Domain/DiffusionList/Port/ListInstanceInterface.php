@@ -16,7 +16,7 @@ interface ListInstanceInterface
     public function getItemId(): int;
     public function setItemId(int $itemId): ListInstanceInterface;
     public function getExternalId(): ?int;
-    public function setExternalId(int $externalId): ListInstanceInterface;
+    public function setExternalId(?int $externalId): ListInstanceInterface;
     public function getItemType(): string;
     public function setItemType(string $itemType): ListInstanceInterface;
     public function getItemMode(): Mode;
