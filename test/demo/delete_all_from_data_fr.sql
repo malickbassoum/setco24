@@ -87,6 +87,12 @@ TRUNCATE TABLE users_email_signatures CASCADE;
 TRUNCATE TABLE users_entities CASCADE;
 TRUNCATE TABLE users_followed_resources CASCADE;
 TRUNCATE TABLE users_pinned_folders CASCADE;
+TRUNCATE TABLE registered_mail_issuing_sites CASCADE;
+TRUNCATE TABLE registered_mail_issuing_sites_entities CASCADE;
+TRUNCATE TABLE registered_mail_number_range CASCADE;
+TRUNCATE TABLE difflist_roles CASCADE;
+TRUNCATE TABLE "security" CASCADE;
+TRUNCATE TABLE indexing_models_entities CASCADE;
 
 -- Reset sequences to start from 1 again
 DO $$ DECLARE
