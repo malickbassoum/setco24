@@ -1722,6 +1722,7 @@ class PreProcessActionController
      */
     public function checkContinueVisaCircuit(Request $request, Response $response, array $args): Response
     {
+        //TODO refacto en hexa
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -1776,6 +1777,11 @@ class PreProcessActionController
 
                 foreach ($activeVisaWorkflow as $visaStep) {
                     $user = $userRepository->getUserById($visaStep->getItemId());
+                    if (empty($user)) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'User ' . $visaStep->getItemId() . ' is unknown'
+                        ]);
+                    }
                     $visaStep->setExternalId($user->getInternalParapheur());
                 }
 
@@ -1812,7 +1818,7 @@ class PreProcessActionController
                     ];
 
                     if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
                     }
 
                     $resourcesInformations['error'][] = $errorInfo;
@@ -1824,7 +1830,7 @@ class PreProcessActionController
                     ];
 
                     if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
                     }
 
                     $resourcesInformations['error'][] = $errorInfo;
@@ -1842,7 +1848,7 @@ class PreProcessActionController
                     if (!$warningInfo['hasDigitalSignature']) {
                         $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource($mainResource);
                         foreach ($attachments as $attachment) {
-                            if ($attachment->getHasDigitalSignature()) {
+                            if ($attachment->getHasDigitalSignature() === true) {
                                 $warningInfo['hasDigitalSignature'] = true;
                             }
                         }
@@ -1882,7 +1888,7 @@ class PreProcessActionController
                     if (!$successInfo['hasDigitalSignature']) {
                         foreach ($attachments as $attachmentInfos) {
                             $attachment = $attachmentRepository->getAttachmentByResId($attachmentInfos['res_id']);
-                            if ($attachment->getHasDigitalSignature()) {
+                            if ($attachment->getHasDigitalSignature() === true) {
                                 $successInfo['hasDigitalSignature'] = true;
                             }
                         }
