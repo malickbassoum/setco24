@@ -128,6 +128,28 @@ class ContinueCircuitAction
             $isUserSignatory = false;
             $missingData = [];
 
+            // Si rôle visa, on vide les variables de certificat potentiellement remplies par action de masse
+            if ($currentRole === Mode::VISA) {
+                $data['digitalCertificate'] = false;
+                if (!empty($document['certificate'])) {
+                    unset($document['certificate']);
+                }
+                if (!empty($document['hashSignature'])) {
+                    unset($document['hashSignature']);
+                }
+                if (!empty($document['signatureContentLength'])) {
+                    unset($document['signatureContentLength']);
+                }
+                if (!empty($document['signatureFieldName'])) {
+                    unset($document['signatureFieldName']);
+                }
+                if (!empty($document['cookieSession'])) {
+                    unset($document['cookieSession']);
+                }
+            } else if (!empty($document['certificate'])) {
+                $data['digitalCertificate'] = true;
+            }
+
             if (!empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [
