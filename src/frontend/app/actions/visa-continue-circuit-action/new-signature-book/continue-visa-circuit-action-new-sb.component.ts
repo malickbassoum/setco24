@@ -230,8 +230,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     }
 
     atLeastOneDocumentHasNoStamp(): boolean {
-        if (this.data.resource.docsToSign.length > 0) {
-            return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.stamps.length === 0);
+        if (this.data.resource.length > 0) {
+            if (this.data.resource.docsToSign.length > 0) {
+                return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.stamps.length === 0);
+            }
         }
         return false;
     }
