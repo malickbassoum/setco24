@@ -17,6 +17,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class AboutUsComponent implements OnInit {
 
     applicationVersion: string;
+    applicationDesc: string;
     currentYear: number;
 
 
@@ -38,6 +39,7 @@ export class AboutUsComponent implements OnInit {
 
     async ngOnInit() {
         this.applicationVersion = environment.VERSION;
+        this.applicationDesc = environment.APP_DESC;
         this.currentYear = new Date().getFullYear();
         this.loading = false;
 

@@ -16,20 +16,17 @@ RUN apt-get update \
     && sed -i 's/rights="none" pattern="PDF"/rights="read" pattern="PDF"/' /etc/ImageMagick-6/policy.xml \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /mnt/dependences.apt \
-# Install PHP extension installer with dependency manager
     && curl -sSLf \
                -o /usr/local/bin/install-php-extensions \
-               https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
-    && chmod +x /usr/local/bin/install-php-extensions  \
-# Install PHP extensions
+               https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
+
+RUN chmod +x /usr/local/bin/install-php-extensions  \
     && install-php-extensions $(cat /mnt/dependences.php) \
     && rm -rf /usr/local/bin/install-php-extensions \
     && rm -rf /mnt/dependences.php \
-# Set locales
     && echo "fr_FR.UTF-8 UTF-8" > /etc/locale.gen \
     && locale-gen \
     && echo "LC_ALL=fr_FR.UTF-8" > /etc/environment \
-# Apache mods
     && a2enmod rewrite headers \
     && sed -i 's/^ServerTokens.*/ServerTokens Prod/' /etc/apache2/conf-available/security.conf \
     && sed -i 's/^ServerSignature.*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
@@ -120,6 +117,11 @@ RUN npm -v && node -v \
 
 FROM base_app as app
 
+ARG NOW
+
+# to store the value as environment variable in the image
+ENV BUILD_DATE=$NOW
+
 # Copy built vendor + dist folders
 COPY --chown=www-data:www-data --from=composer /app/vendor ./vendor/
 COPY --chown=www-data:www-data --from=front /app/dist ./dist/
@@ -127,6 +129,8 @@ COPY --chown=www-data:www-data --from=front /app/dist ./dist/
 # Set default entrypoint
 COPY --chown=root:www-data container/entrypoint.sh /bin/entrypoint.sh
 ENTRYPOINT ["/bin/entrypoint.sh"]
+
+RUN sed -i "s/\"description\": \"\"/\"description\": \"(BUILD ${BUILD_DATE})\"/" /var/www/html/MaarchCourrier/package.json
 
 # Correct permissions
 RUN find /var/www/html/MaarchCourrier -type d -exec chmod 700 {} + \
