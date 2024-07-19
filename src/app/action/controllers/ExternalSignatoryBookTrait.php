@@ -19,7 +19,6 @@ use ExternalSignatoryBook\controllers\IxbusController;
 use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\FastParapheurController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
-use ExternalSignatoryBook\controllers\XParaphController;
 use ExternalSignatoryBook\pastell\Infrastructure\SendDataToPastellFactory;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
@@ -165,13 +164,6 @@ trait ExternalSignatoryBookTrait
                     'natureId'     => $args['data']['ixbus']['nature'],
                     'messageModel' => $args['data']['ixbus']['messageModel'],
                     'manSignature' => $args['data']['ixbus']['signatureMode']
-                ]);
-            } elseif ($config['id'] == 'xParaph') {
-                $sentInfo = XParaphController::sendDatas([
-                    'config'      => $config,
-                    'resIdMaster' => $args['resId'],
-                    'info'        => $args['data']['info'],
-                    'steps'       => $args['data']['steps'],
                 ]);
             } elseif ($config['id'] == 'pastell') {
                 $sendToPastell = SendDataToPastellFactory::sendDataToPastell();

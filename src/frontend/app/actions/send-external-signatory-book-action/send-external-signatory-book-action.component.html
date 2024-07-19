@@ -63,9 +63,6 @@
                             [externalSignatoryBookDatas]="externalSignatoryBookDatas"
                             (workflowUpdated)="visaWorkflowClone = $event">
                         </app-maarch-paraph>
-                        <app-x-paraph #xParaph *ngIf="authService.externalSignatoryBook.id === 'xParaph' && !loading"
-                            [additionalsInfos]="additionalsInfos"
-                            [externalSignatoryBookDatas]="externalSignatoryBookDatas"></app-x-paraph>
                         <div class="col-md-12"
                             *ngIf="additionalsInfos.noAttachment.length !== 0 && externalSignatoryBookDatas.objectSent === 'attachment'">
                             <div>
