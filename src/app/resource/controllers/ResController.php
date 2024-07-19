@@ -87,14 +87,15 @@ class ResController extends ResourceControlController
         }
 
         $storedResource = StoreController::storeResource($body);
-        $resId = $storedResource['resId'];
-        $body['encodedFile'] = $storedResource['encodedResource'];
 
-        if (empty($resId) || !empty($resId['errors'])) {
+        if (!empty($storedResource['errors'])) {
             return $response->withStatus(500)->withJson(
-                ['errors' => '[ResController create] ' . $resId['errors']]
+                ['errors' => '[ResController create] ' . $storedResource['errors']]
             );
         }
+
+        $resId = $storedResource['resId'];
+        $body['encodedFile'] = $storedResource['encodedResource'];
 
         ResController::createAdjacentData(['body' => $body, 'resId' => $resId]);
 
