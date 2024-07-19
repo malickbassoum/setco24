@@ -2742,6 +2742,7 @@ INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGEN
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'config_avis_workflow', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'config_avis_workflow_in_detail', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'private_tag', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'private_tag', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'adv_search_mlb', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'create_contacts', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'update_contacts', NULL);
@@ -2916,6 +2917,14 @@ INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ADMI
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ADMINISTRATEUR_N2', 'adv_search_mlb', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ADMINISTRATEUR_N2', 'manage_entities', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ADMINISTRATEUR_N2', 'include_folders_and_followed_resources_perimeter', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('COURRIER', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESPONSABLE', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('MAIRE', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ELU', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('DIRECTEUR', 'download_proof_file', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('CABINET', 'download_proof_file', NULL);
 
 
 INSERT INTO users (id, user_id, password, firstname, lastname, phone, mail, initials, preferences, status, password_modification_date, mode, refresh_token, reset_token, failed_authentication, locked_until, authorized_api, external_id, feature_tour, absence) VALUES (5, 'ddur', '$2y$10$C.QSslBKD3yNMfRPuZfcaubFwPKiCkqqOUyAdOr5FSGKPaePwuEjG', 'Dominique', 'DUR', NULL, 'yourEmail@domain.com', NULL, '{"documentEdition": "onlyoffice"}', 'OK', '2021-03-24 10:17:02.66594', 'standard', '["eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2MTcyOTMxNjMsInVzZXIiOnsiaWQiOjV9fQ.-xHs1HNXaF04o5inFZeCOSOuodW8vrsPcVqsaiPnNww", "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2MTcyOTMzMzgsInVzZXIiOnsiaWQiOjV9fQ.jY7jDCHyojZScH2FEDst825Rk3-M1ZspQXg0P5ZwQfQ"]', NULL, 0, NULL, '[]', '{}', '[]', NULL);
