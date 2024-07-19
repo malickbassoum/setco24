@@ -44,9 +44,10 @@ class ConvertPdfScript
 {
     /**
      * @param array $args
-     * @return array|void
+     *
+     * @return array
      */
-    public static function initialize(array $args)
+    public static function initialize(array $args): array
     {
         $customId = null;
         $coreUrl = '';
