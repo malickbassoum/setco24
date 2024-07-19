@@ -2742,7 +2742,6 @@ INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGEN
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'config_avis_workflow', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'config_avis_workflow_in_detail', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'private_tag', NULL);
-INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('AGENT', 'private_tag', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'adv_search_mlb', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'create_contacts', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP_COURRIER', 'update_contacts', NULL);
