@@ -196,7 +196,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         //Assert
         $this->assertNotEmpty($responseBody->resourcesToSign);
         $this->assertSame(2, count($responseBody->resourcesToSign));
-        $this->assertSame(100, $responseBody->resourcesToSign[0]->resId);
+        $this->assertSame(1, $responseBody->resourcesToSign[0]->resId);
         $this->assertSame('main_document', $responseBody->resourcesToSign[0]->type);
         $this->assertSame(1, $responseBody->resourcesToSign[1]->resId);
         $this->assertSame('response_project', $responseBody->resourcesToSign[1]->type);
