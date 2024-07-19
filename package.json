@@ -1,7 +1,7 @@
 {
   "name": "maarchcourrier",
   "version": "2301.4.1",
-  "description": "MaarchCourrier",
+  "description": "",
   "engines": {
     "npm": ">=10.1.0",
     "node": ">=20.9.0"
