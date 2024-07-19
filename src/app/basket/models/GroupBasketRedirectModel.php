@@ -22,13 +22,14 @@ class GroupBasketRedirectModel
     public static function get(array $aArgs)
     {
         ValidatorModel::notEmpty($aArgs, ['select']);
-        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
+        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
 
         $aRedirects = DatabaseModel::select([
-            'select'    => $aArgs['select'],
-            'table'     => ['groupbasket_redirect'],
-            'where'     => $aArgs['where'],
-            'data'      => $aArgs['data']
+            'select'   => $aArgs['select'],
+            'table'    => ['groupbasket_redirect'],
+            'where'    => $aArgs['where'],
+            'data'     => $aArgs['data'],
+            'order_by' => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy']
         ]);
 
         return $aRedirects;
