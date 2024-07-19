@@ -851,8 +851,9 @@ class IndexingModelController
      */
     public function disable(Request $request, Response $response, array $args): Response
     {
-        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']]
-        )) {
+        if (
+            !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']])
+        ) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
@@ -890,8 +891,9 @@ class IndexingModelController
      */
     public function enable(Request $request, Response $response, array $args): Response
     {
-        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']]
-        )) {
+        if (
+            !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_indexing_models', 'userId' => $GLOBALS['id']])
+        ) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
