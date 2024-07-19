@@ -357,7 +357,7 @@ class BasketController
                     'select'  => ['entity_id', 'action_id', 'keyword', 'redirect_mode'],
                     'where'   => ['basket_id = ?', 'group_id = ?', 'action_id in (?)'],
                     'data'    => [$aArgs['id'], $group['group_id'], $actionIds],
-                    'orderBy' => ['entity_id', 'keyword']
+                    'orderBy' => ['system_id']
                 ]);
             }
             foreach ($actions as $actionKey => $action) {
