@@ -2686,21 +2686,21 @@ INSERT INTO usergroup_content (user_id, group_id, role) VALUES (18, 4, NULL);
 INSERT INTO usergroup_content (user_id, group_id, role) VALUES (4, 4, NULL);
 
 
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (11, 'MAARCHTOGEC', 'Envoi dématérialisé', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (12, 'SERVICE', 'Service', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (11, 'MAARCHTOGEC', 'Envoi dématérialisé', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 16}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (12, 'SERVICE', 'Service', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 13}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (13, 'WEBSERVICE', 'Utilisateurs de WebService', true, '{"actions": ["20"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 2}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (1, 'COURRIER', 'Opérateur de numérisation', true, '{"actions": ["538", "540", "22"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 4}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (7, 'DIRECTEUR', 'Directeur', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (15, 'ENCADREMENT', 'Encadrement', true, '{"actions": ["543"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (14, 'MAIRE', 'Maire', true, '{"actions": ["22"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (4, 'RESPONSABLE', 'Responsable', true, '{"actions": ["545"], "entities": [], "keywords": ["MY_ENTITIES", "ENTITIES_BELOW"]}', '{}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (7, 'DIRECTEUR', 'Directeur', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 12}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (15, 'ENCADREMENT', 'Encadrement', true, '{"actions": ["543"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 6}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (14, 'MAIRE', 'Maire', true, '{"actions": ["22"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 11}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (4, 'RESPONSABLE', 'Responsable', true, '{"actions": ["545"], "entities": [], "keywords": ["MY_ENTITIES", "ENTITIES_BELOW"]}', '{"internalParapheur": 8}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (2, 'AGENT', 'Rédacteur', true, '{"actions": ["545"], "entities": [], "keywords": ["MY_ENTITIES"]}', '{"internalParapheur": 3}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (8, 'ELU', 'Elu', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (10, 'ARCHIVISTE', 'Archiviste', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (9, 'CABINET', 'Cabinet', false, '{"actions": ["22", "540"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (8, 'ELU', 'Elu', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 10}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (10, 'ARCHIVISTE', 'Archiviste', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 15}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (9, 'CABINET', 'Cabinet', false, '{"actions": ["22", "540"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 9}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (5, 'ADMINISTRATEUR_N1', 'Admin. Fonctionnel N1', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 5}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (6, 'ADMINISTRATEUR_N2', 'Admin. Fonctionnel N2', false, '{"actions": [], "entities": [], "keywords": []}', '{}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (3, 'RESP_COURRIER', 'Superviseur Courrier', true, '{"actions": [], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (6, 'ADMINISTRATEUR_N2', 'Admin. Fonctionnel N2', false, '{"actions": [], "entities": [], "keywords": []}', '{"internalParapheur": 14}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (3, 'RESP_COURRIER', 'Superviseur Courrier', true, '{"actions": [], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 7}');
 
 
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('COURRIER', 'adv_search_mlb', NULL);
