@@ -158,7 +158,7 @@ class DOMTemplateProcessor extends \DOMXPath
                 break;
 
             case \XML_TEXT_NODE:
-                if (ctype_space($node->nodeValue)) { //&& $node->previousSibling && $node->previousSibling->nodeType == \XML_TEXT_NODE) {
+                if (ctype_space($node->nodeValue)) {
                     $node->nodeValue = trim($node->nodeValue);
                 }
                 break;
@@ -189,7 +189,13 @@ class DOMTemplateProcessor extends \DOMXPath
             return;
         }
 
-        $mergeNodes = $this->query("descendant-or-self::processing-instruction('merge') | descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]", $node);
+        $expression = "descendant-or-self::processing-instruction('merge') | 
+            descendant-or-self::text()[contains(., '[?merge')] | 
+            descendant-or-self::*/@*[contains(., '[?merge')]";
+        $mergeNodes = $this->query(
+            $expression,
+            $node
+        );
 
         $this->mergedObjects = array();
 
@@ -315,7 +321,10 @@ class DOMTemplateProcessor extends \DOMXPath
 
     protected function mergeTextNodes($node = null, $source = null)
     {
-        $textNodes = $this->query("descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]", $node);
+        $textNodes = $this->query(
+            "descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]",
+            $node
+        );
 
         for ($i = 0, $l = $textNodes->length; $i < $l; $i++) {
             $textNode = $textNodes->item($i);

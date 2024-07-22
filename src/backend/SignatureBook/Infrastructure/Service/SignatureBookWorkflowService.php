@@ -42,8 +42,9 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
      */
     public function doesWorkflowExists(SignatureBookResource $resource): bool|array
     {
+        $url = rtrim($this->config->getUrl(), '/') . "/rest/documents/{$resource->getExternalDocumentId()}/workflow";
         $response = CurlModel::exec([
-            'url'       => rtrim($this->config->getUrl(), '/') . "/rest/documents/{$resource->getExternalDocumentId()}/workflow",
+            'url'       => $url,
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
