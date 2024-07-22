@@ -73,7 +73,7 @@ build:
     - echo $IMAGE_BASE_NAME
     - IMAGE_NAME=$IMAGE_BASE_NAME:$IMAGE_TAG
     - echo $IMAGE_NAME
-    - docker pull $IMAGE_NAME
+    - docker pull $IMAGE_NAME || true
     - docker build --cache-from $IMAGE_NAME -t $IMAGE_NAME --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg BUILDKIT_INLINE_CACHE=1 .
     - docker push $IMAGE_NAME
 

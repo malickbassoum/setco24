@@ -1,7 +1,7 @@
 # TODO switch to 8.2/8.3
 ARG BASE_REGISTRY=docker.io/
 
-FROM ${BASE_REGISTRY}php:8.1-apache-bullseye as base
+FROM ${BASE_REGISTRY}php:8.1-apache-bullseye AS base
 
 # Copy dependencies lists
 COPY ./container/dependences.apt ./container/dependences.php /mnt/
@@ -57,7 +57,7 @@ RUN sed -i 's/^exec /service cron start\n\nexec /' /usr/local/bin/apache2-foregr
 # Base APP
 #
 
-FROM base as base_app
+FROM base AS base_app
 
 # Copy the app files inside the container
 # ordered from least likely to change, to most likely (to optimize build cache)
@@ -103,11 +103,18 @@ RUN composer install --ignore-platform-reqs --no-scripts --no-dev
 #
 FROM node:20.9-alpine AS front
 
+ARG NOW
+
+# to store the value as environment variable in the image
+ENV BUILD_DATE=$NOW
+
 WORKDIR /app
 
 COPY package.json package-lock.json angular.json tsconfig.base.json /app/
 
 COPY src/frontend /app/src/frontend/
+
+RUN sed -i 's/"description": ""/"description": "(BUILD '"$BUILD_DATE"')"/' package.json
 
 RUN npm -v && node -v \
     && npm ci --legacy-peer-deps \
@@ -115,12 +122,7 @@ RUN npm -v && node -v \
     && rm -rf node_modules
 
 
-FROM base_app as app
-
-ARG NOW
-
-# to store the value as environment variable in the image
-ENV BUILD_DATE=$NOW
+FROM base_app AS app
 
 # Copy built vendor + dist folders
 COPY --chown=www-data:www-data --from=composer /app/vendor ./vendor/
@@ -129,8 +131,6 @@ COPY --chown=www-data:www-data --from=front /app/dist ./dist/
 # Set default entrypoint
 COPY --chown=root:www-data container/entrypoint.sh /bin/entrypoint.sh
 ENTRYPOINT ["/bin/entrypoint.sh"]
-
-RUN sed -i "s/\"description\": \"\"/\"description\": \"(BUILD ${BUILD_DATE})\"/" /var/www/html/MaarchCourrier/package.json
 
 # Correct permissions
 RUN find /var/www/html/MaarchCourrier -type d -exec chmod 700 {} + \
@@ -143,7 +143,7 @@ RUN find /var/www/html/MaarchCourrier -type d -exec chmod 700 {} + \
 
 CMD ["/usr/local/bin/apache2-foreground"]
 
-FROM app as dev_api
+FROM app AS dev_api
 
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
