@@ -43,9 +43,9 @@ use Template\controllers\DatasourceController;
 use Template\models\TemplateModel;
 use User\models\UserModel;
 
-// phpcs:ignore
+// phpcs:disable
 include_once('vendor/tinybutstrong/opentbs/tbs_plugin_opentbs.php');
-
+// phpcs:enable
 
 class MergeController
 {

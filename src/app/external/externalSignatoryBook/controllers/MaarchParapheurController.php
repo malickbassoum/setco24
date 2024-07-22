@@ -689,7 +689,8 @@ class MaarchParapheurController
                         ];
                     }
 
-                    $attachmentToFreeze['letterbox_coll'][$integratedResource[0]['res_id']] = $response['response']['id'];
+                    $attachmentToFreeze['letterbox_coll'][$integratedResource[0]['res_id']] =
+                        $response['response']['id'];
                 }
             }
         } elseif ($aArgs['objectSent'] == 'mail') {
@@ -1309,6 +1310,7 @@ class MaarchParapheurController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public static function unlinkUserToMaarchParapheur(Request $request, Response $response, array $aArgs): Response
     {
@@ -1368,9 +1370,10 @@ class MaarchParapheurController
             }
 
             if (empty($url) || empty($userId) || empty($password)) {
-                return $response->withStatus(400)->withJson(
-                    ['errors' => 'Could not get remote signatory book configuration. Please check your configuration file.']
-                );
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Could not get remote signatory book configuration.' .
+                        ' Please check your configuration file.'
+                ]);
             }
 
             $userInfo = UserModel::getById(['select' => ['external_id'], 'id' => $aArgs['id']]);

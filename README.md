@@ -28,3 +28,4 @@ Gestionnaire Électronique de Correspondances – Libre et Open Source
 
 ## Licence
 Licence sous [GNU GENERAL PUBLIC LICENSE](https://labs.maarch.org/maarch/MaarchCourrier/blob/main/LICENSE.txt) 
+

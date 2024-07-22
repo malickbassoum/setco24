@@ -27,9 +27,9 @@ use User\models\UserModel;
 class MessageExchangeController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -98,9 +98,9 @@ class MessageExchangeController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -153,7 +153,8 @@ class MessageExchangeController
         $messageData = json_decode($message['data'], true);
 
         $transferringAgencyMetaData = $messageData['TransferringAgency']['OrganizationDescriptiveMetadata'];
-        $from = $transferringAgencyMetaData['Contact'][0]['PersonName'] . ' (' . $transferringAgencyMetaData['Name'] . ')';
+        $from = $transferringAgencyMetaData['Contact'][0]['PersonName'] . ' (' . $transferringAgencyMetaData['Name'] .
+            ')';
 
         $archivalAgency = $messageData['ArchivalAgency'];
         $archivalAgencyMetaData = $archivalAgency['OrganizationDescriptiveMetadata'] ?? null;
@@ -171,7 +172,8 @@ class MessageExchangeController
         }
 
         $body = $messageData['Comment'][0]['value'] ?? null;
-        $object = $messageData['DataObjectPackage']['DescriptiveMetadata']['ArchiveUnit'][0]['Content']['Title'][0] ?? null;
+        $object = $messageData['DataObjectPackage']['DescriptiveMetadata']['ArchiveUnit'][0]['Content']['Title'][0] ??
+            null;
 
         $unitIdentifier = MessageExchangeModel::getUnitIdentifierByMessageId(['messageId' => $args['id']]);
 
@@ -239,9 +241,9 @@ class MessageExchangeController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -293,9 +295,9 @@ class MessageExchangeController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */

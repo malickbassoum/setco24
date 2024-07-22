@@ -34,32 +34,54 @@ class ResourceFile implements ResourceFileInterface
     {
         $adrMainInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => 'letterbox_coll']);
         // Checking extension of file
-        if (empty($adrMainInfo['docserver_id']) || strtolower(pathinfo($adrMainInfo['filename'], PATHINFO_EXTENSION)) != 'pdf') {
+        if (
+            empty($adrMainInfo['docserver_id']) ||
+            strtolower(pathinfo($adrMainInfo['filename'], PATHINFO_EXTENSION)) != 'pdf'
+        ) {
             return 'Error: Document ' . $resId . ' is not converted in pdf';
         } else {
-            $letterboxPath = DocserverModel::getByDocserverId(['docserverId' => $adrMainInfo['docserver_id'], 'select' => ['path_template']]);
-            return $letterboxPath['path_template'] . str_replace('#', '/', $adrMainInfo['path']) . $adrMainInfo['filename'];
+            $letterboxPath = DocserverModel::getByDocserverId(
+                ['docserverId' => $adrMainInfo['docserver_id'], 'select' => ['path_template']]
+            );
+            return $letterboxPath['path_template'] . str_replace('#', '/', $adrMainInfo['path']) .
+                $adrMainInfo['filename'];
         }
     }
 
     /**
      * @param int $resId
      * @param string $fingerprint
-     * @return string|null
+     * @return string
      * @throws Exception
      */
     public function getAttachmentFilePath(int $resId, string $fingerprint): string
     {
-        $adrInfo = AdrModel::getConvertedDocumentById(['resId' => $resId, 'collId' => 'attachments_coll', 'type' => 'PDF']);
-        if (empty($adrInfo['docserver_id']) || strtolower(pathinfo($adrInfo['filename'], PATHINFO_EXTENSION)) != 'pdf') {
+        $adrInfo = AdrModel::getConvertedDocumentById(
+            ['resId' => $resId, 'collId' => 'attachments_coll', 'type' => 'PDF']
+        );
+        if (
+            empty($adrInfo['docserver_id']) ||
+            strtolower(pathinfo($adrInfo['filename'], PATHINFO_EXTENSION)) != 'pdf'
+        ) {
             return 'Error: Document ' . $resId . ' is not converted in pdf';
         }
-        $annexeAttachmentPath = DocserverModel::getByDocserverId(['docserverId' => $adrInfo['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]);
-        $filePath = $annexeAttachmentPath['path_template'] . str_replace('#', DIRECTORY_SEPARATOR, $adrInfo['path']) . $adrInfo['filename'];
+        $annexeAttachmentPath = DocserverModel::getByDocserverId(
+            ['docserverId' => $adrInfo['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
+        );
+        $filePath = $annexeAttachmentPath['path_template'] . str_replace(
+            '#',
+            DIRECTORY_SEPARATOR,
+            $adrInfo['path']
+        ) .
+            $adrInfo['filename'];
 
         // Checking fingerprint
-        $docserverType = DocserverTypeModel::getById(['id' => $annexeAttachmentPath['docserver_type_id'], 'select' => ['fingerprint_mode']]);
-        $realFingerprint = StoreController::getFingerPrint(['filePath' => $filePath, 'mode' => $docserverType['fingerprint_mode']]);
+        $docserverType = DocserverTypeModel::getById(
+            ['id' => $annexeAttachmentPath['docserver_type_id'], 'select' => ['fingerprint_mode']]
+        );
+        $realFingerprint = StoreController::getFingerPrint(
+            ['filePath' => $filePath, 'mode' => $docserverType['fingerprint_mode']]
+        );
         if ($adrInfo['fingerprint'] != $realFingerprint) {
             return 'Error: Fingerprints do not match';
         }

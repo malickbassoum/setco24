@@ -144,11 +144,17 @@ class ListInstanceController
             }
 
             $listInstances[$key]['hasPrivilege'] = true;
-            if (
-                empty($value['process_date']) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $value['item_id']])
-            ) {
+
+            $hasVisaPrivilege = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'visa_documents',
+                'userId' => $value['item_id']
+            ]);
+            $hasSignPrivilege = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'sign_document',
+                'userId' => $value['item_id']
+            ]);
+
+            if (empty($value['process_date']) && !$hasVisaPrivilege && !$hasSignPrivilege) {
                 $listInstances[$key]['hasPrivilege'] = false;
             }
         }
@@ -801,16 +807,23 @@ class ListInstanceController
                     );
                 }
                 if ($args['type'] == 'visaCircuit') {
-                    if (
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]) &&
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $user['id']])
-                    ) {
+                    $hasVisaPrivilege = PrivilegeController::hasPrivilege([
+                        'privilegeId' => 'visa_documents',
+                        'userId'      => $user['id']
+                    ]);
+                    $hasSignPrivilege = PrivilegeController::hasPrivilege([
+                        'privilegeId' => 'sign_document',
+                        'userId'      => $user['id']
+                    ]);
+
+                    if (!$hasVisaPrivilege && !$hasSignPrivilege) {
                         $rawOriginalListInstances = array_column($originalListInstances, 'item_id');
                         if (!in_array($user['id'], $rawOriginalListInstances)) {
                             DatabaseModel::rollbackTransaction();
-                            return $response->withStatus(400)->withJson(
-                                ['errors' => "Body resources[{$resourceKey}] listInstances[{$key}] item_id has not enough privileges"]
-                            );
+                            return $response->withStatus(400)->withJson([
+                                'errors' => "Body resources[{$resourceKey}] listInstances[{$key}]" .
+                                    " item_id has not enough privileges"
+                            ]);
                         }
                     }
                     $listInstance['item_mode'] = $listInstance['requested_signature'] ? 'sign' : 'visa';
@@ -823,9 +836,10 @@ class ListInstanceController
                         !PrivilegeController::hasPrivilege(['privilegeId' => 'avis_documents', 'userId' => $user['id']])
                     ) {
                         DatabaseModel::rollbackTransaction();
-                        return $response->withStatus(400)->withJson(
-                            ['errors' => "Body resources[{$resourceKey}] listInstances[{$key}] item_id has not enough privileges"]
-                        );
+                        return $response->withStatus(400)->withJson([
+                            'errors' => "Body resources[{$resourceKey}] listInstances[{$key}]" .
+                                " item_id has not enough privileges"
+                        ]);
                     }
                     $listInstance['item_mode'] = 'avis';
                 }
