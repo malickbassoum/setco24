@@ -23,7 +23,6 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
-use MaarchCourrier\Core\Infrastructure\Environment;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -665,38 +664,21 @@ class BasketController
                 ]);
             }
         }
-        $env = new Environment();
 
         $data['list_display'] = json_encode($data['list_display']);
-        if ($env->isNewInternalParapheurEnabled()) {
-            if (($data['list_event'] ?? null) == 'processDocument') {
-                $listEventData = [
-                    'canUpdateData'  => !empty($data['list_event_data']['canUpdateData']),
-                    'canUpdateModel' => !empty($data['list_event_data']['canUpdateModel']),
-                    'canGoToNextRes' => !empty($data['list_event_data']['canGoToNextRes']),
-                    'defaultTab'     => $data['list_event_data']['defaultTab'] ?? 'dashboard'
-                ];
-            } elseif (($data['list_event'] ?? null) == 'signatureBookAction') {
-                $listEventData = [
-                    'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
-                    'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
-                    'actions'            => $data['list_event_data']['actions']
-                ];
-            }
-        } else {
-            if (($data['list_event'] ?? null) == 'processDocument') {
-                $listEventData = [
-                    'canUpdateData'  => !empty($data['list_event_data']['canUpdateData']),
-                    'canUpdateModel' => !empty($data['list_event_data']['canUpdateModel']),
-                    'canGoToNextRes' => !empty($data['list_event_data']['canGoToNextRes']),
-                    'defaultTab'     => $data['list_event_data']['defaultTab'] ?? 'dashboard'
-                ];
-            } elseif (($data['list_event'] ?? null) == 'signatureBookAction') {
-                $listEventData = [
-                    'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
-                    'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
-                ];
-            }
+        if (($data['list_event'] ?? null) == 'processDocument') {
+            $listEventData = [
+                'canUpdateData'  => !empty($data['list_event_data']['canUpdateData']),
+                'canUpdateModel' => !empty($data['list_event_data']['canUpdateModel']),
+                'canGoToNextRes' => !empty($data['list_event_data']['canGoToNextRes']),
+                'defaultTab'     => $data['list_event_data']['defaultTab'] ?? 'dashboard'
+            ];
+        } elseif (($data['list_event'] ?? null) == 'signatureBookAction') {
+            $listEventData = [
+                'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
+                'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
+                'actions'            => $data['list_event_data']['actions'] ?? []
+            ];
         }
 
         GroupBasketModel::update([
