@@ -123,14 +123,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                                 }
                             });
                         }
+
                         if (!this.functions.empty(data.visaWorkflow)) {
-                            Object.keys(data.visaWorkflow).forEach((resId: string) => {
-                                (this.data.resource.docsToSign as Attachment[])
-                                    .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
-                                    .forEach((item: Attachment) => {
-                                        item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
-                                    });
-                            });
+                            this.setVisaWorkflow(data);
                         }
 
                         if ((this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
@@ -303,5 +298,22 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         });
 
         return allItemsVisa;
+    }
+
+    setVisaWorkflow(data: any): void {
+        Object.keys(data.visaWorkflow).forEach((resId: string) => {
+            (this.data.resource.docsToSign as Attachment[])
+                .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
+                .forEach((item: Attachment) => {
+                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                });
+        });
+    }
+
+    isNotValidAction(): boolean {
+        return  this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
+                this.data.resource.docsToSign?.length === 0 ||
+                (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
+                (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate);
     }
 }

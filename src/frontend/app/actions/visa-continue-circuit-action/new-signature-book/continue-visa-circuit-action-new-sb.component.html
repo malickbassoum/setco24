@@ -195,7 +195,7 @@
             mat-button
             color="primary"
             [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
-            [disabled]="loading || isEmptyWorkflow || !isValidAction() || data.resource.docsToSign?.length === 0 || (data.resIds.length === 1 && visaWorkflow.items.length === 0) || (atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)"
+            [disabled]="isNotValidAction()"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>
