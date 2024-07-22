@@ -108,6 +108,7 @@ abstract class MessageExchangeModelAbstract
     public static function updateStatusMessage(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['status', 'messageId']);
+        ValidatorModel::stringType($aArgs, ['status', 'messageId']);
 
         DatabaseModel::update([
             'table' => 'message_exchange',

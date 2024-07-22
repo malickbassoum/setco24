@@ -187,8 +187,11 @@ class AttachmentRepository implements AttachmentRepositoryInterface
      * @return array
      * @throws Exception
      */
-    private function mapAttachments(array $attachmentsData, array $attachmentTypes, MainResourceInterface $mainResource): array
-    {
+    private function mapAttachments(
+        array $attachmentsData,
+        array $attachmentTypes,
+        MainResourceInterface $mainResource
+    ): array {
         $attachments = [];
         foreach ($attachmentsData as $data) {
             $attachments[] = $this->mapAttachment($data, $attachmentTypes, $mainResource);

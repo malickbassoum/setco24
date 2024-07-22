@@ -226,7 +226,8 @@ class ContinueCircuitAction
                             'item_mode' => $workflow->getItemMode()->value
                         ];
                         if ($key === 0) {
-                            $listInstancesForSignatureBook[$mainResource->getResId()][$key]['item_mode'] = Mode::VISA->value;
+                            $resId = $mainResource->getResId();
+                            $listInstancesForSignatureBook[$resId][$key]['item_mode'] = Mode::VISA->value;
                         }
                     }
 

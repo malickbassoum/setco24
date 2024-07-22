@@ -34,9 +34,14 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
 
     public function storeAttachement(
         SignedResource $signedResource,
-        Attachment $attachment, bool $storeSignedVersion
-    ): int|array
-    {
+        Attachment $attachment,
+        bool $storeSignedVersion
+    ): int|array {
+        $type = $attachment->getType()->getType();
+        if ($storeSignedVersion) {
+            $type = 'signed_response';
+        }
+
         $originId = $signedResource->getResIdSigned();
         if (!empty($attachment->getOriginId())) {
             $originId = $attachment->getOriginId();
@@ -50,7 +55,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'typist'                   => $attachment->getTypist()->getId(),
             'resIdMaster'              => $attachment->getMainResource()->getResId(),
             'chrono'                   => $attachment->getChrono(),
-            'type'                     => ($storeSignedVersion) ? 'signed_response' : $attachment->getType()->getType(),
+            'type'                     => $type,
             'originId'                 => $originId,
             'recipientId'              => $attachment->getRecipientId(),
             'recipientType'            => $attachment->getRecipientType(),
