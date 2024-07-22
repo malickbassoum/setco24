@@ -1826,7 +1826,7 @@ class PreProcessActionController
                     $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
-                        'reason'         => 'endedCircuit'
+                        'reason'         => 'noCircuitAvailable'
                     ];
 
                     if ($env->isNewInternalParapheurEnabled()) {
