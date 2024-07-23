@@ -72,16 +72,23 @@ export class SignatureBookActionsComponent implements OnInit {
                     .map((action: BasketGroupListActionInterface) => action.id);
 
                 validationActionsIds.forEach((actionId: number) => {
-                    this.validationActions.push(this.basketGroupActions.find((action: Action) => action.id === actionId));
+                    const action: Action = this.basketGroupActions.find((action: Action) => action.id === actionId);
+                    if (!this.functions.empty(action)) {
+                        this.validationActions.push(action);
+                    }
                 });
 
                 refusalActionsIds.forEach((actionId: number) => {
-                    this.refusalActions.push(this.basketGroupActions.find((action: Action) => action.id === actionId));
+                    const action: Action = this.basketGroupActions.find((action: Action) => action.id === actionId);
+                    if (!this.functions.empty(action)) {
+                        this.refusalActions.push(action);
+                    }
                 });
 
                 this.selectedValidationAction = this.validationActions[0];
                 this.selectedRefusalAction = this.refusalActions[0];
 
+            }).finally(() => {
                 this.loading = false;
             })
             .catch((err: any) => {
