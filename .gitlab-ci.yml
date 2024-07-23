@@ -99,7 +99,7 @@ job_e2e:
     #####
     - chmod +x tmp.sh && ./tmp.sh && apt-get install -y nodejs
     - apt-get install -yqq nodejs > /dev/null
-    - npm install npm@8.15.0 -g
+    - npm install npm@8.19.3 -g
     - node -v
     - npm -v
     - npm set registry https://registry.npmjs.org/
@@ -277,7 +277,7 @@ test-karma:
   before_script:
     - echo "Test karma"
   script:
-    - npm i -g npm@10.1.0
+    - npm i -g npm@8.19.3
     - npm config set legacy-peer-deps true && npm ci
     - npm run karma:test-ci
   artifacts:
@@ -295,13 +295,13 @@ test-karma:
 
 lint:
   stage: test
-  image: node:20.9.0-slim
+  image: node:18.13.0-slim
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   before_script:
     - echo "Check lint"
   script:
-    - npm i -g npm@10.1.0
+    - npm i -g npm@8.19.3
     - npm i --legacy-peer-deps
     - npm run lint
   allow_failure: true
