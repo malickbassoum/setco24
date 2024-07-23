@@ -664,6 +664,7 @@ class BasketController
                 ]);
             }
         }
+
         $data['list_display'] = json_encode($data['list_display']);
         if (($data['list_event'] ?? null) == 'processDocument') {
             $listEventData = [
@@ -676,7 +677,7 @@ class BasketController
             $listEventData = [
                 'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
                 'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
-                'actions'            => $data['list_event_data']['actions']
+                'actions'            => $data['list_event_data']['actions'] ?? []
             ];
         }
 
