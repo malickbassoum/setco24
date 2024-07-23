@@ -2619,7 +2619,7 @@ INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUE
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (44, 7, 'myLastResources', 'list', 0, '#90caf9', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (24, 10, 'searchTemplate', 'chart', 2, '#90caf9', '{"chartMode": "destination", "chartType": "pie", "searchTemplateId": 4}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (26, 17, 'myLastResources', 'list', 0, '#a5d6a7', '{}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (29, 25, 'myLastResources', 'list', 0, '#90caf9', '{}');
+INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (29, 19, 'myLastResources', 'list', 0, '#90caf9', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (31, 13, 'myLastResources', 'list', 0, '#90caf9', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (32, 23, 'myLastResources', 'list', 0, '#90caf9', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (33, 18, 'myLastResources', 'list', 0, '#90caf9', '{}');
@@ -2645,10 +2645,10 @@ INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUE
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (56, 9, 'myLastResources', 'list', 0, '#90caf9', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (57, 9, 'basket', 'chart', 1, '#90caf9', '{"groupId": 4, "basketId": 53, "chartMode": "doctype", "chartType": "pie"}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (58, 15, 'myLastResources', 'list', 0, '#90caf9', '{}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (59, 25, 'basket', 'list', 1, '#ffab91', '{"groupId": 4, "basketId": 50}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (61, 19, 'myLastResources', 'list', 0, '#90caf9', '{}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (60, 19, 'basket', 'list', 1, '#ffab91', '{"groupId": 15, "basketId": 50}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (62, 19, 'basket', 'chart', 2, '#90caf9', '{"groupId": 15, "basketId": 53, "chartMode": "doctype", "chartType": "pie"}');
+INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (59, 19, 'basket', 'list', 1, '#ffab91', '{"groupId": 4, "basketId": 50}');
+INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (61, 25, 'myLastResources', 'list', 0, '#90caf9', '{}');
+INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (60, 25, 'basket', 'list', 1, '#ffab91', '{"groupId": 15, "basketId": 50}');
+INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (62, 25, 'basket', 'chart', 2, '#90caf9', '{"groupId": 15, "basketId": 53, "chartMode": "doctype", "chartType": "pie"}');
 
 
 INSERT INTO usergroup_content (user_id, group_id, role) VALUES (2, 2, '');
@@ -2966,7 +2966,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (652, 9, 4, 'Basket_Copie', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (925, 4, 4, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (654, 23, 4, 'Basket_Copie', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (655, 25, 4, 'Basket_Copie', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (655, 19, 4, 'Basket_Copie', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (656, 2, 2, 'Basket_CouMyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (657, 8, 2, 'Basket_CouMyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (658, 11, 2, 'Basket_CouMyEntities', true, NULL);
@@ -2989,7 +2989,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (668, 23, 15, 'Basket_Paraf', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (932, 4, 4, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (669, 1, 15, 'Basket_Paraf', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (838, 25, 4, 'Basket_ParaphVisaSign', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (838, 19, 4, 'Basket_ParaphVisaSign', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (767, 14, 15, 'Basket_NewMyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (933, 4, 4, 'Basket_Copie', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (670, 17, 15, 'Basket_Paraf', true, NULL);
@@ -3000,15 +3000,15 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (677, 6, 4, 'Basket_Paraf', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (678, 9, 4, 'Basket_Paraf', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (680, 23, 4, 'Basket_Paraf', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (681, 25, 4, 'Basket_Paraf', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (681, 19, 4, 'Basket_Paraf', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (682, 2, 2, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (683, 8, 2, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (684, 11, 2, 'Basket_AvisP_COU', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (856, 19, 15, 'Basket_Paraf', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (856, 25, 15, 'Basket_Paraf', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (686, 20, 2, 'Basket_AvisP_COU', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (857, 19, 15, 'Basket_MyEntities', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (858, 19, 15, 'Basket_NewMyEntities', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (859, 19, 15, 'Basket_CopieRecherche', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (857, 25, 15, 'Basket_MyEntities', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (858, 25, 15, 'Basket_NewMyEntities', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (859, 25, 15, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (860, 15, 2, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (861, 15, 2, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (862, 15, 2, 'Basket_Env', true, NULL);
@@ -3062,7 +3062,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (769, 6, 4, 'Basket_NewMyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (690, 16, 2, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (772, 23, 4, 'Basket_NewMyEntities', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (773, 25, 4, 'Basket_NewMyEntities', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (773, 19, 4, 'Basket_NewMyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (691, 13, 2, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (774, 18, 1, 'Basket_OutlookMails', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (775, 21, 1, 'Basket_OutlookMails', true, NULL);
@@ -3080,7 +3080,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (791, 6, 4, 'Basket_AvisP_ATT', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (792, 9, 4, 'Basket_AvisP_ATT', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (794, 23, 4, 'Basket_AvisP_ATT', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (795, 25, 4, 'Basket_AvisP_ATT', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (795, 19, 4, 'Basket_AvisP_ATT', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (796, 18, 1, 'Basket_Ret', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (797, 21, 1, 'Basket_Ret', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (798, 23, 1, 'Basket_Ret', true, NULL);
@@ -3094,7 +3094,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (810, 6, 4, 'Basket_ParaphRet', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (811, 9, 4, 'Basket_ParaphRet', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (813, 23, 4, 'Basket_ParaphRet', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (814, 25, 4, 'Basket_ParaphRet', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (814, 19, 4, 'Basket_ParaphRet', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (815, 2, 2, 'Basket_ParaphSuivi', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (816, 8, 2, 'Basket_ParaphSuivi', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (817, 11, 2, 'Basket_ParaphSuivi', true, NULL);
@@ -3116,14 +3116,14 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (827, 9, 4, 'Basket_ParaphSuivi', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (624, 23, 14, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (829, 23, 4, 'Basket_ParaphSuivi', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (830, 25, 4, 'Basket_ParaphSuivi', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (830, 19, 4, 'Basket_ParaphSuivi', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (831, 23, 9, 'Basket_ValCab', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (832, 7, 9, 'Basket_ValCab', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (476, 22, 10, 'Basket_Archive', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (626, 6, 4, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (627, 9, 4, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (629, 23, 4, 'Basket_CopieRecherche', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (630, 25, 4, 'Basket_CopieRecherche', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (630, 19, 4, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (632, 23, 15, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (633, 1, 15, 'Basket_CopieRecherche', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (634, 17, 15, 'Basket_CopieRecherche', true, NULL);
@@ -3139,7 +3139,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (693, 6, 4, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (694, 9, 4, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (696, 23, 4, 'Basket_AvisP_COU', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (697, 25, 4, 'Basket_AvisP_COU', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (697, 19, 4, 'Basket_AvisP_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (698, 2, 2, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (699, 8, 2, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (700, 11, 2, 'Basket_COU', true, NULL);
@@ -3150,7 +3150,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (709, 6, 4, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (710, 9, 4, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (712, 23, 4, 'Basket_COU', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (713, 25, 4, 'Basket_COU', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (713, 19, 4, 'Basket_COU', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (715, 23, 15, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (716, 1, 15, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (717, 17, 15, 'Basket_MyEntities', true, NULL);
@@ -3158,7 +3158,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (722, 6, 4, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (723, 9, 4, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (725, 23, 4, 'Basket_MyEntities', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (726, 25, 4, 'Basket_MyEntities', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (726, 19, 4, 'Basket_MyEntities', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (727, 2, 2, 'Basket_Env', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (728, 8, 2, 'Basket_Env', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (729, 11, 2, 'Basket_Env', true, NULL);
@@ -3169,7 +3169,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (738, 6, 4, 'Basket_Env', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (739, 9, 4, 'Basket_Env', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (741, 23, 4, 'Basket_Env', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (742, 25, 4, 'Basket_Env', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (742, 19, 4, 'Basket_Env', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (743, 2, 2, 'Basket_Imp', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (744, 8, 2, 'Basket_Imp', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (745, 11, 2, 'Basket_Imp', true, NULL);
@@ -3180,7 +3180,7 @@ INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, bask
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (754, 6, 4, 'Basket_Imp', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (755, 9, 4, 'Basket_Imp', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (757, 23, 4, 'Basket_Imp', true, NULL);
-INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (758, 25, 4, 'Basket_Imp', true, NULL);
+INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (758, 19, 4, 'Basket_Imp', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (759, 10, 14, 'Basket_ValMaire', true, NULL);
 INSERT INTO users_baskets_preferences (id, user_serial_id, group_serial_id, basket_id, display, color) VALUES (760, 23, 14, 'Basket_ValMaire', true, NULL);
 
