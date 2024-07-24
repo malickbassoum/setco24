@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -28,7 +28,7 @@ import { PrivilegeService } from "@service/privileges.service";
     styleUrls: ['continue-visa-circuit-action-new-sb.component.scss'],
     providers: [StripTagsPipe]
 })
-export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
+export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: false }) myPlugin: ViewContainerRef;
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
@@ -315,5 +315,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 this.data.resource.docsToSign?.length === 0 ||
                 (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
                 (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate);
+    }
+
+    ngOnDestroy(): void {
+        this.signatureBookService.resetSelection();
     }
 }

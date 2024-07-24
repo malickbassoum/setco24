@@ -61,7 +61,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         $externalDocumentId = null;
 
         if (!empty($checkExternalDocumentId)) {
-            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+            $externalDocumentId = isset($checkExternalDocumentId['internalParapheur']) ? (int)$checkExternalDocumentId['internalParapheur'] : null;
         }
 
         return (new MainResource())
