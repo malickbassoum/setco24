@@ -162,24 +162,6 @@ phpcs:
     reports:
       codequality: phpcs-quality-report.json
 
-phpcs-warnings:
-  stage: test
-  image: php:8.1-cli-alpine
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  before_script:
-    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-    - php composer-setup.php
-    - php -r "unlink('composer-setup.php');"
-    - mv composer.phar /usr/local/bin/composer
-  script:
-    - composer install --ignore-platform-reqs
-    - composer run phpcs-psr12:warnings -- --report=full --report-\\Micheh\\PhpCodeSniffer\\Report\\Gitlab=phpcs-warnings-report.json
-  allow_failure: true
-  artifacts:
-    reports:
-      codequality: phpcs-warnings-report.json
-
 phpstan:
   stage: test
   image: php:8.1-cli-alpine

@@ -47,5 +47,8 @@ interface AttachmentRepositoryInterface
      * @param  MainResourceInterface  $mainResource
      * @return bool
      */
-    public function checkConcordanceResIdAndResIdMaster(AttachmentInterface $attachment, MainResourceInterface $mainResource): bool;
+    public function checkConcordanceResIdAndResIdMaster(
+        AttachmentInterface $attachment,
+        MainResourceInterface $mainResource
+    ): bool;
 }

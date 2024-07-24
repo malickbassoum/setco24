@@ -21,5 +21,9 @@ interface StoreSignedResourceServiceInterface
 {
     public function storeResource(SignedResource $signedResource): array;
 
-    public function storeAttachement(SignedResource $signedResource, Attachment $attachment, bool $storeSignedVersion): int|array;
+    public function storeAttachement(
+        SignedResource $signedResource,
+        Attachment $attachment,
+        bool $storeSignedVersion
+    ): int|array;
 }

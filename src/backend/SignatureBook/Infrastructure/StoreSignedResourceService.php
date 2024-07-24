@@ -32,8 +32,21 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         ]);
     }
 
-    public function storeAttachement(SignedResource $signedResource, Attachment $attachment, bool $storeSignedVersion): int|array
-    {
+    public function storeAttachement(
+        SignedResource $signedResource,
+        Attachment $attachment,
+        bool $storeSignedVersion
+    ): int|array {
+        $type = $attachment->getType()->getType();
+        if ($storeSignedVersion) {
+            $type = 'signed_response';
+        }
+
+        $originId = $signedResource->getResIdSigned();
+        if (!empty($attachment->getOriginId())) {
+            $originId = $attachment->getOriginId();
+        }
+
         $data = [
             'title'                    => $attachment->getTitle(),
             'encodedFile'              => $signedResource->getEncodedContent(),
@@ -42,8 +55,8 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'typist'                   => $attachment->getTypist()->getId(),
             'resIdMaster'              => $attachment->getMainResource()->getResId(),
             'chrono'                   => $attachment->getChrono(),
-            'type'                     => ($storeSignedVersion) ? 'signed_response' : $attachment->getType()->getType(),
-            'originId'                 => (!empty($attachment->getOriginId())) ? $attachment->getOriginId() : $signedResource->getResIdSigned(),
+            'type'                     => $type,
+            'originId'                 => $originId,
             'recipientId'              => $attachment->getRecipientId(),
             'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,

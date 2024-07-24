@@ -75,4 +75,5 @@ interface MainResourceInterface
     public function setCreationDate(DateTimeImmutable $date): self;
     public function getModificationDate(): DateTimeImmutable;
     public function setModificationDate(DateTimeImmutable $date): self;
+    public function getHasDigitalSignature(): ?bool;
 }

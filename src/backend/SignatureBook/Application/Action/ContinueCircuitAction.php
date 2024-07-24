@@ -57,7 +57,7 @@ class ContinueCircuitAction
     }
 
     /**
-     * @param  string  $currentRole
+     * @param  Mode  $currentRole
      * @param  MainResourceInterface  $mainResource
      * @param  array  $data
      * @return void
@@ -76,10 +76,8 @@ class ContinueCircuitAction
                 if (empty($document['certificate']) && $mainResource->getHasDigitalSignature()) {
                     throw new DigitalSignatureIsMandatoryProblem();
                 }
-            } else {
-                if (!empty($document['signatures']) && $mainResource->getHasDigitalSignature()) {
-                    throw new StampSignatureForbiddenProblem();
-                }
+            } elseif (!empty($document['signatures']) && $mainResource->getHasDigitalSignature()) {
+                throw new StampSignatureForbiddenProblem();
             }
         }
     }
@@ -228,7 +226,8 @@ class ContinueCircuitAction
                             'item_mode' => $workflow->getItemMode()->value
                         ];
                         if ($key === 0) {
-                            $listInstancesForSignatureBook[$mainResource->getResId()][$key]['item_mode'] = Mode::VISA->value;
+                            $resId = $mainResource->getResId();
+                            $listInstancesForSignatureBook[$resId][$key]['item_mode'] = Mode::VISA->value;
                         }
                     }
 

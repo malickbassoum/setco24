@@ -2511,7 +2511,8 @@ class UserController
                 FROM usergroups ug, usergroup_content ugc, groupbasket gb, baskets b, users_baskets_preferences ubp
                 WHERE ugc.group_id = ug.id AND gb.group_id = ug.group_id AND gb.basket_id = b.basket_id
                     AND ubp.user_serial_id = users.id AND ubp.group_serial_id = ug.id AND ubp.basket_id = b.basket_id
-                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id AND rb.owner_user_id = users.id)
+                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id 
+                    AND rb.owner_user_id = users.id)
                     AND ugc.user_id = users.id
                 ) AS baskets",
 
