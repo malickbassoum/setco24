@@ -154,7 +154,35 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         if ($response['code'] >= 400 || $response['code'] < 200) {
             $errorMessage = $response['response']['errors'] ??
                 $response['errors'] ??
-                'Error occurred while applying the signature';
+                'Error occurred while refusing the signature';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return true;
+    }
+
+    public function revertLastStep(string $accessToken, int $documentId): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/3',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'signatures' => []
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while reverting visa workflow';
 
             $returnCurl['errors'] = $errorMessage;
             $returnCurl['context'] = $response['response']['context'] ?? null;
