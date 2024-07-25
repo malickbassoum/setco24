@@ -762,13 +762,6 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
-
-        try {
-            $rejectVisaBackToPreviousAction->execute($args['resId']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
-        }
 
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id'],
@@ -814,6 +807,14 @@ class ActionMethodController
             if (!$validFound) {
                 return ['errors' => ['No available previous user to return to']];
             }
+        }
+
+        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+
+        try {
+            $rejectVisaBackToPreviousAction->execute($args['resId']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
         }
 
         if (!empty($listInstancesIdsToReset)) {
