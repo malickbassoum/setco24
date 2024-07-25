@@ -101,7 +101,7 @@ RUN composer install --ignore-platform-reqs --no-scripts --no-dev
 #
 # Front build
 #
-FROM node:20.9-alpine AS front
+FROM node:18.13-alpine AS front
 
 ARG NOW
 
