@@ -60,22 +60,22 @@ class AddPrivilegeGroupInSignatoryBook
             if (!empty($groupPrivileges['errors'])) {
                 throw new GetSignatureBookGroupPrivilegesFailedProblem($groupPrivileges);
             }
-            if (!in_array('indexation', $groupPrivileges) || !in_array('manage_documents', $groupPrivileges)) {
-                $privileges = [];
-                if ($privilege instanceof SignDocumentPrivilege || $privilege instanceof VisaDocumentPrivilege) {
-                    $privileges = [
-                        'indexation',
-                        'manage_documents',
-                    ];
-                }
+            $privileges = [];
+            if ($privilege instanceof SignDocumentPrivilege || $privilege instanceof VisaDocumentPrivilege) {
+                $privileges = [
+                    'indexation',
+                    'manage_documents',
+                ];
+            }
 
-                if ($privilege instanceof DownloadProofFilePrivilege) {
-                    $privileges = [
-                        'manage_documents',
-                    ];
-                }
+            if ($privilege instanceof DownloadProofFilePrivilege) {
+                $privileges = [
+                    'manage_documents',
+                ];
+            }
 
-                foreach ($privileges as $privilege) {
+            foreach ($privileges as $privilege) {
+                if (!in_array($privilege, $groupPrivileges)) {
                     $isPrivilegeUpdated = $this->signatureBookGroupService->updatePrivilege(
                         $group,
                         $privilege,
