@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief RejectVisaBackToPrevious Action
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
