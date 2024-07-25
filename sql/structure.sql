@@ -1,5 +1,5 @@
 ------------
--- STRUCTURE 22.xx.0
+-- STRUCTURE 24
 -- (Launch the application to update structure to this current tag)
 ------------
 
