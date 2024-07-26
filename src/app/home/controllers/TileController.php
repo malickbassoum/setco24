@@ -84,17 +84,18 @@ class TileController
             'data'   => [$GLOBALS['id']]
         ]);
 
+        $returnTiles = [];
         foreach ($tiles as $key => $tile) {
             $tiles[$key]['userId'] = $tile['user_id'];
             unset($tiles[$key]['user_id']);
             $tiles[$key]['parameters'] = json_decode($tile['parameters'], true);
             $result = TileController::getShortDetails($tiles[$key]);
-            if (!empty($result['error'])) {
-                return $response->withStatus(400)->withJson($result);
+            if (empty($result['error'])) {
+                $returnTiles[] = $tiles[$key];
             }
         }
 
-        return $response->withJson(['tiles' => $tiles]);
+        return $response->withJson(['tiles' => $returnTiles]);
     }
 
     /**
