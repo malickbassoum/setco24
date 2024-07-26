@@ -88,7 +88,10 @@ class TileController
             $tiles[$key]['userId'] = $tile['user_id'];
             unset($tiles[$key]['user_id']);
             $tiles[$key]['parameters'] = json_decode($tile['parameters'], true);
-            TileController::getShortDetails($tiles[$key]);
+            $result = TileController::getShortDetails($tiles[$key]);
+            if (!empty($result['error'])) {
+                return $response->withStatus(400)->withJson($result);
+            }
         }
 
         return $response->withJson(['tiles' => $tiles]);
@@ -379,20 +382,29 @@ class TileController
     /**
      * @param array $tile
      *
-     * @return void
+     * @return array
      * @throws Exception
      */
-    private static function getShortDetails(array &$tile): void
+    private static function getShortDetails(array &$tile): array
     {
         if ($tile['type'] == 'basket') {
             $basket = BasketModel::getById([
                 'select' => ['basket_name', 'basket_id'],
                 'id'     => $tile['parameters']['basketId']
             ]);
+            if (empty($basket)) {
+                return ['error' => 'Basket ' . $tile['parameters']['basketId'] . ' not found'];
+            }
+
             $group = GroupModel::getById([
                 'select' => ['group_desc', 'group_id'],
                 'id'     => $tile['parameters']['groupId']
             ]);
+
+            if (empty($group)) {
+                return ['error' => 'GroupId ' . $tile['parameters']['basketId'] . ' not found'];
+            }
+
             $tile['label'] = "{$basket['basket_name']} ({$group['group_desc']})";
 
             $groupBasket = GroupBasketModel::get([
@@ -416,7 +428,7 @@ class TileController
         } elseif ($tile['type'] == 'externalSignatoryBook') {
             $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
             if (empty($loadedXml)) {
-                return;
+                return [];
             }
             $enabledExternalSignatoryBook = (string)$loadedXml->signatoryBookEnabled;
             if ($enabledExternalSignatoryBook == 'maarchParapheur') {
@@ -440,6 +452,8 @@ class TileController
             ]);
             $tile['label'] = "{$searchTemplate[0]['label']}";
         }
+
+        return [];
     }
 
     /**
