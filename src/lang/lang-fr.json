@@ -2888,5 +2888,8 @@
     "markAsTargetActionMass": "Marquer comme éligible aux actions du parapheur",
     "activateRagtime": "Activer l'assistant IA à la rédaction",
     "cannotEditFile": "Ce type de fichier n'est pas éditable",
-    "isEmptyWorkflow": "Aucun circuit de visa n'a été défini pour le(s) document(s) à viser/signer"
+    "isEmptyWorkflow": "Aucun circuit de visa n'a été défini pour le(s) document(s) à viser/signer",
+    "cannotEditFile": "Ce type de fichier n'est pas éditable",
+    "workflowHasEnded": "Le circuit de visa est terminé",
+    "noWorkflowDefined": "Aucun circuit de visa défini"
 }

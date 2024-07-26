@@ -53,8 +53,11 @@ class ResetWorkflowInSignatureBook
      * @param int $resourceId
      *
      * @return void
+     * @throws DeleteResourceInSignatureBookProblem
+     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      * @throws WorkflowHasEndedProblem
      */
     public function reset(int $resourceId): void
@@ -69,6 +72,50 @@ class ResetWorkflowInSignatureBook
                 throw new WorkflowHasEndedProblem();
             } else {
                 throw new NoWorkflowDefinedProblem();
+            }
+        }
+
+        if ($this->environment->isNewInternalParapheurEnabled()) {
+            $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
+            if ($signatureBook === null) {
+                throw new SignatureBookNoConfigFoundProblem();
+            }
+            $this->signatureBookWorkflowService->setConfig($signatureBook);
+
+            // get all resources to sign
+            /**
+             * @var SignatureBookResource[] $resourcesToSign
+             */
+            $resourcesToSign = array_merge(
+                $mainResource->getExternalDocumentId() !== null ? [
+                    SignatureBookResource::createFromMainResource($mainResource)
+                ] : [],
+                SignatureBookResource::createFromAttachments(
+                    $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource)
+                )
+            );
+
+            foreach ($resourcesToSign as $resource) {
+                if (!empty($resource->getExternalDocumentId())) {
+                    // delete the resource workflow in MP API
+                    $result = $this->signatureBookWorkflowService->deleteWorkflow($resource);
+                    if (is_array($result) && !empty($result['error'])) {
+                        throw new DeleteWorkflowExistenceInSignatureBookProblem($result['error']);
+                    }
+
+                    // delete resource in MP API
+                    $result = $this->signatureBookWorkflowService->deleteResource($resource);
+                    if (is_array($result) && !empty($result['error'])) {
+                        throw new DeleteResourceInSignatureBookProblem($result['error']);
+                    }
+
+                    // remove link with signature book
+                    if ($resource->getResource() instanceof MainResourceInterface) {
+                        $this->mainResourceRepository->removeSignatureBookLink($resource->getResource());
+                    } else {
+                        $this->attachmentRepository->removeSignatureBookLink($resource->getResource());
+                    }
+                }
             }
         }
 

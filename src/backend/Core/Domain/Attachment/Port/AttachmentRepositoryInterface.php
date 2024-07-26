@@ -51,4 +51,11 @@ interface AttachmentRepositoryInterface
         AttachmentInterface $attachment,
         MainResourceInterface $mainResource
     ): bool;
+
+    /**
+     * @param AttachmentInterface $attachment
+     *
+     * @return void
+     */
+    public function removeSignatureBookLink(AttachmentInterface $attachment): void;
 }

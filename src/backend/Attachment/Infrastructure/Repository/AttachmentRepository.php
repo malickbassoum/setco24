@@ -140,6 +140,21 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     }
 
     /**
+     * @param AttachmentInterface $attachment
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function removeSignatureBookLink(AttachmentInterface $attachment): void
+    {
+        AttachmentModel::update([
+            'postSet' => ['external_id' => "external_id - 'internalParapheur'"],
+            'where'   => ['res_id = ?'],
+            'data'    => [$attachment->getResId()]
+        ]);
+    }
+
+    /**
      * @return array
      * @throws Exception
      */

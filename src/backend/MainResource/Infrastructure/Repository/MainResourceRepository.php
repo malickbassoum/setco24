@@ -90,4 +90,13 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         return (!empty($signedDocument));
     }
+
+    public function removeSignatureBookLink(MainResourceInterface $mainResource): void
+    {
+        ResModel::update([
+            'postSet' => ['external_id' => "external_id - 'internalParapheur'"],
+            'where'   => ['res_id = ?'],
+            'data'    => [$mainResource->getResId()]
+        ]);
+    }
 }
