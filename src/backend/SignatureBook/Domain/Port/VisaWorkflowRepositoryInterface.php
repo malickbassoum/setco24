@@ -22,9 +22,6 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 interface VisaWorkflowRepositoryInterface
 {
-    public function isInWorkflow(MainResourceInterface $mainResource): bool;
-    public function hasWorkflow(MainResourceInterface $mainResource): bool;
-    public function restWorkflowByMainResource(MainResourceInterface $mainResource): void;
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool;
     public function getCurrentStepUserByMainResource(MainResourceInterface $mainResource): ?UserInterface;
     public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool;
@@ -36,4 +33,7 @@ interface VisaWorkflowRepositoryInterface
      * @return ListInstanceInterface[]
      */
     public function getActiveVisaWorkflowByMainResource(MainResourceInterface $mainResource): array;
+    public function isInWorkflow(MainResourceInterface $mainResource): bool;
+    public function hasWorkflow(MainResourceInterface $mainResource): bool;
+    public function restWorkflowByMainResource(MainResourceInterface $mainResource): void;
 }

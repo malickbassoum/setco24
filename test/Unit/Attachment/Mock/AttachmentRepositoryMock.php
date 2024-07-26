@@ -23,6 +23,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     public bool $isAttachmentSigned = false;
     public bool $resIdConcordingWithResIdMaster = true;
     public bool $attachmentNotExists = false;
+    public bool $isSignatureBookLinkRemoved = false;
 
     /**
      * @return AttachmentInterface[]
@@ -83,5 +84,10 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
         MainResourceInterface $mainResource
     ): bool {
         return $this->resIdConcordingWithResIdMaster;
+    }
+
+    public function removeSignatureBookLink(AttachmentInterface $attachment): void
+    {;
+        $this->isSignatureBookLinkRemoved = true;
     }
 }
