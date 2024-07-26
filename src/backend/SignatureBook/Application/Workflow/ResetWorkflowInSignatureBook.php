@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Workflow;
 
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
