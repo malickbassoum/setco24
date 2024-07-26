@@ -21,6 +21,7 @@ use Exception;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookFactory;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -762,7 +763,6 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id'],
             'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
@@ -838,33 +838,8 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $inCircuit = ListInstanceModel::get([
-            'select'  => [1],
-            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
-            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
-            'orderBy' => ['listinstance_id'],
-            'limit'   => 1
-        ]);
-        if (empty($inCircuit[0])) {
-            $hasCircuit = ListInstanceModel::get(
-                [
-                    'select' => [1],
-                    'where'  => ['res_id = ?', 'difflist_type = ?'],
-                    'data'   => [$args['resId'], 'VISA_CIRCUIT']
-                ]
-            );
-            if (!empty($hasCircuit)) {
-                return ['errors' => ['Workflow has ended']];
-            } else {
-                return ['errors' => ['No workflow defined']];
-            }
-        }
-
-        ListInstanceModel::update([
-            'set'   => ['process_date' => null, 'process_comment' => null],
-            'where' => ['res_id = ?', 'difflist_type = ?'],
-            'data'  => [$args['resId'], 'VISA_CIRCUIT']
-        ]);
+        $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookFactory())->create();
+        $resetWorkflowInSignatureBook->reset($args['resId']);
 
         return true;
     }
