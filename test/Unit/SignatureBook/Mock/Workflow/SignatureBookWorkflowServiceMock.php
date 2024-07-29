@@ -24,6 +24,9 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
     public bool $doesWorkflowExist = true;
     public bool $didWorkflowUpdated = true;
     public ?array $workflowsToUpdateInSignatureBook = null;
+    public bool $didWorkflowinterrupted = true;
+    public bool $didResourceDeleted = true;
+
 
     /**
      * @inheritDoc
@@ -54,6 +57,28 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
     {
         $this->workflowsToUpdateInSignatureBook = $workflow;
         if (!$this->didWorkflowUpdated) {
+            return [
+                'code' => 400,
+                'error' => 'error message from api'
+            ];
+        }
+        return true;
+    }
+
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array
+    {
+        if (!$this->didWorkflowinterrupted) {
+            return [
+                'code' => 400,
+                'error' => 'error message from api'
+            ];
+        }
+        return true;
+    }
+
+    public function deleteResource(SignatureBookResource $resource): bool|array
+    {
+        if (!$this->didResourceDeleted) {
             return [
                 'code' => 400,
                 'error' => 'error message from api'

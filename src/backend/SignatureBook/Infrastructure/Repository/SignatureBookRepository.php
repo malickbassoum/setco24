@@ -161,6 +161,7 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
      * @param UserInterface $user
      *
      * @return bool
+     * @throws Exception
      */
     public function canUpdateResourcesInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
     {
@@ -175,6 +176,7 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
      * @param Resource $resource
      *
      * @return bool
+     * @throws Exception
      */
     public function doesMainResourceHasActiveWorkflow(Resource $resource): bool
     {
@@ -190,7 +192,8 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
     /**
      * @param Resource $resource
      *
-     * @return ?int
+     * @return int|null
+     * @throws Exception
      */
     public function getWorkflowUserIdByCurrentStep(Resource $resource): ?int
     {
@@ -198,6 +201,13 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
         return $currentStep['item_id'] ?? null;
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param UserInterface $user
+     *
+     * @return bool
+     * @throws Exception
+     */
     public function isMainResourceInSignatureBookBasket(MainResourceInterface $mainResource, UserInterface $user): bool
     {
         return SignatureBookController::isResourceInSignatureBook([

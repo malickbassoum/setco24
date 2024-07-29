@@ -40,6 +40,57 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
      * @return bool
      * @throws Exception
      */
+    public function isInWorkflow(MainResourceInterface $mainResource): bool
+    {
+        $inCircuit = ListInstanceModel::get([
+            'select'  => [1],
+            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
+            'data'    => [$mainResource->getResId(), 'VISA_CIRCUIT'],
+            'orderBy' => ['listinstance_id'],
+            'limit'   => 1
+        ]);
+
+        return !empty($inCircuit[0] ?? null);
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public function hasWorkflow(MainResourceInterface $mainResource): bool
+    {
+        $hasCircuit = ListInstanceModel::get([
+            'select' => [1],
+            'where'  => ['res_id = ?', 'difflist_type = ?'],
+            'data'   => [$mainResource->getResId(), 'VISA_CIRCUIT']
+        ]);
+
+        return !empty($hasCircuit[0] ?? null);
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function restWorkflowByMainResource(MainResourceInterface $mainResource): void
+    {
+        ListInstanceModel::update([
+            'set'   => ['process_date' => null, 'process_comment' => null],
+            'where' => ['res_id = ?', 'difflist_type = ?'],
+            'data'  => [$mainResource->getResId(), 'VISA_CIRCUIT']
+        ]);
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return bool
+     * @throws Exception
+     */
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
         $listInstances = ListInstanceModel::get([

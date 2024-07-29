@@ -99,4 +99,67 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
             ];
         }
     }
+
+    /**
+     * @param SignatureBookResource $resource
+     *
+     * @return bool|array
+     * @throws Exception
+     */
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array
+    {
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') .
+                "/rest/documents/{$resource->getExternalDocumentId()}/workflows/interrupt",
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'    => 'PUT',
+            'headers'   => [
+                'Accept: application/json',
+            ]
+        ]);
+
+        if ($response['code'] === 200) {
+            return true;
+        } else {
+            return [
+                'code' => $response['code'],
+                'error' => $response['errors']
+            ];
+        }
+    }
+
+    /**
+     * @param SignatureBookResource $resource
+     *
+     * @return bool|array
+     * @throws Exception
+     */
+    public function deleteResource(SignatureBookResource $resource): bool|array
+    {
+        $response = CurlModel::exec([
+            'url'         => rtrim($this->config->getUrl(), '/') .
+                "/rest/documents/{$resource->getExternalDocumentId()}",
+            'queryParams' => ['physicalPurge' => 'true'],
+            'basicAuth'   => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'      => 'DELETE',
+            'headers'     => [
+                'Accept: application/json',
+            ]
+        ]);
+
+        if ($response['code'] === 204) {
+            return true;
+        } else {
+            return [
+                'code' => $response['code'],
+                'error' => $response['errors']
+            ];
+        }
+    }
 }

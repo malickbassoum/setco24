@@ -12,6 +12,7 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 {
     public ?MainResource $mainResource = null;
     public bool $isResourceSigned = false;
+    public bool $isSignatureBookLinkRemoved = false;
 
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
@@ -21,5 +22,10 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool
     {
         return $this->isResourceSigned;
+    }
+
+    public function removeSignatureBookLink(MainResourceInterface $mainResource): void
+    {
+        $this->isSignatureBookLinkRemoved = true;
     }
 }

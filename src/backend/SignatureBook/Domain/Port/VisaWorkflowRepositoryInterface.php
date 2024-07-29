@@ -33,4 +33,7 @@ interface VisaWorkflowRepositoryInterface
      * @return ListInstanceInterface[]
      */
     public function getActiveVisaWorkflowByMainResource(MainResourceInterface $mainResource): array;
+    public function isInWorkflow(MainResourceInterface $mainResource): bool;
+    public function hasWorkflow(MainResourceInterface $mainResource): bool;
+    public function restWorkflowByMainResource(MainResourceInterface $mainResource): void;
 }

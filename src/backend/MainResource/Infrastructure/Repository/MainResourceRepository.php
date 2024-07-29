@@ -61,7 +61,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         $externalDocumentId = null;
 
         if (!empty($checkExternalDocumentId)) {
-            $externalDocumentId = isset($checkExternalDocumentId['internalParapheur']) ? (int)$checkExternalDocumentId['internalParapheur'] : null;
+            $externalDocumentId = isset($checkExternalDocumentId['internalParapheur']) ?
+                (int)$checkExternalDocumentId['internalParapheur'] : null;
         }
 
         return (new MainResource())
@@ -89,5 +90,14 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         ]);
 
         return (!empty($signedDocument));
+    }
+
+    public function removeSignatureBookLink(MainResourceInterface $mainResource): void
+    {
+        ResModel::update([
+            'postSet' => ['external_id' => "external_id - 'internalParapheur'"],
+            'where'   => ['res_id = ?'],
+            'data'    => [$mainResource->getResId()]
+        ]);
     }
 }

@@ -22,6 +22,9 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
      * @var ListInstance[]
      */
     public array $activeWorkflow = [];
+    public bool $isInWorkflow = true;
+    public bool $hasWorkflow = true;
+    public bool $hasWorkflowResetForMainResource = false;
 
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
@@ -51,5 +54,20 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
     public function getActiveVisaWorkflowByMainResource(MainResourceInterface $mainResource): array
     {
         return $this->activeWorkflow;
+    }
+
+    public function isInWorkflow(MainResourceInterface $mainResource): bool
+    {
+        return $this->isInWorkflow;
+    }
+
+    public function hasWorkflow(MainResourceInterface $mainResource): bool
+    {
+        return $this->hasWorkflow;
+    }
+
+    public function restWorkflowByMainResource(MainResourceInterface $mainResource): void
+    {
+        $this->hasWorkflowResetForMainResource = true;
     }
 }

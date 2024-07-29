@@ -25,14 +25,12 @@ interface SignatureBookWorkflowServiceInterface
      * @return void
      */
     public function setConfig(SignatureBookServiceConfig $config): void;
-
     /**
      * @param SignatureBookResource $resource
      *
      * @return bool|array
      */
     public function doesWorkflowExists(SignatureBookResource $resource): bool|array;
-
     /**
      * @param SignatureBookResource $resource
      * @param array $workflow
@@ -40,4 +38,16 @@ interface SignatureBookWorkflowServiceInterface
      * @return bool|array
      */
     public function updateWorkflow(SignatureBookResource $resource, array $workflow): bool|array;
+    /**
+     * @param SignatureBookResource $resource
+     *
+     * @return bool|array
+     */
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array;
+    /**
+     * @param SignatureBookResource $resource
+     *
+     * @return bool|array
+     */
+    public function deleteResource(SignatureBookResource $resource): bool|array;
 }
