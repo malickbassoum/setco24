@@ -106,22 +106,22 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
      * @return bool|array
      * @throws Exception
      */
-    public function deleteWorkflow(SignatureBookResource $resource): bool|array
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array
     {
         $response = CurlModel::exec([
             'url'       => rtrim($this->config->getUrl(), '/') .
-                "/rest/documents/{$resource->getExternalDocumentId()}/workflow",
+                "/rest/documents/{$resource->getExternalDocumentId()}/workflows/interrupt",
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'method'    => 'DELETE',
+            'method'    => 'PUT',
             'headers'   => [
                 'Accept: application/json',
             ]
         ]);
 
-        if ($response['code'] === 204) {
+        if ($response['code'] === 200) {
             return true;
         } else {
             return [
@@ -140,14 +140,15 @@ class SignatureBookWorkflowService implements SignatureBookWorkflowServiceInterf
     public function deleteResource(SignatureBookResource $resource): bool|array
     {
         $response = CurlModel::exec([
-            'url'       => rtrim($this->config->getUrl(), '/') .
+            'url'         => rtrim($this->config->getUrl(), '/') .
                 "/rest/documents/{$resource->getExternalDocumentId()}",
-            'basicAuth' => [
+            'queryParams' => ['physicalPurge' => 'true'],
+            'basicAuth'   => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'method'    => 'DELETE',
-            'headers'   => [
+            'method'      => 'DELETE',
+            'headers'     => [
                 'Accept: application/json',
             ]
         ]);

@@ -191,10 +191,10 @@ class ResetWorkflowInSignatureBookTest extends TestCase
      * @throws NoWorkflowDefinedProblem
      * @throws WorkflowHasEndedProblem
      */
-    public function testCannotResetWorkflowWhenAnErrorOccurredDuringTheDeletionOfWorkflowInSignatureBook(): void
+    public function testCannotResetWorkflowWhenAnErrorOccurredDuringTheInterruptionOfWorkflowInSignatureBook(): void
     {
         $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->signatureBookWorkflowServiceMock->didWorkflowDeleted = false;
+        $this->signatureBookWorkflowServiceMock->didWorkflowinterrupted = false;
         $this->expectException(DeleteWorkflowExistenceInSignatureBookProblem::class);
         $this->resetWorkflowInSignatureBook->reset(100);
     }

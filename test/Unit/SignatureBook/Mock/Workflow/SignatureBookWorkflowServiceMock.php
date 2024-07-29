@@ -24,7 +24,7 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
     public bool $doesWorkflowExist = true;
     public bool $didWorkflowUpdated = true;
     public ?array $workflowsToUpdateInSignatureBook = null;
-    public bool $didWorkflowDeleted = true;
+    public bool $didWorkflowinterrupted = true;
     public bool $didResourceDeleted = true;
 
 
@@ -65,9 +65,9 @@ class SignatureBookWorkflowServiceMock implements SignatureBookWorkflowServiceIn
         return true;
     }
 
-    public function deleteWorkflow(SignatureBookResource $resource): bool|array
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array
     {
-        if (!$this->didWorkflowDeleted) {
+        if (!$this->didWorkflowinterrupted) {
             return [
                 'code' => 400,
                 'error' => 'error message from api'

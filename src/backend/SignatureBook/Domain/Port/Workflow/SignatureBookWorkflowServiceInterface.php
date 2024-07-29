@@ -43,7 +43,7 @@ interface SignatureBookWorkflowServiceInterface
      *
      * @return bool|array
      */
-    public function deleteWorkflow(SignatureBookResource $resource): bool|array;
+    public function interruptWorkflow(SignatureBookResource $resource): bool|array;
     /**
      * @param SignatureBookResource $resource
      *

@@ -96,9 +96,12 @@ class ResetWorkflowInSignatureBook
             );
 
             foreach ($resourcesToSign as $resource) {
-                if (!empty($resource->getExternalDocumentId())) {
-                    // delete the resource workflow in MP API
-                    $result = $this->signatureBookWorkflowService->deleteWorkflow($resource);
+                if (
+                    !$resource->getResource()->getHasDigitalSignature() &&
+                    !empty($resource->getExternalDocumentId())
+                ) {
+                    // interrupt the workflow in MP API
+                    $result = $this->signatureBookWorkflowService->interruptWorkflow($resource);
                     if (is_array($result) && !empty($result['error'])) {
                         throw new DeleteWorkflowExistenceInSignatureBookProblem($result['error']);
                     }
@@ -115,6 +118,8 @@ class ResetWorkflowInSignatureBook
                     } else {
                         $this->attachmentRepository->removeSignatureBookLink($resource->getResource());
                     }
+
+                    // remove old versions main resource and attachments
                 }
             }
         }
