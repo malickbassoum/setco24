@@ -12,16 +12,16 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain\Problem\Workflow;
+namespace MaarchCourrier\SignatureBook\Domain\Problem\Link;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class DeleteWorkflowExistenceInSignatureBookProblem extends Problem
+class InterruptWorkflowInSignatureBookProblem extends Problem
 {
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to delete workflow in signature book : $detail",
+            "Failed to interrupt workflow in signature book : $detail",
             400,
             [
                 'error' => $detail

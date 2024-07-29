@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace Unit\SignatureBook\Application\Workflow;
+namespace Unit\SignatureBook\Application\Action;
 
 use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\Attachment;
@@ -21,10 +21,8 @@ use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
-use MaarchCourrier\SignatureBook\Application\Workflow\ResetWorkflowInSignatureBook;
+use MaarchCourrier\SignatureBook\Application\Action\ResetWorkflowInSignatureBookAction;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\DeleteResourceInSignatureBookProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\DeleteWorkflowExistenceInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\NoWorkflowDefinedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\WorkflowHasEndedProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
@@ -32,11 +30,12 @@ use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Link\SignatureBookLinkServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Workflow\SignatureBookWorkflowServiceMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
-class ResetWorkflowInSignatureBookTest extends TestCase
+class ResetWorkflowInSignatureBookActionTest extends TestCase
 {
     private EnvironmentMock $environmentMock;
     private SignatureServiceConfigLoaderMock $signatureServiceConfigLoaderMock;
@@ -44,7 +43,8 @@ class ResetWorkflowInSignatureBookTest extends TestCase
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
-    private ResetWorkflowInSignatureBook $resetWorkflowInSignatureBook;
+    private SignatureBookLinkServiceMock $signatureBookLinkServiceMock;
+    private ResetWorkflowInSignatureBookAction $resetWorkflowInSignatureBook;
 
     protected function setUp(): void
     {
@@ -54,6 +54,11 @@ class ResetWorkflowInSignatureBookTest extends TestCase
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
+        $this->signatureBookLinkServiceMock = new SignatureBookLinkServiceMock(
+            $this->signatureBookWorkflowServiceMock,
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock
+        );
 
         $user = new User();
         $user->setId(1);
@@ -90,20 +95,19 @@ class ResetWorkflowInSignatureBookTest extends TestCase
             ->setExternalDocumentId(111)
         ];
 
-        $this->resetWorkflowInSignatureBook = new ResetWorkflowInSignatureBook(
+        $this->resetWorkflowInSignatureBook = new ResetWorkflowInSignatureBookAction(
             $this->environmentMock,
             $this->signatureServiceConfigLoaderMock,
             $this->signatureBookWorkflowServiceMock,
             $this->visaWorkflowRepositoryMock,
             $this->mainResourceRepositoryMock,
-            $this->attachmentRepositoryMock
+            $this->attachmentRepositoryMock,
+            $this->signatureBookLinkServiceMock
         );
     }
 
     /**
      * @return void
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
@@ -118,8 +122,6 @@ class ResetWorkflowInSignatureBookTest extends TestCase
 
     /**
      * @return void
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
@@ -134,8 +136,6 @@ class ResetWorkflowInSignatureBookTest extends TestCase
 
     /**
      * @return void
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
@@ -153,8 +153,6 @@ class ResetWorkflowInSignatureBookTest extends TestCase
      * @return void
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws WorkflowHasEndedProblem
      */
@@ -170,8 +168,6 @@ class ResetWorkflowInSignatureBookTest extends TestCase
      * @return void
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
      * @throws NoWorkflowDefinedProblem
      * @throws WorkflowHasEndedProblem
      */
@@ -180,57 +176,6 @@ class ResetWorkflowInSignatureBookTest extends TestCase
         $this->environmentMock->isNewInternalParapheurEnabled = true;
         $this->resetWorkflowInSignatureBook->reset(100);
         $this->assertNotEmpty($this->signatureBookWorkflowServiceMock->config);
-    }
-
-    /**
-     * @return void
-     * @throws ResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
-     * @throws NoWorkflowDefinedProblem
-     * @throws WorkflowHasEndedProblem
-     */
-    public function testCannotResetWorkflowWhenAnErrorOccurredDuringTheInterruptionOfWorkflowInSignatureBook(): void
-    {
-        $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->signatureBookWorkflowServiceMock->didWorkflowinterrupted = false;
-        $this->expectException(DeleteWorkflowExistenceInSignatureBookProblem::class);
-        $this->resetWorkflowInSignatureBook->reset(100);
-    }
-
-    /**
-     * @return void
-     * @throws ResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
-     * @throws NoWorkflowDefinedProblem
-     * @throws WorkflowHasEndedProblem
-     */
-    public function testCannotResetWorkflowWhenAnErrorOccurredDuringTheDeletionOfTheDocumentInSignatureBook(): void
-    {
-        $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->signatureBookWorkflowServiceMock->didResourceDeleted = false;
-        $this->expectException(DeleteResourceInSignatureBookProblem::class);
-        $this->resetWorkflowInSignatureBook->reset(100);
-    }
-
-    /**
-     * @return void
-     * @throws ResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws DeleteResourceInSignatureBookProblem
-     * @throws DeleteWorkflowExistenceInSignatureBookProblem
-     * @throws NoWorkflowDefinedProblem
-     * @throws WorkflowHasEndedProblem
-     */
-    public function testCanRemoveSignatureBookLinkForMainResourceAndSignableAttachments(): void
-    {
-        $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->resetWorkflowInSignatureBook->reset(100);
-        $this->assertTrue($this->mainResourceRepositoryMock->isSignatureBookLinkRemoved);
-        $this->assertTrue($this->attachmentRepositoryMock->isSignatureBookLinkRemoved);
     }
 
     public function testCanResetWorkflow(): void

@@ -17,26 +17,36 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
-use MaarchCourrier\SignatureBook\Application\Workflow\ResetWorkflowInSignatureBook;
+use MaarchCourrier\SignatureBook\Application\Action\ResetWorkflowInSignatureBookAction;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookLinkService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 
-class ResetWorkflowInSignatureBookFactory
+class ResetWorkflowInSignatureBookActionFactory
 {
-    public function create(): ResetWorkflowInSignatureBook
+    public function create(): ResetWorkflowInSignatureBookAction
     {
-        return new ResetWorkflowInSignatureBook(
+        $mainResourceRepository = new MainResourceRepository(new UserRepository());
+        $attachmentRepository = new AttachmentRepository(
+            new UserRepository(),
+            $mainResourceRepository
+        );
+        $signatureBookWorkflowService = new SignatureBookWorkflowService();
+
+        return new ResetWorkflowInSignatureBookAction(
             new Environment(),
             new SignatureServiceJsonConfigLoader(),
-            new SignatureBookWorkflowService(),
+            $signatureBookWorkflowService,
             new VisaWorkflowRepository(new UserFactory()),
-            new MainResourceRepository(new UserRepository()),
-            new AttachmentRepository(
-                new UserRepository(),
-                new MainResourceRepository(new UserRepository())
+            $mainResourceRepository,
+            $attachmentRepository,
+            new SignatureBookLinkService(
+                $signatureBookWorkflowService,
+                $mainResourceRepository,
+                $attachmentRepository
             )
         );
     }

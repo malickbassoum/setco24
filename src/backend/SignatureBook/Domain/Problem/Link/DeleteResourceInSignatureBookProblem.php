@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain\Problem\Workflow;
+namespace MaarchCourrier\SignatureBook\Domain\Problem\Link;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
