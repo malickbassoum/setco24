@@ -20,6 +20,7 @@ use DateTime;
 use Exception;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -761,6 +762,7 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
+
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id'],
             'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
@@ -805,6 +807,14 @@ class ActionMethodController
             if (!$validFound) {
                 return ['errors' => ['No available previous user to return to']];
             }
+        }
+
+        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+
+        try {
+            $rejectVisaBackToPreviousAction->execute($args['resId']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
         }
 
         if (!empty($listInstancesIdsToReset)) {
