@@ -2611,7 +2611,6 @@ INSERT INTO templates_association (id, template_id, value_field) VALUES (686, 7,
 
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (5, 16, 'myLastResources', 'list', 0, '#90caf9', '{"groupId": 2, "basketId": 3}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (9, 18, 'searchTemplate', 'chart', 1, '#ce93d8', '{"chartMode": "destination", "chartType": "pie", "searchTemplateId": 2}');
-INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (12, 5, 'basket', 'list', 0, '#90caf9', '{"groupId": 8, "basketId": 9}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (13, 4, 'myLastResources', 'list', 0, '#90caf9', '{"groupId": 2, "basketId": 3}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (2, 21, 'myLastResources', 'list', 0, '#80cbc4', '{}');
 INSERT INTO tiles (id, user_id, type, view, "position", color, parameters) VALUES (43, 14, 'basket', 'chart', 2, '#90caf9', '{"groupId": 15, "basketId": 53, "chartMode": "destination", "chartType": "vertical-bar"}');
