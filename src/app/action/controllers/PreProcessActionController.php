@@ -1751,7 +1751,9 @@ class PreProcessActionController
                     $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
                     if (!$warningInfo['hasDigitalSignature']) {
-                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource($mainResource);
+                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                            $mainResource
+                        );
                         foreach ($attachments as $attachment) {
                             if ($attachment->getHasDigitalSignature() === true) {
                                 $warningInfo['hasDigitalSignature'] = true;
