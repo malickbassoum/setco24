@@ -80,16 +80,18 @@ class ResetWorkflowInSignatureBookAction
             }
             $this->signatureBookWorkflowService->setConfig($signatureBook);
 
+            $mainResourceToSing = [];
+            if ($mainResource->getExternalDocumentId() !== null) {
+                $mainResourceToSing = [SignatureBookResource::createFromMainResource($mainResource)];
+            }
+            $attachments = $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource);
+
             /**
              * @var SignatureBookResource[] $signatureBookResource
              */
             $signatureBookResource = array_merge(
-                $mainResource->getExternalDocumentId() !== null ? [
-                    SignatureBookResource::createFromMainResource($mainResource)
-                ] : [],
-                SignatureBookResource::createFromAttachments(
-                    $this->attachmentRepository->getAttachmentsWithAnInternalParapheur($mainResource)
-                )
+                $mainResourceToSing,
+                SignatureBookResource::createFromAttachments($attachments)
             );
 
             foreach ($signatureBookResource as $resource) {
