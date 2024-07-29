@@ -838,7 +838,7 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        try{
+        try {
             $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookActionFactory())->create();
             $resetWorkflowInSignatureBook->reset($args['resId']);
         } catch (Throwable $th) {
