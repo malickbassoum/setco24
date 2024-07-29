@@ -126,7 +126,7 @@ class ContinueCircuitAction
             $isUserSignatory = false;
             $missingData = [];
 
-            if (!empty($data['digitalCertificate'])) {
+            if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [
                     'resId',
@@ -253,14 +253,14 @@ class ContinueCircuitAction
                     ->setConfig($signatureBook)
                     ->applySignature(
                         $document['documentId'],
-                        $document['hashSignature'] ?? null,
+                        null,
                         $document['signatures'] ?? [],
-                        $document['certificate'] ?? null,
-                        $document['signatureContentLength'] ?? null,
-                        $document['signatureFieldName'] ?? null,
+                        null,
+                        null,
+                        null,
                         $document['tmpUniqueId'] ?? null,
                         $accessToken,
-                        $document['cookieSession'] ?? null,
+                        null,
                         $resourceToSign
                     );
             }

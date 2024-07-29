@@ -35,6 +35,12 @@ use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\User\Infrastructure\UserFactory;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use RegisteredMail\models\RegisteredMailModel;
@@ -1621,6 +1627,7 @@ class PreProcessActionController
      */
     public function checkContinueVisaCircuit(Request $request, Response $response, array $args): Response
     {
+        //TODO refacto en hexa
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -1643,6 +1650,7 @@ class PreProcessActionController
         if (!ResController::hasRightByResId(['resId' => $body['resources'], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
+
         $body['resources'] = PreProcessActionController::getNonLockedResources(
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
@@ -1656,7 +1664,35 @@ class PreProcessActionController
         }
 
         $resourcesInformations = [];
+        $env = new Environment();
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $mainResourceRepository = new MainResourceRepository($userRepository);
+            $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
+            $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
+
+            $visaWorkflows = [];
+        }
+
         foreach ($body['resources'] as $resId) {
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
+                $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+
+                foreach ($activeVisaWorkflow as $visaStep) {
+                    $user = $userRepository->getUserById($visaStep->getItemId());
+                    if (empty($user)) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'User ' . $visaStep->getItemId() . ' is unknown'
+                        ]);
+                    }
+                    $visaStep->setExternalId($user->getInternalParapheur());
+                }
+
+                $visaWorkflows[$resId] = $activeVisaWorkflow;
+            }
+
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -1680,29 +1716,56 @@ class PreProcessActionController
                     ]
                 );
                 if (!empty($hasCircuit)) {
-                    $resourcesInformations['error'][] = [
+                    $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
                         'reason'         => 'endedCircuit'
                     ];
+
+                    if ($env->isNewInternalParapheurEnabled()) {
+                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
+                    }
+
+                    $resourcesInformations['error'][] = $errorInfo;
                 } else {
-                    $resourcesInformations['error'][] = [
+                    $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
                         'reason'         => 'noCircuitAvailable'
                     ];
+
+                    if ($env->isNewInternalParapheurEnabled()) {
+                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
+                    }
+
+                    $resourcesInformations['error'][] = $errorInfo;
                 }
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
-                $resourcesInformations['warning'][] = [
+                $warningInfo = [
                     'alt_identifier' => $resource['alt_identifier'],
                     'res_id'         => $resId,
                     'reason'         => 'userHasntSigned'
                 ];
+
+                if ($env->isNewInternalParapheurEnabled()) {
+                    $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+
+                    if (!$warningInfo['hasDigitalSignature']) {
+                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource($mainResource);
+                        foreach ($attachments as $attachment) {
+                            if ($attachment->getHasDigitalSignature() === true) {
+                                $warningInfo['hasDigitalSignature'] = true;
+                            }
+                        }
+                    }
+                }
+
+                $resourcesInformations['warning'][] = $warningInfo;
             } else {
                 $attachments = [];
                 if (!empty($signableAttachmentsTypes)) {
                     $attachments = AttachmentModel::get([
-                        'select' => ['status'],
+                        'select' => ['res_id, status'],
                         'where'  => [
                             'res_id_master = ?',
                             'attachment_type in (?)',
@@ -1718,12 +1781,32 @@ class PreProcessActionController
                     $statuses = array_column($attachments, 'status');
                     $mailing = in_array('SEND_MASS', $statuses);
                 }
-                $resourcesInformations['success'][] = [
+
+                $successInfo = [
                     'res_id'         => $resId,
                     'alt_identifier' => $resource['alt_identifier'],
                     'mailing'        => $mailing
                 ];
+                if ($env->isNewInternalParapheurEnabled()) {
+                    $successInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+
+                    if (!$successInfo['hasDigitalSignature']) {
+                        foreach ($attachments as $attachmentInfos) {
+                            $attachment = $attachmentRepository->getAttachmentByResId($attachmentInfos['res_id']);
+                            if ($attachment->getHasDigitalSignature() === true) {
+                                $successInfo['hasDigitalSignature'] = true;
+                            }
+                        }
+                    }
+                }
+                $resourcesInformations['success'][] = $successInfo;
             }
+        }
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            return $response->withJson(
+                ['resourcesInformations' => $resourcesInformations, 'visaWorkflow' => $visaWorkflows]
+            );
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);

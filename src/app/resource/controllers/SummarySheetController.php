@@ -1660,6 +1660,7 @@ class SummarySheetController
                     if (($pdf->GetY() + 37 + count($historyList) * 20) > $bottomHeight) {
                         $pdf->AddPage();
                     }
+
                     $pdf->SetFont('', 'B', 10);
                     $pdf->Cell(0, 15, $unit['label'], 0, 2, 'L', false);
                     $pdf->SetY($pdf->GetY() + 2);

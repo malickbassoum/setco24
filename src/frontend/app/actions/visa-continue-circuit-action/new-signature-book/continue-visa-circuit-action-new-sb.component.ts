@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -28,7 +28,7 @@ import { PrivilegeService } from "@service/privileges.service";
     styleUrls: ['continue-visa-circuit-action-new-sb.component.scss'],
     providers: [StripTagsPipe]
 })
-export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
+export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: false }) myPlugin: ViewContainerRef;
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
@@ -52,6 +52,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     noteExpanded: boolean = false;
 
     visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
+
+    isEmptyWorkflow: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -86,7 +88,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         this.loading = false;
     }
 
-    checkSignatureBook() {
+    checkSignatureBook(): Promise<boolean> {
         this.resourcesErrors = [];
         this.resourcesWarnings = [];
 
@@ -104,8 +106,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                         '/checkContinueVisaCircuit',
                     { resources: this.data.resIds }
                 )
-                .subscribe(
-                    (data: any) => {
+                .pipe(
+                    tap((data: any) => {
                         if (!this.functions.empty(data.resourcesInformations.warning)) {
                             this.resourcesWarnings = (data.resourcesInformations.warning as any[]).filter((warning: any) => warning.reason !== 'userHasntSigned');
                         }
@@ -121,17 +123,28 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                                 }
                             });
                         }
+
+                        if (!this.functions.empty(data.visaWorkflow)) {
+                            this.setVisaWorkflow(data);
+                        }
+
+                        if ((this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
+                            this.isEmptyWorkflow = true;
+                        }
+
                         resolve(true);
-                    },
-                    (err: any) => {
+                    }),
+                    catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
-                        this.dialogRef.close();
-                    }
-                );
+                        resolve(false);
+                        this.dialogRef?.close();
+                        return of(false);
+                    })
+                ).subscribe();
         });
     }
 
-    async onSubmit() {
+    async onSubmit(): Promise<void> {
         this.loading = true;
         const realResSelected: number[] = this.data.resIds.filter(
             (resId: any) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
@@ -166,7 +179,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         }
     }
 
-    executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null) {
+    executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null): void {
         const dataToSend : ContinueVisaCircuitDataToSendInterface = {
             resources : realResSelected,
             note: this.noteEditor.getNote(),
@@ -207,13 +220,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return formatedData;
     }
 
-    isValidAction() {
+    isValidAction(): boolean {
         return !this.noResourceToProcess;
     }
 
     atLeastOneDocumentHasNoStamp(): boolean {
-        if (this.data.resource.docsToSign.length > 0) {
-            return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.stamps.length === 0);
+        if (this.data.resource.length > 0) {
+            if (this.data.resource.docsToSign.length > 0) {
+                return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.stamps.length === 0);
+            }
         }
         return false;
     }
@@ -240,7 +255,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
-                visaWorkflow: this.getWorkflow(this.visaWorkflow.items.filter((user: WorkflowItemsInterface) => this.functions.empty(user.processDate)))
             },
         };
         return data;
@@ -249,8 +263,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
     canShowDigitalCertificate(): boolean {
         if (this.data.resIds.length === 1) {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' && this.privilegeService.hasCurrentUserPrivilege('sign_document')
+        } else {
+            if (this.hasOnlyVisaUsers()) {
+                this.parameters.digitalCertificate = false;
+                return false;
+            }
+            return this.privilegeService.hasCurrentUserPrivilege('sign_document');
         }
-        return this.privilegeService.hasCurrentUserPrivilege('sign_document');
     }
 
     canHadStampSignature(): boolean {
@@ -264,23 +283,41 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit {
         return true;
     }
 
-    getWorkflow(items: WorkflowItemsInterface[]): WorkflowItemsInterface[] {
-        let workflow: WorkflowItemsInterface[] = [];
-        if (this.data.resIds.length === 1) {
-            workflow = items.map((user: { userId: number, mode: string, signaturePositions: any[] }) => ({
-                userId: user.userId,
-                mode: user.mode,
-                signatureMode: user.mode === 'sign' ? 'rgs_2stars' : 'stamp',
-                signaturePositions: user.signaturePositions ?? []
-            }));
-        } else {
-            workflow = [{
-                userId: this.headerService.user.externalId.internalParapheur,
-                mode: this.parameters.digitalCertificate ? 'sign' : 'visa',
-                signatureMode: this.parameters.digitalCertificate ? 'rgs_2stars' : 'stamp',
-                signaturePositions: []
-            }];
-        }
-        return workflow;
+    formatVisaWorkflow(visaWorkflow: any[]): WorkflowItemsInterface[] {
+        return visaWorkflow.map((user: any) => ({
+            userId: user.externalId,
+            mode: user.item_mode,
+            signatureMode: user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp',
+            signaturePositions: []
+        }));
+    }
+
+    hasOnlyVisaUsers(): boolean {
+        const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
+            return attachment.visaWorkflow[0].mode === 'visa';
+        });
+
+        return allItemsVisa;
+    }
+
+    setVisaWorkflow(data: any): void {
+        Object.keys(data.visaWorkflow).forEach((resId: string) => {
+            (this.data.resource.docsToSign as Attachment[])
+                .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
+                .forEach((item: Attachment) => {
+                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                });
+        });
+    }
+
+    isNotValidAction(): boolean {
+        return  this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
+                this.data.resource.docsToSign?.length === 0 ||
+                (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
+                (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate);
+    }
+
+    ngOnDestroy(): void {
+        this.signatureBookService.resetSelection();
     }
 }
