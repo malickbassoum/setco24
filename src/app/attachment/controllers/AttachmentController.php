@@ -140,7 +140,6 @@ class AttachmentController
                 'external_state'
             ]
         ]);
-        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if (empty($attachment) || in_array($attachment['status'], ['DEL', 'OBS'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
@@ -149,6 +148,8 @@ class AttachmentController
         if (!ResController::hasRightByResId(['resId' => [$attachment['resIdMaster']], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
         }
+
+        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if ($attachment['modificationDate'] == $attachment['creationDate']) {
             $attachment['modificationDate'] = null;
