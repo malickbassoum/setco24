@@ -580,7 +580,9 @@ class AttachmentController
 
     /**
      * @param array $args
+     *
      * @return bool
+     * @throws Exception
      */
     public function canUpdateAttachment(array $args): bool
     {
@@ -636,14 +638,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canUpdate = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canUpdate = false;
-                } else {
-                    $canUpdate = true;
-                }
             } else {
                 $canUpdate = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canUpdate = true;
+                }
             }
         }
 
@@ -697,14 +696,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
@@ -719,14 +715,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
