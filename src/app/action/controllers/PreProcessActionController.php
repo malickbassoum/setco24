@@ -1676,16 +1676,22 @@ class PreProcessActionController
         $resourcesInformations = [];
         $env = new Environment();
 
+        $userRepository = null;
+        $mainResourceRepository = null;
+        $attachmentRepository = null;
+        $visaWorkflowRepository = null;
+        $visaWorkflows = [];
+
         if ($env->isNewInternalParapheurEnabled()) {
             $userRepository = new UserRepository();
             $mainResourceRepository = new MainResourceRepository($userRepository);
             $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
-
-            $visaWorkflows = [];
         }
 
         foreach ($body['resources'] as $resId) {
+            $mainResource = null;
+
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
