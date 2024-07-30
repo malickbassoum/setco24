@@ -441,7 +441,12 @@ class ActionController
         return $response->withJson($obj);
     }
 
-    protected function manageValue($request)
+    /**
+     * @param array $request
+     *
+     * @return array
+     */
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
             if ($key == 'history') {
