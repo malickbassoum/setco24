@@ -693,7 +693,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]
+     * @return array
      * @throws Exception
      */
     public static function sendExternalNoteBookAction(array $args): array
