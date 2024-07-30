@@ -75,6 +75,8 @@ trait ExternalSignatoryBookTrait
             }
         }
 
+        $historyInfo = '';
+
         if (!empty($loadedXml)) {
             $config['id'] = (string)$loadedXml->signatoryBookEnabled;
             foreach ($loadedXml->signatoryBook as $value) {
