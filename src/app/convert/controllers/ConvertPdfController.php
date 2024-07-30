@@ -250,7 +250,7 @@ class ConvertPdfController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     public static function convertFromEncodedResource(array $aArgs): array
