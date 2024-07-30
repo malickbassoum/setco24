@@ -993,13 +993,16 @@ class PreProcessActionController
     {
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
         if (empty($mailevaConfig)) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration does not exist', 'reason' => 'missingMailevaConfig']
-            );
-        } elseif (!$mailevaConfig['enabled']) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration is disabled', 'reason' => 'disabledMailevaConfig']
-            );
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration does not exist',
+                'reason'     => 'missingMailevaConfig'
+            ]);
+        }
+        if (!$mailevaConfig['enabled']) {
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration is disabled',
+                'reason'     => 'disabledMailevaConfig'
+            ]);
         }
 
         $data = $request->getParsedBody();
