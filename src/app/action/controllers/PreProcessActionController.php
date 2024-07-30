@@ -483,7 +483,11 @@ class PreProcessActionController
                     !empty($contact['address_street']) && !empty($contact['address_town']) &&
                     !empty($contact['address_postcode'])
                 ) {
-                    if (isset($pathToDocument) && (!file_exists($pathToDocument) || !is_file($pathToDocument)) && $currentMode == 'auto') {
+                    if (
+                        isset($pathToDocument) &&
+                        (!file_exists($pathToDocument) || !is_file($pathToDocument)) &&
+                        $currentMode == 'auto'
+                    ) {
                         $noSendAR['number'] += 1;
                         $noSendAR['list'][] = [
                             'resId'          => $resId,
