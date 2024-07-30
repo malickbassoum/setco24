@@ -330,12 +330,12 @@ class ActionController
     }
 
     /**
-     * @param $aArgs
-     * @param $mode
+     * @param array $aArgs
+     * @param string $mode
      * @return array
      * @throws Exception
      */
-    protected function control($aArgs, $mode): array
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
