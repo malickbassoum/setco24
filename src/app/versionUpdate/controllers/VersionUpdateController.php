@@ -64,7 +64,7 @@ class VersionUpdateController
 
         if (count($versions) < 3) {
             return $response->withStatus(400)->withJson(['errors' => "Bad tag format : {$applicationVersion}"]);
-        } elseif (strlen($versions[0]) !== 4) {
+        } elseif (strlen($versions[0]) !== 2) {
             return $response->withStatus(400)->withJson(['errors' => "Bad tag format : {$applicationVersion}"]);
         }
 

@@ -69,7 +69,7 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $responseBody   = json_decode((string)$response->getBody());
         $this->assertIsString($responseBody->currentVersion);
         $this->assertNotNull($responseBody->currentVersion);
-        $this->assertMatchesRegularExpression('/^\d{4}\.\d\.\d+$/', $responseBody->currentVersion, 'Invalid current version');
+        $this->assertMatchesRegularExpression('/^\d{2}\.\d\.\d.*$/', $responseBody->currentVersion, 'Invalid current version');
 
         if ($responseBody->lastAvailableMinorVersion != null) {
             $this->assertIsString($responseBody->lastAvailableMinorVersion);
