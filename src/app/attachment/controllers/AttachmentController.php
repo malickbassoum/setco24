@@ -34,7 +34,6 @@ use Resource\controllers\WatermarkController;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
-use SetaPDF_Core_Document;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
@@ -992,6 +991,7 @@ class AttachmentController
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
         if (!empty($libPath)) {
             require_once($libPath);
+            // @phpstan-ignore-next-line
             $document = SetaPDF_Core_Document::loadByFilename($pathToPdf);
             $pages = $document->getCatalog()->getPages();
             $pageCount = count($pages);
