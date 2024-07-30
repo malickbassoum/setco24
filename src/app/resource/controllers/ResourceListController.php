@@ -947,7 +947,7 @@ class ResourceListController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     public static function listControl(array $aArgs): array
