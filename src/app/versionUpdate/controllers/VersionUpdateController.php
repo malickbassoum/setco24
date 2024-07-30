@@ -38,6 +38,7 @@ class VersionUpdateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -272,6 +273,7 @@ class VersionUpdateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function autoUpdateLauncher(Request $request, Response $response): Response
     {
@@ -303,7 +305,7 @@ class VersionUpdateController
     }
 
     /**
-     * Get any tag folders that are superior than the current database version
+     * Get any tag folders that are superior to the current database version
      * @param string $migrationFolderPath The location of migration folder
      * @return  array   Return 'errors' for unexpected errors | Return 'folders' with the list of folders
      */
@@ -453,7 +455,7 @@ class VersionUpdateController
             $explodedFile = explode("\n", $fileContent);
 
             foreach ($explodedFile as $key => $line) {
-                if (strpos($line, '--DATABASE_BACKUP') !== false) {
+                if (str_contains($line, '--DATABASE_BACKUP')) {
                     $lineNb = $key;
                 }
             }
