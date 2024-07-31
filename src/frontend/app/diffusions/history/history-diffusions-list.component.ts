@@ -52,7 +52,7 @@ export class HistoryDiffusionsListComponent implements OnInit {
     }
 
     getListinstanceHistory() {
-        return new Promise((resolve) => {
+        return new Promise(() => {
             this.http.get(`../rest/resources/${this.resId}/listInstanceHistory`).pipe(
                 tap((data: any) => {
                     this.diffListHistory = data['listInstanceHistory'];

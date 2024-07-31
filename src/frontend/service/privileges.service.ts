@@ -839,7 +839,7 @@ export class PrivilegeService {
     }
 
     hasCurrentUserPrivilege(privilegeId: string) {
-        let privileges: any[] = [];
+        let privileges: any[];
         if (!this.functions.empty(this.headerService.user.privileges[0]?.service_id)) {
             privileges = this.headerService.user.privileges.map((privilege: any) => privilege.service_id);
         } else {

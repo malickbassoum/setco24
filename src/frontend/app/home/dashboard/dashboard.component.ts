@@ -197,7 +197,7 @@ export class DashboardComponent implements OnInit {
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => !this.functionsService.empty(data)),
-            tap((data: any) => {
+            tap(() => {
                 this.getDashboardConfig(tile.position);
             })
         ).subscribe();

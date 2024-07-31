@@ -9,12 +9,12 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { MatLegacyInput as MatInput } from '@angular/material/legacy-input';
 import { MatTreeFlatDataSource, MatTreeFlattener } from '@angular/material/tree';
 import { NotificationService } from '@service/notification/notification.service';
-import { ConfirmComponent } from '../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { Router } from '@angular/router';
 import { FolderUpdateComponent } from './folder-update/folder-update.component';
 import { FoldersService } from './folders.service';
 import { UntypedFormControl } from '@angular/forms';
-import { PluginAutocompleteComponent } from '../../plugins/autocomplete/autocomplete.component';
+import { PluginAutocompleteComponent } from '@plugins/autocomplete/autocomplete.component';
 import { HeaderService } from '@service/header.service';
 import { FolderCreateModalComponent } from './folder-create-modal/folder-create-modal.component';
 import { FunctionsService } from '@service/functions.service';
@@ -45,7 +45,7 @@ export class ItemFlatNode {
     expandable: boolean;
 }
 @Component({
-    selector: 'folder-tree',
+    selector: 'app-folder-tree',
     templateUrl: 'folder-tree.component.html',
     styleUrls: ['folder-tree.component.scss'],
     animations: [
@@ -385,7 +385,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
                 let canAdmin = false;
                 let canDelete = false;
-                let canAdd = true;
+                // let canAdd = true;
 
                 const compare = data.folder.sharing.entities.filter((item: any) => userEntities.indexOf(item) > -1);
 
@@ -399,9 +399,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
                         canDelete = true;
                     }
                 });
-                if (data.folder.user_id !== currentUserId && node.public) {
+                /*if (data.folder.user_id !== currentUserId && node.public) {
                     canAdd = false;
-                }
+                }*/
 
                 node.edition = (canAdmin || data.folder.user_id === currentUserId) ? true : false;
                 node.canAdd = node.edition;

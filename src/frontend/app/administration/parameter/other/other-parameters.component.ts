@@ -849,10 +849,8 @@ export class OtherParametersComponent implements OnInit {
     setDefaultEditor(editor: string) {
         // Loop through all editors
         for (const key in this.editorsConf) {
-            if (this.editorsConf.hasOwnProperty(key)) {
-                // Set the "default" property to true for the selected editor, otherwise false
-                this.editorsConf[key]['default'].setValue(key === editor);
-            }
+            // Set the "default" property to true for the selected editor, otherwise false
+            this.editorsConf[key]['default'].setValue(key === editor);
         }
     }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Inject, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, Inject, ViewChildren, QueryList } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, tap, filter, distinctUntilChanged, take } from 'rxjs/operators';
@@ -271,7 +271,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     formatAttachments() {
         const formattedAttachments: any[] = [];
-        this.attachments.forEach((element, index: number) => {
+        this.attachments.forEach((element) => {
             formattedAttachments.push({
                 resIdMaster: this.data.resIdMaster,
                 type: element.type.value,
@@ -380,7 +380,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     isDocLoading() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate()) {
                 state = true;
             }
@@ -390,7 +390,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     canValidatePj() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate() && app.editor.async) {
                 state = true;
             }

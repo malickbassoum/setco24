@@ -46,7 +46,7 @@ export class BasketHomeComponent implements OnInit, OnDestroy {
         public actionService: ActionsService,
     ) {
 
-        this.subscription = this.actionService.catchAction().subscribe(message => {
+        this.subscription = this.actionService.catchAction().subscribe(() => {
             this.refreshBasketHome();
         });
     }

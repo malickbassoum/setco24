@@ -158,7 +158,7 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     loadAttachments(resId: number) {
-        this.route.params.subscribe((param: any) => {
+        this.route.params.subscribe(() => {
             const timeStamp = +new Date();
             this.resId = resId;
             this.loading = true;

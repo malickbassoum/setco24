@@ -64,7 +64,14 @@ export class FiltersToolComponent {
 
     isLoading: boolean = false;
 
-    constructor(public translate: TranslateService, public http: HttpClient, private filtersListService: FiltersListService, private fb: UntypedFormBuilder, private latinisePipe: LatinisePipe, public dialog: MatDialog) { }
+    constructor(
+        public translate: TranslateService,
+        public http: HttpClient,
+        public dialog: MatDialog,
+        private filtersListService: FiltersListService,
+        private fb: UntypedFormBuilder,
+        private latinisePipe: LatinisePipe
+    ) { }
 
     changeOrderDir() {
         if (this.listProperties.orderDir === 'ASC') {
