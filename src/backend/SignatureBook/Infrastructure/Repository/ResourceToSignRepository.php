@@ -23,7 +23,7 @@ use Resource\models\ResModel;
 class ResourceToSignRepository implements ResourceToSignRepositoryInterface
 {
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return array
      * @throws Exception
      */
@@ -38,7 +38,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return array
      * @throws Exception
      */
@@ -65,6 +65,12 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
+    /**
+     * @param int $resId
+     * @param array $storeInformations
+     * @return void
+     * @throws Exception
+     */
     public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
     {
         $infosResource = $this->getResourceInformations($resId);
@@ -100,35 +106,38 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
-     * @param  array  $storeInformations
+     * @param int $resId
+     * @param array $storeInformations
      * @return void
      * @throws Exception
      */
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
+        $infosResource = $this->getResourceInformations($resId);
+        $version = (int)$infosResource['version'];
+
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
             'type'        => 'SIGN',
             'docserverId' => $storeInformations['docserver_id'],
             'path'        => $storeInformations['directory'],
             'filename'    => $storeInformations['file_destination_name'],
-            'version'     => 1,
+            'version'     => $version,
             'fingerprint' => $storeInformations['fingerPrint']
         ]);
 
         //Mise à jour de la version letterbox
-        $setValues = ['version' => 1];
-        $this->setResourceInformations($resId, $setValues);
+        //$setValues = ['version' => 1];
+        //$this->setResourceInformations($resId, $setValues);
 
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?', 'version = ?'],
-            'data'  => [$resId, 'TNL', 1]
+            'data'  => [$resId, 'TNL', $version]
         ]);
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return bool
      */
     public function isResourceSigned(int $resId): bool
@@ -144,7 +153,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return bool
      * @throws Exception
      */
@@ -154,6 +163,12 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         return ($infos['status'] === 'SIGN');
     }
 
+    /**
+     * @param int $resId
+     * @param int $parapheurDocumentId
+     * @return void
+     * @throws Exception
+     */
     public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {
         $externalId = [
@@ -167,6 +182,12 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
     }
 
+    /**
+     * @param int $resId
+     * @param array $setValues
+     * @return void
+     * @throws Exception
+     */
     public function setResourceInformations(int $resId, array $setValues): void
     {
         ResModel::update([
