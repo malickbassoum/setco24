@@ -6,6 +6,7 @@ import { MatSidenav } from '@angular/material/sidenav';
 import { FoldersService } from '../app/folder/folders.service';
 import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
 import { PluginConfigInterface } from "@service/plugin-manager.service";
+import { SafeHtml } from "@angular/platform-browser";
 
 @Injectable({
     providedIn: 'root'
@@ -28,6 +29,8 @@ export class HeaderService {
         basketId: ''
     };
     folderId: number = 0;
+    tiles: any[];
+    welcomeMessage: SafeHtml;
     headerMessageIcon: string = '';
     headerMessage: string = '';
     subHeaderMessage: string = '';
