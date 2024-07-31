@@ -211,7 +211,7 @@ export class RedirectActionComponent implements OnInit {
                 .on('loaded.jstree', () => {
                     if (this.currentEntity.serialId > 0) {
                         $('#jstree').jstree('select_node', this.currentEntity);
-                        this.selectEntity(this.currentEntity, true);
+                        this.selectEntity(this.currentEntity);
                     }
                 }).on('select_node.jstree', (e: any, data: any) => {
                     this.selectEntity(data.node.original);
@@ -301,9 +301,9 @@ export class RedirectActionComponent implements OnInit {
         $('.searchUserRedirect').blur();
     }
 
-    selectEntity(entity: any, initLoad: boolean = false) {
+    selectEntity(entity: any) {
         this.currentEntity = entity;
-        this.appDiffusionsList.loadListModel(entity.serialId, initLoad);
+        this.appDiffusionsList.loadListModel(entity.serialId);
     }
 
     onSubmit() {

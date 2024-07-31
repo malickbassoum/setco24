@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
     templateUrl: 'tile-view-chart.component.html',
     styleUrls: ['tile-view-chart.component.scss'],
 })
-export class TileViewChartComponent implements OnInit, AfterViewInit {
+export class TileViewChartComponent implements OnInit {
 
     @Input() icon: string = '';
     @Input() resources: any[];
@@ -44,8 +44,6 @@ export class TileViewChartComponent implements OnInit, AfterViewInit {
             this.formatedData = this.resources;
         }
     }
-
-    ngAfterViewInit(): void { }
 
     goTo() {
         const data = { ...this.tile.parameters, ...this.tile };

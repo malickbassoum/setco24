@@ -70,7 +70,7 @@
                             <app-maarch-message [content]="'lang.mailingMsg' | translate: {nbContacts: getNbContacts()}"></app-maarch-message>
                         </div>
                         <div class="attachment-form-item" *ngIf="!sendMassMode">
-                            <app-contact-autocomplete *ngIf="!loadingContact" [control]="attachment['recipient']"
+                            <app-contact-autocomplete *ngIf="!loadingContact" [controlAutocomplete]="attachment['recipient']"
                                 style="width:100%;" [singleMode]="true"
                                 (retrieveDocumentEvent)="appDocumentViewer.saveDocService()">
                             </app-contact-autocomplete>
