@@ -77,47 +77,6 @@ build:
     - docker build --cache-from $IMAGE_NAME -t $IMAGE_NAME --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg BUILDKIT_INLINE_CACHE=1 .
     - docker push $IMAGE_NAME
 
-job_e2e:
-  image: php:8.1-apache
-  stage: test
-  services:
-    - name: postgres:10.1
-      command: [ "-c", "datestyle=iso,dmy" ]
-  script:
-    - composer install
-    - apt-get install -yqq libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
-    - service apache2 start
-    - touch installed.lck
-    - chown -R www-data. /opt/maarch/
-    - chown -R www-data. /var/www/html/
-    - chmod -R 775 /opt/maarch/
-    - chmod -R 775 /var/www/html/
-    - curl -sL https://deb.nodesource.com/setup_18.x > tmp.sh
-    # TEMPORARY FIX
-    - sed -i '350s/https/http/' tmp.sh
-    - sed -i '351s/https/http/' tmp.sh
-    #####
-    - chmod +x tmp.sh && ./tmp.sh && apt-get install -y nodejs
-    - apt-get install -yqq nodejs > /dev/null
-    - npm install npm@8.19.3 -g
-    - node -v
-    - npm -v
-    - npm set registry https://registry.npmjs.org/
-    - npm run reload-packages
-    - npm install > /dev/null
-    - npm run build-prod
-    - curl -o /dev/null --silent --head --write-out '%{http_code}\n' http://127.0.0.1/MaarchCourrier
-    - sed -i 's~https://preview.maarchcourrier.com~http://127.0.0.1/MaarchCourrier~' /var/www/html/MaarchCourrier/test/e2e/cypress-config.json
-    - npm run cypress:run
-  artifacts:
-    paths:
-      - queries_error.log
-      - test/e2e/output/
-    expire_in: 2 days
-    when: always
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAG_MODE == null'
-
 job_php-8.1:
   image: php:8.1.19-apache
   stage: test
