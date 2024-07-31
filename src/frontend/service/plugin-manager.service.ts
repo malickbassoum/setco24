@@ -65,6 +65,22 @@ export class PluginManagerService {
         }
     }
 
+    async showPluginVersion(pluginName: string, containerRef: ViewContainerRef): Promise<{ description: string; version: string } | false> {
+        if (!this.plugins[pluginName]) {
+            return false;
+        }
+        try {
+            containerRef.detach();
+            const remoteComponent: any = containerRef.createComponent(
+                this.plugins[pluginName][Object.keys(this.plugins[pluginName])[0]]
+            );
+            return remoteComponent.instance.getVersion();
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
+    }
+
     isPluginLoaded(idPlugin: string) : boolean {
         return this.plugins[idPlugin] !== undefined;
     }
