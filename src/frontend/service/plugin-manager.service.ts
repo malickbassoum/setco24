@@ -53,7 +53,7 @@ export class PluginManagerService {
             );
             extraData = {
                 ...extraData,
-                pluginUrl: this.headerService.plugins.find((plugin) => plugin.id === pluginName).url,
+                pluginUrl: this.headerService.plugins.find((plugin) => plugin.id === pluginName).url.replace(/\/$/, ""),
                 pluginConfig: this.headerService.plugins.find((plugin) => plugin.id === pluginName)?.config,
             };
             remoteComponent.instance.init({ ...this, ...extraData });
