@@ -12,7 +12,7 @@
             <div *ngIf="loading" style="display:flex;height:100%;">
                 <mat-spinner style="margin:auto;"></mat-spinner>
             </div>
-            <div *ngIf="!loading" class="card-app-content">         
+            <div *ngIf="!loading" class="card-app-content">
                 <div class="text-center" style="margin-top: 50px;">
                     {{'lang.missingAdvert' | translate}}<br>
                     {{'lang.missingAdvert2' | translate}}<br>
@@ -40,7 +40,7 @@
                         </mat-list-item>
                         <mat-divider></mat-divider>
                         <ng-container *ngFor="let basket of user.redirectedBaskets;let i = index">
-                            <mat-list-item *ngIf="basket.userToDisplay != null" (mouseover)="showActions(basket)" (mouseout)="hideActions(basket)"
+                            <mat-list-item *ngIf="basket.userToDisplay !== null" (mouseover)="showActions(basket)" (mouseout)="hideActions(basket)"
                                 style="cursor: pointer;">
                                 <mat-icon mat-list-icon color="primary">
                                     <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selectionBaskets.toggle(basket) : null" [checked]="selectionBaskets.isSelected(basket)"
@@ -58,9 +58,9 @@
                     </mat-list>
                 </div>
                 <div class="col-sm-4" style="overflow:hidden;"></div>
-                
+
                 <div style="clear:both;"></div>
-                
+
                 <div *ngIf="!loading" class="text-center" style="position:relative; top:50px;">
                     {{'lang.missingChoose' | translate}}<br>
                     <br>
