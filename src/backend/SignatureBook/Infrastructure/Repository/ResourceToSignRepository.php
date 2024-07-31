@@ -114,7 +114,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
         $infosResource = $this->getResourceInformations($resId);
-        $version = (int)$infosResource['version'];
+        $version = (int)$infosResource['version'] + 1;
 
         AdrModel::createDocumentAdr([
             'resId'       => $resId,
@@ -127,8 +127,8 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
         ]);
 
         //Mise à jour de la version letterbox
-        //$setValues = ['version' => 1];
-        //$this->setResourceInformations($resId, $setValues);
+        $setValues = ['version' => $version];
+        $this->setResourceInformations($resId, $setValues);
 
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?', 'version = ?'],
