@@ -227,7 +227,7 @@
                                             <div class="action-admin-input-form action-admin-contact-form">
                                                 <app-contact-autocomplete [id]="fieldItemValue.id"
                                                     style="width:100%;"
-                                                    [control]="fieldItemValue.formControl"
+                                                    [controlAutocomplete]="fieldItemValue.formControl"
                                                     (afterContactSelected)="selectedContact($event, fieldItemValue)"
                                                     (removeContactEvent)="removeContactEvent($event, fieldItemValue)">
                                                 </app-contact-autocomplete>

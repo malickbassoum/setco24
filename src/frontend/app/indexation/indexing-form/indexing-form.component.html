@@ -2,7 +2,7 @@
     <mat-spinner style="margin:auto;"></mat-spinner>
 </div>
 <ng-container *ngIf="!loading">
-    <div *ngIf="!adminMode && mode == 'indexation'"
+    <div *ngIf="!adminMode && mode === 'indexation'"
         style="display: flex;align-items: center;justify-content: flex-end;margin-top: 10px;margin-bottom: -20px;">
         <button mat-button class="categoryLabel" (click)="toggleMailTracking()"
             [title]="arrFormControl['mail­tracking'].value ? ('lang.untrackThisMail' | translate) : ('lang.trackThisMail' | translate)">
@@ -54,8 +54,8 @@
                                     </button>
                                     <mat-divider *ngIf="!field.system"></mat-divider>
                                     <button mat-menu-item (click)="removeItem('indexingModels_'+category,field,i)"
-                                        *ngIf="!field.system && field.identifier.indexOf('registeredMail_') === -1 && ((currentCategory == 'registeredMail' && field.identifier != 'departureDate') ||
-                                            currentCategory != 'registeredMail')">
+                                        *ngIf="!field.system && field.identifier.indexOf('registeredMail_') === -1 && ((currentCategory === 'registeredMail' && field.identifier !== 'departureDate') ||
+                                            currentCategory !== 'registeredMail')">
                                         <mat-icon class="fa fa-trash" color="warn"></mat-icon>
                                         <span>{{'lang.delete' | translate}}</span>
                                     </button>
@@ -223,7 +223,7 @@
                                 </ng-container>
                                 <ng-container *ngIf="field.type === 'contact'">
                                     <app-contact-autocomplete [id]="field.identifier"
-                                        [control]="arrFormControl[field.identifier]" style="width:100%;"
+                                        [controlAutocomplete]="arrFormControl[field.identifier]" style="width:100%;"
                                         (retrieveDocumentEvent)="retrieveDocumentEvent.emit()">
                                     </app-contact-autocomplete>
                                 </ng-container>
