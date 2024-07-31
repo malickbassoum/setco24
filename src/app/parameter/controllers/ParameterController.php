@@ -203,6 +203,9 @@ class ParameterController
             }
         } elseif (in_array($args['id'], ['applicationName', 'maarchUrl'])) {
             $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+            if ($args['id'] === 'maarchUrl') {
+                $body[$args['id']]= rtrim($body[$args['id']], "/");
+            }
             $config['config'][$args['id']] = $body[$args['id']];
             if (file_exists("custom/{$customId}/config/config.json")) {
                 $fp = fopen("custom/{$customId}/config/config.json", 'w');
