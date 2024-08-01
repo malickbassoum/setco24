@@ -845,7 +845,7 @@ export class PrivilegeService {
         } else {
             privileges = this.headerService.user.privileges;
         }
-        return privileges.filter((privilegeId) => this.getExcludePrivilege(false,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
+        return privileges.filter((privilegeId) => this.getExcludePrivilege(true,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
     private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string) {
