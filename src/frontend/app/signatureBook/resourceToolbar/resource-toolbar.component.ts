@@ -160,7 +160,7 @@ export class ResourceToolbarComponent implements OnInit {
     isToolModified(): boolean {
         if (this.currentTool === 'diffusionList' && this.appDiffusionsList?.isModified()) {
             return true;
-        } else if (this.currentTool === 'visaCircuit' && this.appVisaWorkflow?.isModified()) {
+        } else if (this.currentTool === 'visaCircuit' && this.appVisaWorkflow?.isModified() && !this.appVisaWorkflow?.workflowParametersNotValid()) {
             return true;
         } else if (this.currentTool === 'opinionCircuit' && this.appAvisWorkflow?.isModified()) {
             return true;
