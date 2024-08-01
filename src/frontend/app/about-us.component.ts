@@ -35,6 +35,7 @@ export class AboutUsComponent implements OnInit {
         public appService: AppService,
         private pluginManagerService: PluginManagerService,
         public dialogRef: MatDialogRef<AboutUsComponent>,
+        private translateService: TranslateService,
         iconReg: MatIconRegistry,
         sanitizer: DomSanitizer,
     ) {
@@ -75,7 +76,7 @@ export class AboutUsComponent implements OnInit {
             );
             this.plugins.push({
                 name: Object.keys(this.pluginManagerService.plugins)[i],
-                version: res ? res.version : '???',
+                version: res ? res.version : this.translateService.instant('lang.undefined'),
                 build: res ? res.description : ''
             })
         }
