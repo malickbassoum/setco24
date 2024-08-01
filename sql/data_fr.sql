@@ -2812,6 +2812,7 @@ INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCA
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'visa_documents', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'modify_visa_in_signatureBook', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'view_doc_history', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'sign_document', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'update_diffusion_indexing', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'update_diffusion_except_recipient_process', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'update_diffusion_except_recipient_details', NULL);
@@ -2823,6 +2824,7 @@ INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESP
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESPONSABLE', 'update_diffusion_except_recipient_details', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESPONSABLE', 'update_attachments', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESPONSABLE', 'visa_documents', NULL);
+INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('RESPONSABLE', 'sign_document', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('ENCADREMENT', 'config_visa_workflow', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('MAIRE', 'config_visa_workflow', NULL);
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('DIRECTEUR', 'adv_search_mlb', NULL);
