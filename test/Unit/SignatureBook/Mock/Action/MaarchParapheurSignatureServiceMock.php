@@ -24,6 +24,8 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
     public array|bool $refuseSignature = false;
     public bool $revertVisaStep = false;
 
+    public ?array $version = null;
+
     public array $returnFromParapheur = [
         'encodedDocument' => 'Contenu du fichier',
         'mimetype'        => "application/pdf",
@@ -84,5 +86,10 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
     {
         $this->revertVisaStep = true;
         return $this->revertVisaStep;
+    }
+
+    public function getVersion(): ?array
+    {
+        return $this->version;
     }
 }

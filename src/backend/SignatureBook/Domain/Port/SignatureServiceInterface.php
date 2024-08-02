@@ -60,4 +60,6 @@ interface SignatureServiceInterface
     public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool;
 
     public function revertLastStep(string $accessToken, int $documentId): array|bool;
+
+    public function getVersion(): ?array;
 }

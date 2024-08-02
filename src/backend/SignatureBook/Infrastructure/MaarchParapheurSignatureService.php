@@ -191,4 +191,21 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         }
         return true;
     }
+
+    public function getVersion(): ?array
+    {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/version',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'headers'    => [
+                'Accept: application/json'
+            ],
+            'method'     => 'GET'
+        ]);
+
+        return $response['response'] ?? ['errors' => 'No response from Parapheur'];
+    }
 }
