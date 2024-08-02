@@ -51,7 +51,7 @@ export class AboutUsComponent implements OnInit {
     }
 
     getMaarchParapheurApiInfo(): void {
-        this.http.get('../rest/maarchParapheurApiVersion').pipe(
+        this.http.get('../rest/signatureBook/version').pipe(
             filter((res: any) => res),
             tap((res: any) => {
                 this.plugins.push({
