@@ -14,6 +14,10 @@ export class RagtimeButtonComponent implements OnInit {
 
     pluginUrl: string;
 
+    startX: number;
+    startY: number;
+    isDragging: boolean = false;
+
     constructor(
         public ragtimeService: RagtimeService,
         private pluginManagerService: PluginManagerService
@@ -23,7 +27,23 @@ export class RagtimeButtonComponent implements OnInit {
         this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
     }
 
+    onMouseDown(event: MouseEvent) {
+        this.startX = event.clientX;
+        this.startY = event.clientY;
+        this.isDragging = false;
+    }
+    
+    onMouseUp(event: MouseEvent) {
+        const deltaX = Math.abs(event.clientX - this.startX);
+        const deltaY = Math.abs(event.clientY - this.startY);
+        if (deltaX > 5 || deltaY > 5) {
+            this.isDragging = true;
+        }
+    }
+
     openRagtime() {
-        this.snavRight.toggle();
+        if (!this.isDragging) {
+            this.snavRight.toggle();
+        }
     }
 }
