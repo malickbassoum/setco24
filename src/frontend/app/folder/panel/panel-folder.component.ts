@@ -12,8 +12,6 @@ import { Subscription } from 'rxjs';
 })
 export class PanelFolderComponent implements OnInit, OnDestroy {
 
-
-
     @Input() selectedId: number;
 
     @ViewChild('folderTree', { static: false }) folderTree: FolderTreeComponent;
@@ -27,7 +25,7 @@ export class PanelFolderComponent implements OnInit, OnDestroy {
         public foldersService: FoldersService,
         public actionService: ActionsService
     ) {
-        this.subscription = this.actionService.catchAction().subscribe(message => {
+        this.subscription = this.actionService.catchAction().subscribe(() => {
 
             this.refreshFoldersTree();
         });

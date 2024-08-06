@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { DashboardService } from './dashboard.service';
 import { FunctionsService } from '@service/functions.service';
 import { TileCreateComponent } from './tile/tile-create.component';
-import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, tap } from 'rxjs/operators';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { of } from 'rxjs';
@@ -25,7 +25,7 @@ export class DashboardComponent implements OnInit {
 
     @ViewChildren('tileComponent') tileComponent: QueryList<any>;
 
-    tiles: any[] = [];
+    loading: boolean = true;
     hoveredTool: boolean = false;
     tileErrors: any[] = [];
 
@@ -40,17 +40,22 @@ export class DashboardComponent implements OnInit {
         private notify: NotificationService,
         private functionsService: FunctionsService,
         private privilegeService: PrivilegeService,
-        private headerService: HeaderService,
+        public headerService: HeaderService,
     ) { }
 
     ngOnInit(): void {
-        this.getDashboardConfig();
+        if (!this.headerService.tiles) {
+            this.headerService.tiles = [];
+            this.getDashboardConfig();
+        } else {
+            this.loading = false;
+        }
     }
 
     enterTile(tile: any, index: number) {
         this.hoveredTool = false;
-        this.tiles.forEach((element: any, indexTile: number) => {
-            element.editMode = indexTile === index ? true : false;
+        this.headerService.tiles.forEach((element: any, indexTile: number) => {
+            element.editMode = indexTile === index;
         });
     }
 
@@ -75,19 +80,19 @@ export class DashboardComponent implements OnInit {
                             objTile.label = this.functionsService.empty(objTile.label) ? this.translate.instant('lang.' + objTile.type) : objTile.label;
                             objTile.parameters = this.functionsService.empty(objTile.parameters) ? {} : objTile.parameters;
                             if (position !== null) {
-                                this.tiles[index] = objTile;
+                                this.headerService.tiles[index] = objTile;
                             } else {
-                                this.tiles.push(objTile);
+                                this.headerService.tiles.push(objTile);
                             }
                         } else {
                             if (position !== null) {
-                                this.tiles[index] = {
+                                this.headerService.tiles[index] = {
                                     id: null,
                                     position: index,
                                     editMode: false
                                 };
                             } else {
-                                this.tiles.push({
+                                this.headerService.tiles.push({
                                     id: null,
                                     position: index,
                                     editMode: false
@@ -97,6 +102,7 @@ export class DashboardComponent implements OnInit {
                     }
                 }
             }),
+            finalize(() => this.loading = false),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
                 return of(false);
@@ -147,8 +153,8 @@ export class DashboardComponent implements OnInit {
         }
         this.http.put(`../rest/tiles/${tile.id}`, tileToSend).pipe(
             tap(() => {
-                const indexTile = this.tiles.filter((tileItem: any) => tileItem.id !== null).map((tileItem: any) => tileItem.position).indexOf(tile.position);
-                this.tiles[tile.position] = tileToSend;
+                const indexTile = this.headerService.tiles.filter((tileItem: any) => tileItem.id !== null).map((tileItem: any) => tileItem.position).indexOf(tile.position);
+                this.headerService.tiles[tile.position] = tileToSend;
                 this.tileComponent.toArray()[indexTile].changeView(view, extraParams);
             }),
             catchError((err: any) => {
@@ -159,8 +165,8 @@ export class DashboardComponent implements OnInit {
     }
 
     changeTileColor(tile: any, $event: ColorEvent) {
-        this.tiles[tile.position].color = $event.color.hex;
-        this.http.put(`../rest/tiles/${tile.id}`, this.tiles[tile.position]).pipe(
+        this.headerService.tiles[tile.position].color = $event.color.hex;
+        this.http.put(`../rest/tiles/${tile.id}`, this.headerService.tiles[tile.position]).pipe(
             catchError((err: any) => {
                 this.notify.handleErrors(err);
                 return of(false);
@@ -169,8 +175,8 @@ export class DashboardComponent implements OnInit {
     }
 
     onDrop(event: CdkDragDrop<any>) {
-        this.tiles[event.previousContainer.data.position] = event.container.data;
-        this.tiles[event.container.data.position] = event.previousContainer.data;
+        this.headerService.tiles[event.previousContainer.data.position] = event.container.data;
+        this.headerService.tiles[event.container.data.position] = event.previousContainer.data;
         transferArrayItem(
             event.previousContainer.data,
             event.container.data,
@@ -181,10 +187,10 @@ export class DashboardComponent implements OnInit {
     }
 
     transferDataSuccess() {
-        this.tiles.forEach((tile: any, index: number) => {
+        this.headerService.tiles.forEach((tile: any, index: number) => {
             tile.position = index;
         });
-        this.http.put('../rest/tilesPositions', { tiles: this.tiles.filter((tile: any) => tile.id !== null) }).pipe(
+        this.http.put('../rest/tilesPositions', { tiles: this.headerService.tiles.filter((tile: any) => tile.id !== null) }).pipe(
             catchError((err: any) => {
                 this.notify.handleErrors(err);
                 return of(false);
@@ -197,7 +203,7 @@ export class DashboardComponent implements OnInit {
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => !this.functionsService.empty(data)),
-            tap((data: any) => {
+            tap(() => {
                 this.getDashboardConfig(tile.position);
             })
         ).subscribe();
@@ -214,7 +220,7 @@ export class DashboardComponent implements OnInit {
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.delete(`../rest/tiles/${tile.id}`)),
             tap(() => {
-                this.tiles[tile.position] = {
+                this.headerService.tiles[tile.position] = {
                     id: null,
                     position: tile.position,
                     editMode: false
@@ -224,7 +230,7 @@ export class DashboardComponent implements OnInit {
     }
 
     emptyDashboard() {
-        return this.tiles.filter((item: any) => item.id !== null).length === 0;
+        return this.headerService.tiles.filter((item: any) => item.id !== null).length === 0;
     }
 
     hasError(idTile: any) {

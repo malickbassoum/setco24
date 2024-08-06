@@ -21,15 +21,20 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureHistoryServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoEncodedContentRetrievedProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\ResourceAlreadySignProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdMasterNotCorrespondingProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
-use MaarchCourrier\User\Domain\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 
 class WebhookCall
 {
+    /**
+     * @param WebhookValidation $webhookValidation
+     * @param RetrieveSignedResource $retrieveSignedResource
+     * @param StoreSignedResource $storeSignedResource
+     * @param SignatureHistoryServiceInterface $historyService
+     */
     public function __construct(
         private readonly WebhookValidation $webhookValidation,
         private readonly RetrieveSignedResource $retrieveSignedResource,
@@ -45,7 +50,6 @@ class WebhookCall
      * @return int|array
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem

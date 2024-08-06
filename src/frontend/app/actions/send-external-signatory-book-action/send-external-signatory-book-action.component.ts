@@ -4,7 +4,6 @@ import { NotificationService } from '@service/notification/notification.service'
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { XParaphComponent } from './x-paraph/x-paraph.component';
 import { MaarchParaphComponent } from './maarch-paraph/maarch-paraph.component';
 import { IParaphComponent } from './i-paraph/i-paraph.component';
 import { IxbusParaphComponent } from './ixbus-paraph/ixbus-paraph.component';
@@ -28,7 +27,6 @@ import { UserWorkflow } from '@models/user-workflow.model';
 export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
-    @ViewChild('xParaph', { static: false }) xParaph: XParaphComponent;
     @ViewChild('externalSignatoryBookComponent', { static: false }) externalSignatoryBookComponent: MaarchParaphComponent;
     @ViewChild('fastParapheur', { static: false }) fastParapheur: FastParaphComponent;
     @ViewChild('iParapheur', { static: false }) iParapheur: IParaphComponent;
@@ -50,6 +48,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
     };
     resourcesToSign: any[] = [];
     resourcesMailing: any[] = [];
+    availableResources: any[] = [];
 
     externalSignatoryBookDatas: any = {
         steps: [],
@@ -108,7 +107,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             }
         } else {
             this.dialogRef.close();
-            this.notify.handleSoftErrors(this.translate.instant('lang.externalSignoryBookNotEnabled'));
+            this.notify.handleSoftErrors(this.translate.instant('lang.externalSignatoryBookNotEnabled'));
             this.loading = false;
         }
     }
@@ -132,8 +131,11 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             this.additionalsInfos = data.additionalsInfos;
             if (this.additionalsInfos.attachments.length > 0) {
                 this.resourcesMailing = data.additionalsInfos.attachments.filter((element: any) => element.mailing);
-                data.availableResources.filter((element: any) => !element.mainDocument).forEach((element: any) => {
-                    this.toggleDocToSign(true, element, false);
+                this.availableResources = data.availableResources;
+                this.availableResources.filter((element: any) => !element.mainDocument).forEach((element: any) => {
+                    if (this.resourcesToSign.find((resource: any) => resource.resId === element.resId) === undefined) {
+                        this.toggleDocToSign(true, element, false);
+                    }
                 });
             }
             this.errors = data.errors;
@@ -221,13 +223,15 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
         if (state) {
-            this.resourcesToSign.push(
-                {
-                    resId: document.resId,
-                    chrono: document.chrono,
-                    title: document.subject,
-                    mainDocument: mainDocument,
-                });
+            if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
+                this.resourcesToSign.push(
+                    {
+                        resId: document.resId,
+                        chrono: document.chrono,
+                        title: document.subject,
+                        mainDocument: mainDocument,
+                    });
+            }
         } else {
             const index = this.resourcesToSign.map((item: any) => `${item.resId}_${item.mainDocument}`).indexOf(`${document.resId}_${mainDocument}`);
             this.resourcesToSign.splice(index, 1);
@@ -262,9 +266,15 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         return this.translate.instant('lang.sendToExternalSignatoryBook');
     }
 
-    async afterAttachmentToggle() {
+    async afterAttachmentToggle(data: {id: string, attachment: any}) {
         await this.checkExternalSignatureBook();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
+        if (!data.attachment.inSignatureBook) {
+            const resource: any = this.resourcesToSign.find((resource: any) => resource.resId === data.attachment.resId);
+            if (resource !== undefined) {
+                this.toggleDocToSign(false, resource, false);
+            }
+        }
     }
 
     getIntegratedAttachments(): number {

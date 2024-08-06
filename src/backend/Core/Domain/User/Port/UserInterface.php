@@ -12,9 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\User\Domain\Port;
-
-use MaarchCourrier\User\Domain\User;
+namespace MaarchCourrier\Core\Domain\User\Port;
 
 interface UserInterface
 {
@@ -25,11 +23,79 @@ interface UserInterface
      * ```
      *
      * @param array $array
-     * @return User
+     * @return UserInterface
      */
-    public static function createFromArray(array $array = []): User;
+    public static function createFromArray(array $array = []): UserInterface;
 
+    /**
+     * @return int
+     */
     public function getId(): int;
 
-    public function setId(int $id): void;
+    /**
+     * @param int $id
+     * @return UserInterface
+     */
+    public function setId(int $id): UserInterface;
+
+    /**
+     * @return array
+     */
+    public function getExternalId(): array;
+
+    /**
+     * @param array $externalId
+     * @return UserInterface
+     */
+    public function setExternalId(array $externalId): UserInterface;
+
+    public function getFirstname(): ?string;
+
+    /**
+     * @param string $firstname
+     * @return UserInterface
+     */
+    public function setFirstname(string $firstname): UserInterface;
+
+    public function getLastname(): ?string;
+
+    /**
+     * @param string $lastname
+     * @return UserInterface
+     */
+    public function setLastname(string $lastname): UserInterface;
+
+    public function getFullName(): ?string;
+
+    public function getMail(): ?string;
+
+    /**
+     * @param string $mail
+     * @return UserInterface
+     */
+    public function setMail(string $mail): UserInterface;
+
+    /**
+     * @return string
+     */
+    public function getLogin(): string;
+
+    /**
+     * @param string $login
+     * @return UserInterface
+     */
+    public function setLogin(string $login): UserInterface;
+
+    public function getPhone(): ?string;
+
+    /**
+     * @param string|null $phone
+     * @return UserInterface
+     */
+    public function setPhone(?string $phone): UserInterface;
+
+    /**
+     * @return int|null
+     */
+    public function getInternalParapheur(): ?int;
 }

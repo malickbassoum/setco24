@@ -14,7 +14,7 @@ import { Overlay } from '@angular/cdk/overlay';
 import { PanelListComponent } from '../../list/panel/panel-list.component';
 import { AppService } from '@service/app.service';
 import { BasketHomeComponent } from '../../basket/basket-home.component';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FollowedActionListComponent } from '../followed-action-list/followed-action-list.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { MenuShortcutComponent } from '../../menu/menu-shortcut.component';
@@ -125,13 +125,13 @@ export class FollowedDocumentListComponent implements OnInit, OnDestroy {
 
         this.isLoadingResults = false;
 
-        this.route.params.subscribe(params => {
+        this.route.params.subscribe(() => {
 
             this.dragInit = true;
             this.destroy$.next(true);
 
             this.http.get('../rest/followedResources')
-                .subscribe((data: any) => {
+                .subscribe(() => {
                     this.headerService.setHeader(this.translate.instant('lang.followedMail'), '', 'fas fa-star');
                 });
             this.basketUrl = '../rest/followedResources';
@@ -351,7 +351,7 @@ export class FollowedDocumentListComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.request('DELETE', '../rest/resources/unfollow', { body: { resources: [row.resId] } })),
-            tap((data: any) => {
+            tap(() => {
                 this.headerService.nbResourcesFollowed--;
                 this.initResultList();
                 if (row.checked) {
@@ -371,7 +371,7 @@ export class FollowedDocumentListComponent implements OnInit, OnDestroy {
                 const file = new Blob([data], { type: 'application/pdf' });
                 const fileURL = URL.createObjectURL(file);
                 const newWindow = window.open();
-                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" frameborder="0" allowfullscreen></iframe>`);
+                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" allowfullscreen></iframe>`);
                 newWindow.document.title = row.chrono;
             }),
             catchError((err: any) => {

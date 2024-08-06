@@ -14,6 +14,7 @@
 
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
+use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 
 require '../vendor/autoload.php';
 
@@ -125,6 +126,7 @@ $app->put('/attachments/{id}/sign', \SignatureBook\controllers\SignatureBookCont
 $app->put('/attachments/{id}/unsign', \SignatureBook\controllers\SignatureBookController::class . ':unsignAttachment');
 $app->post('/attachments/{id}/mailing', \Attachment\controllers\AttachmentController::class . ':getMailingById');
 $app->get('/attachmentsInformations', \Attachment\controllers\AttachmentController::class . ':getByChrono');
+$app->get('/attachments/{resId}/proofSignature', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveProofFileController::class . ':getAttachmentProofFile');
 
 //AttachmentsTypes
 $app->get('/attachmentsTypes', \Attachment\controllers\AttachmentTypeController::class . ':get');
@@ -304,11 +306,6 @@ $app->put('/entities/{id}/status', \Entity\controllers\EntityController::class .
 $app->put('/entities/{id}/annuaries', \MessageExchange\controllers\AnnuaryController::class . ':updateEntityToOrganization');
 $app->get('/entityTypes', \Entity\controllers\EntityController::class . ':getTypes');
 $app->post('/entitySeparators', \Entity\controllers\EntitySeparatorController::class . ':create');
-
-//ExternalSignatoryBook
-$app->get('/xParaphWorkflow', \ExternalSignatoryBook\controllers\XParaphController::class . ':getWorkflow');
-$app->post('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':createXparaphAccount');
-$app->delete('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':deleteXparaphAccount');
 
 //Folders
 $app->get('/folders', \Folder\controllers\FolderController::class . ':get');
@@ -493,6 +490,9 @@ $app->delete('/resources/{resId}/linkedResources/{id}', \Resource\controllers\Li
 $app->delete('/resources/{resId}/circuits/{type}', \Entity\controllers\ListInstanceController::class . ':deleteCircuit');
 $app->get('/resources/{resId}/fileInformation', \Resource\controllers\ResController::class . ':getResourceFileInformation');
 $app->get('/resources/{resId}/baskets', \Resource\controllers\UserFollowedResourceController::class . ':getBaskets');
+$app->get('/resources/{resId}/proofSignature', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveProofFileController::class . ':getResourceProofFile');
+
+
 
 $app->put('/res/resource/status', \Resource\controllers\ResController::class . ':updateStatus');
 $app->post('/res/list', \Resource\controllers\ResController::class . ':getList');
@@ -563,10 +563,11 @@ $app->get('/shippings/{shippingId}/history', \Shipping\controllers\ShippingContr
 //SignatureBook
 $app->get('/signatureBook/config', RetrieveConfigController::class . ':getConfig');
 $app->get('/signatureBook/users/{userId}/groups/{groupId}/baskets/{basketId}/resources', \SignatureBook\controllers\SignatureBookController::class . ':getResources');
-$app->get('/signatureBook/users/{userId}/groups/{groupId}/baskets/{basketId}/resources/{resId}', \SignatureBook\controllers\SignatureBookController::class . ':getSignatureBook');
+$app->get('/signatureBook/users/{userId}/groups/{groupId}/baskets/{basketId}/resources/{resId}', RetrieveSignatureBookController::class . ':getSignatureBook');
 $app->get('/signatureBook/{resId}/attachments', \SignatureBook\controllers\SignatureBookController::class . ':getAttachmentsById');
 $app->get('/signatureBook/{resId}/incomingMailAttachments', \SignatureBook\controllers\SignatureBookController::class . ':getIncomingMailAndAttachmentsById');
 $app->post('/signatureBook/webhook', \MaarchCourrier\SignatureBook\Infrastructure\Controller\WebhookController::class . ':fetchAndStoreSignedDocumentOnWebhookTrigger');
+$app->get('/signatureBook/version', \MaarchCourrier\SignatureBook\Infrastructure\Controller\GetSignatureBookServiceVersionController::class . ':getVersion');
 
 //statuses
 $app->get('/statuses', \Status\controllers\StatusController::class . ':get');

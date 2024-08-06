@@ -22,6 +22,7 @@ import { AuthService } from '@service/auth.service';
 import { LocalStorageService } from '@service/local-storage.service';
 import { Office365SharepointViewerComponent } from '@plugins/office365-sharepoint/office365-sharepoint-viewer.component';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 
 @Component({
     selector: 'app-document-viewer',
@@ -100,6 +101,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() isNewVersion: boolean = false;
 
     @Input() zoom: number = 1;
+
+    @Input() chrono: string = '';
 
     /**
       * Event emitter
@@ -184,6 +187,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     isFullScreen: boolean = false;
 
+    downloadingProof: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -192,6 +197,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         public functions: FunctionsService,
         public privilegeService: PrivilegeService,
         public externalSignatoryBook: ExternalSignatoryBookManagerService,
+        public signatureBookService: SignatureBookService,
         private notify: NotificationService,
         private dialog: MatDialog,
         private sortPipe: SortPipe,
@@ -292,7 +298,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     loadTmpFile(filenameOnTmp: string) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.loading = true;
             this.loadingInfo.mode = 'determinate';
 
@@ -530,16 +536,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     upload(data: any) {
         const uploadURL = '../rest/convertedFile';
-
+        let downloadProgress = 0;
+        let uploadProgress = 0;
         return this.http.post<any>(uploadURL, data, {
             reportProgress: true,
             observe: 'events'
         }).pipe(map((event) => {
-
             switch (event.type) {
                 case HttpEventType.DownloadProgress:
 
-                    const downloadProgress = Math.round(100 * event.loaded / event.total);
+                    downloadProgress = Math.round(100 * event.loaded / event.total);
                     this.loadingInfo.percent = downloadProgress;
                     this.loadingInfo.mode = 'determinate';
                     this.loadingInfo.message = `3/3 ${this.translate.instant('lang.downloadConvertedFile')}...`;
@@ -547,17 +553,17 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                     return { status: 'progress', message: downloadProgress };
 
                 case HttpEventType.UploadProgress:
-                    const progress = Math.round(100 * event.loaded / event.total);
-                    this.loadingInfo.percent = progress;
+                    uploadProgress = Math.round(100 * event.loaded / event.total);
+                    this.loadingInfo.percent = uploadProgress;
 
-                    if (progress === 100) {
+                    if (uploadProgress === 100) {
                         this.loadingInfo.mode = 'indeterminate';
                         this.loadingInfo.message = `2/3 ${this.translate.instant('lang.convertingFile')}...`;
                     } else {
                         this.loadingInfo.mode = 'determinate';
                         this.loadingInfo.message = `1/3 ${this.translate.instant('lang.loadingFile')}...`;
                     }
-                    return { status: 'progress', message: progress };
+                    return { status: 'progress', message: uploadProgress };
 
                 case HttpEventType.Response:
                     return event.body;
@@ -570,6 +576,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     requestWithLoader(url: string) {
         this.loadingInfo.percent = 0;
+        let downloadProgress = 0;
 
         return this.http.get<any>(url, {
             reportProgress: true,
@@ -577,8 +584,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         }).pipe(map((event) => {
             switch (event.type) {
                 case HttpEventType.DownloadProgress:
-
-                    const downloadProgress = Math.round(100 * event.loaded / event.total);
+                    downloadProgress = Math.round(100 * event.loaded / event.total);
                     this.loadingInfo.percent = downloadProgress;
                     this.loadingInfo.mode = 'determinate';
                     this.loadingInfo.message = '';
@@ -595,7 +601,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     onError(error: any) {
-        console.log(error);
+        console.debug(error);
     }
 
     cleanFile(confirm: boolean = true) {
@@ -870,7 +876,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     loadMainDocumentSubInformations() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}/versionsInformations`).pipe(
                 tap((data: any) => {
                     const mainDocVersions = data.DOC;
@@ -1325,7 +1331,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     loadTmpDocument(base64Content: string, format: string) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.post('../rest/convertedFile/encodedFile', { format: format, encodedFile: base64Content }).pipe(
                 tap((data: any) => {
                     this.file = {
@@ -1541,5 +1547,10 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         } else if (type === 'out') {
             this.zoom = this.zoom / zoomFactor;
         }
+    }
+
+    async downloadProof(data: { resId: number, chrono: string }): Promise<void> {
+        this.downloadingProof = true;
+        await this.signatureBookService.downloadProof(data, false).then(() => this.downloadingProof = false);
     }
 }

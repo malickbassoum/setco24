@@ -20,6 +20,7 @@ use DateTime;
 use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use History\controllers\HistoryController;
 use Parameter\models\ParameterModel;
 use phpCAS;
@@ -32,6 +33,7 @@ use SrcCore\models\CoreConfigModel;
 use SrcCore\models\CurlModel;
 use SrcCore\models\PasswordModel;
 use SrcCore\models\ValidatorModel;
+use stdClass;
 use Stevenmaguire\OAuth2\Client\Provider\Keycloak;
 use User\controllers\UserController;
 use User\models\UserModel;
@@ -244,26 +246,29 @@ class AuthenticationController
                 $user = UserModel::getByLogin(['select' => ['id', 'mode'], 'login' => $_SERVER['PHP_AUTH_USER']]);
                 $userId = $user['id'];
             }
-        } else {
-            if (!empty($authorizationHeaders)) {
-                $token = null;
-                foreach ($authorizationHeaders as $authorizationHeader) {
-                    if (str_starts_with($authorizationHeader, 'Bearer')) {
-                        $token = str_replace('Bearer ', '', $authorizationHeader);
-                    }
+        } elseif (!empty($authorizationHeaders)) {
+            $token = null;
+            foreach ($authorizationHeaders as $authorizationHeader) {
+                if (str_starts_with($authorizationHeader, 'Bearer')) {
+                    $token = str_replace('Bearer ', '', $authorizationHeader);
                 }
-                if (!empty($token)) {
-                    try {
-                        $jwt = (array)JWT::decode($token, CoreConfigModel::getEncryptKey(), ['HS256']);
-                    } catch (Exception $e) {
-                        return null;
-                    }
-                    $jwt['user'] = (array)$jwt['user'];
-                    if (!empty($jwt) && !empty($jwt['user']['id'])) {
-                        $userId = $jwt['user']['id'];
-                    }
-                    $GLOBALS['token'] = $token;
+            }
+
+            $headers = new stdClass();
+            $headers->headers = ['HS256'];
+            $encryptKey = CoreConfigModel::getEncryptKey();
+            $key = new Key($encryptKey, 'HS256');
+            if (!empty($token)) {
+                try {
+                    $jwt = (array)JWT::decode($token, $key, $headers);
+                } catch (Exception) {
+                    return null;
                 }
+                $jwt['user'] = (array)$jwt['user'];
+                if (!empty($jwt) && !empty($jwt['user']['id'])) {
+                    $userId = $jwt['user']['id'];
+                }
+                $GLOBALS['token'] = $token;
             }
         }
 
@@ -521,8 +526,12 @@ class AuthenticationController
 
         $user['refresh_token'] = json_decode($user['refresh_token'], true);
         foreach ($user['refresh_token'] as $key => $refreshToken) {
+            $headers = new stdClass();
+            $headers->headers = ['HS256'];
+            $encryptKey = CoreConfigModel::getEncryptKey();
+            $jwtKey = new Key($encryptKey, 'HS256');
             try {
-                JWT::decode($refreshToken, CoreConfigModel::getEncryptKey(), ['HS256']);
+                JWT::decode($refreshToken, $jwtKey, $headers);
             } catch (Exception $e) {
                 unset($user['refresh_token'][$key]);
             }
@@ -691,6 +700,9 @@ class AuthenticationController
      */
     private static function casConnection(): array
     {
+        $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
+
         $casConfiguration = CoreConfigModel::getXmlLoaded(['path' => 'config/cas_config.xml']);
 
         $version = (string)$casConfiguration->CAS_VERSION;
@@ -717,7 +729,7 @@ class AuthenticationController
             phpCAS::setVerbose(true);
         }
 
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $version != 'CAS_VERSION_3_0');
+        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
 
         if (!empty($certificate)) {
             phpCAS::setCasServerCACert($certificate);
@@ -746,6 +758,9 @@ class AuthenticationController
      */
     private static function casDisconnection(): array
     {
+        $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
+
         $casConfiguration = CoreConfigModel::getXmlLoaded(['path' => 'config/cas_config.xml']);
 
         $version = (string)$casConfiguration->CAS_VERSION;
@@ -767,7 +782,8 @@ class AuthenticationController
         if ($logTypeInfo['level'] == 'DEBUG') {
             phpCAS::setVerbose(true);
         }
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $version != 'CAS_VERSION_3_0');
+
+        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
 
         if (!empty($certificate)) {
             phpCAS::setCasServerCACert($certificate);
@@ -835,6 +851,7 @@ class AuthenticationController
             || empty($keycloakConfig['clientId'])
             || empty($keycloakConfig['clientSecret'])
             || empty($keycloakConfig['redirectUri'])
+            || empty($keycloakConfig['version'])
         ) {
             return ['errors' => 'Keycloak not configured'];
         }
@@ -850,7 +867,7 @@ class AuthenticationController
         try {
             $user = $provider->getResourceOwner($token);
 
-            $login = $user->getId();
+            $login = $user->getUsername();
             $keycloakAccessToken = $token->getToken();
 
             $userMaarch = UserModel::getByLogin(['login' => $login, 'select' => ['id', 'external_id']]);
@@ -866,7 +883,7 @@ class AuthenticationController
             UserModel::updateExternalId(['id' => $userMaarch['id'], 'externalId' => $userMaarch['external_id']]);
 
             return ['login' => $login];
-        } catch (Exception $e) {
+        } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
     }
@@ -978,6 +995,7 @@ class AuthenticationController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getRefreshedToken(Request $request, Response $response): Response
     {
@@ -987,8 +1005,12 @@ class AuthenticationController
             return $response->withStatus(400)->withJson(['errors' => 'Refresh Token is empty']);
         }
 
+        $headers = new stdClass();
+        $headers->headers = ['HS256'];
+        $encryptKey = CoreConfigModel::getEncryptKey();
+        $key = new Key($encryptKey, 'HS256');
         try {
-            $jwt = JWT::decode($queryParams['refreshToken'], CoreConfigModel::getEncryptKey(), ['HS256']);
+            $jwt = JWT::decode($queryParams['refreshToken'], $key, $headers);
         } catch (Exception $e) {
             return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
         }
@@ -1032,8 +1054,8 @@ class AuthenticationController
                 ]
             );
             $externalId = json_decode($user['external_id'], true);
-            if ($externalId['maarchParapheur'] ?? null) {
-                $user['external_id'] = $externalId['maarchParapheur'];
+            if ($externalId['internalParapheur'] ?? null) {
+                $user['external_id'] = $externalId['internalParapheur'];
             } else {
                 $user = UserModel::getById(
                     [
@@ -1056,7 +1078,7 @@ class AuthenticationController
             'user' => $user
         ];
 
-        return JWT::encode($token, CoreConfigModel::getEncryptKey());
+        return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
     /**
@@ -1079,7 +1101,7 @@ class AuthenticationController
             ]
         ];
 
-        return JWT::encode($token, CoreConfigModel::getEncryptKey());
+        return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
     /**
@@ -1095,12 +1117,13 @@ class AuthenticationController
             ]
         ];
 
-        return JWT::encode($token, CoreConfigModel::getEncryptKey());
+        return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     public static function sendAccountActivationNotification(array $args): bool
     {
@@ -1160,6 +1183,7 @@ class AuthenticationController
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     private static function isUserAuthorized(array $args): bool
     {

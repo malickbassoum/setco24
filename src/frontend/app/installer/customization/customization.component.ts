@@ -42,7 +42,7 @@ export class CustomizationComponent implements OnInit {
         private installerService: InstallerService,
         private functionsService: FunctionsService
     ) {
-        const valIdentifier: ValidatorFn[] = [Validators.pattern(/^[a-z0-9_\-]*$/), Validators.required, Validators.minLength(3)];
+        const valIdentifier: ValidatorFn[] = [Validators.pattern(/^[a-z0-9_-]*$/), Validators.required, Validators.minLength(3)];
 
         const docUrl: string = this.functionsService.getDocBaseUrl();
 
@@ -106,7 +106,7 @@ export class CustomizationComponent implements OnInit {
 
     checkCustomExist() {
         this.http.get('../rest/installer/custom', { observe: 'response', params: { 'customId': this.stepFormGroup.controls['customId'].value } }).pipe(
-            tap((response: any) => {
+            tap(() => {
                 if (this.stepFormGroup.controls['customId'].errors !== null) {
                     const error = this.stepFormGroup.controls['customId'].errors;
                     delete error.customExist;

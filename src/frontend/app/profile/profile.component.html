@@ -6,7 +6,7 @@
                 <mat-icon *ngIf="!haveAbsScheduled" color="warn" mat-list-icon class="fa fa-plane"></mat-icon>
                 <mat-icon *ngIf="haveAbsScheduled" color="warn" mat-list-icon class="fa fa-plane-slash"></mat-icon>
                 <p mat-line>
-                    {{ (!haveAbsScheduled ? 'lang.activateMyAbs' : 'lang.deactivateAbsence') | translate}}
+                    {{ (!haveAbsScheduled ? 'lang.activateMyAbs' : 'lang.cancelModifyAbsence') | translate}}
                 </p>
             </a>
             <a *ngIf="user.canModifyPassword" mat-list-item (click)="changePasswd();">

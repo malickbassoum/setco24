@@ -21,7 +21,6 @@ use ExternalSignatoryBook\controllers\FastParapheurController;
 use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\IxbusController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
-use ExternalSignatoryBook\controllers\XParaphController;
 use ExternalSignatoryBook\pastell\Infrastructure\RetrieveFromPastellFactory;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
@@ -167,7 +166,7 @@ try {
     }
 
     //On inclut la classe du parapheur activé
-    if (!in_array($configRemoteSignatoryBook['id'], ['maarchParapheur', 'xParaph', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])) {
+    if (!in_array($configRemoteSignatoryBook['id'], ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])) {
         Bt_writeLog(['level' => 'ERROR', 'message' => 'No class detected']);
         exit(102);
     }
@@ -200,7 +199,7 @@ Bt_getWorkBatch();
 
 Bt_writeLog(['level' => 'INFO', 'message' => "Retrieve signed/annotated attachments from {$configRemoteSignatoryBook['id']}"]);
 $attachments = AttachmentModel::get([
-    'select' => ['res_id', '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date', 'external_id->>\'signatureBookId\' as external_id', 'external_id->>\'xparaphDepot\' as xparaphdepot', 'format', 'res_id_master', 'title', 'identifier', 'attachment_type', 'recipient_id', 'recipient_type', 'typist', 'origin_id', 'relation'],
+    'select' => ['res_id', '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date', 'external_id->>\'signatureBookId\' as external_id', 'format', 'res_id_master', 'title', 'identifier', 'attachment_type', 'recipient_id', 'recipient_type', 'typist', 'origin_id', 'relation'],
     'where'  => ['status = ?', 'external_id->>\'signatureBookId\' IS NOT NULL', 'external_id->>\'signatureBookId\' <> \'\''],
     'data'   => ['FRZ']
 ]);
@@ -226,8 +225,6 @@ if ($configRemoteSignatoryBook['id'] == 'ixbus') {
     $retrievedMails = FastParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
 } elseif ($configRemoteSignatoryBook['id'] == 'maarchParapheur') {
     $retrievedMails = MaarchParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
-} elseif ($configRemoteSignatoryBook['id'] == 'xParaph') {
-    $retrievedMails = XParaphController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
 } elseif ($configRemoteSignatoryBook['id'] == 'pastell') {
     $retrieveFromPastell = RetrieveFromPastellFactory::create();
     $retrievedMailsFromPastell = $retrieveFromPastell->retrieve($idsToRetrieve['noVersion'], 'noVersion');

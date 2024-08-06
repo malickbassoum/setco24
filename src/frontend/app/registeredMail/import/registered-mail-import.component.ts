@@ -159,7 +159,7 @@ export class RegisteredMailImportComponent implements OnInit {
                         resolve(true);
                     } else {
                         this.dialogRef.close();
-                        this.notify.error(this.translate.instant('lang.noRegisteredMailModelAvailaible'));
+                        this.notify.error(this.translate.instant('lang.noRegisteredMailModelAvailable'));
                     }
                 }),
                 catchError((err: any) => {
@@ -182,7 +182,7 @@ export class RegisteredMailImportComponent implements OnInit {
                         resolve(true);
                     } else {
                         this.dialogRef.close();
-                        this.notify.error(this.translate.instant('lang.noIssuingSitesAvailaible'));
+                        this.notify.error(this.translate.instant('lang.noIssuingSitesAvailable'));
                     }
                 }),
                 catchError((err: any) => {
@@ -345,8 +345,8 @@ export class RegisteredMailImportComponent implements OnInit {
             this.countAdd = this.csvData.filter((data: any, index: number) => index > 0 && this.functionsService.empty(data[this.associatedColumns['id']])).length;
             this.countUp = this.csvData.filter((data: any, index: number) => index > 0 && !this.functionsService.empty(data[this.associatedColumns['id']])).length;
         } else {
-            this.countAdd = this.csvData.filter((data: any, index: number) => this.functionsService.empty(data[this.associatedColumns['id']])).length;
-            this.countUp = this.csvData.filter((data: any, index: number) => !this.functionsService.empty(data[this.associatedColumns['id']])).length;
+            this.countAdd = this.csvData.filter((data: any) => this.functionsService.empty(data[this.associatedColumns['id']])).length;
+            this.countUp = this.csvData.filter((data: any) => !this.functionsService.empty(data[this.associatedColumns['id']])).length;
         }
         this.initData();
     }

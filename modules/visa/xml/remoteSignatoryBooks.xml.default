@@ -11,6 +11,7 @@
         <id>ixbus</id>
         <tokenAPI></tokenAPI>
         <url></url>
+        <optionSendOfficeDocument>false</optionSendOfficeDocument>
     </signatoryBook>
     <signatoryBook>
         <id>iParapheur</id>
@@ -73,17 +74,6 @@
         <refusedState>Refusé</refusedState>
         <validatedVisaState>Visa approuvé</validatedVisaState>
         <refusedVisaState>Visa désapprouvé</refusedVisaState>
-    </signatoryBook>
-    <signatoryBook>
-        <id>xParaph</id>
-        <url>https://preprodssl.ssl.spl-xdemat.fr/Xparaph/wsdl/wsdl.php</url>
-        <userGeneric>
-            <siret></siret>
-            <login></login>
-            <password></password>
-        </userGeneric>
-        <docutype>101</docutype>
-        <docustype>9</docustype>
     </signatoryBook>
     <signatoryBook>
         <id>pastell</id>

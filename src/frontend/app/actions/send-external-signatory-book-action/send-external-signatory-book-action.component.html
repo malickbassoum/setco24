@@ -22,7 +22,7 @@
                     </div>
                     <div *ngIf="data.resIds.length === 1" class="toggleIntegration">
                         <button *ngIf="data.resIds.length === 1" class="attachmentIcon" color="primary"
-                            mat-icon-button title="{{'lang.attachmentsInSignatoryBook' | translate}}"
+                            mat-icon-button [title]="getIntegratedAttachments() + ' ' + ('lang.attachmentsInSignatoryBook' | translate)"
                             (click)="onSidenavStateChanged()">
                             <mat-icon fontSet="fas"
                                 [matBadge]="getIntegratedAttachments()"
@@ -63,9 +63,6 @@
                             [externalSignatoryBookDatas]="externalSignatoryBookDatas"
                             (workflowUpdated)="visaWorkflowClone = $event">
                         </app-maarch-paraph>
-                        <app-x-paraph #xParaph *ngIf="authService.externalSignatoryBook.id === 'xParaph' && !loading"
-                            [additionalsInfos]="additionalsInfos"
-                            [externalSignatoryBookDatas]="externalSignatoryBookDatas"></app-x-paraph>
                         <div class="col-md-12"
                             *ngIf="additionalsInfos.noAttachment.length !== 0 && externalSignatoryBookDatas.objectSent === 'attachment'">
                             <div>
@@ -107,7 +104,7 @@
                 <app-attachments-list #attachmentsList
                     [isModal]="true"
                     [resId]="data.resIds[0]"
-                    (afterActionAttachment)="afterAttachmentToggle()">
+                    (afterActionAttachment)="afterAttachmentToggle($event)">
                 </app-attachments-list>
             </mat-sidenav>
         </mat-sidenav-container>

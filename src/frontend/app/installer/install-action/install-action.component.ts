@@ -69,13 +69,13 @@ export class InstallActionComponent implements OnInit, AfterViewInit {
     }
 
     doStep(index: number) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             if (this.installerService.isStepAlreadyLaunched(this.data[index].idStep)) {
                 this.steps[index].state = 'OK';
                 resolve(true);
             } else {
                 this.http[this.data[index].route.method.toLowerCase()](this.data[index].route.url, this.data[index].body).pipe(
-                    tap((data: any) => {
+                    tap(() => {
                         this.steps[index].state = 'OK';
                         this.installerService.setStep(this.steps[index]);
                         resolve(true);

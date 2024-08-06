@@ -26,7 +26,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
     public function getNextInCircuit(int $resId): ListInstance
     {
         $data = ListInstanceModel::get([
-            'select'  => ['listinstance_id', 'item_id'],
+            'select'  => ['listinstance_id', 'item_id', 'item_mode'],
             'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
             'data'    => [$resId, 'VISA_CIRCUIT'],
             'orderBy' => ['listinstance_id'],
@@ -37,7 +37,8 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
         foreach ($data as $datum) {
             $listInstance = (new ListInstance())
                 ->setListInstanceId($datum['listinstance_id'])
-                ->setItemId($datum['item_id']);
+                ->setItemId($datum['item_id'])
+                ->setItemMode($datum['item_mode']);
         }
 
         return $listInstance;

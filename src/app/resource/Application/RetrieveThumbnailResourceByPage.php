@@ -14,46 +14,44 @@
 
 namespace Resource\Application;
 
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use Resource\Domain\Exceptions\ConvertThumbnailException;
 use Resource\Domain\Exceptions\ParameterCanNotBeEmptyException;
-use Resource\Domain\Exceptions\ParameterMustBeGreaterThanZeroException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 use Resource\Domain\Exceptions\ResourceOutOfPerimeterException;
 use Resource\Domain\Exceptions\ResourcePageNotFoundException;
-use Resource\Domain\Exceptions\ThumbnailNotFoundInDocserverOrNotReadableException;
 use Resource\Domain\Exceptions\SetaPdfResultException;
-use Resource\Domain\Ports\ResourceDataInterface;
-use Resource\Domain\ResourceFileInfo;
+use Resource\Domain\Exceptions\ThumbnailNotFoundInDocserverOrNotReadableException;
 use Resource\Domain\Ports\ResourceFileInterface;
 use Resource\Domain\Ports\ResourceLogInterface;
 use Resource\Domain\ResourceConverted;
+use Resource\Domain\ResourceFileInfo;
 use Throwable;
 
 class RetrieveThumbnailResourceByPage
 {
-    private ResourceDataInterface $resourceData;
+    private ResourceRepositoryInterface $resourceRepository;
     private ResourceFileInterface $resourceFile;
     private ResourceLogInterface $resourceLog;
 
     public function __construct(
-        ResourceDataInterface $resourceDataInterface,
+        ResourceRepositoryInterface $resourceRepositoryInterface,
         ResourceFileInterface $resourceFileInterface,
         ResourceLogInterface $resourceLog
     ) {
-        $this->resourceData = $resourceDataInterface;
+        $this->resourceRepository = $resourceRepositoryInterface;
         $this->resourceFile = $resourceFileInterface;
-        $this->resourceLog  = $resourceLog;
+        $this->resourceLog = $resourceLog;
     }
 
     /**
      * Retrieves thumbnail of resource by page number.
-     *
      * @param int $resId The ID of the resource.
      * @param int $page The ID of the resource.
-     *
-     * @return  ResourceFileInfo
+     * @return ResourceFileInfo
      * @throws ParameterMustBeGreaterThanZeroException
      * @throws ResourceDoesNotExistException
      * @throws ResourceOutOfPerimeterException
@@ -74,17 +72,17 @@ class RetrieveThumbnailResourceByPage
             throw new ParameterMustBeGreaterThanZeroException('page');
         }
 
-        $document = $this->resourceData->getMainResourceData($resId);
+        $document = $this->resourceRepository->getMainResourceData($resId);
         if ($document == null) {
             throw new ResourceDoesNotExistException();
         }
 
-        if (!$this->resourceData->hasRightByResId($resId, $GLOBALS['id'])) {
+        if (!$this->resourceRepository->hasRightByResId($resId, $GLOBALS['id'])) {
             throw new ResourceOutOfPerimeterException();
         }
 
         $check = $this->resourceFile->convertOnePageToThumbnail($resId, 'resource', $page);
-        if (strpos($check, 'errors:') !== false) {
+        if (str_contains($check, 'errors:')) {
             throw new ConvertThumbnailException($check);
         }
 
@@ -101,10 +99,10 @@ class RetrieveThumbnailResourceByPage
             throw new ResourcePageNotFoundException();
         }
 
-        $filename = $this->resourceData->formatFilename($document->getSubject());
+        $filename = $this->resourceRepository->formatFilename($document->getSubject());
 
         // Get latest pdf version before to get the page count
-        $document = $this->resourceData->getLatestResourceVersion($resId, 'PDF');
+        $document = $this->resourceRepository->getLatestResourceVersion($resId, 'PDF');
 
         list($adrDocserver, $pathToPdfDocument) = $this->buildFilePath($document);
 
@@ -130,16 +128,29 @@ class RetrieveThumbnailResourceByPage
     }
 
     /**
+     * @param int $resId
+     * @param string $type
+     * @param int $version
+     * @return ResourceConverted|null
      * @throws ParameterCanNotBeEmptyException
      */
     private function getResourceVersionThumbnailByPage(int $resId, string $type, int $version): ?ResourceConverted
     {
         $checkThumbnailPageType = ctype_digit(str_replace('TNL', '', $type));
-        if (empty($type) || (!in_array($type, $this->resourceData::ADR_RESOURCE_TYPES) && !$checkThumbnailPageType)) {
-            throw new ParameterCanNotBeEmptyException('type', implode(', ', $this->resourceData::ADR_RESOURCE_TYPES) . " or thumbnail page 'TNL*'");
+        if (
+            empty($type) ||
+            (!in_array($type, $this->resourceRepository::ADR_RESOURCE_TYPES) && !$checkThumbnailPageType)
+        ) {
+            throw new ParameterCanNotBeEmptyException(
+                'type',
+                implode(
+                    ', ',
+                    $this->resourceRepository::ADR_RESOURCE_TYPES
+                ) . " or thumbnail page 'TNL*'"
+            );
         }
 
-        $document = $this->resourceData->getResourceVersion($resId, $type, $version);
+        $document = $this->resourceRepository->getResourceVersion($resId, $type, $version);
 
         if ($document == null) {
             return null;
@@ -159,9 +170,7 @@ class RetrieveThumbnailResourceByPage
 
     /**
      * @param ResourceConverted|null $resourceConverted
-     *
      * @return array
-     *
      * @throws ResourceDocserverDoesNotExistException
      * @throws ResourceDoesNotExistException
      */
@@ -171,12 +180,16 @@ class RetrieveThumbnailResourceByPage
             throw new ResourceDoesNotExistException();
         }
 
-        $adrDocserver = $this->resourceData->getDocserverDataByDocserverId($resourceConverted->getDocserverId());
+        $adrDocserver = $this->resourceRepository->getDocserverDataByDocserverId($resourceConverted->getDocserverId());
         if ($adrDocserver == null || !$this->resourceFile->folderExists($adrDocserver->getPathTemplate())) {
             throw new ResourceDocserverDoesNotExistException();
         }
 
-        $pathToThumbnail = $this->resourceFile->buildFilePath($adrDocserver->getPathTemplate(), $resourceConverted->getPath(), $resourceConverted->getFilename());
+        $pathToThumbnail = $this->resourceFile->buildFilePath(
+            $adrDocserver->getPathTemplate(),
+            $resourceConverted->getPath(),
+            $resourceConverted->getFilename()
+        );
 
         return [$adrDocserver, $pathToThumbnail];
     }

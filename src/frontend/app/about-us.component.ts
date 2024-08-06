@@ -1,14 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
 import { environment } from '../environments/environment';
-import { catchError, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { NotificationService } from '@service/notification/notification.service';
-import { of } from 'rxjs';
 import { MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
+import { PluginManagerService } from "@service/plugin-manager.service";
+import { catchError, of, tap } from "rxjs";
+import { DatePipe } from "@angular/common";
+import { filter } from "rxjs/operators";
 
 @Component({
     templateUrl: 'about-us.component.html',
@@ -16,20 +17,24 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class AboutUsComponent implements OnInit {
 
+    @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
+
     applicationVersion: string;
+    applicationDesc: string;
     currentYear: number;
 
+    plugins: any[] = [];
 
     loading: boolean = false;
-
-    commitHash: string = this.translate.instant('lang.undefined');
 
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public appService: AppService,
+        private pluginManagerService: PluginManagerService,
         public dialogRef: MatDialogRef<AboutUsComponent>,
+        private translateService: TranslateService,
+        private datePipe: DatePipe,
         iconReg: MatIconRegistry,
         sanitizer: DomSanitizer,
     ) {
@@ -38,25 +43,43 @@ export class AboutUsComponent implements OnInit {
 
     async ngOnInit() {
         this.applicationVersion = environment.VERSION;
+        this.applicationDesc = environment.APP_DESC;
         this.currentYear = new Date().getFullYear();
+        this.getMaarchParapheurApiInfo();
+        await this.getPluginsInfo();
         this.loading = false;
-
-        await this.loadCommitInformation();
     }
 
-    loadCommitInformation() {
-        return new Promise((resolve) => {
-            this.http.get('../rest/commitInformation').pipe(
-                tap((data: any) => {
-                    this.commitHash = data.hash !== null ? data.hash : this.translate.instant('lang.undefined');
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
+    getMaarchParapheurApiInfo(): void {
+        this.http.get('../rest/signatureBook/version').pipe(
+            filter((res: any) => res),
+            tap((res: any) => {
+                this.plugins.push({
+                    name: 'maarch-parapheur-api',
+                    version: res.version ? res.version : this.translateService.instant('lang.undefined'),
+                    build: res.time ? `(BUILD ${this.datePipe.transform(res.time, 'dd-MM-yyyy HH:mm')})` : ''
                 })
-            ).subscribe();
-        });
+            }),
+            catchError(() => {
+                return of(false);
+            })
+        ).subscribe();
+    }
+
+    async getPluginsInfo(): Promise<void> {
+        for (let i: number = 0; i < Object.keys(this.pluginManagerService.plugins).length; i++) {
+            const pluginName: string = Object.keys(this.pluginManagerService.plugins)[i];
+            const res: { description: string; version: string } | false = await this.pluginManagerService.showPluginVersion(
+                pluginName,
+                this.myPlugin
+            );
+            this.plugins.push({
+                name: Object.keys(this.pluginManagerService.plugins)[i],
+                version: res ? res.version : this.translateService.instant('lang.undefined'),
+                build: res ? res.description : ''
+            })
+        }
+        this.myPlugin.detach();
     }
 }
 

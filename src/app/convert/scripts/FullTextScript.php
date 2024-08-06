@@ -14,21 +14,27 @@
 
 namespace Convert\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use Convert\controllers\FullTextController;
+use Exception;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
+// phpcs:disable
 // SAMPLE COMMANDS :
 // (in root app)
-// Launch index fulltext for specific document (for res_letterbox) : php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10
-// Launch reindex fulltext for failed and no indexes documents (for res_letterbox) : php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10 --mode reindex
-// Launch reindex fulltext for all documents (for res_letterbox) : php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10 --mode reindex-full
+// Launch index fulltext for specific document (for res_letterbox) :
+// php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10
+// Launch reindex fulltext for failed and no indexes documents (for res_letterbox) :
+// php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10 --mode reindex
+// Launch reindex fulltext for all documents (for res_letterbox) :
+// php src/app/convert/scripts/FullTextScript.php --customId yourcustom --collId letterbox_coll --userId 10 --mode reindex-full
 
 // ARGS
 // --customId    : instance id;
@@ -36,17 +42,27 @@ use User\models\UserModel;
 // --userId      : technical identifer user (for saving log);
 // --mode        : 'reindex' - 'reindex-full' => usefull to re analyse fulltext result;
 
-// phpcs:ignore
-FullTextScript::initalize($argv);
+try {
+    FullTextScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[FullTextScript][initialize][Error][{$e->getMessage()}]\n";
+}
+// phpcs:enable
 
 class FullTextScript
 {
-    public static function initalize($args)
+    /**
+     * @param array $args
+     *
+     * @return void
+     * @throws Exception
+     */
+    public static function initialize(array $args): void
     {
         $customId = '';
-        $resId    = '';
-        $collId   = '';
-        $mode     = '';
+        $resId = '';
+        $collId = '';
+        $mode = '';
 
         if (array_search('--customId', $args) > 0) {
             $cmd = array_search('--customId', $args);
@@ -75,14 +91,30 @@ class FullTextScript
 
         if (!empty($userId)) {
             if (empty($mode)) {
-                FullTextScript::index(['customId' => $customId, 'resId' => $resId, 'collId' => $collId, 'userId' => $userId]);
+                FullTextScript::index([
+                    'customId' => $customId,
+                    'resId'    => $resId,
+                    'collId'   => $collId,
+                    'userId'   => $userId
+                ]);
             } else {
-                FullTextScript::reindex(['customId' => $customId, 'collId' => $collId, 'userId' => $userId, 'mode' => $mode]);
+                FullTextScript::reindex([
+                    'customId' => $customId,
+                    'collId'   => $collId,
+                    'userId'   => $userId,
+                    'mode'     => $mode
+                ]);
             }
         }
     }
 
-    public static function index(array $args)
+    /**
+     * @param array $args
+     *
+     * @return string[]
+     * @throws Exception
+     */
+    public static function index(array $args): array
     {
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['customId']]);
@@ -94,15 +126,31 @@ class FullTextScript
 
         if (!empty($isIndexed['success'])) {
             if ($args['collId'] == 'letterbox_coll') {
-                ResModel::update(['set' => ['fulltext_result' => 'SUCCESS'], 'where' => ['res_id = ?'], 'data' => [$args['resId']]]);
+                ResModel::update([
+                    'set'   => ['fulltext_result' => 'SUCCESS'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$args['resId']]
+                ]);
             } else {
-                AttachmentModel::update(['set' => ['fulltext_result' => 'SUCCESS'], 'where' => ['res_id = ?'], 'data' => [$args['resId']]]);
+                AttachmentModel::update([
+                    'set'   => ['fulltext_result' => 'SUCCESS'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$args['resId']]
+                ]);
             }
         } else {
             if ($args['collId'] == 'letterbox_coll') {
-                ResModel::update(['set' => ['fulltext_result' => 'ERROR'], 'where' => ['res_id = ?'], 'data' => [$args['resId']]]);
+                ResModel::update([
+                    'set'   => ['fulltext_result' => 'ERROR'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$args['resId']]
+                ]);
             } else {
-                AttachmentModel::update(['set' => ['fulltext_result' => 'ERROR'], 'where' => ['res_id = ?'], 'data' => [$args['resId']]]);
+                AttachmentModel::update([
+                    'set'   => ['fulltext_result' => 'ERROR'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$args['resId']]
+                ]);
             }
             LogsController::add([
                 'isTech'    => true,
@@ -118,7 +166,13 @@ class FullTextScript
         return $isIndexed;
     }
 
-    public static function reindex(array $args)
+    /**
+     * @param array $args
+     *
+     * @return void
+     * @throws Exception
+     */
+    public static function reindex(array $args): void
     {
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['customId']]);
@@ -128,22 +182,20 @@ class FullTextScript
 
         if ($args['mode'] == 'reindex') {
             $resIdsToReindex = FullTextController::getFailedAndWithoutIndexes(['collId' => $args['collId']]);
+        } elseif ($args['collId'] == 'letterbox_coll') {
+            $resIdsToReindex = ResModel::get([
+                'select'  => ['res_id'],
+                'where'   => ['status NOT IN (?)'],
+                'data'    => [['DEL']],
+                'orderBy' => ['res_id ASC'],
+            ]);
         } else {
-            if ($args['collId'] == 'letterbox_coll') {
-                $resIdsToReindex = ResModel::get([
-                    'select'    => ['res_id'],
-                    'where'     => ['status NOT IN (?)'],
-                    'data'      => [['DEL']],
-                    'orderBy'   => ['res_id ASC'],
-                ]);
-            } else {
-                $resIdsToReindex = AttachmentModel::get([
-                    'select'    => ['res_id'],
-                    'where'     => ['status NOT IN (?)'],
-                    'data'      => [['DEL','OBS','TMP']],
-                    'orderBy'   => ['res_id ASC'],
-                ]);
-            }
+            $resIdsToReindex = AttachmentModel::get([
+                'select'  => ['res_id'],
+                'where'   => ['status NOT IN (?)'],
+                'data'    => [['DEL', 'OBS', 'TMP']],
+                'orderBy' => ['res_id ASC'],
+            ]);
         }
 
         if (count($resIdsToReindex) == 0) {
@@ -151,7 +203,12 @@ class FullTextScript
         } else {
             foreach ($resIdsToReindex as $resId) {
                 echo "\nRe index for res_id : {$resId['res_id']} in progress...\n";
-                $result = FullTextScript::index(['customId' => $args['customId'], 'resId' => $resId['res_id'], 'collId' => $args['collId'], 'userId' => $args['userId']]);
+                $result = FullTextScript::index([
+                    'customId' => $args['customId'],
+                    'resId'    => $resId['res_id'],
+                    'collId'   => $args['collId'],
+                    'userId'   => $args['userId']
+                ]);
                 echo "Done !\n";
                 if (!empty($result['errors'])) {
                     echo "Full Text failed : {$result['errors']}\n";

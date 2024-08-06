@@ -27,18 +27,15 @@ class SendMessageController
     {
         $channel = $messageObject->ArchivalAgency->OrganizationDescriptiveMetadata->Communication[0]->Channel;
 
-        $adapter = '';
         if ($channel == 'url') {
             $adapter = new AdapterWSController();
+            return $adapter->send($messageObject, $messageId, $type);
         } elseif ($channel == 'email') {
             $adapter = new AdapterEmailController();
+            return $adapter->send($messageObject, $messageId);
         } else {
             return false;
         }
-
-        $res = $adapter->send($messageObject, $messageId, $type);
-
-        return $res;
     }
 
 
@@ -123,17 +120,22 @@ class SendMessageController
             } else {
                 if (!isset($attachment->retentionRule)) {
                     $attachment->retentionRule = $messageObject->dataObjectPackage->retentionRule;
-                    $attachment->retentionFinalDisposition = $messageObject->dataObjectPackage->retentionFinalDisposition;
+                    $attachment->retentionFinalDisposition = $messageObject->dataObjectPackage
+                        ->retentionFinalDisposition;
                 }
 
-                $seda2Message->DataObjectPackage->DescriptiveMetadata->ArchiveUnit[0]->ArchiveUnit[] = self::getArchiveUnit(
-                    $attachment->type,
-                    $attachment,
-                    null,
-                    $attachment->id,
-                    "res_" . $attachment->id,
-                    null
-                );
+                $seda2Message
+                    ->DataObjectPackage
+                    ->DescriptiveMetadata
+                    ->ArchiveUnit[0]
+                    ->ArchiveUnit[] = self::getArchiveUnit(
+                        $attachment->type,
+                        $attachment,
+                        null,
+                        $attachment->id,
+                        "res_" . $attachment->id,
+                        null
+                    );
             }
         }
 
@@ -155,11 +157,17 @@ class SendMessageController
 
         $zip->open($filename, ZipArchive::CREATE);
 
-        $zip->addFile($tmpPath . $seda2Message->MessageIdentifier->value . ".xml", $seda2Message->MessageIdentifier->value . ".xml");
+        $zip->addFile(
+            $tmpPath . $seda2Message->MessageIdentifier->value . ".xml",
+            $seda2Message->MessageIdentifier->value . ".xml"
+        );
 
         if (isset($seda2Message->DataObjectPackage) && $seda2Message->DataObjectPackage) {
             foreach ($seda2Message->DataObjectPackage->BinaryDataObject as $binaryDataObject) {
-                $zip->addFile($tmpPath . $binaryDataObject->Attachment->filename, $binaryDataObject->Attachment->filename);
+                $zip->addFile(
+                    $tmpPath . $binaryDataObject->Attachment->filename,
+                    $binaryDataObject->Attachment->filename
+                );
             }
         }
 
@@ -426,7 +434,10 @@ class SendMessageController
         if ($valueInData->retentionRule) {
             $management->AppraisalRule->Rule->value = $valueInData->retentionRule;
             $management->AppraisalRule->StartDate = date("Y-m-d");
-            if (isset($valueInData->retentionFinalDisposition) && $valueInData->retentionFinalDisposition == "Conservation") {
+            if (
+                isset($valueInData->retentionFinalDisposition) &&
+                $valueInData->retentionFinalDisposition == "Conservation"
+            ) {
                 $management->AppraisalRule->FinalAction = "Keep";
             } else {
                 $management->AppraisalRule->FinalAction = "Destroy";

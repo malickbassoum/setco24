@@ -22,6 +22,10 @@ use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
 class RetrieveSignedResource
 {
+    /**
+     * @param CurrentUserInterface $currentUser
+     * @param SignatureServiceInterface $maarchParapheurSignatureService
+     */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
         private readonly SignatureServiceInterface $maarchParapheurSignatureService,
@@ -32,12 +36,18 @@ class RetrieveSignedResource
      * @param SignedResource $signedResource
      * @param string $urlRetrieveDoc
      * @return SignedResource
+     * @throws NoEncodedContentRetrievedProblem
      */
-    public function retrieveSignedResourceContent(SignedResource $signedResource, string $urlRetrieveDoc): SignedResource
-    {
+    public function retrieveSignedResourceContent(
+        SignedResource $signedResource,
+        string $urlRetrieveDoc
+    ): SignedResource {
         $accessToken = $this->currentUser->generateNewToken();
 
-        $curlResponseContent = $this->maarchParapheurSignatureService->retrieveDocumentSign($accessToken, $urlRetrieveDoc);
+        $curlResponseContent = $this->maarchParapheurSignatureService->retrieveDocumentSign(
+            $accessToken,
+            $urlRetrieveDoc
+        );
 
         if (!empty($curlResponseContent['response']['encodedDocument'])) {
             $signedResource->setEncodedContent($curlResponseContent['response']['encodedDocument']);

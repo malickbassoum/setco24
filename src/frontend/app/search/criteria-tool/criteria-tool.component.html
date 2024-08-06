@@ -214,7 +214,7 @@
                                 </ng-container>&nbsp;:&nbsp;
                             </span>
                             <app-contact-autocomplete #appContactAutocomplete [id]="field.identifier"
-                                [control]="field.control" style="width:100%;"
+                                [controlAutocomplete]="field.control" style="width:100%;"
                                 [exclusion]="field.identifier === 'registeredMail_recipient' ? '?noUsers=true&noEntities=true&noContactsGroups=true' : ''">
                             </app-contact-autocomplete>
                         </ng-container>
@@ -247,7 +247,7 @@
                                     <sup color="primary" class="searchInAttachments">({{num}})</sup>
                                 </ng-container>&nbsp;:&nbsp;
                             </span>
-                            <app-address-ban-input [control]="field.control" style="width:100%;">
+                            <app-address-ban-input [controlAutocomplete]="field.control" style="width:100%;">
                             </app-address-ban-input>
                         </ng-container>
                         <button mat-icon-button type="button" matSuffix color="warn"

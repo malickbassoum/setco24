@@ -1,30 +1,40 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnDestroy, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { MessageActionInterface } from '@models/actions.model';
-import { Attachment } from '@models/attachment.model';
+import { AttachmentInterface } from '@models/attachment.model';
 import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { PluginManagerService } from '@service/plugin-manager.service';
 import { Subscription, catchError, finalize, of, tap } from 'rxjs';
+import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
+import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
+import { filter } from "rxjs/operators";
+import { MatDialogRef } from "@angular/material/dialog";
 
 @Component({
     selector: 'app-maarch-sb-content',
     templateUrl: 'signature-book-content.component.html',
     styleUrls: ['signature-book-content.component.scss'],
 })
-export class MaarchSbContentComponent implements OnDestroy {
+export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() position: 'left' | 'right' = 'right';
+
+    @Output() documentChangeEnd = new EventEmitter<any>();
+
+    editDocumentAction = new EventEmitter<boolean>();
 
     subscription: Subscription;
 
     subscriptionDocument: Subscription;
 
-    documentData: Attachment;
+    documentData: AttachmentInterface;
+    currentIndexDocument: number = 0;
 
     documentType: 'attachments' | 'resources';
 
@@ -41,7 +51,9 @@ export class MaarchSbContentComponent implements OnDestroy {
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
-        private headerService: HeaderService
+        private headerService: HeaderService,
+        private signatureBookService: SignatureBookService,
+        public dialog: MatDialog,
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -53,18 +65,8 @@ export class MaarchSbContentComponent implements OnDestroy {
                             this.pluginInstance.addStamp(signContent);
                         }
                     } else if (res.id === 'attachmentSelected' && this.position === res.data.position) {
-                        this.loading = true;
-                        this.subscriptionDocument?.unsubscribe();
-                        this.documentData = res.data.attachment;
-                        this.documentType = !this.functionsService.empty(this.documentData?.resIdMaster) ? 'attachments' : 'resources';
-                        setTimeout(async () => {
-                            if (this.position === 'right') {
-                                await this.loadContent();
-                                this.initPlugin();
-                            } else {
-                                this.loading = false;
-                            }
-                        }, 1000);
+                        this.currentIndexDocument = res.data.resIndex ?? 0;
+                        this.initDocument();
                     }
                 }),
                 catchError((err: any) => {
@@ -75,21 +77,78 @@ export class MaarchSbContentComponent implements OnDestroy {
             .subscribe();
     }
 
-    ngOnDestroy() {
-        // unsubscribe to ensure no memory leaks
-        this.subscription.unsubscribe();
+    ngOnInit(): void {
+        this.initDocument();
     }
 
-    async initPlugin() {
+    async initDocument(): Promise<void> {
+        this.loading = true;
+        this.subscriptionDocument?.unsubscribe();
+
+        if (this.position === 'right' && this.signatureBookService.selectedDocToSign.index !== null) {
+            await this.initDocToSign();
+        } else if (this.position === 'left' && this.signatureBookService.selectedAttachment.index !== null) {
+            await this.initAnnexe();
+        }
+
+        this.documentType = this.documentData?.isAttachment ? 'attachments' : 'resources';
+        this.loading = false;
+    }
+
+    initAnnexe(): Promise<true> {
+        return new Promise((resolve) => {
+            this.documentData = this.signatureBookService.selectedAttachment.attachment;
+            this.pluginInstance = null;
+            this.pluginManagerService.destroyPlugin(this.myPlugin);
+            setTimeout(() => {
+                resolve(true);
+            }, 0)
+        });
+
+    }
+
+    async initDocToSign(): Promise<void> {
+        this.documentData = this.signatureBookService.selectedDocToSign.attachment;
+        await this.loadContent();
+        if (this.pluginInstance) {
+            this.pluginInstance.loadDocument({
+                fileName: this.documentData.title,
+                content: this.documentContent,
+            }, this.signatureBookService.docsToSign[this.currentIndexDocument].stamps);
+        } else {
+            this.initPlugin();
+        }
+    }
+
+    ngOnDestroy(): void {
+        // unsubscribe to ensure no memory leaks
+        this.subscription.unsubscribe();
+        this.subscriptionDocument?.unsubscribe();
+    }
+
+    async initPlugin(): Promise<void> {
         const data: any = {
             file: {
-                filename: this.documentData.title,
+                fileName: this.documentData.title,
                 content: this.documentContent,
             },
             email: this.headerService.user.mail,
             currentLang: this.translateService.instant('lang.language'),
+            canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
+            documentChangeEnd: this.documentChangeEnd,
+            editDocumentAction: this.editDocumentAction
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
+        this.documentChangeEnd.pipe(
+            tap((data: any) => {
+                this.signatureBookService.docsToSign[this.currentIndexDocument].stamps = data.stamps;
+            })
+        ).subscribe();
+        this.editDocumentAction.pipe(
+            tap(() => {
+                this.openDocumentEditor();
+            })
+        ).subscribe();
     }
 
     getLabel(): string {
@@ -110,15 +169,10 @@ export class MaarchSbContentComponent implements OnDestroy {
         this.documentContent = null;
         return new Promise((resolve) => {
             this.subscriptionDocument = this.http
-                .get(`../rest/${this.documentType}/${this.documentData.resId}/content`, { responseType: 'blob' })
+                .get(`../${this.documentData.resourceUrn}`, { responseType: 'blob' })
                 .pipe(
                     tap((data: Blob) => {
                         this.documentContent = data;
-                        const { resId, title } = this.documentData;
-                        this.actionsService.emitActionWithData({
-                            id: 'documentToCreate',
-                            data: { resId, title, encodedDocument: data },
-                        });
                     }),
                     finalize(() => {
                         this.loading = false;
@@ -133,7 +187,7 @@ export class MaarchSbContentComponent implements OnDestroy {
         });
     }
 
-    getSignatureContent(contentUrl: string) {
+    getSignatureContent(contentUrl: string): Promise<string | false> {
         return new Promise((resolve) => {
             this.http
                 .get(contentUrl, { responseType: 'blob' })
@@ -149,5 +203,26 @@ export class MaarchSbContentComponent implements OnDestroy {
                 )
                 .subscribe();
         });
+    }
+
+    openDocumentEditor() {
+        const dialogRef: MatDialogRef<EditorManagerModalComponent, any> = this.dialog.open(EditorManagerModalComponent, {
+            panelClass: 'maarch-full-height-modal',
+            disableClose: true,
+            width: '99vw',
+            maxWidth: '99vw',
+            data: {
+                resId: this.documentData.resId,
+                isAttachment: this.documentData.isAttachment,
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((data: any) => !this.functionsService.empty(data)),
+            tap((data: any) => {
+                if (data === 'fileSaved') {
+                    this.initDocToSign();
+                }
+            }),
+        ).subscribe();
     }
 }

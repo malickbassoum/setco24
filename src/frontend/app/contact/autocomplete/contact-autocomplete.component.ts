@@ -37,7 +37,7 @@ export class ContactAutocompleteComponent implements OnInit {
     /**
      * FormControl used when autocomplete is used in form and must be catched in a form control.
      */
-    @Input('control') controlAutocomplete: UntypedFormControl = new UntypedFormControl();
+    @Input() controlAutocomplete: UntypedFormControl = new UntypedFormControl();
 
     @Input() id: string = 'contact-autocomplete';
     @Input() exclusion: string = '';
@@ -322,7 +322,7 @@ export class ContactAutocompleteComponent implements OnInit {
             this.controlAutocomplete.setValue(arrValue);
         } else {
             this.http.delete('../rest/tags/' + this.controlAutocomplete.value[index]).pipe(
-                tap((data: any) => {
+                tap(() => {
                     const arrValue = this.controlAutocomplete.value;
                     this.controlAutocomplete.value.splice(index, 1);
                     this.controlAutocomplete.setValue(arrValue);

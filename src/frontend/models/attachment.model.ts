@@ -1,32 +1,110 @@
+import { SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
+import { WorkflowItemsInterface } from "./maarch-plugin-fortify-model";
+
 export interface AttachmentInterface {
+    /**
+     * identifier for the attachment
+     */
     resId: number;
+
+    /**
+     * identifier for the master resource (main document)
+     */
     resIdMaster: number;
-    canConvert: boolean;
-    canDelete: boolean;
-    canUpdate: boolean;
+
+    /**
+     * identifier for the signed version of the attachment.
+     */
+    signedResId: number;
+
+    /**
+     * chrono for the attachment
+     */
     chrono: string;
-    creationDate: string;
+
+    /**
+     * Title or name of the attachment
+     */
     title: string;
+
+    /**
+     * Type of the attachment
+     */
+    type: string;
+
+    /**
+     * Human-readable label for the attachment type
+     */
     typeLabel: string;
-    sign: boolean;
+
+    /**
+     * Boolean indicating whether the attachment can be converted
+     */
+    canConvert: boolean;
+
+    /**
+     * Boolean indicating whether the attachment can be deleted
+     */
+    canDelete: boolean;
+
+    /**
+     * Boolean indicating whether the attachment can be updated
+     */
+    canUpdate: boolean;
+
+    /**
+     * Boolean indicating whether the attachment is already signed with certificate
+     */
+    hasDigitalSignature: boolean;
+
+    /**
+     * Urn of document content
+     */
+    resourceUrn: string;
+
+    stamps?: StampInterface[];
+
+    isAttachment: boolean;
+
+    /**
+     * External resId
+     */
+    externalDocumentId: number | null;
+    fileInformation: SignatureBookContentHeaderInterface
+
+    /**
+     * Visa workflow
+     */
+    visaWorkflow: WorkflowItemsInterface[];
 }
 
 export class Attachment implements AttachmentInterface {
 
     resId: number = null;
     resIdMaster: number = null;
+    signedResId: number = null;
+    chrono: string = null;
+    title: string = '';
+    type: string = '';
+    typeLabel: string = null;
     canConvert: boolean = false;
     canDelete: boolean = false;
-    canUpdate = false;
-    chrono: string = null;
-    creationDate: string = null;
-    title: string = '';
-    typeLabel: string = null;
-    sign: boolean = false;
+    canUpdate: boolean = false;
+    hasDigitalSignature: boolean = false;
+    resourceUrn: string = '';
+    stamps: StampInterface[] = [];
+    isAttachment: boolean = false;
+    externalDocumentId: number = null;
+    fileInformation: SignatureBookContentHeaderInterface = null;
+    visaWorkflow: WorkflowItemsInterface[] = [];
 
     constructor(json: any = null) {
         if (json) {
             Object.assign(this, json);
+            if (this.resId) {
+                const type = json.isAttachment ? 'attachments' : 'resources';
+                this.resourceUrn = `rest/${type}/${json.resId}/content`;
+            }
         }
     }
 }

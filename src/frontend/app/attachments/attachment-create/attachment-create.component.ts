@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Inject, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, Inject, ViewChildren, QueryList } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, tap, filter, distinctUntilChanged, take } from 'rxjs/operators';
@@ -118,7 +118,7 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     loadResource() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.data.resIdMaster}?light=true`).pipe(
                 tap(async (data: any) => {
                     let contact: any = '';
@@ -165,7 +165,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     async getCorrespondents(type) {
         this.resourceContacts = [];
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.data.resIdMaster}/contacts?type=${type}`).pipe(
                 tap((correspondents: any) => {
                     correspondents = correspondents.contacts.filter((contact: any) => contact.type !== 'entity').map((item: any) => ({
@@ -212,7 +212,7 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     getContact(contactId: number, type: string) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             if (type === 'contact') {
                 this.http.get('../rest/contacts/' + contactId).pipe(
                     tap((data: any) => {
@@ -271,7 +271,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     formatAttachments() {
         const formattedAttachments: any[] = [];
-        this.attachments.forEach((element, index: number) => {
+        this.attachments.forEach((element) => {
             formattedAttachments.push({
                 resIdMaster: this.data.resIdMaster,
                 type: element.type.value,
@@ -327,7 +327,7 @@ export class AttachmentCreateComponent implements OnInit {
             attachment.recipientType = null;
         }
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.post('../rest/attachments', attachment).pipe(
                 tap((data: any) => {
                     resolve(data.id);
@@ -342,7 +342,7 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     generateMailling(resId: number) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.post(`../rest/attachments/${resId}/mailing`, {}).pipe(
                 tap(() => {
                     resolve(true);
@@ -380,7 +380,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     isDocLoading() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate()) {
                 state = true;
             }
@@ -390,7 +390,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     canValidatePj() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate() && app.editor.async) {
                 state = true;
             }

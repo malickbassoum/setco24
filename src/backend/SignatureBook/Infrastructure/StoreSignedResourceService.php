@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
 use Docserver\controllers\DocserverController;
+use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use Resource\controllers\StoreController;
@@ -31,20 +32,33 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         ]);
     }
 
-    public function storeAttachement(SignedResource $signedResource, array $attachment): int|array
-    {
+    public function storeAttachement(
+        SignedResource $signedResource,
+        Attachment $attachment,
+        bool $storeSignedVersion
+    ): int|array {
+        $type = $attachment->getType()->getType();
+        if ($storeSignedVersion) {
+            $type = 'signed_response';
+        }
+
+        $originId = $signedResource->getResIdSigned();
+        if (!empty($attachment->getOriginId())) {
+            $originId = $attachment->getOriginId();
+        }
+
         $data = [
-            'title'                    => $attachment['title'],
+            'title'                    => $attachment->getTitle(),
             'encodedFile'              => $signedResource->getEncodedContent(),
-            'status'                   => 'TRA',
+            'status'                   => ($storeSignedVersion) ? 'TRA' : 'FRZ',
             'format'                   => 'pdf',
-            'typist'                   => $attachment['typist'],
-            'resIdMaster'              => $attachment['res_id_master'],
-            'chrono'                   => $attachment['identifier'],
-            'type'                     => 'signed_response',
-            'originId'                 => $signedResource->getResIdSigned(),
-            'recipientId'              => $attachment['recipient_id'],
-            'recipientType'            => $attachment['recipient_type'],
+            'typist'                   => $attachment->getTypist()->getId(),
+            'resIdMaster'              => $attachment->getMainResource()->getResId(),
+            'chrono'                   => $attachment->getChrono(),
+            'type'                     => $type,
+            'originId'                 => $originId,
+            'recipientId'              => $attachment->getRecipientId(),
+            'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,
             'signatory_user_serial_id' => $signedResource->getUserSerialId()
         ];

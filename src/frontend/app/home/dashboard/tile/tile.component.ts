@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, AfterViewInit, Input, EventEmitter, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
@@ -18,7 +18,7 @@ import { HeaderService } from '@service/header.service';
     styleUrls: ['tile.component.scss'],
     providers: [ExternalSignatoryBookManagerService, SortPipe]
 })
-export class TileDashboardComponent implements OnInit, AfterViewInit {
+export class TileDashboardComponent implements AfterViewInit {
 
     @Input() view: string = 'list';
 
@@ -48,8 +48,6 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
         private sortPipe: SortPipe
     ) { }
 
-    ngOnInit(): void { }
-
     async ngAfterViewInit(): Promise<void> {
         await this['get_' + this.view]();
         if (this.tile.type === 'externalSignatoryBook') {
@@ -60,7 +58,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
                     this.viewDocRoute = (this.tile.views as any[]).find((viewItem: any) => viewItem.id === this.view && viewItem.target === this.externalSignatoryBook.signatoryBookEnabled)?.viewDocRoute;
                 } else {
                     this.onError = true;
-                    this.errorMessage = this.translate.instant('lang.acountNotLinkedToExternalSignatoryBook');
+                    this.errorMessage = this.translate.instant('lang.accountNotLinkedToExternalSignatoryBook');
                 }
             } else {
                 this.onError = true;
@@ -73,7 +71,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
         this.loading = false;
     }
 
-    async changeView(view: string, extraParams: any) {
+    async changeView(view: string) {
         this.view = null;
         this.loading = true;
         this.view = view;
@@ -81,7 +79,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
         this.loading = false;
     }
 
-    async get_list(extraParams: any) {
+    async get_list() {
         return new Promise((resolve) => {
             this.http.get(`../rest/tiles/${this.tile.id}`).pipe(
                 tap((data: any) => {
@@ -110,7 +108,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    console.log(err);
+                    console.debug(err);
                     this.notify.error(this.translate.instant('lang.tileLoadError', { 0: (this.tile.position + 1) }));
                     this.onError = true;
                     this.hasError.emit({ id: this.tile.id, error: this.onError });
@@ -122,7 +120,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
         });
     }
 
-    async get_summary(extraParams: any) {
+    async get_summary() {
         return new Promise((resolve) => {
             this.http.get(`../rest/tiles/${this.tile.id}`).pipe(
                 tap((data: any) => {
@@ -130,7 +128,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    console.log(err);
+                    console.debug(err);
                     this.notify.error(this.translate.instant('lang.tileLoadError', { 0: (this.tile.position + 1) }));
                     this.onError = true;
                     this.hasError.emit({ id: this.tile.id, error: this.onError });
@@ -142,7 +140,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
         });
     }
 
-    async get_chart(extraParams: any) {
+    async get_chart() {
         return new Promise((resolve) => {
             this.http.get(`../rest/tiles/${this.tile.id}`).pipe(
                 tap((data: any) => {
@@ -153,7 +151,7 @@ export class TileDashboardComponent implements OnInit, AfterViewInit {
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    console.log(err);
+                    console.debug(err);
                     this.notify.error(this.translate.instant('lang.tileLoadError', { 0: (this.tile.position + 1) }));
                     this.onError = true;
                     this.hasError.emit({ id: this.tile.id, error: this.onError });

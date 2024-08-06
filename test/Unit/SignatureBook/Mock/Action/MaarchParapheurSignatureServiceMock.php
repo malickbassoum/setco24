@@ -14,13 +14,17 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action;
 
-use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfig;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
 class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
 {
-    private SignatureServiceConfig $config;
+    private SignatureBookServiceConfig $config;
     public array|bool $applySignature = true;
+    public array|bool $refuseSignature = false;
+    public bool $revertVisaStep = false;
+
+    public ?array $version = null;
 
     public array $returnFromParapheur = [
         'encodedDocument' => 'Contenu du fichier',
@@ -28,29 +32,64 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
         'filename'        => "PDF_signature.pdf"
     ];
 
-    public function setConfig(SignatureServiceConfig $config): SignatureServiceInterface
+    public function setConfig(SignatureBookServiceConfig $config): SignatureServiceInterface
     {
         $this->config = $config;
         return $this;
     }
 
+    /**
+     * @param int $documentId
+     * @param string|null $hashSignature
+     * @param array|null $signatures
+     * @param string|null $certificate
+     * @param string|null $signatureContentLength
+     * @param string|null $signatureFieldName
+     * @param string|null $tmpUniqueId
+     * @param string $accessToken
+     * @param string|null $cookieSession
+     * @param array $resourceToSign
+     * @return array|bool
+     */
     public function applySignature(
         int $documentId,
-        string $hashSignature,
-        array $signatures,
-        string $certificate,
-        string $signatureContentLength,
-        string $signatureFieldName,
+        ?string $hashSignature,
+        ?array $signatures,
+        ?string $certificate,
+        ?string $signatureContentLength,
+        ?string $signatureFieldName,
         ?string $tmpUniqueId,
         string $accessToken,
-        string $cookieSession,
+        ?string $cookieSession,
         array $resourceToSign
     ): array|bool {
         return $this->applySignature;
     }
 
+    /**
+     * @param string $accessToken
+     * @param string $urlRetrieveDoc
+     * @return array[]
+     */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array
     {
         return ['response' => $this->returnFromParapheur];
+    }
+
+    public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool
+    {
+        $this->refuseSignature = true;
+        return $this->refuseSignature;
+    }
+
+    public function revertLastStep(string $accessToken, int $documentId): array|bool
+    {
+        $this->revertVisaStep = true;
+        return $this->revertVisaStep;
+    }
+
+    public function getVersion(): ?array
+    {
+        return $this->version;
     }
 }

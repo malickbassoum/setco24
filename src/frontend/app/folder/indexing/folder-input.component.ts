@@ -5,7 +5,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { HeaderService } from '@service/header.service';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
-import { SortPipe } from '../../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { UntypedFormControl } from '@angular/forms';
 import { Observable, of } from 'rxjs';
 import { debounceTime, filter, distinctUntilChanged, tap, switchMap, catchError } from 'rxjs/operators';
@@ -76,7 +76,7 @@ export class FolderInputComponent implements OnInit {
                         if (!this.functionsService.empty(this.tmpObject)) {
                             this.valuesToDisplay[this.tmpObject['id']] = this.tmpObject[this.key];
                             this.tmpObject = null;
-                        } else {
+                        } else {
                             this.initFormValue();
                         }
 
@@ -170,7 +170,7 @@ export class FolderInputComponent implements OnInit {
             this.control.setValue(arrValue);
         } else {
             this.http.delete('../rest/folders/' + this.control.value[index]).pipe(
-                tap((data: any) => {
+                tap(() => {
                     const arrValue = this.control.value;
                     this.control.value.splice(index, 1);
                     this.control.setValue(arrValue);

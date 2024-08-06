@@ -2,13 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
-import { catchError, debounceTime, exhaustMap, filter, finalize, map, tap } from 'rxjs/operators';
+import { catchError, debounceTime, filter, finalize, map, tap } from 'rxjs/operators';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { NotificationService } from '@service/notification/notification.service';
 import { of } from 'rxjs';
 import { KeyValue } from '@angular/common';
-import { environment } from '../../../../environments/environment';
 import { FunctionsService } from '@service/functions.service';
 import { PrivilegeService } from '@service/privileges.service';
 
@@ -86,7 +85,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getDoctypes() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/doctypes').pipe(
                 tap((data: any) => {
                     let arrValues: any[] = [];
@@ -127,7 +126,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getBaskets() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/baskets').pipe(
                 tap((data: any) => {
                     this.baskets = data.baskets.map((basket: any) => ({
@@ -141,7 +140,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getStatuses() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/statuses').pipe(
                 tap((data: any) => {
                     this.statuses = data.statuses.map((status: any) => ({
@@ -155,7 +154,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getPriorities() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/priorities').pipe(
                 tap((data: any) => {
                     this.priorities = data.priorities;
@@ -166,7 +165,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getIndexingModels() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/indexingModels').pipe(
                 tap((data: any) => {
                     this.indexingModels = data.indexingModels.filter((info: any) => info.private === false);
@@ -177,7 +176,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getAttachmentTypes() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/attachmentsTypes').pipe(
                 tap((data: any) => {
                     Object.keys(data.attachmentsTypes).forEach(templateType => {
@@ -193,7 +192,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
     }
 
     getConfiguration() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get('../rest/m2m/configuration').pipe(
                 map((data: any) => data.configuration),
                 tap((data: any) => {
@@ -206,7 +205,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
                             this.communications[elemId].valueChanges
                                 .pipe(
                                     debounceTime(1000),
-                                    tap((value: any) => {
+                                    tap(() => {
                                         this.saveConfiguration();
                                     }),
                                 ).subscribe();
@@ -216,7 +215,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
                             this.metadata[elemId].valueChanges
                                 .pipe(
                                     debounceTime(300),
-                                    tap((value: any) => {
+                                    tap(() => {
                                         this.saveConfiguration();
                                     }),
                                 ).subscribe();
@@ -244,7 +243,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
                                         this.annuary[elemId][index][annuaryItem].valueChanges
                                             .pipe(
                                                 debounceTime(1000),
-                                                tap((value: any) => {
+                                                tap(() => {
                                                     this.saveConfiguration();
                                                 }),
                                             ).subscribe();
@@ -256,7 +255,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
                         this.basketToRedirect.valueChanges
                             .pipe(
                                 debounceTime(300),
-                                tap((value: any) => {
+                                tap(() => {
                                     this.saveConfiguration();
                                 }),
                             ).subscribe();
@@ -335,7 +334,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
             newAnnuary[annuaryItem].valueChanges
                 .pipe(
                     debounceTime(1000),
-                    tap((value: any) => {
+                    tap(() => {
                         this.saveConfiguration();
                     }),
                 ).subscribe();
@@ -360,7 +359,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
         ).subscribe();
     }
 
-
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     originalOrder = (a: KeyValue<string, any>, b: KeyValue<string, any>): number => 0;
 
     saveConfiguration() {
@@ -397,7 +396,7 @@ export class MaarchToMaarchParametersComponent implements OnInit {
             if (elemId !== 'annuaries') {
                 config['annuary'][elemId] = this.annuary[elemId].value;
             } else {
-                this.annuary[elemId].forEach((annuary: any, index: number) => {
+                this.annuary[elemId].forEach((annuary: any) => {
                     const annuaryObj = {};
                     Object.keys(annuary).forEach(annuaryItem => {
                         annuaryObj[annuaryItem] = annuary[annuaryItem].value;

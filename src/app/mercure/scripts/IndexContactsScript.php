@@ -14,17 +14,27 @@
 
 namespace Mercure\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Contact\models\ContactModel;
 use Convert\controllers\FullTextController;
+use Exception;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
+use Zend_Search_Lucene;
+use Zend_Search_Lucene_Analysis_Analyzer;
+use Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive;
+use Zend_Search_Lucene_Document;
+use Zend_Search_Lucene_Field;
+use Zend_Search_Lucene_Index_Term;
 
+// phpcs:disable
 // SAMPLE COMMANDS :
 // (in root app)
-// Launch indexation contacts : php src/app/mercure/scripts/IndexContactsScript.php --customId yourcustom --fileConfig 'config/ladConfiguration.json'
+// Launch indexation contacts :
+// php src/app/mercure/scripts/IndexContactsScript.php --customId yourcustom --fileConfig 'config/ladConfiguration.json'
 
 // ARGS
 // --customId   : Instance id;
@@ -32,11 +42,22 @@ use SrcCore\models\DatabasePDO;
 // --reindexAll : Re-index all contacts database (optionnal);
 
 // phpcs:ignore
-IndexContactsScript::initalize($argv);
+try {
+    IndexContactsScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[IndexContactsScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class IndexContactsScript
 {
-    public static function initalize(array $args)
+    /**
+     * @param array $args
+     *
+     * @return void
+     * @throws Exception
+     */
+    public static function initialize(array $args): void
     {
         $customId = '';
         $fileConfiguration = '';
@@ -58,16 +79,27 @@ class IndexContactsScript
             $reindexAll = true;
         }
 
-        IndexContactsScript::generateIndex(['customId' => $customId, 'fileConfig' => $fileConfiguration, 'indexAll' => $reindexAll]);
+        IndexContactsScript::generateIndex([
+            'customId'   => $customId,
+            'fileConfig' => $fileConfiguration,
+            'indexAll'   => $reindexAll
+        ]);
     }
 
-    public static function generateIndex(array $args)
+    /**
+     * @param array $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function generateIndex(array $args): bool
     {
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['customId']]);
 
-
-        $fileConfig = (!empty($args['fileConfig']) && is_file($args['fileConfig'])) ? $args['fileConfig'] : 'custom/' . $args['customId'] . '/config/ladConfiguration.json';
+        $fileConfig = (!empty($args['fileConfig']) && is_file($args['fileConfig']))
+            ? $args['fileConfig']
+            : 'custom/' . $args['customId'] . '/config/ladConfiguration.json';
 
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => $fileConfig]);
         if (empty($ladConfiguration)) {
@@ -75,16 +107,23 @@ class IndexContactsScript
             return false;
         }
 
-        $contactsIndexesDirectory = $ladConfiguration['config']['mercureLadDirectory'] . "/Lexiques/ContactsIdx";
-        $contactsLexiconsDirectory = $ladConfiguration['config']['mercureLadDirectory'] . "/Lexiques/ContactsLexiques";
-
-        if (empty($contactsIndexesDirectory)) {
-            echo "/!\\ contactsIndexesDirectory parameter is empty in configuration file \n";
+        $baseDirectory = $ladConfiguration['config']['mercureLadDirectory'] ?? null;
+        if (!$baseDirectory) {
+            echo "/!\\ Base directory configuration is missing or empty.\n";
             return false;
         }
 
-        if (empty($contactsLexiconsDirectory)) {
-            echo "/!\\ contactsLexiconsDirectory parameter is empty in configuration file \n";
+        $contactsIndexesDirectory = $baseDirectory . "/Lexiques/ContactsIdx";
+        $contactsLexiconsDirectory = $baseDirectory . "/Lexiques/ContactsLexiques";
+
+        // Check if the directories exist or not
+        if (!is_dir($contactsIndexesDirectory)) {
+            echo "/!\\ Contacts Indexes Directory does not exist: $contactsIndexesDirectory\n";
+            return false;
+        }
+
+        if (!is_dir($contactsLexiconsDirectory)) {
+            echo "/!\\ Contacts Lexicons Directory does not exist: $contactsLexiconsDirectory\n";
             return false;
         }
 
@@ -102,14 +141,16 @@ class IndexContactsScript
         //Ouverture des index Lucene
         try {
             if (FullTextController::isDirEmpty($contactsIndexesDirectory)) {
-                $index = \Zend_Search_Lucene::create($contactsIndexesDirectory);
+                $index = Zend_Search_Lucene::create($contactsIndexesDirectory);
             } else {
-                $index = \Zend_Search_Lucene::open($contactsIndexesDirectory);
+                $index = Zend_Search_Lucene::open($contactsIndexesDirectory);
             }
 
-            $index->setFormatVersion(\Zend_Search_Lucene::FORMAT_2_3);
-            \Zend_Search_Lucene_Analysis_Analyzer::setDefault(new \Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive());
-        } catch (\Exception $e) {
+            $index->setFormatVersion(Zend_Search_Lucene::FORMAT_2_3);
+            Zend_Search_Lucene_Analysis_Analyzer::setDefault(
+                new Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive()
+            );
+        } catch (Exception $e) {
             echo $e->getMessage();
             return false;
         }
@@ -123,9 +164,10 @@ class IndexContactsScript
                 $tabLexicon[$fieldIndexation['lexicon']] = [];
 
                 //Initialiser le lexique si le fichier Lexique existe déjà
-                if (!$args['indexAll'] && is_file($contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $fieldIndexation['lexicon'] . ".txt")) {
-                    $lexique = fopen($contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $fieldIndexation['lexicon'] . ".txt", "r");
+                $filePath = $contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $fieldIndexation['lexicon'] . ".txt";
 
+                if (!$args['indexAll'] && is_file($filePath)) {
+                    $lexique = fopen($filePath, "r");
                     while (($entreeLexique = fgets($lexique)) !== false) {
                         if (!empty($entreeLexique)) {
                             $tabLexicon[$fieldIndexation['lexicon']][] = trim($entreeLexique);
@@ -139,53 +181,55 @@ class IndexContactsScript
 
         //Récupération des contacts
         $contactsToIndexes = ContactModel::get([
-            'select' => $tabSelect,
+            'select'  => $tabSelect,
             'orderBy' => ['id'],
-            'where' => (!$args['indexAll']) ? ['lad_indexation is false'] : []
+            'where'   => (!$args['indexAll']) ? ['lad_indexation is false'] : []
         ]);
-
-        $cptIndex = 0;
 
         $listIdToUpdate = [];
         echo "[" . date("Y-m-d H:i:s") . "] Début de l'indexation \n";
 
         echo "0/0";
 
-        foreach ($contactsToIndexes as $key => $c) {
+        foreach ($contactsToIndexes as $key1 => $c) {
             echo "\e[2K"; # clear whole line
             echo "\e[1G"; # move cursor to column 1
-            echo "Indexation contact " . ($key + 1) . "/" . count($contactsToIndexes);
+            echo "Indexation contact " . ($key1 + 1) . "/" . count($contactsToIndexes);
 
             //Suppression de l'ID en cours
-            $term = new \Zend_Search_Lucene_Index_Term((int)$c['id'], 'Idx');
+            $term = new Zend_Search_Lucene_Index_Term((int)$c['id'], 'Idx');
             $terms = $index->termDocs($term);
             foreach ($terms as $value) {
                 $index->delete($value);
             }
 
-            $cIdx = new \Zend_Search_Lucene_Document();
+            $cIdx = new Zend_Search_Lucene_Document();
 
-            foreach ($ladConfiguration['contactsIndexation'] as $key => $fieldIndexation) {
+            foreach ($ladConfiguration['contactsIndexation'] as $key2 => $fieldIndexation) {
                 try {
-                    if ($key == "id") {
-                        $cIdx->addField(\Zend_Search_Lucene_Field::UnIndexed($fieldIndexation['lucene'], (int)$c['id']));
+                    if ($key2 == "id") {
+                        $cIdx->addField(
+                            Zend_Search_Lucene_Field::UnIndexed($fieldIndexation['lucene'], (string)$c['id'])
+                        );
                     } else {
-                        $cIdx->addField(\Zend_Search_Lucene_Field::text($fieldIndexation['lucene'], $c[$key], 'utf-8'));
+                        $cIdx->addField(
+                            Zend_Search_Lucene_Field::text($fieldIndexation['lucene'], $c[$key2], 'utf-8')
+                        );
                     }
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     echo $e->getMessage();
                     return false;
                 }
 
                 //Ajout des informations aux lexiques
                 if (isset($tabLexicon[$fieldIndexation['lexicon']])) {
-                    if (!in_array($c[$key], $tabLexicon[$fieldIndexation['lexicon']]) && !empty($c[$key])) {
-                        $tabLexicon[$fieldIndexation['lexicon']][] = $c[$key];
+                    if (!in_array($c[$key2], $tabLexicon[$fieldIndexation['lexicon']]) && !empty($c[$key2])) {
+                        $tabLexicon[$fieldIndexation['lexicon']][] = $c[$key2];
                     }
                 }
             }
 
-            $cIdx->addField(\Zend_Search_Lucene_Field::text('UserMWS', $args['customId'], 'utf-8'));
+            $cIdx->addField(Zend_Search_Lucene_Field::text('UserMWS', $args['customId'], 'utf-8'));
 
             $index->addDocument($cIdx);
             $index->commit();
@@ -197,15 +241,13 @@ class IndexContactsScript
                 $index->optimize();
 
                 ContactModel::update([
-                    'set' => ['lad_indexation' => 'true'],
+                    'set'   => ['lad_indexation' => 'true'],
                     'where' => ['id in (?)'],
-                    'data' => [$listIdToUpdate]
+                    'data'  => [$listIdToUpdate]
                 ]);
 
                 $listIdToUpdate = [];
             }
-
-            $cptIndex++;
         }
 
         if (count($contactsToIndexes) > 0) {
@@ -216,19 +258,19 @@ class IndexContactsScript
 
             if (count($listIdToUpdate) > 0) {
                 ContactModel::update([
-                    'set' => ['lad_indexation' => 1],
+                    'set'   => ['lad_indexation' => 1],
                     'where' => ['id in (?)'],
-                    'data' => [$listIdToUpdate]
+                    'data'  => [$listIdToUpdate]
                 ]);
             }
-
 
             echo "[" . date("Y-m-d H:i:s") . "] Ecriture des lexiques \n";
             foreach ($tabLexicon as $keyLexicon => $l) {
                 //sort($l);
-                $lexiconFile = fopen($contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $keyLexicon . ".txt", "w");
+                $filePath = $contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $keyLexicon . ".txt";
+                $lexiconFile = fopen($filePath, "w");
                 if ($lexiconFile === false) {
-                    echo "Erreur dans la génération du fichier de lexique : " . $contactsLexiconsDirectory . DIRECTORY_SEPARATOR . $keyLexicon . ".txt";
+                    echo "Erreur dans la génération du fichier de lexique : $filePath";
                     return false;
                 }
 
@@ -238,9 +280,10 @@ class IndexContactsScript
                 fclose($lexiconFile);
             }
 
-            $flagFile = fopen($contactsLexiconsDirectory . DIRECTORY_SEPARATOR . "lastindexation.flag", "w");
-            if ($flagFile == false) {
-                echo "Erreur d'écriture du fichier " . $contactsLexiconsDirectory . DIRECTORY_SEPARATOR . "lastindexation.flag" . " !\n";
+            $filePath = $contactsLexiconsDirectory . DIRECTORY_SEPARATOR . "lastindexation.flag";
+            $flagFile = fopen($filePath, "w");
+            if (!$flagFile) {
+                echo "Erreur d'écriture du fichier $filePath !\n";
             } else {
                 fwrite($flagFile, date("d-m-Y H:i:s"));
                 fclose($flagFile);

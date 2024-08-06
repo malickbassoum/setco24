@@ -19,6 +19,9 @@ use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -51,6 +54,7 @@ use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 use Tag\models\ResourceTagModel;
+use Throwable;
 use User\models\UserModel;
 use SignatureBook\controllers\SignatureBookController;
 
@@ -524,7 +528,7 @@ class ActionMethodController
 
         if ($workflowSignatoryRole == SignatureBookController::SIGNATORY_ROLE_MANDATORY_FINAL) {
             $last = count($circuit) - 1;
-            if ($circuit[$last]['requested_signature'] == false) {
+            if (!$circuit[$last]['requested_signature']) {
                 return ['errors' => ['Circuit last user is not a signatory']];
             }
         }
@@ -550,7 +554,7 @@ class ActionMethodController
             return ['errors' => ['No available attachments']];
         }
 
-        if ($circuit[0]['requested_signature'] == true) {
+        if ($circuit[0]['requested_signature']) {
             $attachmentsStatus = array_column($attachments, 'status');
             if (in_array('SEND_MASS', $attachmentsStatus)) {
                 static $massData;
@@ -596,12 +600,12 @@ class ActionMethodController
         }
         try {
             $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             return ['errors' => [$th->getMessage()]];
         }
 
         $listInstance = ListInstanceModel::get([
-            'select'  => ['listinstance_id', 'item_id'],
+            'select'  => ['listinstance_id', 'item_id', 'requested_signature'],
             'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
             'data'    => [$args['resId'], 'VISA_CIRCUIT'],
             'orderBy' => ['listinstance_id'],
@@ -657,7 +661,7 @@ class ActionMethodController
             return true;
         }
 
-        if ($nextValid['requested_signature'] == true) {
+        if ($nextValid['requested_signature']) {
             $attachments = AttachmentModel::get([
                 'select' => ['res_id'],
                 'where'  => ['res_id_master = ?', 'in_signature_book = ?', 'status = ?'],
@@ -737,7 +741,10 @@ class ActionMethodController
 
         if (!empty($attachmentToFreeze)) {
             ResModel::update([
-                'postSet' => ['external_id' => "jsonb_set(external_id, '{signatureBookId}', '{$attachmentToFreeze['letterbox_coll'][$args['resId']]}'::text::jsonb)"],
+                'postSet' => [
+                    'external_id' => "jsonb_set(external_id, '{signatureBookId}'," .
+                        " '{$attachmentToFreeze['letterbox_coll'][$args['resId']]}'::text::jsonb)"
+                ],
                 'where'   => ['res_id = ?'],
                 'data'    => [$args['resId']]
             ]);
@@ -802,6 +809,14 @@ class ActionMethodController
             }
         }
 
+        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+
+        try {
+            $rejectVisaBackToPreviousAction->execute($args['resId']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
+        }
+
         if (!empty($listInstancesIdsToReset)) {
             ListInstanceModel::update([
                 'set'   => ['process_date' => null, 'process_comment' => null, 'delegate' => null],
@@ -823,33 +838,12 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $inCircuit = ListInstanceModel::get([
-            'select'  => [1],
-            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
-            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
-            'orderBy' => ['listinstance_id'],
-            'limit'   => 1
-        ]);
-        if (empty($inCircuit[0])) {
-            $hasCircuit = ListInstanceModel::get(
-                [
-                    'select' => [1],
-                    'where'  => ['res_id = ?', 'difflist_type = ?'],
-                    'data'   => [$args['resId'], 'VISA_CIRCUIT']
-                ]
-            );
-            if (!empty($hasCircuit)) {
-                return ['errors' => ['Workflow has ended']];
-            } else {
-                return ['errors' => ['No workflow defined']];
-            }
+        try {
+            $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookActionFactory())->create();
+            $resetWorkflowInSignatureBook->reset($args['resId']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
         }
-
-        ListInstanceModel::update([
-            'set'   => ['process_date' => null, 'process_comment' => null],
-            'where' => ['res_id = ?', 'difflist_type = ?'],
-            'data'  => [$args['resId'], 'VISA_CIRCUIT']
-        ]);
 
         return true;
     }
@@ -864,6 +858,12 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
+        $interruptCircuitAction = InterruptCircuitActionFactory::create();
+        try {
+            $interruptCircuitAction->execute($args['resId'], $args['note']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
+        }
 
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id'],
@@ -988,6 +988,21 @@ class ActionMethodController
         }
 
         $listinstanceCtrl = [];
+        $allowMultipleAvisAssignment = ParameterModel::getById([
+            'select' => ['param_value_int'],
+            'id'     => 'allowMultipleAvisAssignment'
+        ]);
+        if (empty($allowMultipleAvisAssignment)) {
+            ParameterModel::create([
+                'id'              => 'allowMultipleAvisAssignment',
+                'description'     => "Un utilisateur peut fournir plusieurs avis tout en conservant le même rôle",
+                'param_value_int' => 0
+            ]);
+            $allowMultipleAvisAssignment = 0;
+        } else {
+            $allowMultipleAvisAssignment = $allowMultipleAvisAssignment['param_value_int'];
+        }
+
         foreach ($args['data']['opinionCircuit'] as $instance) {
             if (!in_array($instance['item_mode'], ['avis', 'avis_copy', 'avis_info'])) {
                 return ['errors' => ['item_mode is different from avis, avis_copy or avis_info']];
@@ -999,8 +1014,8 @@ class ActionMethodController
                     return ['errors' => ["ListInstance {$itemControl} is not set or empty"]];
                 }
             }
-
             if (
+                $allowMultipleAvisAssignment === 0 &&
                 in_array(
                     $instance['item_mode'] . '#' . $instance['item_type'] . '#' . $instance['item_id'],
                     $listinstanceCtrl
@@ -1040,8 +1055,8 @@ class ActionMethodController
                 'item_mode'           => $instance['item_mode'],
                 'added_by_user'       => $GLOBALS['id'],
                 'difflist_type'       => 'entity_id',
-                'process_date'        => null,
-                'process_comment'     => null,
+                'process_date'        => ($allowMultipleAvisAssignment === 1) ? $instance['process_date'] : null,
+                'process_comment'     => ($allowMultipleAvisAssignment === 1) ? $instance['process_comment'] : null,
                 'requested_signature' => false,
                 'viewed'              => empty($instance['viewed']) ? 0 : $instance['viewed']
             ]);
@@ -1161,7 +1176,7 @@ class ActionMethodController
 
         $currentStep = ListInstanceModel::get([
             'select' => ['listinstance_id', 'item_id'],
-            'where'  => ['res_id = ?', 'difflist_type = ?', 'item_id = ?', 'item_mode in (?)'],
+            'where'  => ['res_id = ?', 'difflist_type = ?', 'item_id = ?', 'item_mode in (?)', 'process_date is null'],
             'data'   => [$args['resId'], 'entity_id', $args['userId'], ['avis', 'avis_copy', 'avis_info']],
             'limit'  => 1
         ]);
@@ -1391,7 +1406,8 @@ class ActionMethodController
         if (empty($docserver['path_template'])) {
             return ['errors' => ['Docserver does not exist']];
         }
-        $pathToDocument = $docserver['path_template'] . str_replace('#', DIRECTORY_SEPARATOR, $resource['path']) .
+        $pathToDocument = $docserver['path_template'] .
+            str_replace('#', DIRECTORY_SEPARATOR, $resource['path']) .
             $resource['filename'];
         if (!is_file($pathToDocument)) {
             return ['errors' => ['Document not found on docserver']];

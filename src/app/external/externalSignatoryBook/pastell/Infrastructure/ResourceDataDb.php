@@ -32,7 +32,17 @@ class ResourceDataDb implements ResourceDataInterface
     public function getMainResourceData(int $resId): array
     {
         return ResModel::get([
-            'select' => ['res_id', 'path', 'filename', 'docserver_id', 'format', 'category_id', 'external_id', 'integrations', 'subject'],
+            'select' => [
+                'res_id',
+                'path',
+                'filename',
+                'docserver_id',
+                'format',
+                'category_id',
+                'external_id',
+                'integrations',
+                'subject'
+            ],
             'where'  => ['res_id = ?'],
             'data'   => [$resId]
         ])[0];
@@ -46,14 +56,29 @@ class ResourceDataDb implements ResourceDataInterface
     public function getIntegratedAttachmentsData(int $resId): array
     {
         return AttachmentModel::get([
-            'select' => ['res_id', 'docserver_id', 'path', 'filename', 'format', 'attachment_type', 'fingerprint', 'title'],
-            'where'  => ['res_id_master = ?', 'attachment_type not in (?)', "status NOT IN ('DEL','OBS', 'FRZ', 'TMP', 'SEND_MASS')", "in_signature_book = 'true'"],
+            'select' => [
+                'res_id',
+                'docserver_id',
+                'path',
+                'filename',
+                'format',
+                'attachment_type',
+                'fingerprint',
+                'title'
+            ],
+            'where'  => [
+                'res_id_master = ?',
+                'attachment_type not in (?)',
+                "status NOT IN ('DEL','OBS', 'FRZ', 'TMP', 'SEND_MASS')",
+                "in_signature_book = 'true'"
+            ],
             'data'   => [$resId, ['signed_response']]
         ]);
     }
 
     /**
      * @return array
+     * @throws Exception
      */
     public function getAttachmentTypes(): array
     {

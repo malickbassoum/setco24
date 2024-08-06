@@ -19,6 +19,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { ScriptInjectorService } from '@service/script-injector.service';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
+import { OnlyOfficeOptionsInterface } from "@models/editor-manager.model";
 
 declare let $: any;
 declare let DocsAPI: any;
@@ -32,8 +33,10 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
 
     @Input() editMode: boolean = false;
     @Input() file: any = {};
-    @Input() params: any = {};
-    @Input() hideCloseEditor: any = false;
+    @Input() params: OnlyOfficeOptionsInterface;
+    @Input() hideCloseEditor: boolean = false;
+    @Input() hideFullscreenButton: boolean = false;
+    @Input() hideCollapseButton: boolean = false;
     @Input() loading: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
@@ -209,7 +212,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                         const serverUri = [domain + port, path].join('/');
 
                         this.onlyOfficeUrl = `${protocol}${serverUri}`;
-                        this.appUrl = data.coreUrl;
+                        this.appUrl = data.coreUrl.replace(/\/$/, "");
                         resolve(true);
                     } else {
                         this.triggerCloseEditor.emit();
@@ -316,7 +319,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                 fileType: this.file.format,
                 key: this.key,
                 title: 'Edition',
-                url: `${this.appUrl}${this.params.docUrl}?filename=${this.tmpFilename}`,
+                url: `${this.appUrl}/${this.params.docUrl}?filename=${this.tmpFilename}`,
                 permissions: {
                     comment: true,
                     download: true,
@@ -333,7 +336,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                 }
             },
             editorConfig: {
-                callbackUrl: `${this.appUrl}rest/onlyOfficeCallback`,
+                callbackUrl: `${this.appUrl}/rest/onlyOfficeCallback`,
                 lang: this.translate.instant('lang.language'),
                 region: this.translate.instant('lang.langISO'),
                 mode: 'edit',
@@ -358,11 +361,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     }
 
     isLocked() {
-        if (this.isSaving) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.isSaving;
     }
 
     getFile() {

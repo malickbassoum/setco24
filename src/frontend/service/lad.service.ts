@@ -32,7 +32,7 @@ export class LadService {
     launchLadProcess(file: BinaryFile) {
 
         return new Promise((resolve) => {
-            if (file.format !== 'pdf') {
+            if (file.format !== 'pdf' && file.base64src === null) {
                 resolve(false);
                 console.warn(`Unsupported format for lad : ${file.format}`);
             }
@@ -44,8 +44,8 @@ export class LadService {
                 tap((data: any) => {
                     resolve(data);
                 }),
-                catchError((err: any) => {
-                    this.notificationService.handleSoftErrors(err);
+                catchError(() => {
+                    this.notificationService.handleSoftErrors(this.translate.instant('lang.mercureLadProcessingError'));
                     resolve(false);
                     return of(false);
                 })

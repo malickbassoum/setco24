@@ -14,36 +14,36 @@
 
 namespace Resource\Application;
 
-use Resource\Domain\Exceptions\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
 use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
 use Resource\Domain\Exceptions\ResourceHasNoFileException;
 use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
-use Resource\Domain\Exceptions\ConvertedResultException;
-use Resource\Domain\Ports\ResourceDataInterface;
-use Resource\Domain\ResourceFileInfo;
 use Resource\Domain\Ports\ResourceFileInterface;
 use Resource\Domain\ResourceConverted;
+use Resource\Domain\ResourceFileInfo;
 
 class RetrieveResource
 {
-    private ResourceDataInterface $resourceData;
+    private ResourceRepositoryInterface $resourceRepository;
     private ResourceFileInterface $resourceFile;
     private RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath;
 
     /**
-     * @param ResourceDataInterface $resourceDataInterface
-     * @param ResourceFileInterface $resourceFileInterface
-     * @param RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath
+     * @param  ResourceRepositoryInterface  $resourceRepositoryInterface
+     * @param  ResourceFileInterface  $resourceFileInterface
+     * @param  RetrieveDocserverAndFilePath  $retrieveResourceDocserverAndFilePath
      */
     public function __construct(
-        ResourceDataInterface $resourceDataInterface,
+        ResourceRepositoryInterface $resourceRepositoryInterface,
         ResourceFileInterface $resourceFileInterface,
         RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath
     ) {
-        $this->resourceData = $resourceDataInterface;
+        $this->resourceRepository = $resourceRepositoryInterface;
         $this->resourceFile = $resourceFileInterface;
         $this->retrieveResourceDocserverAndFilePath = $retrieveResourceDocserverAndFilePath;
     }
@@ -51,24 +51,25 @@ class RetrieveResource
     /**
      * Retrieves the main file info with watermark.
      *
-     * @param int $resId The ID of the resource.
-     * @return  ResourceFileInfo
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceDoesNotExistException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceFingerPrintDoesNotMatchException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @param  int  $resId  The ID of the resource.
+     * @param  bool  $watermark
+     * @return ResourceFileInfo
      * @throws ConvertedResultException
+     * @throws ParameterMustBeGreaterThanZeroException
      * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
      */
-    public function getResourceFile(int $resId): ResourceFileInfo
+    public function getResourceFile(int $resId, bool $watermark): ResourceFileInfo
     {
         if ($resId <= 0) {
             throw new ParameterMustBeGreaterThanZeroException('resId');
         }
 
-        $document = $this->resourceData->getMainResourceData($resId);
+        $document = $this->resourceRepository->getMainResourceData($resId);
 
         if ($document == null) {
             throw new ResourceDoesNotExistException();
@@ -84,9 +85,12 @@ class RetrieveResource
 
         $docserverAndFilePath = $this->retrieveResourceDocserverAndFilePath->getDocserverAndFilePath($document);
 
-        $fingerPrint = $this->resourceFile->getFingerPrint($docserverAndFilePath->getDocserver()->getDocserverTypeId(), $docserverAndFilePath->getFilePath());
+        $fingerPrint = $this->resourceFile->getFingerPrint(
+            $docserverAndFilePath->getDocserver()->getDocserverTypeId(),
+            $docserverAndFilePath->getFilePath()
+        );
         if (!empty($fingerPrint) && empty($document->getFingerprint())) {
-            $this->resourceData->updateFingerprint($resId, $fingerPrint);
+            $this->resourceRepository->updateFingerprint($resId, $fingerPrint);
             $document->setFingerprint($fingerPrint);
         }
 
@@ -99,8 +103,12 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
-        if (empty($fileContent)) {
+        if ($watermark) {
+            $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
+            if (empty($fileContent)) {
+                $fileContent = $fileContentWithNoWatermark;
+            }
+        } else {
             $fileContent = $fileContentWithNoWatermark;
         }
 
@@ -108,7 +116,7 @@ class RetrieveResource
             throw new ResourceFailedToGetDocumentFromDocserverException();
         }
 
-        $filename = $this->resourceData->formatFilename($subject);
+        $filename = $this->resourceRepository->formatFilename($subject);
 
         return new ResourceFileInfo(
             $creatorId,
@@ -121,13 +129,13 @@ class RetrieveResource
     }
 
     /**
-     * @param int $resId
+     * @param  int  $resId
      * @return ResourceConverted
      * @throws ConvertedResultException
      */
     private function getConvertedResourcePdfById(int $resId): ResourceConverted
     {
-        $document = $this->resourceData->getConvertedPdfById($resId, 'letterbox_coll');
+        $document = $this->resourceRepository->getConvertedPdfById($resId, 'letterbox_coll');
 
         if (!empty($document['errors'])) {
             throw new ConvertedResultException($document['errors']);
@@ -136,7 +144,7 @@ class RetrieveResource
         return new ResourceConverted(
             $document['id'] ?? 0,
             $resId,
-            '',
+            $document['type'] ?? '',
             0,
             $document['docserver_id'],
             $document['path'],

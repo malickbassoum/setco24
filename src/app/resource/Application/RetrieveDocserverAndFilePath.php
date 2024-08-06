@@ -2,20 +2,20 @@
 
 namespace Resource\Application;
 
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceRepositoryInterface;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 use Resource\Domain\HasDocserverFileInterface;
-use Resource\Domain\Ports\ResourceDataInterface;
 use Resource\Domain\Ports\ResourceFileInterface;
 use Resource\Domain\ResourceDocserverAndFilePath;
 
 class RetrieveDocserverAndFilePath
 {
-    private ResourceDataInterface $resourceData;
+    private ResourceRepositoryInterface $resourceData;
     private ResourceFileInterface $resourceFile;
 
     public function __construct(
-        ResourceDataInterface $resourceDataInterface,
+        ResourceRepositoryInterface $resourceDataInterface,
         ResourceFileInterface $resourceFileInterface
     ) {
         $this->resourceData = $resourceDataInterface;
@@ -34,7 +34,11 @@ class RetrieveDocserverAndFilePath
             throw new ResourceDocserverDoesNotExistException();
         }
 
-        $filePath = $this->resourceFile->buildFilePath($docserver->getPathTemplate(), $document->getPath(), $document->getFilename());
+        $filePath = $this->resourceFile->buildFilePath(
+            $docserver->getPathTemplate(),
+            $document->getPath(),
+            $document->getFilename()
+        );
 
         if (!$this->resourceFile->fileExists($filePath)) {
             throw new ResourceNotFoundInDocserverException();

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -23,7 +23,7 @@ class FakeLoader implements TranslateLoader {
     }
 }
 
-describe('SignatureBookStampsComponent', () => {
+describe('SignatureBookTabsComponent', () => {
     let component: MaarchSbTabsComponent;
     let fixture: ComponentFixture<MaarchSbTabsComponent>;
     let translateService: TranslateService;
@@ -62,6 +62,9 @@ describe('SignatureBookStampsComponent', () => {
     beforeEach(fakeAsync(() => {
         fixture = TestBed.createComponent(MaarchSbTabsComponent);
         component = fixture.componentInstance;
+        // Is normally set in signatureBookComponent init
+        component.signatureBookService.selectedAttachment.index = 0;
+        component.signatureBookService.selectedDocToSign.index = 0;
         fixture.detectChanges();
     }));
 
@@ -123,44 +126,46 @@ describe('SignatureBookStampsComponent', () => {
 });
 
 function getAttachments(): Attachment[] {
-    const attachments: Attachment[] = [
-        {
+    return [
+        new Attachment({
             resId: 100,
             resIdMaster: null,
+            resourceUrn: '',
             canConvert: true,
             canDelete: false,
             canUpdate: false,
             chrono: 'MAARCH/2024A/23',
+            hasDigitalSignature:false,
             title: 'Courrier de test',
-            creationDate: '2024-02-23 14:25:19.341644',
+            type: 'main_document',
             typeLabel: 'Document principal',
-            sign: true
-        },
-        {
+            signedResId: null,
+        }),
+        new Attachment({
             resId: 120,
             resIdMaster: 100,
             canConvert: true,
             canDelete: false,
             canUpdate: false,
             chrono: 'MAARCH/2024A/24',
+            hasDigitalSignature:false,
             title: 'Pièce jointe test',
-            creationDate: '2024-02-22 14:25:19.341644',
+            type: 'simple_attachment',
             typeLabel: 'Pièce jointe',
-            sign: true
-        },
-        {
+            signedResId: 1,
+        }),
+        new Attachment({
             resId: 121,
             resIdMaster: 100,
             canConvert: true,
             canDelete: false,
             canUpdate: false,
             chrono: 'MAARCH/2024A/25',
+            hasDigitalSignature:false,
             title: 'Pièce joibte capturée',
-            creationDate: '2024-02-22 14:25:19.341644',
             typeLabel: 'Pièce joibte capturée',
-            sign: false
-        },
+            type: 'incoming_mail_attachment',
+            signedResId: 2,
+        }),
     ];
-
-    return attachments;
 }

@@ -1,5 +1,18 @@
 <mat-list *ngIf="!loading">
-    <form class="form-horizontal">
+    <form *ngIf="!lockVisaCircuit" class="form-horizontal">
+        <app-maarch-message *ngIf="workflowParametersNotValid()"
+            mode="danger">
+            <p *ngIf="!visaNumberCorrect">
+                {{'lang.notEnoughVisaUser' | translate}} ({{'lang.requiredVisaUser' | translate: {min: minimumVisaRole} }})
+            </p>
+            <p *ngIf="!signNumberCorrect">
+                {{'lang.tooManySignUser' | translate}} ({{'lang.authorizedSignUser' | translate: {max: maximumSignRole} }})
+            </p>
+            <p *ngIf="!lastOneIsSign && lastOneMustBeSignatory">
+                {{'lang.lastNotSignatory' | translate}}
+            </p>
+            <p *ngIf="!atLeastOneSign">{{'lang.signUserRequired' | translate}}</p>
+        </app-maarch-message>
         <div class="form-group">
             <div [ngClass]="[visaWorkflow.items.length > 0 && showListModels ? 'col-md-11' : 'col-md-12']">
                 <mat-form-field appearance="outline" *ngIf="adminMode">

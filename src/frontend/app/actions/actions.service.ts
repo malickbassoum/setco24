@@ -49,6 +49,10 @@ import { CheckAcknowledgmentRecordManagementComponent } from './check-acknowledg
 import { FiltersListService } from '@service/filtersList.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { Action, MessageAction, MessageActionInterface } from '@models/actions.model';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { ContinueVisaCircuitActionNewSbComponent } from './visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
+import { MatDialogConfig } from '@angular/material/dialog';
+import { ComponentType } from '@angular/cdk/portal';
 
 @Injectable()
 export class ActionsService implements OnDestroy {
@@ -85,7 +89,8 @@ export class ActionsService implements OnDestroy {
         public headerService: HeaderService,
         private functions: FunctionsService,
         private filtersListService: FiltersListService,
-        private sessionStorage: SessionStorageService
+        private sessionStorage: SessionStorageService,
+        private signatureBookService: SignatureBookService
     ) { }
 
     ngOnDestroy(): void {
@@ -404,6 +409,16 @@ export class ActionsService implements OnDestroy {
         } else {
             this.eventAction.next(resIds);
         }
+    }
+
+    goToResource(resources: number[], userId: number, groupId: number, basketId: number): Observable<number[]> {
+        return this.http.put(`../rest/resourcesList/users/${userId}/groups/${groupId}/baskets/${basketId}/locked`, { resources: resources }).pipe(
+            map((data: any) => data.resourcesToProcess),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        );
     }
 
     /* OPEN SPECIFIC ACTION */
@@ -776,9 +791,23 @@ export class ActionsService implements OnDestroy {
     sendSignatureBookAction() {
         const dialogRef = this.dialog.open(SendSignatureBookActionComponent, {
             panelClass: 'maarch-modal',
+            width: this.currentResIds.length > 1 || this.currentResIds.length === 0 ? '590px' : '',
+            height: this.currentResIds.length > 1 || this.currentResIds.length === 0 ? 'auto' : '99vh',
             autoFocus: false,
             disableClose: true,
             data: this.setDatasActionToSend()
+        });
+        // Subscribe to the sidenavStateChanged event of the SendSignatureBookActionComponent instance
+        dialogRef.componentInstance.sidenavStateChanged.subscribe((isSidenavOpened: boolean) => {
+            // Check if the sidenav is closed/opened
+            if (!isSidenavOpened) {
+                // If closed, update the size of the dialog to a fixed width
+                dialogRef.updateSize('auto', 'auto');
+            } else {
+                // If opened, update the size of the dialog to its default or empty value
+                // This might be used to let the dialog size adjust based on its content or other factors
+                dialogRef.updateSize('auto', '99vh');
+            }
         });
         dialogRef.afterClosed().pipe(
             tap((resIds: any) => {
@@ -788,7 +817,10 @@ export class ActionsService implements OnDestroy {
             tap((resIds: any) => {
                 this.endAction(resIds);
             }),
-            finalize(() => this.loading = false),
+            finalize(() => {
+                dialogRef.componentInstance.sidenavStateChanged.unsubscribe();
+                this.loading = false
+            }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
                 return of(false);
@@ -796,13 +828,18 @@ export class ActionsService implements OnDestroy {
         ).subscribe();
     }
 
-    continueVisaCircuitAction() {
-        const dialogRef = this.dialog.open(ContinueVisaCircuitActionComponent, {
+    async continueVisaCircuitAction() {
+        const dialogConfig: MatDialogConfig<any> = {
             panelClass: 'maarch-modal',
             autoFocus: false,
             disableClose: true,
             data: this.setDatasActionToSend()
-        });
+        };
+        const component: ComponentType<ContinueVisaCircuitActionNewSbComponent | ContinueVisaCircuitActionComponent> = this.signatureBookService.config.isNewInternalParaph
+            ? ContinueVisaCircuitActionNewSbComponent
+            : ContinueVisaCircuitActionComponent;
+
+        const dialogRef = this.dialog.open(component, dialogConfig);
         dialogRef.afterClosed().pipe(
             tap((resIds: any) => {
                 this.unlockResourceAfterActionModal(resIds);
@@ -857,7 +894,11 @@ export class ActionsService implements OnDestroy {
     }
 
     signatureBookAction() {
-        this.router.navigate([`/signatureBook/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/resources/${this.currentResIds}`]);
+        if (this.signatureBookService.config.isNewInternalParaph) {
+            this.router.navigate([`/signatureBookNew/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/resources/${this.currentResIds}`]);
+        } else {
+            this.router.navigate([`/signatureBook/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/resources/${this.currentResIds}`]);
+        }
     }
 
     documentDetails() {
@@ -1350,4 +1391,5 @@ export class ActionsService implements OnDestroy {
             ).subscribe();
         });
     }
+
 }

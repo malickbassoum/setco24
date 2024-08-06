@@ -53,7 +53,6 @@ import { CloseAndIndexActionComponent } from './actions/close-and-index-action/c
 import { UpdateDepartureDateActionComponent } from './actions/update-departure-date-action/update-departure-date-action.component';
 import { SendExternalSignatoryBookActionComponent } from './actions/send-external-signatory-book-action/send-external-signatory-book-action.component';
 import { SendExternalNoteBookActionComponent } from './actions/send-external-note-book-action/send-external-note-book-action.component';
-import { XParaphComponent } from './actions/send-external-signatory-book-action/x-paraph/x-paraph.component';
 import { MaarchParaphComponent } from './actions/send-external-signatory-book-action/maarch-paraph/maarch-paraph.component';
 import { SignaturePositionComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
 import { DateOptionModalComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/dateOption/date-option-modal.component';
@@ -66,7 +65,6 @@ import { SendShippingActionComponent } from './actions/send-shipping-action/send
 import { RedirectInitiatorEntityActionComponent } from './actions/redirect-initiator-entity-action/redirect-initiator-entity-action.component';
 import { closeMailWithAttachmentsOrNotesActionComponent } from './actions/close-mail-with-attachments-or-notes-action/close-mail-with-attachments-or-notes-action.component';
 import { SendSignatureBookActionComponent } from './actions/visa-send-signature-book-action/send-signature-book-action.component';
-import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
 import { ContinueAvisCircuitActionComponent } from './actions/avis-continue-circuit-action/continue-avis-circuit-action.component';
 import { SendAvisWorkflowComponent } from './actions/avis-workflow-send-action/send-avis-workflow-action.component';
 import { SendAvisParallelComponent } from './actions/avis-parallel-send-action/send-avis-parallel-action.component';
@@ -164,6 +162,22 @@ import { ContactSearchModalComponentComponent } from './administration/contact/p
 import { ShippingModalComponent } from './sentResource/shippingModal/shipping-modal.component';
 import { CoreDialogComponent } from './core-dialog/core-dialog.component';
 import { DndModule } from 'ngx-drag-drop';
+import { ResourcesListComponent } from './signatureBook/resourcesList/resources-list.component';
+import { SignatureBookHeaderComponent } from './signatureBook/header/signature-book-header.component';
+import { ContinueVisaCircuitActionNewSbComponent } from './actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
+import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
+import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
+import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
+import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
+import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
+import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import {
+    MaarchSbInformationComponent
+} from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
+import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
+import { JavaEditorComponent } from "@plugins/java-editor/java-editor.component";
+import { WelcomeMessageComponent } from "@appRoot/home/welcome-message/welcome-message.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -236,6 +250,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         FollowedDocumentListComponent,
         ForgotPasswordComponent,
         HomeComponent,
+        WelcomeMessageComponent,
         InfoChangePasswordModalComponent,
         LoginComponent,
         MaarchParapheurListComponent,
@@ -247,12 +262,14 @@ export class MyHammerConfig extends HammerGestureConfig {
         RedirectIndexingModelComponent,
         ResetPasswordComponent,
         SaveNumericPackageComponent,
+        SignatureBookOldComponent,
         SignatureBookComponent,
         SignatureBookActionsComponent,
         SignatureBookStampsComponent,
         MaarchSbTabsComponent,
         MaarchSbContentComponent,
         MaarchSbTabsComponent,
+        MaarchSbInformationComponent,
         VisaWorkflowModalComponent,
         DevLangComponent,
         DevToolComponent,
@@ -271,7 +288,6 @@ export class MyHammerConfig extends HammerGestureConfig {
         UpdateDepartureDateActionComponent,
         SendExternalSignatoryBookActionComponent,
         SendExternalNoteBookActionComponent,
-        XParaphComponent,
         MaarchParaphComponent,
         SignaturePositionComponent,
         DateOptionModalComponent,
@@ -284,7 +300,6 @@ export class MyHammerConfig extends HammerGestureConfig {
         RedirectInitiatorEntityActionComponent,
         closeMailWithAttachmentsOrNotesActionComponent,
         SendSignatureBookActionComponent,
-        ContinueVisaCircuitActionComponent,
         ContinueAvisCircuitActionComponent,
         SendAvisWorkflowComponent,
         SendAvisParallelComponent,
@@ -318,7 +333,19 @@ export class MyHammerConfig extends HammerGestureConfig {
         ContactSearchModalComponentComponent,
         ShippingModalComponent,
         IndexingModelValuesSelectorComponent,
-        CoreDialogComponent
+        CoreDialogComponent,
+        ResourcesListComponent,
+        SignatureBookHeaderComponent,
+        ContinueVisaCircuitActionNewSbComponent,
+        ContinueVisaCircuitActionComponent,
+        RagtimeBridgeComponent,
+        RagtimeButtonComponent,
+        ResourceToolbarComponent,
+        ResourceToolbarComponent,
+        DashboardResumeComponent,
+        EditorManagerComponent,
+        EditorManagerModalComponent,
+        JavaEditorComponent
     ],
     exports: [
         SharedModule

@@ -14,13 +14,15 @@
 
 namespace ExportSeda\controllers;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use Configuration\models\ConfigurationModel;
 use Doctype\models\DoctypeModel;
 use Entity\models\EntityModel;
+use Exception;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
@@ -29,12 +31,23 @@ use User\models\UserModel;
 // ARGS
 // --encodedData : All data encoded in base64
 
-// phpcs:ignore
-ExportSedaScript::initialize($argv);
+// phpcs:disable
+try {
+    ExportSedaScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[ExportSedaScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class ExportSedaScript
 {
-    public static function initialize($args)
+    /**
+     * @param array $args
+     *
+     * @return void
+     * @throws Exception
+     */
+    public static function initialize(array $args): void
     {
         if (array_search('--encodedData', $args) > 0) {
             $cmd = array_search('--encodedData', $args);
@@ -46,7 +59,12 @@ class ExportSedaScript
         }
     }
 
-    public static function send(array $args)
+    /**
+     * @param  array  $args
+     * @return true
+     * @throws Exception
+     */
+    public static function send(array $args): bool
     {
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['data']['customId']]);
@@ -58,39 +76,89 @@ class ExportSedaScript
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_export_seda']);
         $config = [];
-        $config['exportSeda'] = !empty($configuration['value']) ? json_decode($configuration['value'], true) : [];
+        $config['exportSeda'] = !empty($configuration['value']) ?
+            json_decode($configuration['value'], true) :
+            [];
 
         $resources = ResModel::get([
-            'select' => ['res_id', 'destination', 'type_id', 'subject', 'linked_resources', 'alt_identifier', 'admission_date', 'creation_date', 'modification_date', 'doc_date', 'retention_frozen', 'binding', 'docserver_id', 'path', 'filename', 'version', 'fingerprint'],
+            'select' => [
+                'res_id',
+                'destination',
+                'type_id',
+                'subject',
+                'linked_resources',
+                'alt_identifier',
+                'admission_date',
+                'creation_date',
+                'modification_date',
+                'doc_date',
+                'retention_frozen',
+                'binding',
+                'docserver_id',
+                'path',
+                'filename',
+                'version',
+                'fingerprint'
+            ],
             'where'  => ['res_id in (?)'],
             'data'   => [$args['data']['resources']]
         ]);
         $resources = array_column($resources, null, 'res_id');
 
         $attachments = AttachmentModel::get([
-            'select' => ['res_id_master', 'res_id', 'title', 'docserver_id', 'path', 'filename', 'res_id_master', 'fingerprint', 'creation_date', 'identifier', 'attachment_type'],
+            'select' => [
+                'res_id_master',
+                'res_id',
+                'title',
+                'docserver_id',
+                'path',
+                'filename',
+                'res_id_master',
+                'fingerprint',
+                'creation_date',
+                'identifier',
+                'attachment_type'
+            ],
             'where'  => ['res_id_master in (?)', 'status in (?)'],
             'data'   => [$args['data']['resources'], ['A_TRA', 'TRA']]
         ]);
 
         $attachmentsData = [];
         foreach ($attachments as $attachment) {
-            if (!in_array($attachment['attachment_type'], ['acknowledgement_record_management', 'reply_record_management'])) {
+            if (
+                !in_array(
+                    $attachment['attachment_type'],
+                    ['acknowledgement_record_management', 'reply_record_management']
+                )
+            ) {
                 $attachmentsData[$attachment['res_id_master']][] = $attachment;
             }
         }
 
         $doctypesId = array_column($resources, 'type_id');
         $doctypes = DoctypeModel::get([
-            'select' => ['type_id', 'description', 'duration_current_use', 'action_current_use', 'retention_rule', 'retention_final_disposition'],
+            'select' => [
+                'type_id',
+                'description',
+                'duration_current_use',
+                'action_current_use',
+                'retention_rule',
+                'retention_final_disposition'
+            ],
             'where'  => ['type_id in (?)'],
             'data'   => [$doctypesId]
         ]);
         $doctypes = array_column($doctypes, null, 'type_id');
 
         $entitiesId = array_column($resources, 'destination');
-        $entities   = EntityModel::get(['select' => ['entity_id', 'producer_service', 'entity_label'], 'where' => ['entity_id in (?)'], 'data' => [$entitiesId]]);
-        $entities   = array_column($entities, null, 'entity_id');
+        $entities = EntityModel::get(
+            [
+                'select' => ['entity_id', 'producer_service', 'entity_label'],
+                'where'  => ['entity_id in (?)'],
+                'data'   => [$entitiesId]
+            ]
+        );
+        $entities = array_column($entities, null, 'entity_id');
 
         foreach ($args['data']['resources'] as $resId) {
             $resourceData = $resources[$resId];
@@ -118,7 +186,9 @@ class ExportSedaScript
             ]);
             unlink($sedaPackage['encodedFilePath']);
             if (!empty($elementSend['errors'])) {
-                ResModel::update(['set' => ['status' => $args['data']['errorStatus']], 'where' => ['res_id = ?'], 'data' => [$resId]]);
+                ResModel::update(
+                    ['set' => ['status' => $args['data']['errorStatus']], 'where' => ['res_id = ?'], 'data' => [$resId]]
+                );
                 LogsController::add([
                     'isTech'    => true,
                     'moduleId'  => 'exportSeda',
@@ -129,7 +199,13 @@ class ExportSedaScript
                     'eventId'   => "resId : {$resId}"
                 ]);
             } else {
-                ResModel::update(['set' => ['status' => $args['data']['successStatus']], 'where' => ['res_id = ?'], 'data' => [$resId]]);
+                ResModel::update(
+                    [
+                        'set' => ['status' => $args['data']['successStatus']],
+                        'where' => ['res_id = ?'],
+                        'data' => [$resId]
+                    ]
+                );
                 LogsController::add([
                     'isTech'    => true,
                     'moduleId'  => 'exportSeda',

@@ -1,33 +1,3 @@
-.signatorybook-header {
-    font-size: 30px;
-    background: var(--maarch-color-primary);
-    padding: 10px;
-    color: white;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-
-    &-left {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        flex: none;
-    }
-    &-center {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 1;
-    }
-    &-right {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        flex: none;
-    }
-}
-
 .signatorybook-container {
     display: flex;
     flex-direction: column;
@@ -39,13 +9,18 @@
     flex: 1;
     gap: 10px;
     overflow: hidden;
-    background: #d6d6d6;
+    background: white;
 }
 
 .signatorybook-content {
     flex: 1;
     display: flex;
     gap: 10px;
+}
+
+.signatorybook-small-content {
+    width: 700px;
+    flex: none;
 }
 
 .book-content {
@@ -68,7 +43,7 @@
     height: 95%;
     width: 20px;
     position: absolute;
-    right: 0px;
+    right: 0;
     background: white;
 }
 
@@ -94,43 +69,9 @@
     }
 }
 
-.prev-next-container {
-    display: flex;
-    align-items: center;
-    .prev-button ::ng-deep .mat-button-wrapper,
-    .next-button ::ng-deep .mat-button-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: white;
-    }
-}
-
 .subSubject {
     color: var(--maarch-color-secondary);
     align-self: flex-end;
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
-    transform: scale(2.2);
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-background {
-    transform: scale(2);
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-layout {
-    display: flex;
-    gap: 10px;
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
-    border-color: white;
-    background: white;
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-label {
-    color: white;
 }
 
 .mass-action-count {
@@ -138,4 +79,26 @@
     border-radius: 5px;
     padding: 2px 5px;
     font-weight: bold;
+}
+
+.drawer-res-list, .drawer-stamps-list {
+    ::ng-deep .mat-drawer-inner-container {
+        overflow: hidden !important;
+    }
+}
+
+.loading {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffffb3;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.hide {
+    display: none;
 }

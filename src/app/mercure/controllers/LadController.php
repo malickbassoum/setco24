@@ -17,6 +17,7 @@ namespace Mercure\controllers;
 use Configuration\models\ConfigurationModel;
 use Contact\models\ContactModel;
 use DateTime;
+use Exception;
 use Group\controllers\PrivilegeController;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
@@ -28,7 +29,13 @@ use SrcCore\models\ValidatorModel;
 
 class LadController
 {
-    public function isEnabled(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     */
+    public function isEnabled(Request $request, Response $response): Response
     {
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_mercure']);
         if (empty($configuration)) {
@@ -43,7 +50,14 @@ class LadController
         return $response->withJson(['enabled' => true]);
     }
 
-    public function ladRequest(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function ladRequest(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
 
@@ -72,17 +86,19 @@ class LadController
 
             $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
             if (empty($ladConfiguration)) {
-                return ['errors' => 'LAD configuration file does not exist'];
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'LAD configuration file does not exist'
+                ]);
             }
 
             $ladResult = MwsController::launchLadMws([
                 'encodedResource' => $body['encodedResource'],
-                'filename' => $body['filename']
+                'filename'        => $body['filename']
             ]);
         } else {
             $ladResult = LadController::launchLad([
                 'encodedResource' => $body['encodedResource'],
-                'extension' => $body['extension']
+                'extension'       => $body['extension']
             ]);
         }
 
@@ -93,7 +109,10 @@ class LadController
         return $response->withJson($ladResult);
     }
 
-    private static function generateTestPdf()
+    /**
+     * @return string
+     */
+    private static function generateTestPdf(): string
     {
         $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
         if (file_exists($libPath)) {
@@ -113,14 +132,33 @@ class LadController
         return $filePathOnTmp;
     }
 
-    public function testLad(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function testLad(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_mercure', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_mercure']);
         if (empty($configuration)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Mercure configuration is not enabled']);
+            $data = json_encode([
+                'enabledLad'     => true,
+                'mwsLadPriority' => false,
+                'mws'            => [
+                    'url'            => "",
+                    'login'          => "",
+                    'password'       => "",
+                    'tokenMws'       => "",
+                    'loginMaarch'    => "",
+                    'passwordMaarch' => "",
+                ]
+            ]);
+            ConfigurationModel::create(['value' => $data, 'privilege' => 'admin_mercure']);
         }
 
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
@@ -128,16 +166,28 @@ class LadController
             return $response->withStatus(400)->withJson(['errors' => 'LAD configuration file does not exist']);
         }
 
-        if (!is_dir($ladConfiguration['config']['mercureLadDirectory'])) {
+        $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
+
+        if (!is_dir($mercureLadDirectory)) {
             return $response->withStatus(400)->withJson(['errors' => 'Mercure module directory does not exist']);
         }
 
-        if (!is_file($ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'Mercure5') || !is_executable($ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'Mercure5')) {
-            return $response->withStatus(400)->withJson(['errors' => 'Mercure5 exe is not present in the distribution or is not executable']);
+        if (
+            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5') ||
+            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5')
+        ) {
+            return $response->withStatus(400)->withJson([
+                'errors' => 'Mercure5 exe is not present in the distribution or is not executable'
+            ]);
         }
 
-        if (!is_file($ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'ugrep') || !is_executable($ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'ugrep')) {
-            return $response->withStatus(400)->withJson(['errors' => 'ugrep exe is not present in the distribution or is not executable']);
+        if (
+            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep') ||
+            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep')
+        ) {
+            return $response->withStatus(400)->withJson([
+                'errors' => 'ugrep exe is not present in the distribution or is not executable'
+            ]);
         }
 
         $testFile = LadController::generateTestPdf();
@@ -145,7 +195,7 @@ class LadController
 
         $ladResult = LadController::launchLad([
             'encodedResource' => $encodedResource,
-            'extension' => 'pdf'
+            'extension'       => 'pdf'
         ]);
 
         if (!empty($ladResult['errors'])) {
@@ -155,7 +205,13 @@ class LadController
         return $response->withStatus(204);
     }
 
-    public static function launchLad(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function launchLad(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['encodedResource', 'extension']);
         ValidatorModel::stringType($aArgs, ['encodedResource', 'extension']);
@@ -170,28 +226,35 @@ class LadController
         $tmpPath = $ladConfiguration['config']['mercureLadDirectory'] . '/IN/' . $customId . DIRECTORY_SEPARATOR;
         if (!is_dir($tmpPath)) {
             mkdir($tmpPath, 0777);
-            mkdir($ladConfiguration['config']['mercureLadDirectory'] . '/OUT/' . $customId . DIRECTORY_SEPARATOR, 0777);
+            mkdir(
+                $ladConfiguration['config']['mercureLadDirectory'] . '/OUT/' . $customId . DIRECTORY_SEPARATOR,
+                0777
+            );
         }
 
         $tmpFilename = 'lad' . rand() . '_' . rand();
 
-        $writeFileResult = file_put_contents($tmpPath . $tmpFilename . '.' . $aArgs['extension'], base64_decode($aArgs['encodedResource']));
+        $writeFileResult = file_put_contents(
+            $tmpPath . $tmpFilename . '.' . $aArgs['extension'],
+            base64_decode($aArgs['encodedResource'])
+        );
         if (!$writeFileResult) {
             return ['errors' => 'Document writing error in input directory'];
         }
 
         //Mercure5 fileIn fileOut fileParams
         LogsController::add([
-            'isTech' => true,
-            'moduleId' => 'mercure',
-            'level' => 'INFO',
+            'isTech'    => true,
+            'moduleId'  => 'mercure',
+            'level'     => 'INFO',
             'tableName' => '',
-            'recordId' => '',
+            'recordId'  => '',
             'eventType' => "LAD task",
-            'eventId' => "Launch LAD on file {$tmpPath}{$tmpFilename}.{$aArgs['extension']}"
+            'eventId'   => "Launch LAD on file {$tmpPath}{$tmpFilename}.{$aArgs['extension']}"
         ]);
 
-        $outXmlFilename = $ladConfiguration['config']['mercureLadDirectory'] . '/OUT/' . $customId . DIRECTORY_SEPARATOR . $tmpFilename . '.xml';
+        $outXmlFilename = $ladConfiguration['config']['mercureLadDirectory'] . '/OUT/' .
+            $customId . DIRECTORY_SEPARATOR . $tmpFilename . '.xml';
 
         $command = $ladConfiguration['config']['mercureLadDirectory'] . '/Mercure5 '
             . $tmpPath . $tmpFilename . '.' . $aArgs['extension'] . ' '
@@ -237,8 +300,15 @@ class LadController
                         }
                     }
 
-                    if (!$disabledField && (!array_key_exists($nameAttribute, $aReturn) || empty($aReturn[$nameAttribute]))) {
-                        $aReturn[$nameAttribute] = LadController::normalizeField((string)$field[0], $normalizationRule, $normalizationFormat);
+                    if (
+                        !$disabledField &&
+                        (!array_key_exists($nameAttribute, $aReturn) || empty($aReturn[$nameAttribute]))
+                    ) {
+                        $aReturn[$nameAttribute] = LadController::normalizeField(
+                            (string)$field[0],
+                            $normalizationRule,
+                            $normalizationFormat
+                        );
                     }
                 }
 
@@ -259,7 +329,7 @@ class LadController
             if (is_file($outXmlFilename)) {
                 $outputXml = CoreConfigModel::getXmlLoaded(['path' => $outXmlFilename]);
                 foreach ($outputXml->status as $status) {
-                    if (strpos(strtolower($status), 'quota exceeded') !== false) {
+                    if (str_contains(strtolower($status), 'quota exceeded')) {
                         return ['errors' => 'Number of LAD request exceeded, please contact Maarch'];
                     }
                 }
@@ -267,6 +337,7 @@ class LadController
             $tabErrors = [];
 
             $tagsErrToCheck = [
+                'not found',
                 'error',
                 'permission denied',
                 'sh: 1'
@@ -279,13 +350,14 @@ class LadController
             }
 
             LogsController::add([
-                'isTech' => true,
-                'moduleId' => 'mercure',
-                'level' => 'ERROR',
+                'isTech'    => true,
+                'moduleId'  => 'mercure',
+                'level'     => 'ERROR',
                 'tableName' => '',
-                'recordId' => '',
+                'recordId'  => '',
                 'eventType' => "LAD task",
-                'eventId' => "LAD task error on file {$tmpPath}{$tmpFilename} . {$aArgs['extension']}, return : {$return}, errors : " . implode(",", $tabErrors)
+                'eventId'   => "LAD task error on file {$tmpPath}{$tmpFilename} . {$aArgs['extension']}," .
+                    " return : {$return}, errors : " . implode(",", $tabErrors)
             ]);
             $aReturn = ['errors' => $tabErrors, 'output' => $output, 'return' => $return, 'cmd' => $command];
 
@@ -293,19 +365,25 @@ class LadController
         }
 
         LogsController::add([
-            'isTech' => true,
-            'moduleId' => 'mercure',
-            'level' => 'INFO',
+            'isTech'    => true,
+            'moduleId'  => 'mercure',
+            'level'     => 'INFO',
             'tableName' => '',
-            'recordId' => '',
+            'recordId'  => '',
             'eventType' => "LAD task",
-            'eventId' => "LAD task success on file {$tmpPath}{$tmpFilename} . {$aArgs['extension']}"
+            'eventId'   => "LAD task success on file {$tmpPath}{$tmpFilename} . {$aArgs['extension']}"
         ]);
 
         return $aReturn;
     }
 
-    private static function contains($strToCheck, array $arrTags)
+    /**
+     * @param $strToCheck
+     * @param array $arrTags
+     *
+     * @return bool
+     */
+    private static function contains($strToCheck, array $arrTags): bool
     {
         foreach ($arrTags as $tag) {
             if (stripos($strToCheck, $tag) !== false) {
@@ -315,7 +393,14 @@ class LadController
         return false;
     }
 
-    private static function normalizeField($fieldContent, $normalizationRule, $normalizationFormat = null)
+    /**
+     * @param $fieldContent
+     * @param $normalizationRule
+     * @param $normalizationFormat
+     * @return string
+     * @throws Exception
+     */
+    private static function normalizeField($fieldContent, $normalizationRule, $normalizationFormat = null): string
     {
         switch ($normalizationRule) {
             case 'DATE':
@@ -329,7 +414,14 @@ class LadController
         return $result;
     }
 
-    public static function getContactsIndexationState(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public static function getContactsIndexationState(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_mercure', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -344,8 +436,8 @@ class LadController
         $customId = CoreConfigModel::getCustomId();
         $indexedContacts = ContactModel::get([
             'select' => ['COUNT(*)'],
-            'where' => ['lad_indexation = ? '],
-            'data' => [true]
+            'where'  => ['lad_indexation = ? '],
+            'data'   => [true]
         ]);
         $countIndexedContacts = (int)$indexedContacts[0]['count'];
 
@@ -354,7 +446,8 @@ class LadController
         ]);
         $countAllContacts = (int)$allContacts[0]['count'];
 
-        $lexDirectory = $ladConfiguration['config']['mercureLadDirectory'] . "/Lexiques/ContactsLexiques" . DIRECTORY_SEPARATOR . $customId;
+        $lexDirectory = $ladConfiguration['config']['mercureLadDirectory'] .
+            "/Lexiques/ContactsLexiques" . DIRECTORY_SEPARATOR . $customId;
         if (is_file($lexDirectory . DIRECTORY_SEPARATOR . "lastindexation.flag")) {
             $flagFile = fopen($lexDirectory . DIRECTORY_SEPARATOR . "lastindexation.flag", "r");
             if ($flagFile === false) {
@@ -368,14 +461,21 @@ class LadController
         }
 
         return $response->withJson([
-            'dateIndexation' => $dateIndexation,
-            'countIndexedContacts' => $countIndexedContacts,
-            'countAllContacts' => $countAllContacts,
+            'dateIndexation'        => $dateIndexation,
+            'countIndexedContacts'  => $countIndexedContacts,
+            'countAllContacts'      => $countAllContacts,
             'pctIndexationContacts' => ($countIndexedContacts * 100) / $countAllContacts,
         ]);
     }
 
-    private static function normalizeDate($content, $format)
+    /**
+     * @param string $content
+     * @param string $format
+     *
+     * @return string
+     * @throws Exception
+     */
+    private static function normalizeDate(string $content, string $format): string
     {
         $result = strtolower($content);
         $result = str_replace(" ", "", $result);
@@ -392,34 +492,206 @@ class LadController
         return $date->format($format);
     }
 
-    private static function getElementsDate($dateString)
+    /**
+     * @param string $dateString
+     *
+     * @return array|false
+     */
+    private static function getElementsDate(string $dateString): array|false
     {
-        //$strPattern = "([0-9]|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|premier|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze)\s?\.?\\?\/?-?_?(12|11|10|09|08|07|06|05|04|03|02|01|décembre|decembre|novembre|octobre|septembre|aout|août|juillet|juin|mai|avril|mars|fevrier|février|janvier)\s?\.?\\?\/?-?_?(20[0-9][0-9])";
-        $strPattern = "/([0-9]|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|premier|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze)\s?\.?\\\\?\/?-?_?(12|11|10|09|08|07|06|05|04|03|02|01|décembre|decembre|novembre|octobre|septembre|aout|août|juillet|juin|mai|avril|mars|fevrier|février|janvier)\s?\.?\\\\?\/?-?_?(20[0-9][0-9])/m";
+        $strPattern = "/([0-9]|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|" .
+            "21|22|23|24|25|26|27|28|29|30|31|premier|un|deux|trois|quatre|cinq|" .
+            "six|sept|huit|neuf|dix|onze)\s?\.?\\?\/?-?_?(12|11|10|09|08|07|06|" .
+            "05|04|03|02|01|décembre|decembre|novembre|octobre|septembre|aout|" .
+            "août|juillet|juin|mai|avril|mars|fevrier|février|janvier)\s?\.?\\?\/?-?_?" .
+            "(20[0-9][0-9])/m";
         preg_match_all($strPattern, $dateString, $matches, PREG_SET_ORDER, 0);
 
-        $dateElements = [];
-        if (isset($matches[0][1]) && !empty($matches[0][1])) {
-            $dateElements['day'] = $matches[0][1];
-            $dateElements['month'] = $matches[0][2];
-            $dateElements['year'] = $matches[0][3];
-            return $dateElements;
+        if (!empty($matches[0]) && isset($matches[0][1], $matches[0][2], $matches[0][3])) {
+            return [
+                'day'   => $matches[0][1],
+                'month' => $matches[0][2],
+                'year'  => $matches[0][3],
+            ];
         }
         return false;
     }
 
-    private static function stripAccents($content)
+    /**
+     * Remove accents from a string.
+     *
+     * @param string $content The input string from which to strip accents.
+     *
+     * @return string The string with accents removed.
+     */
+    private static function stripAccents(string $content): string
     {
-        $search = array('À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'à', 'á', 'â', 'ã', 'ä', 'å', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ð', 'ò', 'ó', 'ô', 'õ', 'ö', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ');
-        $replace = array('A', 'A', 'A', 'A', 'A', 'A', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 'a', 'a', 'a', 'a', 'a', 'a', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y');
+        $search = [
+            'À',
+            'Á',
+            'Â',
+            'Ã',
+            'Ä',
+            'Å',
+            'Ç',
+            'È',
+            'É',
+            'Ê',
+            'Ë',
+            'Ì',
+            'Í',
+            'Î',
+            'Ï',
+            'Ò',
+            'Ó',
+            'Ô',
+            'Õ',
+            'Ö',
+            'Ù',
+            'Ú',
+            'Û',
+            'Ü',
+            'Ý',
+            'à',
+            'á',
+            'â',
+            'ã',
+            'ä',
+            'å',
+            'ç',
+            'è',
+            'é',
+            'ê',
+            'ë',
+            'ì',
+            'í',
+            'î',
+            'ï',
+            'ð',
+            'ò',
+            'ó',
+            'ô',
+            'õ',
+            'ö',
+            'ù',
+            'ú',
+            'û',
+            'ü',
+            'ý',
+            'ÿ'
+        ];
+        $replace = [
+            'A',
+            'A',
+            'A',
+            'A',
+            'A',
+            'A',
+            'C',
+            'E',
+            'E',
+            'E',
+            'E',
+            'I',
+            'I',
+            'I',
+            'I',
+            'O',
+            'O',
+            'O',
+            'O',
+            'O',
+            'U',
+            'U',
+            'U',
+            'U',
+            'Y',
+            'a',
+            'a',
+            'a',
+            'a',
+            'a',
+            'a',
+            'c',
+            'e',
+            'e',
+            'e',
+            'e',
+            'i',
+            'i',
+            'i',
+            'i',
+            'o',
+            'o',
+            'o',
+            'o',
+            'o',
+            'o',
+            'u',
+            'u',
+            'u',
+            'u',
+            'y',
+            'y'
+        ];
 
         return str_replace($search, $replace, $content);
     }
 
-    private static function replaceMonth($dateString)
+    /**
+     * @param string $dateString
+     * @return string
+     */
+    private static function replaceMonth(string $dateString): string
     {
-        $search = array('janvier', 'janv', 'fevrier', 'fev', 'mars', 'mar', 'avril', 'avr', 'mai', 'juin', 'juillet', 'juil', 'aout', 'aou', 'septembre', 'sept', 'octobre', 'oct', 'novembre', 'nov', 'decembre', 'dec');
-        $replace = array('01', '01', '02', '02', '03', '03', '04', '04', '05', '06', '07', '07', '08', '08', '09', '09', '10', '10', '11', '11', '12', '12');
+        $search = [
+            'janvier',
+            'janv',
+            'fevrier',
+            'fev',
+            'mars',
+            'mar',
+            'avril',
+            'avr',
+            'mai',
+            'juin',
+            'juillet',
+            'juil',
+            'aout',
+            'aou',
+            'septembre',
+            'sept',
+            'octobre',
+            'oct',
+            'novembre',
+            'nov',
+            'decembre',
+            'dec'
+        ];
+        $replace = [
+            '01',
+            '01',
+            '02',
+            '02',
+            '03',
+            '03',
+            '04',
+            '04',
+            '05',
+            '06',
+            '07',
+            '07',
+            '08',
+            '08',
+            '09',
+            '09',
+            '10',
+            '10',
+            '11',
+            '11',
+            '12',
+            '12'
+        ];
 
         return str_replace($search, $replace, $dateString);
     }

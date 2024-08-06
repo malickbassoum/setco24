@@ -19,7 +19,7 @@
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <div *ngIf="action.is_system === true" class="alert alert-danger" role="alert">
-                        <b>{{'lang.isSytemAction' | translate}} !</b> {{'lang.doNotModifyUnlessExpert' | translate}}
+                        <b>{{'lang.isSystemAction' | translate}} !</b> {{'lang.doNotModifyUnlessExpert' | translate}}
                     </div>
                     <form class="form-horizontal" (ngSubmit)="onSubmit()" #actionsFormUp="ngForm">
                         <div class="form-group">
@@ -227,7 +227,7 @@
                                             <div class="action-admin-input-form action-admin-contact-form">
                                                 <app-contact-autocomplete [id]="fieldItemValue.id"
                                                     style="width:100%;"
-                                                    [control]="fieldItemValue.formControl"
+                                                    [controlAutocomplete]="fieldItemValue.formControl"
                                                     (afterContactSelected)="selectedContact($event, fieldItemValue)"
                                                     (removeContactEvent)="removeContactEvent($event, fieldItemValue)">
                                                 </app-contact-autocomplete>
@@ -244,7 +244,7 @@
                                                 <div class="action-admin-input-form action-admin-banauto-form">
                                                     <app-address-ban-input [id]="fieldItemValue.id"
                                                     style="width:100%;"
-                                                    [control]="fieldItemValue.formControl"
+                                                    [controlAutocomplete]="fieldItemValue.formControl"
                                                     (afterAddressBanSelected)="selectedAddressBan($event, fieldItemValue)"
                                                     (removeAddressBanEvent)="removeAddressBanEvent($event, fieldItemValue)">
                                                 </app-address-ban-input>

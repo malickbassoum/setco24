@@ -1,26 +1,33 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { catchError, filter, map, of, tap } from 'rxjs';
+import { filter, tap } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
-import { StampInterface } from '@models/signature-book.model';
-
 import { Attachment } from '@models/attachment.model';
 import { MessageActionInterface } from '@models/actions.model';
+import { SignatureBookService } from './signature-book.service';
+import { ResourcesListComponent } from './resourcesList/resources-list.component';
+import { TranslateService } from '@ngx-translate/core';
+import { FunctionsService } from '@service/functions.service';
+import { UserStampInterface } from '@models/user-stamp.model';
+import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
 
 @Component({
     templateUrl: 'signature-book.component.html',
-    styleUrls: ['signature-book.component.scss'],
+    styleUrls: ['signature-book.component.scss']
 })
-export class SignatureBookComponent implements OnInit, OnDestroy {
+export class SignatureBookComponent implements OnDestroy {
 
     @ViewChild('drawerStamps', { static: true }) stampsPanel: MatDrawer;
+    @ViewChild('drawerResList', { static: false }) drawerResList: MatDrawer;
+    @ViewChild('resourcesList', { static: false }) resourcesList: ResourcesListComponent;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
+    loading: boolean = true;
 
     resId: number = 0;
     basketId: number;
@@ -31,91 +38,116 @@ export class SignatureBookComponent implements OnInit, OnDestroy {
     docsToSign: Attachment[] = [];
 
     subscription: Subscription;
-    defaultStamp: StampInterface;
+    defaultUserStamp: UserStampInterface;
+
+    processActionSubscription: Subscription;
+
+    canGoToNext: boolean = false;
+    canGoToPrevious: boolean = false;
+    hidePanel: boolean = true;
 
     constructor(
         public http: HttpClient,
+        public signatureBookService: SignatureBookService,
+        public translate: TranslateService,
+        public functions: FunctionsService,
         private route: ActivatedRoute,
         private router: Router,
         private notify: NotificationService,
         private actionsService: ActionsService,
-        private actionService: ActionsService
     ) {
+
+        this.initParams();
+
         this.subscription = this.actionsService.catchActionWithData().pipe(
             filter((data: MessageActionInterface) => data.id === 'selectedStamp'),
             tap(() => {
-                this.stampsPanel.close();
-                this.notify.success('apposition de la griffe!');
+                this.stampsPanel?.close();
             })
         ).subscribe();
+
+        // Event after process action
+        this.processActionSubscription = this.actionsService.catchAction().subscribe(() => {
+            this.processAfterAction();
+        });
     }
 
     @HostListener('window:unload', [ '$event' ])
     async unloadHandler(): Promise<void> {
         this.unlockResource();
+        this.signatureBookService.resetSelection();
     }
 
-    async ngOnInit(): Promise<void> {
-        await this.initParams();
+    initParams(): void {
+        this.route.params.subscribe(async params => {
+            this.resetValues();
 
-        if (this.resId !== undefined) {
-            this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
-            await this.initDocuments();
-        } else {
-            this.router.navigate(['/home']);
-        }
-    }
+            this.resId = parseInt(params['resId']);
+            this.basketId = parseInt(params['basketId']);
+            this.groupId = parseInt(params['groupId']);
+            this.userId = parseInt(params['userId']);
 
-    initParams(): Promise<boolean> {
-        return new Promise((resolve) => {
-            this.route.params.subscribe(params => {
-                this.resId = params['resId'];
-                this.basketId = params['basketId'];
-                this.groupId = params['groupId'];
-                this.userId = params['userId'];
-                resolve(true);
-            });
+            if (!this.signatureBookService.config.isNewInternalParaph) {
+                this.router.navigate([`/signatureBook/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${this.resId}`]);
+                return;
+            }
+
+            if (this.resId !== undefined) {
+                this.actionsService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                this.setNextPrev();
+                await this.initDocuments();
+            } else {
+                this.router.navigate(['/home']);
+            }
         });
     }
 
-    initDocuments(): Promise<boolean> {
-        return new Promise((resolve) => {
-            this.http.get(`../rest/signatureBook/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${this.resId}`).pipe(
-                map((data: any) => {
-                    const attachments = data.attachments.map((attachment: any) => new Attachment({
-                        resId: attachment.res_id,
-                        resIdMaster: attachment?.isResource ? null : attachment.res_id,
-                        canConvert: attachment.isConverted,
-                        canDelete: attachment.canDelete,
-                        canUpdate: attachment.canModify,
-                        chrono: attachment.alt_identifier ?? attachment.identifier ?? null,
-                        creationDate: attachment.creation_date ?? null,
-                        title: attachment.title,
-                        typeLabel: attachment.attachment_type,
-                        sign: attachment.sign ?? false
-                    }));
-                    return attachments;
-                }),
-                tap((attachments: Attachment[]) => {
-                    // Filter attachments based on the "sign" property, which is set to True and mapped to the "docsToSign" array
-                    this.docsToSign = attachments.filter((attachment) => attachment.sign);
+    setNextPrev() {
+        const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
+        this.canGoToNext = this.signatureBookService.resourcesListIds[index + 1] !== undefined;
+        this.canGoToPrevious = this.signatureBookService.resourcesListIds[index - 1] !== undefined;
+    }
 
-                    // Filter attachments based on the "sign" property, which is set to False and mapped to the "attachments" array
-                    this.attachments = attachments.filter((attachment) => !attachment.sign);
+    resetValues(): void {
+        this.loading = true;
+        this.loadingDocsToSign = true;
+        this.loadingAttachments = true;
 
-                    this.loadingAttachments = false;
-                    this.loadingDocsToSign = false;
+        this.attachments = [];
+        this.signatureBookService.docsToSign = [];
 
-                    resolve(true);
-                }),
+        this.subscription?.unsubscribe();
+    }
 
-                catchError((err: any) => {
-                    this.notify.handleErrors(err);
-                    resolve(false);
-                    return of(false);
-                })
-            ).subscribe();
+    async initDocuments(): Promise<void>{
+        await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
+            this.signatureBookService.canUpdateResources = data.canUpdateResources;
+
+            this.signatureBookService.selectedAttachment = new SelectedAttachment();
+            this.signatureBookService.selectedDocToSign = new SelectedAttachment();
+
+            if (data.resourcesAttached.length > 0) {
+                this.signatureBookService.toolBarActive = false;
+                this.signatureBookService.selectedAttachment.index = 0;
+                this.signatureBookService.selectedAttachment.attachment = data.resourcesAttached[0];
+            } else {
+                this.signatureBookService.toolBarActive = true;
+            }
+            if (data.resourcesToSign.length > 0) {
+                this.signatureBookService.selectedDocToSign.index = 0;
+                this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
+            }
+            this.signatureBookService.docsToSign = data.resourcesToSign;
+            this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
+            this.attachments = data.resourcesAttached;
+            this.loadingAttachments = false;
+            this.loadingDocsToSign = false;
+            this.loading = false;
         });
+    }
+
+    processAfterAction() {
+        this.backToBasket();
     }
 
     backToBasket(): void {
@@ -126,11 +158,28 @@ export class SignatureBookComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
+        this.processActionSubscription.unsubscribe();
         this.unlockResource();
+        this.signatureBookService.resetSelection();
     }
 
     async unlockResource(): Promise<void> {
-        this.actionService.stopRefreshResourceLock();
-        await this.actionService.unlockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+        const path = '/basketList/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId;
+        this.actionsService.stopRefreshResourceLock();
+        await this.actionsService.unlockResource(this.userId, this.groupId, this.basketId, [this.resId], path);
+    }
+
+    openResListPanel() {
+        setTimeout(() => {
+            this.drawerResList.open();
+        }, 300);
+    }
+
+    showPanelContent() {
+        this.resourcesList.initViewPort();
+    }
+
+    docsToSignUpdated(updatedDocsToSign: Attachment[]): void {
+        this.docsToSign = updatedDocsToSign;
     }
 }

@@ -14,34 +14,47 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook;
 
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\WebhookValidation;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\ResourceAlreadySignProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\IdParapheurIsMissingProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdMasterNotCorrespondingProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
-use MaarchCourrier\User\Domain\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
 class WebhookValidationTest extends TestCase
 {
-    private ResourceToSignRepositoryMock $resourceToSignRepositoryMock;
+    private AttachmentRepositoryMock $attachmentRepositoryMock;
+    private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private WebhookValidation $webhookValidation;
     private UserRepositoryMock $userRepositoryMock;
     private array $bodySentByMP = [
         'identifier'     => 'TDy3w2zAOM41M216',
         'signatureState' => [
-            'error'       => '',
-            'state'       => 'VAL',
-            'message'     => '',
-            'updatedDate' => "2024-03-01T13:19:59+01:00"
+            'error'               => '',
+            'state'               => 'VAL',
+            'message'             => '',
+            'updatedDate'         => "2024-03-01T13:19:59+01:00",
+            'hasDigitalSignature' => "true",
+            'hasStampSignature'   => "true"
         ],
-        'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQiOjE1OSwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
+        'payload'        => [
+            'idParapheur' => 30
+        ],
+        'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQi
+                             OjE1OSwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
         'retrieveDocUri' => "http://10.1.5.12/maarch-parapheur-api/rest/documents/11/content?mode=base64&type=esign"
     ];
 
@@ -50,15 +63,55 @@ class WebhookValidationTest extends TestCase
         'userSerialId' => 10
     ];
 
+
     protected function setUp(): void
     {
-        $this->resourceToSignRepositoryMock = new ResourceToSignRepositoryMock();
+        $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+
         $this->userRepositoryMock = new UserRepositoryMock();
         $currentUserInformationsMock = new CurrentUserInformationsMock();
 
         $this->webhookValidation = new WebhookValidation(
-            $this->resourceToSignRepositoryMock, $this->userRepositoryMock, $currentUserInformationsMock
+            $this->attachmentRepositoryMock,
+            $this->mainResourceRepositoryMock,
+            $this->userRepositoryMock,
+            $currentUserInformationsMock
         );
+
+        $this->user = new User();
+        $this->user->setId(1);
+
+        $document = (new Document())
+            ->setFileName('the-file.pdf')
+            ->setFileExtension('pdf');
+
+        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+            ->setResId(100)
+            ->setSubject('Courrier Test')
+            ->setTypist($this->user)
+            ->setChrono('MAARCH/2024/1')
+            ->setDocument($document);
+
+        $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+    }
+
+    private function makeAttachment(Document $document) : Attachment
+    {
+        $signableAttachmentType = (new AttachmentType())
+            ->setType('response_project')
+            ->setLabel('Projet de réponse')
+            ->setSignable(true);
+
+        return (new Attachment())
+            ->setChrono('MAARCH/2024D/1000')
+            ->setTitle('PDF_Reponse_blocsignature')
+            ->setTypist($this->user)
+            ->setRecipientId(6)
+            ->setRecipientType('contact')
+            ->setRelation(1)
+            ->setExternalDocumentId(20)
+            ->setType($signableAttachmentType);
     }
 
     protected function tearDown(): void
@@ -66,25 +119,30 @@ class WebhookValidationTest extends TestCase
         $this->bodySentByMP = [
             'identifier'     => 'TDy3w2zAOM41M216',
             'signatureState' => [
-                'error'       => '',
-                'state'       => 'VAL',
-                'message'     => '',
-                'updatedDate' => null
+                'error'               => '',
+                'state'               => 'VAL',
+                'message'             => '',
+                'updatedDate'         => "2024-03-01T13:19:59+01:00",
+                'hasDigitalSignature' => "true",
+                'hasStampSignature'   => "true"
             ],
-            'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQiOjE1OSwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
+            'payload'        => [
+                'idParapheur' => 30
+            ],
+            'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQiOjE1O
+                                 SwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
             'retrieveDocUri' => "http://10.1.5.12/maarch-parapheur-api/rest/documents/11/content?mode=base64&type=esign"
         ];
 
-        $this->resourceToSignRepositoryMock->attachmentNotExists = false;
-        $this->resourceToSignRepositoryMock->resourceAlreadySigned = false;
-        $this->resourceToSignRepositoryMock->resIdConcordingWithResIdMaster = true;
+
+        $this->attachmentRepositoryMock->attachmentNotExists = false;
+        $this->attachmentRepositoryMock->resIdConcordingWithResIdMaster = true;
     }
 
 
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -102,12 +160,13 @@ class WebhookValidationTest extends TestCase
         $this->assertSame($signedResource->getResIdSigned(), $this->decodedToken['resId']);
         $this->assertSame($signedResource->getResIdMaster(), $this->decodedToken['resIdMaster']);
         $this->assertSame($signedResource->getStatus(), $this->bodySentByMP['signatureState']['state']);
+        $this->assertTrue($signedResource->getHasDigitalSignature());
+        $this->assertTrue($signedResource->getHasStampSignature());
     }
 
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -123,7 +182,6 @@ class WebhookValidationTest extends TestCase
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -139,7 +197,6 @@ class WebhookValidationTest extends TestCase
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -153,55 +210,14 @@ class WebhookValidationTest extends TestCase
             'userSerialId' => 10
         ];
 
-        $this->resourceToSignRepositoryMock->resIdConcordingWithResIdMaster = false;
+        $this->attachmentRepositoryMock->resIdConcordingWithResIdMaster = false;
 
         $this->expectException(ResourceIdMasterNotCorrespondingProblem::class);
         $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
     }
 
     /**
-     * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
-     * @throws ResourceIdEmptyProblem
-     * @throws ResourceIdMasterNotCorrespondingProblem
-     * @throws RetrieveDocumentUrlEmptyProblem
-     * @throws UserDoesNotExistProblem
-     */
-    public function testValidationErrorIfResourceIsAlreadySigned(): void
-    {
-        $this->resourceToSignRepositoryMock->resourceAlreadySigned = true;
-
-        $this->expectException(ResourceAlreadySignProblem::class);
-        $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
-    }
-
-    /**
-     * @throws AttachmentOutOfPerimeterProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
-     * @throws ResourceIdEmptyProblem
-     * @throws ResourceIdMasterNotCorrespondingProblem
-     * @throws RetrieveDocumentUrlEmptyProblem
-     * @throws UserDoesNotExistProblem
-     */
-    public function testValidationErrorIfAttachmentAlreadySigned(): void
-    {
-        $this->decodedToken = [
-            'resId'        => 159,
-            'resIdMaster'  => 75,
-            'userSerialId' => 10
-        ];
-
-        $this->resourceToSignRepositoryMock->resourceAlreadySigned = true;
-
-        $this->expectException(ResourceAlreadySignProblem::class);
-        $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
-    }
-
-    /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws UserDoesNotExistProblem
@@ -215,7 +231,7 @@ class WebhookValidationTest extends TestCase
             'userSerialId' => 10
         ];
 
-        $this->resourceToSignRepositoryMock->attachmentNotExists = true;
+        $this->attachmentRepositoryMock->attachmentNotExists = true;
 
         $this->expectException(AttachmentOutOfPerimeterProblem::class);
         $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
@@ -225,7 +241,6 @@ class WebhookValidationTest extends TestCase
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws ResourceIdEmptyProblem
-     * @throws ResourceAlreadySignProblem
      * @throws RetrieveDocumentUrlEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      */
@@ -239,7 +254,6 @@ class WebhookValidationTest extends TestCase
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws ResourceIdEmptyProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws UserDoesNotExistProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -248,6 +262,22 @@ class WebhookValidationTest extends TestCase
     {
         unset($this->bodySentByMP['token']);
         $this->expectException(CurrentTokenIsNotFoundProblem::class);
+        $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentOutOfPerimeterProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws ResourceIdEmptyProblem
+     * @throws ResourceIdMasterNotCorrespondingProblem
+     * @throws RetrieveDocumentUrlEmptyProblem
+     * @throws UserDoesNotExistProblem
+     */
+    public function testValidationErrorIfIdParapheurIsNotSet(): void
+    {
+        unset($this->bodySentByMP['payload']['idParapheur']);
+        $this->expectException(IdParapheurIsMissingProblem::class);
         $this->webhookValidation->validateAndCreateResource($this->bodySentByMP, $this->decodedToken);
     }
 }

@@ -46,7 +46,7 @@ abstract class UserBasketPreferenceModelAbstract
                 'group_serial_id'   => $aArgs['groupSerialId'],
                 'basket_id'         => $aArgs['basketId'],
                 'display'           => $aArgs['display'],
-                'color'             => $aArgs['color']
+                'color'             => $aArgs['color'] ?? null
             ]
         ]);
 

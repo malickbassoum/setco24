@@ -19,16 +19,47 @@ use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
 {
     public bool $signedVersionCreate = false;
-    public bool $attachmentUpdated = false;
+    public bool $resourceUpdated = false;
+    public bool $resourceNotExists = false;
     public bool $attachmentNotExists = false;
     public bool $resourceAlreadySigned = false;
-    public bool $resIdConcordingWithResIdMaster = true;
+    public bool $newVersionResourceSet = false;
+    public int $numNewVersionResource = 0;
+
+    public array $resourceInformations = [
+        'version'      => 1,
+        'external_id'  => '{}',
+        'format'       => 'docx',
+        'docserver_id' => 'FASTHD_MAN',
+        'path'         => '2024/06/001',
+        'filename'     => 'toto.docx',
+        'fingerprint'  => '123456azerty',
+        'filesize'     => '123456',
+    ];
+
+    public array $attachmentInformations = [
+        'res_id_master'   => 100,
+        'title'           => 'PDF_Reponse_blocsignature',
+        'typist'          => 19,
+        'identifier'      => 'MAARCH/2024D/1000',
+        'recipient_id'    => 6,
+        'recipient_type'  => 'contact',
+        'format'          => 'pdf',
+        'status'          => 'TRA',
+        'origin'          => null,
+        'origin_id'       => null,
+        'relation'        => 1,
+        'attachment_type' => 'response_project',
+        'external_id'     => '{"internalParapheur":20}',
+        'external_state'  => '{"hasDigitalSignature":true,"hasStampSignature":true}'
+    ];
 
     public function getResourceInformations(int $resId): array
     {
-        return [
-            'version' => 1
-        ];
+        if ($this->resourceNotExists) {
+            return [];
+        }
+        return $this->resourceInformations;
     }
 
     public function getAttachmentInformations(int $resId): array
@@ -37,25 +68,14 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
             return [];
         }
 
-        return [
-            'res_id_master'  => 100,
-            'title'          => 'PDF_Reponse_blocsignature',
-            'typist'         => 19,
-            'identifier'     => 'MAARCH/2024D/1000',
-            'recipient_id'   => 6,
-            'recipient_type' => 'contact',
-            'format'         => 'pdf'
-        ];
+        return $this->attachmentInformations;
     }
 
     public function createSignVersionForResource(int $resId, array $storeInformations): void
     {
-        $this->signedVersionCreate = true;
-    }
+        $this->numNewVersionResource = 1;
 
-    public function updateAttachementStatus(int $resId): void
-    {
-        $this->attachmentUpdated = true;
+        $this->signedVersionCreate = true;
     }
 
     public function isResourceSigned(int $resId): bool
@@ -68,8 +88,22 @@ class ResourceToSignRepositoryMock implements ResourceToSignRepositoryInterface
         return $this->resourceAlreadySigned;
     }
 
-    public function checkConcordanceResIdAndResIdMaster(int $resId, int $resIdMaster): bool
+
+    public function setResourceExternalId(int $resId, int $parapheurDocumentId): void
     {
-        return $this->resIdConcordingWithResIdMaster;
+        $this->resourceUpdated = true;
+    }
+
+    public function createIntermediateSignedVersionForResource(int $resId, array $storeInformations): void
+    {
+        $this->newVersionResourceSet = true;
+        $this->numNewVersionResource = $this->resourceInformations['version'] + 1;
+    }
+
+    public function setResourceInformations(int $resId, array $setValues): void
+    {
+        foreach ($setValues as $key => $value) {
+            $this->resourceInformations[$key] = $value;
+        }
     }
 }

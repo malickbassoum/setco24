@@ -122,7 +122,7 @@ export class DiffusionsListComponent implements OnInit {
         if (this.resId !== null && this.resId != 0 && this.target !== 'redirect') {
             this.loadListinstance(this.resId);
         } else if (((this.resId === null || this.resId == 0) && !this.functions.empty(this.entityId)) && this.customDiffusion.length === 0) {
-            this.loadListModel(this.entityId, false, this.selfDest);
+            this.loadListModel(this.entityId, this.selfDest);
         } else if (this.customDiffusion.length > 0) {
             this.loadCustomDiffusion();
         }
@@ -170,7 +170,7 @@ export class DiffusionsListComponent implements OnInit {
         }
     }
 
-    async loadListModel(entityId: number, destResource: boolean = false, destCurrentUser: boolean = false) {
+    async loadListModel(entityId: number, destCurrentUser: boolean = false) {
         this.loading = true;
         this.currentEntityId = entityId;
         this.userDestList = [];
@@ -237,7 +237,7 @@ export class DiffusionsListComponent implements OnInit {
     }
 
     getListModel(entityId: number) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/listTemplates/entities/${entityId}?type=diffusionList`).pipe(
                 map((data: any) => {
                     data.listTemplates = data.listTemplates.map((item: any) => item.items.map((item: any) => {
@@ -270,7 +270,7 @@ export class DiffusionsListComponent implements OnInit {
     }
 
     getListinstance(resId: number) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             if (resId != 0) {
                 this.http.get(`../rest/resources/${resId}/listInstance`).pipe(
                     map((data: any) => {
@@ -341,9 +341,9 @@ export class DiffusionsListComponent implements OnInit {
         this.listinstanceClone = JSON.parse(JSON.stringify(this.getCurrentListinstance()));
     }
 
-    saveListinstance() {
-        if (!this.hasEmptyDest()) {
-            return new Promise((resolve, reject) => {
+    saveListinstance(): Promise<boolean> {
+        return new Promise((resolve) => {
+            if (!this.hasEmptyDest()) {
                 const listInstance: any[] = [
                     {
                         resId: this.resId,
@@ -354,6 +354,7 @@ export class DiffusionsListComponent implements OnInit {
                     tap((data: any) => {
                         if (data && data.errors != null) {
                             this.notify.error(data.errors);
+                            resolve(false);
                         } else {
                             this.listinstanceClone = JSON.parse(JSON.stringify(this.getCurrentListinstance()));
                             this.notify.success(this.translate.instant('lang.diffusionListUpdated'));
@@ -362,17 +363,19 @@ export class DiffusionsListComponent implements OnInit {
                     }),
                     catchError((err: any) => {
                         this.notify.handleErrors(err);
+                        resolve(false);
                         return of(false);
                     })
                 ).subscribe();
-            });
-        } else {
-            this.notify.error(this.translate.instant('lang.noDest'));
-        }
+            } else {
+                this.notify.error(this.translate.instant('lang.noDest'));
+                resolve(false);
+            }
+        });
     }
 
     initRoles() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/roles?context=${this.target}`).pipe(
                 map((data: any) => {
                     this.keepDiffusionRoleInOutgoingIndexation = data.parameters['keepDiffusionRoleInOutgoingIndexation'];
@@ -520,7 +523,7 @@ export class DiffusionsListComponent implements OnInit {
     }
 
     isUserInCurrentEntity(userId: number) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.http.get(`../rest/entities/${this.currentEntityId}/users`).pipe(
                 tap((data: any) => {
                     const state = data.users.filter((user: any) => user.id === userId).length > 0;
@@ -631,9 +634,9 @@ export class DiffusionsListComponent implements OnInit {
     }
 
     changeUserRole(user: any, oldRole: any, newRole: any) {
-        let indexFound: number;
 
-        indexFound = this.diffList[oldRole.id].items.map((item: any) => item.itemSerialId).indexOf(user.itemSerialId);
+        const indexFound: number = this.diffList[oldRole.id].items.map((item: any) => item.itemSerialId).indexOf(user.itemSerialId);
+
         if (indexFound > -1) {
             this.diffList[oldRole.id].items.splice(indexFound, 1);
         }

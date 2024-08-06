@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from './header.service';
 import { FunctionsService } from './functions.service';
+import { PluginManagerService } from "@service/plugin-manager.service";
 
 interface Menu {
     'id': string; // identifier
@@ -483,6 +484,12 @@ export class PrivilegeService {
             'unit': 'visaWorkflow'
         },
         {
+            'id': 'download_proof_file',
+            'label': 'lang.downloadProof',
+            'comment': 'lang.downloadProofDesc',
+            'unit': 'visaWorkflow'
+        },
+        {
             'id': 'print_folder_doc',
             'label': 'lang.printFolderDoc',
             'comment': 'lang.printFolderDoc',
@@ -579,6 +586,13 @@ export class PrivilegeService {
             'comment': 'lang.updateResourcesOnlyInVisaWorkflow',
             'unit': 'resources'
         }
+        ,
+        {
+            'id': 'ragtime_plugin',
+            'label': 'lang.activateRagtime',
+            'comment': 'lang.activateRagtime',
+            'unit': 'application'
+        }
     ];
 
     private menus: Menu[] = [
@@ -650,7 +664,8 @@ export class PrivilegeService {
     constructor(
         public translate: TranslateService,
         public headerService: HeaderService,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        private pluginManagerService: PluginManagerService
     ) { }
 
     getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard') {
@@ -689,12 +704,12 @@ export class PrivilegeService {
     }
 
     getUnitsPrivileges(): Array<string> {
-        return this.privileges.map(elem => elem.unit).filter((elem, pos, arr) => arr.indexOf(elem) === pos);
+        return this.getActivePrivileges().map(elem => elem.unit).filter((elem, pos, arr) => arr.indexOf(elem) === pos);
     }
 
 
     getPrivilegesByUnit(unit: string): Array<Privilege> {
-        return this.privileges.filter(elem => elem.unit === unit);
+        return this.getActivePrivileges().filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1).filter(elem => elem.unit === unit);
     }
 
     getMenus(ids: string[] = null): Array<Menu> {
@@ -824,13 +839,13 @@ export class PrivilegeService {
     }
 
     hasCurrentUserPrivilege(privilegeId: string) {
-        let privileges: any[] = [];
+        let privileges: any[];
         if (!this.functions.empty(this.headerService.user.privileges[0]?.service_id)) {
             privileges = this.headerService.user.privileges.map((privilege: any) => privilege.service_id);
         } else {
             privileges = this.headerService.user.privileges;
         }
-        return privileges.indexOf(privilegeId) > -1;
+        return privileges.filter((privilegeId) => this.getExcludePrivilege(true,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
     private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string) {
@@ -842,6 +857,13 @@ export class PrivilegeService {
         if (authMode !== 'standard') {
             excludePriv.push('admin_password_rules');
         }
+        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime')) {
+            excludePriv.push('ragtime_plugin');
+        }
         return excludePriv;
+    }
+
+    private getActivePrivileges(): Privilege[] {
+        return this.privileges.filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1);
     }
 }

@@ -14,8 +14,9 @@
 
 namespace Convert\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use ContentManagement\controllers\OnlyOfficeController;
@@ -23,20 +24,33 @@ use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
+use Exception;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
-// phpcs:ignore
-ConvertPdfScript::launchConvert($argv);
+
+// phpcs:disable
+try {
+    ConvertPdfScript::launchConvert($argv);
+} catch (Exception $e) {
+    echo "[ConvertPdfScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class ConvertPdfScript
 {
-    public static function initalize($args)
+    /**
+     * @param array $args
+     *
+     * @return array
+     */
+    public static function initialize(array $args): array
     {
         $customId = null;
+        $coreUrl = '';
 
         $cmd = array_search('--customId', $args);
         if ($cmd > 0) {
@@ -64,27 +78,48 @@ class ConvertPdfScript
             exit();
         }
 
-        return ['customId' => $customId, 'resId' => $resId, 'type' => $type, 'userId' => $userId, 'coreUrl' => $coreUrl];
+        return [
+            'customId' => $customId,
+            'resId'    => $resId,
+            'type'     => $type,
+            'userId'   => $userId,
+            'coreUrl'  => $coreUrl
+        ];
     }
 
-    public static function convert(array $args)
+    /**
+     * @param array $args
+     * @return array|string[]|true
+     * @throws Exception
+     */
+    public static function convert(array $args): array|bool
     {
         if ($args['type'] == 'resource') {
-            $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['docserver_id', 'path', 'filename', 'format']]);
+            $resource = ResModel::getById([
+                'resId'  => $args['resId'],
+                'select' => ['docserver_id', 'path', 'filename', 'format']
+            ]);
         } else {
-            $resource = AttachmentModel::getById(['id' => $args['resId'], 'select' => ['docserver_id', 'path', 'filename', 'format']]);
+            $resource = AttachmentModel::getById([
+                'id'     => $args['resId'],
+                'select' => ['docserver_id', 'path', 'filename', 'format']
+            ]);
         }
 
         if (empty($resource['docserver_id']) || empty($resource['path']) || empty($resource['filename'])) {
             return ['errors' => 'Resource does not exist'];
         }
 
-        $docserver = DocserverModel::getByDocserverId(['docserverId' => $resource['docserver_id'], 'select' => ['path_template']]);
+        $docserver = DocserverModel::getByDocserverId([
+            'docserverId' => $resource['docserver_id'],
+            'select'      => ['path_template']
+        ]);
         if (empty($docserver['path_template']) || !is_dir($docserver['path_template'])) {
             return ['errors' => 'Docserver does not exist'];
         }
 
-        $pathToDocument = $docserver['path_template'] . str_replace('#', DIRECTORY_SEPARATOR, $resource['path']) . $resource['filename'];
+        $pathToDocument = $docserver['path_template'] .
+            str_replace('#', DIRECTORY_SEPARATOR, $resource['path']) . $resource['filename'];
         if (!is_file($pathToDocument)) {
             return ['errors' => 'Document does not exist on docserver'];
         }
@@ -109,7 +144,11 @@ class ConvertPdfScript
             $converted = false;
             $output = [];
             if (OnlyOfficeController::canConvert(['url' => $args['coreUrl'], 'fullFilename' => $fullFilename])) {
-                $converted = OnlyOfficeController::convert(['fullFilename' => $fullFilename, 'url' => $args['coreUrl'], 'userId' => $args['userId']]);
+                $converted = OnlyOfficeController::convert([
+                    'fullFilename' => $fullFilename,
+                    'url'          => $args['coreUrl'],
+                    'userId'       => $args['userId']
+                ]);
 
                 if (empty($converted['errors'])) {
                     LogsController::add([
@@ -147,10 +186,10 @@ class ConvertPdfScript
 
         $resource = file_get_contents("{$tmpPath}{$fileNameOnTmp}.pdf");
         $storeResult = DocserverController::storeResourceOnDocServer([
-            'collId'            => $args['type'] == 'resource' ? 'letterbox_coll' : 'attachments_coll',
-            'docserverTypeId'   => 'CONVERT',
-            'encodedResource'   => base64_encode($resource),
-            'format'            => 'pdf'
+            'collId'          => $args['type'] == 'resource' ? 'letterbox_coll' : 'attachments_coll',
+            'docserverTypeId' => 'CONVERT',
+            'encodedResource' => base64_encode($resource),
+            'format'          => 'pdf'
         ]);
 
         if (!empty($storeResult['errors'])) {
@@ -159,31 +198,36 @@ class ConvertPdfScript
 
         if ($args['type'] == 'resource') {
             AdrModel::createDocumentAdr([
-                'resId'         => $args['resId'],
-                'type'          => 'PDF',
-                'docserverId'   => $storeResult['docserver_id'],
-                'path'          => $storeResult['destination_dir'],
-                'filename'      => $storeResult['file_destination_name'],
-                'version'       => $args['version'] ?? 1,
-                'fingerprint'   => $storeResult['fingerPrint']
+                'resId'       => $args['resId'],
+                'type'        => 'PDF',
+                'docserverId' => $storeResult['docserver_id'],
+                'path'        => $storeResult['destination_dir'],
+                'filename'    => $storeResult['file_destination_name'],
+                'version'     => $args['version'] ?? 1,
+                'fingerprint' => $storeResult['fingerPrint']
             ]);
         } else {
             AdrModel::createAttachAdr([
-                'resId'         => $args['resId'],
-                'type'          => 'PDF',
-                'docserverId'   => $storeResult['docserver_id'],
-                'path'          => $storeResult['destination_dir'],
-                'filename'      => $storeResult['file_destination_name'],
-                'fingerprint'   => $storeResult['fingerPrint']
+                'resId'       => $args['resId'],
+                'type'        => 'PDF',
+                'docserverId' => $storeResult['docserver_id'],
+                'path'        => $storeResult['destination_dir'],
+                'filename'    => $storeResult['file_destination_name'],
+                'fingerprint' => $storeResult['fingerPrint']
             ]);
         }
 
         return true;
     }
 
-    public static function launchConvert(array $args)
+    /**
+     * @param array $args
+     * @return void
+     * @throws Exception
+     */
+    public static function launchConvert(array $args): void
     {
-        $args = ConvertPdfScript::initalize($args);
+        $args = ConvertPdfScript::initialize($args);
 
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['customId']]);

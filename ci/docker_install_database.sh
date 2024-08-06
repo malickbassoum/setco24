@@ -11,4 +11,4 @@ apt-get install postgresql-client -yqq
 
 psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -w < sql/structure.sql
 psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -w < sql/index_creation.sql
-psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -w < sql/data_fr.sql
+psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -w < test/sql/data_fr.sql

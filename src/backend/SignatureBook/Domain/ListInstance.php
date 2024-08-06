@@ -14,15 +14,39 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
-class ListInstance
+use JsonSerializable;
+use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
+
+class ListInstance implements ListInstanceInterface, JsonSerializable
 {
     private int $listInstanceId;
     private int $resId;
     private int $sequence;
     private int $itemId;
+    private ?int $externalId = null;
     private string $itemType;
+    private Mode $itemMode;
     private bool $requestedSignature;
+    private bool $signatory;
     private ?\DateTimeInterface $processDate;
+
+    /**
+     * @throws \Exception
+     */
+    public static function createFromArray(array $values): ListInstanceInterface
+    {
+        $processDate = empty($values['process_date'] ?? null) ? null : new \DateTime($values['process_date']);
+        return (new ListInstance())
+            ->setListInstanceId($values['listinstance_id'])
+            ->setResId($values['res_id'])
+            ->setSequence($values['sequence'])
+            ->setItemId($values['item_id'])
+            ->setItemType($values['item_type'])
+            ->setItemMode(Mode::from($values['item_mode']))
+            ->setRequestedSignature($values['requested_signature'])
+            ->setSignatory($values['signatory'])
+            ->setProcessDate($processDate);
+    }
 
     public function getListInstanceId(): int
     {
@@ -79,6 +103,17 @@ class ListInstance
         return $this;
     }
 
+    public function getItemMode(): Mode
+    {
+        return $this->itemMode;
+    }
+
+    public function setItemMode(Mode $itemMode): ListInstance
+    {
+        $this->itemMode = $itemMode;
+        return $this;
+    }
+
     public function isRequestedSignature(): bool
     {
         return $this->requestedSignature;
@@ -99,5 +134,43 @@ class ListInstance
     {
         $this->processDate = $processDate;
         return $this;
+    }
+
+    public function setSignatory(bool $signatory): ListInstance
+    {
+        $this->signatory = $signatory;
+        return $this;
+    }
+
+    public function isSignatory(): bool
+    {
+        return $this->signatory;
+    }
+
+    public function getExternalId(): ?int
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(?int $externalId): ListInstance
+    {
+        $this->externalId = $externalId;
+        return $this;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'listinstance_id'     => $this->listInstanceId,
+            'res_id'              => $this->resId,
+            'sequence'            => $this->sequence,
+            'item_id'             => $this->itemId,
+            'item_type'           => $this->itemType,
+            'externalId'          => $this->externalId,
+            'item_mode'           => $this->itemMode,
+            'requested_signature' => $this->requestedSignature,
+            'signatory'           => $this->signatory,
+            'process_date'        => $this->processDate
+        ];
     }
 }

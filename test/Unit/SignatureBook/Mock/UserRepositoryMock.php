@@ -8,24 +8,40 @@
  */
 
 /**
- * @brief   User Signature
+ * @brief   UserRepositoryMock
  * @author  dev@maarch.org
  */
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock;
 
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\User\Domain\User;
-use MaarchCourrier\User\Domain\Port\UserRepositoryInterface;
 
 class UserRepositoryMock implements UserRepositoryInterface
 {
     public bool $doesUserExist = true;
+    public bool $doesInternalParapheurExist = false;
 
     public function getUserById(int $userId): ?User
     {
         if ($userId <= 0 || !$this->doesUserExist) {
             return null;
         }
-        return User::createFromArray(['id' => $userId]);
+
+        $userArray = [
+            'id'          => $userId,
+            'user_id'     => 'testLogin',
+            'firstName'   => 'first',
+            'lastName'    => 'last',
+            'mail'        => 'test@test.com',
+            'phone'       => '0712345678',
+            'external_id' => '[]'
+        ];
+
+        if ($this->doesInternalParapheurExist) {
+            $userArray['external_id'] = '{"internalParapheur": 1}';
+        }
+
+        return User::createFromArray($userArray);
     }
 }

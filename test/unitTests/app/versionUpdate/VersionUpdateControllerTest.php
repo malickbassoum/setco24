@@ -9,14 +9,13 @@
 
 namespace MaarchCourrier\Tests\app\versionUpdate;
 
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
-use Slim\Routing\RouteContext;
 use SrcCore\http\Response;
 use Parameter\models\ParameterModel;
 use SrcCore\models\CoreConfigModel;
 use VersionUpdate\controllers\VersionUpdateController;
 use VersionUpdate\middlewares\VersionUpdateMiddleware;
-use MaarchCourrier\Tests\app\versionUpdate\VersionUpdateControllerMock;
 
 class VersionUpdateControllerTest extends CourrierTestCase
 {
@@ -25,6 +24,10 @@ class VersionUpdateControllerTest extends CourrierTestCase
     private static $availableTestFolder = null;
     private static $nextMigrationFolderPath = null;
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     protected function setUp(): void
     {
         $parameter = ParameterModel::getById(['select' => ['param_value_string'], 'id' => 'database_version']);
@@ -46,8 +49,14 @@ class VersionUpdateControllerTest extends CourrierTestCase
         }
         self::$availableTestFolder = "migration/$nextVersion";
 
-        copy($sampleMigrationFolderPath . '/1-TestErrorTypoInUpdate.php', self::$nextMigrationFolderPath . '/1-TestErrorTypoInUpdate.php');
-        copy($sampleMigrationFolderPath . '/2-TestErrorTypoInRollback.php', self::$nextMigrationFolderPath . '/2-TestErrorTypoInRollback.php');
+        copy(
+            $sampleMigrationFolderPath . '/1-TestErrorTypoInUpdate.php',
+            self::$nextMigrationFolderPath . '/1-TestErrorTypoInUpdate.php'
+        );
+        copy(
+            $sampleMigrationFolderPath . '/2-TestErrorTypoInRollback.php',
+            self::$nextMigrationFolderPath . '/2-TestErrorTypoInRollback.php'
+        );
         copy($sampleMigrationFolderPath . '/xxxx.x.x.sql', self::$nextMigrationFolderPath . "/$nextVersion.sql");
 
         // For tearDown
@@ -65,20 +74,32 @@ class VersionUpdateControllerTest extends CourrierTestCase
 
         //  GET
         $request = $this->createRequest('GET');
-        $response       = $versionUpdateController->get($request, new Response());
-        $responseBody   = json_decode((string)$response->getBody());
+        $response = $versionUpdateController->get($request, new Response());
+        $responseBody = json_decode((string)$response->getBody());
         $this->assertIsString($responseBody->currentVersion);
         $this->assertNotNull($responseBody->currentVersion);
-        $this->assertMatchesRegularExpression('/^\d{4}\.\d\.\d+$/', $responseBody->currentVersion, 'Invalid current version');
+        $this->assertMatchesRegularExpression(
+            '/^\d{2}\.\d\.\d.*$/',
+            $responseBody->currentVersion,
+            'Invalid current version'
+        );
 
         if ($responseBody->lastAvailableMinorVersion != null) {
             $this->assertIsString($responseBody->lastAvailableMinorVersion);
-            $this->assertMatchesRegularExpression('/^\d{4}\.\d\.\d+$/', $responseBody->lastAvailableMinorVersion, 'Invalid available minor version');
+            $this->assertMatchesRegularExpression(
+                '/^\d{4}\.\d\.\d+$/',
+                $responseBody->lastAvailableMinorVersion,
+                'Invalid available minor version'
+            );
         }
 
         if ($responseBody->lastAvailableMajorVersion != null) {
             $this->assertIsString($responseBody->lastAvailableMajorVersion);
-            $this->assertMatchesRegularExpression('/^\d{4}\.\d\.\d+$/', $responseBody->lastAvailableMajorVersion, 'Invalid available major version');
+            $this->assertMatchesRegularExpression(
+                '/^\d{4}\.\d\.\d+$/',
+                $responseBody->lastAvailableMajorVersion,
+                'Invalid available major version'
+            );
         }
     }
 
@@ -89,8 +110,8 @@ class VersionUpdateControllerTest extends CourrierTestCase
         foreach (VersionUpdateController::ROUTES_WITHOUT_MIGRATION as $methodeAndRoute) {
             $return[$methodeAndRoute] = [
                 'input' => [
-                    'currentMethod' => explode('/',$methodeAndRoute)[0],
-                    'currentRoute'  => '/' . explode('/',$methodeAndRoute)[1]
+                    'currentMethod' => explode('/', $methodeAndRoute)[0],
+                    'currentRoute'  => '/' . explode('/', $methodeAndRoute)[1]
                 ]
             ];
         }
@@ -113,8 +134,8 @@ class VersionUpdateControllerTest extends CourrierTestCase
         foreach ($routes as $methodeAndRoute) {
             $return[$methodeAndRoute] = [
                 'input' => [
-                    'currentMethod' => explode('/',$methodeAndRoute)[0],
-                    'currentRoute'  => '/' . explode('/',$methodeAndRoute)[1]
+                    'currentMethod' => explode('/', $methodeAndRoute)[0],
+                    'currentRoute'  => '/' . explode('/', $methodeAndRoute)[1]
                 ]
             ];
         }
@@ -145,20 +166,20 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertNotEmpty($control);
         $this->assertNotEmpty($control['response']);
         $this->assertSame([
-            "errors"        => "Service unavailable : migration in progress",
-            "lang"          => "migrationProcessing",
-            'migrating'     => true
+            "errors"    => "Service unavailable : migration in progress",
+            "lang"      => "migrationProcessing",
+            'migrating' => true
         ], $control['response']);
     }
 
-    public function testAutoUpdateLauncherWithSomethingToMigrateExpectSucessCode200AndDatabaseUpdated()
+    public function testAutoUpdateLauncherWithSomethingToMigrateExpectSuccessCode200AndDatabaseUpdated()
     {
         // Arrange
         $versionUpdateController = new VersionUpdateController();
 
         // Act
         // PUT
-        $request  = $this->createRequest('PUT');
+        $request = $this->createRequest('PUT');
         $response = $versionUpdateController->autoUpdateLauncher($request, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -169,7 +190,7 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertSame('Database has been updated', $responseBody->success);
     }
 
-    public function testAutoUpdateLauncherWithNothingToMigrateExpectSucessCode204()
+    public function testAutoUpdateLauncherWithNothingToMigrateExpectSuccessCode204()
     {
         // Arrange
         $versionUpdateController = new VersionUpdateController();
@@ -181,7 +202,7 @@ class VersionUpdateControllerTest extends CourrierTestCase
 
         // Act
         // PUT
-        $request  = $this->createRequest('PUT');
+        $request = $this->createRequest('PUT');
         $response = $versionUpdateController->autoUpdateLauncher($request, new Response());
 
         // Assert
@@ -201,10 +222,10 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertContains(self::$availableTestFolder, $availableFolders['folders']);
     }
 
-    public function provideDatabaseVersionFormats()
+    public function provideDatabaseVersionFormats(): array
     {
         return [
-            '2301.1 Format' => [
+            '2301.1 Format'     => [
                 'input' => '2301.1'
             ],
             '2301.1.4.1 Format' => [
@@ -216,8 +237,9 @@ class VersionUpdateControllerTest extends CourrierTestCase
     /**
      * @dataProvider provideDatabaseVersionFormats
      */
-    public function testAvailableFoldersWithDatabaseVersionFormatThatDoesNotHaveThreeDotsExpectBadFormatDatabaseVersion($input)
-    {
+    public function testAvailableFoldersWithDatabaseVersionFormatThatDoesNotHaveThreeDotsExpectBadFormatDatabaseVersion(
+        $input
+    ) {
         // Arrange
         ParameterModel::update(['id' => "database_version", 'param_value_string' => $input]);
 
@@ -247,7 +269,10 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertNotEmpty($availableFolders);
         $this->assertEmpty($availableFolders['folders'] ?? []);
         $this->assertNotEmpty($availableFolders['errors']);
-        $this->assertSame($availableFolders['errors'], "Folder '" . self::$availableTestFolder . "' is empty, no updates are found!");
+        $this->assertSame(
+            $availableFolders['errors'],
+            "Folder '" . self::$availableTestFolder . "' is empty, no updates are found!"
+        );
     }
 
     public function testExecuteTagFolderFilesWithTagFolderListIsEmpty()
@@ -264,6 +289,9 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertSame('$tagFolderList must be a non empty array of type string', $throwableMessage);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testExecuteTagSqlFileWithSuccess()
     {
         // Arrange
@@ -308,6 +336,9 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertSame('$docserverMigrationFolderPath must be a non empty string', $throwableMessage);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testExecuteTagSqlFileWithTableDoesNotExistExpectPostgresqlDumpToFailed()
     {
         // Arrange
@@ -324,6 +355,9 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $this->assertSame(false, $result);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testExecuteTagSqlFileWithBackupPathIsNotReachableExpectPostgresqlDumpToFailed()
     {
         // Arrange
@@ -352,7 +386,7 @@ class VersionUpdateControllerTest extends CourrierTestCase
 
         foreach (self::$filesToRemove as $path) {
             if (file_exists($path)) {
-                if (is_dir($path)){
+                if (is_dir($path)) {
                     rmdir($path);
                 } else {
                     unlink($path);
