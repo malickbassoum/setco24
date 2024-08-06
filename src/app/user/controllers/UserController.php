@@ -90,7 +90,7 @@ class UserController
 
         if (UserController::isRoot(['id' => $GLOBALS['id']])) {
             $users = UserModel::get([
-                'select' => ['id', 'user_id', 'firstname', 'lastname', 'status', 'mail', 'mode'],
+                'select' => ['id', 'user_id', 'firstname', 'lastname', 'status', 'mail', 'mode', 'external_id'],
                 'where'  => ['status != ?'],
                 'data'   => ['DEL']
             ]);
@@ -106,14 +106,15 @@ class UserController
                         'lastname',
                         'status',
                         'mail',
-                        'mode'
+                        'mode',
+                        'external_id'
                     ],
                     'where'  => ['users_entities.entity_id in (?)', 'status != ?'],
                     'data'   => [$entities, 'DEL']
                 ]);
             }
             $usersNoEntities = UserEntityModel::getUsersWithoutEntities(
-                ['select' => ['id', 'users.user_id', 'firstname', 'lastname', 'status', 'mail', 'mode']]
+                ['select' => ['id', 'users.user_id', 'firstname', 'lastname', 'status', 'mail', 'mode', 'external_id']]
             );
             $users = array_merge($users, $usersNoEntities);
         }
@@ -525,7 +526,7 @@ class UserController
             'firstname' => $body['firstname'],
             'lastname'  => $body['lastname'],
             'mail'      => $body['mail'],
-            'initials'  => $body['initials'],
+            'initials'  => $body['initials'] ?? '',
         ];
 
         if (PrivilegeController::hasPrivilege(['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']])) {
@@ -546,7 +547,12 @@ class UserController
             $set['mode'] = $body['mode'];
         }
 
-        if ($body['mode'] == 'rest' && isset($body['authorizedApi']) && is_array($body['authorizedApi'])) {
+        if (
+            !empty($body['mode']) &&
+            $body['mode'] == 'rest' &&
+            isset($body['authorizedApi']) &&
+            is_array($body['authorizedApi'])
+        ) {
             foreach ($body['authorizedApi'] as $value) {
                 if (
                     !str_starts_with($value, 'GET/') && !str_starts_with($value, 'POST/') &&
@@ -565,6 +571,10 @@ class UserController
 
         $userQuota = ParameterModel::getById(['id' => 'user_quota', 'select' => ['param_value_int']]);
 
+        if (!is_array($body['external_id'])) {
+            $body['external_id'] = json_decode($body['external_id'], true);
+        }
+
         $env = new Environment();
         if ($env->isNewInternalParapheurEnabled()) {
             $userObj  = (new User())
@@ -573,7 +583,7 @@ class UserController
                 ->setMail($body['mail'])
                 ->setLogin($body['user_id'])
                 ->setPhone($body['phone'] ?? '')
-                ->setExternalId($body['external_id']);
+                ->setExternalId($body['external_id'] ?? []);
 
             $updateUser = (new CreateAndUpdateUserInSignatoryBookFactory())
                 ->create();
