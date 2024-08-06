@@ -20,6 +20,7 @@ declare let $: any;
 export class ListAdministrationComponent implements OnInit {
     @Input() currentBasketGroup: any;
     @Output() refreshBasketGroup = new EventEmitter<any>();
+    @Input() selectedGroup: any;
 
     loading: boolean = false;
 
@@ -562,12 +563,13 @@ export class ListAdministrationComponent implements OnInit {
 
     setActionsChosen(action: BasketGroupListActionInterface = null): Promise<boolean> {
         return new Promise((resolve) => {
+            this.loading = true;
             this.actionsChosen = [];
             this.availableValidationsActions = [];
             this.availableRefusalActions = [];
             this.availableValidationsActionsClone = [];
             this.availableRefusalActionsClone = [];
-            this.loading = true;
+            this.currentBasketGroup = this.selectedGroup;
 
             this.actionsChosen = this.currentBasketGroup?.groupActions.filter((action: any) => action.checked);
             this.actionsChosen = this.formatActions(this.actionsChosen);

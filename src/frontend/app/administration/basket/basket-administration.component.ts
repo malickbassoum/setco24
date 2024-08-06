@@ -55,6 +55,10 @@ export class BasketAdministrationComponent implements OnInit {
     orderColumnsSelected: any[] = [{ 'column': 'res_id', 'order': 'asc' }];
     dataSource: any;
 
+    selectedGroup: any = null;
+
+    loadingListAdmin: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -343,6 +347,16 @@ export class BasketAdministrationComponent implements OnInit {
 
     updateGroupInfo(group: any, ev: any) {
         group = ev;
+    }
+
+    onTabChange(index: number): void {
+        this.loadingListAdmin = true;
+        if (index > 0) {
+            this.selectedGroup = this.basketGroups[index - 1];
+            setTimeout(async () => {
+                this.loadingListAdmin = false;
+            }, 0);
+        }
     }
 }
 

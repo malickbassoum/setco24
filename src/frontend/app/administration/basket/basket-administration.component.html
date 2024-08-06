@@ -50,7 +50,7 @@
                     <mat-spinner style="margin:auto;"></mat-spinner>
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
-                    <mat-tab-group [(selectedIndex)]="selectedIndex">
+                    <mat-tab-group [(selectedIndex)]="selectedIndex" (selectedIndexChange)="onTabChange($event)">
                         <mat-tab label="{{'lang.informations' | translate}}">
                             <form class="form-horizontal" (ngSubmit)="onSubmit()" #basketForm="ngForm">
                                 <mat-form-field>
@@ -225,8 +225,9 @@
                                     </div>
                                 </mat-tab>
                                 <mat-tab label="{{'lang.resultPage' | translate}}">
-                                    <app-list-administration #listAdmin
+                                    <app-list-administration #listAdmin *ngIf="!loadingListAdmin"
                                         [currentBasketGroup]="group"
+                                        [selectedGroup]="selectedGroup"
                                         (refreshBasketGroup)="updateGroupInfo(group, $event)">
                                     </app-list-administration>
                                 </mat-tab>

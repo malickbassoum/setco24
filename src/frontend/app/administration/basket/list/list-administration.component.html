@@ -72,7 +72,7 @@
                             </mat-icon>
                         </button>
                     </div>
-                    <div id="validationActionsDiv" class="cdk-list"
+                    <div *ngIf="availableValidationsActions.length > 0" id="validationActionsDiv" class="cdk-list"
                         #validationActions="cdkDropList"
                         cdkDropList
                         [cdkDropListData]="availableValidationsActions"
@@ -124,7 +124,7 @@
                             </mat-icon>
                         </button>
                     </div>
-                    <div id="refusalActionsDiv" cdkDropList #refusalActions="cdkDropList"
+                    <div *ngIf="availableRefusalActions.length > 0" id="refusalActionsDiv" cdkDropList #refusalActions="cdkDropList"
                         [cdkDropListData]="availableRefusalActions" [cdkDropListConnectedTo]="[validationActions]"
                         class="cdk-list" (cdkDropListDropped)="drop($event, 'reject')">
                         <div *ngFor="let action of availableRefusalActions"
