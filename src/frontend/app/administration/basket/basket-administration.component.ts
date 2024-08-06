@@ -56,6 +56,7 @@ export class BasketAdministrationComponent implements OnInit {
     dataSource: any;
 
     selectedGroup: any = null;
+    selectedGroupIndex: number = null;
 
     loadingListAdmin: boolean = false;
 
@@ -287,41 +288,51 @@ export class BasketAdministrationComponent implements OnInit {
     }
 
     addAction(group: any) {
-        this.http.put('../rest/baskets/' + this.id + '/groups/' + group.group_id + '/actions', { 'groupActions': group.groupActions })
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id + '/groups/' + group.group_id + '/actions', { 'groupActions': group.groupActions }).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.actionsGroupBasketUpdated'));
                 if (this.signatureBookService.config.isNewInternalParaph && (group.list_event === 'signatureBookAction' || this.listAdmin.selectedListEvent === 'signatureBookAction')) {
                     setTimeout(() => {
+                        this.listAdmin.selectedGroup.groupActions = group.groupActions;
                         this.listAdmin.refreshData('actionAdded', null);
                     }, 10);
                 }
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     toggleIsSearchBasket(basket: any) {
         basket.isSearchBasket = !basket.isSearchBasket;
         this.basketClone.isSearchBasket = basket.isSearchBasket;
 
-        this.http.put('../rest/baskets/' + this.id, this.basketClone)
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id, this.basketClone).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.basketUpdated'));
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     toggleFlagNotif(basket: any) {
         basket.flagNotif = !basket.flagNotif;
         this.basketClone.flagNotif = basket.flagNotif;
 
-        this.http.put('../rest/baskets/' + this.id, this.basketClone)
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id, this.basketClone).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.basketUpdated'));
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     unlinkAction(group: any, action: any) {
@@ -350,12 +361,19 @@ export class BasketAdministrationComponent implements OnInit {
     }
 
     onTabChange(index: number): void {
+        this.selectedGroupIndex = index;
         this.loadingListAdmin = true;
         if (index > 0) {
             this.selectedGroup = this.basketGroups[index - 1];
-            setTimeout(async () => {
+            setTimeout(() => {
                 this.loadingListAdmin = false;
             }, 0);
+        }
+    }
+
+    onTabActionsChange(index: number) {
+        if (index === 1) {
+            this.onTabChange(this.selectedGroupIndex);
         }
     }
 }
