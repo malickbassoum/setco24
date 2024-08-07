@@ -28,18 +28,6 @@
                         {{'lang.' + inteKey.key + '_doc' | translate}}
                     </mat-checkbox>
                 </div>
-                <div *ngIf="!noResourceToProcess && (!visaNumberCorrect || !signNumberCorrect || !atLeastOneSign || (!lastOneIsSign && lastOneMustBeSignatory))" class="alert-message alert-message-danger" role="alert">
-                    <p *ngIf="!visaNumberCorrect">
-                        {{'lang.notEnoughVisaUser' | translate}} ({{'lang.requiredVisaUser' | translate: {min: minimumVisaRole} }})
-                    </p>
-                    <p *ngIf="!signNumberCorrect">
-                        {{'lang.tooManySignUser' | translate}} ({{'lang.authorizedSignUser' | translate: {max: maximumSignRole} }})
-                    </p>
-                    <p *ngIf="!lastOneIsSign && lastOneMustBeSignatory">
-                        {{'lang.lastNotSignatory' | translate}}
-                    </p>
-                    <p *ngIf="!atLeastOneSign">{{'lang.signUserRequired' | translate}}</p>
-                </div>
                 <div *ngIf="resourcesError.length > 0" class="alert-message alert-message-danger mailList" role="alert">
                     <p>
                         {{'lang.canNotMakeAction' | translate}} :
@@ -60,7 +48,7 @@
                     </ul>
                 </div>
                 <app-visa-workflow *ngIf="!noResourceToProcess"
-                       [adminMode]="true" [visaWorkflowFromAction]="visaWorkflowClone" (workflowUpdated)="checkWorkflowParameters($event)" #appVisaWorkflow [lockVisaCircuit] = "lockVisaCircuit">
+                       [adminMode]="true" [visaWorkflowFromAction]="visaWorkflowClone" #appVisaWorkflow [lockVisaCircuit] = "lockVisaCircuit">
                 </app-visa-workflow>
                 <div *ngIf="!noResourceToProcess" style="padding-top: 10px;">
                     <app-note-editor #noteEditor [resIds]="data.resIds"></app-note-editor>

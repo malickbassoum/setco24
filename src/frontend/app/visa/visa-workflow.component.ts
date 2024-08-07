@@ -66,7 +66,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadedInConstructor: boolean = false;
 
-    workflowSignatoryRole: string;
+    workflowSignatoryRole: string = '';
 
     minimumVisaRole: number = null;
     maximumSignRole: number = null;
@@ -294,6 +294,7 @@ export class VisaWorkflowComponent implements OnInit {
                             }))
                         }
                     );
+                    this.checkWorkflowParameters(this.visaWorkflow.items);
                 }),
                 finalize(() => {
                     this.loading = false;
