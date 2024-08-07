@@ -41,7 +41,7 @@ export class RagtimeButtonComponent implements OnInit {
         }
     }
 
-    openRagtime() {
+    openRagtime(): void {
         if (!this.isDragging) {
             this.snavRight.toggle();
         }
