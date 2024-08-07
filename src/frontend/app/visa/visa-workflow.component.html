@@ -1,6 +1,6 @@
 <mat-list *ngIf="!loading">
     <form *ngIf="!lockVisaCircuit" class="form-horizontal">
-        <ng-container *ngIf="minimumVisaRole !== null && maximumSignRole !== null && workflowSignatoryRole !== ''">
+        <ng-container *ngIf="adminMode && minimumVisaRole !== null && maximumSignRole !== null && workflowSignatoryRole !== ''">
             <app-maarch-message *ngIf="workflowParametersNotValid()"
                 mode="danger">
                 <p *ngIf="!visaNumberCorrect">

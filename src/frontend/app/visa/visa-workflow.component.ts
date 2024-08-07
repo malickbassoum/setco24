@@ -108,7 +108,9 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-        await this.loadVisaSignParameters();
+        if (this.adminMode) {
+            await this.loadVisaSignParameters();
+        }
         if (!this.functions.empty(this.visaWorkflowFromAction)) {
             this.visaWorkflow.items = this.visaWorkflowFromAction;
         }
@@ -294,7 +296,6 @@ export class VisaWorkflowComponent implements OnInit {
                             }))
                         }
                     );
-                    this.checkWorkflowParameters(this.visaWorkflow.items);
                 }),
                 finalize(() => {
                     this.loading = false;
