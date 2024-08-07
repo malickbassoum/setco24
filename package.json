@@ -25,7 +25,7 @@
     "karma:test-with-coverage": "ng test --project=maarchCourrier --no-watch --no-progress --browsers=ChromeHeadless --code-coverage",
     "karma:test-ci": "ng test --project=maarchCourrier --karma-config karma.conf-ci.js --no-watch --no-progress --browsers=ChromeHeadlessCI --code-coverage",
     "karma:test": "ng test --project=maarchCourrier",
-    "get-dist-addin-outlook": "cp $(docker create --name tmp local/courrier-plugin-outlook:main):/app/dist-addin ./dist-container && docker rm tmp"
+    "get-dist-addin-outlook": "docker cp $(docker create --name tmp local/courrier-plugin-outlook:main):/app/dist-addin ./dist-addin && docker rm tmp"
   },
   "keywords": [],
   "author": "Maarch",

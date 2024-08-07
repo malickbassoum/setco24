@@ -1,5 +1,6 @@
 # TODO switch to 8.2/8.3
 ARG BASE_REGISTRY=docker.io/
+ARG ADDIN_OUTLOOK_IMAGE
 
 FROM ${BASE_REGISTRY}php:8.1-apache-bullseye AS base
 
@@ -121,12 +122,14 @@ RUN npm -v && node -v \
     && npm run build-prod \
     && rm -rf node_modules
 
+FROM $ADDIN_OUTLOOK_IMAGE as addin
 
 FROM base_app AS app
 
 # Copy built vendor + dist folders
 COPY --chown=www-data:www-data --from=composer /app/vendor ./vendor/
 COPY --chown=www-data:www-data --from=front /app/dist ./dist/
+COPY --chown=www-data:www-data --from=addin /app/dist-addin ./dist-addin/
 
 # Set default entrypoint
 COPY --chown=root:www-data container/entrypoint.sh /bin/entrypoint.sh
