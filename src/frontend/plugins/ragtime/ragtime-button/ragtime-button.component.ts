@@ -27,13 +27,13 @@ export class RagtimeButtonComponent implements OnInit {
         this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
     }
 
-    onMouseDown(event: MouseEvent) {
+    onMouseDown(event: MouseEvent): void {
         this.startX = event.clientX;
         this.startY = event.clientY;
         this.isDragging = false;
     }
     
-    onMouseUp(event: MouseEvent) {
+    onMouseUp(event: MouseEvent): void {
         const deltaX = Math.abs(event.clientX - this.startX);
         const deltaY = Math.abs(event.clientY - this.startY);
         if (deltaX > 5 || deltaY > 5) {
