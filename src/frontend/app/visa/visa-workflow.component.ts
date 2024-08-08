@@ -108,11 +108,11 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-        if (this.adminMode) {
-            await this.loadVisaSignParameters();
-        }
         if (!this.functions.empty(this.visaWorkflowFromAction)) {
             this.visaWorkflow.items = this.visaWorkflowFromAction;
+        }
+        if (this.adminMode) {
+            this.loadVisaSignParameters();
         }
         if (!this.functions.empty(this.resId) && !this.loadedInConstructor) {
             // this.initFilterVisaModelList();
