@@ -30,7 +30,6 @@ use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\AuthenticationModel;
 use SrcCore\models\CoreConfigModel;
-use SrcCore\models\CurlModel;
 use SrcCore\models\PasswordModel;
 use SrcCore\models\ValidatorModel;
 use stdClass;
