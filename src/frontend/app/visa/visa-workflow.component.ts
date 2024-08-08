@@ -701,6 +701,9 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     workflowParametersNotValid(): boolean {
+        if (this.visaWorkflow.items.length === 0) {
+            return false;
+        }
         return !this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory);
     }
 
