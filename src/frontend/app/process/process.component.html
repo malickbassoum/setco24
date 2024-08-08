@@ -422,7 +422,7 @@
                         <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
                     </button>
                     <button mat-fab [title]="'lang.saveModifications' | translate"
-                        *ngIf="appVisaWorkflow !== undefined && appVisaWorkflow.isModified() && modal.id === 'visaCircuit'"
+                        *ngIf="appVisaWorkflow !== undefined && !appVisaWorkflow.workflowParametersNotValid() && appVisaWorkflow.isModified() && modal.id === 'visaCircuit'"
                         (click)="saveVisaWorkflow()" color="accent">
                         <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
                     </button>
