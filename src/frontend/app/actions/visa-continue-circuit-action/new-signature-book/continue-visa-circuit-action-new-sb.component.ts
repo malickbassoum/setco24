@@ -128,7 +128,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.setVisaWorkflow(data);
                         }
 
-                        if ((this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
+                        if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
                             this.isEmptyWorkflow = true;
                         }
 

@@ -66,7 +66,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadedInConstructor: boolean = false;
 
-    workflowSignatoryRole: string;
+    workflowSignatoryRole: string = '';
 
     minimumVisaRole: number = null;
     maximumSignRole: number = null;
@@ -108,9 +108,11 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-        await this.loadVisaSignParameters();
         if (!this.functions.empty(this.visaWorkflowFromAction)) {
             this.visaWorkflow.items = this.visaWorkflowFromAction;
+        }
+        if (this.adminMode) {
+            this.loadVisaSignParameters();
         }
         if (!this.functions.empty(this.resId) && !this.loadedInConstructor) {
             // this.initFilterVisaModelList();
@@ -699,6 +701,9 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     workflowParametersNotValid(): boolean {
+        if (this.visaWorkflow.items.length === 0) {
+            return false;
+        }
         return !this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory);
     }
 

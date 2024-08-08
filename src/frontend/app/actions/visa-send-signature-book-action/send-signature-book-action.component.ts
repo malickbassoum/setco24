@@ -4,7 +4,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { tap, finalize, catchError, exhaustMap } from 'rxjs/operators';
+import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
@@ -44,14 +44,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         }
     };
 
-    minimumVisaRole: number = 0;
-    maximumSignRole: number = 0;
     visaNumberCorrect: boolean = true;
     signNumberCorrect: boolean = true;
     atLeastOneSign: boolean = true;
     lastOneIsSign: boolean = true;
     lastOneMustBeSignatory: boolean = false;
-    workflowSignatoryRole: string = '';
     lockVisaCircuit: boolean;
     visaWorkflowClone: UserWorkflow[];
 
@@ -192,7 +189,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             if (!this.functions.empty(this.data.resource.destination) && !this.noResourceToProcess) {
                 this.noResourceToProcess = false;
                 await this.appVisaWorkflow.loadListModel(this.data.resource.destination);
-                await this.loadVisaSignParameters();
             }
         } else if (this.data.resIds.length > 1) {
             // List page
@@ -204,9 +200,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                 await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]);
                 await this.loadWorkflowEntity();
             }
-        }
-        if (!this.noResourceToProcess) {
-            this.checkWorkflowParameters(this.appVisaWorkflow.visaWorkflow.items);
         }
     }
 
@@ -254,11 +247,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         if (data.resourcesInformations.success) {
                             this.resourcesMailing = data.resourcesInformations.success.filter((element: any) => element.mailing);
                         }
-                        this.minimumVisaRole = data.minimumVisaRole;
-                        this.maximumSignRole = data.maximumSignRole;
-                        this.lastOneMustBeSignatory = data.workflowEndBySignatory;
-                        this.workflowSignatoryRole = data.workflowSignatoryRole;
-                        this.lastOneMustBeSignatory = this.workflowSignatoryRole === 'mandatory_final';
+
                         this.lockVisaCircuit = data.lockVisaCircuit;
                         resolve(true);
                     }),
@@ -283,9 +272,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]);
                     }
                     this.loadWorkflowEntity();
-                    if (!this.noResourceToProcess) {
-                        this.checkWorkflowParameters(this.appVisaWorkflow.visaWorkflow.items);
-                    }
                 }, 100);
                 this.loading = false
             }),
@@ -303,73 +289,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     }
 
     isValidAction(): boolean {
-        return !this.noResourceToProcess && this.appVisaWorkflow !== undefined && !this.appVisaWorkflow.emptyWorkflow() && !this.appVisaWorkflow.workflowEnd() && this.signNumberCorrect && this.visaNumberCorrect && this.atLeastOneSign && ((this.lastOneIsSign && this.lastOneMustBeSignatory) || !this.lastOneMustBeSignatory);
-    }
-
-    checkWorkflowParameters(items: any[]): void {
-        let nbVisaRole = 0;
-        let nbSignRole = 0;
-        this.visaWorkflowClone = JSON.parse(JSON.stringify(items));
-        items.forEach(item => {
-            if (this.functions.empty(item.process_date)) {
-                if (item.requested_signature) {
-                    nbSignRole++;
-                } else {
-                    nbVisaRole++;
-                }
-            } else {
-                if (item.signatory) {
-                    nbSignRole++;
-                } else {
-                    nbVisaRole++;
-                }
-            }
-        });
-
-        if (['optional', 'mandatory_final'].indexOf(this.workflowSignatoryRole) > -1) {
-            this.lastOneMustBeSignatory = this.workflowSignatoryRole === 'mandatory_final';
-            this.atLeastOneSign = true;
-        } else {
-            this.atLeastOneSign = nbSignRole >= 1;
-        }
-
-        if (this.maximumSignRole !== 0 || this.minimumVisaRole !== 0) {
-            this.visaNumberCorrect = this.minimumVisaRole === 0 || nbVisaRole >= this.minimumVisaRole;
-            this.signNumberCorrect = this.maximumSignRole === 0 || nbSignRole <= this.maximumSignRole;
-        }
-
-        if (this.lastOneMustBeSignatory) {
-            const lastItem = items[items.length - 1];
-            this.lastOneIsSign = this.functions.empty(lastItem.process_date) ? lastItem.requested_signature : lastItem.signatory;
-        }
-    }
-
-    async loadVisaSignParameters(): Promise<boolean> {
-        return new Promise((resolve) => {
-            this.http.get('../rest/parameters/minimumVisaRole').pipe(
-                tap((data: any) => {
-                    this.minimumVisaRole = data.parameter.param_value_int;
-                }),
-                exhaustMap(() => this.http.get('../rest/parameters/maximumSignRole')),
-                tap((data: any) => {
-                    this.maximumSignRole = data.parameter.param_value_int;
-                    resolve(true);
-                }),
-                exhaustMap(() => this.http.get('../rest/parameters/workflowSignatoryRole')),
-                tap((data: any) => {
-                    if (!this.functions.empty(data.parameter)) {
-                        this.workflowSignatoryRole = data.parameter.param_value_string;
-                    }
-                    resolve(true);
-                }),
-                finalize(() => this.checkWorkflowParameters(this.appVisaWorkflow.getWorkflow())),
-                catchError((err: any) => {
-                    this.notify.handleErrors(err);
-                    resolve(false);
-                    return of(false);
-                })
-            ).subscribe();
-        });
+        return !this.noResourceToProcess &&
+                this.appVisaWorkflow !== undefined &&
+                !this.appVisaWorkflow.emptyWorkflow() &&
+                !this.appVisaWorkflow.workflowEnd() &&
+                !this.appVisaWorkflow.workflowParametersNotValid();
     }
 
     onSidenavStateChanged(): void {
