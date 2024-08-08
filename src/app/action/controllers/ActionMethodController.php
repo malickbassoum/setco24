@@ -18,6 +18,7 @@ use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
@@ -805,12 +806,14 @@ class ActionMethodController
             return ['errors' => ['No available previous user to return to']];
         }
 
-        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
-
-        try {
-            $rejectVisaBackToPreviousAction->execute($args['resId']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+            try {
+                $rejectVisaBackToPreviousAction->execute($args['resId']);
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
+            }
         }
 
         // Here $listInstancesIdsToReset has at least one element
