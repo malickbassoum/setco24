@@ -216,14 +216,7 @@ AND process_date is null
 AND sequence > 0
 )', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, 'res_id in (
- SELECT res_id FROM listinstance li
- WHERE res_view_letterbox.res_id = li.res_id
- AND difflist_type = ''VISA_CIRCUIT''
- AND process_date ISNULL
- GROUP BY res_id
- HAVING count(res_id) > 1
-)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'Y');
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
@@ -233,14 +226,7 @@ AND process_date is null
 AND sequence > 0
 )', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, 'res_id in (
- SELECT res_id FROM listinstance li
- WHERE res_view_letterbox.res_id = li.res_id
- AND difflist_type = ''VISA_CIRCUIT''
- AND process_date ISNULL
- GROUP BY res_id
- HAVING count(res_id) > 1
-)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'Y');
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (37, '', 'AGENT', 'Basket_AvisP_COU', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
 SELECT res_id
@@ -251,14 +237,7 @@ AND process_date is null
 AND sequence > 0
 )', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, 'res_id in (
- SELECT res_id FROM listinstance li
- WHERE res_view_letterbox.res_id = li.res_id
- AND difflist_type = ''VISA_CIRCUIT''
- AND process_date ISNULL
- GROUP BY res_id
- HAVING count(res_id) > 1
-)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'Y');
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
@@ -268,14 +247,7 @@ AND process_date is null
 AND sequence > 0
 )', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, 'res_id in (
- SELECT res_id FROM listinstance li
- WHERE res_view_letterbox.res_id = li.res_id
- AND difflist_type = ''VISA_CIRCUIT''
- AND process_date ISNULL
- GROUP BY res_id
- HAVING count(res_id) > 1
-)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'Y');
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (20, '', 'RESPONSABLE', 'Basket_Imp', 'N', 'Y', 'Y');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (529, '', 'RESPONSABLE', 'Basket_Imp', 'Y', 'Y', 'N');
 INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'N');
