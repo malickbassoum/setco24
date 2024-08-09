@@ -79,7 +79,7 @@ class OutlookController
             $data['lang.' . $key] = $lang;
         }
 
-        $manifestTemplate = file_get_contents('plugins/addin-outlook/src/config/manifest.xml.default');
+        $manifestTemplate = file_get_contents('dist-addin/assets/manifest.xml.default');
 
         $newContent = $manifestTemplate;
         foreach ($data as $key => $value) {
