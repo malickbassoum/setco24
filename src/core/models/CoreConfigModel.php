@@ -526,9 +526,6 @@ class CoreConfigModel
     public static function getApplicationUrl(): ?string
     {
         $customConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        if (!empty($customConfig['config']['maarchUrl'] ?? null)) {
-            return trim($customConfig['config']['maarchUrl'], '/');
-        }
-        return null;
+        return trim($customConfig['config']['maarchUrl'], '/') ?? null;
     }
 }
