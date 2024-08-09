@@ -908,7 +908,7 @@ class InstallerController
 
         $url = UrlController::getCoreUrl();
 
-        $explodedUrl = explode('/', rtrim($url, '/'));
+        $explodedUrl = explode('/', $url);
         $lastPart = $explodedUrl[count($explodedUrl) - 1];
         if (is_file('custom/custom.json')) {
             $jsonFile = file_get_contents('custom/custom.json');

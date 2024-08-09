@@ -83,6 +83,6 @@ class UrlController
 
         $url .= UrlController::getPath();
 
-        return $url;
+        return trim($url, '/');
     }
 }
