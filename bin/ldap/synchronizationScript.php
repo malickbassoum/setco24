@@ -32,7 +32,7 @@ if (!empty($xmlfile->synchronizeEntities) && (string)$xmlfile->synchronizeEntiti
 }
 
 if ($synchronizeUsers) {
-    $maarchUsers = \User\models\UserModel::get(['select' => ['id', 'user_id', 'firstname', 'lastname', 'phone', 'mail', 'preferences', 'status', 'mode']]);
+    $maarchUsers = \User\models\UserModel::get(['select' => ['id', 'user_id', 'firstname', 'lastname', 'phone', 'mail', 'preferences', 'status', 'mode', 'external_id']]);
     $ldapUsers = getUsersEntries($xmlfile);
     if (!empty($ldapUsers['errors'])) {
         writeLog(['message' => "[ERROR] {$ldapUsers['errors']}"]);
@@ -333,6 +333,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers)
                 || $user['phone'] != $maarchUsersLogin[$user['user_id']]['phone']
                 || $user['mail'] != $maarchUsersLogin[$user['user_id']]['mail']
             ) {
+                $user['external_id'] = $maarchUsersLogin[$user['user_id']]['external_id'];
                 $curlResponse = \SrcCore\models\CurlModel::exec([
                     'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $maarchUsersLogin[$user['user_id']]['id'],
                     'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
@@ -515,10 +516,10 @@ function userAddEntity($userId, $user)
             'body'          => json_encode(['entityId' => $entityId])
         ]);
         if ($curlResponse['code'] != 200) {
-            writeLog(['message' => "[ERROR] Add entity to user failed : {$curlResponse['response']['errors']}"]);
+            writeLog(['message' => "[ERROR] Add entity ({$entityId}) to user failed : {$curlResponse['response']['errors']}"]);
         }
     }
     else{
-        writeLog(['message' => "[ERROR] Add entity to user failed : {Entity not found}"]);
+        writeLog(['message' => "[ERROR] Add entity ({$entityId}) to user failed : {Entity not found}"]);
     }
 }
