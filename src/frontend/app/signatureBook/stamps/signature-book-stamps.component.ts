@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { UserStampInterface } from '@models/user-stamp.model';
+import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { catchError, map, of, tap } from 'rxjs';
 
@@ -23,6 +24,7 @@ export class SignatureBookStampsComponent implements OnInit {
 
     constructor(
         public http: HttpClient,
+        public headerService: HeaderService,
         private notificationService: NotificationService,
         private actionsService: ActionsService
     ) {}
@@ -32,15 +34,20 @@ export class SignatureBookStampsComponent implements OnInit {
     }
 
     getUserSignatures() {
+        /*
+        * In case of delegation
+        * set the delegated user id
+        */
+        const userId: number = this.headerService.user.id === this.userId ? this.userId : this.headerService.user.id;
         return new Promise<boolean>((resolve) => {
-            this.http.get<UserStampInterface[]>(`../rest/users/${this.userId}/visaSignatures`).pipe(
+            this.http.get<UserStampInterface[]>(`../rest/users/${userId}/visaSignatures`).pipe(
                 map((signatures: any) => {
                     const stamps : UserStampInterface[] = signatures.map((sign: any) => {
                         return {
                             id: sign.id,
                             userId: sign.user_serial_id,
                             title: sign.signature_label,
-                            contentUrl : `../rest/users/${this.userId}/signatures/${sign.id}/content`
+                            contentUrl : `../rest/users/${userId}/signatures/${sign.id}/content`
                         }
                     });
                     return stamps;
