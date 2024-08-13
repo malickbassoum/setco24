@@ -520,6 +520,6 @@ function userAddEntity($userId, $user)
         }
     }
     else{
-        writeLog(['message' => "[ERROR] Add entity ({$entityId}) to user failed : {Entity not found}"]);
+        writeLog(['message' => "[ERROR] Add entity to user failed : {Entity not found}"]);
     }
 }
