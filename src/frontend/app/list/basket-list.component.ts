@@ -203,7 +203,19 @@ export class BasketListComponent implements OnInit, OnDestroy {
                     return data.resources;
                 }),
                 catchError((err: any) => {
-                    this.notify.handleErrors(err);
+                    /**
+                     * Display the error message: Basket out of your perimeter
+                     * if and only if the error contains the message Basket out of permimeter
+                     * and it's the same user logging in.
+                     */
+                    if (err.error.errors.includes('Basket out of perimeter')) {
+                        const url: string = err.url.split('/');
+                        if (url[url.indexOf('users') + 1] === this.headerService.user.id.toString()) {
+                            this.notify.handleSoftErrors(this.translate.instant('lang.basketOutOfPerimeter'));
+                        }
+                    } else {
+                        this.notify.handleErrors(err);
+                    }
                     this.router.navigate(['/home']);
                     this.isLoadingResults = false;
                     return of(false);
