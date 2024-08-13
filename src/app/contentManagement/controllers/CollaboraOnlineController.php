@@ -531,7 +531,7 @@ class CollaboraOnlineController
 
         $jwt = JWT::encode($payload, CoreConfigModel::getEncryptKey(), 'HS256');
 
-        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . 'rest/wopi/files/' . $body['resId'] . '&access_token=' . $jwt .
+        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . '/rest/wopi/files/' . $body['resId'] . '&access_token=' . $jwt .
             '&NotWOPIButIframe=true';
 
         if (!empty($body['lang'])) {

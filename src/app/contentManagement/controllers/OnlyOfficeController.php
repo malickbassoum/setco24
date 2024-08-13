@@ -557,7 +557,7 @@ class OnlyOfficeController
 
         $jwt = JWT::encode($payload, CoreConfigModel::getEncryptKey(), 'HS256');
 
-        $docUrl = $args['url'] . 'rest/onlyOffice/content?token=' . $jwt;
+        $docUrl = $args['url'] . '/rest/onlyOffice/content?token=' . $jwt;
 
         $body = [
             'async'      => false,

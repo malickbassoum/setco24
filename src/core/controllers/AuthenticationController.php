@@ -96,7 +96,7 @@ class AuthenticationController
             $uri = (string)$casConfiguration->WEB_CAS_CONTEXT;
             $authUri = "https://{$hostname}:{$port}{$uri}/login?service=" .
                 UrlController::getCoreUrl() .
-                'dist/index.html#/login';
+                '/dist/index.html#/login';
         } elseif ($loggingMethod['id'] == 'keycloak') {
             $keycloakConfig = CoreConfigModel::getKeycloakConfiguration();
             $provider = new Keycloak($keycloakConfig);
@@ -199,7 +199,7 @@ class AuthenticationController
         $url = null;
         if (!empty($jsonFile[0]['path'])) {
             $coreUrl = UrlController::getCoreUrl();
-            $url = $coreUrl . $jsonFile[0]['path'] . "/dist/index.html";
+            $url = $coreUrl . "/" . $jsonFile[0]['path'] . "/dist/index.html";
         } elseif (!empty($jsonFile[0]['uri'])) {
             $url = $jsonFile[0]['uri'] . "/dist/index.html";
         }
@@ -722,7 +722,7 @@ class AuthenticationController
         } else {
             phpCAS::setNoCasServerValidation();
         }
-        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . 'dist/index.html');
+        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
         phpCAS::setNoClearTicketsFromUrl();
         if (!phpCAS::isAuthenticated()) {
             return ['errors' => 'Cas authentication failed'];
@@ -776,7 +776,7 @@ class AuthenticationController
         } else {
             phpCAS::setNoCasServerValidation();
         }
-        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . 'dist/index.html');
+        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
         phpCAS::setNoClearTicketsFromUrl();
         $logoutUrl = phpCAS::getServerLogoutURL();
 
@@ -1092,7 +1092,7 @@ class AuthenticationController
             ]
         );
 
-        $url = UrlController::getCoreUrl() . 'dist/index.html#/reset-password?token=' . $resetToken;
+        $url = UrlController::getCoreUrl() . '/dist/index.html#/reset-password?token=' . $resetToken;
 
         $configuration = ConfigurationModel::getByPrivilege(
             [

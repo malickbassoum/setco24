@@ -2521,7 +2521,7 @@ class UserController
                 FROM usergroups ug, usergroup_content ugc, groupbasket gb, baskets b, users_baskets_preferences ubp
                 WHERE ugc.group_id = ug.id AND gb.group_id = ug.group_id AND gb.basket_id = b.basket_id
                     AND ubp.user_serial_id = users.id AND ubp.group_serial_id = ug.id AND ubp.basket_id = b.basket_id
-                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id 
+                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id
                     AND rb.owner_user_id = users.id)
                     AND ugc.user_id = users.id
                 ) AS baskets",
@@ -2534,7 +2534,7 @@ class UserController
                     '\n')
                 FROM redirected_baskets rb, users u_actual, usergroups ug, usergroup_content ugc, baskets b
                 WHERE rb.owner_user_id = users.id AND rb.actual_user_id = u_actual.id
-                    AND rb.group_id = ug.id AND ug.id = ugc.group_id 
+                    AND rb.group_id = ug.id AND ug.id = ugc.group_id
                     AND ugc.user_id = users.id AND rb.basket_id = b.basket_id
                 ) as \"redirectedBaskets\"",
 
@@ -2546,7 +2546,7 @@ class UserController
                     '\n')
                 FROM redirected_baskets rb, users u_owner, usergroups ug, usergroup_content ugc, baskets b
                 WHERE rb.actual_user_id = users.id AND rb.owner_user_id = u_owner.id
-                    AND rb.group_id = ug.id AND ug.id = ugc.group_id 
+                    AND rb.group_id = ug.id AND ug.id = ugc.group_id
                     AND ugc.user_id = u_owner.id AND rb.basket_id = b.basket_id
                 ) as \"assignedBaskets\""
         ];
@@ -3039,7 +3039,7 @@ class UserController
         $resetToken = AuthenticationController::getResetJWT(['id' => $user['id'], 'expirationTime' => 3600]); // 1 hour
         UserModel::update(['set' => ['reset_token' => $resetToken], 'where' => ['id = ?'], 'data' => [$user['id']]]);
 
-        $url = UrlController::getCoreUrl() . 'dist/index.html#/reset-password?token=' . $resetToken;
+        $url = UrlController::getCoreUrl() . '/dist/index.html#/reset-password?token=' . $resetToken;
         $configuration = ConfigurationModel::getByPrivilege([
             'privilege' => 'admin_email_server',
             'select'    => ['value']
