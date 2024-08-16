@@ -38,6 +38,8 @@ export class SignatureBookService {
 
     currentWorkflowRole: string = '';
 
+    docsToSignWithStamps: Attachment[] = [];
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
@@ -236,6 +238,12 @@ export class SignatureBookService {
                 this.selectedResources[index] = resource;
             }
         });
+
+        this.selectedResources.forEach((resource: Attachment) => {
+            if (this.docsToSignWithStamps.find((doc: Attachment) => doc.resId == resource.resId) !== undefined) {
+                resource.stamps = this.docsToSignWithStamps.find((doc: Attachment) => doc.resId == resource.resId)?.stamps ?? [];
+            }
+        })
 
         // Filter the selectedResources array to remove duplicate entries based on resId
         this.selectedResources = this.selectedResources.filter((resource: Attachment, index: number, self: Attachment[]) =>

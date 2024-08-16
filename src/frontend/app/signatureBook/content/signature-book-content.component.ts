@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { MessageActionInterface } from '@models/actions.model';
-import { AttachmentInterface } from '@models/attachment.model';
+import { Attachment, AttachmentInterface } from '@models/attachment.model';
 import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
@@ -14,6 +14,7 @@ import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manage
 import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
 import { MatDialogRef } from "@angular/material/dialog";
+import { StampInterface } from '@models/signature-book.model';
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -26,6 +27,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @Input() position: 'left' | 'right' = 'right';
 
     @Output() documentChangeEnd = new EventEmitter<any>();
+    @Output() documentLoaded = new EventEmitter<boolean>();
 
     editDocumentAction = new EventEmitter<boolean>();
 
@@ -109,12 +111,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     async initDocToSign(): Promise<void> {
         this.documentData = this.signatureBookService.selectedDocToSign.attachment;
+        const stamps: StampInterface[] = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId)?.stamps ?? [];
         await this.loadContent();
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
                 content: this.documentContent,
-            }, this.signatureBookService.docsToSign[this.currentIndexDocument].stamps);
+            }, stamps);
         } else {
             this.initPlugin();
         }
@@ -136,17 +139,41 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
-            editDocumentAction: this.editDocumentAction
+            editDocumentAction: this.editDocumentAction,
+            documentLoaded: this.documentLoaded
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
             tap((data: any) => {
-                this.signatureBookService.docsToSign[this.currentIndexDocument].stamps = data.stamps;
+                const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
+                this.signatureBookService.docsToSign[index].stamps = data.stamps;
+
+                this.documentData.stamps = data.stamps;
+                this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+
+                // Filter the docsToSignWithStamps array to remove duplicate entries based on resId
+                this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.filter((resource: Attachment, index: number, self: Attachment[]) =>
+                // Keep the current resource only if it is the first occurrence of this resId in the array
+                    index === self.findIndex((t) => t.resId == resource.resId)
+                );
             })
         ).subscribe();
         this.editDocumentAction.pipe(
             tap(() => {
                 this.openDocumentEditor();
+            })
+        ).subscribe();
+
+        this.documentLoaded.pipe(
+            tap((event: boolean) => {
+                if (event) {
+                    const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
+                    const docWithStamp: Attachment = this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId);
+                    if (!this.functionsService.empty(docWithStamp)) {
+                        this.signatureBookService.docsToSign[index].stamps = docWithStamp.stamps;
+                        this.pluginInstance.loadStamps(docWithStamp.stamps);
+                    }
+                }
             })
         ).subscribe();
     }

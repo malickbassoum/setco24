@@ -92,7 +92,7 @@ export class Attachment implements AttachmentInterface {
     canUpdate: boolean = false;
     hasDigitalSignature: boolean = false;
     resourceUrn: string = '';
-    stamps: StampInterface[] = [];
+    stamps?: StampInterface[] = [];
     isAttachment: boolean = false;
     externalDocumentId: number = null;
     fileInformation: SignatureBookContentHeaderInterface = null;
