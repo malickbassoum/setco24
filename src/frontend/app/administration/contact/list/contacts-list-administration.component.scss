@@ -65,3 +65,17 @@
         left: 0px;
     }
 }
+
+.mat-table-container {
+    height:90%;
+    width:100%;
+    overflow:auto;
+    position:relative;
+}
+
+.tools-container {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    grid-gap: 10px;
+    align-items: center;
+}
