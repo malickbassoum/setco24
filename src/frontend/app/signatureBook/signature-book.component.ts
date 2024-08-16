@@ -161,6 +161,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.processActionSubscription.unsubscribe();
         this.unlockResource();
         this.signatureBookService.resetSelection();
+        this.signatureBookService.docsToSignWithStamps = [];
     }
 
     async unlockResource(): Promise<void> {
