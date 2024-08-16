@@ -72,8 +72,10 @@ build:
     - IMAGE_BASE_NAME=$HARBOR_HOST/$HARBOR_PROJECT/$CONTAINER_IMAGE_NAME
     - echo $IMAGE_BASE_NAME
     - IMAGE_NAME=$IMAGE_BASE_NAME:$IMAGE_TAG
+    - ADDIN_OUTLOOK_IMAGE_NAME=$HARBOR_HOST/$HARBOR_PROJECT/courrier-plugin-outlook:$IMAGE_TAG
     - echo $IMAGE_NAME
     - docker pull $IMAGE_NAME || true
+    - echo $ADDIN_OUTLOOK_IMAGE_NAME
     - docker pull $ADDIN_OUTLOOK_IMAGE_NAME || true
     - docker build --cache-from $IMAGE_NAME -t $IMAGE_NAME --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg ADDIN_OUTLOOK_IMAGE=$ADDIN_OUTLOOK_IMAGE_NAME --build-arg BUILDKIT_INLINE_CACHE=1 .
     - docker push $IMAGE_NAME
