@@ -174,9 +174,12 @@ class ContinueCircuitAction
                     );
             } else {
                 $requiredData = [
-                    'resId',
-                    'documentId'
+                    'resId'
                 ];
+
+                if (!empty($document['signatures'])) {
+                    $requiredData[] = 'documentId';
+                }
 
                 foreach ($requiredData as $requiredDatum) {
                     if (empty($document[$requiredDatum])) {
@@ -249,20 +252,22 @@ class ContinueCircuitAction
                 }
 
 
-                $applySuccess = $this->signatureService
-                    ->setConfig($signatureBook)
-                    ->applySignature(
-                        $document['documentId'],
-                        null,
-                        $document['signatures'] ?? [],
-                        null,
-                        null,
-                        null,
-                        $document['tmpUniqueId'] ?? null,
-                        $accessToken,
-                        null,
-                        $resourceToSign
-                    );
+                if ($document['documentId'] !== 0) {
+                    $applySuccess = $this->signatureService
+                        ->setConfig($signatureBook)
+                        ->applySignature(
+                            $document['documentId'],
+                            null,
+                            $document['signatures'] ?? [],
+                            null,
+                            null,
+                            null,
+                            $document['tmpUniqueId'] ?? null,
+                            $accessToken,
+                            null,
+                            $resourceToSign
+                        );
+                }
             }
 
             if ($isUserSignatory) {
