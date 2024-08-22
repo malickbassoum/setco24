@@ -125,7 +125,7 @@ class ContinueCircuitAction
         foreach ($data[$resId] as $document) {
             $isUserSignatory = false;
             $missingData = [];
-
+            $applySuccess = [];
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [
@@ -274,7 +274,7 @@ class ContinueCircuitAction
                 $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
             }
 
-            if (is_array($applySuccess)) {
+            if (!empty($applySuccess['errors'])) {
                 $error = $applySuccess['errors'];
                 if (!empty($applySuccess['context'])) {
                     $error .= " (Message = " . $applySuccess['context']['message'] . ")";
