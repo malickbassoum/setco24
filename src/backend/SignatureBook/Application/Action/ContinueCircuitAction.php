@@ -125,7 +125,7 @@ class ContinueCircuitAction
         foreach ($data[$resId] as $document) {
             $isUserSignatory = false;
             $missingData = [];
-
+            $applySuccess = [];
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [
@@ -174,9 +174,12 @@ class ContinueCircuitAction
                     );
             } else {
                 $requiredData = [
-                    'resId',
-                    'documentId'
+                    'resId'
                 ];
+
+                if (!empty($document['signatures'])) {
+                    $requiredData[] = 'documentId';
+                }
 
                 foreach ($requiredData as $requiredDatum) {
                     if (empty($document[$requiredDatum])) {
@@ -249,27 +252,29 @@ class ContinueCircuitAction
                 }
 
 
-                $applySuccess = $this->signatureService
-                    ->setConfig($signatureBook)
-                    ->applySignature(
-                        $document['documentId'],
-                        null,
-                        $document['signatures'] ?? [],
-                        null,
-                        null,
-                        null,
-                        $document['tmpUniqueId'] ?? null,
-                        $accessToken,
-                        null,
-                        $resourceToSign
-                    );
+                if ($document['documentId'] !== 0) {
+                    $applySuccess = $this->signatureService
+                        ->setConfig($signatureBook)
+                        ->applySignature(
+                            $document['documentId'],
+                            null,
+                            $document['signatures'] ?? [],
+                            null,
+                            null,
+                            null,
+                            $document['tmpUniqueId'] ?? null,
+                            $accessToken,
+                            null,
+                            $resourceToSign
+                        );
+                }
             }
 
             if ($isUserSignatory) {
                 $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
             }
 
-            if (is_array($applySuccess)) {
+            if (!empty($applySuccess['errors'])) {
                 $error = $applySuccess['errors'];
                 if (!empty($applySuccess['context'])) {
                     $error .= " (Message = " . $applySuccess['context']['message'] . ")";
