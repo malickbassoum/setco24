@@ -269,9 +269,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                 await this.checkSignatureBook();
                 setTimeout(async () => {
                     if (this.appVisaWorkflow?.emptyWorkflow()) {
-                        // await this.appVisaWorkflow.loadVisaSignParameters().then(async () => {
-                        // });
-
                         await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]).then(async () => {
                             await this.appVisaWorkflow.loadVisaSignParameters();
                         });
