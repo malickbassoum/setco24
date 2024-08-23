@@ -637,6 +637,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     async loadVisaSignParameters(): Promise<boolean> {
         return new Promise((resolve) => {
+            this.loading = true;
             this.http.get('../rest/parameters/minimumVisaRole').pipe(
                 tap((data: any) => {
                     this.minimumVisaRole = data.parameter.param_value_int;
@@ -653,7 +654,10 @@ export class VisaWorkflowComponent implements OnInit {
                     }
                     resolve(true);
                 }),
-                finalize(() => this.checkWorkflowParameters(this.getWorkflow())),
+                finalize(() => {
+                    this.loading = false;
+                    this.checkWorkflowParameters(this.getWorkflow());
+                }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
                     resolve(false);
