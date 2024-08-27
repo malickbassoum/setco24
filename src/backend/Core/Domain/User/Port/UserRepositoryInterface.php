@@ -21,4 +21,10 @@ interface UserRepositoryInterface
      * @return ?UserInterface
      */
     public function getUserById(int $userId): ?UserInterface;
+
+    public function getUsersWithoutLink(): array;
+
+    public function updateUser(UserInterface $user, array $values): void;
+
+    public function getGroupsById(UserInterface $user): array;
 }

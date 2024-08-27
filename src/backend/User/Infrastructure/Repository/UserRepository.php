@@ -15,7 +15,9 @@
 namespace MaarchCourrier\User\Infrastructure\Repository;
 
 use Exception;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\User\Domain\User;
 use User\models\UserModel;
 
@@ -43,5 +45,61 @@ class UserRepository implements UserRepositoryInterface
         }
 
         return User::createFromArray($user);
+    }
+
+    /**
+     * @return User[]
+     * @throws Exception
+     */
+    public function getUsersWithoutLink(): array
+    {
+        $users = [];
+
+        $usersDB = UserModel::get([
+            'select' => ['*'],
+            'where'  => ["external_id->>'internalParapheur' IS NULL"]
+        ]);
+        foreach ($usersDB as $user) {
+            $user['login'] = $user['user_id'];
+            $users[] = User::createFromArray($user);
+        }
+
+        return $users;
+    }
+
+    /**
+     * @param  UserInterface  $user
+     * @param  array  $values
+     * @return void
+     * @throws Exception
+     */
+    public function updateUser(UserInterface $user, array $values): void
+    {
+        UserModel::update([
+            'set'   => $values,
+            'where' => ['id = ?'],
+            'data'  => [$user->getId()]
+        ]);
+    }
+
+
+    /**
+     * @param  UserInterface  $user
+     * @return Group[]
+     * @throws Exception
+     */
+    public function getGroupsById(UserInterface $user): array
+    {
+        $groups = [];
+        $groupsDB = UserModel::getGroupsById(['id' => $user->getId()]);
+
+        foreach ($groupsDB as $group) {
+            $groups[] = (new Group())
+                ->setGroupId($group['id'])
+                ->setLabel($group['group_id'])
+                ->setExternalId(json_decode($group['external_id'], true));
+        }
+
+        return $groups;
     }
 }

@@ -44,15 +44,15 @@ class IParapheurController
     public static function returnCurl($xmlPostString, $config): array
     {
         $option = [
-            CURLOPT_SSLCERT        => $config['data']['certPath'],
-            CURLOPT_SSLCERTTYPE    => $config['data']['certType'],
+            // CURLOPT_SSLCERT        => $config['data']['certPath'],
+            // CURLOPT_SSLCERTTYPE    => $config['data']['certType'],
             CURLOPT_SSL_VERIFYPEER => 'false',
             CURLOPT_USERPWD        => $config['data']['userId'] . ':' . $config['data']['password'],
         ];
-        if (!empty($config['data']['certPass'])) {
+        /* if (!empty($config['data']['certPass'])) {
             unset($option[CURLOPT_SSL_VERIFYPEER]);
             $option[CURLOPT_SSLCERTPASSWD] = $config['data']['certPass'];
-        }
+        } */
 
         return CurlModel::execSOAP([
             'xmlPostString' => $xmlPostString,
@@ -441,6 +441,8 @@ class IParapheurController
                 } else {
                     $noteContent = '';
                     // Loop on all steps of the documents (prepared, send to signature, signed etc...)
+                    echo "<pre>".print_r($response,true)."</pre>";
+                    echo "<pre>".print_r($aArgs['config']['data'],true)."</pre>";
                     foreach ($response->LogDossier as $res) {
                         $status = $res->status;
                         if (
