@@ -16,7 +16,7 @@
     "check-update": "npm outdated",
     "dep-list": "npm list --depth=0",
     "upgrade": "npm upgrade --save",
-    "lint": "eslint -c .eslintrc --ext .ts --format gitlab src/frontend/",
+    "lint": "eslint -c .eslintrc --ext .ts,.html --format gitlab src/frontend/",
     "lint-fix": "eslint -c .eslintrc --ext .ts src/frontend/ --fix",
     "reload-packages": "rm -Rf node_modules && npm cache clean --force && npm config set legacy-peer-deps true && npm ci",
     "reload-packages-prod": "rm -Rf node_modules && npm cache clean --force && npm config set legacy-peer-deps true && npm ci --production",
