@@ -18,9 +18,28 @@ use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 
 class Group implements GroupInterface
 {
+    private int $id;
     private string $groupId;
     private ?array $externalId;
     private string $label;
+
+    /**
+     * @return int
+     */
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    /**
+     * @param int $id
+     * @return GroupInterface
+     */
+    public function setId(int $id): GroupInterface
+    {
+        $this->id = $id;
+        return $this;
+    }
 
     /**
      * @return string

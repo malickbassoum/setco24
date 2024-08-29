@@ -17,6 +17,7 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Basket\models\BasketModel;
 use Basket\models\GroupBasketRedirectModel;
+use Basket\models\RedirectBasketModel;
 use Configuration\models\ConfigurationModel;
 use Contact\controllers\ContactController;
 use Contact\models\ContactModel;
@@ -36,9 +37,14 @@ use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Basket\Domain\Basket;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Group\Domain\Group;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Validator\PerformActionValidatorFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 use Note\models\NoteModel;
@@ -59,6 +65,7 @@ use SrcCore\controllers\PreparedClauseController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use Template\models\TemplateModel;
+use Throwable;
 use User\models\UserEntityModel;
 use User\models\UserModel;
 use ExportSeda\controllers\PreProcessActionSEDATrait;
@@ -1648,14 +1655,12 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        $errors = ResourceListController::listControl([
+            'groupId'       => $args['groupId'],
+            'userId'        => $args['userId'],
+            'basketId'      => $args['basketId'],
+            'currentUserId' => $GLOBALS['id']
+        ]);
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1727,6 +1732,28 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+            $performActionValidator = (new PerformActionValidatorFactory())->create();
+            $mainResource = (new MainResource())
+                ->setResId($resId);
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+
+            try {
+                $canIPerformAction = $performActionValidator->validate(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    basketId: $args['basketId']
+                );
+            } catch (Throwable $th) {
+                $code = empty($th->getCode()) ? 500 : $th->getCode();
+                return $response->withStatus($code)->withJson(['errors' => $th->getMessage()]);
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -1760,6 +1787,12 @@ class PreProcessActionController
 
                     $resourcesInformations['error'][] = $errorInfo;
                 }
+            } elseif (empty($canIPerformAction)) {
+                $resourcesInformations['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
                 $warningInfo = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -1826,9 +1859,10 @@ class PreProcessActionController
         }
 
         if ($env->isNewInternalParapheurEnabled()) {
-            return $response->withJson(
-                ['resourcesInformations' => $resourcesInformations, 'visaWorkflow' => $visaWorkflows]
-            );
+            return $response->withJson([
+                'resourcesInformations' => $resourcesInformations,
+                'visaWorkflow' => $visaWorkflows
+            ]);
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
