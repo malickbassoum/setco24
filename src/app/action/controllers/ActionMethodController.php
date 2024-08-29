@@ -18,6 +18,7 @@ use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
+use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
@@ -600,8 +601,8 @@ class ActionMethodController
         }
         try {
             $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
+        } catch (Problem $problem) {
+            throw new $problem;
         }
 
         $listInstance = ListInstanceModel::get([
