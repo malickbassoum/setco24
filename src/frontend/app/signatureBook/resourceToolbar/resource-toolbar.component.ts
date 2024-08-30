@@ -199,8 +199,12 @@ export class ResourceToolbarComponent implements OnInit {
 
                         const resWorkflow = await this.appVisaWorkflow?.saveVisaWorkflow();
                         if (resWorkflow) {
-                            const path = '/basketList/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId;
-                            this.router.navigate([path]);
+                            if (this.appVisaWorkflow.getWorkflow().filter((user: any) => this.functions.empty(user.process_date))[0]?.item_id !== this.headerService.user.id) {
+                                const path = '/basketList/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId;
+                                this.router.navigate([path]);
+                            } else {
+                                this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                            }
                         } else {
                             this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
                         }
