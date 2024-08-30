@@ -30,7 +30,7 @@ class GroupRepositoryMock implements GroupRepositoryInterface
 
     public function getById(int $id): GroupInterface|null
     {
-        if ($this->doesGroupExist) {
+        if (!$this->doesGroupExist) {
             return null;
         }
         return (new Group())

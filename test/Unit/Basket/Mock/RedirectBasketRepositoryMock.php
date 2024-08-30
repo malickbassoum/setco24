@@ -21,7 +21,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 class RedirectBasketRepositoryMock implements RedirectBasketRepositoryInterface
 {
-    public bool $isBasketAssignedToUserOfGroup = true;
+    public bool $isBasketAssignedToUserOfGroup = false;
 
     public function isBasketAssignedToUserOfGroup(
         UserInterface $basketOwner,

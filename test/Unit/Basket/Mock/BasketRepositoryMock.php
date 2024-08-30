@@ -21,11 +21,18 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 class BasketRepositoryMock implements BasketRepositoryInterface
 {
     public bool $doesBasketExist = true;
+    public ?BasketInterface $basket;
+
     public function getBasketById(int $id): BasketInterface|null
     {
         if (!$this->doesBasketExist) {
             return null;
         }
+
+        if (!empty($this->basket)) {
+            return $this->basket;
+        }
+
         return (new Basket())
             ->setId($id);
     }

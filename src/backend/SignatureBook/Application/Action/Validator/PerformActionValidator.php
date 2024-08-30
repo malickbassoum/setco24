@@ -63,7 +63,6 @@ class PerformActionValidator
         UserInterface $connectedUser,
         UserInterface $basketOwner,
         int $groupId,
-        ?BasketInterface $basket = null,
         ?int $basketId = null
     ): bool {
 
@@ -73,11 +72,12 @@ class PerformActionValidator
         }
 
         // check if basket exist
-        if ($basket === null && $basketId === null) {
+        if ($basketId === null) {
             throw new BasketReferenceIsNotSetProblem();
-        } elseif ($basket === null && $basketId !== null && $basketId > 0) {
-            $basket = $this->basketRepository->getBasketById($basketId);
         }
+
+        $basket = $this->basketRepository->getBasketById($basketId);
+
         if ($basket === null) {
             throw new BasketNotFoundProblem();
         }

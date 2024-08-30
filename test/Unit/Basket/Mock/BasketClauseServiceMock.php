@@ -20,8 +20,11 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 class BasketClauseServiceMock implements BasketClauseServiceInterface
 {
+    public bool $didPastInPrepareFunction = false;
+
     public function prepare(BasketInterface $basket, UserInterface $user): string
     {
+        $this->didPastInPrepareFunction = true;
         return '';
     }
 }
