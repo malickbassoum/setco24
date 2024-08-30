@@ -19,7 +19,6 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
-use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
