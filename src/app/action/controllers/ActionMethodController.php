@@ -599,11 +599,7 @@ class ActionMethodController
         if (empty($args['data']['cookieSession'])) {
             $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
         }
-        try {
-            $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
-        } catch (Problem $problem) {
-            throw $problem;
-        }
+        $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
 
         $listInstance = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id', 'requested_signature'],
