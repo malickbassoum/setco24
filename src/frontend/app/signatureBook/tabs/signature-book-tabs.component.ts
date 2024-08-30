@@ -23,10 +23,8 @@ export class MaarchSbTabsComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        if (this.position === 'left') {
-            this.signatureBookService.selectedAttachment.index = this.selectedId;
-        } else if (this.position === 'right') {
-            this.signatureBookService.selectedDocToSign.index = this.selectedId;
+        if (this.documents.length > 0) {
+            this.selectDocument(this.selectedId, this.documents[0]);
         }
     }
 
