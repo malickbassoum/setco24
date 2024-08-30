@@ -602,7 +602,7 @@ class ActionMethodController
         try {
             $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
         } catch (Problem $problem) {
-            throw (new $problem);
+            throw $problem;
         }
 
         $listInstance = ListInstanceModel::get([
