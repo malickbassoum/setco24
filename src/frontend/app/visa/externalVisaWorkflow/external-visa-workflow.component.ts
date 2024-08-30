@@ -234,7 +234,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     getUserOtpsWorkflow(): string[] {
-        return this.visaWorkflow.items.filter((item: any) => this.functions.empty(item.externalId) && item?.externalInformations !== undefined).map((item: any) => item.labelToDisplay);
+        console.log(this.visaWorkflow.items);
+        
+        return this.visaWorkflow.items.filter((item: any) => this.functions.empty(item.externalId) || item?.externalInformations !== undefined).map((item: any) => item.labelToDisplay);
     }
 
     saveVisaWorkflow(resIds: number[] = [this.resId]) {
