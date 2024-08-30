@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Group Repository Mock class
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\Tests\Unit\Group\Mock;
 
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
@@ -13,8 +25,20 @@ class GroupRepositoryMock implements GroupRepositoryInterface
         'group_desc'=> 'Groupe de test',
         'external_id'=> '',
     ];
-
     public bool $groupUpdated = false;
+    public bool $doesGroupExist = true;
+
+    public function getById(int $id): GroupInterface|null
+    {
+        if ($this->doesGroupExist) {
+            return null;
+        }
+        return (new Group())
+            ->setId($id)
+            ->setGroupId('test-group-id')
+            ->setLabel('Test Group');
+    }
+
     public function getGroupsWithoutLink(): array
     {
         $externalId = json_decode($this->groupInformations['external_id'], true);
