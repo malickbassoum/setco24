@@ -18,7 +18,8 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class BasketNotFoundProblem extends Problem
 {
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct('Basket not found', 400);
     }
 }

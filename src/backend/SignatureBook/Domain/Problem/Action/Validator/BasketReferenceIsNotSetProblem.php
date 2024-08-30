@@ -18,7 +18,8 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class BasketReferenceIsNotSetProblem extends Problem
 {
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct(
             "Basket reference is not set",
             500

@@ -177,6 +177,7 @@ class RedirectBasketModel
      * @param int $userId
      * @param int $groupId
      * @param int $basketId
+     *
      * @return bool
      * @throws Exception
      */
@@ -195,7 +196,13 @@ class RedirectBasketModel
                 'ba.id as basket_id'
             ],
             'table'    => ['baskets ba, redirected_baskets rb'],
-            'where'    => ['rb.owner_user_id = ?', 'rb.actual_user_id = ?', 'rb.group_id = ?', 'ba.id = ?', 'rb.basket_id = ba.basket_id'],
+            'where'    => [
+                'rb.owner_user_id = ?',
+                'rb.actual_user_id = ?',
+                'rb.group_id = ?',
+                'ba.id = ?',
+                'rb.basket_id = ba.basket_id'
+            ],
             'data'     => [$basketOwnerId, $userId, $groupId, $basketId],
             'order_by' => ['ba.basket_order, ba.basket_name']
         ]);
