@@ -101,7 +101,7 @@
                             <mat-header-cell *matHeaderCellDef mat-sort-header>{{'lang.status' | translate}}</mat-header-cell>
                             <mat-cell *matCellDef="let element">
                                 <span
-                                    [ngClass]="{'statusUserLabelWarn': ['SPD','ABS'].indexOf(element.status) > -1, 'statusUserLabelPrimary': ['SPD','ABS'].indexOf(element.status) == -1}"
+                                    [ngClass]="{'statusUserLabelWarn': ['SPD','ABS'].indexOf(element.status) > -1, 'statusUserLabelPrimary': ['SPD','ABS'].indexOf(element.status) === -1}"
                                     class="label">{{'lang.user' + element.status | translate}}</span>
                             </mat-cell>
                         </ng-container>
@@ -116,11 +116,11 @@
                             </mat-header-cell>
                             <mat-cell *matCellDef="let element" style="justify-content: flex-end;">
                                 <button mat-icon-button color="primary" [disabled]="element.id===user.id || (['root_visible', 'root_invisible'].indexOf(element.mode) > -1 && headerService.user.mode === 'standard')"
-                                    *ngIf="element.status != 'SPD'" matTooltip="{{'lang.suspend' | translate}}"
+                                    *ngIf="element.status !== 'SPD'" matTooltip="{{'lang.suspend' | translate}}"
                                     (click)="$event.stopPropagation();actionUserPrompt(element, 'suspend')">
                                     <mat-icon class="fa fa-pause fa-2x" aria-hidden="true"></mat-icon>
                                 </button>
-                                <button mat-icon-button color="accent" *ngIf="element.status == 'SPD'"
+                                <button mat-icon-button color="accent" *ngIf="element.status === 'SPD'"
                                     matTooltip="{{'lang.authorize' | translate}}" [disabled]="['root_visible', 'root_invisible'].indexOf(element.mode) > -1 && headerService.user.mode === 'standard'"
                                     (click)="$event.stopPropagation();activateUser(element)">
                                     <mat-icon class="fa fa-check fa-2x" aria-hidden="true"></mat-icon>
