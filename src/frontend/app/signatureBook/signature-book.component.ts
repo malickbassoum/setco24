@@ -126,19 +126,8 @@ export class SignatureBookComponent implements OnDestroy {
             this.signatureBookService.selectedAttachment = new SelectedAttachment();
             this.signatureBookService.selectedDocToSign = new SelectedAttachment();
 
-            if (data.resourcesAttached.length > 0) {
-                this.signatureBookService.toolBarActive = false;
-                this.signatureBookService.selectedAttachment.index = 0;
-                this.signatureBookService.selectedAttachment.attachment = data.resourcesAttached[0];
-            } else {
-                this.signatureBookService.toolBarActive = true;
-            }
-            if (data.resourcesToSign.length > 0) {
-                this.signatureBookService.selectedDocToSign.index = 0;
-                this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
-            }
+            this.signatureBookService.toolBarActive = data.resourcesAttached.length === 0;
             this.signatureBookService.docsToSign = data.resourcesToSign;
-            this.signatureBookService.selectedDocToSign.attachment = data.resourcesToSign[0];
             this.attachments = data.resourcesAttached;
             this.loadingAttachments = false;
             this.loadingDocsToSign = false;
