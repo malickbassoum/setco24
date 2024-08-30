@@ -16,7 +16,6 @@ namespace MaarchCourrier\SignatureBook\Application\Action\Validator;
 
 use MaarchCourrier\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
-use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
@@ -25,7 +24,6 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\Action\Validator\BasketReferenceIsNotSetProblem;
 
 class PerformActionValidator
 {
@@ -50,30 +48,22 @@ class PerformActionValidator
      * @param UserInterface $connectedUser
      * @param UserInterface $basketOwner
      * @param int $groupId
-     * @param BasketInterface|null $basket Assuming it's a signature book basket
-     * @param int|null $basketId Assuming it's a signature book basket
+     * @param int $basketId Assuming it's a signature book basket
      *
      * @return bool
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function validate(
         MainResourceInterface $mainResource,
         UserInterface $connectedUser,
         UserInterface $basketOwner,
         int $groupId,
-        ?int $basketId = null
+        int $basketId
     ): bool {
-
         $group = $this->groupRepository->getById($groupId);
         if ($group === null) {
             throw new GroupDoesNotExistProblem();
-        }
-
-        // check if basket exist
-        if ($basketId === null) {
-            throw new BasketReferenceIsNotSetProblem();
         }
 
         $basket = $this->basketRepository->getBasketById($basketId);

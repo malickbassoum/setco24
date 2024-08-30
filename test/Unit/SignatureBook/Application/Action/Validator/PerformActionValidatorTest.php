@@ -19,7 +19,6 @@ use MaarchCourrier\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Action\Validator\PerformActionValidator;
-use MaarchCourrier\SignatureBook\Domain\Problem\Action\Validator\BasketReferenceIsNotSetProblem;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
@@ -74,7 +73,6 @@ class PerformActionValidatorTest extends TestCase
      * @return void
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function testCannotCheckForValidationIfGroupDoesNotExistExpectProblem(): void
     {
@@ -84,7 +82,8 @@ class PerformActionValidatorTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
-            1
+            1,
+            0
         );
     }
 
@@ -92,24 +91,6 @@ class PerformActionValidatorTest extends TestCase
      * @return void
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
-     */
-    public function testCannotCheckForValidationIfNotReferenceOfBasketIsSetExpectProblem(): void
-    {
-        $this->expectException(BasketReferenceIsNotSetProblem::class);
-        $this->performActionValidator->validate(
-            $this->mainResourceRepositoryMock->mainResource,
-            $this->connectedUser,
-            $this->basketOwner,
-            1
-        );
-    }
-
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function testCannotCheckForValidationIfBasketIdFromParamsDoesNotExist(): void
     {
@@ -128,7 +109,6 @@ class PerformActionValidatorTest extends TestCase
      * @return void
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function testCanPerformAnActionFromARedirectedBasket(): void
     {
@@ -147,7 +127,6 @@ class PerformActionValidatorTest extends TestCase
      * @return void
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function testRefusePerformingAnActionIfMainResourceDoesNotExistInBasket(): void
     {
@@ -165,6 +144,11 @@ class PerformActionValidatorTest extends TestCase
         $this->assertFalse($result);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     */
     public function testRefusePerformingAnActionIfCurrentWorkflowUserOfMainResourceIsNotFound(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -181,6 +165,11 @@ class PerformActionValidatorTest extends TestCase
         $this->assertFalse($result);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     */
     public function testRefusePerformingAnActionIfConnectedUserIsDifferentThanCurrentWorkflowUserOfMainResource(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -201,7 +190,6 @@ class PerformActionValidatorTest extends TestCase
      * @return void
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
-     * @throws BasketReferenceIsNotSetProblem
      */
     public function testBasketClauseWillPrepareIfNotEmpty(): void
     {
@@ -219,6 +207,11 @@ class PerformActionValidatorTest extends TestCase
         $this->assertTrue($result);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     */
     public function testCanPerformAnAction(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
