@@ -187,6 +187,6 @@ export class SignatureBookComponent implements OnDestroy {
     }
 
     onRefreshVisaWorkflow(): void {
-        this.actionsList.loadActions();
+        this.actionsList.getBasketGroupActions();
     }
 }

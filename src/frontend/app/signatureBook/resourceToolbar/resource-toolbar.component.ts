@@ -184,16 +184,23 @@ export class ResourceToolbarComponent implements OnInit {
         }
     }
 
-    refreshActions(): void {
-
-    }
-
     async saveTool(): Promise<void> {
         if (this.currentTool === 'diffusionList') {
             await this.appDiffusionsList?.saveListinstance();
             this.loadBadges();
         } else if (this.currentTool === 'visaCircuit') {
-            const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.confirmAction'), msg: this.translate.instant('lang.updateWorkflowWarning'), buttonValidate: this.translate.instant('lang.validate') } });
+            const dialogRef = this.dialog.open(
+                ConfirmComponent,
+                {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.confirmAction'),
+                        msg: this.translate.instant('lang.updateWorkflowWarning'),
+                        buttonValidate: this.translate.instant('lang.validate')
+                    }
+                });
 
             dialogRef.afterClosed().pipe(
                 tap(async (response: any) => {

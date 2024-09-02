@@ -61,8 +61,18 @@ export class SignatureBookActionsComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
+        await this.getBasketGroupActions();
+    }
+
+    async getBasketGroupActions(): Promise<void> {
         await this.loadActions()
             .then(() => {
+                this. refusalActions = [];
+                this. validationActions = [];
+
+                this.selectedValidationAction = null;
+                this.selectedRefusalAction = null;
+
                 const validationActionsIds: number[] = this.signatureBookService.basketGroupActions
                     .filter((action: BasketGroupListActionInterface) => action.type === 'valid')
                     .map((action: BasketGroupListActionInterface) => action.id);
@@ -95,7 +105,6 @@ export class SignatureBookActionsComponent implements OnInit {
                 this.notify.handleSoftErrors(err);
                 this.loading = false;
             });
-
     }
 
     loadActions(): Promise<Action[]> {
