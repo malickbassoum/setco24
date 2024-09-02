@@ -1743,20 +1743,15 @@ class PreProcessActionController
 
 
             if ($env->isNewInternalParapheurEnabled()) {
-                try {
-                    $mainResource = (new MainResource())
-                        ->setResId($resId);
-                    $canIPerformAction = $performActionValidator->validate(
-                        $mainResource,
-                        $connectedUser,
-                        $basketOwner,
-                        $args['groupId'],
-                        $args['basketId']
-                    );
-                } catch (Throwable $th) {
-                    $code = empty($th->getCode()) ? 500 : $th->getCode();
-                    return $response->withStatus($code)->withJson(['errors' => $th->getMessage()]);
-                }
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->validate(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
             }
 
             if (empty($isSignatory[0])) {
@@ -1938,20 +1933,15 @@ class PreProcessActionController
             );
 
             if ($env->isNewInternalParapheurEnabled()) {
-                try {
-                    $mainResource = (new MainResource())
-                        ->setResId($resId);
-                    $canIPerformAction = $performActionValidator->validate(
-                        $mainResource,
-                        $connectedUser,
-                        $basketOwner,
-                        $args['groupId'],
-                        $args['basketId']
-                    );
-                } catch (Throwable $th) {
-                    $code = empty($th->getCode()) ? 500 : $th->getCode();
-                    return $response->withStatus($code)->withJson(['errors' => $th->getMessage()]);
-                }
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->validate(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
             }
 
             if (empty($isSignatory[0])) {
@@ -2097,20 +2087,15 @@ class PreProcessActionController
             );
 
             if ($env->isNewInternalParapheurEnabled()) {
-                try {
-                    $mainResource = (new MainResource())
-                        ->setResId($resId);
-                    $canIPerformAction = $performActionValidator->validate(
-                        $mainResource,
-                        $connectedUser,
-                        $basketOwner,
-                        $args['groupId'],
-                        $args['basketId']
-                    );
-                } catch (Throwable $th) {
-                    $code = empty($th->getCode()) ? 500 : $th->getCode();
-                    return $response->withStatus($code)->withJson(['errors' => $th->getMessage()]);
-                }
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->validate(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
             }
 
             if (empty($isSignatory[0])) {

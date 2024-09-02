@@ -2893,5 +2893,5 @@
     "workflowHasEnded": "Le circuit de visa est terminé",
     "noWorkflowDefined": "Aucun circuit de visa défini",
     "basketOutOfPerimeter": "Bannette en dehors de votre périmètre",
-    "userCannotPerformAction": "Vous ne pouvez pas effectuer l'action"
+    "userCannotPerformAction": "Vous n'êtes pas autorisé à faire cette action"
 }

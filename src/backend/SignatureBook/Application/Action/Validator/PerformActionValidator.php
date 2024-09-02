@@ -14,7 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Action\Validator;
 
-use MaarchCourrier\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;

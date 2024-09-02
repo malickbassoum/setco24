@@ -15,7 +15,7 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action\Validator;
 
 use MaarchCourrier\Basket\Domain\Basket;
-use MaarchCourrier\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Action\Validator\PerformActionValidator;

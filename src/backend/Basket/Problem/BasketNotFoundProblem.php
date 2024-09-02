@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Basket\Problem;
+namespace MaarchCourrier\Basket\Domain\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
