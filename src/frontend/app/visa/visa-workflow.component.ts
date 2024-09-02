@@ -68,8 +68,8 @@ export class VisaWorkflowComponent implements OnInit {
 
     workflowSignatoryRole: string = '';
 
-    minimumVisaRole: number = null;
-    maximumSignRole: number = null;
+    minimumVisaRole: number = 0;
+    maximumSignRole: number = 0;
 
     visaNumberCorrect: boolean = true;
     signNumberCorrect: boolean = true;

@@ -390,7 +390,7 @@
                         <div class="form-group" *ngIf="currentEntity.entity_id">
                             <div class="col-md-12 text-center" style="padding:10px;">
                                 <button mat-raised-button color="primary" (click)="saveDiffListVisa()"
-                                    [disabled]="!appVisaWorkflow.isModified()">{{'lang.save' | translate}}</button>
+                                    [disabled]="!appVisaWorkflow.isModified() || appVisaWorkflow.workflowParametersNotValid()">{{'lang.save' | translate}}</button>
                                 <button mat-raised-button color="default"
                                     (click)="appVisaWorkflow.loadListModel(currentEntity.id)"
                                     [disabled]="!appVisaWorkflow.isModified()">{{'lang.cancel' | translate}}</button>
