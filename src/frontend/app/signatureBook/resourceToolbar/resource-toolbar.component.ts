@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, Output, OnInit, ViewChild, EventEmitter } from '@angular/core';
 import { TranslateService } from "@ngx-translate/core";
 import { PrivilegeService } from "@service/privileges.service";
 import { catchError, tap } from "rxjs/operators";
@@ -26,6 +26,8 @@ export class ResourceToolbarComponent implements OnInit {
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
     @ViewChild('appAvisWorkflow', { static: false }) appAvisWorkflow: AvisWorkflowComponent;
     @ViewChild('appNotesList', { static: false }) appNotesList: NotesListComponent;
+
+    @Output() refreshVisaWorkflow = new EventEmitter<void>();
 
     @Input() resId: number;
     @Input() userId: number;
@@ -182,6 +184,10 @@ export class ResourceToolbarComponent implements OnInit {
         }
     }
 
+    refreshActions(): void {
+
+    }
+
     async saveTool(): Promise<void> {
         if (this.currentTool === 'diffusionList') {
             await this.appDiffusionsList?.saveListinstance();
@@ -204,6 +210,7 @@ export class ResourceToolbarComponent implements OnInit {
                                 this.router.navigate([path]);
                             } else {
                                 this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                                this.refreshVisaWorkflow.emit();
                             }
                         } else {
                             this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);

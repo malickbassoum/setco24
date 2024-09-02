@@ -39,6 +39,7 @@
                                 [groupId]="groupId"
                                 [basketId]="basketId"
                                 [userId]="userId"
+                                (refreshVisaWorkflow)="onRefreshVisaWorkflow()"
                         ></app-resource-toolbar>
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"
@@ -58,6 +59,7 @@
                                     style="display: contents;"
                                 ></app-maarch-sb-content>
                                 <app-maarch-sb-actions
+                                    #actionsList
                                     *ngIf="!loadingDocsToSign"
                                     [resId]="resId"
                                     [userId]="userId"
