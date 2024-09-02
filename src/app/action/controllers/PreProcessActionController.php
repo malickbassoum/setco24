@@ -2140,7 +2140,7 @@ class PreProcessActionController
                     'res_id'         => $resId,
                     'reason'         => 'userCannotPerformAction'
                 ];
-            }else {
+            } else {
                 $resourcesInformation['success'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
                     'res_id'         => $resId
