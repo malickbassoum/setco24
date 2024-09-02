@@ -138,7 +138,12 @@ export class SignatureBookComponent implements OnDestroy {
     }
 
     processAfterAction() {
-        this.backToBasket();
+        if (this.canGoToNext) {
+            const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
+            this.changeLocation(this.signatureBookService.resourcesListIds[index + 1]);
+        } else {
+            this.backToBasket();
+        }
     }
 
     backToBasket(): void {
@@ -177,5 +182,21 @@ export class SignatureBookComponent implements OnDestroy {
 
     onRefreshVisaWorkflow(): void {
         this.actionsList.getBasketGroupActions();
+    }
+
+    async changeLocation(resId: number) {
+        if (resId !== this.resId) {
+            const data: any = await this.actionsService.canExecuteAction([resId], this.userId, this.groupId, this.basketId);
+            if (data === true) {
+                this.actionsService.stopRefreshResourceLock();
+                if (!this.actionsService.actionEnded) {
+                    this.actionsService.unlockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                }
+                const path = '/signatureBookNew/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId + '/resources/' + resId;
+                this.router.navigate([path]);
+            } else {
+                this.backToBasket();
+            }
+        }
     }
 }
