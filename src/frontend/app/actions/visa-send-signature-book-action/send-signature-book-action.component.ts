@@ -286,7 +286,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     async afterAttachmentToggle(): Promise<void> {
         await this.checkSignatureBook();
-        await this.loadWorkflowEntity();
+        this.loadWorkflowEntity();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
     }
 

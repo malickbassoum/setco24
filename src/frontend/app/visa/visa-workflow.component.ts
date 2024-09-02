@@ -655,6 +655,9 @@ export class VisaWorkflowComponent implements OnInit {
                     }
                     resolve(true);
                 }),
+                finalize(() => {
+                    this.loading = false;
+                }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
                     resolve(false);
