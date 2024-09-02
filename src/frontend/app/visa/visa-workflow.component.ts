@@ -151,6 +151,7 @@ export class VisaWorkflowComponent implements OnInit {
                         }));
                     }
                     this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
+                    this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.loading = false;
                     resolve(true);
                 });
