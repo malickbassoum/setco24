@@ -11,7 +11,7 @@ cp /var/www/html/MaarchCourrier/dist/assets/bodylogin.jpg /var/www/html/MaarchCo
 
 cd /var/www/html/MaarchCourrier/custom/maarch_courrier/config/
 cp config.json temp
-jq -r '.config.url |= "https://courrier.local"' temp > config.json
+jq -r '.config.maarchUrl |= "https://courrier.local"' temp > config.json
 rm temp
 cp config.json temp
 jq -r '.config.customID |= "maarch_courrier"' temp > config.json
