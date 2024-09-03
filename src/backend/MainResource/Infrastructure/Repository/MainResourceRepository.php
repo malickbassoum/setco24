@@ -44,8 +44,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             $res = DatabaseModel::select([
                 'select'    => [1],
                 'table'     => ['res_view_letterbox'],
-                'where'     => ['res_id = ?', "(?)"],
-                'data'      => [$mainResource->getResId(), $basketClause]
+                'where'     => ['res_id = ?', "($basketClause)"],
+                'data'      => [$mainResource->getResId()]
             ]);
         } catch (Exception $e) {
             return false;
