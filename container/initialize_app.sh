@@ -25,7 +25,21 @@ rm temp
 
 touch /var/www/html/MaarchCourrier/custom/maarch_courrier/config/mc_secret.key
 echo $(cat /proc/sys/kernel/random/uuid) > /var/www/html/MaarchCourrier/custom/maarch_courrier/config/mc_secret.key
-mkdir -p /opt/maarch/docservers/maarch_courrier/{acknowledgement_receipts,ai,archive_transfer,attachments,convert_attachments,convert_resources,fulltext_attachments,fulltext_resources,migration,resources,templates,thumbnails_attachments,thumbnails_resources}
+mkdir -p /opt/maarch/docservers/maarch_courrier/acknowledgement_receipts
+mkdir -p /opt/maarch/docservers/maarch_courrier/ai
+mkdir -p /opt/maarch/docservers/maarch_courrier/archive_transfer
+mkdir -p /opt/maarch/docservers/maarch_courrier/attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/convert_attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/fulltext_attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/fulltext_attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/convert_resources
+mkdir -p /opt/maarch/docservers/maarch_courrier/fulltext_attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/fulltext_resources
+mkdir -p /opt/maarch/docservers/maarch_courrier/migration
+mkdir -p /opt/maarch/docservers/maarch_courrier/resources
+mkdir -p /opt/maarch/docservers/maarch_courrier/templates
+mkdir -p /opt/maarch/docservers/maarch_courrier/thumbnails_attachments
+mkdir -p /opt/maarch/docservers/maarch_courrier/thumbnails_resources
 
 cd /var/www/html/MaarchCourrier
 
