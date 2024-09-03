@@ -425,7 +425,9 @@ class TileController
             }
         } elseif ($tile['type'] == 'folder') {
             $folder = FolderModel::getById(['select' => ['label'], 'id' => $tile['parameters']['folderId']]);
-            $tile['label'] = "{$folder['label']}";
+            if (isset($folder['label'])) {
+                $tile['label'] = "{$folder['label']}";
+            }
         } elseif ($tile['type'] == 'externalSignatoryBook') {
             $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
             if (empty($loadedXml)) {
@@ -451,7 +453,9 @@ class TileController
                 'where'  => ['id = ?', 'user_id = ?'],
                 'data'   => [$tile['parameters']['searchTemplateId'], $GLOBALS['id']]
             ]);
-            $tile['label'] = "{$searchTemplate[0]['label']}";
+            if (isset($searchTemplate[0]['label'])) {
+                $tile['label'] = "{$searchTemplate[0]['label']}";
+            }
         }
 
         return [];
