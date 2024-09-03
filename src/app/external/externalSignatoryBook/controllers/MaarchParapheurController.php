@@ -92,7 +92,7 @@ class MaarchParapheurController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws CrossReferenceException
      * @throws FilterException
      * @throws PdfParserException

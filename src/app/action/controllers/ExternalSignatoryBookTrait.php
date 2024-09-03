@@ -75,6 +75,8 @@ trait ExternalSignatoryBookTrait
             }
         }
 
+        $historyInfo = '';
+
         if (!empty($loadedXml)) {
             $config['id'] = (string)$loadedXml->signatoryBookEnabled;
             foreach ($loadedXml->signatoryBook as $value) {
@@ -135,6 +137,7 @@ trait ExternalSignatoryBookTrait
                 return ['errors' => ['No attachment for this mail : ' . $noAttachmentsResource['alt_identifier']]];
             }
 
+            $sentInfo = null;
             if ($config['id'] == 'maarchParapheur') {
                 $sentInfo = MaarchParapheurController::sendDatas([
                     'config'      => $config,

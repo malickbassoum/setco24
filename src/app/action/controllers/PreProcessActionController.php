@@ -236,6 +236,8 @@ class PreProcessActionController
         $mode = $parameters['mode'] ?? 'auto';
         $data = $request->getQueryParams();
 
+        $currentMode = '';
+
         if (empty($data['mode']) && $mode == 'both') {
             $currentMode = 'auto';
         } elseif (empty($data['mode']) && $mode != 'both') {
@@ -481,7 +483,11 @@ class PreProcessActionController
                     !empty($contact['address_street']) && !empty($contact['address_town']) &&
                     !empty($contact['address_postcode'])
                 ) {
-                    if ((!file_exists($pathToDocument) || !is_file($pathToDocument)) && $currentMode == 'auto') {
+                    if (
+                        isset($pathToDocument) &&
+                        (!file_exists($pathToDocument) || !is_file($pathToDocument)) &&
+                        $currentMode == 'auto'
+                    ) {
                         $noSendAR['number'] += 1;
                         $noSendAR['list'][] = [
                             'resId'          => $resId,
@@ -528,10 +534,10 @@ class PreProcessActionController
                         ];
                     }
                 }
-                if (!empty($emailSender) || $currentMode == 'manual') {
+                if ((!empty($emailSender) && is_array($emailSender)) || $currentMode == 'manual') {
                     $emailSenders[] = $emailSender;
                     $sendEmail += $email;
-                } elseif (empty($emailSender) && $currentMode != 'manual') {
+                } elseif ($emailSender == null && $currentMode != 'manual') {
                     $noSendAR['number'] += 1;
                     $noSendAR['list'][] = [
                         'resId'          => $resId,
@@ -625,6 +631,9 @@ class PreProcessActionController
 
         $errors = [];
         $signatureBookEnabled = '';
+        $additionalsInfos = [];
+        $availableResources = [];
+
         if (!empty($loadedXml)) {
             $config['id'] = (string)$loadedXml->signatoryBookEnabled;
             foreach ($loadedXml->signatoryBook as $value) {
@@ -642,7 +651,7 @@ class PreProcessActionController
             if ($signatureBookEnabled == 'ixbus') {
                 $additionalsInfos['ixbus'] = IxbusController::getInitializeDatas($config);
             }
-            $availableResources = [];
+
             if (
                 in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
             ) {
@@ -884,6 +893,8 @@ class PreProcessActionController
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
 
         $errors = [];
+        $additionalsInfos = [];
+
         if (!empty($loadedXml)) {
             $config['id'] = 'maarchParapheur';
             foreach ($loadedXml->signatoryBook as $value) {
@@ -986,13 +997,16 @@ class PreProcessActionController
     {
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
         if (empty($mailevaConfig)) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration does not exist', 'reason' => 'missingMailevaConfig']
-            );
-        } elseif (!$mailevaConfig['enabled']) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration is disabled', 'reason' => 'disabledMailevaConfig']
-            );
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration does not exist',
+                'reason'     => 'missingMailevaConfig'
+            ]);
+        }
+        if (!$mailevaConfig['enabled']) {
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration is disabled',
+                'reason'     => 'disabledMailevaConfig'
+            ]);
         }
 
         $data = $request->getParsedBody();
@@ -1666,16 +1680,22 @@ class PreProcessActionController
         $resourcesInformations = [];
         $env = new Environment();
 
+        $userRepository = null;
+        $mainResourceRepository = null;
+        $attachmentRepository = null;
+        $visaWorkflowRepository = null;
+        $visaWorkflows = [];
+
         if ($env->isNewInternalParapheurEnabled()) {
             $userRepository = new UserRepository();
             $mainResourceRepository = new MainResourceRepository($userRepository);
             $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
-
-            $visaWorkflows = [];
         }
 
         foreach ($body['resources'] as $resId) {
+            $mainResource = null;
+
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);

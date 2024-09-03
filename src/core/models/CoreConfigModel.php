@@ -349,7 +349,7 @@ class CoreConfigModel
     }
 
     /**
-     * @return false[]
+     * @return array
      */
     public static function getMailevaConfiguration(): array
     {

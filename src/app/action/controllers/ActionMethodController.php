@@ -18,6 +18,7 @@ use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
@@ -693,7 +694,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]
+     * @return array
      * @throws Exception
      */
     public static function sendExternalNoteBookAction(array $args): array
@@ -751,7 +752,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function rejectVisaBackToPrevious(array $args): bool|array
@@ -767,66 +768,68 @@ class ActionMethodController
             'limit'   => 1
         ]);
 
-        $listInstancesIdsToReset = [];
         if (empty($listInstances[0])) {
-            $hasCircuit = ListInstanceModel::get(
-                [
-                    'select' => [1],
-                    'where'  => ['res_id = ?', 'difflist_type = ?'],
-                    'data'   => [$args['resId'], 'VISA_CIRCUIT']
-                ]
-            );
+            $hasCircuit = ListInstanceModel::get([
+                'select' => [1],
+                'where'  => ['res_id = ?', 'difflist_type = ?'],
+                'data'   => [$args['resId'], 'VISA_CIRCUIT']
+            ]);
             if (!empty($hasCircuit)) {
                 return ['errors' => ['Workflow has ended']];
             } else {
                 return ['errors' => ['No workflow defined']];
             }
-        } else {
-            $hasPrevious = ListInstanceModel::get([
-                'select'  => ['listinstance_id', 'item_id'],
-                'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
-                'data'    => [$args['resId'], 'VISA_CIRCUIT'],
-                'orderBy' => ['listinstance_id desc'],
-            ]);
-            if (empty($hasPrevious)) {
-                return ['errors' => ['Workflow not yet started']];
+        }
+
+        $hasPrevious = ListInstanceModel::get([
+            'select'  => ['listinstance_id', 'item_id'],
+            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
+            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
+            'orderBy' => ['listinstance_id desc'],
+        ]);
+        if (empty($hasPrevious)) {
+            return ['errors' => ['Workflow not yet started']];
+        }
+
+        $validFound = false;
+        $listInstancesIdsToReset = [];
+
+        foreach ($hasPrevious as $previous) {
+            $user = UserModel::getById(['id' => $previous['item_id'], 'select' => ['status']]);
+            $listInstancesIdsToReset[] = $previous['listinstance_id'];
+            if (!empty($user) && !in_array($user['status'], ['SPD', 'DEL'])) {
+                $validFound = true;
+                break;
             }
-            $validFound = false;
-            foreach ($hasPrevious as $previous) {
-                $user = UserModel::getById(['id' => $previous['item_id'], 'select' => ['status']]);
-                $listInstancesIdsToReset[] = $previous['listinstance_id'];
-                if (!empty($user) && !in_array($user['status'], ['SPD', 'DEL'])) {
-                    $validFound = true;
-                    break;
-                }
-            }
-            if (!$validFound) {
-                return ['errors' => ['No available previous user to return to']];
+        }
+        if (!$validFound) {
+            return ['errors' => ['No available previous user to return to']];
+        }
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+            try {
+                $rejectVisaBackToPreviousAction->execute($args['resId']);
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
             }
         }
 
-        $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
-
-        try {
-            $rejectVisaBackToPreviousAction->execute($args['resId']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
-        }
-
-        if (!empty($listInstancesIdsToReset)) {
-            ListInstanceModel::update([
-                'set'   => ['process_date' => null, 'process_comment' => null, 'delegate' => null],
-                'where' => ['listinstance_id in (?)'],
-                'data'  => [$listInstancesIdsToReset]
-            ]);
-        }
+        // Here $listInstancesIdsToReset has at least one element
+        // If not the error 'Workflow not yet started' will trigger before
+        ListInstanceModel::update([
+            'set'   => ['process_date' => null, 'process_comment' => null, 'delegate' => null],
+            'where' => ['listinstance_id in (?)'],
+            'data'  => [$listInstancesIdsToReset]
+        ]);
 
         return true;
     }
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function resetVisa(array $args): bool|array
@@ -953,7 +956,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function sendToParallelOpinion(array $args): array|bool
@@ -1071,7 +1074,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function continueOpinionCircuit(array $args): bool|array
@@ -1318,7 +1321,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array|array[]
+     * @return array
      * @throws Exception
      */
     public static function sendResourceAlfresco(array $args): array
