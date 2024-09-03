@@ -469,7 +469,8 @@ class UserModel
                 'usergroups.indexation_parameters',
                 'usergroup_content.role',
                 'security.maarch_comment',
-                'security.where_clause'
+                'security.where_clause',
+                'usergroups.external_id'
             ],
             'table'  => ['usergroup_content, usergroups, security'],
             'where'  => [

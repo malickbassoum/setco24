@@ -16,6 +16,7 @@
 namespace SrcCore\controllers;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Port\LogsInterface;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\processors\LogProcessor;
@@ -28,7 +29,7 @@ use Monolog\Formatter\LineFormatter;
 use Monolog\Processor\ProcessIdProcessor;
 use Monolog\Processor\MemoryUsageProcessor;
 
-class LogsController
+class LogsController implements LogsInterface
 {
     public const DEFAULT_LOG_FORMAT = "[%datetime%] %level_name% [%extra.process_id%]" .
     " [%channel%][%WHERE%][%ID%][%HOW%][%USER%][%WHAT%][%ID_MODULE%][%REMOTE_IP%]\n";
