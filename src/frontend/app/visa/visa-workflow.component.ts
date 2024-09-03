@@ -68,8 +68,8 @@ export class VisaWorkflowComponent implements OnInit {
 
     workflowSignatoryRole: string = '';
 
-    minimumVisaRole: number = null;
-    maximumSignRole: number = null;
+    minimumVisaRole: number = 0;
+    maximumSignRole: number = 0;
 
     visaNumberCorrect: boolean = true;
     signNumberCorrect: boolean = true;
@@ -152,6 +152,7 @@ export class VisaWorkflowComponent implements OnInit {
                         }));
                     }
                     this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
+                    this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.loading = false;
                     resolve(true);
                 });
@@ -230,7 +231,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadDefaultModel() {
         this.visaTemplates.public = [];
-
+        this.visaWorkflow.items = [];
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}/defaultCircuit?circuit=visa`).pipe(
                 filter((data: any) => !this.functions.empty(data.circuit)),
@@ -312,11 +313,11 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadDefaultWorkflow(resId: number) {
         this.loading = true;
-        this.visaWorkflow.items = [];
         return new Promise((resolve) => {
             this.http.get('../rest/resources/' + resId + '/defaultCircuit?circuit=visaCircuit').pipe(
                 filter((data: any) => !this.functions.empty(data.circuit)),
                 tap((data: any) => {
+                    this.visaWorkflow.items = [];
                     data.circuit.items.forEach((element: any) => {
                         this.visaWorkflow.items.push(
                             {
@@ -657,7 +658,6 @@ export class VisaWorkflowComponent implements OnInit {
                 }),
                 finalize(() => {
                     this.loading = false;
-                    this.checkWorkflowParameters(this.getWorkflow());
                 }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
