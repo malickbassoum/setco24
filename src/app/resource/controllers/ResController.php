@@ -36,6 +36,7 @@ use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -782,7 +783,11 @@ class ResController extends ResourceControlController
         $pdfVersions = [];
         $signedVersions = [];
         $noteVersions = [];
-        $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['version', 'filename', 'format']]);
+        $resource = ResModel::getById([
+            'resId' => $args['resId'],
+            'select' => ['version', 'filename', 'format', 'external_state']
+        ]);
+
         if (empty($resource['filename'])) {
             return $response->withJson(
                 ['DOC' => $docVersions, 'PDF' => $pdfVersions, 'SIGN' => $signedVersions, 'NOTE' => $noteVersions]
@@ -821,6 +826,23 @@ class ResController extends ResourceControlController
             }
         }
         $docVersions[] = $resource['version'];
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled() && !empty($resource['external_state'])) {
+            $externalState = json_decode($resource['external_state'], true);
+            if (!empty($externalState['lastUnsignedVersion'])) {
+                return $response->withJson(
+                    [
+                        'DOC'                 => $docVersions,
+                        'PDF'                 => $pdfVersions,
+                        'SIGN'                => $signedVersions,
+                        'NOTE'                => $noteVersions,
+                        'lastUnsignedVersion' => $externalState['lastUnsignedVersion'],
+                        'convert'             => $canConvert
+                    ]
+                );
+            }
+        }
 
         return $response->withJson(
             [
