@@ -89,6 +89,8 @@ class StoreSignedResource
             if (!empty($storeResource['errors'])) {
                 throw new StoreResourceProblem($storeResource['errors']);
             } else {
+                $currentVersion = $mainResource->getVersion();
+                $currentExternalState = $mainResource->getExternalState();
                 if ($isLastStepVisa) {
                     $this->resourceToSignRepository->createSignVersionForResource(
                         $signedResource->getResIdSigned(),
@@ -107,7 +109,8 @@ class StoreSignedResource
 
                 $externalState = [
                     'hasDigitalSignature' => $signedResource->getHasDigitalSignature(),
-                    'hasStampSignature'   => $signedResource->getHasStampSignature()
+                    'hasStampSignature'   => $signedResource->getHasStampSignature(),
+                    'lastUnsignedVersion' => $currentExternalState['lastUnsignedVersion'] ?? $currentVersion
                 ];
                 $this->resourceToSignRepository->setResourceInformations(
                     $signedResource->getResIdSigned(),

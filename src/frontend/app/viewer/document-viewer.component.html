@@ -142,7 +142,7 @@
                         </button>
                     </mat-menu>
                     <button *ngIf="file.subinfos.signedDocVersions" mat-button class="originalVersion" [title]="'lang.unsignedVersionDesc' | translate"
-                        (click)="openResourceVersion(file.subinfos.mainDocVersions[file.subinfos.mainDocVersions.length -1],'SIGN')">
+                        (click)="openResourceVersion(file.subinfos.lastUnsignedVersion !== -1 ? file.subinfos.lastUnsignedVersion : file.subinfos.mainDocVersions[file.subinfos.mainDocVersions.length -1],'SIGN')">
                         {{'lang.unsignedVersionDesc' | translate}}
                     </button>
                     <button *ngIf="file.subinfos.commentedDocVersions > 0" mat-button class="originalVersion" [title]="'lang.unannotatedVersionDesc' | translate"
