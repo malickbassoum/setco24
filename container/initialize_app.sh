@@ -1,0 +1,34 @@
+#!/bin/sh
+apt-get update && apt install jq -y
+
+echo "[{\"id\":\"maarch_courrier\",\"uri\":\"courrier.local\",\"path\":null}]" > /var/www/html/MaarchCourrier/custom/custom.json
+
+mkdir -p /var/www/html/MaarchCourrier/custom/maarch_courrier/config
+mkdir -p /var/www/html/MaarchCourrier/custom/maarch_courrier/img
+
+cp /var/www/html/MaarchCourrier/config/config.json.default /var/www/html/MaarchCourrier/custom/maarch_courrier/config/config.json
+cp /var/www/html/MaarchCourrier/dist/assets/bodylogin.jpg /var/www/html/MaarchCourrier/custom/maarch_courrier/img/bodylogin.jpg
+
+cd /var/www/html/MaarchCourrier/custom/maarch_courrier/config/
+cp config.json temp
+jq -r '.config.url |= "https://courrier.local"' temp > config.json
+rm temp
+cp config.json temp
+jq -r '.config.customID |= "maarch_courrier"' temp > config.json
+rm temp
+cp config.json temp
+jq -r '.config.privateKeyPath |= "custom/maarch_courrier/config/mc_secret.key"' temp > config.json
+rm temp
+cp config.json temp
+jq -r '.database[0].server |= "db-mc"' temp > config.json
+rm temp
+
+touch /var/www/html/MaarchCourrier/custom/maarch_courrier/config/mc_secret.key
+echo $(cat /proc/sys/kernel/random/uuid) > /var/www/html/MaarchCourrier/custom/maarch_courrier/config/mc_secret.key
+mkdir -p /opt/maarch/docservers/maarch_courrier/{acknowledgement_receipts,ai,archive_transfer,attachments,convert_attachments,convert_resources,fulltext_attachments,fulltext_resources,migration,resources,templates,thumbnails_attachments,thumbnails_resources}
+
+cd /var/www/html/MaarchCourrier
+
+chown -R www-data:www-data /var/www/html/MaarchCourrier/custom/
+chown -R www-data:www-data /opt/maarch
+

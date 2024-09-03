@@ -15,7 +15,7 @@
     },
     "database": [
         {
-            "server": "127.0.0.1",
+            "server": "db-mc",
             "port": "5432",
             "type": "POSTGRESQL",
             "name": "MaarchCourrier",
