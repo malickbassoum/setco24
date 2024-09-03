@@ -39,7 +39,7 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Validator\PerformActionValidatorFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -1698,7 +1698,7 @@ class PreProcessActionController
 
             $visaWorkflows = [];
 
-            $performActionValidator = (new PerformActionValidatorFactory())->create();
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
             $connectedUser = (new User())
                 ->setId($GLOBALS['id']);
             $basketOwner = (new User())
@@ -1908,7 +1908,7 @@ class PreProcessActionController
         $basketOwner = null;
 
         if ($env->isNewInternalParapheurEnabled()) {
-            $performActionValidator = (new PerformActionValidatorFactory())->create();
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
             $connectedUser = (new User())
                 ->setId($GLOBALS['id']);
             $basketOwner = (new User())
@@ -2062,7 +2062,7 @@ class PreProcessActionController
         $basketOwner = null;
 
         if ($env->isNewInternalParapheurEnabled()) {
-            $performActionValidator = (new PerformActionValidatorFactory())->create();
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
             $connectedUser = (new User())
                 ->setId($GLOBALS['id']);
             $basketOwner = (new User())

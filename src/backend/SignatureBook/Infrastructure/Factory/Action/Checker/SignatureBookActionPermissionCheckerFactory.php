@@ -12,19 +12,19 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Validator;
+namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker;
 
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
-use MaarchCourrier\SignatureBook\Application\Action\Validator\SignatureBookActionPermissionChecker;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 
-class PerformActionValidatorFactory
+class SignatureBookActionPermissionCheckerFactory
 {
     public function create(): SignatureBookActionPermissionChecker
     {
