@@ -137,13 +137,14 @@ export class SignatureBookComponent implements OnDestroy {
         });
     }
 
-    processAfterAction() {
-        if (this.canGoToNext) {
-            const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
-            this.changeLocation(this.signatureBookService.resourcesListIds[index + 1]);
-        } else {
-            this.backToBasket();
-        }
+    async processAfterAction() {
+        await this.getNextResIdUnlocked().then(nextResId => {
+            if (nextResId === 0) {
+                this.backToBasket();
+            } else {
+                this.changeLocation(nextResId);
+            }
+        });
     }
 
     backToBasket(): void {
@@ -180,23 +181,34 @@ export class SignatureBookComponent implements OnDestroy {
         this.docsToSign = updatedDocsToSign;
     }
 
+
     onRefreshVisaWorkflow(): void {
         this.actionsList.getBasketGroupActions();
+    }
+    async getNextResIdUnlocked() {
+        const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
+        const c = this.signatureBookService.resourcesListIds.length;
+
+        for (let i = index + 1; i < c; i++) {
+            const response: any = await this.actionsService.canExecuteAction(
+                [this.signatureBookService.resourcesListIds[i]],
+                this.userId,
+                this.groupId,
+                this.basketId
+            );
+
+            if (response === true) {
+                return this.signatureBookService.resourcesListIds[i];
+            }
+        }
+
+        return 0; // Si aucun des éléments suivants ne répond à la condition, retourner 0
     }
 
     async changeLocation(resId: number) {
         if (resId !== this.resId) {
-            const data: any = await this.actionsService.canExecuteAction([resId], this.userId, this.groupId, this.basketId);
-            if (data === true) {
-                this.actionsService.stopRefreshResourceLock();
-                if (!this.actionsService.actionEnded) {
-                    this.actionsService.unlockResource(this.userId, this.groupId, this.basketId, [this.resId]);
-                }
-                const path = '/signatureBookNew/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId + '/resources/' + resId;
-                this.router.navigate([path]);
-            } else {
-                this.backToBasket();
-            }
+            const path = '/signatureBookNew/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId + '/resources/' + resId;
+            this.router.navigate([path]);
         }
     }
 }
