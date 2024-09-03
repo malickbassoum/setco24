@@ -34,7 +34,7 @@ services:
       - script_path:/home/scripts
       - lib_path:/app/librairies
       - cron_path:/etc/cron.d
-      - /home/alex/.local/share/mkcert/rootCA.pem:/usr/local/share/ca-certificates/rootCA.crt:ro
+      - ~/.local/share/mkcert/rootCA.pem:/usr/local/share/ca-certificates/rootCA.crt:ro
     ports:
       - "8080:80"
     environment:
