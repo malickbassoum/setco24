@@ -38,7 +38,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     ) {
     }
 
-    public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool {
+    public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool
+    {
         try {
             $res = DatabaseModel::select([
                 'select'    => [1],
