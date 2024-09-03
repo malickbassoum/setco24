@@ -38,27 +38,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     ) {
     }
 
-    public function doesExistOnView(
-        array $table = [],
-        array $leftJoin = [],
-        array $where = [],
-        array $data = [],
-        array $orderBy = [],
-        array $groupBy = [],
-        int $limit = 0,
-        int $offset = 0
-    ): bool {
+    public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool {
         try {
             $res = DatabaseModel::select([
                 'select'    => [1],
-                'table'     => array_merge(['res_view_letterbox'], $table),
-                'left_join' => empty($leftJoin) ? [] : $leftJoin,
-                'where'     => empty($where) ? [] : $where,
-                'data'      => empty($data) ? [] : $data,
-                'order_by'  => empty($orderBy) ? [] : $orderBy,
-                'groupBy'   => empty($groupBy) ? [] : $groupBy,
-                'offset'    => $offset,
-                'limit'     => $limit
+                'where'     => ['res_id = ?', "(?)"],
+                'data'      => [$mainResource->getResId(), $basketClause]
             ]);
         } catch (Exception $e) {
             return false;

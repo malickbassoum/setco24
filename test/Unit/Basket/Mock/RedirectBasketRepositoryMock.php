@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Perform Action Validator Test class
+ * @brief Perform Action Checker Test class
  * @author dev@maarch.org
  */
 

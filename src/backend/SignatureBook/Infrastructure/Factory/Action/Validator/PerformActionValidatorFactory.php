@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Perform Action Validator Factory class
+ * @brief Perform Action Checker Factory class
  * @author dev@maarch.org
  */
 
@@ -19,16 +19,16 @@ use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
-use MaarchCourrier\SignatureBook\Application\Action\Validator\PerformActionValidator;
+use MaarchCourrier\SignatureBook\Application\Action\Validator\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 
 class PerformActionValidatorFactory
 {
-    public function create(): PerformActionValidator
+    public function create(): SignatureBookActionPermissionChecker
     {
-        return new PerformActionValidator(
+        return new SignatureBookActionPermissionChecker(
             new BasketRepository(),
             new BasketClauseService(),
             new GroupRepository(),

@@ -8,11 +8,11 @@
  */
 
 /**
- * @brief Perform Action Validator
+ * @brief Signature Book Action Permission Checker
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Application\Action\Validator;
+namespace MaarchCourrier\SignatureBook\Application\Action\Checker;
 
 use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
@@ -25,7 +25,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 
-class PerformActionValidator
+class SignatureBookActionPermissionChecker
 {
     public function __construct(
         private readonly BasketRepositoryInterface $basketRepository,
@@ -54,7 +54,7 @@ class PerformActionValidator
      * @throws GroupDoesNotExistProblem
      * @throws BasketNotFoundProblem
      */
-    public function validate(
+    public function check(
         MainResourceInterface $mainResource,
         UserInterface $connectedUser,
         UserInterface $basketOwner,
@@ -90,8 +90,8 @@ class PerformActionValidator
 
         // verify if main resource is in the basket
         $isMainResourceFoundInSignatureBookBasket = $this->mainResourceRepository->doesExistOnView(
-            where: ['res_id = ?', "($basketClause)"],
-            data: [$mainResource->getResId()]
+            $mainResource,
+            $basketClause
         );
 
         $currentWorkflowUserStep = $this->visaWorkflowRepository->getCurrentStepUserByMainResource($mainResource);

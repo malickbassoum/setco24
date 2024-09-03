@@ -8,17 +8,17 @@
  */
 
 /**
- * @brief Perform Action Validator Test class
+ * @brief Perform Action Checker Test class
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action\Validator;
+namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action\Checker;
 
 use MaarchCourrier\Basket\Domain\Basket;
 use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
-use MaarchCourrier\SignatureBook\Application\Action\Validator\PerformActionValidator;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
@@ -28,7 +28,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowReposito
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
-class PerformActionValidatorTest extends TestCase
+class SignatureBookActionPermissionCheckerTest extends TestCase
 {
     public BasketRepositoryMock $basketRepositoryMock;
     public BasketClauseServiceMock $basketClauseServiceMock;
@@ -36,7 +36,7 @@ class PerformActionValidatorTest extends TestCase
     public MainResourceRepositoryMock $mainResourceRepositoryMock;
     public VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     public RedirectBasketRepositoryMock $redirectBasketRepositoryMock;
-    public PerformActionValidator $performActionValidator;
+    public SignatureBookActionPermissionChecker $performActionValidator;
     public User $connectedUser;
     public User $basketOwner;
 
@@ -59,7 +59,7 @@ class PerformActionValidatorTest extends TestCase
         $this->connectedUser = (new User())->setId(6);
         $this->basketOwner = (new User())->setId(19);
 
-        $this->performActionValidator = new PerformActionValidator(
+        $this->performActionValidator = new SignatureBookActionPermissionChecker(
             $this->basketRepositoryMock,
             $this->basketClauseServiceMock,
             $this->groupRepositoryMock,
@@ -78,7 +78,7 @@ class PerformActionValidatorTest extends TestCase
     {
         $this->groupRepositoryMock->doesGroupExist = false;
         $this->expectException(GroupDoesNotExistProblem::class);
-        $this->performActionValidator->validate(
+        $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -96,7 +96,7 @@ class PerformActionValidatorTest extends TestCase
     {
         $this->basketRepositoryMock->doesBasketExist = false;
         $this->expectException(BasketNotFoundProblem::class);
-        $this->performActionValidator->validate(
+        $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -113,7 +113,7 @@ class PerformActionValidatorTest extends TestCase
     public function testCanPerformAnActionFromARedirectedBasket(): void
     {
         $this->redirectBasketRepositoryMock->isBasketAssignedToUserOfGroup = true;
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -134,7 +134,7 @@ class PerformActionValidatorTest extends TestCase
             ->setId(1);
         $this->mainResourceRepositoryMock->doesExistOnView = false;
 
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -155,7 +155,7 @@ class PerformActionValidatorTest extends TestCase
             ->setId(1);
         $this->visaWorkflowRepositoryMock->doesCurrentStepUserExist = false;
 
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -176,7 +176,7 @@ class PerformActionValidatorTest extends TestCase
             ->setId(1);
         $this->connectedUser = $this->connectedUser->setId(99);
 
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -197,7 +197,7 @@ class PerformActionValidatorTest extends TestCase
             ->setId(1)
             ->setClause('1=1');
 
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,
@@ -218,7 +218,7 @@ class PerformActionValidatorTest extends TestCase
             ->setId(1)
             ->setClause('1=1');
 
-        $result = $this->performActionValidator->validate(
+        $result = $this->performActionValidator->check(
             $this->mainResourceRepositoryMock->mainResource,
             $this->connectedUser,
             $this->basketOwner,

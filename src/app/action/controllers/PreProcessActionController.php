@@ -1745,7 +1745,7 @@ class PreProcessActionController
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = (new MainResource())
                     ->setResId($resId);
-                $canIPerformAction = $performActionValidator->validate(
+                $canIPerformAction = $performActionValidator->check(
                     $mainResource,
                     $connectedUser,
                     $basketOwner,
@@ -1935,7 +1935,7 @@ class PreProcessActionController
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = (new MainResource())
                     ->setResId($resId);
-                $canIPerformAction = $performActionValidator->validate(
+                $canIPerformAction = $performActionValidator->check(
                     $mainResource,
                     $connectedUser,
                     $basketOwner,
@@ -2089,7 +2089,7 @@ class PreProcessActionController
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = (new MainResource())
                     ->setResId($resId);
-                $canIPerformAction = $performActionValidator->validate(
+                $canIPerformAction = $performActionValidator->check(
                     $mainResource,
                     $connectedUser,
                     $basketOwner,
