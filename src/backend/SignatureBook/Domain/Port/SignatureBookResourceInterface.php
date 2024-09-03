@@ -27,7 +27,7 @@ interface SignatureBookResourceInterface
     public function getResId(): int;
     public function getResIdMaster(): ?int;
     public function getTitle(): string;
-    public function getChrono(): string;
+    public function getChrono(): ?string;
     public function getCreator(): UserInterface;
     public function getSignedResId(): ?int;
     public function getType(): string;
