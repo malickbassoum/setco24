@@ -15,6 +15,7 @@ namespace Contact\controllers;
 
 use Contact\models\ContactCivilityModel;
 use Contact\models\ContactModel;
+use Exception;
 use Group\controllers\PrivilegeController;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
@@ -23,14 +24,25 @@ use SrcCore\models\ValidatorModel;
 
 class ContactCivilityController
 {
-    public function get(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     */
+    public function get(Request $request, Response $response): Response
     {
         $civilities = ContactCivilityModel::get(['select' => ['*']]);
 
         return $response->withJson(['civilities' => $civilities]);
     }
 
-    public function create(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_contacts', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -48,14 +60,20 @@ class ContactCivilityController
 
 
         $id = ContactCivilityModel::create([
-            'label'         => $body['label'],
-            'abbreviation'  => $body['abbreviation']
+            'label'        => $body['label'],
+            'abbreviation' => $body['abbreviation']
         ]);
 
         return $response->withJson(['id' => $id]);
     }
 
-    public function getById(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     */
+    public function getById(Request $request, Response $response, array $args): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
@@ -69,7 +87,14 @@ class ContactCivilityController
         return $response->withJson($civility);
     }
 
-    public function update(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response, array $args): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
@@ -91,8 +116,8 @@ class ContactCivilityController
 
         ContactCivilityModel::update([
             'set'   => [
-                'label'         => $body['label'],
-                'abbreviation'  => $body['abbreviation']
+                'label'        => $body['label'],
+                'abbreviation' => $body['abbreviation']
             ],
             'where' => ['id = ?'],
             'data'  => [$args['id']]
@@ -101,7 +126,14 @@ class ContactCivilityController
         return $response->withStatus(204);
     }
 
-    public function delete(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function delete(Request $request, Response $response, array $args): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
@@ -124,7 +156,12 @@ class ContactCivilityController
         return $response->withStatus(204);
     }
 
-    public static function getLabelById(array $args)
+    /**
+     * @param array $args
+     * @return mixed|string
+     * @throws Exception
+     */
+    public static function getLabelById(array $args): mixed
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
@@ -138,7 +175,12 @@ class ContactCivilityController
         return $civility['label'];
     }
 
-    public static function getIdByLabel(array $args)
+    /**
+     * @param array $args
+     * @return mixed|string
+     * @throws Exception
+     */
+    public static function getIdByLabel(array $args): mixed
     {
         ValidatorModel::notEmpty($args, ['label']);
         ValidatorModel::stringType($args, ['label']);

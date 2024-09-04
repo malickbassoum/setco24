@@ -22,7 +22,7 @@ use SrcCore\models\ValidatorModel;
 class ContactModel
 {
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -44,7 +44,7 @@ class ContactModel
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -69,7 +69,7 @@ class ContactModel
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return int
      * @throws Exception
      */
@@ -90,7 +90,7 @@ class ContactModel
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return true
      * @throws Exception
      */
@@ -111,7 +111,7 @@ class ContactModel
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return true
      * @throws Exception
      */
@@ -130,11 +130,11 @@ class ContactModel
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return void
      * @throws Exception
      */
-    public static function purgeContact($aArgs): void
+    public static function purgeContact(array $aArgs): void
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::intVal($aArgs, ['id']);
