@@ -3,7 +3,7 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { filter, tap } from 'rxjs';
+import { filter, tap, catchError, of } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Attachment } from '@models/attachment.model';
@@ -138,13 +138,11 @@ export class SignatureBookComponent implements OnDestroy {
     }
 
     async processAfterAction() {
-        await this.getNextResIdUnlocked().then(nextResId => {
-            if (nextResId === 0) {
-                this.backToBasket();
-            } else {
-                this.changeLocation(nextResId);
-            }
-        });
+        if (this.canGoToNext) {
+            await this.goToNextUnlockedResource();
+        } else {
+            this.backToBasket();
+        }
     }
 
     backToBasket(): void {
@@ -181,34 +179,39 @@ export class SignatureBookComponent implements OnDestroy {
         this.docsToSign = updatedDocsToSign;
     }
 
-
     onRefreshVisaWorkflow(): void {
         this.actionsList.getBasketGroupActions();
     }
-    async getNextResIdUnlocked() {
+
+    goToNextUnlockedResource() {
         const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
         const c = this.signatureBookService.resourcesListIds.length;
 
+        let tabRemainResources: number[] = [];
         for (let i = index + 1; i < c; i++) {
-            const response: any = await this.actionsService.canExecuteAction(
-                [this.signatureBookService.resourcesListIds[i]],
-                this.userId,
-                this.groupId,
-                this.basketId
-            );
-
-            if (response === true) {
-                return this.signatureBookService.resourcesListIds[i];
-            }
+            tabRemainResources.push(this.signatureBookService.resourcesListIds[i]);
         }
+        this.http.put(`../rest/resourcesList/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/locked`, { resources: tabRemainResources }).pipe(
+            tap((data: any) => {
+                let nextResId = -1;
+                for (let j= 0; j < tabRemainResources.length; j++) {
+                    if (data.resourcesToProcess.includes(tabRemainResources[j])) {
+                        nextResId = tabRemainResources[j];
+                        break;
+                    }
+                }
 
-        return 0; // Si aucun des éléments suivants ne répond à la condition, retourner 0
-    }
-
-    async changeLocation(resId: number) {
-        if (resId !== this.resId) {
-            const path = '/signatureBookNew/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId + '/resources/' + resId;
-            this.router.navigate([path]);
-        }
+                if (nextResId !== -1) {
+                    const path = `/signatureBookNew/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${nextResId}`;
+                    this.router.navigate([path]);
+                } else {
+                    this.backToBasket();
+                }
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 }
