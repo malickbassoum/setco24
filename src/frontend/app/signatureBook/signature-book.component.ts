@@ -183,9 +183,9 @@ export class SignatureBookComponent implements OnDestroy {
         this.actionsList.getBasketGroupActions();
     }
 
-    goToNextUnlockedResource() {
+    goToNextUnlockedResource(): void {
         const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
-        const c = this.signatureBookService.resourcesListIds.length;
+        const c: number = this.signatureBookService.resourcesListIds.length;
 
         let tabRemainResources: number[] = [];
         for (let i = index + 1; i < c; i++) {
@@ -193,7 +193,7 @@ export class SignatureBookComponent implements OnDestroy {
         }
         this.http.put(`../rest/resourcesList/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/locked`, { resources: tabRemainResources }).pipe(
             tap((data: any) => {
-                let nextResId = -1;
+                let nextResId: number = -1;
                 for (let j= 0; j < tabRemainResources.length; j++) {
                     if (data.resourcesToProcess.includes(tabRemainResources[j])) {
                         nextResId = tabRemainResources[j];
@@ -202,7 +202,7 @@ export class SignatureBookComponent implements OnDestroy {
                 }
 
                 if (nextResId !== -1) {
-                    const path = `/signatureBookNew/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${nextResId}`;
+                    const path: string = `/signatureBookNew/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${nextResId}`;
                     this.router.navigate([path]);
                 } else {
                     this.backToBasket();
