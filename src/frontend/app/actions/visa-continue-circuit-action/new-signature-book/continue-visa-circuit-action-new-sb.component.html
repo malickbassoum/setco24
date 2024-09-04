@@ -197,6 +197,6 @@
             [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
             [disabled]="isNotValidAction()"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
-        <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+        <button mat-raised-button mat-button [disabled]="loading" (click)="isModalCanceled = true; dialogRef.close()">{{'lang.cancel' | translate}}</button>
     </div>
 </div>
