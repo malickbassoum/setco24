@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Group Repository
+ * @brief Group Repository class
  * @author dev@maarch.org
  */
 
@@ -22,6 +22,32 @@ use MaarchCourrier\Group\Domain\Group;
 
 class GroupRepository implements GroupRepositoryInterface
 {
+    /**
+     * @param int $id
+     *
+     * @return GroupInterface|null
+     * @throws Exception
+     */
+    public function getById(int $id): GroupInterface|null
+    {
+        $group = GroupModel::get([
+            'select' => ['*'],
+            'where' => ['id = ?'],
+            'data' => [$id]
+        ]);
+
+        if (empty($group)) {
+            return null;
+        }
+
+        $externalId = json_decode($group[0]['external_id'], true);
+
+        return (new Group())
+            ->setId($group[0]['id'])
+            ->setGroupId($group[0]['group_id'])
+            ->setExternalId($externalId);
+    }
+
     /**
      * @return array
      * @throws Exception

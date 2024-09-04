@@ -14,6 +14,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
+import { SignatureBookActionsComponent } from "@appRoot/signatureBook/actions/signature-book-actions.component";
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -24,6 +25,7 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('drawerStamps', { static: true }) stampsPanel: MatDrawer;
     @ViewChild('drawerResList', { static: false }) drawerResList: MatDrawer;
     @ViewChild('resourcesList', { static: false }) resourcesList: ResourcesListComponent;
+    @ViewChild('actionsList', { static: false }) actionsList: SignatureBookActionsComponent;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -171,5 +173,9 @@ export class SignatureBookComponent implements OnDestroy {
 
     docsToSignUpdated(updatedDocsToSign: Attachment[]): void {
         this.docsToSign = updatedDocsToSign;
+    }
+
+    onRefreshVisaWorkflow(): void {
+        this.actionsList.getBasketGroupActions();
     }
 }

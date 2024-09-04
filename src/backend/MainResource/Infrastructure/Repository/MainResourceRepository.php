@@ -26,6 +26,7 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use Resource\models\ResModel;
+use SrcCore\models\DatabaseModel;
 
 class MainResourceRepository implements MainResourceRepositoryInterface
 {
@@ -35,6 +36,26 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     public function __construct(
         private readonly UserRepositoryInterface $userRepository
     ) {
+    }
+
+    public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool
+    {
+        try {
+            $res = DatabaseModel::select([
+                'select'    => [1],
+                'table'     => ['res_view_letterbox'],
+                'where'     => ['res_id = ?', "($basketClause)"],
+                'data'      => [$mainResource->getResId()]
+            ]);
+        } catch (Exception $e) {
+            return false;
+        }
+
+        if (empty($res)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
