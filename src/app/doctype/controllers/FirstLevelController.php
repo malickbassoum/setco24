@@ -84,13 +84,13 @@ class FirstLevelController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param $aArgs
+     * @param Request  $request
+     * @param Response  $response
+     * @param array  $aArgs
      * @return Response
      * @throws Exception
      */
-    public function getById(Request $request, Response $response, $aArgs): Response
+    public function getById(Request $request, Response $response, array $aArgs): Response
     {
         if (!Validator::notEmpty()->validate($aArgs['id']) || !Validator::intVal()->validate($aArgs['id'])) {
             return $response->withStatus(500)->withJson(['errors' => 'wrong format for id']);
@@ -183,11 +183,11 @@ class FirstLevelController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
-    public function update(Request $request, Response $response, $aArgs): Response
+    public function update(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -258,12 +258,12 @@ class FirstLevelController
     }
 
     /**
-     * @param $aArgs
-     * @param $mode
+     * @param array $aArgs
+     * @param string $mode
      * @return array
      * @throws Exception
      */
-    protected function control($aArgs, $mode): array
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
@@ -298,10 +298,10 @@ class FirstLevelController
     }
 
     /**
-     * @param $request
-     * @return mixed
+     * @param array $request
+     * @return array
      */
-    protected function manageValue($request): mixed
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
             if ($key == 'enabled') {

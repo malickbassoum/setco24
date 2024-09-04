@@ -105,11 +105,11 @@ class SecondLevelController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
-    public function update(Request $request, Response $response, $aArgs): Response
+    public function update(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -145,11 +145,11 @@ class SecondLevelController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
-    public function delete(Request $request, Response $response, $aArgs): Response
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -178,12 +178,12 @@ class SecondLevelController
     }
 
     /**
-     * @param $aArgs
-     * @param $mode
+     * @param array $aArgs
+     * @param string $mode
      * @return array
      * @throws Exception
      */
-    protected function control($aArgs, $mode): array
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
@@ -225,10 +225,10 @@ class SecondLevelController
     }
 
     /**
-     * @param $request
-     * @return mixed
+     * @param array $request
+     * @return array
      */
-    protected function manageValue($request): mixed
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
             if ($key == 'enabled') {
