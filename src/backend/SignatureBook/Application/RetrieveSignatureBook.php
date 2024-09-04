@@ -22,7 +22,6 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\DocumentConversion\Domain\Port\ConvertPdfServiceInterface;
-use MaarchCourrier\DocumentConversion\Domain\Port\SignatureMainDocumentRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
@@ -37,7 +36,6 @@ class RetrieveSignatureBook
      * @param CurrentUserInterface $currentUser
      * @param MainResourcePerimeterCheckerInterface $mainResourceAccessControl
      * @param SignatureBookRepositoryInterface $signatureBookRepository
-     * @param SignatureMainDocumentRepositoryInterface $signatureMainDocument
      * @param ConvertPdfServiceInterface $convertPdfService
      * @param AttachmentRepositoryInterface $attachmentRepository
      * @param PrivilegeCheckerInterface $privilegeChecker
@@ -48,7 +46,6 @@ class RetrieveSignatureBook
         private readonly CurrentUserInterface $currentUser,
         private readonly MainResourcePerimeterCheckerInterface $mainResourceAccessControl,
         private readonly SignatureBookRepositoryInterface $signatureBookRepository,
-        private readonly SignatureMainDocumentRepositoryInterface $signatureMainDocument,
         private readonly ConvertPdfServiceInterface $convertPdfService,
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly PrivilegeCheckerInterface $privilegeChecker,

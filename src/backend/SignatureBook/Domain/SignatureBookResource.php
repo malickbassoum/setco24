@@ -107,9 +107,9 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getChrono(): string
+    public function getChrono(): ?string
     {
         return $this->resource->getChrono();
     }

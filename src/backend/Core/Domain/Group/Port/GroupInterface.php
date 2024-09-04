@@ -16,6 +16,8 @@ namespace MaarchCourrier\Core\Domain\Group\Port;
 
 interface GroupInterface
 {
+    public function getId(): int;
+    public function setId(int $id): GroupInterface;
     /**
      * @return string
      */

@@ -14,7 +14,7 @@ use MaarchCourrier\User\Domain\User;
 class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
 {
     public bool $isActiveWorkflow = false;
-    public bool $return = true;
+    public bool $doesCurrentStepUserExist = true;
     public bool $lastStepVisa = false;
     public bool $listinstanceUpdated = false;
     public ?ListInstance $listInstance = null;
@@ -33,6 +33,9 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
 
     public function getCurrentStepUserByMainResource(MainResourceInterface $mainResource): ?UserInterface
     {
+        if (!$this->doesCurrentStepUserExist) {
+            return null;
+        }
         return User::createFromArray(['id' => $mainResource->getTypist()->getId()]);
     }
 

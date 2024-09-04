@@ -69,7 +69,10 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
     }
 
     executeAction() {
-        this.http.put(this.data.processActionRoute, { resources : this.data.resIds, note : this.noteEditor.getNote() }).pipe(
+        const realResSelected: number[] = this.data.resIds.filter(
+            (resId: number) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
+        );
+        this.http.put(this.data.processActionRoute, { resources : realResSelected, note : this.noteEditor.getNote() }).pipe(
             tap(() => {
                 this.dialogRef.close(this.data.resIds);
             }),

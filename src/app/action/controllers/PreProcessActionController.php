@@ -37,8 +37,11 @@ use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 use Note\models\NoteModel;
@@ -1648,14 +1651,12 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        $errors = ResourceListController::listControl([
+            'groupId'       => $args['groupId'],
+            'userId'        => $args['userId'],
+            'basketId'      => $args['basketId'],
+            'currentUserId' => $GLOBALS['id']
+        ]);
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1685,12 +1686,23 @@ class PreProcessActionController
         $attachmentRepository = null;
         $visaWorkflowRepository = null;
         $visaWorkflows = [];
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
 
         if ($env->isNewInternalParapheurEnabled()) {
             $userRepository = new UserRepository();
             $mainResourceRepository = new MainResourceRepository($userRepository);
             $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
+
+            $visaWorkflows = [];
+
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
         }
 
         foreach ($body['resources'] as $resId) {
@@ -1727,6 +1739,20 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -1760,6 +1786,12 @@ class PreProcessActionController
 
                     $resourcesInformations['error'][] = $errorInfo;
                 }
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
+                $resourcesInformations['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
                 $warningInfo = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -1826,9 +1858,10 @@ class PreProcessActionController
         }
 
         if ($env->isNewInternalParapheurEnabled()) {
-            return $response->withJson(
-                ['resourcesInformations' => $resourcesInformations, 'visaWorkflow' => $visaWorkflows]
-            );
+            return $response->withJson([
+                'resourcesInformations' => $resourcesInformations,
+                'visaWorkflow' => $visaWorkflows
+            ]);
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -1849,14 +1882,12 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        $errors = ResourceListController::listControl([
+            'groupId'       => $args['groupId'],
+            'userId'        => $args['userId'],
+            'basketId'      => $args['basketId'],
+            'currentUserId' => $GLOBALS['id']
+        ]);
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1869,15 +1900,21 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $signableAttachmentsTypes = [];
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
-        foreach ($attachmentsTypes as $type) {
-            if ($type['signable']) {
-                $signableAttachmentsTypes[] = $type['type_id'];
-            }
+        $resourcesInformation = [];
+        $env = new Environment();
+
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
         }
 
-        $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
@@ -1893,6 +1930,19 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -1914,6 +1964,12 @@ class PreProcessActionController
                         'reason'         => 'noCircuitAvailable'
                     ];
                 }
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
+                $resourcesInformation['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } else {
                 $hasPrevious = ListInstanceModel::get([
                     'select'  => ['listinstance_id', 'item_id'],
@@ -1999,6 +2055,20 @@ class PreProcessActionController
         }
 
         $resourcesInformation = [];
+        $env = new Environment();
+
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+        }
+
         foreach ($body['resources'] as $resId) {
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
@@ -2014,6 +2084,19 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -2035,6 +2118,12 @@ class PreProcessActionController
                         'reason'         => 'noCircuitAvailable'
                     ];
                 }
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
+                $resourcesInformation['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } else {
                 $resourcesInformation['success'][] = [
                     'alt_identifier' => $resource['alt_identifier'],

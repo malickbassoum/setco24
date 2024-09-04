@@ -462,7 +462,7 @@ class IndexingModelController
         }
 
         ini_set('memory_limit', -1);
-        
+
         if ($body['default']) {
             IndexingModelModel::update([
                 'set'   => ['"default"' => 'false'],

@@ -2892,5 +2892,6 @@
     "isEmptyWorkflow": "Aucun circuit de visa n'a été défini pour le(s) document(s) à viser/signer",
     "workflowHasEnded": "Le circuit de visa est terminé",
     "noWorkflowDefined": "Aucun circuit de visa défini",
-    "basketOutOfPerimeter": "Bannette en dehors de votre périmètre"
+    "basketOutOfPerimeter": "Bannette en dehors de votre périmètre",
+    "userCannotPerformAction": "Vous n'êtes pas autorisé à faire cette action"
 }
