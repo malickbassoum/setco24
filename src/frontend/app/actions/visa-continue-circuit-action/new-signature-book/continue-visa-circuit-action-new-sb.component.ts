@@ -55,6 +55,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     isEmptyWorkflow: boolean = false;
 
+    isModalCanceled: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -294,7 +296,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     hasOnlyVisaUsers(): boolean {
         const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
-            return attachment.visaWorkflow[0].mode === 'visa';
+            return attachment.visaWorkflow[0]?.mode === 'visa';
         });
 
         return allItemsVisa;
@@ -318,6 +320,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     ngOnDestroy(): void {
-        this.signatureBookService.resetSelection();
+        if (!this.isModalCanceled) {
+            this.signatureBookService.resetSelection();
+        }
     }
 }
