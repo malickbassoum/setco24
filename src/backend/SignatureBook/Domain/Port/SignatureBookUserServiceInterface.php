@@ -54,6 +54,6 @@ interface SignatureBookUserServiceInterface
     public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool;
 
     public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool;
-    public function addUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId, string $accessToken): array|bool;
-    public function deleteUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId, string $accessToken): array|bool;
+    public function addUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
+    public function deleteUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
 }

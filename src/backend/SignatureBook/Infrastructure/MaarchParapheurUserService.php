@@ -235,14 +235,16 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
 
     public function addUserSubstitute(
         UserInterface $targetUserId,
-        UserInterface $substituteUserId,
-        string $accessToken
+        UserInterface $substituteUserId
     ): array|bool {
 
         $response = CurlModel::exec([
             'url'        => rtrim($this->config->getUrl(), '/') .
                 '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
-            'bearerAuth' => ['token' => $accessToken],
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
             'headers'    => [
                 'content-type: application/json',
                 'Accept: application/json'
@@ -262,13 +264,15 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
 
     public function deleteUserSubstitute(
         UserInterface $targetUserId,
-        UserInterface $substituteUserId,
-        string $accessToken
+        UserInterface $substituteUserId
     ): array|bool {
         $response = CurlModel::exec([
             'url'        => rtrim($this->config->getUrl(), '/') .
                 '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
-            'bearerAuth' => ['token' => $accessToken],
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
             'headers'    => [
                 'content-type: application/json',
                 'Accept: application/json'
