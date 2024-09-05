@@ -41,10 +41,13 @@ class TextFormatModel
 
     /**
      * @param array $args
-     * @return array|string|string[]|null
+     * @return string|null
+     * @throws Exception
      */
-    public static function formatFilename(array $args): array|string|null
+    public static function formatFilename(array $args): string|null
     {
+        ValidatorModel::stringType($args, ['filename']);
+
         if (!empty($args['maxLength'])) {
             $args['filename'] = mb_substr($args['filename'], 0, $args['maxLength']);
         }
@@ -90,10 +93,10 @@ class TextFormatModel
 
     /**
      * @param array $aArgs
-     * @return array|string|string[]|null
+     * @return string
      * @throws Exception
      */
-    public static function removeAccent(array $aArgs): array|string|null
+    public static function removeAccent(array $aArgs): string
     {
         ValidatorModel::notEmpty($aArgs, ['string']);
         ValidatorModel::stringType($aArgs, ['string', 'charset']);

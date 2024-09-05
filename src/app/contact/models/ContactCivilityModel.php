@@ -46,10 +46,10 @@ class ContactCivilityModel
 
     /**
      * @param array $args
-     * @return array|mixed
+     * @return array
      * @throws Exception
      */
-    public static function getById(array $args): mixed
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id', 'select']);
         ValidatorModel::intVal($args, ['id']);

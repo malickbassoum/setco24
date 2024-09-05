@@ -28,6 +28,7 @@ class ContactCivilityController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -72,6 +73,7 @@ class ContactCivilityController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
@@ -158,10 +160,10 @@ class ContactCivilityController
 
     /**
      * @param array $args
-     * @return mixed|string
+     * @return string
      * @throws Exception
      */
-    public static function getLabelById(array $args): mixed
+    public static function getLabelById(array $args): string
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
@@ -177,10 +179,10 @@ class ContactCivilityController
 
     /**
      * @param array $args
-     * @return mixed|string
+     * @return int|string
      * @throws Exception
      */
-    public static function getIdByLabel(array $args): mixed
+    public static function getIdByLabel(array $args): int|string
     {
         ValidatorModel::notEmpty($args, ['label']);
         ValidatorModel::stringType($args, ['label']);
