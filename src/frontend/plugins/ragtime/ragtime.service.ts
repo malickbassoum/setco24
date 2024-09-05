@@ -29,12 +29,7 @@ export class RagtimeService {
 
     checkProperUrl(url : string) {
         this.headerService.sideNavRight?.close();
-        if (url.includes('/signatureBookNew/users/') || url.includes('/signatureBook/users/')) {
-            const resId = url.match(/resources\/[0-9]*/)[0].split('/')[1];
-            this.setResId(resId);
-            this.setFirstname(this.headerService.user.firstname);
-            this.showLogo = this.privilegeService.hasCurrentUserPrivilege('ragtime_plugin');
-        } else if (url.includes('/process/users/')) {
+        if (url.includes('/process/users/')) {
             const resId = url.match(/resId\/[0-9]*/)[0].split('/')[1];
             this.setResId(resId);
             this.setFirstname(this.headerService.user.firstname);
