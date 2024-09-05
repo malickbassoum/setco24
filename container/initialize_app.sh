@@ -41,6 +41,8 @@ mkdir -p /opt/maarch/docservers/maarch_courrier/templates
 mkdir -p /opt/maarch/docservers/maarch_courrier/thumbnails_attachments
 mkdir -p /opt/maarch/docservers/maarch_courrier/thumbnails_resources
 
+cp -Rf  /var/www/html/MaarchCourrier/install/samples/templates/* /opt/maarch/docservers/maarch_courrier/templates
+
 cd /var/www/html/MaarchCourrier
 
 chown -R www-data:www-data /var/www/html/MaarchCourrier/custom/

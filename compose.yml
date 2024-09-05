@@ -1,4 +1,4 @@
-
+# docker compose -p mc_24 -f compose.yml up -d
 services:
   db-mc:
     image: postgres:13-alpine
