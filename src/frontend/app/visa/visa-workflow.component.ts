@@ -231,7 +231,6 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadDefaultModel() {
         this.visaTemplates.public = [];
-        this.visaWorkflow.items = [];
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}/defaultCircuit?circuit=visa`).pipe(
                 filter((data: any) => !this.functions.empty(data.circuit)),
@@ -301,6 +300,7 @@ export class VisaWorkflowComponent implements OnInit {
                 }),
                 finalize(() => {
                     this.loading = false;
+                    this.checkWorkflowParameters(this.getWorkflow());
                     resolve(true);
                 }),
                 catchError((err: any) => {
