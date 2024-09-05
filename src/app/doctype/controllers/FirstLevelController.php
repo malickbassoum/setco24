@@ -84,9 +84,9 @@ class FirstLevelController
     }
 
     /**
-     * @param Request  $request
-     * @param Response  $response
-     * @param array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
