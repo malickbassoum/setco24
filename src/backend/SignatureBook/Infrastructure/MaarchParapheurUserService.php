@@ -232,4 +232,57 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
                 ['errors' => 'An error occurred when deleting the user to the group.'];
         }
     }
+
+    public function addUserSubstitute(
+        UserInterface $targetUserId,
+        UserInterface $substituteUserId,
+        string $accessToken
+    ): array|bool {
+
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') .
+                '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'substitute'       => $substituteUserId->getInternalParapheur()
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            return $response['response'] ??
+                ['errors' => 'An error occurred when adding user substitution.'];
+        }
+        return true;
+    }
+
+    public function deleteUserSubstitute(
+        UserInterface $targetUserId,
+        UserInterface $substituteUserId,
+        string $accessToken
+    ): array|bool {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') .
+                '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'DELETE',
+            'body'       => json_encode([
+                'substitute'       => $substituteUserId->getInternalParapheur()
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            return $response['response'] ??
+                ['errors' => 'An error occurred when deleting user substitution.'];
+        }
+        return true;
+    }
 }
