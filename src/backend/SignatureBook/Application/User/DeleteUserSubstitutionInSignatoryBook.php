@@ -50,7 +50,10 @@ class DeleteUserSubstitutionInSignatoryBook
         $this->signatureBookUserService->setConfig($signatureBook);
 
         if (!empty($targetUser->getInternalParapheur()) && !empty($substituteUser->getInternalParapheur())) {
-            $isSubstitutionDeleted = $this->signatureBookUserService->deleteUserSubstitute($targetUser, $substituteUser);
+            $isSubstitutionDeleted = $this->signatureBookUserService->deleteUserSubstitute(
+                $targetUser,
+                $substituteUser
+            );
             if (!empty($isSubstitutionDeleted['errors'])) {
                 throw new DeleteUserSubstitutionInSignatoryBookProblem($isSubstitutionDeleted);
             }
