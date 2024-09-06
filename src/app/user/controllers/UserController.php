@@ -45,6 +45,8 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\AddUserToAGroupInSignato
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateUserInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserToAGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\DeleteSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Domain\User;
 use Notification\controllers\NotificationsEventsController;
 use Parameter\models\ParameterModel;
@@ -1251,6 +1253,21 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => $result['errors']]);
         }
 
+        $env = new Environment();
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userId = $args['id'];
+            $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
+            $userExternalId = json_decode($userExternalId['external_id'], true);
+            $addSubstitute = (new AddSubstituteInSignatoryBookFactory())
+                ->create();
+            try {
+                $addSubstitute->addSubstitute($userId, $userExternalId);
+            } catch (Problem $p) {
+                $problem = $p;
+            }
+        }
+
         $user = UserModel::getById(['id' => $args['id'], 'select' => ['user_id']]);
 
         $userBaskets = BasketModel::getBasketsByLogin(['login' => $user['user_id']]);
@@ -1266,7 +1283,8 @@ class UserController
 
         return $response->withJson([
             'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]),
-            'baskets'           => $userBaskets
+            'baskets'           => $userBaskets,
+            'problem'           => $problem
         ]);
     }
 
@@ -1329,6 +1347,20 @@ class UserController
             ]);
         }
 
+        $env = new Environment();
+        $problem = null;
+        $userExternalId = UserModel::getById(['id' => $user['user_id'], 'select' => ['external_id']]);
+        $userExternalId = json_decode($userExternalId['external_id'], true);
+        if ($env->isNewInternalParapheurEnabled()) {
+            $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
+                ->create();
+            try {
+                $deleteSubstitute->deleteSubstitute($user['user_id'], $userExternalId);
+            } catch (Problem $p) {
+                $problem = $p;
+            }
+        }
+
         DatabaseModel::commitTransaction();
 
         $userBaskets = BasketModel::getBasketsByLogin(['login' => $user['user_id']]);
@@ -1343,7 +1375,8 @@ class UserController
         }
 
         return $response->withJson([
-            'baskets' => $userBaskets
+            'baskets' => $userBaskets,
+            'problem' => $problem
         ]);
     }
 
