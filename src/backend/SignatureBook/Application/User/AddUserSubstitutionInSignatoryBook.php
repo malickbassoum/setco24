@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Add User Substitution In Signatory Book
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\SignatureBook\Application\User;
 
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -11,6 +23,10 @@ use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
 class AddUserSubstitutionInSignatoryBook
 {
+    /**
+     * @param SignatureBookUserServiceInterface $signatureBookUserService
+     * @param SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
+     */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
@@ -18,8 +34,8 @@ class AddUserSubstitutionInSignatoryBook
     }
 
     /**
-     * @param  UserInterface  $targetUser
-     * @param  UserInterface  $substituteUser
+     * @param UserInterface $targetUser
+     * @param UserInterface $substituteUser
      * @return void
      * @throws AddUserSubstitutionInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
