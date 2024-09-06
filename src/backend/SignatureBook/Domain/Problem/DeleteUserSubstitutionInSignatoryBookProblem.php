@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Delete User Substitution In Signatory Book Problem
+ * @brief Delete Substitute In Signatory Book Problem
  * @author dev@maarch.org
  */
 
@@ -16,7 +16,7 @@ namespace MaarchCourrier\SignatureBook\Domain\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class DeleteUserSubstitutionInSignatoryBookProblem extends Problem
+class DeleteSubstituteInSignatoryBookProblem extends Problem
 {
     /**
      * @param array $content
@@ -24,12 +24,12 @@ class DeleteUserSubstitutionInSignatoryBookProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Delete user substitution in signatory book failed :  " . $content["errors"],
+            "Delete substitute in signatory book failed :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]
             ],
-            'DeleteUserSubstitutionInSignatoryBookFailed'
+            'DeleteSubstituteInSignatoryBookFailed'
         );
     }
 }

@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Add User Substitution In Signatory Book
+ * @brief Delete Substitute In Signatory Book
  * @author dev@maarch.org
  */
 
@@ -17,11 +17,11 @@ namespace MaarchCourrier\SignatureBook\Application\User;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\AddUserSubstitutionInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
-class AddUserSubstitutionInSignatoryBook
+class DeleteSubstituteInSignatoryBook
 {
     /**
      * @param SignatureBookUserServiceInterface $signatureBookUserService
@@ -35,13 +35,13 @@ class AddUserSubstitutionInSignatoryBook
 
     /**
      * @param UserInterface $targetUser
-     * @param UserInterface $substituteUser
+     * @param UserInterface $substitute
      * @return void
-     * @throws AddUserSubstitutionInSignatoryBookProblem
+     * @throws DeleteSubstituteInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws UserExternalIdNotFoundProblem
      */
-    public function addUserSubstitution(UserInterface $targetUser, UserInterface $substituteUser): void
+    public function deleteSubstitute(UserInterface $targetUser, UserInterface $substitute): void
     {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
@@ -49,10 +49,13 @@ class AddUserSubstitutionInSignatoryBook
         }
         $this->signatureBookUserService->setConfig($signatureBook);
 
-        if (!empty($targetUser->getInternalParapheur()) && !empty($substituteUser->getInternalParapheur())) {
-            $isSubstitutionAdded = $this->signatureBookUserService->addUserSubstitute($targetUser, $substituteUser);
-            if (!empty($isSubstitutionAdded['errors'])) {
-                throw new AddUserSubstitutionInSignatoryBookProblem($isSubstitutionAdded);
+        if (!empty($targetUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
+            $isSubstituteDeleted = $this->signatureBookUserService->deleteSubstitute(
+                $targetUser,
+                $substitute
+            );
+            if (!empty($isSubstitutionDeleted['errors'])) {
+                throw new DeleteSubstituteInSignatoryBookProblem($isSubstituteDeleted);
             }
         } else {
             throw new UserExternalIdNotFoundProblem();

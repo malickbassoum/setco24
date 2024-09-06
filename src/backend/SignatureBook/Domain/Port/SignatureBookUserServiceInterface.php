@@ -69,12 +69,12 @@ interface SignatureBookUserServiceInterface
      * @param UserInterface $substituteUserId
      * @return array|bool
      */
-    public function addUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
 
     /**
      * @param UserInterface $targetUserId
      * @param UserInterface $substituteUserId
      * @return array|bool
      */
-    public function deleteUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
 }

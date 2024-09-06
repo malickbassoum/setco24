@@ -115,7 +115,7 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
      * @param UserInterface $substituteUserId
      * @return array|bool
      */
-    public function addUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
         return true;
     }
@@ -125,7 +125,7 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
      * @param UserInterface $substituteUserId
      * @return array|bool
      */
-    public function deleteUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
         return true;
     }

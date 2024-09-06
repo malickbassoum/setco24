@@ -243,7 +243,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
      * @return array|bool
      * @throws Exception
      */
-    public function addUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
         $response = CurlModel::exec([
             'url'       => rtrim($this->config->getUrl(), '/') .
@@ -275,7 +275,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
      * @return array|bool
      * @throws Exception
      */
-    public function deleteUserSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
         $response = CurlModel::exec([
             'url'       => rtrim($this->config->getUrl(), '/') .

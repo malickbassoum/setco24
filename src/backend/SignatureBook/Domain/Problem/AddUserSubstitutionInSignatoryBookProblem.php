@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Add User Substitution In Signatory Book Problem
+ * @brief Add Substitute In Signatory Book Problem
  * @author dev@maarch.org
  */
 
@@ -16,7 +16,7 @@ namespace MaarchCourrier\SignatureBook\Domain\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class AddUserSubstitutionInSignatoryBookProblem extends Problem
+class AddSubstituteInSignatoryBookProblem extends Problem
 {
     /**
      * @param array $content
@@ -24,12 +24,12 @@ class AddUserSubstitutionInSignatoryBookProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Add user substitution in signatory book failed :  " . $content["errors"],
+            "Add substitute in signatory book failed :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]
             ],
-            'AddUserSubstitutionInSignatoryBookFailed'
+            'AddSubstituteInSignatoryBookFailed'
         );
     }
 }
