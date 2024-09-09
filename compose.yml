@@ -1,4 +1,4 @@
-# docker compose -p mc_24 -f compose.yml up -d
+# docker compose -p mc_24 -f compose.yml --env-file docker.default.env up -d
 services:
   db:
     image: postgres:16-alpine
