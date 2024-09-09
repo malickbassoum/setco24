@@ -11,7 +11,8 @@
         "lockAdvancedPrivileges" : true,
         "privateKeyPath": "/var/www/html/MaarchCourrier/config/mc_secret.key",
         "plugins": [],
-        "newInternalParaph": false
+        "newInternalParaph": false,
+        "debug": false
     },
     "database": [
         {
