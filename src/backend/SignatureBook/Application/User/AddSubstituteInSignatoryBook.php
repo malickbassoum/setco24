@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\User;
 
+use Exception;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
@@ -28,6 +29,8 @@ class AddSubstituteInSignatoryBook
     /**
      * @param SignatureBookUserServiceInterface $signatureBookUserService
      * @param SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
+     * @param RedirectBasketRepository $redirectBasketRepository
+     * @param UserRepository $userRepository
      */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
@@ -44,6 +47,7 @@ class AddSubstituteInSignatoryBook
      * @throws AddSubstituteInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws UserExternalIdNotFoundProblem
+     * @throws Exception
      */
     public function addSubstitute(UserInterface $targetUser, UserInterface $substitute): void
     {
@@ -66,7 +70,7 @@ class AddSubstituteInSignatoryBook
             if (isset($nbOccurrences[$substitute->getId()])) {
                 $substitutionAlreadyExists = true;
             }
-            //TODO supprimer l'utilisateur dans le cas de la redirection multiple si il n'y a pas d'autres bannettes liées
+            //TODO supprimer l'utilisateur si la redirection multiple si il n'y a pas d'autres bannettes liées
 
             if (!$substitutionAlreadyExists) {
                 $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($targetUser, $substitute);

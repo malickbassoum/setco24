@@ -28,7 +28,6 @@ class RedirectBasketRepository implements RedirectBasketRepositoryInterface
      * @param UserInterface $connectedUser
      * @param GroupInterface $group
      * @param BasketInterface $basket
-     *
      * @return bool
      * @throws Exception
      */
@@ -61,6 +60,11 @@ class RedirectBasketRepository implements RedirectBasketRepositoryInterface
         return !empty($basket);
     }
 
+    /**
+     * @param UserInterface $basketOwner
+     * @return array
+     * @throws Exception
+     */
     public function getRedirectedBasketsByUser(UserInterface $basketOwner): array
     {
         return DatabaseModel::select([
