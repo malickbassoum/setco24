@@ -1,6 +1,6 @@
 # docker compose -p mc_24 -f compose.yml --env-file docker.default.env up -d
 services:
-  db:
+  db-mc:
     image: postgres:16-alpine
     restart: unless-stopped
     command: ["-c", "datestyle=iso,dmy"]
@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: maarch
       POSTGRES_HOST_AUTH_METHOD: "trust"
 
-  app:
+  app-mc:
     image: registry.maarch.org/maarch-dev/courrier:main
     restart: unless-stopped
     healthcheck:
