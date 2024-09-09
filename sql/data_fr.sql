@@ -2605,7 +2605,7 @@ INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_paramete
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (13, 'WEBSERVICE', 'Utilisateurs de WebService', true, '{"actions": ["20"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 2}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (14, 'MAIRE', 'Maire', true, '{"actions": ["22"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 11}');
 INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (15, 'ENCADREMENT', 'Encadrement', true, '{"actions": ["543"], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{"internalParapheur": 6}');
-INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (16, 'AI', 'Maarchie', false, '{"actions": [], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
+INSERT INTO usergroups (id, group_id, group_desc, can_index, indexation_parameters, external_id) VALUES (16, 'IA', 'Maarchie', false, '{"actions": [], "entities": [], "keywords": ["ALL_ENTITIES"]}', '{}');
 
 
 INSERT INTO usergroups_services (group_id, service_id, parameters) VALUES ('COURRIER', 'adv_search_mlb', NULL);
