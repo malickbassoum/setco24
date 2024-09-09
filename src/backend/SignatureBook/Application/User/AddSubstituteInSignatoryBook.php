@@ -21,7 +21,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProb
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
-class AddSubstitueInSignatoryBook
+class AddSubstituteInSignatoryBook
 {
     /**
      * @param SignatureBookUserServiceInterface $signatureBookUserService

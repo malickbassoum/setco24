@@ -48,6 +48,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserToAGroupInSign
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\DeleteSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Notification\controllers\NotificationsEventsController;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
@@ -1256,15 +1257,26 @@ class UserController
         $env = new Environment();
         $problem = null;
         if ($env->isNewInternalParapheurEnabled()) {
-            $userId = $args['id'];
-            $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
-            $userExternalId = json_decode($userExternalId['external_id'], true);
+            $userRepository = new UserRepository();
             $addSubstitute = (new AddSubstituteInSignatoryBookFactory())
                 ->create();
-            try {
-                $addSubstitute->addSubstitute($userId, $userExternalId);
-            } catch (Problem $p) {
-                $problem = $p;
+
+            $addedSubstitutes = [];
+            foreach ($body as $redirectedBasket) {
+                $ownerUser = (empty($redirectedBasket['originalOwner'])) ?
+                    $userRepository->getUserById($args['id']) :
+                    $userRepository->getUserById($redirectedBasket['originalOwner']);
+
+                $destUser = $userRepository->getUserById($redirectedBasket['actual_user_id']);
+
+                if (!in_array([$ownerUser->getId(), $destUser->getId()], $addedSubstitutes)) {
+                    try {
+                        $addSubstitute->addSubstitute($ownerUser, $destUser);
+                        $addedSubstitutes[] = [$ownerUser->getId(), $destUser->getId()];
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
+                }
             }
         }
 

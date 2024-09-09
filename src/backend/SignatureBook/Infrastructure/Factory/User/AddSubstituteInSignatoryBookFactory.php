@@ -14,18 +14,18 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\User;
 
 
-use MaarchCourrier\SignatureBook\Application\User\AddSubstitueInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\User\AddSubstituteInSignatoryBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurUserService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 
 class AddSubstituteInSignatoryBookFactory
 {
-    public function create(): AddSubstitueInSignatoryBook
+    public function create(): AddSubstituteInSignatoryBook
     {
         $signatureBookUser = new MaarchParapheurUserService();
         $signatureBookConfigLoader = new SignatureServiceJsonConfigLoader();
 
-        return new AddSubstitueInSignatoryBook(
+        return new AddSubstituteInSignatoryBook(
             $signatureBookUser,
             $signatureBookConfigLoader
         );
