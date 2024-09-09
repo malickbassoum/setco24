@@ -33,6 +33,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getPrerequisites(Request $request, Response $response): Response
     {
@@ -108,6 +109,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function checkDatabaseConnection(Request $request, Response $response): Response
     {
@@ -184,6 +186,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getSQLDataFiles(Request $request, Response $response): Response
     {
@@ -213,6 +216,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function checkDocservers(Request $request, Response $response): Response
     {
@@ -312,6 +316,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCustoms(Request $request, Response $response): Response
     {
@@ -882,6 +887,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function terminateInstaller(Request $request, Response $response): Response
     {
@@ -922,7 +928,7 @@ class InstallerController
             }
         }
 
-        $url .= $body['customId'] . '/dist/index.html';
+        $url .= '/' . $body['customId'] . '/dist/index.html';
 
         return $response->withJson(['url' => $url]);
     }
