@@ -1361,7 +1361,7 @@ class UserController
 
         $env = new Environment();
         $problem = null;
-        $userExternalId = UserModel::getById(['id' => $user['user_id'], 'select' => ['external_id']]);
+        $userExternalId = UserModel::getById(['id' => $aArgs['id'], 'select' => ['external_id']]);
         $userExternalId = json_decode($userExternalId['external_id'], true);
         if ($env->isNewInternalParapheurEnabled()) {
             $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
