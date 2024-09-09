@@ -14,12 +14,14 @@
 
 namespace MaarchCourrier\SignatureBook\Application\User;
 
+use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddSubstituteInSignatoryBook
 {
@@ -30,6 +32,8 @@ class AddSubstituteInSignatoryBook
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly RedirectBasketRepository $redirectBasketRepository,
+        private readonly UserRepository $userRepository
     ) {
     }
 
@@ -50,6 +54,19 @@ class AddSubstituteInSignatoryBook
         $this->signatureBookUserService->setConfig($signatureBook);
 
         if (!empty($targetUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
+            //Suppression
+            $deleteSubstitute = new DeleteSubstituteInSignatoryBook(
+                $this->signatureBookUserService,
+                $this->signatureServiceConfigLoader
+            );
+
+            $basketRedirectedToOwner = $this->redirectBasketRepository->getRedirectedBasketsByUser($targetUser);
+            if (count($basketRedirectedToOwner) === 1) {
+                $formerSubUserId = $basketRedirectedToOwner[0]['actual_user_id'];
+
+                $deleteSubstitute->deleteSubstitute($targetUser, $this->userRepository->getUserById($formerSubUserId));
+            }
+
             $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($targetUser, $substitute);
             if (!empty($isSubstituteAdded['errors'])) {
                 throw new AddSubstituteInSignatoryBookProblem($isSubstituteAdded);

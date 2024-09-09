@@ -60,4 +60,19 @@ class RedirectBasketRepository implements RedirectBasketRepositoryInterface
 
         return !empty($basket);
     }
+
+    public function getRedirectedBasketsByUser(UserInterface $basketOwner): array
+    {
+        return DatabaseModel::select([
+            'select'   => [
+                'rb.id',
+                'rb.actual_user_id',
+                'rb.group_id'
+            ],
+            'table'    => ['baskets ba, redirected_baskets rb, usergroups'],
+            'where'    => ['rb.owner_user_id = ?', 'rb.basket_id = ba.basket_id', 'usergroups.id = rb.group_id'],
+            'data'     => [$basketOwner->getId()],
+            'order_by' => ['rb.id']
+        ]);
+    }
 }

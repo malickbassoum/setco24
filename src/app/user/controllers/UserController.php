@@ -1247,13 +1247,6 @@ class UserController
 
         $body = $request->getParsedBody();
 
-        $result = UserController::redirectBasket(
-            ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
-        );
-        if (!empty($result['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $result['errors']]);
-        }
-
         $env = new Environment();
         $problem = null;
         if ($env->isNewInternalParapheurEnabled()) {
@@ -1278,6 +1271,13 @@ class UserController
                     }
                 }
             }
+        }
+
+        $result = UserController::redirectBasket(
+            ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
+        );
+        if (!empty($result['errors'])) {
+            return $response->withStatus(400)->withJson(['errors' => $result['errors']]);
         }
 
         $user = UserModel::getById(['id' => $args['id'], 'select' => ['user_id']]);
@@ -1331,8 +1331,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'User not found']);
         }
 
-
-        $redirectionsToDelete = [];
+        $env = new Environment();
+        $redirectionsToDeleteInApi = [];
         foreach ($data['redirectedBasketIds'] as $redirectedBasketId) {
             $redirectedBasket = RedirectBasketModel::get(
                 [
@@ -1348,15 +1348,20 @@ class UserController
                 DatabaseModel::rollbackTransaction();
                 return $response->withStatus(403)->withJson(['errors' => 'Redirected basket out of perimeter']);
             }
+            if ($env->isNewInternalParapheurEnabled()) {
+                $redirectedForOwner = RedirectBasketModel::getRedirectedBasketsByUserId(
+                    ['userId' => $redirectedBasket[0]['owner_user_id']]
+                );
 
-            if (
-                !in_array(
-                    [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
-                    $redirectionsToDelete
-                )
-            ) {
-                $redirectionsToDelete[] =
-                    [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+                if (
+                    !in_array(
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
+                        $redirectionsToDeleteInApi
+                    ) && count($redirectedForOwner) === 1
+                ) {
+                    $redirectionsToDeleteInApi[] =
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+                }
             }
 
             RedirectBasketModel::delete(['where' => ['id = ?'], 'data' => [$redirectedBasketId]]);
@@ -1371,7 +1376,7 @@ class UserController
             ]);
         }
 
-        $env = new Environment();
+
         $problem = null;
 
         if ($env->isNewInternalParapheurEnabled()) {
@@ -1379,7 +1384,7 @@ class UserController
             $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
                 ->create();
 
-            foreach ($redirectionsToDelete as $redirection) {
+            foreach ($redirectionsToDeleteInApi as $redirection) {
                 $ownerUser = $userRepository->getUserById($redirection[0]);
                 $targetUser = $userRepository->getUserById($redirection[1]);
                 try {
