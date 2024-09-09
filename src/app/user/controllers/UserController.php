@@ -1331,6 +1331,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'User not found']);
         }
 
+
+        $redirectionsToDelete = [];
         foreach ($data['redirectedBasketIds'] as $redirectedBasketId) {
             $redirectedBasket = RedirectBasketModel::get(
                 [
@@ -1347,6 +1349,16 @@ class UserController
                 return $response->withStatus(403)->withJson(['errors' => 'Redirected basket out of perimeter']);
             }
 
+            if (
+                !in_array(
+                    [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
+                    $redirectionsToDelete
+                )
+            ) {
+                $redirectionsToDelete[] =
+                    [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+            }
+
             RedirectBasketModel::delete(['where' => ['id = ?'], 'data' => [$redirectedBasketId]]);
 
             HistoryController::add([
@@ -1361,15 +1373,20 @@ class UserController
 
         $env = new Environment();
         $problem = null;
-        $userExternalId = UserModel::getById(['id' => $aArgs['id'], 'select' => ['external_id']]);
-        $userExternalId = json_decode($userExternalId['external_id'], true);
+
         if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
             $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
                 ->create();
-            try {
-                $deleteSubstitute->deleteSubstitute($user['user_id'], $userExternalId);
-            } catch (Problem $p) {
-                $problem = $p;
+
+            foreach ($redirectionsToDelete as $redirection) {
+                $ownerUser = $userRepository->getUserById($redirection[0]);
+                $targetUser = $userRepository->getUserById($redirection[1]);
+                try {
+                    $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
+                } catch (Problem $p) {
+                    $problem = $p;
+                }
             }
         }
 
