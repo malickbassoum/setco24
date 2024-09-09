@@ -1353,11 +1353,19 @@ class UserController
                     ['userId' => $redirectedBasket[0]['owner_user_id']]
                 );
 
+                $tabSubstitutionUsers = [];
+                foreach ($redirectedForOwner as $redirectBasket) {
+                    $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
+                }
+                $nbOccurrences = array_count_values($tabSubstitutionUsers);
+
                 if (
                     !in_array(
                         [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
                         $redirectionsToDeleteInApi
-                    ) && count($redirectedForOwner) === 1
+                    ) &&
+                    isset($nbOccurrences[$redirectedBasket[0]['actual_user_id']]) &&
+                    $nbOccurrences[$redirectedBasket[0]['actual_user_id']] === 1
                 ) {
                     $redirectionsToDeleteInApi[] =
                         [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
