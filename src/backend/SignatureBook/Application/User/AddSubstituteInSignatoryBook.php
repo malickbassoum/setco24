@@ -54,22 +54,25 @@ class AddSubstituteInSignatoryBook
         $this->signatureBookUserService->setConfig($signatureBook);
 
         if (!empty($targetUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
-            //Suppression
-            $deleteSubstitute = new DeleteSubstituteInSignatoryBook(
-                $this->signatureBookUserService,
-                $this->signatureServiceConfigLoader
-            );
-
             $basketRedirectedToOwner = $this->redirectBasketRepository->getRedirectedBasketsByUser($targetUser);
-            if (count($basketRedirectedToOwner) === 1) {
-                $formerSubUserId = $basketRedirectedToOwner[0]['actual_user_id'];
+            $substitutionAlreadyExists = false;
 
-                $deleteSubstitute->deleteSubstitute($targetUser, $this->userRepository->getUserById($formerSubUserId));
+            $tabSubstitutionUsers = [];
+            foreach ($basketRedirectedToOwner as $redirectBasket) {
+                $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
             }
 
-            $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($targetUser, $substitute);
-            if (!empty($isSubstituteAdded['errors'])) {
-                throw new AddSubstituteInSignatoryBookProblem($isSubstituteAdded);
+            $nbOccurrences = array_count_values($tabSubstitutionUsers);
+            if (isset($nbOccurrences[$substitute->getId()])) {
+                $substitutionAlreadyExists = true;
+            }
+            //TODO supprimer l'utilisateur dans le cas de la redirection multiple si il n'y a pas d'autres bannettes liées
+
+            if (!$substitutionAlreadyExists) {
+                $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($targetUser, $substitute);
+                if (!empty($isSubstituteAdded['errors'])) {
+                    throw new AddSubstituteInSignatoryBookProblem($isSubstituteAdded);
+                }
             }
         } else {
             throw new UserExternalIdNotFoundProblem();
