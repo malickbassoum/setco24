@@ -45,7 +45,10 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\AddUserToAGroupInSignato
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateUserInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserToAGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\DeleteSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Notification\controllers\NotificationsEventsController;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
@@ -77,8 +80,8 @@ class UserController
     private const ALTERNATIVES_CONNECTIONS_METHODS = ['sso', 'cas', 'ldap', 'keycloak', 'shibboleth', 'azure_saml'];
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -139,10 +142,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
@@ -169,9 +173,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -291,8 +295,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -485,9 +489,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -577,7 +581,7 @@ class UserController
 
         $env = new Environment();
         if ($env->isNewInternalParapheurEnabled()) {
-            $userObj  = (new User())
+            $userObj = (new User())
                 ->setFirstname($body['firstname'])
                 ->setLastname($body['lastname'])
                 ->setMail($body['mail'])
@@ -632,9 +636,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -755,9 +759,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -841,9 +845,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -957,8 +961,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1042,8 +1046,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1088,8 +1092,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1122,8 +1126,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1166,9 +1170,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1228,9 +1232,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -1242,6 +1246,32 @@ class UserController
         }
 
         $body = $request->getParsedBody();
+
+        $env = new Environment();
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $addSubstitute = (new AddSubstituteInSignatoryBookFactory())
+                ->create();
+
+            $addedSubstitutes = [];
+            foreach ($body as $redirectedBasket) {
+                $ownerUser = (empty($redirectedBasket['originalOwner'])) ?
+                    $userRepository->getUserById($args['id']) :
+                    $userRepository->getUserById($redirectedBasket['originalOwner']);
+
+                $destUser = $userRepository->getUserById($redirectedBasket['actual_user_id']);
+
+                if (!in_array([$ownerUser->getId(), $destUser->getId()], $addedSubstitutes)) {
+                    try {
+                        $addSubstitute->addSubstitute($ownerUser, $destUser);
+                        $addedSubstitutes[] = [$ownerUser->getId(), $destUser->getId()];
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
+                }
+            }
+        }
 
         $result = UserController::redirectBasket(
             ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
@@ -1265,14 +1295,15 @@ class UserController
 
         return $response->withJson([
             'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]),
-            'baskets'           => $userBaskets
+            'baskets'           => $userBaskets,
+            'problem'           => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1300,6 +1331,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'User not found']);
         }
 
+        $env = new Environment();
+        $redirectionsToDeleteInApi = [];
         foreach ($data['redirectedBasketIds'] as $redirectedBasketId) {
             $redirectedBasket = RedirectBasketModel::get(
                 [
@@ -1315,6 +1348,29 @@ class UserController
                 DatabaseModel::rollbackTransaction();
                 return $response->withStatus(403)->withJson(['errors' => 'Redirected basket out of perimeter']);
             }
+            if ($env->isNewInternalParapheurEnabled()) {
+                $redirectedForOwner = RedirectBasketModel::getRedirectedBasketsByUserId(
+                    ['userId' => $redirectedBasket[0]['owner_user_id']]
+                );
+
+                $tabSubstitutionUsers = [];
+                foreach ($redirectedForOwner as $redirectBasket) {
+                    $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
+                }
+                $nbOccurrences = array_count_values($tabSubstitutionUsers);
+
+                if (
+                    !in_array(
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
+                        $redirectionsToDeleteInApi
+                    ) &&
+                    isset($nbOccurrences[$redirectedBasket[0]['actual_user_id']]) &&
+                    $nbOccurrences[$redirectedBasket[0]['actual_user_id']] === 1
+                ) {
+                    $redirectionsToDeleteInApi[] =
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+                }
+            }
 
             RedirectBasketModel::delete(['where' => ['id = ?'], 'data' => [$redirectedBasketId]]);
 
@@ -1326,6 +1382,25 @@ class UserController
                 'info'      => _BASKET_REDIRECTION_SUPPRESSION . " {$user['user_id']} : " .
                     $redirectedBasket[0]['basket_id']
             ]);
+        }
+
+
+        $problem = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
+                ->create();
+
+            foreach ($redirectionsToDeleteInApi as $redirection) {
+                $ownerUser = $userRepository->getUserById($redirection[0]);
+                $targetUser = $userRepository->getUserById($redirection[1]);
+                try {
+                    $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
+                } catch (Problem $p) {
+                    $problem = $p;
+                }
+            }
         }
 
         DatabaseModel::commitTransaction();
@@ -1342,15 +1417,17 @@ class UserController
         }
 
         return $response->withJson([
-            'baskets' => $userBaskets
+            'baskets' => $userBaskets,
+            'problem' => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getStatusByUserId(Request $request, Response $response, array $aArgs): Response
     {
@@ -1368,9 +1445,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -1414,9 +1491,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response|array
      * @throws Exception
      */
@@ -1471,9 +1548,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1551,9 +1628,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1591,9 +1668,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1619,8 +1696,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function createCurrentUserEmailSignature(Request $request, Response $response): Response
@@ -1643,9 +1720,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      */
     public function updateCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
@@ -1669,9 +1746,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      */
     public function deleteCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
@@ -1687,9 +1764,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1771,9 +1848,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1820,9 +1897,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1891,10 +1968,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getEntities(Request $request, Response $response, array $args): Response
     {
@@ -1921,9 +1999,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1991,9 +2069,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2028,9 +2106,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2066,9 +2144,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2224,9 +2302,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -2259,9 +2337,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2339,8 +2417,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2407,9 +2485,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2437,9 +2515,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -2467,8 +2545,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2715,8 +2793,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2950,7 +3028,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|true
      * @throws Exception
      */
@@ -3000,7 +3078,7 @@ class UserController
     }
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return bool
      */
     private function checkNeededParameters(array $aArgs): bool
@@ -3015,8 +3093,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -3080,8 +3158,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -3137,8 +3215,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function getCurrentUserEmailSignatures(Request $request, Response $response): Response
@@ -3149,8 +3227,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function getCurrentUserEmailSignaturesList(Request $request, Response $response): Response
@@ -3161,8 +3239,9 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array[]
+     * @throws Exception
      */
     public static function getSignatures(array $args = []): array
     {
@@ -3209,10 +3288,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getGlobalEmailSignatureById(Request $request, Response $response, array $args): Response
     {
@@ -3238,9 +3318,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      */
     public function getCurrentUserEmailSignatureById(Request $request, Response $response, array $args): Response
@@ -3264,7 +3344,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      * @throws Exception
      */
@@ -3281,9 +3361,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -3440,7 +3520,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|true
      * @throws Exception
      */
