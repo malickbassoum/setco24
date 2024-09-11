@@ -224,6 +224,8 @@ test-karma:
     - npm i -g npm@8.19.3
     - npm config set legacy-peer-deps true && npm ci
     - npm run karma:test-ci
+    - chmod +x src/frontend/test/karmajs/coverage.sh
+    - ./coverage.sh
   artifacts:
     reports:
       junit: coverage/maarch-courrier/junit-coverage.xml
@@ -233,11 +235,13 @@ test-karma:
     paths:
       - coverage/maarch-courrier/junit-coverage.xml
       - coverage/maarch-courrier/cobertura-coverage.xml
+      - src/frontend/test/karmajs/job-coverage.env
     when: always
     expire_in: 10 days
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  coverage: '/^\s*Statements\s*:\s*([0-9]{1,3})\s*%/'
+  coverage: '/Coverage:\s*([0-9]+(?:\.[0-9]+)?)%/'
+
 
 lint:
   stage: test
