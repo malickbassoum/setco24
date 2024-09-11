@@ -455,13 +455,16 @@ export class PluginSelectSearchComponent implements OnInit, OnDestroy, AfterView
         if (value === '__SELECTED') {
             return this.returnValue === 'id' ? this.datas.filter((option: any) => this.formControlSelect.value.indexOf(option['id']) > -1) : this.datas.filter((option: any) => this.formControlSelect.value.map((val: any) => val.id).indexOf(option['id']) > -1);
         } else if (typeof value === 'string' && value !== '') {
-            const filterValue = this.latinisePipe.transform(value.toLowerCase());
+            const filterValue: string = this.latinisePipe.transform(value.toLowerCase());
 
-            const group = this.datasClone.filter((option: any) => option['isTitle'] && this.latinisePipe.transform(option['label'].toLowerCase()).includes(filterValue)).map((opt: any) => opt.id);
+            const group: any[] = this.datasClone.filter((option: any) => option['isTitle'] && this.latinisePipe.transform(option['label'].toLowerCase()).includes(filterValue)).map((opt: any) => opt.id);
 
-            return this.datasClone.filter((option: any) => (option['isTitle'] && group.indexOf(option['id']) > -1) || (group.indexOf(option['group']) > -1 || this.latinisePipe.transform(option['label'].toLowerCase()).includes(filterValue)));
+            return this.datasClone.filter((option: any) => (
+                option['isTitle'] &&
+                group.indexOf(option['id']) > -1) ||
+                (group.indexOf(option['group']) > -1 || this.latinisePipe.transform(option['label'].toLowerCase()).includes(filterValue)));
         } else {
-            return this.datas;
+            return this.datasClone;
         }
     }
 }
