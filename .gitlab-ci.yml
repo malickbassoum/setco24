@@ -220,6 +220,7 @@ test-karma:
   image: timbru31/node-chrome:18-slim
   before_script:
     - echo "Test karma"
+    - apt-get update && apt-get install -y bc
   script:
     - npm i -g npm@8.19.3
     - npm config set legacy-peer-deps true && npm ci
