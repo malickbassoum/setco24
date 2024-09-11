@@ -15,9 +15,6 @@ module.exports = function (config) {
             require('karma-spec-reporter'),
             require('@angular-devkit/build-angular/plugins/karma')
         ],
-        files: [
-            path.join(__dirname, '/src/frontend/test/karmajs/**/*.spec.ts')
-        ],
         client: {
             jasmine: {
                 // you can add configuration options for Jasmine here
@@ -35,7 +32,8 @@ module.exports = function (config) {
             dir: require('path').join(__dirname, './coverage/maarch-courrier'),
             subdir: '.',
             reporters: [
-                { type: 'cobertura' }
+                { type: 'cobertura' },      // Cobertura report for CI
+                { type: 'text-summary' }    // Summary displayed in logs
             ]
         },
         reporters: ['progress', 'junit', 'spec'],
