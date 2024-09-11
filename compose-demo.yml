@@ -82,8 +82,10 @@ services:
     ports:
       - 8088:80
     environment:
-      ALLOWED_ORIGIN: "https://onlyoffice.courrier.local"
+      ALLOWED_ORIGIN: "https://courrier.local"
       VIRTUAL_HOST: "onlyoffice.courrier.local"
+      JWT_ENABLED: 'false'
+      ALLOW_PRIVATE_IP_ADDRESS : 'true'
       USE_UNAUTHORIZED_STORAGE: 'true' # Needed avoid ssl verification with self-signed certificate
     labels:
       - "traefik.enable=true"
