@@ -237,7 +237,7 @@ test-karma:
     expire_in: 10 days
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  coverage: '/^\s*Coverage\s*:\s*([0-9]{1,3})\s*%/'
+  coverage: '/^\s*Statements\s*:\s*([0-9]{1,3})\s*%/'
 
 lint:
   stage: test
