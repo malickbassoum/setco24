@@ -99,6 +99,7 @@ import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { WorkflowParametersComponent } from './parameter/workflow/workflow-parameters.component';
 
 import { DndModule } from 'ngx-drag-drop';
+import { FolderAdministrationComponent } from './folder/folder-administration.component';
 
 @NgModule({
     imports: [
@@ -202,7 +203,8 @@ import { DndModule } from 'ngx-drag-drop';
         MwsMonitoringComponent,
         LadAdministrationMenuComponent,
         AvisParametersComponent,
-        WorkflowParametersComponent
+        WorkflowParametersComponent,
+        FolderAdministrationComponent
     ],
     providers: [
         AdministrationService

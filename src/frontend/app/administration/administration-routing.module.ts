@@ -65,6 +65,7 @@ import { LadContactsManagementComponent } from './mercure/ladContactsManagement/
 import { MwsAdministrationComponent } from './mercure/webservice/mws-administration.component';
 import { MwsListDocsComponent } from './mercure/webservice/mws-list-docs.component';
 import { MwsMonitoringComponent } from './mercure/webservice/mws-monitoring.component';
+import { FolderAdministrationComponent } from './folder/folder-administration.component';
 
 @NgModule({
     imports: [
@@ -154,6 +155,7 @@ import { MwsMonitoringComponent } from './mercure/webservice/mws-monitoring.comp
             { path: 'administration/mercure/webservice', canActivate: [AppGuardAdmin], component: MwsAdministrationComponent },
             { path: 'administration/mercure/webservice/listDocs', canActivate: [AppGuardAdmin], component: MwsListDocsComponent },
             { path: 'administration/mercure/webservice/monitoring', canActivate: [AppGuardAdmin], component: MwsMonitoringComponent },
+            { path: 'administration/folders', canActivate: [AppGuardAdmin], component: FolderAdministrationComponent }
         ]),
     ],
     exports: [

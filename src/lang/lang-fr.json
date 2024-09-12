@@ -2895,5 +2895,8 @@
     "basketOutOfPerimeter": "Bannette en dehors de votre périmètre",
     "userCannotPerformAction": "Vous n'êtes pas autorisé à faire cette action",
     "AddSubstituteInSignatoryBookFailed": "La délégation d'utilisateur n'a pas pu être effectuée dans le parapheur interne",
-    "DeleteSubstituteInSignatoryBookFailed": "La délégation d'utilisateur n'a pas pu être retirée dans le parapheur interne"
+    "DeleteSubstituteInSignatoryBookFailed": "La délégation d'utilisateur n'a pas pu être retirée dans le parapheur interne",
+    "adminFolders": "Dossiers",
+    "adminFoldersDesc": "Administration de l'affichage des listes de résultats des dossiers",
+    "folderAdministration": "Administration des dossiers"
 }
