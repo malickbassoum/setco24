@@ -409,6 +409,8 @@ export class ActionsService implements OnDestroy {
         } else {
             this.eventAction.next(resIds);
         }
+
+        this.emitActionWithData({ id: 'fetchData', data: resIds });
     }
 
     goToResource(resources: number[], userId: number, groupId: number, basketId: number): Observable<number[]> {

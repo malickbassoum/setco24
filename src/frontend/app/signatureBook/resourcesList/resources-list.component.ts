@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { FiltersListService } from '@service/filtersList.service';
 import { ListPropertiesInterface } from '@models/list-properties.model';
+import { MessageActionInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-resources-list',
@@ -46,7 +47,18 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         private notifications: NotificationService,
         private actionService: ActionsService,
         private filtersListService: FiltersListService
-    ) { }
+    ) {
+        this.actionService.catchActionWithData().subscribe((res: MessageActionInterface) => {
+            if (res.id === 'fetchData') {
+                this.loading = true;
+                this.resources = this.resources.filter((resource: ResourcesList) => res.data.indexOf(resource.resId) === -1);
+                if (res.data.length > 1) {
+                    this.goToResource(this.resources[0].resId);
+                }
+                this.loading = false;
+            }
+        });
+    }
 
     async ngOnInit(): Promise<void> {
         if (this.resources.length === 0) {
