@@ -331,12 +331,16 @@ export class VisaWorkflowComponent implements OnInit {
                     this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.workflowUpdated.emit(this.visaWorkflow.items);
                 }),
-                finalize(() => {
-                    this.loading = false;
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
+                    this.checkWorkflowParameters(this.getWorkflow());
                     resolve(true);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -626,7 +630,6 @@ export class VisaWorkflowComponent implements OnInit {
 
     async loadVisaSignParameters(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.loading = true;
             this.http.get('../rest/parameters/minimumVisaRole').pipe(
                 tap((data: any) => {
                     this.minimumVisaRole = data.parameter.param_value_int;
@@ -642,7 +645,6 @@ export class VisaWorkflowComponent implements OnInit {
                     }
                 }),
                 finalize(() => {
-                    this.loading = false;
                     resolve(true);
                 }),
                 catchError((err: any) => {
@@ -695,7 +697,7 @@ export class VisaWorkflowComponent implements OnInit {
         if (this.visaWorkflow.items.length === 0) {
             return false;
         }
-        return !this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory);
+        return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
     private _filter(value: string): string[] {
