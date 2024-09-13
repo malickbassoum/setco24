@@ -298,9 +298,10 @@ export class VisaWorkflowComponent implements OnInit {
                         }
                     );
                 }),
-                finalize(() => {
-                    this.loading = false;
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
                     this.checkWorkflowParameters(this.getWorkflow());
+                    this.loading = false;
                     resolve(true);
                 }),
                 catchError((err: any) => {
@@ -618,20 +619,6 @@ export class VisaWorkflowComponent implements OnInit {
         return source.includes(search);
     }
 
-    checkWorkflowSignatoryRole() {
-        this.http.get('../rest/parameters/workflowSignatoryRole').pipe(
-            tap((data: any) => {
-                if (!this.functions.empty(data.parameter)) {
-                    this.workflowSignatoryRole = data.parameter.param_value_string;
-                }
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                return of(false);
-            })
-        ).subscribe();
-    }
-
     cancelModifications() {
         this.visaWorkflow.items = this.visaWorkflowClone;
         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
@@ -647,17 +634,16 @@ export class VisaWorkflowComponent implements OnInit {
                 exhaustMap(() => this.http.get('../rest/parameters/maximumSignRole')),
                 tap((data: any) => {
                     this.maximumSignRole = data.parameter.param_value_int;
-                    resolve(true);
                 }),
                 exhaustMap(() => this.http.get('../rest/parameters/workflowSignatoryRole')),
                 tap((data: any) => {
                     if (!this.functions.empty(data.parameter)) {
                         this.workflowSignatoryRole = data.parameter.param_value_string;
                     }
-                    resolve(true);
                 }),
                 finalize(() => {
                     this.loading = false;
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
