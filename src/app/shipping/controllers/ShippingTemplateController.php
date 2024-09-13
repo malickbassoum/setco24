@@ -79,6 +79,7 @@ class ShippingTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -414,6 +415,7 @@ class ShippingTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function initShipping(Request $request, Response $response): Response
     {
@@ -762,10 +764,10 @@ class ShippingTemplateController
                 $curlResponse = CurlModel::exec([
                     'method'       => 'GET',
                     'url'          => str_replace(
-                        '\\',
-                        '',
-                        $body['resourceLocation']
-                    ) . '/download_deposit_proof',
+                            '\\',
+                            '',
+                            $body['resourceLocation']
+                        ) . '/download_deposit_proof',
                     'bearerAuth'   => ['token' => $authToken],
                     'headers'      => ['Accept: */*'],
                     'fileResponse' => true
@@ -841,6 +843,7 @@ class ShippingTemplateController
      * @param array $args
      * @param string $mode
      * @return array
+     * @throws Exception
      */
     private static function checkData(array $args, string $mode): array
     {
@@ -1240,20 +1243,21 @@ class ShippingTemplateController
      */
     private static function getMailevaAuthToken(array $mailevaConfig, array $shippingTemplateAccount): mixed
     {
+        $urlAuth = 'auth/realms/services/protocol/openid-connect/token';
+        $data = [
+            'grant_type' => 'password',
+            'username'   => $shippingTemplateAccount['id'],
+            'password'   => PasswordController::decrypt(['encryptedData' => $shippingTemplateAccount['password']])
+        ];
+
+        $body = http_build_query($data);
+
         $curlAuth = CurlModel::exec([
-            'url'         => $mailevaConfig['connectionUri'] . '/authentication/oauth2/token',
-            'basicAuth'   => ['user' => $mailevaConfig['clientId'], 'password' => $mailevaConfig['clientSecret']],
-            'headers'     => ['Content-Type: application/x-www-form-urlencoded'],
-            'method'      => 'POST',
-            'queryParams' => [
-                'grant_type' => 'password',
-                'username'   => $shippingTemplateAccount['id'],
-                'password'   => PasswordController::decrypt(
-                    [
-                        'encryptedData' => $shippingTemplateAccount['password']
-                    ]
-                )
-            ]
+            'url'       => "{$mailevaConfig['connectionUri']}/{$urlAuth}",
+            'basicAuth' => ['user' => $mailevaConfig['clientId'], 'password' => $mailevaConfig['clientSecret']],
+            'headers'   => ['Content-Type: application/x-www-form-urlencoded'],
+            'method'    => 'POST',
+            'body'      => $body
         ]);
 
         if ($curlAuth['code'] != 200) {
