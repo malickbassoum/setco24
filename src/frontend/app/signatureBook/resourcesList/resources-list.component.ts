@@ -52,9 +52,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
             if (res.id === 'fetchData') {
                 this.loading = true;
                 this.resources = this.resources.filter((resource: ResourcesList) => res.data.indexOf(resource.resId) === -1);
-                if (res.data.length > 1) {
-                    this.goToResource(this.resources[0].resId);
-                }
+                this.signatureBookService.resourcesListIds = this.signatureBookService.resourcesListIds.filter((id: number) => res.data.indexOf(id) === -1);
                 this.loading = false;
             }
         });

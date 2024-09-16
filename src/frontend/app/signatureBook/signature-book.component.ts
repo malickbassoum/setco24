@@ -139,7 +139,7 @@ export class SignatureBookComponent implements OnDestroy {
 
     async processAfterAction() {
         if (this.canGoToNext) {
-            await this.goToNextUnlockedResource();
+            this.goToNextUnlockedResource();
         } else {
             this.backToBasket();
         }
