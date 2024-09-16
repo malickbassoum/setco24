@@ -12,7 +12,10 @@ node_modules/
 /tmp/*
 # vendor/ is not versioned on develop, but should be versioned in release branches
 vendor/
-coverage/
+coverage/*
+!coverage/maarch-courrier/
+!coverage/maarch-courrier/cobertura-coverage.xml
+
 plugins/maarch-plugins-*/
 
 docker.local.env
