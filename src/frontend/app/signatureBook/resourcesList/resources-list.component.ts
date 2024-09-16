@@ -53,6 +53,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
                 this.loading = true;
                 this.resources = this.resources.filter((resource: ResourcesList) => res.data.indexOf(resource.resId) === -1);
                 this.signatureBookService.resourcesListIds = this.signatureBookService.resourcesListIds.filter((id: number) => res.data.indexOf(id) === -1);
+                this.signatureBookService.selectedMailsCount = 0;
                 this.loading = false;
             }
         });
