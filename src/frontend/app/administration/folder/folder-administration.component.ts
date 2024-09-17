@@ -280,7 +280,7 @@ export class FolderAdministrationComponent implements OnInit {
     getTemplate(): Promise<ListDisplayInterface[]> {
         this.displayedSecondaryData = [];
         return new Promise((resolve) => {
-            this.http.get('../rest/folder/configuration').pipe(
+            this.http.get('../rest/folders/configuration').pipe(
                 tap((templateData: any) => {
                     this.selectedTemplateDisplayedSecondaryData = templateData.configuration.listDisplay.templateColumns;
 

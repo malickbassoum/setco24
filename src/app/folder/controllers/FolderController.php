@@ -15,6 +15,7 @@
 namespace Folder\controllers;
 
 use Attachment\models\AttachmentModel;
+use Configuration\models\ConfigurationModel;
 use Entity\models\EntityModel;
 use Exception;
 use Folder\models\EntityFolderModel;
@@ -1375,5 +1376,19 @@ class FolderController
                 'data'  => [$idsChildren]
             ]);
         }
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     */
+    public function getConfiguration(Request $request, Response $response): Response
+    {
+        $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders']);
+        $configuration = json_decode($configuration['value'], true);
+
+        return $response->withJson(['configuration' => $configuration]);
     }
 }
