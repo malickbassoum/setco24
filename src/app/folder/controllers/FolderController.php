@@ -827,6 +827,8 @@ class FolderController
         $formattedResources = [];
         $allResources = [];
         $count = 0;
+        $templateColumns = [];
+
         if (!empty($foldersResources)) {
             $queryParams = $request->getQueryParams();
             $queryParams['offset'] = (empty($queryParams['offset']) ||
@@ -868,15 +870,32 @@ class FolderController
                     'groupBy' => ['res_id_master']
                 ]);
 
-                $select = [
-                    'res_letterbox.*',
-                    'status.label_status AS "status.label_status"',
-                    'status.img_filename AS "status.img_filename"',
-                    'priorities.color AS "priorities.color"',
-                    'res_letterbox.filename as res_filename'
-                ];
-                $tableFunction = ['status', 'priorities'];
-                $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
+                $adminFolder = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders', 'select' => ['value']]);
+
+                if (!empty($adminFolder)) {
+                    $configuration = json_decode($adminFolder['value'], true);
+                    $listDisplay = $configuration['listDisplay']['subInfos'];
+                    $templateColumns = $configuration['listDisplay']['templateColumns'];
+
+                    $selectData = ResourceListController::getSelectData(['listDisplay' => $listDisplay]);
+                    $select = $selectData['select'];
+                    $tableFunction = $selectData['tableFunction'];
+                    $leftJoinFunction = $selectData['leftJoinFunction'];
+                } else {
+                    $listDisplay = ['folders'];
+
+                    $select = [
+                        'res_letterbox.*',
+                        'status.label_status AS "status.label_status"',
+                        'status.img_filename AS "status.img_filename"',
+                        'priorities.label AS "priorities.label"',
+                        'priorities.color AS "priorities.color"',
+                        'res_letterbox.filename as res_filename'
+                    ];
+                    $tableFunction = ['status', 'priorities'];
+                    $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
+                }
+
 
                 $order = 'CASE res_letterbox.res_id ';
                 foreach ($resIds as $key => $resId) {
@@ -904,7 +923,7 @@ class FolderController
                     'attachments'  => $attachments,
                     'checkLocked'  => false,
                     'trackedMails' => $followedResources,
-                    'listDisplay'  => ['folders']
+                    'listDisplay'  => $listDisplay
                 ]);
 
                 $folderPrivilege = PrivilegeController::hasPrivilege(
@@ -924,9 +943,12 @@ class FolderController
             $count = count($rawResources);
         }
 
-        return $response->withJson(
-            ['resources' => $formattedResources, 'countResources' => $count, 'allResources' => $allResources]
-        );
+        return $response->withJson([
+            'resources'       => $formattedResources,
+            'countResources'  => $count,
+            'allResources'    => $allResources,
+            'templateColumns' => $templateColumns
+        ]);
     }
 
     /**
