@@ -114,7 +114,8 @@ class ConfigurationController
                     'admin_parameters_watermark',
                     'admin_shippings',
                     'admin_organization_email_signatures',
-                    'admin_mercure'
+                    'admin_mercure',
+                    'admin_folders'
                 ]
             )
         ) {
@@ -360,6 +361,38 @@ class ConfigurationController
             $data = [
                 'enabled' => $data['enabled'],
             ];
+        } elseif ($args['privilege'] == 'admin_folders') {
+            if (!Validator::notEmpty()->arrayType()->validate($data['listDisplay'])) {
+                return $response->withStatus(400)->withJson(
+                    ['errors' => 'Body listDisplay is empty or not an array']
+                );
+            }
+            if (
+                isset($data['listDisplay']['subInfos']) &&
+                !Validator::arrayType()->validate($data['listDisplay']['subInfos'])
+            ) {
+                return $response->withStatus(400)->withJson(
+                    ['errors' => 'Body listDisplay[subInfos] is not set or not an array']
+                );
+            }
+            if (!Validator::intVal()->validate($data['listDisplay']['templateColumns'])) {
+                return $response->withStatus(400)->withJson(
+                    ['errors' => 'Body listDisplay[templateColumns] is not set or not an array']
+                );
+            }
+            foreach ($data['listDisplay']['subInfos'] as $value) {
+                if (!Validator::stringType()->notEmpty()->validate($value['value'])) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'Body listDisplay[subInfos][value] is empty or not a string']
+                    );
+                } elseif (!isset($value['cssClasses']) || !is_array($value['cssClasses'])) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'Body listDisplay[subInfos][cssClasses] is not set or not an array']
+                    );
+                }
+            }
+
+            $data = ['listDisplay' => $data['listDisplay']];
         }
 
         $data = json_encode($data, JSON_UNESCAPED_SLASHES);
