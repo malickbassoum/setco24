@@ -20,11 +20,11 @@
                     </div>
                     <mat-toolbar class="editorTool">
                         <span>
-                            <button color="primary" *ngIf="displayMode ==='label'" mat-icon-button (click)="toggleData()"
+                            <button color="primary" *ngIf="displayMode === 'label'" mat-icon-button (click)="toggleData()"
                                 title="{{'lang.preview' | translate}}">
                                 <mat-icon fontSet="fas" fontIcon="fa-eye"></mat-icon>
                             </button>
-                            <button color="primary" *ngIf="displayMode ==='sample'" mat-icon-button (click)="toggleData()"
+                            <button color="primary" *ngIf="displayMode === 'sample'" mat-icon-button (click)="toggleData()"
                                 title="{{'lang.edition' | translate}}">
                                 <mat-icon fontSet="fas" fontIcon="fa-edit"></mat-icon>
                             </button>

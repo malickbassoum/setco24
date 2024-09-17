@@ -216,7 +216,7 @@ export class FolderAdministrationComponent implements OnInit {
 
     toggleData(): void {
         this.dataControl.disabled ? this.dataControl.enable() : this.dataControl.disable();
-        this.displayMode = this.displayMode === 'label' ? 'smaple' : 'label';
+        this.displayMode = this.displayMode === 'label' ? 'sample' : 'label';
 
     }
 

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { FolderAdministrationComponent } from './folder-administration.component';
+import { FolderAdministrationComponent } from '@appRoot/administration/folder/folder-administration.component';
 
 describe('FolderAdministrationComponent', () => {
     let component: FolderAdministrationComponent;
