@@ -870,7 +870,10 @@ class FolderController
                     'groupBy' => ['res_id_master']
                 ]);
 
-                $adminFolder = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders', 'select' => ['value']]);
+                $adminFolder = ConfigurationModel::getByPrivilege([
+                    'privilege' => 'admin_folders',
+                    'select'    => ['value']
+                ]);
 
                 if (!empty($adminFolder)) {
                     $configuration = json_decode($adminFolder['value'], true);
