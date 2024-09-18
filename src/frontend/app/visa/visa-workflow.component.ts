@@ -298,9 +298,10 @@ export class VisaWorkflowComponent implements OnInit {
                         }
                     );
                 }),
-                finalize(() => {
-                    this.loading = false;
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
                     this.checkWorkflowParameters(this.getWorkflow());
+                    this.loading = false;
                     resolve(true);
                 }),
                 catchError((err: any) => {
@@ -330,12 +331,16 @@ export class VisaWorkflowComponent implements OnInit {
                     this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.workflowUpdated.emit(this.visaWorkflow.items);
                 }),
-                finalize(() => {
-                    this.loading = false;
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
+                    this.checkWorkflowParameters(this.getWorkflow());
                     resolve(true);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -618,20 +623,6 @@ export class VisaWorkflowComponent implements OnInit {
         return source.includes(search);
     }
 
-    checkWorkflowSignatoryRole() {
-        this.http.get('../rest/parameters/workflowSignatoryRole').pipe(
-            tap((data: any) => {
-                if (!this.functions.empty(data.parameter)) {
-                    this.workflowSignatoryRole = data.parameter.param_value_string;
-                }
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                return of(false);
-            })
-        ).subscribe();
-    }
-
     cancelModifications() {
         this.visaWorkflow.items = this.visaWorkflowClone;
         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
@@ -639,7 +630,6 @@ export class VisaWorkflowComponent implements OnInit {
 
     async loadVisaSignParameters(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.loading = true;
             this.http.get('../rest/parameters/minimumVisaRole').pipe(
                 tap((data: any) => {
                     this.minimumVisaRole = data.parameter.param_value_int;
@@ -647,17 +637,15 @@ export class VisaWorkflowComponent implements OnInit {
                 exhaustMap(() => this.http.get('../rest/parameters/maximumSignRole')),
                 tap((data: any) => {
                     this.maximumSignRole = data.parameter.param_value_int;
-                    resolve(true);
                 }),
                 exhaustMap(() => this.http.get('../rest/parameters/workflowSignatoryRole')),
                 tap((data: any) => {
                     if (!this.functions.empty(data.parameter)) {
                         this.workflowSignatoryRole = data.parameter.param_value_string;
                     }
-                    resolve(true);
                 }),
                 finalize(() => {
-                    this.loading = false;
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
@@ -709,7 +697,7 @@ export class VisaWorkflowComponent implements OnInit {
         if (this.visaWorkflow.items.length === 0) {
             return false;
         }
-        return !this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory);
+        return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
     private _filter(value: string): string[] {

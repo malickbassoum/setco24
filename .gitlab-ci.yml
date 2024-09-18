@@ -61,6 +61,7 @@ build:
     - if: $CI_COMMIT_TAG
       variables:
         IMAGE_TAG: $CI_COMMIT_TAG
+        ADDIN_OUTLOOK_IMAGE_NAME: $HARBOR_HOST/$HARBOR_PROJECT/courrier-plugin-outlook:$IMAGE_TAG
   before_script:
     - echo "Docker build"
     - apk update && apk add git
@@ -72,7 +73,6 @@ build:
     - IMAGE_BASE_NAME=$HARBOR_HOST/$HARBOR_PROJECT/$CONTAINER_IMAGE_NAME
     - echo $IMAGE_BASE_NAME
     - IMAGE_NAME=$IMAGE_BASE_NAME:$IMAGE_TAG
-    - ADDIN_OUTLOOK_IMAGE_NAME=$HARBOR_HOST/$HARBOR_PROJECT/courrier-plugin-outlook:$IMAGE_TAG
     - echo $IMAGE_NAME
     - docker pull $IMAGE_NAME || true
     - echo $ADDIN_OUTLOOK_IMAGE_NAME
@@ -220,10 +220,13 @@ test-karma:
   image: timbru31/node-chrome:18-slim
   before_script:
     - echo "Test karma"
+    - apt-get update && apt-get install -y bc
   script:
     - npm i -g npm@8.19.3
     - npm config set legacy-peer-deps true && npm ci
     - npm run karma:test-ci
+    - chmod +x src/frontend/test/karmajs/coverage.sh
+    - ./src/frontend/test/karmajs/coverage.sh
   artifacts:
     reports:
       junit: coverage/maarch-courrier/junit-coverage.xml
@@ -232,10 +235,14 @@ test-karma:
         path: coverage/maarch-courrier/cobertura-coverage.xml
     paths:
       - coverage/maarch-courrier/junit-coverage.xml
+      - coverage/maarch-courrier/cobertura-coverage.xml
+      - src/frontend/test/karmajs/job-coverage.env
     when: always
     expire_in: 10 days
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  coverage: '/Coverage:\s*([0-9]+(?:\.[0-9]+)?)%/'
+
 
 lint:
   stage: test

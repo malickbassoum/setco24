@@ -139,7 +139,7 @@ export class SignatureBookComponent implements OnDestroy {
 
     async processAfterAction() {
         if (this.canGoToNext) {
-            await this.goToNextUnlockedResource();
+            this.goToNextUnlockedResource();
         } else {
             this.backToBasket();
         }
@@ -187,7 +187,7 @@ export class SignatureBookComponent implements OnDestroy {
         const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
         const c: number = this.signatureBookService.resourcesListIds.length;
 
-        let tabRemainResources: number[] = [];
+        const tabRemainResources: number[] = [];
         for (let i = index + 1; i < c; i++) {
             tabRemainResources.push(this.signatureBookService.resourcesListIds[i]);
         }
