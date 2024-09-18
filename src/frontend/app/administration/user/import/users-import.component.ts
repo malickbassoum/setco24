@@ -87,7 +87,7 @@ export class UsersImportComponent {
             let rawCsv = [];
             const reader = new FileReader();
 
-            reader.readAsText(fileInput.target.files[0], 'ISO-8859-1');
+            reader.readAsText(fileInput.target.files[0], 'UTF-8');
 
             reader.onload = (value: any) => {
                 this.papa.parse(value.target.result, {
