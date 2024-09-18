@@ -305,7 +305,7 @@ export class FolderAdministrationComponent implements OnInit {
             subInfos: this.displayedSecondaryData
         };
 
-        this.http.put('../rest/configurations/admin_folders ', { 'listDisplay': objToSend }).pipe(
+        this.http.put('../rest/configurations/admin_folders', { 'listDisplay': objToSend }).pipe(
             tap(() => {
                 this.displayedSecondaryDataClone = JSON.parse(JSON.stringify(this.displayedSecondaryData));
                 this.foldersParameters.listDisplay = this.displayedSecondaryData;
