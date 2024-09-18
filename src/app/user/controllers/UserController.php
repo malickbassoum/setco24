@@ -1256,15 +1256,19 @@ class UserController
 
             $addedSubstitutes = [];
             foreach ($body as $redirectedBasket) {
-                $ownerUser = (empty($redirectedBasket['originalOwner'])) ?
-                    $userRepository->getUserById($args['id']) :
-                    $userRepository->getUserById($redirectedBasket['originalOwner']);
+                if (empty($redirectedBasket['originalOwner'])) {
+                    $ownerUser = $userRepository->getUserById($args['id']);
+                    $intermediateUser = null;
+                } else {
+                    $ownerUser = $userRepository->getUserById($redirectedBasket['originalOwner']);
+                    $intermediateUser = $userRepository->getUserById($args['id']);
+                }
 
                 $destUser = $userRepository->getUserById($redirectedBasket['actual_user_id']);
 
                 if (!in_array([$ownerUser->getId(), $destUser->getId()], $addedSubstitutes)) {
                     try {
-                        $addSubstitute->addSubstitute($ownerUser, $destUser);
+                        $addSubstitute->addSubstitute($ownerUser, $destUser, $intermediateUser);
                         $addedSubstitutes[] = [$ownerUser->getId(), $destUser->getId()];
                     } catch (Problem $p) {
                         $problem = $p;

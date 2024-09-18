@@ -22,7 +22,6 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterfa
 use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddSubstituteInSignatoryBook
 {
@@ -30,13 +29,11 @@ class AddSubstituteInSignatoryBook
      * @param SignatureBookUserServiceInterface $signatureBookUserService
      * @param SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
      * @param RedirectBasketRepository $redirectBasketRepository
-     * @param UserRepository $userRepository
      */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly RedirectBasketRepository $redirectBasketRepository,
-        private readonly UserRepository $userRepository
+        private readonly RedirectBasketRepository $redirectBasketRepository
     ) {
     }
 
@@ -49,20 +46,23 @@ class AddSubstituteInSignatoryBook
      * @throws UserExternalIdNotFoundProblem
      * @throws Exception
      */
-    public function addSubstitute(UserInterface $targetUser, UserInterface $substitute): void
-    {
+    public function addSubstitute(
+        UserInterface $ownerUser,
+        UserInterface $substitute,
+        ?UserInterface $intermediateUser
+    ): void {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
             throw new SignatureBookNoConfigFoundProblem();
         }
         $this->signatureBookUserService->setConfig($signatureBook);
 
-        if (!empty($targetUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
-            $basketRedirectedToOwner = $this->redirectBasketRepository->getRedirectedBasketsByUser($targetUser);
+        if (!empty($ownerUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
+            $basketRedirectedForOwner = $this->redirectBasketRepository->getRedirectedBasketsByUser($ownerUser);
             $substitutionAlreadyExists = false;
 
             $tabSubstitutionUsers = [];
-            foreach ($basketRedirectedToOwner as $redirectBasket) {
+            foreach ($basketRedirectedForOwner as $redirectBasket) {
                 $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
             }
 
@@ -70,10 +70,23 @@ class AddSubstituteInSignatoryBook
             if (isset($nbOccurrences[$substitute->getId()])) {
                 $substitutionAlreadyExists = true;
             }
-            //TODO supprimer l'utilisateur si la redirection multiple si il n'y a pas d'autres bannettes liées
+
+            if (!empty($intermediateUser)) {
+                if (
+                    isset($nbOccurrences[$intermediateUser->getId()]) &&
+                    $nbOccurrences[$intermediateUser->getId()] == 1
+                ) {
+                    $deleteSubstitute = new DeleteSubstituteInSignatoryBook(
+                        $this->signatureBookUserService,
+                        $this->signatureServiceConfigLoader
+                    );
+
+                    $deleteSubstitute->deleteSubstitute($ownerUser, $intermediateUser);
+                }
+            }
 
             if (!$substitutionAlreadyExists) {
-                $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($targetUser, $substitute);
+                $isSubstituteAdded = $this->signatureBookUserService->addSubstitute($ownerUser, $substitute);
                 if (!empty($isSubstituteAdded['errors'])) {
                     throw new AddSubstituteInSignatoryBookProblem($isSubstituteAdded);
                 }
