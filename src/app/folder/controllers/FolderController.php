@@ -939,6 +939,10 @@ class FolderController
                         $formattedResources[$key]['allowed'] = ResController::hasRightByResId(
                             ['resId' => [$formattedResource['resId']], 'userId' => $GLOBALS['id']]
                         );
+
+                        if (!$formattedResources[$key]['allowed']) {
+                            $formattedResources[$key]['display'] = [];
+                        }
                     }
                 }
             }
