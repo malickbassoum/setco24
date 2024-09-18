@@ -9,6 +9,7 @@
 
 namespace MaarchCourrier\Tests\app\folder;
 
+use Configuration\models\ConfigurationModel;
 use Folder\controllers\FolderController;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
@@ -858,6 +859,8 @@ class FolderControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
+        $this->createAdminFoldersConfigurationIfNotExists();
+
         $folderController = new FolderController();
 
         $request = $this->createRequest('GET');
@@ -908,7 +911,7 @@ class FolderControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['resources'][0]['folders']);
         $this->assertSame(1, count($responseBody['resources'][0]['folders']));
         $this->assertIsArray($responseBody['resources'][0]['display']);
-        $this->assertEmpty($responseBody['resources'][0]['display']);
+        $this->assertNotEmpty($responseBody['resources'][0]['display']);
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
@@ -1114,5 +1117,62 @@ class FolderControllerTest extends CourrierTestCase
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    private function createAdminFoldersConfigurationIfNotExists(): void
+    {
+        $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders']);
+        if (empty($configuration)) {
+            $value = [
+                "listDisplay" => [
+                    "subInfos"        => [
+                        [
+                            "icon"       => "fa-traffic-light",
+                            "label"      => "Priorité",
+                            "value"      => "getPriority",
+                            "sample"     => "Urgent",
+                            "cssClasses" => ["align_leftData"]
+                        ],
+                        [
+                            "icon"       => "fa-sitemap",
+                            "label"      => "Attributaire (entité traitante)",
+                            "value"      => "getAssignee",
+                            "sample"     => "Barbara BAIN a(Pôle Jeunesse et Sport)",
+                            "cssClasses" => ["align_leftData"]
+                        ],
+                        [
+                            "icon"       => "fa-suitcase",
+                            "label"      => "Type de courrier",
+                            "value"      => "getDoctype",
+                            "sample"     => "Réclamation",
+                            "cssClasses" => ["align_leftData"]
+                        ],
+                        [
+                            "icon"       => "fa-user",
+                            "label"      => "Destinataire",
+                            "value"      => "getRecipients",
+                            "sample"     => "Patricia PETIT",
+                            "cssClasses" => ["align_leftData"]
+                        ],
+                        [
+                            "icon"       => "fa-book",
+                            "label"      => "Expéditeur",
+                            "value"      => "getSenders",
+                            "sample"     => "Alain DUBOIS (MAARCH)",
+                            "cssClasses" => ["align_leftData"]
+                        ],
+                        [
+                            "icon"       => "fa-exchange-alt",
+                            "label"      => "Catégorie",
+                            "value"      => "getCategory",
+                            "sample"     => "Courrier arrivée",
+                            "cssClasses" => ["align_leftData"]
+                        ]
+                    ],
+                    "templateColumns" => 6
+                ]
+            ];
+            ConfigurationModel::create(['privilege' => 'admin_folders', 'value' => json_encode($value)]);
+        }
     }
 }

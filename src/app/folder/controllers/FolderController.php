@@ -304,7 +304,7 @@ class FolderController
         if (!empty($data['parent_id']) && !Validator::intval()->validate($data['parent_id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body parent_id is not an integer']);
         }
-        if ($data['parent_id'] == $args['id']) {
+        if (!empty($data['parent_id']) && $data['parent_id'] == $args['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Parent_id and id can not be the same']);
         }
         if (
@@ -888,12 +888,16 @@ class FolderController
                     $listDisplay = ['folders'];
 
                     $select = [
-                        'res_letterbox.*',
+                        'res_letterbox.res_id',
+                        'res_letterbox.subject',
+                        'res_letterbox.barcode',
+                        'res_letterbox.alt_identifier',
                         'status.label_status AS "status.label_status"',
                         'status.img_filename AS "status.img_filename"',
-                        'priorities.label AS "priorities.label"',
                         'priorities.color AS "priorities.color"',
-                        'res_letterbox.filename as res_filename'
+                        'res_letterbox.filename as res_filename',
+                        'res_letterbox.retention_frozen',
+                        'res_letterbox.binding'
                     ];
                     $tableFunction = ['status', 'priorities'];
                     $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
@@ -905,6 +909,10 @@ class FolderController
                     $order .= "WHEN {$resId} THEN {$key} ";
                 }
                 $order .= 'END';
+
+                $columnsToDelete = ['res_letterbox.confidentiality', 'res_letterbox.integrations'];
+                $select = array_diff($select, $columnsToDelete);
+                $select = array_values($select);
 
                 $resources = ResourceListModel::getOnResource([
                     'select'   => $select,
@@ -939,6 +947,10 @@ class FolderController
                         $formattedResources[$key]['allowed'] = ResController::hasRightByResId(
                             ['resId' => [$formattedResource['resId']], 'userId' => $GLOBALS['id']]
                         );
+
+                        if (!$formattedResources[$key]['allowed']) {
+                            $formattedResources[$key]['display'] = [];
+                        }
                     }
                 }
             }
