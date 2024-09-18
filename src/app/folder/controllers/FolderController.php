@@ -888,12 +888,16 @@ class FolderController
                     $listDisplay = ['folders'];
 
                     $select = [
-                        'res_letterbox.*',
+                        'res_letterbox.res_id',
+                        'res_letterbox.subject',
+                        'res_letterbox.barcode',
+                        'res_letterbox.alt_identifier',
                         'status.label_status AS "status.label_status"',
                         'status.img_filename AS "status.img_filename"',
-                        'priorities.label AS "priorities.label"',
                         'priorities.color AS "priorities.color"',
-                        'res_letterbox.filename as res_filename'
+                        'res_letterbox.filename as res_filename',
+                        'res_letterbox.retention_frozen',
+                        'res_letterbox.binding'
                     ];
                     $tableFunction = ['status', 'priorities'];
                     $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
