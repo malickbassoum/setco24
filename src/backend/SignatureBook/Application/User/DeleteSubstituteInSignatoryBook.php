@@ -34,7 +34,7 @@ class DeleteSubstituteInSignatoryBook
     }
 
     /**
-     * @param UserInterface $targetUser
+     * @param UserInterface $ownerUser
      * @param UserInterface $substitute
      * @return void
      * @throws DeleteSubstituteInSignatoryBookProblem
