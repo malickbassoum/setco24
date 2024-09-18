@@ -908,7 +908,7 @@ class FolderControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['resources'][0]['folders']);
         $this->assertSame(1, count($responseBody['resources'][0]['folders']));
         $this->assertIsArray($responseBody['resources'][0]['display']);
-        $this->assertEmpty($responseBody['resources'][0]['display']);
+        $this->assertNotEmpty($responseBody['resources'][0]['display']);
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);

@@ -304,7 +304,7 @@ class FolderController
         if (!empty($data['parent_id']) && !Validator::intval()->validate($data['parent_id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body parent_id is not an integer']);
         }
-        if ($data['parent_id'] == $args['id']) {
+        if (!empty($data['parent_id']) && $data['parent_id'] == $args['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Parent_id and id can not be the same']);
         }
         if (
@@ -905,6 +905,10 @@ class FolderController
                     $order .= "WHEN {$resId} THEN {$key} ";
                 }
                 $order .= 'END';
+
+                $columnsToDelete = ['res_letterbox.confidentiality', 'res_letterbox.integrations'];
+                $select = array_diff($select, $columnsToDelete);
+                $select = array_values($select);
 
                 $resources = ResourceListModel::getOnResource([
                     'select'   => $select,
