@@ -14,21 +14,24 @@
         </div>
         <div class="container" [class.fullContainer]="appService.getViewMode()">
             <div class="container-content">
+                <div *ngIf="loading" style="display:flex;height:100%;">
+                    <mat-spinner style="margin:auto;"></mat-spinner>
+                </div>
                 <mat-card class="card-app-content" *ngIf="!loading">
                     <div class="folder-list-display-label">
                         <span>{{'lang.adminFoldersDesc' | translate}}</span>
                     </div>
                     <mat-toolbar class="editorTool">
                         <span>
-                            <button color="primary" *ngIf="displayMode === 'label'" mat-icon-button (click)="toggleData()"
+                            <button name="toggleData" color="primary" *ngIf="displayMode === 'label'" mat-icon-button (click)="toggleData()"
                                 title="{{'lang.preview' | translate}}">
                                 <mat-icon fontSet="fas" fontIcon="fa-eye"></mat-icon>
                             </button>
-                            <button color="primary" *ngIf="displayMode === 'sample'" mat-icon-button (click)="toggleData()"
+                            <button name="toggleData" color="primary" *ngIf="displayMode === 'sample'" mat-icon-button (click)="toggleData()"
                                 title="{{'lang.edition' | translate}}">
                                 <mat-icon fontSet="fas" fontIcon="fa-edit"></mat-icon>
                             </button>
-                            <button color="primary" mat-button [title]="'lang.templateUsed' | translate"
+                            <button color="primary" name="templateUsed" mat-button [title]="'lang.templateUsed' | translate"
                                 [matMenuTriggerFor]="menu">
                                 {{selectedTemplateDisplayedSecondaryData}} <i class="fas fa-columns"></i>
                             </button>
@@ -74,7 +77,12 @@
                                 (dndDrop)="onDrop($event)"
                                 class="secondaryInformations example-list column-{{selectedTemplateDisplayedSecondaryData}}-list">
                                 <div dndPlaceholderRef></div>
-                                <div *ngFor="let item of displayedSecondaryData;let i=index" dndEffectAllowed="move" [dndDraggable]="item" (dndMoved)="onDragged(item, displayedSecondaryData)">
+                                <div *ngFor="let item of displayedSecondaryData;let i=index"
+                                    name="element-list"
+                                    [id]="item.value"
+                                    dndEffectAllowed="move"
+                                    [dndDraggable]="item"
+                                    (dndMoved)="onDragged(item, displayedSecondaryData)">
                                     <span class="example-box"  *ngIf="item.value !== 'getFolders'">
                                         <button *ngIf="displayMode === 'label'" color="primary" mat-icon-button
                                             [matMenuTriggerFor]="menu">
@@ -193,12 +201,20 @@
                     </mat-card>
                     <div class="row">
                         <div class="col-md-12 text-center" style="margin-top:30px;">
-                            <button color="primary" mat-raised-button (click)="saveTemplate()"
-                                [disabled]="checkModif()">
+                            <button color="primary"
+                                mat-raised-button
+                                id="validate"
+                                [disabled]="checkModif()"
+                                [title]="'lang.validate' | translate"
+                                (click)="saveTemplate()">
                                 {{'lang.validate' | translate}}
                             </button>
-                            <button color="default" mat-raised-button (click)="cancelModification()"
-                                [disabled]="checkModif()">
+                            <button color="default"
+                                mat-raised-button
+                                id="cancel"
+                                [disabled]="checkModif()"
+                                [title]="'lang.cancel' | translate"
+                                (click)="cancelModification()">
                                 {{'lang.cancel' | translate}}
                             </button>
                         </div>
