@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFac
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
+use MaarchCourrier\User\Domain\User;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -599,7 +600,17 @@ class ActionMethodController
         if (empty($args['data']['cookieSession'])) {
             $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
         }
-        $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
+        $basketOwner = (new User())
+            ->setId($args['userId']);
+
+        $continueCircuitAction->execute(
+            $args['resId'],
+            $args['data'],
+            $args['note'],
+            $basketOwner,
+            $args['basketId'],
+            $args['groupId']
+        );
 
         $listInstance = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id', 'requested_signature'],

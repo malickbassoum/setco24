@@ -18,12 +18,15 @@ use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\UpdateWorkflowInSignatureBookInterface;
+use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
@@ -44,6 +47,7 @@ class ContinueCircuitAction
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param bool $isNewSignatureBookEnabled
      * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
+     * @param SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -52,7 +56,8 @@ class ContinueCircuitAction
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly bool $isNewSignatureBookEnabled,
-        private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
+        private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook,
+        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
     ) {
     }
 
@@ -86,8 +91,12 @@ class ContinueCircuitAction
      * @param int $resId
      * @param array $data
      * @param array $note
+     * @param UserInterface $basketOwner
+     * @param int $basketId
+     * @param int $groupId
      *
      * @return bool
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws DataToBeSentToTheParapheurAreEmptyProblem
      * @throws DigitalSignatureIsMandatoryProblem
@@ -96,9 +105,17 @@ class ContinueCircuitAction
      * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
      * @throws StampSignatureForbiddenProblem
+     * @throws \MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem
+     * @throws \MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem
      */
-    public function execute(int $resId, array $data, array $note): bool
-    {
+    public function execute(
+        int $resId,
+        array $data,
+        array $note,
+        UserInterface $basketOwner,
+        int $basketId,
+        int $groupId
+    ): bool {
         if (!$this->isNewSignatureBookEnabled) {
             return true;
         }
@@ -120,6 +137,24 @@ class ContinueCircuitAction
         $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
 
         $currentRole = $currentStepVisaWorkflow->getItemMode();
+
+        $canIPerformAction = $this->signatureBookActionPermissionChecker->check(
+            $mainResource,
+            $this->currentUser->getCurrentUser(),
+            $basketOwner,
+            $basketId,
+            $groupId
+        );
+        if (!$canIPerformAction) {
+            throw new ConnectedUserCannotPerformActionInBasketProblem(
+                $mainResource,
+                $this->currentUser->getCurrentUser(),
+                $basketOwner,
+                $basketId,
+                $groupId
+            );
+        }
+
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
         foreach ($data[$resId] as $document) {
