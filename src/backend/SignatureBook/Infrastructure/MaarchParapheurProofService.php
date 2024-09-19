@@ -37,10 +37,10 @@ class MaarchParapheurProofService implements SignatureBookProofServiceInterface
      * @return array
      * @throws CurlRequestErrorProblem
      */
-    public function retrieveProofFile(int $documentId, string $accessToken): array
+    public function retrieveProofFileFromApi(int $documentId, string $accessToken, string $mode = 'base64'): array
     {
         $urlGetProofFile = rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId .
-            '/proof?mode=base64&onlyProof=true';
+            '/proof?mode=' . $mode . '&onlyProof=true';
 
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([

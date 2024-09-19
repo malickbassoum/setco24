@@ -14,16 +14,20 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurProofService;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\ListInstanceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 
@@ -34,12 +38,16 @@ class RetrieveProofFileController
      */
     private function retrieveProofFileConstruct(): RetrieveProofFile
     {
+        $mainResourceRepository = new MainResourceRepository(new UserRepository());
         return new RetrieveProofFile(
             new CurrentUserInformations(),
             new PrivilegeChecker(),
             new MaarchParapheurProofService(),
             new ResourceToSignRepository(),
-            new SignatureServiceJsonConfigLoader()
+            new SignatureServiceJsonConfigLoader(),
+            new ListInstanceRepository(),
+            $mainResourceRepository,
+            new AttachmentRepository(new UserRepository(), $mainResourceRepository)
         );
     }
 

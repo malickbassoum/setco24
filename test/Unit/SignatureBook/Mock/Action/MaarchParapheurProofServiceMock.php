@@ -20,7 +20,7 @@ class MaarchParapheurProofServiceMock implements SignatureBookProofServiceInterf
         return $this;
     }
 
-    public function retrieveProofFile(int $documentId, string $accessToken): array
+    public function retrieveProofFileFromApi(int $documentId, string $accessToken, string $mode): array
     {
         return $this->returnFromParapheur;
     }
