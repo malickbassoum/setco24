@@ -49,7 +49,7 @@ class ConstructProofFile
 
         $formatedHistory = $this->constructHistory($visaWorkflow, $infosDocument, $infosProofFileApi);
         $filenameXml = $this->makeXmlFromArray($formatedHistory, 'root');
-        return [];
+        return ['encodedProofDocument' => base64_encode(file_get_contents($filenameXml)), 'format' => 'xml'];
     }
 
     private function constructHistory(array $visaWorkflow, array $infosDocument, array $infosProofFileApi): array

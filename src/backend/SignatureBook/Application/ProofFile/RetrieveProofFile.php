@@ -115,7 +115,6 @@ class RetrieveProofFile
             $mainDocument = $this->mainResourceRepository->getMainResourceByResId($resId);
         }
 
-        $result = $constructProofFile->execute($mainDocument, $attachment, $jsonContentApi);
-        return [];
+        return $constructProofFile->execute($mainDocument, $attachment, $jsonContentApi);
     }
 }

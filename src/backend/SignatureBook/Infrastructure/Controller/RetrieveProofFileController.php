@@ -82,7 +82,7 @@ class RetrieveProofFileController
             "inline; filename=maarch_history_proof." . $result['format']
         );
 
-        return $response->withHeader('Content-Type', 'application/zip');
+        return $response->withHeader('Content-Type', 'application/' . $result['format']);
     }
 
     /**
@@ -112,6 +112,6 @@ class RetrieveProofFileController
             "inline; filename=maarch_history_proof." . $result['format']
         );
 
-        return $response->withHeader('Content-Type', 'application/zip');
+        return $response->withHeader('Content-Type', 'application/' . $result['format']);
     }
 }
