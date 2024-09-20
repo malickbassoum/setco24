@@ -19,4 +19,6 @@ interface EnvironmentInterface
     public function isDebug(): bool;
 
     public function isNewInternalParapheurEnabled(): bool;
+
+    public function getTmpDir(): string;
 }

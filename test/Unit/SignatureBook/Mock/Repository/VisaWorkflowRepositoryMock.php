@@ -73,4 +73,9 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
     {
         $this->hasWorkflowResetForMainResource = true;
     }
+
+    public function getFullVisaCircuit(MainResourceInterface $mainResource): array
+    {
+        return $this->activeWorkflow;
+    }
 }

@@ -41,4 +41,10 @@ class Environment implements EnvironmentInterface
         $config = $file['config'];
         return !empty($config['newInternalParaph']);
     }
+
+
+    public function getTmpDir(): string
+    {
+        return CoreConfigModel::getTmpPath();
+    }
 }

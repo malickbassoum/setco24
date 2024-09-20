@@ -17,17 +17,19 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurProofService;
-use MaarchCourrier\SignatureBook\Infrastructure\Repository\ListInstanceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\User\Infrastructure\UserFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 
@@ -45,9 +47,11 @@ class RetrieveProofFileController
             new MaarchParapheurProofService(),
             new ResourceToSignRepository(),
             new SignatureServiceJsonConfigLoader(),
-            new ListInstanceRepository(),
+            new VisaWorkflowRepository(new UserFactory()),
             $mainResourceRepository,
-            new AttachmentRepository(new UserRepository(), $mainResourceRepository)
+            new AttachmentRepository(new UserRepository(), $mainResourceRepository),
+            new UserRepository(),
+            new Environment()
         );
     }
 

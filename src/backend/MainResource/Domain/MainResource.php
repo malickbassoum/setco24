@@ -155,6 +155,14 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     /**
      * @return string|null
      */
+    public function getFingerprint(): ?string
+    {
+        return $this->document->getFingerprint();
+    }
+
+    /**
+     * @return string|null
+     */
     public function getFileFormat(): ?string
     {
         return $this->document->getFileExtension();

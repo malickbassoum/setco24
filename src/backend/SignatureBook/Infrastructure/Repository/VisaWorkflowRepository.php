@@ -200,4 +200,33 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 
         return $workflow;
     }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return ListInstanceInterface[]
+     * @throws Exception
+     */
+    public function getFullVisaCircuit(MainResourceInterface $mainResource): array
+    {
+        $list = DatabaseModel::select([
+            'select'    => ['listinstance.*'],
+            'table'     => ['listinstance', 'users'],
+            'left_join' => ['listinstance.item_id = users.id'],
+            'where'     => ['res_id = ?', 'item_type = ?', 'difflist_type = ?'],
+            'data'      => [$mainResource->getResId(), 'user_id', 'VISA_CIRCUIT'],
+            'order_by'  => ['listinstance_id ASC'],
+        ]);
+
+        if (empty($list)) {
+            return [];
+        }
+
+        $workflow = [];
+        foreach ($list as $item) {
+            $workflow[] = ListInstance::createFromArray($item);
+        }
+
+        return $workflow;
+    }
 }

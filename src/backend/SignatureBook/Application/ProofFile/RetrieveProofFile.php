@@ -20,11 +20,13 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
-use MaarchCourrier\SignatureBook\Domain\Port\ListInstanceRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
@@ -38,9 +40,11 @@ class RetrieveProofFile
         private readonly SignatureBookProofServiceInterface $proofService,
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly ListInstanceRepositoryInterface $listInstanceRepository,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly AttachmentRepositoryInterface $attachmentRepository
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly EnvironmentInterface $environment
     ) {
     }
 
@@ -101,7 +105,7 @@ class RetrieveProofFile
         $accessToken = $this->currentUser->generateNewToken();
         $jsonContentApi = $this->proofService->retrieveProofFileFromApi($idParapheur, $accessToken, 'json');
 
-        $constructProofFile = new ConstructProofFile($this->listInstanceRepository);
+        $constructProofFile = new ConstructProofFile($this->visaWorkflowRepository, $this->userRepository, $this->environment);
 
         $attachment = null;
         if ($isAttachment) {

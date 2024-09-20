@@ -228,6 +228,14 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     }
 
     /**
+     * @return string|null
+     */
+    public function getFingerprint(): ?string
+    {
+        return $this->document->getFingerprint();
+    }
+
+    /**
      * @return int|null
      */
     public function getExternalDocumentId(): ?int
