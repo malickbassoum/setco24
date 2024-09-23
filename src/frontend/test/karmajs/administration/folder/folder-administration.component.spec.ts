@@ -205,7 +205,7 @@ describe('FolderAdministrationComponent', () => {
     });
 
     describe('Toggle display mode and update display list', () => {
-        it ('should display configured list when toggling display mode, ave data after modification and expect success notification message', fakeAsync(() => {
+        it ('should display configured list when toggling display mode, have data after modification and expect success notification message', fakeAsync(() => {
             const customFieldsMock: any = {
                 customFields: [
                     {
@@ -368,7 +368,7 @@ describe('FolderAdministrationComponent', () => {
             flush();
         }));
 
-        it('Remove att data and save template', fakeAsync(() => {
+        it('Remove all data and save template', fakeAsync(() => {
             const customFieldsMock: any = {
                 customFields: [
                     {
