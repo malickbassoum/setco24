@@ -158,10 +158,10 @@ class FullTextController
     }
 
     /**
-     * @param $fileContent
+     * @param string $fileContent
      * @return string
      */
-    private static function cleanFileContent($fileContent): string
+    private static function cleanFileContent(string $fileContent): string
     {
         $fileContent = TextFormatModel::normalize(['string' => $fileContent]);
         $fileContent = preg_replace('/[[:punct:]]/', ' ', $fileContent);

@@ -500,6 +500,7 @@ class ContactController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public function addContactToM2MAnnuary(array $args = []): array
     {
@@ -541,6 +542,7 @@ class ContactController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function updateActivation(Request $request, Response $response, array $args): Response
     {
@@ -759,6 +761,7 @@ class ContactController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function updateContactsParameters(Request $request, Response $response): Response
     {
@@ -1452,6 +1455,7 @@ class ContactController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function exportContacts(Request $request, Response $response): Response
     {
@@ -1585,6 +1589,7 @@ class ContactController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function importContacts(Request $request, Response $response): Response
     {
