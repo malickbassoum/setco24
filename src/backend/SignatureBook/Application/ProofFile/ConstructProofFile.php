@@ -24,6 +24,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\ProofFile\ResourceInformationsEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ProofFile\WorkflowInformationsEmptyProblem;
 use setasign\Fpdi\Tcpdf\Fpdi;
+use ZipArchive;
 
 class ConstructProofFile
 {
@@ -52,11 +53,28 @@ class ConstructProofFile
 
         $visaWorkflow = $this->visaWorkflowRepository->getFullVisaCircuit($mainResource);
 
+        $documentPathToZip = [];
+
         $formatedHistory = $this->constructHistory($visaWorkflow, $infosDocument, $infosProofFileApi);
         $filenameXml = $this->makeXmlFromArray($formatedHistory, 'root');
+
+
+        $documentPathToZip[] = [
+            'path'     => $filenameXml,
+            'filename' => (!empty($attachment)) ? 'proofFile_attach_' . $attachment->getResId() . '.xml' :
+                'proofFile_mainDoc_' . $mainResource->getResId() . '.xml'
+        ];
+
         $filenamePdf = $this->makePdfFromArray($formatedHistory);
+        $documentPathToZip[] = [
+            'path'     => $filenamePdf,
+            'filename' => (!empty($attachment)) ? 'proofFile_attach_' . $attachment->getResId() . '.pdf' :
+                'proofFile_mainDoc_' . $mainResource->getResId() . '.pdf'
+        ];
+
+        $zipFileContent = $this->createZip($documentPathToZip);
         //return ['encodedProofDocument' => base64_encode(file_get_contents($filenameXml)), 'format' => 'xml'];
-        return ['encodedProofDocument' => base64_encode(file_get_contents($filenamePdf)), 'format' => 'pdf'];
+        return ['encodedProofDocument' => base64_encode($zipFileContent['fileContent']), 'format' => 'zip'];
     }
 
     private function constructHistory(array $visaWorkflow, array $infosDocument, array $infosProofFileApi): array
@@ -784,6 +802,25 @@ class ConstructProofFile
             }
 
             $pdf->SetY($pdf->GetY() + 5);
+        }
+    }
+
+    private function createZip(array $docsToZip): array {
+        $zip = new ZipArchive();
+        $zipFilename = $this->environment->getTmpDir() . 'archivedProof' . '_' . rand() . '.zip';
+
+        if ($zip->open($zipFilename, ZipArchive::CREATE) === true) {
+            foreach ($docsToZip as $doc) {
+                if (file_exists($doc['path']) && filesize($doc['path']) > 0) {
+                    $zip->addFile($doc['path'], $doc['filename']);
+                }
+            }
+            $zip->close();
+            $fileContent = file_get_contents($zipFilename);
+            unlink($zipFilename);
+            return ['fileContent' => $fileContent];
+        } else {
+            return ['errors' => 'Cannot create archive'];
         }
     }
 }
