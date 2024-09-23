@@ -3,16 +3,28 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
+use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
+use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
+use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +43,18 @@ class InterruptCircuitActionTest extends TestCase
         $this->currentUserRepositoryMock = new CurrentUserInformationsMock();
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
+        $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+
+        $this->visaWorkflowRepositoryMock->listInstance =
+            (new ListInstance())
+                ->setResId(1)
+                ->setSequence(1)
+                ->setItemId(13)
+                ->setItemType('user_id')
+                ->setItemMode(Mode::SIGN)
+                ->setSignatory(true)
+                ->setRequestedSignature(true)
+                ->setListInstanceId(1);
 
         $this->interruptCircuitAction = new InterruptCircuitAction(
             $this->currentUserRepositoryMock,
@@ -38,11 +62,19 @@ class InterruptCircuitActionTest extends TestCase
             $this->attachmentRepositoryMock,
             $this->signatureServiceMock,
             $this->configLoaderMock,
-            true
+            true,
+            new SignatureBookActionPermissionChecker(
+                new BasketRepositoryMock(),
+                new BasketClauseServiceMock(),
+                new GroupRepositoryMock(),
+                $this->mainResourceRepositoryMock,
+                $this->visaWorkflowRepositoryMock,
+                new RedirectBasketRepositoryMock()
+            )
         );
 
         $user = new User();
-        $user->setId(1);
+        $user->setId(13);
 
         $document = (new Document())
             ->setFileName('the-file.pdf')
@@ -67,79 +99,177 @@ class InterruptCircuitActionTest extends TestCase
         $this->signatureServiceMock->refuseSignature = false;
     }
 
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     */
     public function testNewParapheurIsEnabled(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $result = $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         $this->assertTrue($result);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCannotRefuseIfTheSignatureBookConfigIsNotFound(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->configLoaderMock->signatureServiceConfigLoader = null;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
         $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanRefuseInParapheurIfExternalIdSetForMainResourceOnly(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
 
         $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanRefuseInParapheurIfExternalIdSetForAttachmentOnly(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(null);
         $this->attachmentRepositoryMock->attachmentsInSignatureBook[] = $this->attachmentRepositoryMock->attachment;
 
         $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanUnfreezeAttachment(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->attachmentRepositoryMock->attachmentsInSignatureBook[] = $this->attachmentRepositoryMock->attachment;
 
-        $result = $this->interruptCircuitAction->execute(
+        $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         $this->assertSame('A_TRA', $this->attachmentRepositoryMock->attachment->getStatus());
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanExecuteActionIfAttachmentsListIsEmpty(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
 
         $result = $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         $this->assertTrue($result);
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
         $this->mainResourceRepositoryMock->mainResource = null;
 
         $this->expectException(MainResourceDoesNotExistProblem::class);
-        $result = $this->interruptCircuitAction->execute(
+        $this->interruptCircuitAction->execute(
             $resId,
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
     }
 }

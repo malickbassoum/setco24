@@ -99,17 +99,18 @@ class ContinueCircuitAction
      * @param int $groupId
      *
      * @return bool
+     * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws DataToBeSentToTheParapheurAreEmptyProblem
      * @throws DigitalSignatureIsMandatoryProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
      * @throws NoDocumentsInSignatureBookForThisId
      * @throws SignatureBookNoConfigFoundProblem
      * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
      * @throws StampSignatureForbiddenProblem
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
      */
     public function execute(
         int $resId,
