@@ -18,6 +18,7 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
@@ -51,7 +52,8 @@ class RetrieveProofFileController
             $mainResourceRepository,
             new AttachmentRepository(new UserRepository(), $mainResourceRepository),
             new UserRepository(),
-            new Environment()
+            new Environment(),
+            new LangService()
         );
     }
 
