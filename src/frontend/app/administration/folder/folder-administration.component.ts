@@ -4,6 +4,7 @@ import { UntypedFormControl } from '@angular/forms';
 import { ListDisplayInterface } from '@models/list-display.model';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
+import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { DndDropEvent } from 'ngx-drag-drop';
@@ -166,6 +167,7 @@ export class FolderAdministrationComponent implements OnInit {
         public appService: AppService,
         public headerService: HeaderService,
         private notify: NotificationService,
+        private functions: FunctionsService
     ) { }
 
     async ngOnInit(): Promise<void> {
@@ -282,12 +284,14 @@ export class FolderAdministrationComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get('../rest/folders/configuration').pipe(
                 tap((templateData: any) => {
-                    this.selectedTemplateDisplayedSecondaryData = templateData.configuration.listDisplay.templateColumns;
-
-                    templateData.configuration.listDisplay.subInfos.forEach((element: any) => {
-                        this.addData(element.value);
-                        this.displayedSecondaryData[this.displayedSecondaryData.length - 1].cssClasses = element.cssClasses;
-                    });
+                    if (!this.functions.empty(templateData.configuration)) {
+                        this.selectedTemplateDisplayedSecondaryData = templateData.configuration.listDisplay.templateColumns;
+    
+                        templateData.configuration.listDisplay.subInfos.forEach((element: any) => {
+                            this.addData(element.value);
+                            this.displayedSecondaryData[this.displayedSecondaryData.length - 1].cssClasses = element.cssClasses;
+                        });
+                    }
                     resolve(this.displayedSecondaryData);
                 }),
                 catchError((err: any) => {
