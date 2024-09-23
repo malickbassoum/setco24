@@ -596,21 +596,24 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $continueCircuitAction = ContinueCircuitActionFactory::create();
-        if (empty($args['data']['cookieSession'])) {
-            $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
-        }
-        $basketOwner = (new User())
-            ->setId($args['userId']);
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $continueCircuitAction = ContinueCircuitActionFactory::create();
+            if (empty($args['data']['cookieSession'])) {
+                $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
+            }
+            $basketOwner = (new User())
+                ->setId($args['userId']);
 
-        $continueCircuitAction->execute(
-            $args['resId'],
-            $args['data'],
-            $args['note'],
-            $basketOwner,
-            $args['basketId'],
-            $args['groupId']
-        );
+            $continueCircuitAction->execute(
+                $args['resId'],
+                $args['data'],
+                $args['note'],
+                $basketOwner,
+                $args['basketId'],
+                $args['groupId']
+            );
+        }
 
         $listInstance = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id', 'requested_signature'],

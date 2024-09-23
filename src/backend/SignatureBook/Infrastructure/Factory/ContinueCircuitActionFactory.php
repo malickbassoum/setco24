@@ -42,8 +42,6 @@ class ContinueCircuitActionFactory
     {
         $currentUser = new CurrentUserInformations();
         $signatureService = new MaarchParapheurSignatureService();
-        $isNewInternalParapheurEnabled = new Environment();
-        $isNewInternalParapheurEnabled = $isNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
         $signatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
 
         $userFactory = new UserFactory();
@@ -67,7 +65,6 @@ class ContinueCircuitActionFactory
             $signatureServiceConfigLoader,
             $mainResourceRepository,
             $visaWorkflowRepository,
-            $isNewInternalParapheurEnabled,
             $updateWorkflowInSignatureBook,
             new SignatureBookActionPermissionChecker(
                 new BasketRepository(),

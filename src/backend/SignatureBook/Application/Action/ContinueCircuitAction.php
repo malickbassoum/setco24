@@ -48,7 +48,6 @@ class ContinueCircuitAction
      * @param SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
      * @param MainResourceRepositoryInterface $mainResourceRepository
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
-     * @param bool $isNewSignatureBookEnabled
      * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
      * @param SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
      */
@@ -58,7 +57,6 @@ class ContinueCircuitAction
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
-        private readonly bool $isNewSignatureBookEnabled,
         private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook,
         private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
     ) {
@@ -120,10 +118,6 @@ class ContinueCircuitAction
         int $basketId,
         int $groupId
     ): bool {
-        if (!$this->isNewSignatureBookEnabled) {
-            return true;
-        }
-
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
             throw new SignatureBookNoConfigFoundProblem();
