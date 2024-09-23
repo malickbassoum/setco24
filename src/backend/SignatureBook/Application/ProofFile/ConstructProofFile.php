@@ -64,8 +64,8 @@ class ConstructProofFile
         $history = [
             'resource' => [
                 'type'         => ($infosDocument['isAttachment']) ? 'attachment' : 'mainDocument',
-                'creator'      => $infosDocument['typist']->getFirstname(
-                    ) . ' ' . $infosDocument['typist']->getLastname(),
+                'creator'      => $infosDocument['typist']->getFirstname() . ' ' .
+                    $infosDocument['typist']->getLastname(),
                 'creationDate' => $infosDocument['creationDate']->format('d/m/Y h:m:s'),
                 'chrono'       => $infosDocument['chrono'],
                 'title'        => $infosDocument['title'],
@@ -606,7 +606,7 @@ class ConstructProofFile
                 //signature
                 $pdf->setTextColor(19, 95, 127);
                 $pdf->SetFont('', 'B', 12);
-                $iconSign = $imagesDirectory . 'proofFile_pencil.png';;
+                $iconSign = $imagesDirectory . 'proofFile_pencil.png';
                 $pdf->Image($iconSign, $dimensions['lm'] + 25, $pdf->GetY(), 12, 12);
 
                 $pdf->MultiCell(
