@@ -39,9 +39,9 @@ class ConnectedUserCannotPerformActionInBasketProblem extends Problem
             $msg,
             403,
             [
-                'mainRsource'     => $mainResource,
-                'connectedUser'   => $user,
-                'basketOwner'     => $basketOwner,
+                'mainResourceId'     => $mainResource->getResId(),
+                'connectedUserId'   => $user->getId(),
+                'basketOwnerId'     => $basketOwner->getId(),
                 'basketId'        => $basketId,
                 'groupIdOfBasket' => $groupId
             ],
