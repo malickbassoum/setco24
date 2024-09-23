@@ -34,14 +34,14 @@ class DeleteSubstituteInSignatoryBook
     }
 
     /**
-     * @param UserInterface $targetUser
+     * @param UserInterface $ownerUser
      * @param UserInterface $substitute
      * @return void
      * @throws DeleteSubstituteInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws UserExternalIdNotFoundProblem
      */
-    public function deleteSubstitute(UserInterface $targetUser, UserInterface $substitute): void
+    public function deleteSubstitute(UserInterface $ownerUser, UserInterface $substitute): void
     {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
@@ -49,9 +49,9 @@ class DeleteSubstituteInSignatoryBook
         }
         $this->signatureBookUserService->setConfig($signatureBook);
 
-        if (!empty($targetUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
+        if (!empty($ownerUser->getInternalParapheur()) && !empty($substitute->getInternalParapheur())) {
             $isSubstituteDeleted = $this->signatureBookUserService->deleteSubstitute(
-                $targetUser,
+                $ownerUser,
                 $substitute
             );
             if (!empty($isSubstitutionDeleted['errors'])) {
