@@ -69,11 +69,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     */
     public function testCannotCheckForValidationIfGroupDoesNotExistExpectProblem(): void
     {
         $this->groupRepositoryMock->doesGroupExist = false;
@@ -87,11 +82,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     */
     public function testCannotCheckForValidationIfBasketIdFromParamsDoesNotExist(): void
     {
         $this->basketRepositoryMock->doesBasketExist = false;
@@ -105,11 +95,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     */
     public function testCanPerformAnActionFromARedirectedBasket(): void
     {
         $this->redirectBasketRepositoryMock->isBasketAssignedToUserOfGroup = true;
@@ -123,11 +108,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     */
     public function testRefusePerformingAnActionIfMainResourceDoesNotExistInBasket(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -144,11 +124,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     */
     public function testRefusePerformingAnActionIfCurrentWorkflowUserOfMainResourceIsNotFound(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -165,11 +140,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     */
     public function testRefusePerformingAnActionIfConnectedUserIsDifferentThanCurrentWorkflowUserOfMainResource(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -186,11 +156,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * @return void
-     * @throws GroupDoesNotExistProblem
-     * @throws BasketNotFoundProblem
-     */
     public function testBasketClauseWillPrepareIfNotEmpty(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
@@ -207,11 +172,6 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     */
     public function testCanPerformAnAction(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())

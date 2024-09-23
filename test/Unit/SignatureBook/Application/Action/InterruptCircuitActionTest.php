@@ -14,7 +14,13 @@ use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
@@ -98,15 +104,6 @@ class InterruptCircuitActionTest extends TestCase
         $this->signatureServiceMock->refuseSignature = false;
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCannotRefuseIfTheSignatureBookConfigIsNotFound(): void
     {
         $basketOwner = (new User())
@@ -122,15 +119,6 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCannotInterruptIfNoTokenIsFound(): void
     {
         $this->currentUserRepositoryMock->token = '';
@@ -147,15 +135,6 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
     {
         $basketOwner = (new User())
@@ -173,15 +152,6 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCannotInterruptWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
     {
         $this->currentUserRepositoryMock->userId = 10;
@@ -198,15 +168,22 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
+    public function testCannotSignInAMonitoringBasketIfTheConnectedUserNotTheCurrentUserStepInWorkflow(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource->setTypist((new User())->setId(10));
+        $this->currentUserRepositoryMock->userId = 13;
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->expectException(ConnectedUserCannotPerformActionInBasketProblem::class);
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            [],
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
     public function testCanRefuseInParapheurIfExternalIdSetForMainResourceOnly(): void
     {
         $basketOwner = (new User())
@@ -223,15 +200,6 @@ class InterruptCircuitActionTest extends TestCase
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCanRefuseInParapheurIfExternalIdSetForAttachmentOnly(): void
     {
         $basketOwner = (new User())
@@ -249,15 +217,6 @@ class InterruptCircuitActionTest extends TestCase
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCanUnfreezeAttachment(): void
     {
         $basketOwner = (new User())
@@ -274,15 +233,6 @@ class InterruptCircuitActionTest extends TestCase
         $this->assertSame('A_TRA', $this->attachmentRepositoryMock->attachment->getStatus());
     }
 
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
     public function testCanExecuteActionIfAttachmentsListIsEmpty(): void
     {
         $basketOwner = (new User())
