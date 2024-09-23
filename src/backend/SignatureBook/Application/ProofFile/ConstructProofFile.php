@@ -86,7 +86,7 @@ class ConstructProofFile
             $stepWorkflow['user'] = [
                 'firstname' => $itemUser->getFirstname(),
                 'lastname'  => $itemUser->getLastname(),
-                'email'  => $itemUser->getMail(),
+                'email'     => $itemUser->getMail(),
             ];
             $stepWorkflow['role'] = $visaWorkflowItem->getItemMode()->value;
             $stepWorkflow['processDate'] = $visaWorkflowItem->getProcessDate()->format('d/m/Y h:m:s');
@@ -100,7 +100,7 @@ class ConstructProofFile
                 $stepWorkflow['user'] = [
                     'firstname' => $apiHistoryItem['user']['firstname'],
                     'lastname'  => $apiHistoryItem['user']['lastname'],
-                    'email'  => $apiHistoryItem['user']['email'],
+                    'email'     => $apiHistoryItem['user']['email'],
                 ];
 
                 $stepWorkflow['role'] = $apiHistoryItem['data']['mode'];
@@ -133,8 +133,9 @@ class ConstructProofFile
         return $filename;
     }
 
-    private function arrayToXml(array $data, $xmlData): void {
-        foreach($data as $key => $value) {
+    private function arrayToXml(array $data, $xmlData): void
+    {
+        foreach ($data as $key => $value) {
             if (is_numeric($key)) {
                 $key = 'step';
             }
@@ -157,8 +158,6 @@ class ConstructProofFile
             throw new WorkflowInformationsEmptyProblem();
         }
 
-        $lang = $this->langService->getLanguage()['lang'];
-
         $imagesDirectory = 'src/frontend/assets/';
 
         /* En-tête du fichier PDF */
@@ -167,17 +166,34 @@ class ConstructProofFile
 
         $pdf->AddPage();
         $dimensions = $pdf->getPageDimensions();
-        $bottomHeight = $dimensions['h'] - $dimensions['bm'];
+
         $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];
 
         $pdf->ImageSVG($imagesDirectory . 'logo.svg', $dimensions['lm'], $dimensions['tm'], 110);
         $pdf->ImageSVG($imagesDirectory . 'maarch_box.svg', $widthNoMargins - 110, $dimensions['tm'], 110);
 
-        $widthTitleCell = $widthNoMargins * 0.25;
-        $widthContentCell = $widthNoMargins * 0.75;
         $pdf->SetY(120);
 
-        /* Informations générales du document */
+        $this->addGeneralDocumentInfo($pdf, $data, $dimensions);
+
+        $this->addWorkflowInformations($pdf, $data, $dimensions);
+
+
+        $proofFileContent = $pdf->Output('', 'S');
+        $filename = $this->environment->getTmpDir() . DIRECTORY_SEPARATOR . 'proofFile' . "_" . rand() . '.pdf';
+        file_put_contents($filename, $proofFileContent);
+        return $filename;
+    }
+
+    private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
+    {
+        $imagesDirectory = 'src/frontend/assets/';
+        $lang = $this->langService->getLanguage()['lang'];
+
+        $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];
+        $widthTitleCell = $widthNoMargins * 0.25;
+        $widthContentCell = $widthNoMargins * 0.75;
+
         $pdf->SetFont('', 'B', 14);
         $pdf->setTextColor(19, 95, 127);
         $pdf->MultiCell(
@@ -402,17 +418,372 @@ class ConstructProofFile
             0,
             true
         );
-        /**********/
 
         $pdf->SetY($pdf->GetY() + 10);
-
-        $proofFileContent = $pdf->Output('', 'S');
-        $filename = $this->environment->getTmpDir() . DIRECTORY_SEPARATOR . 'proofFile' . "_" . rand() . '.pdf';
-        file_put_contents($filename, $proofFileContent);
-        return $filename;
     }
 
-    private function addResourceInformationsInPdf(&$pdf){
+    private function addWorkflowInformations(Fpdi $pdf, array $data, array $dimensions): void
+    {
+        $imagesDirectory = 'src/frontend/assets/';
+        $lang = $this->langService->getLanguage()['lang'];
 
+        $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];
+        $widthTitleCell = $widthNoMargins * 0.25;
+        $widthContentCell = $widthNoMargins * 0.75;
+        $bottomHeight = $dimensions['h'] - $dimensions['bm'];
+
+        foreach ($data['workflow'] as $itemHistory) {
+            if (($pdf->GetY() + 80) > $bottomHeight) {
+                $pdf->AddPage();
+            }
+
+            $pdf->SetDrawColor(19, 95, 127);
+            $pdf->setLineStyle(['width' => 1, 'dash' => 2]);
+            $pdf->Line($dimensions['lm'] + 20, $pdf->GetY(), $widthNoMargins - 20, $pdf->GetY());
+
+            $pdf->SetY($pdf->GetY() + 5);
+
+            $pdf->SetFont('', 'B', 14);
+            $pdf->setTextColor(19, 95, 127);
+            if ($itemHistory['role'] === 'visa') {
+                $pdf->MultiCell(
+                    $widthNoMargins,
+                    15,
+                    ucfirst($lang['visaUser']),
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'],
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            } elseif ($itemHistory['role'] === 'sign') {
+                $pdf->MultiCell(
+                    $widthNoMargins,
+                    15,
+                    ucfirst($lang['signUser']),
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'],
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            $pdf->SetY($pdf->GetY() + 5);
+            $pdf->setTextColor(0, 0, 0);
+
+            //Process date
+            $pdf->SetFont('', 'B', 9);
+            $pdf->MultiCell(
+                $widthTitleCell,
+                15,
+                $lang["date"],
+                0,
+                'L',
+                false,
+                0,
+                $dimensions['lm'] + 20,
+                '',
+                true,
+                0,
+                true
+            );
+            $pdf->SetFont('', '', 9);
+            $pdf->MultiCell(
+                $widthContentCell - 20,
+                15,
+                "{$itemHistory['processDate']}",
+                0,
+                'L',
+                false,
+                2,
+                '',
+                '',
+                true,
+                0,
+                true
+            );
+
+            if (!empty($itemHistory['message'])) {
+                $pdf->SetFont('', 'B', 9);
+                $pdf->MultiCell(
+                    $widthTitleCell,
+                    15,
+                    $lang["action"],
+                    0,
+                    'L',
+                    false,
+                    0,
+                    $dimensions['lm'] + 20,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthContentCell - 20,
+                    15,
+                    "{$itemHistory['message']}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    '',
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            $pdf->SetY($pdf->GetY() + 5);
+
+            $pdf->setTextColor(19, 95, 127);
+            $pdf->SetFont('', 'B', 12);
+            $iconUser = $imagesDirectory . 'proofFile_user.png';
+            $pdf->Image($iconUser, $dimensions['lm'] + 25, $pdf->GetY(), 12, 12);
+            $pdf->MultiCell(
+                $widthNoMargins - 50,
+                15,
+                ucfirst($lang['user']),
+                0,
+                'L',
+                false,
+                2,
+                $dimensions['lm'] + 50,
+                '',
+                true,
+                0,
+                true
+            );
+            $pdf->setTextColor(0, 0, 0);
+
+            foreach ($itemHistory['user'] as $keyUser => $infoUser) {
+                $pdf->SetFont('', 'B', 9);
+                $pdf->MultiCell(
+                    $widthTitleCell,
+                    15,
+                    $lang[$keyUser] ?? $keyUser,
+                    0,
+                    'L',
+                    false,
+                    0,
+                    $dimensions['lm'] + 20,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthContentCell - 20,
+                    15,
+                    "{$infoUser}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    '',
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            if ($itemHistory['role'] === 'sign') {
+                $pdf->SetY($pdf->GetY() + 5);
+
+                //signature
+                $pdf->setTextColor(19, 95, 127);
+                $pdf->SetFont('', 'B', 12);
+                $iconSign = $imagesDirectory . 'proofFile_pencil.png';;
+                $pdf->Image($iconSign, $dimensions['lm'] + 25, $pdf->GetY(), 12, 12);
+
+                $pdf->MultiCell(
+                    $widthNoMargins - 50,
+                    15,
+                    ucfirst($lang['signature']),
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'] + 50,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->setTextColor(0, 0, 0);
+
+                $pdf->SetFont('', 'B', 9);
+                $pdf->MultiCell(
+                    $widthTitleCell,
+                    15,
+                    $lang["type"],
+                    0,
+                    'L',
+                    false,
+                    0,
+                    $dimensions['lm'] + 20,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthContentCell - 20,
+                    15,
+                    "{$lang[$itemHistory['signatureMode']]}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    '',
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            if (isset($itemHistory['document'])) {
+                $pdf->SetY($pdf->GetY() + 5);
+
+                $pdf->setTextColor(19, 95, 127);
+                $pdf->SetFont('', 'B', 12);
+                $pdf->Image($imagesDirectory . 'proofFile_document.png', $dimensions['lm'] + 25, $pdf->GetY(), 12, 12);
+                $pdf->MultiCell(
+                    $widthNoMargins - 50,
+                    15,
+                    ucfirst("Document"),
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'] + 50,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->setTextColor(0, 0, 0);
+
+                $pdf->SetFont('', 'B', 9);
+                $pdf->MultiCell(
+                    $widthTitleCell,
+                    15,
+                    $lang["filename"],
+                    0,
+                    'L',
+                    false,
+                    0,
+                    $dimensions['lm'] + 20,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthContentCell - 20,
+                    15,
+                    "{$itemHistory['document']['filename']}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    '',
+                    '',
+                    true,
+                    0,
+                    true
+                );
+
+                $pdf->SetFont('', 'B', 9);
+                $pdf->MultiCell(
+                    $widthTitleCell,
+                    15,
+                    $lang["fingerprint"],
+                    0,
+                    'L',
+                    false,
+                    0,
+                    $dimensions['lm'] + 20,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthContentCell - 20,
+                    15,
+                    "{$itemHistory['document']['fingerprint']}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    '',
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            if (isset($itemHistory['document']['certificate'])) {
+                $pdf->SetY($pdf->GetY() + 5);
+
+                $pdf->setTextColor(19, 95, 127);
+                $pdf->SetFont('', 'B', 12);
+                $iconCertif = $imagesDirectory . 'proofFile_ribbon.png';
+                $pdf->Image($iconCertif, $dimensions['lm'] + 25, $pdf->GetY(), 12, 12);
+
+                $pdf->MultiCell(
+                    $widthNoMargins - 50,
+                    15,
+                    ucfirst("certificate"),
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'] + 50,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+                $pdf->setTextColor(0, 0, 0);
+
+                $pdf->SetFont('', '', 9);
+                $pdf->MultiCell(
+                    $widthNoMargins,
+                    15,
+                    "{$itemHistory['document']['certificate']}",
+                    0,
+                    'L',
+                    false,
+                    2,
+                    $dimensions['lm'] + 40,
+                    '',
+                    true,
+                    0,
+                    true
+                );
+            }
+
+            $pdf->SetY($pdf->GetY() + 5);
+        }
     }
 }
