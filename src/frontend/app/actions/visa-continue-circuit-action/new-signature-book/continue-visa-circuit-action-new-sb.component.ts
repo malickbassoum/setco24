@@ -55,6 +55,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     isEmptyWorkflow: boolean = false;
 
+    isModalCanceled: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -115,6 +117,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                         if (!this.functions.empty(data.resourcesInformations.error)) {
                             this.resourcesErrors = data.resourcesInformations.error;
                             this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
+
+                            const ignoredResources: number[] = this.resourcesErrors.map((item: any) => item.res_id);
+                            this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resIdMaster) === -1);
                         }
                         if (data.resourcesInformations.success) {
                             data.resourcesInformations.success.forEach((value: any) => {
@@ -294,7 +299,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     hasOnlyVisaUsers(): boolean {
         const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
-            return attachment.visaWorkflow[0].mode === 'visa';
+            return attachment.visaWorkflow[0]?.mode === 'visa';
         });
 
         return allItemsVisa;
@@ -318,6 +323,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     ngOnDestroy(): void {
-        this.signatureBookService.resetSelection();
+        if (!this.isModalCanceled) {
+            this.signatureBookService.resetSelection();
+        }
     }
 }

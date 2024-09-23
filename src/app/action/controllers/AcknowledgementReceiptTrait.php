@@ -198,7 +198,7 @@ trait AcknowledgementReceiptTrait
                 $mergedDocument['encodedDocument'] = $encodedDocument["encodedResource"];
                 $format = 'pdf';
 
-                if (!empty($mergedDocument['encodedDocument']['errors'])) {
+                if (!empty($mergedDocument['encodedDocument']['errors'] ?? null)) {
                     DatabaseModel::rollbackTransaction();
                     return [];
                 }

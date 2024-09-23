@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, Output, OnInit, ViewChild, EventEmitter } from '@angular/core';
 import { TranslateService } from "@ngx-translate/core";
 import { PrivilegeService } from "@service/privileges.service";
 import { catchError, tap } from "rxjs/operators";
@@ -9,6 +9,12 @@ import { DiffusionsListComponent } from "@appRoot/diffusions/diffusions-list.com
 import { VisaWorkflowComponent } from "@appRoot/visa/visa-workflow.component";
 import { AvisWorkflowComponent } from "@appRoot/avis/avis-workflow.component";
 import { NotesListComponent } from "@appRoot/notes/notes-list.component";
+import { ConfirmComponent } from "@plugins/modal/confirm.component";
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { ActionsService } from '../../actions/actions.service';
+import { HeaderService } from '@service/header.service';
+import { FunctionsService } from '@service/functions.service';
+import { Router } from "@angular/router";
 
 @Component({
     selector: 'app-resource-toolbar',
@@ -20,6 +26,8 @@ export class ResourceToolbarComponent implements OnInit {
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
     @ViewChild('appAvisWorkflow', { static: false }) appAvisWorkflow: AvisWorkflowComponent;
     @ViewChild('appNotesList', { static: false }) appNotesList: NotesListComponent;
+
+    @Output() refreshVisaWorkflow = new EventEmitter<void>();
 
     @Input() resId: number;
     @Input() userId: number;
@@ -108,6 +116,11 @@ export class ResourceToolbarComponent implements OnInit {
         public translate: TranslateService,
         public privilegeService: PrivilegeService,
         private notify: NotificationService,
+        public dialog: MatDialog,
+        public actionService: ActionsService,
+        public headerService: HeaderService,
+        public functions: FunctionsService,
+        private router: Router
     ) { }
 
     ngOnInit(): void {
@@ -176,8 +189,49 @@ export class ResourceToolbarComponent implements OnInit {
             await this.appDiffusionsList?.saveListinstance();
             this.loadBadges();
         } else if (this.currentTool === 'visaCircuit') {
-            await this.appVisaWorkflow?.saveVisaWorkflow();
-            this.loadBadges();
+            const dialogRef = this.dialog.open(
+                ConfirmComponent,
+                {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.confirmAction'),
+                        msg: this.translate.instant('lang.updateWorkflowWarning'),
+                        buttonValidate: this.translate.instant('lang.validate')
+                    }
+                });
+
+            dialogRef.afterClosed().pipe(
+                tap(async (response: any) => {
+                    if (response === 'ok') {
+                        if (this.appVisaWorkflow.getWorkflow().filter((user: any) => this.functions.empty(user.process_date))[0]?.item_id !== this.headerService.user.id) {
+                            this.actionService.stopRefreshResourceLock();
+                            this.actionService.unlockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                        }
+
+                        const resWorkflow = await this.appVisaWorkflow?.saveVisaWorkflow();
+                        if (resWorkflow) {
+                            if (this.appVisaWorkflow.getWorkflow().filter((user: any) => this.functions.empty(user.process_date))[0]?.item_id !== this.headerService.user.id) {
+                                const path = '/basketList/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId;
+                                this.router.navigate([path]);
+                            } else {
+                                this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                                this.refreshVisaWorkflow.emit();
+                            }
+                        } else {
+                            this.actionService.lockResource(this.userId, this.groupId, this.basketId, [this.resId]);
+                        }
+                        this.loadBadges();
+                    } else {
+                        this.appVisaWorkflow.cancelModifications();
+                    }
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         } else if (this.currentTool === 'opinionCircuit') {
             await this.appAvisWorkflow?.saveAvisWorkflow();
             this.loadBadges();

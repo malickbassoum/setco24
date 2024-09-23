@@ -388,6 +388,7 @@ export class ActionsService implements OnDestroy {
         }
 
         this.notify.success(this.translate.instant('lang.action') + ' : "' + this.currentAction.label + '" ' + this.translate.instant('lang.done'));
+        this.emitActionWithData({ id: 'fetchData', data: resIds });
 
         this.actionEnded = true;
         if (this.router.url.includes('process') && !this.functions.empty(this.sessionStorage.get(`canGoToNextRes_basket_${this.currentBasketId}_group_${this.currentGroupId}_action_${this.currentAction.id}`))) {

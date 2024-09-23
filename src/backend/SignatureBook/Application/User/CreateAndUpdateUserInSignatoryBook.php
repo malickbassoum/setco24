@@ -51,7 +51,8 @@ class CreateAndUpdateUserInSignatoryBook
         $externalId = (int)array_values($user->getExternalId());
 
         if (!empty($externalId)) {
-            if ($this->signatureBookUserService->doesUserExists($externalId)) {
+            $externalIdParapheur = $user->getExternalId()['internalParapheur'] ?? null;
+            if (!empty($externalIdParapheur) && $this->signatureBookUserService->doesUserExists($externalIdParapheur)) {
                 $userIsUpdated = $this->signatureBookUserService->updateUser($user);
                 if (!empty($userIsUpdated['errors'])) {
                     throw new UserUpdateInSignatureBookFailedProblem($userIsUpdated);

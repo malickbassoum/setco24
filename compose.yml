@@ -1,20 +1,21 @@
-
+# docker compose -p mc_24 -f compose.yml --env-file docker.default.env up -d
 services:
-
-  db:
-    image: postgres:13-alpine
+  db-mc:
+    image: postgres:16-alpine
     restart: unless-stopped
     command: ["-c", "datestyle=iso,dmy"]
     volumes:
       - db-data:/var/lib/postgresql/data
+      - sql_path:/home/sql
+      - script_path:/home/scripts
     environment:
       POSTGRES_DB: MaarchCourrier
       POSTGRES_USER: maarch
       POSTGRES_PASSWORD: maarch
       POSTGRES_HOST_AUTH_METHOD: "trust"
 
-  app:
-    image: local/courrier:main
+  app-mc:
+    image: registry.maarch.org/maarch-dev/courrier:main
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "healthcheck.sh" ]
@@ -25,6 +26,8 @@ services:
     volumes:
       - ${DOCSERVERS_ROOT_PATH}:/opt/maarch/docservers:rw
       - ${CUSTOM_PATH}:/var/www/html/MaarchCourrier/custom:rw
+      - sql_path:/var/www/html/MaarchCourrier/sql:rw
+      - script_path:/home/scripts
       - ${LIBRAIRIES_PATH}:/app/librairies
       - ${CRON_CONFIGURATION_PATH}:/etc/cron.d
     ports:
@@ -35,3 +38,5 @@ services:
 
 volumes:
   db-data:
+  sql_path:
+  script_path:

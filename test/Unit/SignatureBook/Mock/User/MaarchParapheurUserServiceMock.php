@@ -88,16 +88,45 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
         return $this;
     }
 
-
+    /**
+     * @param GroupInterface $group
+     * @param UserInterface $user
+     * @return array|bool
+     */
     public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool
     {
         $this->addUserToGroupIsCalled = true;
         return $this->addUserToGroup;
     }
 
+    /**
+     * @param UserInterface $user
+     * @param GroupInterface $group
+     * @return array|bool
+     */
     public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool
     {
         $this->deleteUserToGroupCalled = true;
         return $this->deleteUserToGroup;
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        return true;
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        return true;
     }
 }

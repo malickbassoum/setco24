@@ -889,11 +889,17 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         mainDocPDFVersions = data.PDF.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
                     }
 
+                    let lastUnsignedVersion = -1;
+                    if (data.lastUnsignedVersion !== undefined) {
+                        lastUnsignedVersion = data.lastUnsignedVersion;
+                    }
+
                     this.file.subinfos = {
                         mainDocVersions: mainDocVersions,
                         signedDocVersions: signedDocVersions,
                         commentedDocVersions: commentedDocVersions,
-                        mainDocPDFVersions: mainDocPDFVersions
+                        mainDocPDFVersions: mainDocPDFVersions,
+                        lastUnsignedVersion: lastUnsignedVersion
                     };
                 }),
                 exhaustMap(() => this.http.get(`../rest/resources/${this.resId}/fileInformation`)),

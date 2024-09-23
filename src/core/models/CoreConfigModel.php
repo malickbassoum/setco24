@@ -349,7 +349,8 @@ class CoreConfigModel
     }
 
     /**
-     * @return false[]
+     * @return array
+     * @throws Exception
      */
     public static function getMailevaConfiguration(): array
     {
@@ -523,6 +524,10 @@ class CoreConfigModel
         return $betaEncryptCheck['config']['enableDocserverEncryption'] ?? false;
     }
 
+    /**
+     * @return string|null
+     * @throws Exception
+     */
     public static function getApplicationUrl(): ?string
     {
         $customConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);

@@ -28,7 +28,6 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
 
     /**
      * @param SignatureBookServiceConfig $config
-     *
      * @return SignatureBookUserServiceInterface
      */
     public function setConfig(SignatureBookServiceConfig $config): SignatureBookUserServiceInterface
@@ -72,25 +71,25 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
     public function createUser(UserInterface $user): array|int
     {
         $userDetails = [
-            'firstname' => $user->getFirstname(),
-            'lastname'  => $user->getLastname(),
-            'email'     => $user->getMail(),
-            'login'     => $user->getLogin(),
+            'firstname'      => $user->getFirstname(),
+            'lastname'       => $user->getLastname(),
+            'email'          => $user->getMail(),
+            'login'          => $user->getLogin(),
             'signatureModes' => ["stamp", "rgs_2stars"]
         ];
 
         $response = CurlModel::exec([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/users',
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/users',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'method'     => 'POST',
-            'headers'    => [
+            'method'    => 'POST',
+            'headers'   => [
                 'content-type: application/json',
                 'Accept: application/json',
             ],
-            'body'       => json_encode($userDetails),
+            'body'      => json_encode($userDetails),
         ]);
 
         if ($response['code'] === 200) {
@@ -117,7 +116,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         $externalId = $user->getExternalId();
 
         $response = CurlModel::exec([
-            'url'        => rtrim(
+            'url'       => rtrim(
                 $this->config->getUrl(),
                 '/'
             ) . '/rest/users/' . $externalId['internalParapheur'],
@@ -125,12 +124,12 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'method'     => 'PUT',
-            'headers'    => [
+            'method'    => 'PUT',
+            'headers'   => [
                 'content-type: application/json',
                 'Accept: application/json',
             ],
-            'body'       => json_encode($userDetails),
+            'body'      => json_encode($userDetails),
         ]);
 
         if ($response['code'] === 200) {
@@ -149,7 +148,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
     {
         $externalId = $user->getExternalId();
         $response = CurlModel::exec([
-            'url'        => rtrim(
+            'url'       => rtrim(
                 $this->config->getUrl(),
                 '/'
             ) . '/rest/users/' . $externalId['internalParapheur'],
@@ -157,8 +156,8 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'method'     => 'DELETE',
-            'headers'    => [
+            'method'    => 'DELETE',
+            'headers'   => [
                 'content-type: application/json',
                 'Accept: application/json',
             ]
@@ -179,7 +178,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
     public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool
     {
         $externalId = $group->getExternalId();
-        $userExternalId =  $user->getExternalId();
+        $userExternalId = $user->getExternalId();
         $data = ['userId' => $userExternalId['internalParapheur']];
 
         $response = CurlModel::exec([
@@ -200,16 +199,21 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         if ($response['code'] === 204) {
             return true;
         } else {
-            return $response['response']  ??
+            return $response['response'] ??
                 ['errors' => 'An error occurred when adding the user to the group.'];
         }
     }
 
-
+    /**
+     * @param UserInterface $user
+     * @param GroupInterface $group
+     * @return array|bool
+     * @throws Exception
+     */
     public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool
     {
         $groupExternalId = $group->getExternalId();
-        $userExternalId =  $user->getExternalId();
+        $userExternalId = $user->getExternalId();
 
         $response = CurlModel::exec([
             'url'       => rtrim($this->config->getUrl(), '/') . '/rest/groups/' .
@@ -231,5 +235,69 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
             return $response['response'] ??
                 ['errors' => 'An error occurred when deleting the user to the group.'];
         }
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     * @throws Exception
+     */
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') .
+                '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'    => 'PUT',
+            'body'      => json_encode([
+                'substitute' => $substituteUserId->getInternalParapheur()
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            return $response['response'] ??
+                ['errors' => 'An error occurred when adding user substitution.'];
+        }
+        return true;
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     * @throws Exception
+     */
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') .
+                '/rest/users/' . $targetUserId->getInternalParapheur() . '/substitute',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'    => 'DELETE',
+            'body'      => json_encode([
+                'substitute' => $substituteUserId->getInternalParapheur()
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            return $response['response'] ??
+                ['errors' => 'An error occurred when deleting user substitution.'];
+        }
+        return true;
     }
 }

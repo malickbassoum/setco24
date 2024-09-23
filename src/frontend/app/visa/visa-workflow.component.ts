@@ -68,8 +68,8 @@ export class VisaWorkflowComponent implements OnInit {
 
     workflowSignatoryRole: string = '';
 
-    minimumVisaRole: number = null;
-    maximumSignRole: number = null;
+    minimumVisaRole: number = 0;
+    maximumSignRole: number = 0;
 
     visaNumberCorrect: boolean = true;
     signNumberCorrect: boolean = true;
@@ -142,6 +142,7 @@ export class VisaWorkflowComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get(route)
                 .subscribe((data: any) => {
+                    this.visaWorkflow.items = [];
                     if (data.listTemplates[0]) {
                         this.visaWorkflow.items = data.listTemplates[0].items.map((item: any) => ({
                             ...item,
@@ -151,6 +152,7 @@ export class VisaWorkflowComponent implements OnInit {
                         }));
                     }
                     this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
+                    this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.loading = false;
                     resolve(true);
                 });
@@ -229,7 +231,6 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadDefaultModel() {
         this.visaTemplates.public = [];
-
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}/defaultCircuit?circuit=visa`).pipe(
                 filter((data: any) => !this.functions.empty(data.circuit)),
@@ -297,7 +298,9 @@ export class VisaWorkflowComponent implements OnInit {
                         }
                     );
                 }),
-                finalize(() => {
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
+                    this.checkWorkflowParameters(this.getWorkflow());
                     this.loading = false;
                     resolve(true);
                 }),
@@ -311,11 +314,11 @@ export class VisaWorkflowComponent implements OnInit {
 
     loadDefaultWorkflow(resId: number) {
         this.loading = true;
-        this.visaWorkflow.items = [];
         return new Promise((resolve) => {
             this.http.get('../rest/resources/' + resId + '/defaultCircuit?circuit=visaCircuit').pipe(
                 filter((data: any) => !this.functions.empty(data.circuit)),
                 tap((data: any) => {
+                    this.visaWorkflow.items = [];
                     data.circuit.items.forEach((element: any) => {
                         this.visaWorkflow.items.push(
                             {
@@ -328,12 +331,16 @@ export class VisaWorkflowComponent implements OnInit {
                     this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.workflowUpdated.emit(this.visaWorkflow.items);
                 }),
-                finalize(() => {
-                    this.loading = false;
+                finalize(async () => {
+                    await this.loadVisaSignParameters();
+                    this.checkWorkflowParameters(this.getWorkflow());
                     resolve(true);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -616,20 +623,6 @@ export class VisaWorkflowComponent implements OnInit {
         return source.includes(search);
     }
 
-    checkWorkflowSignatoryRole() {
-        this.http.get('../rest/parameters/workflowSignatoryRole').pipe(
-            tap((data: any) => {
-                if (!this.functions.empty(data.parameter)) {
-                    this.workflowSignatoryRole = data.parameter.param_value_string;
-                }
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                return of(false);
-            })
-        ).subscribe();
-    }
-
     cancelModifications() {
         this.visaWorkflow.items = this.visaWorkflowClone;
         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
@@ -637,7 +630,6 @@ export class VisaWorkflowComponent implements OnInit {
 
     async loadVisaSignParameters(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.loading = true;
             this.http.get('../rest/parameters/minimumVisaRole').pipe(
                 tap((data: any) => {
                     this.minimumVisaRole = data.parameter.param_value_int;
@@ -645,18 +637,15 @@ export class VisaWorkflowComponent implements OnInit {
                 exhaustMap(() => this.http.get('../rest/parameters/maximumSignRole')),
                 tap((data: any) => {
                     this.maximumSignRole = data.parameter.param_value_int;
-                    resolve(true);
                 }),
                 exhaustMap(() => this.http.get('../rest/parameters/workflowSignatoryRole')),
                 tap((data: any) => {
                     if (!this.functions.empty(data.parameter)) {
                         this.workflowSignatoryRole = data.parameter.param_value_string;
                     }
-                    resolve(true);
                 }),
                 finalize(() => {
-                    this.loading = false;
-                    this.checkWorkflowParameters(this.getWorkflow());
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
@@ -708,7 +697,7 @@ export class VisaWorkflowComponent implements OnInit {
         if (this.visaWorkflow.items.length === 0) {
             return false;
         }
-        return !this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory);
+        return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
     private _filter(value: string): string[] {

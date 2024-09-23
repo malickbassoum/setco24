@@ -46,12 +46,35 @@ interface SignatureBookUserServiceInterface
 
     /**
      * @param SignatureBookServiceConfig $config
-     *
      * @return SignatureBookUserServiceInterface
      */
     public function setConfig(SignatureBookServiceConfig $config): SignatureBookUserServiceInterface;
 
+    /**
+     * @param GroupInterface $group
+     * @param UserInterface $user
+     * @return array|bool
+     */
     public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool;
 
+    /**
+     * @param UserInterface $user
+     * @param GroupInterface $group
+     * @return array|bool
+     */
     public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool;
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool;
 }

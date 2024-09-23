@@ -140,7 +140,6 @@ class AttachmentController
                 'external_state'
             ]
         ]);
-        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if (empty($attachment) || in_array($attachment['status'], ['DEL', 'OBS'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
@@ -149,6 +148,8 @@ class AttachmentController
         if (!ResController::hasRightByResId(['resId' => [$attachment['resIdMaster']], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
         }
+
+        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if ($attachment['modificationDate'] == $attachment['creationDate']) {
             $attachment['modificationDate'] = null;
@@ -579,7 +580,9 @@ class AttachmentController
 
     /**
      * @param array $args
+     *
      * @return bool
+     * @throws Exception
      */
     public function canUpdateAttachment(array $args): bool
     {
@@ -635,14 +638,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canUpdate = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canUpdate = false;
-                } else {
-                    $canUpdate = true;
-                }
             } else {
                 $canUpdate = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canUpdate = true;
+                }
             }
         }
 
@@ -696,14 +696,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
@@ -718,14 +715,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
@@ -998,6 +992,7 @@ class AttachmentController
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
         if (!empty($libPath)) {
             require_once($libPath);
+            // @phpstan-ignore-next-line
             $document = SetaPDF_Core_Document::loadByFilename($pathToPdf);
             $pages = $document->getCatalog()->getPages();
             $pageCount = count($pages);

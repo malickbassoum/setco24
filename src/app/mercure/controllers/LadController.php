@@ -493,26 +493,24 @@ class LadController
     }
 
     /**
-     * @param string $dateString
+     * @param  string  $dateString
      *
      * @return array|false
      */
-    private static function getElementsDate(string $dateString): array|false
+    private static function getElementsDate(string $dateString): bool|array
     {
-        $strPattern = "/([0-9]|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|" .
-            "21|22|23|24|25|26|27|28|29|30|31|premier|un|deux|trois|quatre|cinq|" .
-            "six|sept|huit|neuf|dix|onze)\s?\.?\\?\/?-?_?(12|11|10|09|08|07|06|" .
-            "05|04|03|02|01|décembre|decembre|novembre|octobre|septembre|aout|" .
-            "août|juillet|juin|mai|avril|mars|fevrier|février|janvier)\s?\.?\\?\/?-?_?" .
-            "(20[0-9][0-9])/m";
+        $strPattern = "/([0-9]|01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|" .
+            "24|25|26|27|28|29|30|31|premier|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze)" .
+            "\s?\.?\\\\?\/?-?_?(12|11|10|09|08|07|06|05|04|03|02|01|décembre|decembre|novembre|octobre|septembre|" .
+            "aout|août|juillet|juin|mai|avril|mars|fevrier|février|janvier)\s?\.?\\\\?\/?-?_?(20[0-9][0-9])/m";
         preg_match_all($strPattern, $dateString, $matches, PREG_SET_ORDER, 0);
 
-        if (!empty($matches[0]) && isset($matches[0][1], $matches[0][2], $matches[0][3])) {
-            return [
-                'day'   => $matches[0][1],
-                'month' => $matches[0][2],
-                'year'  => $matches[0][3],
-            ];
+        $dateElements = [];
+        if (isset($matches[0][1]) && !empty($matches[0][1])) {
+            $dateElements['day'] = $matches[0][1];
+            $dateElements['month'] = $matches[0][2];
+            $dateElements['year'] = $matches[0][3];
+            return $dateElements;
         }
         return false;
     }

@@ -48,6 +48,12 @@ COPY container/default-vhost.conf /etc/apache2/sites-available/000-default.conf
 # PHP Configuration
 COPY container/php.ini /usr/local/etc/php/php.ini
 
+RUN mkdir -p /home/scripts
+COPY --chown=www-data:www-data container/initialize_app.sh /home/scripts/initialize_app.sh
+COPY --chown=www-data:www-data container/initialize_db.sh /home/scripts/initialize_db.sh
+RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_db.sh
+
+
 # Set default healthcheck
 COPY --chown=root:root --chmod=500 container/healthcheck.sh /bin/healthcheck.sh
 
@@ -78,6 +84,8 @@ COPY --chown=www-data:www-data src/backend /var/www/html/MaarchCourrier/src/back
 COPY --chown=www-data:www-data src/lang /var/www/html/MaarchCourrier/src/lang
 
 # Correct permissions
+RUN mkdir /var/www/html/MaarchCourrier/custom && chown -R www-data:www-data /var/www/html/MaarchCourrier/custom
+
 RUN find /var/www/html/MaarchCourrier -type d -exec chmod 770 {} + \
     & find /var/www/html/MaarchCourrier -type f -exec chmod 660 {} + \
     & chmod 770 /opt/maarch/docservers \
@@ -122,7 +130,7 @@ RUN npm -v && node -v \
     && npm run build-prod \
     && rm -rf node_modules
 
-FROM $ADDIN_OUTLOOK_IMAGE as addin
+FROM $ADDIN_OUTLOOK_IMAGE AS addin
 
 FROM base_app AS app
 
@@ -143,6 +151,7 @@ RUN find /var/www/html/MaarchCourrier -type d -exec chmod 700 {} + \
     & chmod 500 /bin/entrypoint.sh \
     & wait
 
+RUN chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apache2
 
 CMD ["/usr/local/bin/apache2-foreground"]
 

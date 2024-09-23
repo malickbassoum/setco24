@@ -14,12 +14,19 @@
 
 namespace Configuration\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ConfigurationModel
 {
-    public static function getByPrivilege(array $args)
+    /**
+     * @param array $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getByPrivilege(array $args): array
     {
         ValidatorModel::notEmpty($args, ['privilege']);
         ValidatorModel::stringType($args, ['privilege']);
@@ -39,7 +46,13 @@ class ConfigurationModel
         return $configuration[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @param array $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['privilege', 'value']);
         ValidatorModel::stringType($args, ['privilege', 'value']);
@@ -55,7 +68,13 @@ class ConfigurationModel
         return true;
     }
 
-    public static function update(array $args)
+    /**
+     * @param array $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['postSet', 'set', 'where', 'data']);

@@ -461,6 +461,8 @@ class IndexingModelController
             return $response->withStatus(400)->withJson(['errors' => 'Model out of perimeter']);
         }
 
+        ini_set('memory_limit', -1);
+
         if ($body['default']) {
             IndexingModelModel::update([
                 'set'   => ['"default"' => 'false'],
