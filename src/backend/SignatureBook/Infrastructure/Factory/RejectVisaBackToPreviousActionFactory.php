@@ -19,7 +19,6 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
-use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
@@ -49,7 +48,6 @@ class RejectVisaBackToPreviousActionFactory
             $attachmentRepository,
             new MaarchParapheurSignatureService(),
             new SignatureServiceJsonConfigLoader(),
-            (new Environment())->isNewInternalParapheurEnabled(),
             new SignatureBookActionPermissionChecker(
                 new BasketRepository(),
                 new BasketClauseService(),

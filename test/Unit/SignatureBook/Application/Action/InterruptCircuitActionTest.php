@@ -62,7 +62,6 @@ class InterruptCircuitActionTest extends TestCase
             $this->attachmentRepositoryMock,
             $this->signatureServiceMock,
             $this->configLoaderMock,
-            true,
             new SignatureBookActionPermissionChecker(
                 new BasketRepositoryMock(),
                 new BasketClauseServiceMock(),
@@ -101,29 +100,6 @@ class InterruptCircuitActionTest extends TestCase
 
     /**
      * @return void
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     */
-    public function testNewParapheurIsEnabled(): void
-    {
-        $basketOwner = (new User())
-            ->setId(13);
-        $result = $this->interruptCircuitAction->execute(
-            $this->mainResourceRepositoryMock->mainResource->getResId(),
-            [],
-            $basketOwner,
-            1,
-            1
-        );
-        $this->assertTrue($result);
-    }
-
-    /**
-     * @return void
      * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
@@ -137,6 +113,82 @@ class InterruptCircuitActionTest extends TestCase
             ->setId(13);
         $this->configLoaderMock->signatureServiceConfigLoader = null;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            [],
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotInterruptIfNoTokenIsFound(): void
+    {
+        $this->currentUserRepositoryMock->token = '';
+        $basketOwner = (new User())
+            ->setId(13);
+
+        $this->expectException(CurrentTokenIsNotFoundProblem::class);
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            [],
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
+    {
+        $basketOwner = (new User())
+            ->setId(13);
+        $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
+        $this->mainResourceRepositoryMock->mainResource = null;
+
+        $this->expectException(MainResourceDoesNotExistProblem::class);
+        $this->interruptCircuitAction->execute(
+            $resId,
+            [],
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotInterruptWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
+    {
+        $this->currentUserRepositoryMock->userId = 10;
+        $basketOwner = (new User())
+            ->setId(13);
+
+        $this->expectException(ConnectedUserCannotPerformActionInBasketProblem::class);
         $this->interruptCircuitAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             [],
@@ -245,31 +297,5 @@ class InterruptCircuitActionTest extends TestCase
             1
         );
         $this->assertTrue($result);
-    }
-
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
-    public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
-    {
-        $basketOwner = (new User())
-            ->setId(13);
-        $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
-        $this->mainResourceRepositoryMock->mainResource = null;
-
-        $this->expectException(MainResourceDoesNotExistProblem::class);
-        $this->interruptCircuitAction->execute(
-            $resId,
-            [],
-            $basketOwner,
-            1,
-            1
-        );
     }
 }

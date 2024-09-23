@@ -63,7 +63,6 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->attachmentRepositoryMock,
             $this->signatureServiceMock,
             $this->configLoaderMock,
-            true,
             new SignatureBookActionPermissionChecker(
                 new BasketRepositoryMock(),
                 new BasketClauseServiceMock(),
@@ -100,28 +99,6 @@ class RejectVisaBackToPreviousActionTest extends TestCase
 
     /**
      * @return void
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws BasketNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     */
-    public function testNewParapheurIsEnabled(): void
-    {
-        $basketOwner = (new User())
-            ->setId(13);
-        $result = $this->rejectVisaBackToPreviousAction->execute(
-            $this->mainResourceRepositoryMock->mainResource->getResId(),
-            $basketOwner,
-            1,
-            1
-        );
-        $this->assertTrue($result);
-    }
-
-    /**
-     * @return void
      * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
@@ -135,6 +112,78 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             ->setId(13);
         $this->configLoaderMock->signatureServiceConfigLoader = null;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
+        $this->rejectVisaBackToPreviousAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotRejectVisaIfNoTokenIsFound(): void
+    {
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->currentUserRepositoryMock->token = '';
+        $this->expectException(CurrentTokenIsNotFoundProblem::class);
+        $this->rejectVisaBackToPreviousAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
+    {
+        $basketOwner = (new User())
+            ->setId(13);
+        $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
+        $this->mainResourceRepositoryMock->mainResource = null;
+
+        $this->expectException(MainResourceDoesNotExistProblem::class);
+        $this->rejectVisaBackToPreviousAction->execute(
+            $resId,
+            $basketOwner,
+            1,
+            1
+        );
+    }
+
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
+    public function testCannotRejectVisaWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
+    {
+        $this->currentUserRepositoryMock->userId = 10;
+        $basketOwner = (new User())
+            ->setId(13);
+
+        $this->expectException(ConnectedUserCannotPerformActionInBasketProblem::class);
         $this->rejectVisaBackToPreviousAction->execute(
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
@@ -214,30 +263,5 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             1
         );
         $this->assertTrue($result);
-    }
-
-    /**
-     * @return void
-     * @throws BasketNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws GroupDoesNotExistProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     */
-    public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
-    {
-        $basketOwner = (new User())
-            ->setId(13);
-        $resId = $this->mainResourceRepositoryMock->mainResource->getResId();
-        $this->mainResourceRepositoryMock->mainResource = null;
-
-        $this->expectException(MainResourceDoesNotExistProblem::class);
-        $this->rejectVisaBackToPreviousAction->execute(
-            $resId,
-            $basketOwner,
-            1,
-            1
-        );
     }
 }

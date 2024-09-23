@@ -31,7 +31,6 @@ class InterruptCircuitAction
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly SignatureServiceInterface $parapheurSignatureService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly bool $isNewSignatureBookEnabled,
         private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
     ) {
     }
@@ -58,10 +57,6 @@ class InterruptCircuitAction
         int $basketId,
         int $groupId
     ): bool {
-        if (!$this->isNewSignatureBookEnabled) {
-            return true;
-        }
-
         $this->signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($this->signatureBook === null) {
             throw new SignatureBookNoConfigFoundProblem();

@@ -878,19 +878,22 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $interruptCircuitAction = InterruptCircuitActionFactory::create();
-        try {
-            $basketOwner = (new User())
-                ->setId($args['userId']);
-            $interruptCircuitAction->execute(
-                $args['resId'],
-                $args['note'],
-                $basketOwner,
-                $args['basketId'],
-                $args['groupId']
-            );
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $interruptCircuitAction = InterruptCircuitActionFactory::create();
+            try {
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $interruptCircuitAction->execute(
+                    $args['resId'],
+                    $args['note'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId']
+                );
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
+            }
         }
 
         $listInstances = ListInstanceModel::get([
