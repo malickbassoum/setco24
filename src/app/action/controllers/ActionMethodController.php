@@ -821,7 +821,14 @@ class ActionMethodController
         if ($env->isNewInternalParapheurEnabled()) {
             $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
             try {
-                $rejectVisaBackToPreviousAction->execute($args['resId']);
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $rejectVisaBackToPreviousAction->execute(
+                    $args['resId'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId']
+                );
             } catch (Throwable $th) {
                 return ['errors' => [$th->getMessage()]];
             }
@@ -870,7 +877,14 @@ class ActionMethodController
 
         $interruptCircuitAction = InterruptCircuitActionFactory::create();
         try {
-            $interruptCircuitAction->execute($args['resId'], $args['note']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+            $interruptCircuitAction->execute(
+                $args['resId'],
+                $args['note'],
+                $basketOwner,
+                $args['basketId'],
+                $args['groupId']);
         } catch (Throwable $th) {
             return ['errors' => [$th->getMessage()]];
         }

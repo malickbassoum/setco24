@@ -24,8 +24,8 @@ class ConnectedUserCannotPerformActionInBasketProblem extends Problem
         MainResourceInterface $mainResource,
         UserInterface $user,
         UserInterface $basketOwner,
-        int $basketId,
-        int $groupId
+        int $groupId,
+        int $basketId
     ) {
         $msg = "You cannot perform this action ";
 

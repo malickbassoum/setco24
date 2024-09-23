@@ -15,19 +15,24 @@
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
-use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
 class RejectVisaBackToPreviousAction
 {
-    public ?MainResource $mainResource = null;
+    public ?MainResourceInterface $mainResource = null;
     public ?array $attachments = [];
     public ?SignatureBookServiceConfig $signatureBook = null;
     public ?string $accessToken = null;
@@ -38,12 +43,31 @@ class RejectVisaBackToPreviousAction
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly SignatureServiceInterface $parapheurSignatureService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly bool $isNewSignatureBookEnabled
+        private readonly bool $isNewSignatureBookEnabled,
+        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
     ) {
     }
 
-    public function execute(int $resId): bool
-    {
+    /**
+     * @param int $resId
+     * @param UserInterface $basketOwner
+     * @param int $basketId
+     * @param int $groupId
+     *
+     * @return bool
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     */
+    public function execute(
+        int $resId,
+        UserInterface $basketOwner,
+        int $basketId,
+        int $groupId
+    ): bool {
         if (!$this->isNewSignatureBookEnabled) {
             return true;
         }
@@ -58,8 +82,25 @@ class RejectVisaBackToPreviousAction
         }
 
         $this->mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-        if (!$this->mainResource) {
+        if (empty($this->mainResource)) {
             throw new MainResourceDoesNotExistProblem();
+        }
+
+        $canIPerformAction = $this->signatureBookActionPermissionChecker->check(
+            $this->mainResource,
+            $this->currentUser->getCurrentUser(),
+            $basketOwner,
+            $groupId,
+            $basketId
+        );
+        if (!$canIPerformAction) {
+            throw new ConnectedUserCannotPerformActionInBasketProblem(
+                $this->mainResource,
+                $this->currentUser->getCurrentUser(),
+                $basketOwner,
+                $groupId,
+                $basketId
+            );
         }
 
         $this->attachments =

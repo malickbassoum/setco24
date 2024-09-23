@@ -15,8 +15,8 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action\Checker;
 
 use MaarchCourrier\Basket\Domain\Basket;
-use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
-use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;

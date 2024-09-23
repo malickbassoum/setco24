@@ -15,11 +15,14 @@
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
@@ -31,9 +34,9 @@ use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 
@@ -105,8 +108,8 @@ class ContinueCircuitAction
      * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
      * @throws StampSignatureForbiddenProblem
-     * @throws \MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem
-     * @throws \MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem
+     * @throws BasketNotFoundProblem
+     * @throws GroupDoesNotExistProblem
      */
     public function execute(
         int $resId,
@@ -134,27 +137,30 @@ class ContinueCircuitAction
         }
 
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-        $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
-
-        $currentRole = $currentStepVisaWorkflow->getItemMode();
+        if (empty($mainResource)) {
+            throw new MainResourceDoesNotExistProblem();
+        }
 
         $canIPerformAction = $this->signatureBookActionPermissionChecker->check(
             $mainResource,
             $this->currentUser->getCurrentUser(),
             $basketOwner,
-            $basketId,
-            $groupId
+            $groupId,
+            $basketId
         );
         if (!$canIPerformAction) {
             throw new ConnectedUserCannotPerformActionInBasketProblem(
                 $mainResource,
                 $this->currentUser->getCurrentUser(),
                 $basketOwner,
-                $basketId,
-                $groupId
+                $groupId,
+                $basketId
             );
         }
 
+
+        $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
+        $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
         foreach ($data[$resId] as $document) {

@@ -8,18 +8,18 @@
  */
 
 /**
- * @brief Group Does Not Exist Problem class
+ * @brief Basket Not Found Problem class
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Group\Domain\Problem;
+namespace MaarchCourrier\Core\Domain\Basket\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class GroupDoesNotExistProblem extends Problem
+class BasketNotFoundProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Group does not exist", 400);
+        parent::__construct('Basket not found', 400);
     }
 }

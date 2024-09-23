@@ -14,15 +14,15 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Action\Checker;
 
-use MaarchCourrier\Basket\Domain\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\Group\Domain\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 
 class SignatureBookActionPermissionChecker
