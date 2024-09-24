@@ -805,7 +805,8 @@ class ConstructProofFile
         }
     }
 
-    private function createZip(array $docsToZip): array {
+    private function createZip(array $docsToZip): array
+    {
         $zip = new ZipArchive();
         $zipFilename = $this->environment->getTmpDir() . 'archivedProof' . '_' . rand() . '.zip';
 
