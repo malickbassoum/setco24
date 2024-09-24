@@ -11,6 +11,8 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
@@ -92,6 +94,29 @@ class RetrieveProofFileTest extends TestCase
             ->setCreationDate(new DateTimeImmutable())
             ->setModificationDate(new DateTimeImmutable());
 
+        $listinstance = (new ListInstance())
+            ->setResId(100)
+            ->setSequence(1)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::VISA)
+            ->setRequestedSignature(true)
+            ->setProcessDate(new DateTimeImmutable())
+            ->setListInstanceId(1);
+        $listinstance2 = (new ListInstance())
+            ->setResId(100)
+            ->setSequence(2)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::SIGN)
+            ->setRequestedSignature(true)
+            ->setProcessDate(new DateTimeImmutable())
+            ->setListInstanceId(2);
+
+        $this->visaWorkflowRepositoryMock->fullWorkflow[] = $listinstance;
+        $this->visaWorkflowRepositoryMock->fullWorkflow[] = $listinstance2;
 
         $this->retrieveProofFile = new RetrieveProofFile(
             $this->currentUserInformationsMock,

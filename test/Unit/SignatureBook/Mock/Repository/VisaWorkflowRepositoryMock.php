@@ -22,6 +22,7 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
      * @var ListInstance[]
      */
     public array $activeWorkflow = [];
+    public array $fullWorkflow = [];
     public bool $isInWorkflow = true;
     public bool $hasWorkflow = true;
     public bool $hasWorkflowResetForMainResource = false;
@@ -76,6 +77,6 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
 
     public function getFullVisaCircuit(MainResourceInterface $mainResource): array
     {
-        return $this->activeWorkflow;
+        return $this->fullWorkflow;
     }
 }
