@@ -114,7 +114,7 @@ class RetrieveProofFile
         $attachment = null;
         if ($isAttachment) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($resId);
-            $mainDocument = $attachment->getDocument();
+            $mainDocument = $attachment->getMainResource();
         } else {
             $mainDocument = $this->mainResourceRepository->getMainResourceByResId($resId);
         }

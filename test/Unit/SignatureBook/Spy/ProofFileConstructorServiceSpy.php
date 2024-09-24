@@ -6,10 +6,10 @@ use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterfac
 
 class ProofFileConstructorServiceSpy implements ProofFileConstructorServiceInterface
 {
-
+    public string $filecontentZip = "123456zezrrg";
     public function createZip(array $docsToZip): array
     {
-        return [];
+        return ['fileContent' => $this->filecontentZip];
     }
 
     public function makeXmlFromArray(array $array, string $rootElement = "root"): string

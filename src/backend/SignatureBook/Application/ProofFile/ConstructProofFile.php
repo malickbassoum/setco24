@@ -65,7 +65,7 @@ class ConstructProofFile
         ];
 
         $zipFileContent = $this->proofFileConstructorService->createZip($documentPathToZip);
-        //return ['encodedProofDocument' => base64_encode(file_get_contents($filenameXml)), 'format' => 'xml'];
+
         return ['encodedProofDocument' => base64_encode($zipFileContent['fileContent']), 'format' => 'zip'];
     }
 
@@ -104,22 +104,24 @@ class ConstructProofFile
             $history['workflow'][] = $stepWorkflow;
         }
 
-        foreach ($infosProofFileApi['proofContent'] as $apiHistoryItem) {
-            $stepWorkflow = [];
-            if ($apiHistoryItem['type'] === 'ACTION') {
-                $stepWorkflow['user'] = [
-                    'firstname' => $apiHistoryItem['user']['firstname'],
-                    'lastname'  => $apiHistoryItem['user']['lastname'],
-                    'email'     => $apiHistoryItem['user']['email'],
-                ];
+        if (!empty($infosProofFileApi['proofContent'])) {
+            foreach ($infosProofFileApi['proofContent'] as $apiHistoryItem) {
+                $stepWorkflow = [];
+                if ($apiHistoryItem['type'] === 'ACTION') {
+                    $stepWorkflow['user'] = [
+                        'firstname' => $apiHistoryItem['user']['firstname'],
+                        'lastname'  => $apiHistoryItem['user']['lastname'],
+                        'email'     => $apiHistoryItem['user']['email'],
+                    ];
 
-                $stepWorkflow['role'] = $apiHistoryItem['data']['mode'];
-                $stepWorkflow['signatureMode'] = $apiHistoryItem['data']['signatureMode'];
-                $stepWorkflow['processDate'] = $apiHistoryItem['date'];
-                $stepWorkflow['message'] = $apiHistoryItem['message'];
-                $stepWorkflow['document'] = $apiHistoryItem['document'];
+                    $stepWorkflow['role'] = $apiHistoryItem['data']['mode'];
+                    $stepWorkflow['signatureMode'] = $apiHistoryItem['data']['signatureMode'];
+                    $stepWorkflow['processDate'] = $apiHistoryItem['date'];
+                    $stepWorkflow['message'] = $apiHistoryItem['message'];
+                    $stepWorkflow['document'] = $apiHistoryItem['document'];
 
-                $history['workflow'][] = $stepWorkflow;
+                    $history['workflow'][] = $stepWorkflow;
+                }
             }
         }
 
