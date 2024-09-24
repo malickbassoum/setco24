@@ -1189,7 +1189,7 @@ class FolderControllerTest extends CourrierTestCase
     {
         DatabaseModel::delete([
             'table'     => 'configurations',
-            'where'     => ['privilege => ?'],
+            'where'     => ['privilege = ?'],
             'data'      => ['admin_folders']
         ]);
     }
