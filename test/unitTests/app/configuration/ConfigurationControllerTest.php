@@ -342,7 +342,6 @@ class ConfigurationControllerTest extends CourrierTestCase
         $configurationController = new ConfigurationController();
         $data = [
             "listDisplay" => [
-                "subInfos"        => [],
                 "templateColumns" => 2
             ]
         ];

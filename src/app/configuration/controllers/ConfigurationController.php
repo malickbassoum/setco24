@@ -368,7 +368,7 @@ class ConfigurationController
                 );
             }
             if (
-                isset($data['listDisplay']['subInfos']) &&
+                !isset($data['listDisplay']['subInfos']) ||
                 !Validator::arrayType()->validate($data['listDisplay']['subInfos'])
             ) {
                 return $response->withStatus(400)->withJson(
