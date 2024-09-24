@@ -15,6 +15,7 @@ use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
 
 class FolderControllerTest extends CourrierTestCase
@@ -853,7 +854,72 @@ class FolderControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGetResourceById()
+    public function testGetResourceByIdWithoutAdminFolderConfiguration()
+    {
+        $GLOBALS['login'] = 'aackermann';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $this->deleteAdminFoldersConfiguration();
+
+        $folderController = new FolderController();
+
+        $request = $this->createRequest('GET');
+
+        // Errors
+        $response     = $folderController->getResourcesById($request, new Response(), ['id' => 'wrong format']);
+        $this->assertNotEmpty(400, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Route id is not an integer', $responseBody['errors']);
+
+        $response     = $folderController->getResourcesById($request, new Response(), ['id' => self::$id * 1000]);
+        $this->assertNotEmpty(400, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Folder out of perimeter', $responseBody['errors']);
+
+        // Success
+        $queryParams = [];
+        $fullRequest = $request->withQueryParams($queryParams);
+
+        $response     = $folderController->getResourcesById($fullRequest, new Response(), ['id' => self::$id]);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertIsInt($responseBody['countResources']);
+        $this->assertSame(3, $responseBody['countResources']);
+
+        $this->assertIsArray($responseBody['allResources']);
+        $this->assertSame(3, count($responseBody['allResources']));
+        $this->assertSame(self::$idFirstResource, $responseBody['allResources'][0]);
+        $this->assertSame(self::$idSecondResource, $responseBody['allResources'][1]);
+        $this->assertSame(self::$idThirdResource, $responseBody['allResources'][2]);
+
+        $this->assertSame(self::$idFirstResource, $responseBody['resources'][0]['resId']);
+        $this->assertEmpty($responseBody['resources'][0]['chrono']);
+        $this->assertEmpty($responseBody['resources'][0]['barcode']);
+        $this->assertSame('Breaking News : Superman is alive - PHP unit', $responseBody['resources'][0]['subject']);
+        $this->assertEmpty($responseBody['resources'][0]['confidentiality']);
+        $this->assertSame('Nouveau courrier pour le service', $responseBody['resources'][0]['statusLabel']);
+        $this->assertSame('fm-letter-status-new', $responseBody['resources'][0]['statusImage']);
+        $this->assertSame('#009dc5', $responseBody['resources'][0]['priorityColor']);
+        $this->assertEmpty($responseBody['resources'][0]['closing_date']);
+        $this->assertSame(0, $responseBody['resources'][0]['countAttachments']);
+        $this->assertSame(true, $responseBody['resources'][0]['hasDocument']);
+        $this->assertSame(false, $responseBody['resources'][0]['mailTracking']);
+        $this->assertEmpty($responseBody['resources'][0]['integrations']);
+        $this->assertSame(0, $responseBody['resources'][0]['countNotes']);
+        $this->assertIsArray($responseBody['resources'][0]['folders']);
+        $this->assertSame(1, count($responseBody['resources'][0]['folders']));
+        $this->assertIsArray($responseBody['resources'][0]['display']);
+        $this->assertEmpty($responseBody['resources'][0]['display']);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    public function testGetResourceByIdWithConfiguration()
     {
         $GLOBALS['login'] = 'aackermann';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
@@ -1117,6 +1183,15 @@ class FolderControllerTest extends CourrierTestCase
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    private function deleteAdminFoldersConfiguration(): void
+    {
+        DatabaseModel::delete([
+            'table'     => 'configurations',
+            'where'     => ['privilege => ?'],
+            'data'      => ['admin_folders']
+        ]);
     }
 
     private function createAdminFoldersConfigurationIfNotExists(): void

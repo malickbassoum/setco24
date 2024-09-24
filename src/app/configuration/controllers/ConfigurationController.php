@@ -377,7 +377,7 @@ class ConfigurationController
             }
             if (!Validator::intVal()->validate($data['listDisplay']['templateColumns'])) {
                 return $response->withStatus(400)->withJson(
-                    ['errors' => 'Body listDisplay[templateColumns] is not set or not an array']
+                    ['errors' => 'Body listDisplay[templateColumns] is not set or not an integer']
                 );
             }
             foreach ($data['listDisplay']['subInfos'] as $value) {
