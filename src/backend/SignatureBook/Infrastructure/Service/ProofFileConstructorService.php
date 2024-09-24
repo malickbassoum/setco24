@@ -6,8 +6,6 @@ use DOMDocument;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\ProofFile\ResourceInformationsEmptyProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\ProofFile\WorkflowInformationsEmptyProblem;
 use ZipArchive;
 use setasign\Fpdi\Tcpdf\Fpdi;
 
@@ -71,13 +69,6 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
 
     public function makePdfFromArray(array $data): string
     {
-        if (empty($data['resource'])) {
-            throw new ResourceInformationsEmptyProblem();
-        }
-
-        if (empty($data['workflow'])) {
-            throw new WorkflowInformationsEmptyProblem();
-        }
         $environnement = new Environment();
 
         $imagesDirectory = 'src/frontend/assets/';
