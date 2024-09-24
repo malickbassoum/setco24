@@ -17,8 +17,6 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Infrastructure\Environment;
-use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
@@ -27,6 +25,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProble
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurProofService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\ProofFileConstructorService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -52,8 +51,7 @@ class RetrieveProofFileController
             $mainResourceRepository,
             new AttachmentRepository(new UserRepository(), $mainResourceRepository),
             new UserRepository(),
-            new Environment(),
-            new LangService()
+            new ProofFileConstructorService()
         );
     }
 

@@ -20,10 +20,9 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
-use MaarchCourrier\Core\Domain\Port\LangServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
@@ -45,8 +44,7 @@ class RetrieveProofFile
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly UserRepositoryInterface $userRepository,
-        private readonly EnvironmentInterface $environment,
-        private readonly LangServiceInterface $langService
+        private readonly ProofFileConstructorServiceInterface $proofFileConstructorService
     ) {
     }
 
@@ -110,8 +108,7 @@ class RetrieveProofFile
         $constructProofFile = new ConstructProofFile(
             $this->visaWorkflowRepository,
             $this->userRepository,
-            $this->environment,
-            $this->langService
+            $this->proofFileConstructorService
         );
 
         $attachment = null;

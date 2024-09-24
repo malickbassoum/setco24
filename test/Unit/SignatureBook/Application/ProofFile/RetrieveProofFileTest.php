@@ -4,14 +4,12 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\ProofFile;
 
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
-use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurProofServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
@@ -20,6 +18,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowReposito
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 
+use MaarchCourrier\Tests\Unit\SignatureBook\Spy\ProofFileConstructorServiceSpy;
 use PHPUnit\Framework\TestCase;
 
 class RetrieveProofFileTest extends TestCase
@@ -35,7 +34,7 @@ class RetrieveProofFileTest extends TestCase
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
-    private EnvironmentMock $environmentMock;
+    private ProofFileConstructorServiceSpy $proofFileConstructorServiceSpy;
 
     private int $resId = 100;
 
@@ -50,8 +49,7 @@ class RetrieveProofFileTest extends TestCase
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
         $this->userRepositoryMock = new UserRepositoryMock();
-        $this->environmentMock = new EnvironmentMock();
-
+        $this->proofFileConstructorServiceSpy = new ProofFileConstructorServiceSpy();
 
         $this->retrieveProofFile = new RetrieveProofFile(
             $this->currentUserInformationsMock,
@@ -63,8 +61,7 @@ class RetrieveProofFileTest extends TestCase
             $this->mainResourceRepositoryMock,
             $this->attachmentRepositoryMock,
             $this->userRepositoryMock,
-            $this->environmentMock,
-            new LangService()
+            $this->proofFileConstructorServiceSpy
         );
 
         $this->privilegeCheckerMock->hasPrivilege = true;
