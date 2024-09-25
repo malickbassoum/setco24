@@ -310,6 +310,7 @@ $app->post('/entitySeparators', \Entity\controllers\EntitySeparatorController::c
 //Folders
 $app->get('/folders', \Folder\controllers\FolderController::class . ':get');
 $app->post('/folders', \Folder\controllers\FolderController::class . ':create');
+$app->get('/folders/configuration', \Folder\controllers\FolderController::class . ':getConfiguration');
 $app->get('/folders/{id}', \Folder\controllers\FolderController::class . ':getById');
 $app->put('/folders/{id}', \Folder\controllers\FolderController::class . ':update');
 $app->delete('/folders/{id}', \Folder\controllers\FolderController::class . ':delete');

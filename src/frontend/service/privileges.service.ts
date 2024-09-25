@@ -335,6 +335,15 @@ export class PrivilegeService {
             'unit': 'supervision',
             'style': 'fab fa-phabricator',
             'hasParams': false
+        },
+        {
+            'id': 'admin_folders',
+            'label': 'lang.adminFolders',
+            'comment': 'lang.adminFoldersDesc',
+            'route': '/administration/folders',
+            'unit': 'supervision',
+            'style': 'fa fa-folder',
+            'hasParams': false
         }
     ];
 
