@@ -680,7 +680,9 @@ class ResourceListController
                         'note'      => $body['note'],
                         'action'    => $action,
                         'resources' => $resourcesForAction,
-                        'userId'    => $aArgs['userId']
+                        'userId'    => $aArgs['userId'],
+                        'basketId'  => $aArgs['basketId'],
+                        'groupId'   => $aArgs['groupId']
                     ]
                 );
 

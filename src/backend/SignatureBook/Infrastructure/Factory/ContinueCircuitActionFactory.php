@@ -16,8 +16,12 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Factory;
 
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
-use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
+use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
@@ -37,8 +41,6 @@ class ContinueCircuitActionFactory
     {
         $currentUser = new CurrentUserInformations();
         $signatureService = new MaarchParapheurSignatureService();
-        $isNewInternalParapheurEnabled = new Environment();
-        $isNewInternalParapheurEnabled = $isNewInternalParapheurEnabled->isNewInternalParapheurEnabled();
         $signatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
 
         $userFactory = new UserFactory();
@@ -62,8 +64,15 @@ class ContinueCircuitActionFactory
             $signatureServiceConfigLoader,
             $mainResourceRepository,
             $visaWorkflowRepository,
-            $isNewInternalParapheurEnabled,
-            $updateWorkflowInSignatureBook
+            $updateWorkflowInSignatureBook,
+            new SignatureBookActionPermissionChecker(
+                new BasketRepository(),
+                new BasketClauseService(),
+                new GroupRepository(),
+                $mainResourceRepository,
+                $visaWorkflowRepository,
+                new RedirectBasketRepository()
+            )
         );
     }
 }

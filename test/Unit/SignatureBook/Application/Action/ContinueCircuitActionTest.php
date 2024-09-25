@@ -15,9 +15,14 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
+use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
@@ -26,12 +31,17 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
+use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
+use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
+use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
+use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Spy\UpdateWorkflowInSignatureBookSpy;
+use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 
@@ -95,13 +105,14 @@ class ContinueCircuitActionTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
                 ->setResId(1)
+                ->setTypist((new User())->setId(13))
                 ->setSubject('Courrier test');
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
                 ->setResId(1)
                 ->setSequence(1)
-                ->setItemId(10)
+                ->setItemId(13)
                 ->setItemType('user_id')
                 ->setItemMode(Mode::SIGN)
                 ->setSignatory(true)
@@ -126,92 +137,100 @@ class ContinueCircuitActionTest extends TestCase
             $this->configLoaderMock,
             $this->mainResourceRepositoryMock,
             $this->visaWorkflowRepositoryMock,
-            true,
-            $this->updateWorkflowInSignatureBookSpy
+            $this->updateWorkflowInSignatureBookSpy,
+            new SignatureBookActionPermissionChecker(
+                new BasketRepositoryMock(),
+                new BasketClauseServiceMock(),
+                new GroupRepositoryMock(),
+                $this->mainResourceRepositoryMock,
+                $this->visaWorkflowRepositoryMock,
+                new RedirectBasketRepositoryMock()
+            )
         );
     }
 
-
-    /**
-     * @return void
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws DataToBeSentToTheParapheurAreEmptyProblem
-     * @throws NoDocumentsInSignatureBookForThisId
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws SignatureNotAppliedProblem
-     */
-    public function testTheNewInternalParapheurIsEnabled(): void
-    {
-        $result = $this->continueCircuitAction->execute(
-            1,
-            ["digitalCertificate" => true, "1" => [$this->dataMainDocument]],
-            []
-        );
-        self::assertTrue($result);
-    }
-
-    /**
-     * @throws Exception
-     */
     public function testCanSignMainDocumentAndAttachmentIfAllDataAreSet(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $result = $this->continueCircuitAction->execute(
             1,
             ["digitalCertificate" => true, "1" => [$this->dataMainDocument, $this->dataAttachment]],
-            []
+            [],
+            $basketOwner,
+            1,
+            1
         );
         self::assertTrue($result);
     }
 
-    /**
-     * @throws Exception
-     */
     public function testCannotSignIfThereIsNotDocumentInDataForSelectedResId(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->expectException(NoDocumentsInSignatureBookForThisId::class);
-        $this->continueCircuitAction->execute(2, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(2, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
-    /**
-     * @throws Exception
-     */
+    public function testCannotSignIfMainResourceDoesNotExist(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource = null;
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->expectException(MainResourceDoesNotExistProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
+    }
+
+    public function testCannotSignWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
+    {
+        $this->currentUserRepositoryMock->userId = 10;
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->expectException(ConnectedUserCannotPerformActionInBasketProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
+    }
+
+    public function testCannotSignInAMonitoringBasketIfTheConnectedUserNotTheCurrentUserStepInWorkflow(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource->setTypist((new User())->setId(10));
+        $this->currentUserRepositoryMock->userId = 13;
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->expectException(ConnectedUserCannotPerformActionInBasketProblem::class);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
+    }
+
     public function testCannotSignIfTheSignatureBookConfigIsNotFound(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->configLoaderMock->signatureServiceConfigLoader = null;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
-        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
-    /**
-     * @throws Exception
-     */
     public function testCannotSignIfNoTokenIsFound(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->currentUserRepositoryMock->token = '';
         $this->expectException(CurrentTokenIsNotFoundProblem::class);
-        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
-    /**
-     * @return void
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws DataToBeSentToTheParapheurAreEmptyProblem
-     * @throws NoDocumentsInSignatureBookForThisId
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws SignatureNotAppliedProblem
-     */
     public function testCannotSignIfDuringTheApplicationOfTheSignatureAnErrorOccurred(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->signatureServiceMock->applySignature = ['errors' => 'An error has occurred'];
         $this->expectException(SignatureNotAppliedProblem::class);
-        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
-    /**
-     * @throws Exception
-     */
     public function testCannotSignIfMandatoryDataIsEmpty(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $dataMainDocument = [
             "documentId"             => 4,
             "certificate"            => 'certificate',
@@ -228,11 +247,13 @@ class ContinueCircuitActionTest extends TestCase
                 ['resId', 'hashSignature, signatureContentLength, signatureFieldName']
             )
         );
-        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["digitalCertificate" => true, "1" => [$dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
     public function testCannotExecuteActionAsSignatoryWithoutStampAndWithoutCertificate(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->dataMainDocument['certificate'] = '';
         $this->dataMainDocument['hashSignature'] = '';
 
@@ -240,11 +261,13 @@ class ContinueCircuitActionTest extends TestCase
         $this->dataMainDocument['signatures'] = [];
 
         $this->expectException(SignatureIsMandatoryProblem::class);
-        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
     public function testCannotExecuteActionAsSignatoryWithoutCertificateOnCertifiedDocument(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->dataMainDocument['certificate'] = '';
         $this->dataMainDocument['hashSignature'] = '';
 
@@ -255,11 +278,13 @@ class ContinueCircuitActionTest extends TestCase
 
 
         $this->expectException(DigitalSignatureIsMandatoryProblem::class);
-        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
     public function testCannotExecuteActionAsVisaUserWithStampOnCertifiedDocument(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
 
         $this->dataMainDocument['certificate'] = '';
@@ -271,17 +296,19 @@ class ContinueCircuitActionTest extends TestCase
             ->setExternalState($externalState);
 
         $this->expectException(StampSignatureForbiddenProblem::class);
-        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
     }
 
     public function testCanExecuteActionAsVisaUserWithStampOnNotCertifiedDocument(): void
     {
+        $basketOwner = (new User())
+            ->setId(13);
         $this->visaWorkflowRepositoryMock->listInstance->setItemMode(Mode::VISA);
         $externalState = ["hasDigitalSignature" => false];
         $this->mainResourceRepositoryMock->mainResource
             ->setExternalState($externalState);
 
-        $result = $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], []);
+        $result = $this->continueCircuitAction->execute(1, ["1" => [$this->dataMainDocument]], [], $basketOwner, 1, 1);
         $this->assertTrue($result);
     }
 
@@ -328,7 +355,9 @@ class ContinueCircuitActionTest extends TestCase
         $this->visaWorkflowRepositoryMock->listInstance = $listinstance;
         $this->visaWorkflowRepositoryMock->activeWorkflow[] = $listinstance;
 
-        $this->continueCircuitAction->execute(1, $inputData, []);
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->continueCircuitAction->execute(1, $inputData, [], $basketOwner, 1, 1);
 
         $this->assertNotEmpty($this->updateWorkflowInSignatureBookSpy->passedResourcesWithListInstance);
         $this->assertSame(
@@ -371,7 +400,9 @@ class ContinueCircuitActionTest extends TestCase
         $this->visaWorkflowRepositoryMock->listInstance = $listinstance;
         $this->visaWorkflowRepositoryMock->activeWorkflow[] = $listinstance;
 
-        $this->continueCircuitAction->execute(1, $inputData, []);
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->continueCircuitAction->execute(1, $inputData, [], $basketOwner, 1, 1);
 
         $this->assertEmpty(
             $this->updateWorkflowInSignatureBookSpy->passedResourcesWithListInstance

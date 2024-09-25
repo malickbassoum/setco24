@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFac
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
+use MaarchCourrier\User\Domain\User;
 use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
@@ -595,11 +596,24 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $continueCircuitAction = ContinueCircuitActionFactory::create();
-        if (empty($args['data']['cookieSession'])) {
-            $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $continueCircuitAction = ContinueCircuitActionFactory::create();
+            if (empty($args['data']['cookieSession'])) {
+                $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
+            }
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+
+            $continueCircuitAction->execute(
+                $args['resId'],
+                $args['data'],
+                $args['note'],
+                $basketOwner,
+                $args['basketId'],
+                $args['groupId']
+            );
         }
-        $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
 
         $listInstance = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id', 'requested_signature'],
@@ -810,7 +824,14 @@ class ActionMethodController
         if ($env->isNewInternalParapheurEnabled()) {
             $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
             try {
-                $rejectVisaBackToPreviousAction->execute($args['resId']);
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $rejectVisaBackToPreviousAction->execute(
+                    $args['resId'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId']
+                );
             } catch (Throwable $th) {
                 return ['errors' => [$th->getMessage()]];
             }
@@ -857,11 +878,22 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $interruptCircuitAction = InterruptCircuitActionFactory::create();
-        try {
-            $interruptCircuitAction->execute($args['resId'], $args['note']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $interruptCircuitAction = InterruptCircuitActionFactory::create();
+            try {
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $interruptCircuitAction->execute(
+                    $args['resId'],
+                    $args['note'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId']
+                );
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
+            }
         }
 
         $listInstances = ListInstanceModel::get([
