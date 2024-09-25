@@ -22,6 +22,7 @@ use Contact\models\ContactFillingModel;
 use Contact\models\ContactGroupListModel;
 use Contact\models\ContactModel;
 use Contact\models\ContactParameterModel;
+use Convert\controllers\FullTextController;
 use Entity\models\EntityModel;
 use Exception;
 use Group\controllers\PrivilegeController;
@@ -41,6 +42,11 @@ use SrcCore\controllers\PasswordController;
 use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
 use User\models\UserModel;
+
+use Zend_Search_Lucene;
+use Zend_Search_Lucene_Analysis_Analyzer;
+use Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive;
+use Zend_Search_Lucene_Index_Term;
 
 class ContactController
 {
@@ -663,6 +669,8 @@ class ContactController
             'where' => ['item_id = ?', "type = 'contact'"],
             'data'  => [$args['id']]
         ]);
+
+        $this->deleteContactInLadIndex($args['id']);
 
         ContactModel::delete([
             'where' => ['id = ?'],
@@ -2524,5 +2532,41 @@ class ContactController
         }
 
         return $sector[0];
+    }
+
+    private function deleteContactInLadIndex(int $contactId): void
+    {
+        $customId = CoreConfigModel::getCustomId();
+        $fileConfigurationLad = is_file('custom/' . $customId . '/config/ladConfiguration.json')
+            ? 'custom/' . $customId . '/config/ladConfiguration.json'
+            : (is_file('config/ladConfiguration.json') ? 'config/ladConfiguration.json' : null);
+
+        if (!empty($fileConfigurationLad)) {
+            $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => $fileConfigurationLad]);
+
+            $baseDirectory = $ladConfiguration['config']['mercureLadDirectory'] ?? null;
+            if ($baseDirectory) {
+                $contactsIndexesDirectory = $baseDirectory . "/Lexiques/ContactsIdx";
+                $contactsIndexesDirectory .= DIRECTORY_SEPARATOR . $customId;
+                if (is_dir($contactsIndexesDirectory) && !FullTextController::isDirEmpty($contactsIndexesDirectory)) {
+                    try {
+                        $index = Zend_Search_Lucene::open($contactsIndexesDirectory);
+                        $index->setFormatVersion(Zend_Search_Lucene::FORMAT_2_3);
+                        Zend_Search_Lucene_Analysis_Analyzer::setDefault(
+                            new Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive()
+                        );
+                    } catch (Exception $e) {
+                        echo $e->getMessage();
+                    }
+
+                    $term = new Zend_Search_Lucene_Index_Term($contactId, 'Idx');
+                    $terms = $index->termDocs($term);
+                    foreach ($terms as $value) {
+                        $index->delete($value);
+                    }
+                    $index->optimize();
+                }
+            }
+        }
     }
 }
