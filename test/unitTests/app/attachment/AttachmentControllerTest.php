@@ -21,6 +21,8 @@ class AttachmentControllerTest extends CourrierTestCase
 {
     private static ?int $originalAttachmentId = null;
     private static ?int $versionAttachmentId = null;
+    private static ?int $originalResponseProjectId = null;
+    private static ?int $signedAttachmentId = null;
 
     /**
      * @throws Exception
@@ -97,6 +99,41 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         self::$versionAttachmentId = $responseBody->id;
         $this->assertIsInt(self::$versionAttachmentId);
+
+        $args = [
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'response_project',
+            'chrono'      => 'MAARCH/2024D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        self::$originalResponseProjectId = $responseBody->id;
+        $this->assertIsInt(self::$originalResponseProjectId);
+
+        // Create signed version
+        $args = [
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'signed_response',
+            'chrono'      => 'MAARCH/2024D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
+            'originId'    => self::$originalResponseProjectId,
+            'status'      => 'TRA'
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        self::$signedAttachmentId = $responseBody->id;
+        $this->assertIsInt(self::$signedAttachmentId);
     }
 
     /**
@@ -735,6 +772,41 @@ class AttachmentControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
+    public function testSetInSendSignedAttachment()
+    {
+        $attachmentController = new AttachmentController();
+
+        $request = $this->createRequest('PUT');
+
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$originalResponseProjectId]
+        );
+
+        $response = json_decode((string)$response->getBody(), true);
+        $this->assertSame('success', $response['success']);
+
+        $GLOBALS['login'] = 'bbain';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$signedAttachmentId]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    /**
+     * @throws Exception
+     */
     public function testDelete()
     {
         $attachmentController = new AttachmentController();
@@ -743,6 +815,12 @@ class AttachmentControllerTest extends CourrierTestCase
         $request = $this->createRequest('DELETE');
 
         $response = $attachmentController->delete($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$signedAttachmentId]);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$originalResponseProjectId]);
         $this->assertSame(204, $response->getStatusCode());
 
         //  DELETE
