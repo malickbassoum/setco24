@@ -234,7 +234,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         $document = (new Document())
             ->setFileName($data['filename'])
-            ->setFileExtension($data['format']);
+            ->setFileExtension($data['format'])
+            ->setFingerprint($data['fingerprint'])
+        ;
 
         $checkExternalDocumentId = json_decode($data['external_id'], true);
         $externalDocumentId = null;

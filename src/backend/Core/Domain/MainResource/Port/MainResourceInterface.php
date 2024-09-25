@@ -46,6 +46,8 @@ interface MainResourceInterface
     public function getDocument(): Document;
     public function setDocument(Document $document): self;
     public function getFilename(): ?string;
+    public function getFingerprint(): ?string;
+
 
     /**
      * @return string|null

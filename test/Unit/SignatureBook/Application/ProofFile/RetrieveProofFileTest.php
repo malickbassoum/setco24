@@ -2,18 +2,32 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\ProofFile;
 
+use DateTimeImmutable;
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\MainResource\Domain\Integration;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
+use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurProofServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 
+use MaarchCourrier\Tests\Unit\SignatureBook\Spy\ProofFileConstructorServiceSpy;
+use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
 class RetrieveProofFileTest extends TestCase
@@ -25,6 +39,12 @@ class RetrieveProofFileTest extends TestCase
     private PrivilegeCheckerMock $privilegeCheckerMock;
     private RetrieveProofFile $retrieveProofFile;
 
+    private UserRepositoryMock $userRepositoryMock;
+    private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
+    private MainResourceRepositoryMock $mainResourceRepositoryMock;
+    private AttachmentRepositoryMock $attachmentRepositoryMock;
+    private ProofFileConstructorServiceSpy $proofFileConstructorServiceSpy;
+
     private int $resId = 100;
 
     protected function setUp(): void
@@ -34,6 +54,69 @@ class RetrieveProofFileTest extends TestCase
         $this->resourceToSignRepositoryMock = new ResourceToSignRepositoryMock();
         $this->maarchParapheurProofServiceMock = new MaarchParapheurProofServiceMock();
         $this->privilegeCheckerMock = new PrivilegeCheckerMock();
+        $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+        $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
+        $this->userRepositoryMock = new UserRepositoryMock();
+        $this->proofFileConstructorServiceSpy = new ProofFileConstructorServiceSpy();
+
+
+        $this->user = (new User())
+            ->setId(1);
+        $document = (new Document())
+            ->setFileName('the-file.pdf')
+            ->setFileExtension('pdf')
+            ->setFingerprint('123azertyuiop');
+        $integration = (new Integration())->setInSignatureBook(false);
+
+        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+            ->setResId(100)
+            ->setSubject('Courrier Test')
+            ->setTypist($this->user)
+            ->setChrono('MAARCH/2024/100')
+            ->setDocument($document)
+            ->setIntegration($integration)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setModificationDate(new DateTimeImmutable());
+
+        $this->attachmentRepositoryMock->attachment = (new Attachment())
+            ->setResId(1)
+            ->setTitle('Demande de document')
+            ->setChrono('MAARCH/2024/1')
+            ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+            ->setTypist($this->user)
+            ->setRelation(1)
+            ->setType((new AttachmentType())
+                ->setType('response_project')
+                ->setLabel('Projet de réponse')
+                ->setSignable(true))
+            ->setDocument($document)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setModificationDate(new DateTimeImmutable());
+
+        $listinstance = (new ListInstance())
+            ->setResId(100)
+            ->setSequence(1)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::VISA)
+            ->setRequestedSignature(true)
+            ->setProcessDate(new DateTimeImmutable())
+            ->setListInstanceId(1);
+        $listinstance2 = (new ListInstance())
+            ->setResId(100)
+            ->setSequence(2)
+            ->setItemId(10)
+            ->setItemType('user_id')
+            ->setSignatory(false)
+            ->setItemMode(Mode::SIGN)
+            ->setRequestedSignature(true)
+            ->setProcessDate(new DateTimeImmutable())
+            ->setListInstanceId(2);
+
+        $this->visaWorkflowRepositoryMock->fullWorkflow[] = $listinstance;
+        $this->visaWorkflowRepositoryMock->fullWorkflow[] = $listinstance2;
 
         $this->retrieveProofFile = new RetrieveProofFile(
             $this->currentUserInformationsMock,
@@ -41,6 +124,11 @@ class RetrieveProofFileTest extends TestCase
             $this->maarchParapheurProofServiceMock,
             $this->resourceToSignRepositoryMock,
             $this->signatureBookConfigRepositoryMock,
+            $this->visaWorkflowRepositoryMock,
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock,
+            $this->userRepositoryMock,
+            $this->proofFileConstructorServiceSpy
         );
 
         $this->privilegeCheckerMock->hasPrivilege = true;
@@ -99,11 +187,11 @@ class RetrieveProofFileTest extends TestCase
         $proofFile = $this->retrieveProofFile->execute($this->resId, false);
         $this->assertSame(
             $proofFile['encodedProofDocument'],
-            $this->maarchParapheurProofServiceMock->returnFromParapheur['encodedProofDocument']
+            base64_encode($this->proofFileConstructorServiceSpy->filecontentZip)
         );
         $this->assertSame(
             $proofFile['format'],
-            $this->maarchParapheurProofServiceMock->returnFromParapheur['format']
+            'zip'
         );
     }
 
@@ -112,11 +200,11 @@ class RetrieveProofFileTest extends TestCase
         $proofFile = $this->retrieveProofFile->execute($this->resId, true);
         $this->assertSame(
             $proofFile['encodedProofDocument'],
-            $this->maarchParapheurProofServiceMock->returnFromParapheur['encodedProofDocument']
+            base64_encode($this->proofFileConstructorServiceSpy->filecontentZip)
         );
         $this->assertSame(
             $proofFile['format'],
-            $this->maarchParapheurProofServiceMock->returnFromParapheur['format']
+            'zip'
         );
     }
 

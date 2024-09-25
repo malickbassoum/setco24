@@ -23,6 +23,7 @@ class Document
 {
     private string $fileName;
     private string $fileExtension;
+    private string $fingerprint;
 
     /**
      * @return string
@@ -59,6 +60,25 @@ class Document
     public function setFileExtension(string $fileExtension): Document
     {
         $this->fileExtension = $fileExtension;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getFingerprint(): string
+    {
+        return $this->fingerprint;
+    }
+
+    /**
+     * @param string $fingerprint
+     *
+     * @return Document
+     */
+    public function setFingerprint(string $fingerprint): Document
+    {
+        $this->fingerprint = $fingerprint;
         return $this;
     }
 }

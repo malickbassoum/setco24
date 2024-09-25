@@ -16,12 +16,17 @@ namespace MaarchCourrier\SignatureBook\Application\ProofFile;
 
 use Exception;
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
@@ -34,7 +39,12 @@ class RetrieveProofFile
         private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly SignatureBookProofServiceInterface $proofService,
         private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
-        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
+        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly ProofFileConstructorServiceInterface $proofFileConstructorService
     ) {
     }
 
@@ -93,6 +103,22 @@ class RetrieveProofFile
         $idParapheur = $infosDoc['internalParapheur'];
 
         $accessToken = $this->currentUser->generateNewToken();
-        return $this->proofService->retrieveProofFile($idParapheur, $accessToken);
+        $jsonContentApi = $this->proofService->retrieveProofFileFromApi($idParapheur, $accessToken, 'json');
+
+        $constructProofFile = new ConstructProofFile(
+            $this->visaWorkflowRepository,
+            $this->userRepository,
+            $this->proofFileConstructorService
+        );
+
+        $attachment = null;
+        if ($isAttachment) {
+            $attachment = $this->attachmentRepository->getAttachmentByResId($resId);
+            $mainDocument = $attachment->getMainResource();
+        } else {
+            $mainDocument = $this->mainResourceRepository->getMainResourceByResId($resId);
+        }
+
+        return $constructProofFile->execute($mainDocument, $attachment, $jsonContentApi);
     }
 }

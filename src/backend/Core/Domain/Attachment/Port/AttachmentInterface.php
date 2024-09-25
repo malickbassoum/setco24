@@ -75,6 +75,7 @@ interface AttachmentInterface
      * @return string|null
      */
     public function getFileFormat(): ?string;
+    public function getFingerprint(): ?string;
 
     /**
      * @return int|null

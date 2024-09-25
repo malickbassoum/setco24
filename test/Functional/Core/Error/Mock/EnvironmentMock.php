@@ -19,6 +19,7 @@ use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 class EnvironmentMock implements EnvironmentInterface
 {
     public bool $debug = false;
+    public string $tmpPath = '/tmp';
 
     public function isDebug(): bool
     {
@@ -31,5 +32,10 @@ class EnvironmentMock implements EnvironmentInterface
     public function isNewInternalParapheurEnabled(): bool
     {
         return true;
+    }
+
+    public function getTmpDir(): string
+    {
+        return $this->tmpPath;
     }
 }
