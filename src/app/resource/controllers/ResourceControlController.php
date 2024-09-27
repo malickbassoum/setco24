@@ -85,7 +85,7 @@ class ResourceControlController
         }
 
         if (!empty($body['templateId'])) {
-            $template = TemplateModel::getById($body['templateId']);
+            $template = TemplateModel::getById(['id' => $body['templateId']]);
             if (empty($template)) {
                 return ['errors' => 'Body templateId does not exist'];
             }

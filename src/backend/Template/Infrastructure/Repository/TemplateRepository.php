@@ -15,7 +15,7 @@ class TemplateRepository implements TemplateRepositoryInterface
      */
     public function getById($id): ?TemplateInterface
     {
-        $template = TemplateModel::getById($id);
+        $template = TemplateModel::getById(['id' => $id]);
 
         if (empty($template)) {
             return null;
