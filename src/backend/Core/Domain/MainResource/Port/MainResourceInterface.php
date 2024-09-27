@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Core\Domain\MainResource\Port;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
@@ -94,6 +95,10 @@ interface MainResourceInterface
     public function setModificationDate(DateTimeImmutable $date): self;
 
     public function getHasDigitalSignature(): ?bool;
+
+    public function getTemplate(): ?TemplateInterface;
+
+    public function setTemplate(?TemplateInterface $template): self;
 
     public function setSignaturePositions(?array $signature_positions);
 }
