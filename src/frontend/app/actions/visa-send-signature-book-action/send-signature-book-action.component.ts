@@ -17,6 +17,8 @@ import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.
 import { AppService } from '@service/app.service';
 import { SignaturePositionComponent } from '../send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { DatePositionInterface } from '@models/date-position.model';
 
 @Component({
     templateUrl: 'send-signature-book-action.component.html',
@@ -382,7 +384,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         });
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
-            tap((res: any) => {
+            tap((res: {signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[]}) => {
                 this.appVisaWorkflow.setPositionsWorkfow(resource, res);
             }),
             finalize(() => this.loading = false),
@@ -394,7 +396,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     }
 
     hasPositions(resource: any): boolean {
-        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: any) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
+        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: { resId: number, mainDocument: boolean }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 
 }

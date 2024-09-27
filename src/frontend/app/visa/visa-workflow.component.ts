@@ -16,6 +16,8 @@ import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { DatePositionInterface } from '@models/date-position.model';
 
 @Component({
     selector: 'app-visa-workflow',
@@ -706,7 +708,7 @@ export class VisaWorkflowComponent implements OnInit {
         return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
-    setPositionsWorkfow(resource: any, positions: any): void {
+    setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[] }): void {
         this.clearOldPositionsFromResource(resource);
 
         if (positions.signaturePositions !== undefined) {
@@ -721,8 +723,8 @@ export class VisaWorkflowComponent implements OnInit {
         }
     }
 
-    clearOldPositionsFromResource(resource: any): void {
-        this.visaWorkflow.items.forEach((user: any) => {
+    clearOldPositionsFromResource(resource: ResourceInterface): void {
+        this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
 
             if (user.signaturePositions === undefined) {
                 user.signaturePositions = [];
@@ -790,4 +792,11 @@ export class VisaWorkflowComponent implements OnInit {
             return this.visaTemplates.public;
         }
     }
+}
+
+export interface ResourceInterface {
+    resId: number;
+    chrono: string;
+    title: string;
+    mainDocument: boolean;
 }
