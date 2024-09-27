@@ -286,6 +286,7 @@ CREATE TABLE res_attachments
   fulltext_result character varying(10) DEFAULT NULL::character varying,
   external_id jsonb DEFAULT '{}',
   external_state jsonb DEFAULT '{}',
+  template_id INTEGER DEFAULT NULL,
   signature_positions jsonb default '[]',
   CONSTRAINT res_attachments_pkey PRIMARY KEY (res_id)
 )
@@ -958,6 +959,7 @@ CREATE TABLE res_letterbox
   linked_resources jsonb NOT NULL DEFAULT '[]',
   retention_frozen boolean DEFAULT FALSE NOT NULL,
   binding boolean,
+  template_id INTEGER DEFAULT NULL,
   signature_positions jsonb default '[]',
   CONSTRAINT res_letterbox_pkey PRIMARY KEY  (res_id)
 )
