@@ -28,6 +28,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -45,7 +46,8 @@ class ContinueCircuitActionFactory
 
         $userFactory = new UserFactory();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository);
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
         $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
         $updateWorkflowInSignatureBook = new UpdateWorkflowInSignatureBook(
             $signatureServiceConfigLoader,
@@ -54,7 +56,8 @@ class ContinueCircuitActionFactory
             $mainResourceRepository,
             new AttachmentRepository(
                 $userRepository,
-                $mainResourceRepository
+                $mainResourceRepository,
+                $templateRepository
             )
         );
 

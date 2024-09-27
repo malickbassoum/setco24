@@ -21,6 +21,7 @@ use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 
@@ -32,7 +33,7 @@ class SignatureBookActionPermissionCheckerFactory
             new BasketRepository(),
             new BasketClauseService(),
             new GroupRepository(),
-            new MainResourceRepository(new UserRepository()),
+            new MainResourceRepository(new UserRepository(), new TemplateRepository()),
             new VisaWorkflowRepository(new UserFactory()),
             new RedirectBasketRepository()
         );

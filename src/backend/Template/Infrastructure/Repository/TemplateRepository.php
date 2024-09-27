@@ -10,7 +10,6 @@ use Template\models\TemplateModel;
 
 class TemplateRepository implements TemplateRepositoryInterface
 {
-
     /**
      * @throws Exception
      */
