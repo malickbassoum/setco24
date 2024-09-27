@@ -112,6 +112,11 @@ export interface UserWorkflowInterface {
      * Signature modes : 'visa', 'sign'
      */
     signatureModes?: string[];
+
+    /**
+     * User order in workflow list
+     */
+    sequence?: number;
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -137,6 +142,7 @@ export class UserWorkflow implements UserWorkflowInterface {
     signaturePositions = [];
     datePositions = [];
     signatureModes = ['visa', 'sign'];
+    sequence?: number = null
 
     constructor(json: any = null) {
         if (json) {

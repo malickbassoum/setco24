@@ -11,7 +11,7 @@ import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
 import { ActionsService } from '../actions.service';
 import { Router } from '@angular/router';
 import { SessionStorageService } from '@service/session-storage.service';
-import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { AppService } from '@service/app.service';
@@ -53,7 +53,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     lastOneIsSign: boolean = true;
     lastOneMustBeSignatory: boolean = false;
     lockVisaCircuit: boolean;
-    visaWorkflowClone: UserWorkflow[];
+    visaWorkflowClone: UserWorkflowInterface[];
 
     canGoToNextRes: boolean = false;
     showToggle: boolean = false;
@@ -352,7 +352,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         return this.attachmentsList?.attachmentsClone.filter((attachment: any) => attachment.inSignatureBook).length;
     }
 
-    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true): void {
         if (state) {
             if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
                 this.resourcesToSign.push(

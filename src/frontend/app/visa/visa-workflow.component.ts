@@ -14,7 +14,7 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ActivatedRoute } from '@angular/router';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
-import { UserWorkflow } from '@models/user-workflow.model';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 
 @Component({
@@ -34,7 +34,7 @@ export class VisaWorkflowComponent implements OnInit {
     @Input() showListModels: boolean = true;
     @Input() showComment: boolean = true;
 
-    @Input() visaWorkflowFromAction: UserWorkflow[] = [];
+    @Input() visaWorkflowFromAction: UserWorkflowInterface[] = [];
 
     @Output() workflowUpdated = new EventEmitter<any>();
     @Output() refreshActionsList = new EventEmitter<boolean>();
@@ -126,6 +126,7 @@ export class VisaWorkflowComponent implements OnInit {
         if (event.previousContainer === event.container) {
             if (this.canManageUser(this.visaWorkflow.items[event.currentIndex], event.currentIndex)) {
                 moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+                this.setSequenceForWorkflowUsers();
                 this.checkWorkflowParameters(event.container.data);
                 this.workflowUpdated.emit(event.container.data);
             } else {
@@ -283,6 +284,7 @@ export class VisaWorkflowComponent implements OnInit {
                                     currentRole: this.getCurrentRole(element)
                                 });
                         });
+                        this.setSequenceForWorkflowUsers();
                         this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
                     }
                     this.hasHistory = data.hasHistory;
@@ -327,6 +329,7 @@ export class VisaWorkflowComponent implements OnInit {
                                 difflist_type: 'VISA_CIRCUIT'
                             });
                     });
+                    this.setSequenceForWorkflowUsers();
                     this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
                     this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.workflowUpdated.emit(this.visaWorkflow.items);
@@ -349,6 +352,7 @@ export class VisaWorkflowComponent implements OnInit {
 
     deleteItem(index: number) {
         this.visaWorkflow.items.splice(index, 1);
+        this.setSequenceForWorkflowUsers();
         this.checkWorkflowParameters(this.visaWorkflow.items);
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
@@ -473,6 +477,7 @@ export class VisaWorkflowComponent implements OnInit {
                     isValid: item.isValid,
                     currentRole: requestedSignature ? 'sign' : 'visa'
                 });
+                this.setSequenceForWorkflowUsers();
                 this.searchVisaSignUser.reset();
                 this.searchVisaSignUserInput.nativeElement.blur();
                 this.checkWorkflowParameters(this.visaWorkflow.items);
@@ -496,6 +501,7 @@ export class VisaWorkflowComponent implements OnInit {
                                 currentRole: itemTemplate.item_mode
                             }))
                         );
+                        this.setSequenceForWorkflowUsers();
                         this.searchVisaSignUserInput.nativeElement.blur();
                         this.checkWorkflowParameters(this.visaWorkflow.items);
                         this.workflowUpdated.emit(this.visaWorkflow.items);
@@ -698,6 +704,64 @@ export class VisaWorkflowComponent implements OnInit {
             return false;
         }
         return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
+    }
+
+    setPositionsWorkfow(resource: any, positions: any): void {
+        this.clearOldPositionsFromResource(resource);
+
+        if (positions.signaturePositions !== undefined) {
+            Object.keys(positions.signaturePositions).forEach(key => {
+                const objPos = {
+                    ...positions.signaturePositions[key],
+                    mainDocument : resource.mainDocument,
+                    resId: resource.resId
+                };
+                this.visaWorkflow.items[positions.signaturePositions[key].sequence].signaturePositions.push(objPos);
+            });
+        }
+    }
+
+    clearOldPositionsFromResource(resource: any): void {
+        this.visaWorkflow.items.forEach((user: any) => {
+
+            if (user.signaturePositions === undefined) {
+                user.signaturePositions = [];
+            } else {
+                const signaturePositionsToKeep = [];
+                user.signaturePositions.forEach((pos: any) => {
+                    if (pos.resId !== resource.resId && pos.mainDocument === resource.mainDocument) {
+                        signaturePositionsToKeep.push(pos);
+                    } else if (pos.mainDocument !== resource.mainDocument) {
+                        signaturePositionsToKeep.push(pos);
+                    }
+                });
+                user.signaturePositions = signaturePositionsToKeep;
+            }
+        });
+    }
+
+    setSequenceForWorkflowUsers(): void {
+        this.visaWorkflow.items.forEach((item: UserWorkflowInterface, index: number) => {
+            item.sequence = index;
+            if (!this.functions.empty(item.signaturePositions)) {
+                item.signaturePositions.forEach(position => {
+                    position.sequence = index;
+                });
+            }
+        });
+    }
+
+    getDocumentsFromPositions(): any[] {
+        const documents: any[] = [];
+        this.visaWorkflow.items.forEach((user: any) => {
+            user.signaturePositions?.forEach((element: any) => {
+                documents.push({
+                    resId: element.resId,
+                    mainDocument: element.mainDocument
+                });
+            });
+        });
+        return documents;
     }
 
     private _filter(value: string): string[] {

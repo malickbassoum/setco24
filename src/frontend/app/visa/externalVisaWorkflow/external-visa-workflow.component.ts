@@ -86,6 +86,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         if (event.previousContainer === event.container) {
             if (this.canMoveUserExtParaph(event)) {
                 moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+                this.setSequenceForWorkflowUsers();
             } else {
                 this.notify.error(this.translate.instant('lang.errorUserSignType'));
             }
@@ -141,6 +142,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                     }
                 })
             }
+            this.setSequenceForWorkflowUsers();
             this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
         }
         this.visaWorkflow.items.forEach((element: any, key: number) => {
@@ -179,6 +181,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 this.visaWorkflow.items.push(user);
                 this.getUserAvatar(externalId, key);
             });
+            this.setSequenceForWorkflowUsers();
             this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
             this.workflowUpdated.emit(this.visaWorkflow.items);
         }
@@ -293,6 +296,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 role: item.signatureModes[item.signatureModes.length - 1]
             };
             this.visaWorkflow.items.push(user);
+            this.setSequenceForWorkflowUsers();
             if (!this.isValidRole(this.visaWorkflow.items.length - 1, item.signatureModes[item.signatureModes.length - 1], item.signatureModes[item.signatureModes.length - 1])) {
                 this.visaWorkflow.items[this.visaWorkflow.items.length - 1].role = 'visa';
             }
@@ -401,6 +405,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                         } else {
                             this.visaWorkflow.items.push(user);
                         }
+                        this.setSequenceForWorkflowUsers();
                         this.workflowUpdated.emit(this.visaWorkflow.items);
                     }
                 })
@@ -410,6 +415,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
     updateVisaWorkflow(user: any) {
         this.visaWorkflow.items.push(user);
+        this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
 
@@ -506,6 +512,12 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
     getWorkflowTypeLabel(workflowType: string) {
         return this.workflowTypes.find((item: any) => item.id === workflowType).label;
+    }
+
+    setSequenceForWorkflowUsers(): void {
+        for (let i = 0; i < this.visaWorkflow.items.length; i++) {
+            this.visaWorkflow.items[i].sequence = i;
+        }
     }
 }
 
