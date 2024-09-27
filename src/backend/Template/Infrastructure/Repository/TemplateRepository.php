@@ -1,0 +1,30 @@
+<?php
+
+namespace MaarchCourrier\Template\Infrastructure\Repository;
+
+use Exception;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
+use MaarchCourrier\Template\Domain\Template;
+use Template\models\TemplateModel;
+
+class TemplateRepository implements TemplateRepositoryInterface
+{
+
+    /**
+     * @throws Exception
+     */
+    public function getById($id): ?TemplateInterface
+    {
+        $template = TemplateModel::getById($id);
+
+        if (empty($template)) {
+            return null;
+        }
+
+        return (new Template())
+            ->setId($template['template_id'])
+            ->setLabel($template['template_label'])
+            ->setType($template['template_type']);
+    }
+}

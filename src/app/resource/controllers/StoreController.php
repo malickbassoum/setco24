@@ -339,7 +339,8 @@ class StoreController
             'integrations'       => json_encode($integrations),
             'linked_resources'   => !empty($args['linkedResources']) ? json_encode($args['linkedResources']) : '[]',
             'external_id'        => $externalId,
-            'creation_date'      => 'CURRENT_TIMESTAMP'
+            'creation_date'      => 'CURRENT_TIMESTAMP',
+            'template_id'        => $args['templateId'] ?? null
         ];
 
         return $preparedData;
@@ -493,6 +494,9 @@ class StoreController
                 }
             }
             $preparedData['custom_fields'] = json_encode($args['customFields']);
+        }
+        if (!empty($args['templateId'])) {
+            $preparedData['template_id'] = $args['templateId'];
         }
 
         return $preparedData;

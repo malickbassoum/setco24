@@ -21,6 +21,7 @@ use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
@@ -34,7 +35,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
      * @param UserRepositoryInterface $userRepository
      */
     public function __construct(
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly TemplateRepositoryInterface $templateRepository
     ) {
     }
 
@@ -91,6 +93,9 @@ class MainResourceRepository implements MainResourceRepositoryInterface
                 (int)$checkExternalDocumentId['internalParapheur'] : null;
         }
 
+        $template = (!empty($resource['template_id'])) ?
+            $this->templateRepository->getById((int)$resource['template_id']) : null;
+
         return (new MainResource())
             ->setResId($resId)
             ->setSubject($resource['subject'])
@@ -104,6 +109,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
+            ->setTemplate($template)
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? []);
     }
 
