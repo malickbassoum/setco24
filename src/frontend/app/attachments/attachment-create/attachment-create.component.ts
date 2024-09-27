@@ -282,7 +282,7 @@ export class AttachmentCreateComponent implements OnInit {
                 validationDate: element.validationDate.value !== '' ? element.validationDate.value : null,
                 encodedFile: element.encodedFile.value,
                 format: element.format.value,
-                templateId: element.format.templateId.value
+                templateId: element.templateId.value
             });
         });
 
