@@ -141,7 +141,8 @@ export class AttachmentCreateComponent implements OnInit {
                         type: new UntypedFormControl({ value: this.defaultType, disabled: false }, [Validators.required]),
                         validationDate: new UntypedFormControl({ value: '', disabled: false }),
                         format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
-                        encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required])
+                        encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
+                        templateId: new UntypedFormControl({ value: null, disabled: false })
                     });
                     setTimeout(() => {
                         this.getAttachType(this.defaultType, 0);
@@ -280,7 +281,8 @@ export class AttachmentCreateComponent implements OnInit {
                 recipientType: element.recipient.value.length > 0 ? element.recipient.value[0].type : null,
                 validationDate: element.validationDate.value !== '' ? element.validationDate.value : null,
                 encodedFile: element.encodedFile.value,
-                format: element.format.value
+                format: element.format.value,
+                templateId: element.format.templateId.value
             });
         });
 
@@ -288,11 +290,13 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     onSubmit(mode: string = 'default') {
+        const templateId: number = this.appDocumentViewer.toArray()[this.indexTab].templateId;
         this.appDocumentViewer.toArray()[this.indexTab].getFile().pipe(
             distinctUntilChanged(),
             tap((data) => {
                 this.attachments[this.indexTab].encodedFile.setValue(data.content);
                 this.attachments[this.indexTab].format.setValue(data.format);
+                this.attachments[this.indexTab].templateId.setValue(templateId);
             }),
             tap(async () => {
                 if (this.isValid()) {
@@ -437,7 +441,8 @@ export class AttachmentCreateComponent implements OnInit {
             type: new UntypedFormControl({ value: 'response_project', disabled: false }, [Validators.required]),
             validationDate: new UntypedFormControl({ value: null, disabled: false }),
             encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
-            format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required])
+            format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
+            templateId: new UntypedFormControl({ value: null, disabled: false }),
         });
         this.attachFormGroup.push(new UntypedFormGroup(this.attachments[this.attachments.length - 1]));
         setTimeout(() => {

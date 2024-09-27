@@ -183,6 +183,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     formatdatas['encodedFile'] = data.content;
                     formatdatas['format'] = data.format;
+                    formatdatas['templateId'] = this.appDocumentViewer.templateId;
 
                     this.isMailing = !this.functions.empty(formatdatas.recipients) && formatdatas.recipients.length > 0 && this.currentIndexingModel.category === 'outgoing' && formatdatas['encodedFile'] === null;
 

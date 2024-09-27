@@ -189,6 +189,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     downloadingProof: boolean = false;
 
+    templateId: number = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -941,6 +943,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             filter((data: string) => data === 'ok'),
             tap(() => {
                 this.launchEditTemplate(templateId);
+                this.templateId = templateId;
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -1281,6 +1284,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         this.templateListForm.reset();
         this.editInProgress = false;
         this.isDocModified = false;
+        this.templateId = null;
     }
 
     setEditor() {
