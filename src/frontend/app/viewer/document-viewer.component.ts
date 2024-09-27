@@ -635,6 +635,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             src: null
         };
         this.docToUploadValue = '';
+        this.templateId = null;
         this.triggerEvent.emit('cleanFile');
     }
 
@@ -1280,11 +1281,13 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    closeEditor() {
+    closeEditor(isSaveEvent: boolean = false) {
         this.templateListForm.reset();
         this.editInProgress = false;
         this.isDocModified = false;
-        this.templateId = null;
+        if (!isSaveEvent) {
+            this.templateId = null;
+        }
     }
 
     setEditor() {
@@ -1317,7 +1320,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 }),
                 exhaustMap((data) => this.http.put(`../rest/resources/${this.resId}?onlyDocument=true`, data)),
                 tap(() => {
-                    this.closeEditor();
+                    this.closeEditor(true);
                     this.authService.catchEvent().subscribe((res: string) => {
                         if (res === 'login') {
                             this.logoutTrigger = true;
@@ -1380,7 +1383,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
-                    this.closeEditor();
+                    this.closeEditor(true);
                     resolve(true);
                 }),
                 finalize(() => this.loading = false),
