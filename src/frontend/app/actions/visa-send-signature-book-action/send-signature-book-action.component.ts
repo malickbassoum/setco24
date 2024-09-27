@@ -4,17 +4,19 @@ import { NotificationService } from '@service/notification/notification.service'
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
+import { tap, finalize, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
 import { ActionsService } from '../actions.service';
 import { Router } from '@angular/router';
 import { SessionStorageService } from '@service/session-storage.service';
-import { UserWorkflow } from '@models/user-workflow.model';
+import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { AppService } from '@service/app.service';
+import { SignaturePositionComponent } from '../send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
 @Component({
     templateUrl: 'send-signature-book-action.component.html',
@@ -35,6 +37,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     resourcesMailing: any[] = [];
     resourcesError: any[] = [];
+    resourcesToSign: any[] = [];
 
     noResourceToProcess: boolean = null;
 
@@ -55,6 +58,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     canGoToNextRes: boolean = false;
     showToggle: boolean = false;
     inLocalStorage: boolean = false;
+    mainDocumentSigned: boolean = false;
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -65,7 +69,8 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         public route: Router,
         private notify: NotificationService,
         public appService: AppService,
-        private sessionStorage: SessionStorageService
+        private sessionStorage: SessionStorageService,
+        public dialog: MatDialog,
     ) { }
 
     async ngAfterViewInit(): Promise<void> {
@@ -74,6 +79,20 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             this.checkSignatureBookInIndexingPage();
         }
         this.initVisaWorkflow();
+        if (this.data.resource.integrations.inSignatureBook) {
+            this.http.get(`../rest/resources/${this.data.resource.resId}/versionsInformations`).pipe(
+                tap((data: any) => {
+                    this.mainDocumentSigned = data.SIGN.length !== 0;
+                    if (!this.mainDocumentSigned) {
+                        this.toggleDocToSign(true, this.data.resource, true);
+                    }
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        }
         this.showToggle = this.data.additionalInfo.showToggle;
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
@@ -249,6 +268,12 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         }
 
                         this.lockVisaCircuit = data.lockVisaCircuit;
+
+                        this.resourcesMailing.forEach((element: any) => {
+                            if (this.resourcesToSign.find((resource: any) => resource.resId === element.resId) === undefined) {
+                                this.toggleDocToSign(true, element, false);
+                            }
+                        });
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -267,6 +292,9 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             tap(async () => {
                 this.data.resource.integrations[integrationId] = !this.data.resource.integrations[integrationId];
                 await this.checkSignatureBook();
+                if (!this.mainDocumentSigned) {
+                    this.toggleDocToSign(this.data.resource.integrations[integrationId], this.data.resource, true);
+                }
                 setTimeout(async () => {
                     if (this.appVisaWorkflow?.emptyWorkflow()) {
                         await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]).then(async () => {
@@ -284,10 +312,22 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         ).subscribe();
     }
 
-    async afterAttachmentToggle(): Promise<void> {
+    async afterAttachmentToggle(data: {id: string, attachments: any[]}): Promise<void> {
         await this.checkSignatureBook();
         this.loadWorkflowEntity();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
+        if (data.id === 'setInSignatureBook') {
+            this.resourcesToSign = [];
+            this.loading = true;
+            if (this.data.resource.integrations.inSignatureBook) {
+                this.toggleDocToSign(true, this.data.resource, true);
+            }
+            const signableAttachments: any[] = data.attachments.filter((attachment: any) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
+            signableAttachments.forEach((attachment: any) => {
+                this.toggleDocToSign(true, attachment, false);
+            });
+            this.loading = false;
+        }
     }
 
     isValidAction(): boolean {
@@ -311,4 +351,50 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     getIntegratedAttachmentsLength(): number {
         return this.attachmentsList?.attachmentsClone.filter((attachment: any) => attachment.inSignatureBook).length;
     }
+
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
+        if (state) {
+            if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
+                this.resourcesToSign.push(
+                    {
+                        resId: document.resId,
+                        chrono: document.chrono,
+                        title: document.subject ?? document.title,
+                        mainDocument: mainDocument,
+                    });
+            }
+        } else {
+            const index = this.resourcesToSign.map((item: any) => `${item.resId}_${item.mainDocument}`).indexOf(`${document.resId}_${mainDocument}`);
+            this.resourcesToSign.splice(index, 1);
+        }
+    }
+
+    openSignaturePosition(resource: any): void {
+        const dialogRef = this.dialog.open(SignaturePositionComponent, {
+            height: '99vh',
+            panelClass: 'maarch-modal',
+            disableClose: true,
+            data: {
+                resource: resource,
+                workflow: this.appVisaWorkflow.getWorkflow().filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date)),
+                isInternalParaph: true
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((res: any) => !this.functions.empty(res)),
+            tap((res: any) => {
+                this.appVisaWorkflow.setPositionsWorkfow(resource, res);
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
+
+    hasPositions(resource: any): boolean {
+        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: any) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
+    }
+
 }

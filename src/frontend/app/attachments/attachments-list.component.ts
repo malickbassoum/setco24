@@ -146,6 +146,7 @@ export class AttachmentsListComponent implements OnInit {
                         if (this.isModal) {
                             this.setTaget('inSignatureBook');
                         }
+                        this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
                     }),
                     finalize(() => this.loading = false),
                     catchError((err: any) => {

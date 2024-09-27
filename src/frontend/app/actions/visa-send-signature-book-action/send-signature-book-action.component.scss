@@ -148,3 +148,25 @@
     float: right;
     left: 15px;
 }
+
+.manage-signatures-positions {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    justify-items: center;
+}
+
+.noPosition {
+    opacity: 0.3;
+}
+
+.position {
+    color: var(--maarch-color-success)
+}
+
+.manage-signatures-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px
+}
