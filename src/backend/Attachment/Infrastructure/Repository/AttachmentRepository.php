@@ -26,18 +26,21 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
     /**
-     * @param UserRepositoryInterface $userRepository
-     * @param MainResourceRepositoryInterface $mainResourceRepository
+     * @param  UserRepositoryInterface  $userRepository
+     * @param  MainResourceRepositoryInterface  $mainResourceRepository
+     * @param  TemplateRepositoryInterface  $templateRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
-        private readonly MainResourceRepositoryInterface $mainResourceRepository
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly TemplateRepositoryInterface $templateRepository
     ) {
     }
 
@@ -246,6 +249,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
         }
 
+        $template = (!empty($resource['template_id'])) ?
+            $this->templateRepository->getById($data['template_id']) : null;
+
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -264,6 +270,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setVersion($data['relation'])
             ->setCreationDate(new DateTimeImmutable($data['creation_date']))
             ->setModificationDate(new DateTimeImmutable($data['modification_date']))
+            ->setTemplate($template)
             ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? []);
     }
 

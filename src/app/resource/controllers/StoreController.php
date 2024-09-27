@@ -201,7 +201,6 @@ class StoreController
     /**
      * @param array $args
      * @return array
-     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
@@ -586,7 +585,8 @@ class StoreController
             'signatory_user_serial_id' => !empty($args['signatory_user_serial_id'])
                 ? $args['signatory_user_serial_id']
                 : null,
-            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'template_id'              => $args['templateId'] ?? null,
+            'signature_positions'      => json_encode($args['signature_positions'] ?? [])
         ];
 
         return $preparedData;
