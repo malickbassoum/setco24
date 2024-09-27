@@ -44,6 +44,7 @@ use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
+use Template\models\TemplateModel;
 use User\models\UserModel;
 use Entity\models\ListInstanceModel;
 
@@ -1605,6 +1606,8 @@ class AttachmentController
             return ['errors' => 'Body title number of characters must be between 1 and 255 characters)'];
         } elseif (isset($body['status']) && !in_array($body['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
             return ['errors' => 'Body status can only be A_TRA, TRA or SEND_MASS'];
+        } elseif (!empty($body['templateId']) && !Validator::intVal()->validate($body['templateId'])) {
+            return ['errors' => 'Body templateId is not an integer'];
         }
 
         if (!ResController::hasRightByResId(['resId' => [$body['resIdMaster']], 'userId' => $GLOBALS['id']])) {
@@ -1615,6 +1618,13 @@ class AttachmentController
         $attachmentsTypes = array_column($attachmentsTypes, 'type_id', 'type_id');
         if (empty($attachmentsTypes[$body['type']])) {
             return ['errors' => 'Body type does not exist'];
+        }
+
+        if (!empty($body['templateId'])) {
+            $template = TemplateModel::getById($body['templateId']);
+            if (empty($template)) {
+                return ['errors' => 'Body templateId does not exist'];
+            }
         }
 
         $control = ResourceControlController::controlFileData(['body' => $body]);
