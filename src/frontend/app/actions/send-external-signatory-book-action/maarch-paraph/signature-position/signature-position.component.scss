@@ -183,3 +183,12 @@
       opacity: 1;
     }
   }
+
+  .current-user {
+    background-color: var(--maarch-color-primary-opacity-10);
+  }
+
+  .user-role {
+    font-size: 14px;
+    opacity: 0.5;
+  }

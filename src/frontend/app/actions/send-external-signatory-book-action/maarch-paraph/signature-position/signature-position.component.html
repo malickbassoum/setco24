@@ -7,18 +7,20 @@
         <div style="display: flex;height: 100%;flex-direction:column">
             <nav mat-tab-nav-bar *ngIf="!loading" class="workflowList">
                 <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
-                    [active]="currentUser === i">
+                    [active]="currentUser === i"
+                    [class.current-user]="currentUser === i">
                     <div>
-                        <i class="fas" [class.fa-pen-nib]="user.requested_signature"
-                            [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}}
+                        <i class="fas"
+                            [class.fa-pen-nib]="user.requested_signature"
+                            [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}} - <i class="user-role">{{ getUserRole(user) }}</i>
                     </div>
                     <div>
                         <mat-chip-list>
                             <ng-container *ngFor="let sign of signList">
-                                <mat-chip *ngIf="sign.sequence === i" color="primary"
+                                <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
                                     style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
                                     (click)="goToSignUserPage(i,sign.page)"
-                                    [selected]="currentUser === i && currentPage === sign.page">
+                                    [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
                                     {{'lang.page' | translate}}
                                     {{sign.page}}
                                 </mat-chip>
@@ -40,28 +42,39 @@
                 <div id="myBounds" #myBounds style="position: absolute;"
                     [style.width.px]="workingAreaWidth" [style.height.px]="workingAreaHeight">
                     <ng-container *ngFor="let sign of signList;let indexSign=index;">
-                        <div *ngIf="sign.page === currentPage" [class.signDisabled]="currentUser!==sign.sequence"
+                        <div *ngIf="sign.page === currentPage" [class.signDisabled]="data.workflow[currentUser]?.sequence !== sign.sequence"
+                            class="signature"
+                            [id]="sign.sequence"
                             [position]="{x: (sign.positionX*workingAreaWidth)/100, y:(sign.positionY*workingAreaHeight)/100}"
-                            [style.width.%]="25" [ngDraggable]="currentUser===sign.sequence"
-                            (endOffset)="moveSign($event);" [preventDefaultEvent]="false" [bounds]="myBounds"
-                            [inBounds]="true" class="signature"
-                            (click)="currentUser !== sign.sequence ? goToSignUserPage(sign.sequence, currentPage) : false">
+                            [style.width.%]="25"
+                            [ngDraggable]="data.workflow[currentUser]?.sequence === sign.sequence"
+                            (endOffset)="moveSign($event);" [preventDefaultEvent]="false"
+                            [bounds]="myBounds"
+                            [inBounds]="true"
+                            (click)="data.workflow[currentUser]?.sequence !== sign.sequence ? goToSignUserPage(sign.sequence, currentPage) : false">
                             <button style="position: absolute;top: -40px;right: 0px;" mat-icon-button color="warn"
-                                [title]="'lang.delete' | translate" (click)="deleteSign(indexSign)">
+                                [title]="'lang.delete' | translate"
+                                (click)="deleteSign(indexSign)">
                                 <mat-icon class="fa fa-trash-alt"></mat-icon>
                             </button>
-                            <span class="signUserName">{{getUserName(sign.sequence)}}</span>
+                            <span class="signUserName">{{getUserName(currentUser)}}</span>
                             {{'lang.signature' | translate | uppercase}}
                         </div>
                     </ng-container>
                     <ng-container *ngFor="let date of dateList;let indexSign=index;">
                         <div *ngIf="date.page === currentPage" [class.signDisabled]="currentUser!==date.sequence"
-                            [position]="{x: (date.positionX*workingAreaWidth)/100, y:(date.positionY*workingAreaHeight)/100}"
-                            [ngDraggable]="currentUser===date.sequence && !resizing" (endOffset)="moveDate($event);"
-                            [preventDefaultEvent]="false" [bounds]="myBounds" [inBounds]="true" class="dateBlock"
+                            ngResizable
+                            class="dateBlock"
+                            [position]="{x: (date.positionX*workingAreaWidth)/100, y: (date.positionY*workingAreaHeight)/100}"
+                            [ngDraggable]="currentUser === date.sequence && !resizing"
+                            [preventDefaultEvent]="false"
+                            [bounds]="myBounds"
+                            [inBounds]="true"
                             [style.width.%]="date.width" [style.height.%]="date.height"
+                            [rzAspectRatio]="true"
+                            (rzStart)="resizing=true"
+                            (endOffset)="moveDate($event);"
                             (click)="$event.stopPropagation();currentUser !== date.sequence ? goToSignUserPage(date.sequence, currentPage) : false"
-                            ngResizable [rzAspectRatio]="true" (rzStart)="resizing=true"
                             (rzStop)="onResizeDateStop($event, indexSign);resizing=false;">
                             <div style="position: absolute;top: -40px;right: 0px;">
                                 <button mat-icon-button color="primary" [matMenuTriggerFor]="menu">
@@ -80,17 +93,29 @@
                         </div>
                     </ng-container>
                 </div>
-                <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
-                    [matMenuTriggerFor]="actionPosMenu"
-                    [disabled]="!emptySign() && !emptyDate()">
-                    <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
-                </button>
-                <mat-menu #actionPosMenu="matMenu">
-                    <button mat-menu-item [disabled]="!emptyDate() || data.workflow[this.currentUser].item_id === null || !externalSignatoryBookManagerService.canAddDateBlock()"
-                        (click)="initDateBlock()">{{'lang.addDateBlock' | translate}}</button>
-                    <button mat-menu-item [disabled]="!emptySign()"
-                        (click)="initSign()">{{'lang.addSignaturePosition' | translate}}</button>
-                </mat-menu>
+                <ng-container *ngIf="!loading">
+                    <ng-container *ngIf="data?.isInternalParaph; else elseTemplate">
+                        <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
+                            (click)="initSign()"
+                            [disabled]="userHasSignature()"
+                            [title]="'lang.addSignaturePosition' | translate">
+                            <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
+                        </button>
+                    </ng-container>
+                    <ng-template #elseTemplate>
+                        <button *ngIf="!loading" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
+                            [matMenuTriggerFor]="actionPosMenu"
+                            [disabled]="!emptySign() && !emptyDate()">
+                            <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
+                        </button>
+                        <mat-menu #actionPosMenu="matMenu">
+                            <button mat-menu-item [disabled]="!emptyDate() || data.workflow[this.currentUser].item_id === null || !externalSignatoryBookManagerService.canAddDateBlock()"
+                                (click)="initDateBlock()">{{'lang.addDateBlock' | translate}}</button>
+                            <button mat-menu-item [disabled]="!emptySign()"
+                                (click)="initSign()">{{'lang.addSignaturePosition' | translate}}</button>
+                        </mat-menu>
+                    </ng-template>
+                </ng-container>
                 <img class="img-content" [src]="imgContent" (load)="imgLoaded()" />
             </div>
         </div>
@@ -104,7 +129,7 @@
                 <mat-icon class="fa fa-chevron-right" style="height:auto"></mat-icon>
             </button>
         </ng-container>
-        <section class="page-info">
+        <section *ngIf="!loading" class="page-info">
             <div class="page-info-doc">{{data.resource.title}}</div>
             <div class="page-info-page"  [matMenuTriggerFor]="menuPage">
                 {{'lang.page' | translate}} {{ currentPage }} / {{ pages.length }}</div>
@@ -118,6 +143,6 @@
     <div mat-dialog-actions class="actions">
         <button mat-raised-button mat-button color="primary" [disabled]="loading"
             (click)="onSubmit()">{{'lang.validate' | translate}}</button>
-        <button mat-raised-button mat-button [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+        <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>
 </div>
