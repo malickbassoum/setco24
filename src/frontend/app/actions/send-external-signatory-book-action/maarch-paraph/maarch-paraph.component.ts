@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
-import { SignaturePositionComponent } from './signature-position/signature-position.component';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
 import { catchError, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';

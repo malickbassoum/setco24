@@ -3,22 +3,23 @@ import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
-import { NoteEditorComponent } from '../../notes/note-editor.component';
+import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import { tap, finalize, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
-import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
-import { ActionsService } from '../actions.service';
+import { VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
+import { ActionsService } from '@appRoot/actions/actions.service';
 import { Router } from '@angular/router';
 import { SessionStorageService } from '@service/session-storage.service';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { AppService } from '@service/app.service';
-import { SignaturePositionComponent } from '../send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DatePositionInterface } from '@models/date-position.model';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 
 @Component({
     templateUrl: 'send-signature-book-action.component.html',
@@ -69,10 +70,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         public dialogRef: MatDialogRef<SendSignatureBookActionComponent>,
         public functions: FunctionsService,
         public route: Router,
-        private notify: NotificationService,
         public appService: AppService,
-        private sessionStorage: SessionStorageService,
         public dialog: MatDialog,
+        public signatureBookService: SignatureBookService,
+        private sessionStorage: SessionStorageService,
+        private notify: NotificationService,
     ) { }
 
     async ngAfterViewInit(): Promise<void> {

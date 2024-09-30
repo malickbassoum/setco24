@@ -50,7 +50,7 @@
                 <app-visa-workflow *ngIf="!noResourceToProcess"
                        [adminMode]="true" [visaWorkflowFromAction]="visaWorkflowClone" #appVisaWorkflow [lockVisaCircuit] = "lockVisaCircuit">
                 </app-visa-workflow>
-                <div *ngIf="data.resIds.length === 1 && resourcesToSign.length > 0"
+                <div *ngIf="signatureBookService.config.isNewInternalParaph && data.resIds.length === 1 && resourcesToSign.length > 0"
                     class="manage-signatures-positions">
                     <button mat-button
                         class="manage-signatures-btn"
