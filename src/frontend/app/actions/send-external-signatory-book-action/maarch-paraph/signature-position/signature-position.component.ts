@@ -126,6 +126,7 @@ export class SignaturePositionComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -208,8 +209,8 @@ export class SignaturePositionComponent implements OnInit {
         this.currentUser = workflowIndex;
     }
 
-    getUserName(workflowIndex: number): string {
-        return this.data.workflow[workflowIndex]?.labelToDisplay;
+    getUserName(sequence: number): string {
+        return this.data.workflow.find((user: UserWorkflowInterface) => user.sequence === sequence)?.labelToDisplay;
     }
 
     goToSignUserPage(workflowIndex: number, page: number): void {

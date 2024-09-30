@@ -57,7 +57,7 @@
                                 (click)="deleteSign(indexSign)">
                                 <mat-icon class="fa fa-trash-alt"></mat-icon>
                             </button>
-                            <span class="signUserName">{{getUserName(currentUser)}}</span>
+                            <span class="signUserName">{{getUserName(sign.sequence)}}</span>
                             {{'lang.signature' | translate | uppercase}}
                         </div>
                     </ng-container>
