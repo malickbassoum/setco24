@@ -11,6 +11,8 @@ class ResControllerTest extends CourrierTestCase
 {
     private int $connectedUser;
     private array $body = [];
+    private ?int $mainResourceId = null;
+
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
@@ -56,7 +58,9 @@ class ResControllerTest extends CourrierTestCase
         $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
-        $this->assertIsInt($responseBody->id);
+        $this->assertIsInt($responseBody->resId);
+
+        $this->mainResourceId = $responseBody->resId;
     }
 
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
