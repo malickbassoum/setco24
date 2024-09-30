@@ -1,0 +1,88 @@
+<?php
+
+namespace MaarchCourrier\Tests\Functional\Resource\Infrastructure\Controller;
+
+use MaarchCourrier\Tests\CourrierTestCase;
+use Resource\controllers\ResController;
+use Resource\models\ResModel;
+use SrcCore\http\Response;
+
+class ResControllerTest extends CourrierTestCase
+{
+    private int $connectedUser;
+    private array $body = [];
+    protected function setUp(): void
+    {
+        $this->connectAsUser('mmanfred');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $this->body = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'chrono'           => true,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 103,
+            'destination'      => 4,
+            'subject'          => 'Breaking News : Superman is alive - PHP unit',
+            'typist'           => $this->connectedUser,
+            'priority'         => 'poiuytre1357nbvc',
+            'senders'          => [['type' => 'user', 'id' => 19]],
+            'integrations'     => ['inSignatureBook' => true]
+        ];
+    }
+
+    protected function tearDown(): void
+    {
+        if (!empty($this->mainResourceId)) {
+            ResModel::delete(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
+        }
+    }
+
+    public function testCanCreateResourceWithTemplateIdLink(): void
+    {
+        $this->body['templateId'] = 1040;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+
+        $resController = new ResController();
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertIsInt($responseBody->id);
+    }
+
+    public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
+    {
+        $this->body['templateId'] = 'toto';
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+
+        $resController = new ResController();
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame("Body templateId is not an integer", $responseBody->errors);
+    }
+
+    public function testCannotCreateResourceIfTemplateIdNotExists(): void
+    {
+        $this->body['templateId'] = 99999999;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+
+        $resController = new ResController();
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame("Body templateId does not exist", $responseBody->errors);
+    }
+}
