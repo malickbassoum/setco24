@@ -6,12 +6,27 @@ use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
 
 class ResControllerTest extends CourrierTestCase
 {
     private int $connectedUser;
     private array $body = [];
     private ?int $mainResourceId = null;
+
+    private static int $idSeqResourceBeforeTest = 0;
+    private static int $idSeqAttachmentBeforeTest = 0;
+
+    public static function setUpBeforeClass(): void
+    {
+        self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['res_id_mlb_seq']) - 1;
+        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['res_attachment_res_id_seq']) - 1;
+    }
+    public static function tearDownAfterClass(): void
+    {
+        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+    }
 
     protected function setUp(): void
     {
