@@ -4,6 +4,7 @@ namespace Attachment\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
+use Convert\models\AdrModel;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -26,16 +27,16 @@ class AttachmentControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqAdrLetterboxBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_letterbox_id_seq']) - 1;
+        //self::$idSeqAdrLetterboxBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_letterbox_id_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
-        self::$idSeqAdrAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_attachments_id_seq']) - 1;
+        //self::$idSeqAdrAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_attachments_id_seq']) - 1;
     }
     public static function tearDownAfterClass(): void
     {
         DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
-        DatabaseModel::updateSequence(['id' => 'adr_letterbox_id_seq', 'value' => self::$idSeqAdrLetterboxBeforeTest]);
-        DatabaseModel::updateSequence(['id' => 'adr_attachments_id_seq', 'value' => self::$idSeqAdrAttachmentBeforeTest]);
+        //DatabaseModel::updateSequence(['id' => 'adr_letterbox_id_seq', 'value' => self::$idSeqAdrLetterboxBeforeTest]);
+        //DatabaseModel::updateSequence(['id' => 'adr_attachments_id_seq', 'value' => self::$idSeqAdrAttachmentBeforeTest]);
     }
 
     protected function setUp(): void
@@ -64,10 +65,12 @@ class AttachmentControllerTest extends CourrierTestCase
     {
         if (!empty($this->mainResourceId)) {
             ResModel::delete(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
+            AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
         if (!empty($this->attachmentId)) {
             AttachmentModel::delete(['where' => ['res_id = ?'], 'data' => [$this->attachmentId]]);
+            AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$this->attachmentId]]);
         }
     }
 
