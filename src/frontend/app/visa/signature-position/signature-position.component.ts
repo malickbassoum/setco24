@@ -8,6 +8,9 @@ import { NotificationService } from '@service/notification/notification.service'
 import { DateOptionModalComponent } from './dateOption/date-option-modal.component';
 import { FunctionsService } from '@service/functions.service';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { DatePositionInterface } from '@models/date-position.model';
 
 @Component({
     templateUrl: 'signature-position.component.html',
@@ -22,21 +25,21 @@ export class SignaturePositionComponent implements OnInit {
 
     currentUser: number = 0;
     currentPage: number = null;
-    currentSignature: any = {
+    currentSignature: { positionX: number, positionY: number } = {
         positionX: 0,
         positionY: 0
     };
 
     workingAreaWidth: number = 0;
     workingAreaHeight: number = 0;
-    formatList: any[] = [
+    formatList: string[] = [
         'dd/MM/y',
         'dd-MM-y',
         'dd.MM.y',
         'd MMM y',
         'd MMMM y',
     ];
-    datefonts: any[] = [
+    datefonts: string[] = [
         'Arial',
         'Verdana',
         'Helvetica',
@@ -53,10 +56,9 @@ export class SignaturePositionComponent implements OnInit {
         'Times New Roman': 15,
         'Courier New': 13
     };
-    signList: any[] = [];
-    dateList: any[] = [];
+    signList: SignaturePositionInterface[] = [];
+    dateList: DatePositionInterface[] = [];
 
-    pdfContent: any = null;
     imgContent: any = null;
 
     today: Date = new Date();
@@ -71,7 +73,7 @@ export class SignaturePositionComponent implements OnInit {
         public dialogRef: MatDialogRef<SignaturePositionComponent>,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService,
         private notify: NotificationService,
-        private functions: FunctionsService
+        public functions: FunctionsService
     ) { }
 
     ngOnInit(): void {
@@ -80,12 +82,12 @@ export class SignaturePositionComponent implements OnInit {
         this.getAllUnits();
     }
 
-    getAllUnits() {
-        this.data.workflow.forEach((user: any, index: number) => {
+    getAllUnits(): void {
+        this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
             if (user.signaturePositions?.length > 0) {
                 this.signList = this.signList.concat(user.signaturePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
                     ...pos,
-                    sequence : index
+                    sequence : user.sequence
                 })));
             }
             if (user.datePositions?.length > 0) {
@@ -97,20 +99,22 @@ export class SignaturePositionComponent implements OnInit {
         });
     }
 
-    onSubmit() {
+    onSubmit(): void {
         this.dialogRef.close(this.formatData());
     }
 
-    getPageAttachment() {
+    getPageAttachment(): void {
         if (this.data.resource.mainDocument) {
             this.http.get(`../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`).pipe(
                 tap((data: any) => {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
                     this.getImageDimensions(this.imgContent);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -120,9 +124,11 @@ export class SignaturePositionComponent implements OnInit {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
                     this.getImageDimensions(this.imgContent);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
@@ -137,41 +143,40 @@ export class SignaturePositionComponent implements OnInit {
         };
         if (document.getElementsByClassName('signatureContainer')[0] !== undefined) {
             img.src = imgContent;
-            document.getElementsByClassName('signatureContainer')[0].scrollTop = 0;
         }
     }
 
-    moveSign(event: any) {
+    moveSign(event: any): void {
         const percentx = (event.x * 100) / this.workingAreaWidth;
         const percenty = (event.y * 100) / this.workingAreaHeight;
-        this.signList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage)[0].positionX = percentx;
-        this.signList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage)[0].positionY = percenty;
+        this.signList.filter((item: SignaturePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionX = percentx;
+        this.signList.filter((item: SignaturePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionY = percenty;
     }
 
-    moveDate(event: any) {
+    moveDate(event: any): void {
         const percentx = (event.x * 100) / this.workingAreaWidth;
         const percenty = (event.y * 100) / this.workingAreaHeight;
-        this.dateList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage)[0].positionX = percentx;
-        this.dateList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage)[0].positionY = percenty;
+        this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionX = percentx;
+        this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionY = percenty;
     }
 
-    onResizeDateStop(event: any, index: number) {
+    onResizeDateStop(event: any, index: number): void {
         this.dateList[index].height = (event.size.height * 100) / this.workingAreaHeight;
         this.dateList[index].width = (event.size.width * 100) / this.workingAreaWidth;
     }
 
-    emptySign() {
-        return this.signList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage).length === 0;
+    emptySign(): boolean {
+        return this.signList.filter((item: SignaturePositionInterface) => item.sequence === this.data.workflow[this.currentUser]?.sequence && item.page === this.currentPage).length === 0;
     }
 
-    emptyDate() {
-        return this.dateList.filter((item: any) => item.sequence === this.currentUser && item.page === this.currentPage).length === 0;
+    emptyDate(): boolean {
+        return this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage).length === 0;
     }
 
-    initSign() {
+    initSign(): void {
         this.signList.push(
             {
-                sequence: this.currentUser,
+                sequence: this.data.workflow[this.currentUser].sequence,
                 page: this.currentPage,
                 positionX: 0,
                 positionY: 0
@@ -180,10 +185,10 @@ export class SignaturePositionComponent implements OnInit {
         document.getElementsByClassName('signatureContainer')[0].scrollTo(0, 0);
     }
 
-    initDateBlock() {
+    initDateBlock(): void {
         this.dateList.push(
             {
-                sequence: this.currentUser,
+                sequence: this.data.workflow[this.currentUser].sequence,
                 page: this.currentPage,
                 font: 'Arial',
                 size: 15,
@@ -199,46 +204,50 @@ export class SignaturePositionComponent implements OnInit {
     }
 
     getUserSignPosPage(workflowIndex: number) {
-        return this.signList.filter((item: any) => item.sequence === workflowIndex);
+        return this.signList.filter((item: SignaturePositionInterface) => item.sequence === workflowIndex);
     }
 
-    selectUser(workflowIndex: number) {
+    selectUser(workflowIndex: number): void {
         this.currentUser = workflowIndex;
     }
 
-    getUserName(workflowIndex: number) {
-        return this.data.workflow[workflowIndex].labelToDisplay;
+    getUserName(sequence: number): string {
+        return this.data.workflow.find((user: UserWorkflowInterface) => user.sequence === sequence)?.labelToDisplay;
     }
 
-    goToSignUserPage(workflowIndex: number, page: number) {
+    goToSignUserPage(workflowIndex: number, page: number): void {
+        this.loading = true;
         this.currentUser = workflowIndex;
         this.currentPage = page;
         this.getPageAttachment();
+        document.getElementsByClassName('signatureContainer')[0].scrollTop = 0;
+        this.loading = false;
+
     }
 
-    imgLoaded() {
+    imgLoaded(): void {
         this.loading = false;
     }
 
-    deleteSign(index: number) {
+    deleteSign(index: number): void {
         this.signList.splice(index, 1);
     }
 
-    deleteDate(index: number) {
+    deleteDate(index: number): void {
         this.dateList.splice(index, 1);
     }
 
-    formatData() {
-        const objToSend: any = {
+    formatData(): { signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[] } {
+        const objToSend: { signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[] } = {
             signaturePositions: [],
             datePositions: []
         };
-        this.data.workflow.forEach((element: any, index: number) => {
-            if (this.signList.filter((item: any) => item.sequence === index).length > 0) {
-                objToSend['signaturePositions'] = objToSend['signaturePositions'].concat(this.signList.filter((item: any) => item.sequence === index));
+        this.data.workflow.forEach((element: UserWorkflowInterface) => {
+            if (this.signList.filter((item: SignaturePositionInterface) => item.sequence === element.sequence).length > 0) {
+                objToSend['signaturePositions'] = objToSend['signaturePositions'].concat(this.signList.filter((item: SignaturePositionInterface) => item.sequence === element.sequence));
             }
-            if (this.dateList.filter((item: any) => item.sequence === index).length > 0) {
-                objToSend['datePositions'] = objToSend['datePositions'].concat(this.dateList.filter((item: any) => item.sequence === index));
+            if (this.dateList.filter((item: DatePositionInterface) => item.sequence === element.sequence).length > 0) {
+                objToSend['datePositions'] = objToSend['datePositions'].concat(this.dateList.filter((item: DatePositionInterface) => item.sequence === element.sequence));
             }
         });
         return objToSend;
@@ -250,15 +259,15 @@ export class SignaturePositionComponent implements OnInit {
         return allList;
     }
 
-    hasSign(userSequence: number, page: number) {
-        return this.signList.filter((item: any) => item.sequence === userSequence && item.page === page).length > 0;
+    hasSign(userSequence: number, page: number): boolean {
+        return this.signList.filter((item: SignaturePositionInterface) => item.sequence === userSequence && item.page === page).length > 0;
     }
 
-    hasDate(userSequence: number, page: number) {
-        return this.dateList.filter((item: any) => item.sequence === userSequence && item.page === page).length > 0;
+    hasDate(userSequence: number, page: number): boolean {
+        return this.dateList.filter((item: DatePositionInterface) => item.sequence === userSequence && item.page === page).length > 0;
     }
 
-    openDateSettings(index: number) {
+    openDateSettings(index: number): void {
         const dialogRef = this.dialog.open(DateOptionModalComponent, {
             panelClass: 'maarch-modal',
             // disableClose: true,
@@ -277,5 +286,18 @@ export class SignaturePositionComponent implements OnInit {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    userHasSignature(): boolean {
+        const currentUserSequence: number = this.data.workflow[this.currentUser]?.sequence
+        return this.signList.filter((sign: SignaturePositionInterface) => sign.sequence === currentUserSequence).length > 0;
+    }
+
+    getUserRole(user: { role: string, currentRole: string }): string {
+        let role: string = user.role ?? user.currentRole;
+        if (['visa', 'sign'].indexOf(role) > -1) {
+            role = `${role}User`;
+        }
+        return this.translate.instant('lang.' + role);
     }
 }

@@ -50,6 +50,34 @@
                 <app-visa-workflow *ngIf="!noResourceToProcess"
                        [adminMode]="true" [visaWorkflowFromAction]="visaWorkflowClone" #appVisaWorkflow [lockVisaCircuit] = "lockVisaCircuit">
                 </app-visa-workflow>
+                <div *ngIf="signatureBookService.config.isNewInternalParaph && data.resIds.length === 1 && resourcesToSign.length > 0"
+                    class="manage-signatures-positions">
+                    <button mat-button
+                        class="manage-signatures-btn"
+                        color="primary"
+                        type="button"
+                        [matMenuTriggerFor]="menu" [disabled]="loading || !isValidAction()">
+                        <mat-icon class="fas fa-compress-arrows-alt" color="primary"></mat-icon>
+                        <span> {{'lang.manageSignaturesPositions' | translate}} </span>
+                    </button>
+                    <mat-menu #menu="matMenu" class="docToSignTemplateMenu">
+                        <button mat-menu-item *ngFor="let resource of resourcesToSign"
+                            style="font-size:12px;"
+                            [title]="resource.title"
+                            (click)="openSignaturePosition(resource)">
+                            <mat-icon
+                                style="height: auto;"
+                                class="fas fa-compress-arrows-alt"
+                                [class.position]="hasPositions(resource)"
+                                [class.noPosition]="!hasPositions(resource)"
+                            >
+                            </mat-icon>
+                            <span>
+                                <span color="primary">{{resource.chrono}}</span>&nbsp;- {{resource.title}}
+                            </span>
+                        </button>
+                    </mat-menu>
+                </div>
                 <div *ngIf="!noResourceToProcess" style="padding-top: 10px;">
                     <app-note-editor #noteEditor [resIds]="data.resIds"></app-note-editor>
                     <div *ngIf="showToggle" class="row" style="margin: 10px 0px 10px 0px;">
@@ -71,7 +99,7 @@
                 <app-attachments-list #attachmentsList
                     [isModal]="true"
                     [resId]="data.resIds[0]"
-                    (afterActionAttachment)="afterAttachmentToggle()">
+                    (afterActionAttachment)="afterAttachmentToggle($event)">
                 </app-attachments-list>
             </mat-sidenav>
         </mat-sidenav-container>

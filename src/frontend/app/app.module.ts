@@ -54,8 +54,8 @@ import { UpdateDepartureDateActionComponent } from './actions/update-departure-d
 import { SendExternalSignatoryBookActionComponent } from './actions/send-external-signatory-book-action/send-external-signatory-book-action.component';
 import { SendExternalNoteBookActionComponent } from './actions/send-external-note-book-action/send-external-note-book-action.component';
 import { MaarchParaphComponent } from './actions/send-external-signatory-book-action/maarch-paraph/maarch-paraph.component';
-import { SignaturePositionComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
-import { DateOptionModalComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/dateOption/date-option-modal.component';
+import { SignaturePositionComponent } from './visa/signature-position/signature-position.component';
+import { DateOptionModalComponent } from './visa/signature-position/dateOption/date-option-modal.component';
 import { IParaphComponent } from './actions/send-external-signatory-book-action/i-paraph/i-paraph.component';
 import { IxbusParaphComponent } from './actions/send-external-signatory-book-action/ixbus-paraph/ixbus-paraph.component';
 import { FastParaphComponent } from './actions/send-external-signatory-book-action/fast-paraph/fast-paraph.component';
