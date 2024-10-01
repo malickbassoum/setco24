@@ -3,6 +3,8 @@ export interface SignaturePositionInterface {
     page: number;
     positionX: number;
     positionY: number;
+    mainDocument?: boolean;
+    resId?: number;
 }
 
 export class SignaturePosition implements SignaturePositionInterface {
@@ -10,4 +12,6 @@ export class SignaturePosition implements SignaturePositionInterface {
     page: number = null;
     positionX: number = null;
     positionY: number = null;
+    mainDocument?: boolean = false;
+    resId?: number = null;
 }

@@ -8,7 +8,7 @@
             <nav mat-tab-nav-bar *ngIf="!loading" class="workflowList">
                 <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
                     [active]="currentUser === i"
-                    [class.current-user]="currentUser === i">
+                    [class.current-user]="currentUser === i" [title]="user.labelToDisplay">
                     <div>
                         <i class="fas"
                             [class.fa-pen-nib]="user.requested_signature"
@@ -95,7 +95,7 @@
                 </div>
                 <ng-container *ngIf="!loading">
                     <ng-container *ngIf="data?.isInternalParaph; else elseTemplate">
-                        <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
+                        <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
                             (click)="initSign()"
                             [disabled]="userHasSignature()"
                             [title]="'lang.addSignaturePosition' | translate">
@@ -141,8 +141,20 @@
     </div>
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button mat-button color="primary" [disabled]="loading"
-            (click)="onSubmit()">{{'lang.validate' | translate}}</button>
-        <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+        <button mat-raised-button
+            mat-button
+            color="primary"
+            name="validate"
+            [disabled]="loading"
+            (click)="onSubmit()">
+            {{'lang.validate' | translate}}
+        </button>
+        <button name="cancel"
+            mat-raised-button
+            mat-button
+            [disabled]="loading"
+            [mat-dialog-close]="">
+            {{'lang.cancel' | translate}}
+        </button>
     </div>
 </div>

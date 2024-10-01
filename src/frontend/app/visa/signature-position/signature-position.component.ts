@@ -59,7 +59,6 @@ export class SignaturePositionComponent implements OnInit {
     signList: SignaturePositionInterface[] = [];
     dateList: DatePositionInterface[] = [];
 
-    pdfContent: any = null;
     imgContent: any = null;
 
     today: Date = new Date();
@@ -81,6 +80,7 @@ export class SignaturePositionComponent implements OnInit {
         this.currentPage = 1;
         this.getPageAttachment();
         this.getAllUnits();
+        this.loading = false;
     }
 
     getAllUnits(): void {
@@ -114,6 +114,7 @@ export class SignaturePositionComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     return of(false);
                 })
             ).subscribe();
