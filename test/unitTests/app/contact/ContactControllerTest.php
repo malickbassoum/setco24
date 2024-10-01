@@ -782,6 +782,13 @@ class ContactControllerTest extends CourrierTestCase
 
         $contactController = new ContactController();
 
+        echo "Récupération du document : " . self::$resId . "\n";
+        $request = $this->createRequest('GET');
+
+        $response     = $resController->getById($request, new Response(), ['resId' => self::$resId]);
+        $responseBody = json_decode((string)$response->getBody());
+        echo print_r($responseBody,true);
+
         //  GET
         $request = $this->createRequest('GET');
 
