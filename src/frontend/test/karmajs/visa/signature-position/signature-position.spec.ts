@@ -104,7 +104,7 @@ describe('SignaturePositionComponent', () => {
             const activeTab = nativeElement.querySelector('.mat-tab-label-active');
 
             expect(activeTab.title).toEqual('Barbara BAIN');
-            expect(activeTab.querySelector('.user-role').innerHTML).toEqual('Signataire');
+            expect(activeTab.querySelector('.user-role').innerHTML).toEqual('- Signataire');
 
             const validateBtn = nativeElement.querySelector('button[name=validate]');
             const cancelBtn = nativeElement.querySelector('button[name=cancel]');
