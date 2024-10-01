@@ -70,6 +70,7 @@ class AttachmentControllerTest extends CourrierTestCase
         }
 
         if (!empty($this->attachmentId)) {
+            echo "Suppression de la PJ " . $this->attachmentId . "\n";
             AttachmentModel::delete(['where' => ['res_id = ?'], 'data' => [$this->attachmentId]]);
             AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$this->attachmentId]]);
         }
@@ -83,7 +84,8 @@ class AttachmentControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-
+        echo "creationPJ : ";
+        echo print_r($responseBody,true);
         $this->assertIsInt($responseBody->id);
 
         $this->attachmentId = $responseBody->id;
