@@ -33,6 +33,11 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     private ?int $mainResourceId;
     private ?array $attachmentIds = [];
 
+    public static function setUpBeforeClass(): void
+    {
+        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 99]);
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 0]);
+    }
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
