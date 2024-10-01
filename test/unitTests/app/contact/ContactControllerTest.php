@@ -768,14 +768,12 @@ class ContactControllerTest extends CourrierTestCase
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
-
+        echo print_r($argsMailNew, true);
 
         $response     = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
-        echo print_r($responseBody,true);
         $this->assertIsInt($responseBody['resId']);
         self::$resId = $responseBody['resId'];
-        echo self::$resId . "\n";
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
@@ -794,7 +792,7 @@ class ContactControllerTest extends CourrierTestCase
         $response = $contactController->getByResId($fullRequest, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
-        echo print_r($responseBody,true);
+        echo print_r($responseBody, true);
 
         $this->assertIsArray($responseBody['contacts']);
         $this->assertNotEmpty($responseBody['contacts']);
