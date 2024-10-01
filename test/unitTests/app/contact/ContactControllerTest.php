@@ -768,26 +768,16 @@ class ContactControllerTest extends CourrierTestCase
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
-        echo print_r($argsMailNew, true);
 
         $response     = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['resId']);
-        self::$resId = $responseBody['resId'];
-        echo "Document créé : " . self::$resId . "\n";
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $contactController = new ContactController();
-
-        echo "Récupération du document : " . self::$resId . "\n";
-        $request = $this->createRequest('GET');
-
-        $response     = $resController->getById($request, new Response(), ['resId' => self::$resId]);
-        $responseBody = json_decode((string)$response->getBody());
-        echo print_r($responseBody,true);
 
         //  GET
         $request = $this->createRequest('GET');
@@ -797,11 +787,9 @@ class ContactControllerTest extends CourrierTestCase
             'type' => 'senders'
         ];
         $fullRequest = $request->withQueryParams($queryParams);
-        echo "Récupération des contacts de : " . self::$resId . "\n";
         $response = $contactController->getByResId($fullRequest, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
-        echo print_r($responseBody, true);
 
         $this->assertIsArray($responseBody['contacts']);
         $this->assertNotEmpty($responseBody['contacts']);
