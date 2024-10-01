@@ -96,6 +96,8 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+        echo "test1";
+        echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
         //Not signable and in signature book
@@ -106,6 +108,8 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+        echo "test2";
+        echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
         //Signable and not in signature book
@@ -117,6 +121,9 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+        echo "test3";
+        echo print_r($responseBody,true);
+
         $this->attachmentIds[] = $responseBody->id;
     }
 
@@ -171,7 +178,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->createMainResource($encodedFile);
         $mainResourceId = $this->mainResourceId;
 
-            //create attachments
+        //create attachments
         $this->createAttachments($mainResourceId, $encodedFile);
 
         //create workflow visa for resource
@@ -194,6 +201,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
 
         //Assert
+        echo print_r($responseBody->resourcesToSign,true);
         $this->assertNotEmpty($responseBody->resourcesToSign);
         $this->assertSame(2, count($responseBody->resourcesToSign));
         $this->assertSame(100, $responseBody->resourcesToSign[0]->resId);
