@@ -29,10 +29,13 @@ class AttachmentControllerTest extends CourrierTestCase
     }
     public static function tearDownAfterClass(): void
     {
-        $sequenceResId = (!empty(self::$idSeqResourceBeforeTest)) ? self::$idSeqResourceBeforeTest : 100;
-        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => $sequenceResId]);
-        $sequenceAttachment = (!empty(self::$idSeqAttachmentBeforeTest)) ? self::$idSeqAttachmentBeforeTest : 1;
-        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => $sequenceAttachment]);
+        if (!empty(self::$idSeqResourceBeforeTest)) {
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        }
+
+        if (!empty(self::$idSeqAttachmentBeforeTest)) {
+            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+        }
     }
 
     protected function setUp(): void

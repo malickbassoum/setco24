@@ -16,19 +16,17 @@ class ResControllerTest extends CourrierTestCase
     private ?int $mainResourceId = null;
 
     private static int $idSeqResourceBeforeTest = 0;
-    private static int $idSeqAttachmentBeforeTest = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
     }
+
     public static function tearDownAfterClass(): void
     {
-        $sequenceResId = (!empty(self::$idSeqResourceBeforeTest)) ? self::$idSeqResourceBeforeTest : 100;
-        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => $sequenceResId]);
-        $sequenceAttachment = (!empty(self::$idSeqAttachmentBeforeTest)) ? self::$idSeqAttachmentBeforeTest : 1;
-        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => $sequenceAttachment]);
+        if (!empty(self::$idSeqResourceBeforeTest)) {
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        }
     }
 
     protected function setUp(): void
