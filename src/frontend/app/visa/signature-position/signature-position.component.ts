@@ -80,7 +80,6 @@ export class SignaturePositionComponent implements OnInit {
         this.currentPage = 1;
         this.getPageAttachment();
         this.getAllUnits();
-        this.loading = false;
     }
 
     getAllUnits(): void {
@@ -111,6 +110,7 @@ export class SignaturePositionComponent implements OnInit {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
                     this.getImageDimensions(this.imgContent);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
@@ -124,6 +124,7 @@ export class SignaturePositionComponent implements OnInit {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
                     this.getImageDimensions(this.imgContent);
+                    this.loading = false;
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
