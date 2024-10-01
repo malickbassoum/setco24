@@ -774,6 +774,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['resId']);
         self::$resId = $responseBody['resId'];
+        echo "Document créé : " . self::$resId . "\n";
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
@@ -789,6 +790,7 @@ class ContactControllerTest extends CourrierTestCase
             'type' => 'senders'
         ];
         $fullRequest = $request->withQueryParams($queryParams);
+        echo "Récupération des contacts de : " . self::$resId . "\n";
         $response = $contactController->getByResId($fullRequest, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
