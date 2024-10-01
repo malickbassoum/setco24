@@ -19,17 +19,23 @@ class AttachmentControllerTest extends CourrierTestCase
     private ?int $attachmentId = null;
 
     private static int $idSeqResourceBeforeTest = 0;
+    private static int $idSeqAdrLetterboxBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
+    private static int $idSeqAdrAttachmentBeforeTest = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
+        self::$idSeqAdrLetterboxBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_letterbox_id_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
+        self::$idSeqAdrAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'adr_attachments_id_seq']) - 1;
     }
     public static function tearDownAfterClass(): void
     {
         DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+        DatabaseModel::updateSequence(['id' => 'adr_letterbox_id_seq', 'value' => self::$idSeqAdrLetterboxBeforeTest]);
+        DatabaseModel::updateSequence(['id' => 'adr_attachments_id_seq', 'value' => self::$idSeqAdrAttachmentBeforeTest]);
     }
 
     protected function setUp(): void
