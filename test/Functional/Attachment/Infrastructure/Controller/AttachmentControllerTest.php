@@ -33,12 +33,8 @@ class AttachmentControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         }
 
-        if (!empty(self::$idSeqAttachmentBeforeTest)) {
-            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
-        } else {
-            $returnSequence = DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 0]);
-            echo "returnSequence : " . $returnSequence . "\n";
-        }
+        $resetAttachmentIdSeq = (!empty(self::$idSeqAttachmentBeforeTest)) ? self::$idSeqAttachmentBeforeTest : 0;
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => $resetAttachmentIdSeq]);
     }
 
     protected function setUp(): void
