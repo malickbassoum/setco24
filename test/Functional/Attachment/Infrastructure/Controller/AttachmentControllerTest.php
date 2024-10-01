@@ -26,7 +26,6 @@ class AttachmentControllerTest extends CourrierTestCase
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
-        echo "Current idSeqAttachment : " . self::$idSeqAttachmentBeforeTest . "\n";
     }
     public static function tearDownAfterClass(): void
     {
@@ -37,7 +36,8 @@ class AttachmentControllerTest extends CourrierTestCase
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
         } else {
-            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 0]);
+            $returnSequence = DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 0]);
+            echo "returnSequence : " . $returnSequence . "\n";
         }
     }
 
