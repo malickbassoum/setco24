@@ -772,6 +772,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $response     = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
+        print_r($responseBody,true);
         $this->assertIsInt($responseBody['resId']);
         self::$resId = $responseBody['resId'];
 
