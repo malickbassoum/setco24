@@ -25,6 +25,7 @@ use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
 
 class RetrieveSignatureBookControllerTest extends CourrierTestCase
 {
@@ -32,6 +33,11 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     private ?int $mainResourceId;
     private ?array $attachmentIds = [];
 
+    public static function setUpBeforeClass(): void
+    {
+        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 100]);
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1]);
+    }
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
@@ -96,7 +102,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo "test1";
         echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
@@ -108,7 +113,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo "test2";
         echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
@@ -121,7 +125,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo "test3";
         echo print_r($responseBody,true);
 
         $this->attachmentIds[] = $responseBody->id;
