@@ -78,8 +78,14 @@ export class SignaturePositionComponent implements OnInit {
 
     ngOnInit(): void {
         this.currentPage = 1;
-        this.getPageAttachment();
-        this.getAllUnits();
+        if (this.data?.template) {
+            if (this.data.template.creationMode) {
+                this.geTtemplateDocViewContent(this.data.template.templateDocView);
+            }
+        } else {
+            this.getPageAttachment();
+            this.getAllUnits();
+        }
     }
 
     getAllUnits(): void {
@@ -299,5 +305,48 @@ export class SignaturePositionComponent implements OnInit {
             role = `${role}User`;
         }
         return this.translate.instant('lang.' + role);
+    }
+
+    addSignUser(): void {
+        this.data.workflow.push({
+            sequence: this.data.workflow.length,
+            labelToDisplay: `Signataire #${this.data.workflow.length + 1}`,
+            currentRole: "sign",
+            signaturePositions: []
+        });
+    }
+
+    deleteSignUser(userIndex: number): void {
+        const sequence: number = this.data.workflow[userIndex].sequence;
+        const sign: SignaturePositionInterface = this.signList.find((sign: SignaturePositionInterface) => sign.sequence === sequence);
+        if (sign !== undefined) {
+            const index: number = this.signList.indexOf(sign);
+            this.signList.splice(index, 1);
+        }
+        this.data.workflow.splice(userIndex, 1);
+
+
+        (this.data.workflow as UserWorkflowInterface[]).forEach((user: UserWorkflowInterface, index: number) => {
+            user.sequence = index;
+            user.labelToDisplay = `Signataire #${index + 1}`;
+        });
+
+        this.signList.forEach((sign: SignaturePositionInterface, index: number) => {
+            sign.sequence = index;
+        });
+    }
+
+    geTtemplateDocViewContent(src: string): void {
+        this.http.get(`../rest/template/thumbnail/${this.currentPage}`, { params: { base64: src } }).pipe(
+            tap((data: any) => {
+                console.debug(data);
+                this.loading = false;
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                this.loading = false;
+                return of(false);
+            })
+        )
     }
 }

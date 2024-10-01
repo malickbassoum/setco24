@@ -2898,5 +2898,7 @@
     "DeleteSubstituteInSignatoryBookFailed": "La délégation d'utilisateur n'a pas pu être retirée dans le parapheur interne",
     "adminFolders": "Dossiers",
     "adminFoldersDesc": "Administration de l'affichage des listes de résultats des dossiers",
-    "folderAdministration": "Administration des dossiers"
+    "folderAdministration": "Administration des dossiers",
+    "manageSignaturePosition": "Gérer les pré positionnement des griffes",
+    "addSignUser": "Ajouter un signataire"
 }

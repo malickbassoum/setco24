@@ -7,7 +7,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_L
 import { MatSidenav } from '@angular/material/sidenav';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
-import { filter, tap, catchError, exhaustMap } from 'rxjs/operators';
+import { filter, tap, catchError, exhaustMap, finalize } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { of } from 'rxjs';
 import { TemplateFileEditorModalComponent } from './templateFileEditorModal/template-file-editor-modal.component';
@@ -16,6 +16,7 @@ import { AlertComponent } from '../../../plugins/modal/alert.component';
 import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.component';
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
 
 declare let tinymce: any;
 
@@ -456,6 +457,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => !this.functionsService.empty(data)),
             tap((data: any) => {
+                this.loading = true;
                 if (this.template.target === 'acknowledgementReceipt') {
                     this.template.file.paper.name = this.selectedModelFile;
                     this.template.file.paper.format = params.extension;
@@ -467,9 +469,11 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                 }
                 this.getViewTemplateFile();
                 this.mustEditFile = false;
+                this.loading = false;
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
+                this.loading = false;
                 return of(false);
             })
         ).subscribe();
@@ -735,6 +739,45 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
             this.options = {};
         }
         this.options[id] = value;
+    }
+
+    openSignaturePosition(): void {
+        const dialogRef = this.dialog.open(SignaturePositionComponent, {
+            height: '99vh',
+            width: '56vw',
+            panelClass: 'maarch-modal',
+            disableClose: true,
+            data: {
+                resource: {
+                    templateDocView: this.templateDocView,
+                    creationMode: this.creationMode
+                },
+                workflow: [
+                    {
+                        sequence: 0,
+                        labelToDisplay: 'Signataire #1',
+                        currentRole: 'sign',
+                        signaturePositions: [{
+                            sequence: 0,
+                            page: 1,
+                            positionX: 0,
+                            positionY: 0,
+                        }]
+                    },
+                ]
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((res: any) => !this.functionsService.empty(res)),
+            tap((data: any) => {
+                console.debug('data', data);
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     ngOnDestroy() {

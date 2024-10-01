@@ -5,14 +5,58 @@
             <mat-spinner style="margin:auto;"></mat-spinner>
         </div>
         <div style="display: flex;height: 100%;flex-direction:column">
+            <!-- <mat-tab-group #pjList style="width: 100%;" [(selectedIndex)]="currentUser" *ngIf="!loading">
+                <mat-tab *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)">
+                    <ng-template mat-tab-label>
+                        <div>
+                            <i class="fas"
+                                [class.fa-pen-nib]="user.requested_signature"
+                                [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}} - <i class="user-role">{{ getUserRole(user) }}</i>&nbsp;
+                                <button mat-icon-button *ngIf="data?.isTemplate && data.workflow.length > 1" color="warn"
+                                    [title]="'lang.delAttachment' | translate" (click)="$event.stopPropagation(); deleteSignUser(i)">
+                                    <mat-icon class="fa fa-minus"></mat-icon>
+                                </button>
+                        </div>
+                        <div>
+                            <mat-chip-list>
+                                <ng-container *ngFor="let sign of signList">
+                                    <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
+                                        style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
+                                        (click)="goToSignUserPage(i,sign.page)"
+                                        [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
+                                        {{'lang.page' | translate}}
+                                        {{sign.page}}
+                                    </mat-chip>
+                                </ng-container>
+                                <ng-container *ngFor="let date of dateList">
+                                    <mat-chip *ngIf="!hasSign(i, date.page) && date.sequence === i" color="primary"
+                                        style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px; cursor: pointer;"
+                                        (click)="goToSignUserPage(i,date.page)"
+                                        [selected]="currentUser === i && currentPage === date.page">
+                                        {{'lang.page' | translate}}
+                                        {{date.page}}
+                                    </mat-chip>
+                                </ng-container>
+                            </mat-chip-list>
+                        </div>
+                    </ng-template>
+                </mat-tab>
+            </mat-tab-group> -->
             <nav mat-tab-nav-bar *ngIf="!loading" class="workflowList">
                 <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
                     [active]="currentUser === i"
                     [class.current-user]="currentUser === i" [title]="user.labelToDisplay">
-                    <div>
-                        <i class="fas"
+                    <div class="user-label">
+                        <mat-icon class="fas"
                             [class.fa-pen-nib]="user.requested_signature"
-                            [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}} - <i class="user-role">{{ getUserRole(user) }}</i>
+                            [class.fa-check-double]="!user.requested_signature"></mat-icon>&nbsp;{{user.labelToDisplay}} <i *ngIf="!data?.template" class="user-role">- {{ getUserRole(user) }}</i>
+                        <button *ngIf="data?.template && data.workflow.length > 1"
+                            mat-icon-button
+                            color="warn"
+                            [title]="'lang.delAttachment' | translate"
+                            (click)="$event.stopPropagation(); deleteSignUser(i)">
+                            <mat-icon class="fa fa-minus"></mat-icon>
+                        </button>
                     </div>
                     <div>
                         <mat-chip-list>
@@ -94,12 +138,18 @@
                     </ng-container>
                 </div>
                 <ng-container *ngIf="!loading">
-                    <ng-container *ngIf="data?.isInternalParaph; else elseTemplate">
+                    <ng-container *ngIf="data?.isInternalParaph || data?.template; else elseTemplate">
                         <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
                             (click)="initSign()"
                             [disabled]="userHasSignature()"
                             [title]="'lang.addSignaturePosition' | translate">
                             <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
+                        </button>
+
+                        <button *ngIf="data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 60px;margin-left: 10px;"
+                            (click)="addSignUser()"
+                            [title]="'lang.addSignUser' | translate">
+                            <mat-icon class="fas fa-user-plus" style="height: auto"></mat-icon>
                         </button>
                     </ng-container>
                     <ng-template #elseTemplate>

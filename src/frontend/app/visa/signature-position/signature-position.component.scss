@@ -188,7 +188,14 @@
     background-color: var(--maarch-color-primary-opacity-10);
   }
 
-  .user-role {
+.user-role {
     font-size: 14px;
     opacity: 0.5;
-  }
+}
+
+.user-label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
