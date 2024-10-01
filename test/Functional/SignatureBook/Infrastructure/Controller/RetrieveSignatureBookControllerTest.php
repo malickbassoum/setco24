@@ -16,6 +16,7 @@ namespace Functional\SignatureBook\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
+use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
@@ -47,10 +48,20 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
-            ResModel::delete(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
+            DatabaseModel::delete([
+                'table' => 'res_letterbox',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
         if (!empty($this->attachmentIds)) {
-            AttachmentModel::delete(['where' => ['res_id in (?)'], 'data' => [$this->attachmentIds]]);
+            DatabaseModel::delete([
+                'table' => 'res_attachments',
+                'where' => ['res_id in (?)'],
+                'data'  => [$this->attachmentIds]
+            ]);
+            AdrModel::deleteAttachmentAdr(['where' => ['res_id in (?)'], 'data' => [$this->attachmentIds]]);
         }
     }
 
@@ -102,7 +113,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
         //Not signable and in signature book
@@ -113,7 +123,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo print_r($responseBody,true);
         $this->attachmentIds[] = $responseBody->id;
 
         //Signable and not in signature book
@@ -125,7 +134,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo print_r($responseBody,true);
 
         $this->attachmentIds[] = $responseBody->id;
     }
@@ -204,7 +212,6 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
 
         //Assert
-        echo print_r($responseBody->resourcesToSign,true);
         $this->assertNotEmpty($responseBody->resourcesToSign);
         $this->assertSame(2, count($responseBody->resourcesToSign));
         $this->assertSame(100, $responseBody->resourcesToSign[0]->resId);
