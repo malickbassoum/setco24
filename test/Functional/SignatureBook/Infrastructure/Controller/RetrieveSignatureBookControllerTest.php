@@ -53,6 +53,11 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
+            DatabaseModel::delete([
+                'table' => 'resource_contacts',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
         if (!empty($this->attachmentIds)) {
