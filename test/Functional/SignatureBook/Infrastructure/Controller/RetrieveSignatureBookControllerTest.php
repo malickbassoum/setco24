@@ -36,7 +36,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 99]);
-        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 0]);
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1]);
     }
     protected function setUp(): void
     {
@@ -209,12 +209,12 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->assertSame(2, count($responseBody->resourcesToSign));
         $this->assertSame(100, $responseBody->resourcesToSign[0]->resId);
         $this->assertSame('main_document', $responseBody->resourcesToSign[0]->type);
-        $this->assertSame(1, $responseBody->resourcesToSign[1]->resId);
+        $this->assertSame(2, $responseBody->resourcesToSign[1]->resId);
         $this->assertSame('response_project', $responseBody->resourcesToSign[1]->type);
 
         $this->assertNotEmpty($responseBody->resourcesAttached);
         $this->assertSame(1, count($responseBody->resourcesAttached));
-        $this->assertSame(2, $responseBody->resourcesAttached[0]->resId);
+        $this->assertSame(3, $responseBody->resourcesAttached[0]->resId);
         $this->assertSame('simple_attachment', $responseBody->resourcesAttached[0]->type);
     }
 }
