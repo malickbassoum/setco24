@@ -76,69 +76,111 @@ export class SignaturePositionComponent implements OnInit {
         public functions: FunctionsService
     ) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         this.currentPage = 1;
-        if (this.data?.template) {
-            if (this.data.template.creationMode) {
-                this.geTtemplateDocViewContent(this.data.template.templateDocView);
-            }
-        } else {
-            this.getPageAttachment();
-            this.getAllUnits();
-        }
+        await this.getPageAttachment();
+        this.getAllUnits();
     }
 
     getAllUnits(): void {
-        this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
-            if (user.signaturePositions?.length > 0) {
-                this.signList = this.signList.concat(user.signaturePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
-                    ...pos,
-                    sequence : user.sequence
-                })));
-            }
-            if (user.datePositions?.length > 0) {
-                this.dateList = this.dateList.concat(user.datePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
-                    ...pos,
-                    sequence : index
-                })));
-            }
-        });
+        if (this.data?.template) {
+            this.data.workflow.forEach((user: UserWorkflowInterface) => {
+                if (user.signaturePositions?.length > 0) {
+                    this.signList = this.signList.concat(user.signaturePositions).map((pos: any) => ({
+                        ...pos,
+                        sequence: user.sequence
+                    }));
+                }
+
+                setTimeout(() => {
+                    if (this.signList.length === 0) {
+                        this.initSign();
+                    }
+                }, 10);
+            })
+        } else {
+            this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
+                if (user.signaturePositions?.length > 0) {
+                    this.signList = this.signList.concat(user.signaturePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
+                        ...pos,
+                        sequence : user.sequence
+                    })));
+                }
+                if (user.datePositions?.length > 0) {
+                    this.dateList = this.dateList.concat(user.datePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
+                        ...pos,
+                        sequence : index
+                    })));
+                }
+            });
+        }
     }
 
     onSubmit(): void {
         this.dialogRef.close(this.formatData());
     }
 
-    getPageAttachment(): void {
-        if (this.data.resource.mainDocument) {
-            this.http.get(`../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`).pipe(
-                tap((data: any) => {
-                    this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
-                    this.imgContent = 'data:image/png;base64,' + data.fileContent;
-                    this.getImageDimensions(this.imgContent);
-                    this.loading = false;
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    this.loading = false;
-                    return of(false);
-                })
-            ).subscribe();
+    async getPageAttachment(): Promise<void> {
+        if (this.data?.template) {
+            const template: {
+                creationMode: boolean,
+                id: number,
+                fileFormat: string,
+                base64FileContent: string
+            } = {
+                creationMode: this.data.template.creationMode,
+                id: this.data.template.id,
+                fileFormat: this.data.template.fileFormat,
+                base64FileContent: this.data.template.base64FileContent
+            };
+
+            if (this.data.template.creationMode) {
+                // POST request when creationMode is true
+                const url = `../rest/templates/content/thumbnail/${this.currentPage}`;
+                const body = { fileFormat: template.fileFormat, base64FileContent: template.base64FileContent };
+                await this.handleApiRequest('POST', url, body);
+            } else {
+                // GET request when creationMode is false
+                const url = `../rest/templates/${template.id}/content/thumbnail/${this.currentPage}`;
+                await this.handleApiRequest('GET', url);
+            }
+        } else if (this.data.resource.mainDocument) {
+            // GET request for main document
+            const url = `../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
+            await this.handleApiRequest('GET', url);
         } else {
-            this.http.get(`../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`).pipe(
-                tap((data: any) => {
+            // GET request for other attachments
+            const url = `../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
+            await this.handleApiRequest('GET', url);
+        }
+    }
+
+    handleApiRequest(method: 'GET' | 'POST', url: string, body?: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            let request$;
+
+            if (method === 'POST') {
+                request$ = this.http.post(url, body);
+            } else {
+                request$ = this.http.get(url);
+            }
+
+            request$.pipe(
+                tap((data: { pageCount: number, format: string, fileContent: string }) => {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
                     this.getImageDimensions(this.imgContent);
                     this.loading = false;
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
                     this.loading = false;
+                    resolve(false);
                     return of(false);
                 })
             ).subscribe();
-        }
+        })
     }
 
     getImageDimensions(imgContent: any): void {
@@ -237,6 +279,11 @@ export class SignaturePositionComponent implements OnInit {
 
     deleteSign(index: number): void {
         this.signList.splice(index, 1);
+
+        if (this.data?.template) {
+            this.data.workflow.splice(index, 1);
+            this.reOrderData();
+        }
     }
 
     deleteDate(index: number): void {
@@ -314,39 +361,27 @@ export class SignaturePositionComponent implements OnInit {
             currentRole: "sign",
             signaturePositions: []
         });
+
+        this.currentUser = this.data.workflow.length - 1;
+        this.initSign();
     }
 
     deleteSignUser(userIndex: number): void {
-        const sequence: number = this.data.workflow[userIndex].sequence;
-        const sign: SignaturePositionInterface = this.signList.find((sign: SignaturePositionInterface) => sign.sequence === sequence);
-        if (sign !== undefined) {
-            const index: number = this.signList.indexOf(sign);
-            this.signList.splice(index, 1);
-        }
+        this.signList.splice(userIndex, 1);
         this.data.workflow.splice(userIndex, 1);
+        this.reOrderData();
+    }
 
-
+    reOrderData(): void {
         (this.data.workflow as UserWorkflowInterface[]).forEach((user: UserWorkflowInterface, index: number) => {
-            user.sequence = index;
             user.labelToDisplay = `Signataire #${index + 1}`;
         });
 
-        this.signList.forEach((sign: SignaturePositionInterface, index: number) => {
-            sign.sequence = index;
-        });
+        this.currentUser = this.data.workflow.length - 1;
     }
 
-    geTtemplateDocViewContent(src: string): void {
-        this.http.get(`../rest/template/thumbnail/${this.currentPage}`, { params: { base64: src } }).pipe(
-            tap((data: any) => {
-                console.debug(data);
-                this.loading = false;
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                this.loading = false;
-                return of(false);
-            })
-        )
+    getTitle(): string {
+        const title : string = this.data?.template ? this.data.template.title : this.data.resource.title;
+        return title;
     }
 }

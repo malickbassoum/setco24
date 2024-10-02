@@ -96,7 +96,7 @@
                             [bounds]="myBounds"
                             [inBounds]="true"
                             (click)="data.workflow[currentUser]?.sequence !== sign.sequence ? goToSignUserPage(sign.sequence, currentPage) : false">
-                            <button style="position: absolute;top: -40px;right: 0px;" mat-icon-button color="warn"
+                            <button *ngIf="!data?.template || (data?.template && data.workflow.length > 1)" style="position: absolute;top: -40px;right: 0px;" mat-icon-button color="warn"
                                 [title]="'lang.delete' | translate"
                                 (click)="deleteSign(indexSign)">
                                 <mat-icon class="fa fa-trash-alt"></mat-icon>
@@ -139,14 +139,14 @@
                 </div>
                 <ng-container *ngIf="!loading">
                     <ng-container *ngIf="data?.isInternalParaph || data?.template; else elseTemplate">
-                        <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
+                        <button *ngIf="!data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
                             (click)="initSign()"
                             [disabled]="userHasSignature()"
                             [title]="'lang.addSignaturePosition' | translate">
                             <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
                         </button>
 
-                        <button *ngIf="data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 60px;margin-left: 10px;"
+                        <button *ngIf="data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
                             (click)="addSignUser()"
                             [title]="'lang.addSignUser' | translate">
                             <mat-icon class="fas fa-user-plus" style="height: auto"></mat-icon>
@@ -180,7 +180,7 @@
             </button>
         </ng-container>
         <section *ngIf="!loading" class="page-info">
-            <div class="page-info-doc">{{data.resource.title}}</div>
+            <div class="page-info-doc">{{getTitle()}}</div>
             <div class="page-info-page"  [matMenuTriggerFor]="menuPage">
                 {{'lang.page' | translate}} {{ currentPage }} / {{ pages.length }}</div>
             <mat-menu #menuPage="matMenu">
@@ -202,7 +202,6 @@
         <button name="cancel"
             mat-raised-button
             mat-button
-            [disabled]="loading"
             [mat-dialog-close]="">
             {{'lang.cancel' | translate}}
         </button>

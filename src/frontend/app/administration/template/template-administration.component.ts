@@ -17,6 +17,7 @@ import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
+import { SignaturePositionInterface } from '@models/signature-position.model';
 
 declare let tinymce: any;
 
@@ -748,29 +749,27 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
             panelClass: 'maarch-modal',
             disableClose: true,
             data: {
-                resource: {
-                    templateDocView: this.templateDocView,
-                    creationMode: this.creationMode
+                template: {
+                    id: this.template.id,
+                    creationMode: this.creationMode,
+                    fileFormat: this.template.target === 'acknowledgementReceipt' ? this.template.file.paper.format : this.template.file.format,
+                    base64FileContent: this.templateDocView,
+                    title: this.template.label
                 },
                 workflow: [
                     {
                         sequence: 0,
-                        labelToDisplay: 'Signataire #1',
+                        labelToDisplay: `${this.translate.instant('lang.signUser')} #1`,
                         currentRole: 'sign',
-                        signaturePositions: [{
-                            sequence: 0,
-                            page: 1,
-                            positionX: 0,
-                            positionY: 0,
-                        }]
+                        signaturePositions: []
                     },
                 ]
             }
         });
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functionsService.empty(res)),
-            tap((data: any) => {
-                console.debug('data', data);
+            tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
+                this.template['signaturesPositions'] = res.signaturePositions;
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
