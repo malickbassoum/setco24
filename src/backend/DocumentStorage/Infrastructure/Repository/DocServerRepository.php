@@ -23,7 +23,6 @@ use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
 
 class DocServerRepository implements DocServerRepositoryInterface
 {
-
     /**
      * @throws Exception
      */

@@ -44,7 +44,10 @@ class DocumentFilePathBuilder
         }
 
         $filePath = '';
-        if (!empty($docServer->getPathTemplate()) && $this->fileSystemService->doesFileExist($docServer->getPathTemplate())) {
+        if (
+            !empty($docServer->getPathTemplate()) &&
+            $this->fileSystemService->doesFileExist($docServer->getPathTemplate())
+        ) {
             $filePath = $docServer->getPathTemplate() .
                 str_replace('#', DIRECTORY_SEPARATOR, $documentFile->getPath()) . $documentFile->getFileName();
         }

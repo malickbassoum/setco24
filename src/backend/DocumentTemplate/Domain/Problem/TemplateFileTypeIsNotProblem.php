@@ -26,7 +26,7 @@ class TemplateFileTypeIsNotProblem extends Problem
             [
                 'fileMimeType' => $mimeType
             ],
-        'thisFileTypeIsNotAllowed'
+            'thisFileTypeIsNotAllowed'
         );
     }
 }
