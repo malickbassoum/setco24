@@ -30,4 +30,12 @@ class ConvertPdfService implements ConvertPdfServiceInterface
     {
         return ConvertPdfController::canConvert(['extension' => $extension]);
     }
+
+    public function convertFromEncodedContent(string $encodedContent, string $extension): array
+    {
+        return ConvertPdfController::convertFromEncodedResource([
+            'encodedResource' => $encodedContent,
+            'extension' => $extension
+        ]);
+    }
 }
