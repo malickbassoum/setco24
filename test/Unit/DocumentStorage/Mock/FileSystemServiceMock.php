@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief File System Service Mock
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Tests\Unit\DocumentStorage\Mock;
+
+use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
+
+class FileSystemServiceMock implements FileSystemServiceInterface
+{
+    public bool $doesFileMimeTypeExist = true;
+    public string $fileMimeType = 'DOC';
+    public bool $doesFolderExist = true;
+    public bool $doesFileExist = true;
+    public bool $isFileContentSuccessful = true;
+
+
+    public function getFileMimeTypeByContent(string $fileContent): false|string
+    {
+        return $this->doesFileMimeTypeExist ? $this->fileMimeType : false;
+    }
+
+    public function doesFolderExist(string $folderPath): bool
+    {
+        return $this->doesFolderExist;
+    }
+
+    public function doesFileExist(string $filePath): bool
+    {
+        return $this->doesFileExist;
+    }
+
+    public function getFileContent(string $filePath): false|string
+    {
+        if ($this->isFileContentSuccessful) {
+            return "something in a file";
+        }
+        return false;
+    }
+}

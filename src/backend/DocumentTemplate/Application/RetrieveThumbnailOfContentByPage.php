@@ -22,7 +22,7 @@ use MaarchCourrier\DocumentConversion\Domain\Problem\ConvertOnePageFromFileConte
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\CouldNotGetMimeTypeFromFileContentProblem;
 use MaarchCourrier\DocumentTemplate\Domain\Port\MimeTypeServiceInterface;
-use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateFileTypeIsNotProblem;
+use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateFileTypeIsNotAllowedProblem;
 use MaarchCourrier\DocumentTemplate\Domain\TemplateFileInfo;
 
 class RetrieveThumbnailOfContentByPage
@@ -45,7 +45,7 @@ class RetrieveThumbnailOfContentByPage
      * @throws ConvertFromEncodedContentProblem
      * @throws ConvertOnePageFromFileContentProblem
      * @throws CouldNotGetMimeTypeFromFileContentProblem
-     * @throws TemplateFileTypeIsNotProblem
+     * @throws TemplateFileTypeIsNotAllowedProblem
      */
     public function execute(string $base64FileContent, string $fileFormat, int $page): TemplateFileInfo
     {
@@ -59,7 +59,7 @@ class RetrieveThumbnailOfContentByPage
             !$this->documentStoragePrivilegeChecker->isFileAllowed($fileFormat, $mimeType) ||
             !$this->mimeTypeService->isAuthorizedMimeType($mimeType)
         ) {
-            throw new TemplateFileTypeIsNotProblem($mimeType);
+            throw new TemplateFileTypeIsNotAllowedProblem($mimeType);
         }
 
         // convert content to pdf

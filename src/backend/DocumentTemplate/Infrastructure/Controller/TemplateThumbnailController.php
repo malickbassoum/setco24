@@ -26,7 +26,7 @@ use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\DocumentTemplate\Application\RetrieveThumbnailOfContentByPage;
 use MaarchCourrier\DocumentTemplate\Application\RetrieveThumbnailTemplateByPage;
 use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateDoesNotExistProblem;
-use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateFileTypeIsNotProblem;
+use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateFileTypeIsNotAllowedProblem;
 use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateHasNoOfficeContentProblem;
 use MaarchCourrier\DocumentTemplate\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\DocumentTemplate\Infrastructure\Service\MimeTypeService;
@@ -42,7 +42,7 @@ class TemplateThumbnailController
      * @param array $args
      *
      * @return Response
-     * @throws TemplateFileTypeIsNotProblem
+     * @throws TemplateFileTypeIsNotAllowedProblem
      * @throws ConvertFromEncodedContentProblem
      * @throws ConvertOnePageFromFileContentProblem
      * @throws CouldNotGetMimeTypeFromFileContentProblem

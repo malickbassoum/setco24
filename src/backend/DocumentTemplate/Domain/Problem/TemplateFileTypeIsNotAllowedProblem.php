@@ -16,7 +16,7 @@ namespace MaarchCourrier\DocumentTemplate\Domain\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class TemplateFileTypeIsNotProblem extends Problem
+class TemplateFileTypeIsNotAllowedProblem extends Problem
 {
     public function __construct(string $mimeType)
     {
