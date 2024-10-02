@@ -19,8 +19,6 @@ use JsonSerializable;
 class TemplateFileInfo implements JsonSerializable
 {
     private ?int $pageCount = null;
-    private ?string $filePath = null;
-    private ?array $pathInfo = null;
     private string $fileContent;
     private string $format;
 
@@ -32,28 +30,6 @@ class TemplateFileInfo implements JsonSerializable
     public function setPageCount(?int $pageCount): self
     {
         $this->pageCount = $pageCount;
-        return $this;
-    }
-
-    public function getFilePath(): ?string
-    {
-        return $this->filePath;
-    }
-
-    public function setFilePath(?string $filePath): self
-    {
-        $this->filePath = $filePath;
-        return $this;
-    }
-
-    public function getPathInfo(): ?array
-    {
-        return $this->pathInfo;
-    }
-
-    public function setPathInfo(?array $pathInfo): self
-    {
-        $this->pathInfo = $pathInfo;
         return $this;
     }
 
@@ -83,8 +59,6 @@ class TemplateFileInfo implements JsonSerializable
     {
         return [
             'pageCount'   => $this->getPageCount(),
-            'filePath'    => $this->getFilePath(),
-            'pathInfo'    => $this->getFilePath(),
             'format'      => $this->getFormat(),
             'fileContent' => $this->getFileContent()
         ];

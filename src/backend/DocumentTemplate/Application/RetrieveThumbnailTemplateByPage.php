@@ -71,8 +71,8 @@ class RetrieveThumbnailTemplateByPage
         $fileContent = base64_encode($result['fileContent']);
 
         return (new TemplateFileInfo())
-            ->setFileContent($fileContent)
             ->setPageCount($result['pageCount'])
-            ->setFormat('PNG');
+            ->setFormat('PNG')
+            ->setFileContent($fileContent);
     }
 }
