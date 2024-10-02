@@ -36,9 +36,4 @@ class MimeTypeService implements MimeTypeServiceInterface
     {
         return in_array($mimeType, self::AUTHORIZED_MIMETYPES, true);
     }
-
-    public function getAuthorizedMimeTypes(): array
-    {
-        return self::AUTHORIZED_MIMETYPES;
-    }
 }

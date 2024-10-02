@@ -17,5 +17,4 @@ namespace MaarchCourrier\DocumentTemplate\Domain\Port;
 interface MimeTypeServiceInterface
 {
     public function isAuthorizedMimeType(string $mimeType): bool;
-    public function getAuthorizedMimeTypes(): array;
 }
