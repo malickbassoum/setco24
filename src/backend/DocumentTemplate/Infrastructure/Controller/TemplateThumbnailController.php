@@ -53,7 +53,7 @@ class TemplateThumbnailController
 
         if (!Validator::stringVal()->notEmpty()->validate($body['base64FileContent'] ?? null)) {
             return $response->withStatus(403)->withJson([
-                'errors' => "body 'fileContent' is not a string or cannot be empty"
+                'errors' => "body 'base64FileContent' is not a string or cannot be empty"
             ]);
         }
         if (!Validator::intVal()->validate($args['page'])) {
