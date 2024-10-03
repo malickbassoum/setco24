@@ -19,7 +19,6 @@ use MaarchCourrier\DocumentConversion\Domain\Port\ConvertPdfServiceInterface;
 class ConvertPdfServiceMock implements ConvertPdfServiceInterface
 {
     public bool $isConvertable = true;
-    public bool $isConvertEncodedContentSuccessful = true;
 
     /**
      * @param string $extension
@@ -29,14 +28,5 @@ class ConvertPdfServiceMock implements ConvertPdfServiceInterface
     public function canConvert(string $extension): bool
     {
         return $this->isConvertable;
-    }
-
-    public function convertFromEncodedContent(string $encodedContent, string $extension): array
-    {
-        if ($this->isConvertEncodedContentSuccessful) {
-            return ['encodedResource' => ""];
-        } else {
-            return ['errors' => "Error from test"];
-        }
     }
 }

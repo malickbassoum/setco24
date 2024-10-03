@@ -12,11 +12,9 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\DocumentTemplate\Domain\Problem;
+namespace MaarchCourrier\Core\Domain\Problem;
 
-use MaarchCourrier\Core\Domain\Problem\Problem;
-
-class TemplateFileTypeIsNotAllowedProblem extends Problem
+class FileTypeIsNotAllowedProblem extends Problem
 {
     public function __construct(string $mimeType)
     {

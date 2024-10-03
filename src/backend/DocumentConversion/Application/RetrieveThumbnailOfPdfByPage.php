@@ -12,43 +12,48 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\DocumentTemplate\Application;
+namespace MaarchCourrier\DocumentConversion\Application;
 
 use MaarchCourrier\Core\Domain\DocumentStorage\Port\DocumentStoragePrivilegeCheckerInterface;
-use MaarchCourrier\DocumentConversion\Domain\Port\ConvertPdfServiceInterface;
+use MaarchCourrier\Core\Domain\Problem\FileTypeIsNotAllowedProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
+use MaarchCourrier\DocumentConversion\Domain\ConvertedFileInfo;
 use MaarchCourrier\DocumentConversion\Domain\Port\ConvertThumbnailServiceInterface;
-use MaarchCourrier\DocumentConversion\Domain\Problem\ConvertFromEncodedContentProblem;
 use MaarchCourrier\DocumentConversion\Domain\Problem\ConvertOnePageFromFileContentProblem;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\CouldNotGetMimeTypeFromFileContentProblem;
-use MaarchCourrier\DocumentTemplate\Domain\Port\MimeTypeServiceInterface;
-use MaarchCourrier\DocumentTemplate\Domain\Problem\TemplateFileTypeIsNotAllowedProblem;
-use MaarchCourrier\DocumentTemplate\Domain\TemplateFileInfo;
 
-class RetrieveThumbnailOfContentByPage
+class RetrieveThumbnailOfPdfByPage
 {
     public function __construct(
         private readonly FileSystemServiceInterface $fileSystemService,
         private readonly DocumentStoragePrivilegeCheckerInterface $documentStoragePrivilegeChecker,
-        private readonly MimeTypeServiceInterface $mimeTypeService,
-        private readonly ConvertPdfServiceInterface $convertPdfService,
         private readonly ConvertThumbnailServiceInterface $convertThumbnailService
     ) {
     }
 
     /**
      * @param string $base64FileContent
-     * @param string $fileFormat
      * @param int $page
      *
-     * @return TemplateFileInfo
-     * @throws ConvertFromEncodedContentProblem
+     * @return ConvertedFileInfo
+     * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws ParameterMustBeGreaterThanZeroException
      * @throws ConvertOnePageFromFileContentProblem
      * @throws CouldNotGetMimeTypeFromFileContentProblem
-     * @throws TemplateFileTypeIsNotAllowedProblem
+     * @throws FileTypeIsNotAllowedProblem
      */
-    public function execute(string $base64FileContent, string $fileFormat, int $page): TemplateFileInfo
+    public function execute(string $base64FileContent, int $page): ConvertedFileInfo
     {
+        if (empty($base64FileContent)) {
+            throw new ParameterStringCanNotBeEmptyProblem('base64FileContent');
+        }
+
+        if ($page <= 0) {
+            throw new ParameterMustBeGreaterThanZeroException('page');
+        }
+
         $fileContent = base64_decode($base64FileContent);
         $mimeType = $this->fileSystemService->getFileMimeTypeByContent($fileContent);
 
@@ -56,32 +61,21 @@ class RetrieveThumbnailOfContentByPage
             throw new CouldNotGetMimeTypeFromFileContentProblem();
         }
         if (
-            !$this->documentStoragePrivilegeChecker->isFileAllowed($fileFormat, $mimeType) ||
-            !$this->mimeTypeService->isAuthorizedMimeType($mimeType)
+            !$this->documentStoragePrivilegeChecker->isFileAllowed('pdf', $mimeType) ||
+            $mimeType != 'application/pdf'
         ) {
-            throw new TemplateFileTypeIsNotAllowedProblem($mimeType);
+            throw new FileTypeIsNotAllowedProblem($mimeType);
         }
-
-        // convert content to pdf
-        $result = $this->convertPdfService->convertFromEncodedContent($base64FileContent, strtolower($fileFormat));
-        if (!empty($result['errors'])) {
-            throw new ConvertFromEncodedContentProblem($result['errors']);
-        }
-        $fileContent = base64_decode($result['encodedResource']);
 
         // convert pdf to img
-        $result = $this->convertThumbnailService->convertOnePageFromFileContent(
-            $fileContent,
-            strtolower($fileFormat),
-            $page
-        );
+        $result = $this->convertThumbnailService->convertOnePageFromFileContent($fileContent, 'pdf', $page);
         if (!empty($result['errors'])) {
             throw new ConvertOnePageFromFileContentProblem('pdf', 'png', $result['errors']);
         }
 
         $fileContent = base64_encode($result['fileContent']);
 
-        return (new TemplateFileInfo())
+        return (new ConvertedFileInfo())
             ->setFileContent($fileContent)
             ->setPageCount($result['pageCount'])
             ->setFormat('PNG');

@@ -12,11 +12,11 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\DocumentTemplate\Domain;
+namespace MaarchCourrier\DocumentConversion\Domain;
 
 use JsonSerializable;
 
-class TemplateFileInfo implements JsonSerializable
+class ConvertedFileInfo implements JsonSerializable
 {
     private ?int $pageCount = null;
     private string $fileContent;

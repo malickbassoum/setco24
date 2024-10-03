@@ -19,7 +19,7 @@ use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 class FileSystemServiceMock implements FileSystemServiceInterface
 {
     public bool $doesFileMimeTypeExist = true;
-    public string $fileMimeType = 'DOC';
+    public string $fileMimeType = 'application/pdf';
     public bool $doesFolderExist = true;
     public bool $doesFileExist = true;
     public bool $isFileContentSuccessful = true;

@@ -13,7 +13,7 @@
  */
 
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
-use MaarchCourrier\DocumentTemplate\Infrastructure\Controller\TemplateThumbnailController;
+use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 use Template\controllers\TemplateController;
@@ -594,8 +594,7 @@ $app->get('/templates', TemplateController::class . ':get');
 $app->post('/templates', TemplateController::class . ':create');
 $app->get('/templates/{id}/details', TemplateController::class . ':getDetailledById');
 $app->get('/templates/{id}/content', TemplateController::class . ':getContentById');
-$app->post('/templates/content/thumbnail/{page}', TemplateThumbnailController::class . ':getFileContentByPage');
-$app->get('/templates/{id}/content/thumbnail/{page}', TemplateThumbnailController::class . ':getContentByPage');
+$app->post('/content/thumbnail/{page}', ConvertPdfToThumbnailController::class . ':getFileContentByPage');
 $app->put('/templates/{id}', TemplateController::class . ':update');
 $app->delete('/templates/{id}', TemplateController::class . ':delete');
 $app->post('/templates/{id}/duplicate', TemplateController::class . ':duplicate');
