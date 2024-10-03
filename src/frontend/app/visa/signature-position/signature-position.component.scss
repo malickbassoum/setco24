@@ -36,7 +36,9 @@
 
 .mat-tab-link {
     display: flex;
-    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
 }
 
 .mat-tab-link:focus,
@@ -198,4 +200,12 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
+}
+
+.user-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
 }

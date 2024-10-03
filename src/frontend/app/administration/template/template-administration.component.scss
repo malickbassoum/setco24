@@ -72,6 +72,20 @@
     z-index: 1;
 }
 
-button[disabled] {
-    cursor: not-allowed;
+.manage-signatures-positions[disabled] {
+    cursor: wait;
+}
+
+.position {
+    opacity: 1 !important;
+    color: var(--maarch-color-secondary) !important;
+    margin-right: 5px;
+    cursor: help;
+}
+
+.default {
+    opacity: 0.5;
+    color: gray;
+    margin-right: 5px;
+    cursor: help;
 }

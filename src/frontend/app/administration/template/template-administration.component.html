@@ -201,12 +201,17 @@
                                                     ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
                                         mat-raised-button
                                         color="default"
-                                        [title]="'lang.manageSignaturePosition' | translate"
+                                        class="manage-signatures-positions"
+                                        [title]="((lockFound || functionsService.empty(templateDocView)) ? 'lang.loadingTemplatePreview' : 'lang.manageSignaturesPositions') | translate"
                                         type="button"
                                         [disabled]="lockFound || functionsService.empty(templateDocView)"
                                         (click)="$event.stopPropagation(); openSignaturePosition()"
                                         >
-                                        {{'lang.manageSignaturePosition' | translate}}
+                                        <mat-icon class="fas fa-compress-arrows-alt default" color="primary"
+                                            [class.position]="template?.signaturesPositions?.length > 0"
+                                            [title]="(template?.signaturesPositions?.length > 0 ? 'lang.templateHasSignaturesPositions' : 'lang.templateHasNoSignaturesPositions') | translate"
+                                            ></mat-icon>
+                                        <span> {{'lang.manageSignaturesPositions' | translate}} </span>
                                         </button>
                                 </div>
                                 <iframe *ngIf="templateDocView !== null" [src]="templateDocView"

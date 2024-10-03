@@ -5,17 +5,15 @@
             <mat-spinner style="margin:auto;"></mat-spinner>
         </div>
         <div style="display: flex;height: 100%;flex-direction:column">
-            <!-- <mat-tab-group #pjList style="width: 100%;" [(selectedIndex)]="currentUser" *ngIf="!loading">
-                <mat-tab *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)">
-                    <ng-template mat-tab-label>
-                        <div>
-                            <i class="fas"
+            <nav mat-tab-nav-bar *ngIf="!loading" class="workflowList">
+                <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
+                    [active]="currentUser === i"
+                    [class.current-user]="currentUser === i" [title]="user.labelToDisplay">
+                    <div class="user-item">
+                        <div class="user-label">
+                            <mat-icon class="fas"
                                 [class.fa-pen-nib]="user.requested_signature"
-                                [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}} - <i class="user-role">{{ getUserRole(user) }}</i>&nbsp;
-                                <button mat-icon-button *ngIf="data?.isTemplate && data.workflow.length > 1" color="warn"
-                                    [title]="'lang.delAttachment' | translate" (click)="$event.stopPropagation(); deleteSignUser(i)">
-                                    <mat-icon class="fa fa-minus"></mat-icon>
-                                </button>
+                                [class.fa-check-double]="!user.requested_signature"></mat-icon>&nbsp;{{user.labelToDisplay}} <i *ngIf="!data?.template" class="user-role">- {{ getUserRole(user) }}</i>
                         </div>
                         <div>
                             <mat-chip-list>
@@ -39,46 +37,16 @@
                                 </ng-container>
                             </mat-chip-list>
                         </div>
-                    </ng-template>
-                </mat-tab>
-            </mat-tab-group> -->
-            <nav mat-tab-nav-bar *ngIf="!loading" class="workflowList">
-                <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
-                    [active]="currentUser === i"
-                    [class.current-user]="currentUser === i" [title]="user.labelToDisplay">
-                    <div class="user-label">
-                        <mat-icon class="fas"
-                            [class.fa-pen-nib]="user.requested_signature"
-                            [class.fa-check-double]="!user.requested_signature"></mat-icon>&nbsp;{{user.labelToDisplay}} <i *ngIf="!data?.template" class="user-role">- {{ getUserRole(user) }}</i>
-                        <button *ngIf="data?.template && data.workflow.length > 1"
+                    </div>
+                    <div *ngIf="data?.template">
+                        <button
                             mat-icon-button
                             color="warn"
+                            style="font-size: 20px;"
                             [title]="'lang.delAttachment' | translate"
                             (click)="$event.stopPropagation(); deleteSignUser(i)">
                             <mat-icon class="fa fa-minus"></mat-icon>
                         </button>
-                    </div>
-                    <div>
-                        <mat-chip-list>
-                            <ng-container *ngFor="let sign of signList">
-                                <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
-                                    style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
-                                    (click)="goToSignUserPage(i,sign.page)"
-                                    [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
-                                    {{'lang.page' | translate}}
-                                    {{sign.page}}
-                                </mat-chip>
-                            </ng-container>
-                            <ng-container *ngFor="let date of dateList">
-                                <mat-chip *ngIf="!hasSign(i, date.page) && date.sequence === i" color="primary"
-                                    style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px; cursor: pointer;"
-                                    (click)="goToSignUserPage(i,date.page)"
-                                    [selected]="currentUser === i && currentPage === date.page">
-                                    {{'lang.page' | translate}}
-                                    {{date.page}}
-                                </mat-chip>
-                            </ng-container>
-                        </mat-chip-list>
                     </div>
                 </a>
             </nav>
@@ -96,7 +64,7 @@
                             [bounds]="myBounds"
                             [inBounds]="true"
                             (click)="data.workflow[currentUser]?.sequence !== sign.sequence ? goToSignUserPage(sign.sequence, currentPage) : false">
-                            <button *ngIf="!data?.template || (data?.template && data.workflow.length > 1)" style="position: absolute;top: -40px;right: 0px;" mat-icon-button color="warn"
+                            <button style="position: absolute;top: -40px;right: 0px;" mat-icon-button color="warn"
                                 [title]="'lang.delete' | translate"
                                 (click)="deleteSign(indexSign)">
                                 <mat-icon class="fa fa-trash-alt"></mat-icon>

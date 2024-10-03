@@ -11,6 +11,7 @@ import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryB
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DatePositionInterface } from '@models/date-position.model';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
     templateUrl: 'signature-position.component.html',
@@ -73,7 +74,8 @@ export class SignaturePositionComponent implements OnInit {
         public dialogRef: MatDialogRef<SignaturePositionComponent>,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService,
         private notify: NotificationService,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        private sanitizer: DomSanitizer
     ) { }
 
     async ngOnInit(): Promise<void> {
@@ -113,6 +115,8 @@ export class SignaturePositionComponent implements OnInit {
                     })));
                 }
             });
+
+            this.currentUser = this.data.workflow.length - 1;
         }
     }
 
@@ -122,28 +126,18 @@ export class SignaturePositionComponent implements OnInit {
 
     async getPageAttachment(): Promise<void> {
         if (this.data?.template) {
-            const template: {
-                creationMode: boolean,
-                id: number,
-                fileFormat: string,
-                base64FileContent: string
-            } = {
-                creationMode: this.data.template.creationMode,
+            const template: { id: number, base64FileContent: { changingThisBreaksApplicationSecurity: string } } =
+            {
                 id: this.data.template.id,
-                fileFormat: this.data.template.fileFormat,
                 base64FileContent: this.data.template.base64FileContent
             };
 
-            if (this.data.template.creationMode) {
-                // POST request when creationMode is true
-                const url = `../rest/templates/content/thumbnail/${this.currentPage}`;
-                const body = { fileFormat: template.fileFormat, base64FileContent: template.base64FileContent };
-                await this.handleApiRequest('POST', url, body);
-            } else {
-                // GET request when creationMode is false
-                const url = `../rest/templates/${template.id}/content/thumbnail/${this.currentPage}`;
-                await this.handleApiRequest('GET', url);
-            }
+            const url = `../rest/templates/content/thumbnail/${this.currentPage}`;
+            const base64Data: string = template.base64FileContent.changingThisBreaksApplicationSecurity;
+            const base64String: string = base64Data.split(',')[1];
+            const body: { base64FileContent: string } = { base64FileContent: base64String };
+
+            await this.handleApiRequest('POST', url, body);
         } else if (this.data.resource.mainDocument) {
             // GET request for main document
             const url = `../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
@@ -157,15 +151,15 @@ export class SignaturePositionComponent implements OnInit {
 
     handleApiRequest(method: 'GET' | 'POST', url: string, body?: any): Promise<boolean> {
         return new Promise((resolve) => {
-            let request$;
+            let request;
 
             if (method === 'POST') {
-                request$ = this.http.post(url, body);
+                request = this.http.post(url, body);
             } else {
-                request$ = this.http.get(url);
+                request = this.http.get(url);
             }
 
-            request$.pipe(
+            request.pipe(
                 tap((data: { pageCount: number, format: string, fileContent: string }) => {
                     this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
                     this.imgContent = 'data:image/png;base64,' + data.fileContent;
@@ -175,7 +169,7 @@ export class SignaturePositionComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
-                    this.loading = false;
+                    this.dialogRef.close();
                     resolve(false);
                     return of(false);
                 })
@@ -375,6 +369,11 @@ export class SignaturePositionComponent implements OnInit {
     reOrderData(): void {
         (this.data.workflow as UserWorkflowInterface[]).forEach((user: UserWorkflowInterface, index: number) => {
             user.labelToDisplay = `Signataire #${index + 1}`;
+            user.sequence = index;
+        });
+
+        this.signList.forEach((sign: SignaturePositionInterface, index: number) => {
+            sign.sequence = index;
         });
 
         this.currentUser = this.data.workflow.length - 1;

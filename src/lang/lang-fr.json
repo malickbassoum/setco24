@@ -2899,8 +2899,10 @@
     "adminFolders": "Dossiers",
     "adminFoldersDesc": "Administration de l'affichage des listes de résultats des dossiers",
     "folderAdministration": "Administration des dossiers",
-    "manageSignaturePosition": "Gérer les pré positionnement des griffes",
     "addSignUser": "Ajouter un signataire",
     "templateHasNoOfficeContent": "Votre modèle de document {{label}} n'a aucun contenu Office",
-    "thisFileTypeIsNotAllowed": "Ce type de fichier n'est pas permis"
+    "thisFileTypeIsNotAllowed": "Ce type de fichier n'est pas permis",
+    "templateHasSignaturesPositions": "Le modèle a des positions de signatures",
+    "templateHasNoSignaturesPositions": "le modèle n'a pas de positions de signatures",
+    "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle"
 }

@@ -746,24 +746,15 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
             width: '56vw',
-            panelClass: 'maarch-modal',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
                 template: {
                     id: this.template.id,
-                    creationMode: this.creationMode,
-                    fileFormat: this.template.target === 'acknowledgementReceipt' ? this.template.file.paper.format : this.template.file.format,
                     base64FileContent: this.templateDocView,
                     title: this.template.label
                 },
-                workflow: [
-                    {
-                        sequence: 0,
-                        labelToDisplay: `${this.translate.instant('lang.signUser')} #1`,
-                        currentRole: 'sign',
-                        signaturePositions: []
-                    },
-                ]
+                workflow: this.template.workflow ?? []
             }
         });
         dialogRef.afterClosed().pipe(
