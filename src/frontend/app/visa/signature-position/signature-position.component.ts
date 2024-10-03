@@ -115,8 +115,6 @@ export class SignaturePositionComponent implements OnInit {
                     })));
                 }
             });
-
-            this.currentUser = this.data.workflow.length - 1;
         }
     }
 
