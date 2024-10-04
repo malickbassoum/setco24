@@ -230,6 +230,7 @@ $app->get('/contactsGroupsCorrespondents', \Contact\controllers\ContactGroupCont
 $app->post('/convertedFile', \Convert\controllers\ConvertPdfController::class . ':convertedFile');
 $app->get('/convertedFile/{filename}', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileByFilename');
 $app->post('/convertedFile/encodedFile', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileFromEncodedFile');
+$app->post('/content/thumbnail/{page}', ConvertPdfToThumbnailController::class . ':getFileContentByPage');
 
 //ContentManagement
 $app->post('/jnlp', \ContentManagement\controllers\JnlpController::class . ':generateJnlp');
@@ -594,7 +595,6 @@ $app->get('/templates', TemplateController::class . ':get');
 $app->post('/templates', TemplateController::class . ':create');
 $app->get('/templates/{id}/details', TemplateController::class . ':getDetailledById');
 $app->get('/templates/{id}/content', TemplateController::class . ':getContentById');
-$app->post('/content/thumbnail/{page}', ConvertPdfToThumbnailController::class . ':getFileContentByPage');
 $app->put('/templates/{id}', TemplateController::class . ':update');
 $app->delete('/templates/{id}', TemplateController::class . ':delete');
 $app->post('/templates/{id}/duplicate', TemplateController::class . ':duplicate');
