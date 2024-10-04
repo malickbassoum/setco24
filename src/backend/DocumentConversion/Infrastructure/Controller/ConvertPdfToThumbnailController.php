@@ -51,7 +51,7 @@ class ConvertPdfToThumbnailController
             ]);
         }
         if (!Validator::intVal()->validate($args['page'])) {
-            return $response->withStatus(403)->withJson(['errors' => 'page param is not an integer']);
+            return $response->withStatus(403)->withJson(['errors' => "url 'page' param is not an integer"]);
         }
 
         $result = (new RetrieveThumbnailOfPdfByPage(
