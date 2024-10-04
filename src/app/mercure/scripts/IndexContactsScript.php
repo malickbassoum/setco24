@@ -134,6 +134,11 @@ class IndexContactsScript
         }
 
         $contactsIndexesDirectory .= DIRECTORY_SEPARATOR . $args['customId'];
+
+        if ($args['indexAll'] && is_dir($contactsIndexesDirectory)) {
+            array_map('unlink', glob("$contactsIndexesDirectory/*"));
+        }
+
         if (!is_dir($contactsIndexesDirectory)) {
             mkdir($contactsIndexesDirectory, 0775, true);
         }
@@ -196,6 +201,7 @@ class IndexContactsScript
             echo "\e[1G"; # move cursor to column 1
             echo "Indexation contact " . ($key1 + 1) . "/" . count($contactsToIndexes);
 
+
             //Suppression de l'ID en cours
             $term = new Zend_Search_Lucene_Index_Term((int)$c['id'], 'Idx');
             $terms = $index->termDocs($term);
@@ -207,15 +213,9 @@ class IndexContactsScript
 
             foreach ($ladConfiguration['contactsIndexation'] as $key2 => $fieldIndexation) {
                 try {
-                    if ($key2 == "id") {
-                        $cIdx->addField(
-                            Zend_Search_Lucene_Field::UnIndexed($fieldIndexation['lucene'], (string)$c['id'])
-                        );
-                    } else {
-                        $cIdx->addField(
-                            Zend_Search_Lucene_Field::text($fieldIndexation['lucene'], $c[$key2], 'utf-8')
-                        );
-                    }
+                    $cIdx->addField(
+                        Zend_Search_Lucene_Field::text($fieldIndexation['lucene'], $c[$key2], 'utf-8')
+                    );
                 } catch (Exception $e) {
                     echo $e->getMessage();
                     return false;
