@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\DocumentConversion\Infrastructure\Service;
 
+use Imagick;
 use MaarchCourrier\DocumentConversion\Domain\Port\ConvertThumbnailServiceInterface;
 use SrcCore\models\CoreConfigModel;
 
@@ -28,7 +29,7 @@ class ConvertThumbnailService implements ConvertThumbnailServiceInterface
 
         $filename = pathinfo($tmpFilePath, PATHINFO_FILENAME);
 
-        $img = new \Imagick();
+        $img = new Imagick();
         $img->pingImage($tmpFilePath);
         $pageCount = $img->getNumberImages();
         if ($pageCount < $page) {
