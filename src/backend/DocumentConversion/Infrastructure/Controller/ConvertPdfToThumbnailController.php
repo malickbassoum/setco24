@@ -50,7 +50,7 @@ class ConvertPdfToThumbnailController
                 'errors' => "body 'base64FileContent' is not a string"
             ]);
         }
-        if (!Validator::intType()->validate($args['page'])) {
+        if (!Validator::intVal()->validate($args['page'])) {
             return $response->withStatus(403)->withJson(['errors' => "url 'page' param is not an integer"]);
         }
 
