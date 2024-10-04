@@ -208,7 +208,7 @@
                                         (click)="$event.stopPropagation(); openSignaturePosition()"
                                         >
                                         <mat-icon class="fas fa-compress-arrows-alt default" color="primary"
-                                            [class.position]="template?.signaturesPositions?.length > 0"
+                                            [class.position]="template?.signaturePositions?.length > 0"
                                             [title]="(template?.signaturesPositions?.length > 0 ? 'lang.templateHasSignaturesPositions' : 'lang.templateHasNoSignaturesPositions') | translate"
                                             ></mat-icon>
                                         <span> {{'lang.manageSignaturesPositions' | translate}} </span>

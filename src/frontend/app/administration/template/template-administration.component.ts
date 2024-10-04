@@ -162,6 +162,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                             target: data.template.template_target,
                             type: data.template.template_type,
                             subject: data.template.subject,
+                            signaturePositions: data.template.signaturePositions,
                             file: {}
                         };
                         this.updateTemplateType();
@@ -754,13 +755,13 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                     base64FileContent: this.templateDocView,
                     title: this.template.label
                 },
-                workflow: this.template.workflow ?? []
+                signaturePositions: this.template.signaturePositions ?? []
             }
         });
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functionsService.empty(res)),
             tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
-                this.template['signaturesPositions'] = res.signaturePositions;
+                this.template['signaturePositions'] = res.signaturePositions;
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
