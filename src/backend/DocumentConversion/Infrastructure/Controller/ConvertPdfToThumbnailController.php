@@ -45,12 +45,12 @@ class ConvertPdfToThumbnailController
     {
         $body = $request->getParsedBody();
 
-        if (!Validator::stringVal()->validate($body['base64FileContent'] ?? null)) {
+        if (!Validator::stringType()->validate($body['base64FileContent'] ?? null)) {
             return $response->withStatus(403)->withJson([
-                'errors' => "body 'base64FileContent' is not a string or cannot be empty"
+                'errors' => "body 'base64FileContent' is not a string"
             ]);
         }
-        if (!Validator::intVal()->validate($args['page'])) {
+        if (!Validator::intType()->validate($args['page'])) {
             return $response->withStatus(403)->withJson(['errors' => "url 'page' param is not an integer"]);
         }
 
@@ -58,7 +58,7 @@ class ConvertPdfToThumbnailController
             new FileSystemService(),
             new DocumentStoragePrivilegeChecker(),
             new ConvertThumbnailService()
-        ))->execute($body['base64FileContent'], (int)$args['page']);
+        ))->execute($body['base64FileContent'], $args['page']);
 
         return $response->withJson($result);
     }

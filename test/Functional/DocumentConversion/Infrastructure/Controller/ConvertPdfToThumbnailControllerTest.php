@@ -39,13 +39,32 @@ class ConvertPdfToThumbnailControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody);
         $this->assertObjectHasProperty('errors', $responseBody);
         $this->assertNotEmpty($responseBody->errors);
-        $this->assertSame("body 'base64FileContent' is not a string or cannot be empty", $responseBody->pageCount);
+        $this->assertSame("body 'base64FileContent' is not a string", $responseBody->errors);
     }
 
-    public function testCannotConvertIfBodyParameterBase64FileContentNotAStringExpectAnErrorMessage(): void
+    public function base64FileContentValueProvider(): array
     {
+        return [
+            'integer' => [
+                'base64FileContentInput' => 123
+            ],
+            'boolean' => [
+                'base64FileContentInput' => true
+            ],
+            'array' => [
+                'base64FileContentInput' => [123, true, 'hello']
+            ]
+        ];
+    }
+
+    /**
+     * @dataProvider base64FileContentValueProvider
+     */
+    public function testCannotConvertIfBodyParameterBase64FileContentNotAStringExpectAnErrorMessage(
+        mixed $base64FileContentInput
+    ): void {
         $args = [
-            'base64FileContent' => 123
+            'base64FileContent' => $base64FileContentInput
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
@@ -62,7 +81,7 @@ class ConvertPdfToThumbnailControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody);
         $this->assertObjectHasProperty('errors', $responseBody);
         $this->assertNotEmpty($responseBody->errors);
-        $this->assertSame("body 'base64FileContent' is not a string or cannot be empty", $responseBody->pageCount);
+        $this->assertSame("body 'base64FileContent' is not a string", $responseBody->errors);
     }
 
     public function testCannotConvertIfUrlParameterPageIsNotAnIntegerExpectAnErrorMessage(): void
@@ -88,7 +107,7 @@ class ConvertPdfToThumbnailControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody);
         $this->assertObjectHasProperty('errors', $responseBody);
         $this->assertNotEmpty($responseBody->errors);
-        $this->assertSame("body 'url 'page' param is not an integer", $responseBody->pageCount);
+        $this->assertSame("url 'page' param is not an integer", $responseBody->errors);
     }
 
     public function testConvertPdfToThumbnailWhenNoErrorsOccurred(): void
