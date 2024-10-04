@@ -40,12 +40,12 @@
                     </div>
                     <div *ngIf="data?.template">
                         <button
+                            class="remove-sign-user"
                             mat-icon-button
                             color="warn"
-                            style="font-size: 20px;"
-                            [title]="'lang.delAttachment' | translate"
+                            [title]="'lang.delete' | translate"
                             (click)="$event.stopPropagation(); deleteSignUser(i)">
-                            <mat-icon class="fa fa-minus"></mat-icon>
+                            <mat-icon class="fa fa-times"></mat-icon>
                         </button>
                     </div>
                 </a>

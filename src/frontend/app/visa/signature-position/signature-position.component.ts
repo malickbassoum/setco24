@@ -116,7 +116,6 @@ export class SignaturePositionComponent implements OnInit {
     }
 
     async getPageAttachment(): Promise<void> {
-        this.loading = true;
         if (this.data?.template) {
             const template: { id: number, base64FileContent: { changingThisBreaksApplicationSecurity: string } } =
             {

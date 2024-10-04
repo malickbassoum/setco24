@@ -155,7 +155,7 @@
       font-weight: 500;
       transition: all 0.3s ease-in-out;
       z-index: 9999;
-  
+
       &-doc {
         max-width: 80%;
         background-color: #F1F4F4;
@@ -166,7 +166,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-  
+
       &-page {
         cursor: pointer;
         text-align: center;
@@ -208,4 +208,10 @@
     align-items: center;
     flex-direction: column;
     gap: 5px;
+}
+
+.remove-sign-user {
+    margin-right: -23px;
+    font-size: 16px;
+    margin-left: 9px;
 }
