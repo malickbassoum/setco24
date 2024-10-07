@@ -459,6 +459,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => !this.functionsService.empty(data)),
             tap((data: any) => {
+                this.templateDocView = null;
                 this.loading = true;
                 if (this.template.target === 'acknowledgementReceipt') {
                     this.template.file.paper.name = this.selectedModelFile;
@@ -471,6 +472,8 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                 }
                 this.getViewTemplateFile();
                 this.mustEditFile = false;
+            }),
+            finalize(() => {
                 this.loading = false;
             }),
             catchError((err: any) => {

@@ -138,11 +138,11 @@
             </div>
         </div>
         <ng-container *ngIf="pages.length > 1">
-            <button mat-fab *ngIf="currentPage > 1" (click)="goToSignUserPage(currentUser, currentPage-1)"
+            <button mat-fab *ngIf="currentPage > 1" (click)="goToSignUserPage(currentUser, currentPage-1, true)"
                 class="paginate-left">
                 <mat-icon class="fa fa-chevron-left" style="height:auto"></mat-icon>
             </button>
-            <button mat-fab *ngIf="currentPage < pages.length" (click)="goToSignUserPage(currentUser, currentPage+1)"
+            <button mat-fab *ngIf="currentPage < pages.length" (click)="goToSignUserPage(currentUser, currentPage+1, true)"
                 class="paginate-right">
                 <mat-icon class="fa fa-chevron-right" style="height:auto"></mat-icon>
             </button>
@@ -153,7 +153,7 @@
                 {{'lang.page' | translate}} {{ currentPage }} / {{ pages.length }}</div>
             <mat-menu #menuPage="matMenu">
                 <button mat-menu-item *ngFor="let page of pages"
-                    (click)="goToSignUserPage(currentUser, page)">{{'lang.page' | translate}} {{ page }}</button>
+                    (click)="goToSignUserPage(currentUser, page, true)">{{'lang.page' | translate}} {{ page }}</button>
             </mat-menu>
         </section>
     </div>

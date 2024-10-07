@@ -204,12 +204,12 @@
                                         class="manage-signatures-positions"
                                         [title]="((lockFound || functionsService.empty(templateDocView)) ? 'lang.loadingTemplatePreview' : 'lang.manageSignaturesPositions') | translate"
                                         type="button"
-                                        [disabled]="lockFound || functionsService.empty(templateDocView)"
+                                        [disabled]="loading || functionsService.empty(templateDocView)"
                                         (click)="$event.stopPropagation(); openSignaturePosition()"
                                         >
                                         <mat-icon class="fas fa-compress-arrows-alt default" color="primary"
                                             [class.position]="template?.signaturePositions?.length > 0"
-                                            [title]="(template?.signaturesPositions?.length > 0 ? 'lang.templateHasSignaturesPositions' : 'lang.templateHasNoSignaturesPositions') | translate"
+                                            [title]="(template?.signaturePositions?.length > 0 ? 'lang.templateHasSignaturesPositions' : 'lang.templateHasNoSignaturesPositions') | translate"
                                             ></mat-icon>
                                         <span> {{'lang.manageSignaturesPositions' | translate}} </span>
                                         </button>

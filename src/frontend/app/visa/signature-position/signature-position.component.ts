@@ -253,11 +253,15 @@ export class SignaturePositionComponent implements OnInit {
         return this.data.workflow.find((user: UserWorkflowInterface) => user.sequence === sequence)?.labelToDisplay;
     }
 
-    async goToSignUserPage(workflowIndex: number, page: number): Promise<void> {
+    async goToSignUserPage(workflowIndex: number, page: number, isEvent: boolean = false): Promise<void> {
+        if (isEvent) {
+            this.loading = true;
+        }
         this.currentUser = workflowIndex;
         this.currentPage = page;
         await this.getPageAttachment();
         document.getElementsByClassName('signatureContainer')[0].scrollTop = 0;
+        this.loading = false;
     }
 
     imgLoaded(): void {
