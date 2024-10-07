@@ -746,7 +746,6 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
     openSignaturePosition(): void {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
-            width: '56vw',
             panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
