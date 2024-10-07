@@ -7,7 +7,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_L
 import { MatSidenav } from '@angular/material/sidenav';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
-import { filter, tap, catchError, exhaustMap } from 'rxjs/operators';
+import { filter, tap, catchError, exhaustMap, finalize } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { of } from 'rxjs';
 import { TemplateFileEditorModalComponent } from './templateFileEditorModal/template-file-editor-modal.component';
@@ -16,6 +16,8 @@ import { AlertComponent } from '../../../plugins/modal/alert.component';
 import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.component';
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
+import { SignaturePositionInterface } from '@models/signature-position.model';
 
 declare let tinymce: any;
 
@@ -160,6 +162,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                             target: data.template.template_target,
                             type: data.template.template_type,
                             subject: data.template.subject,
+                            signaturePositions: data.template.signaturePositions,
                             file: {}
                         };
                         this.updateTemplateType();
@@ -456,6 +459,8 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => !this.functionsService.empty(data)),
             tap((data: any) => {
+                this.templateDocView = null;
+                this.loading = true;
                 if (this.template.target === 'acknowledgementReceipt') {
                     this.template.file.paper.name = this.selectedModelFile;
                     this.template.file.paper.format = params.extension;
@@ -468,8 +473,12 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                 this.getViewTemplateFile();
                 this.mustEditFile = false;
             }),
+            finalize(() => {
+                this.loading = false;
+            }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
+                this.loading = false;
                 return of(false);
             })
         ).subscribe();
@@ -735,6 +744,33 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
             this.options = {};
         }
         this.options[id] = value;
+    }
+
+    openSignaturePosition(): void {
+        const dialogRef = this.dialog.open(SignaturePositionComponent, {
+            height: '99vh',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
+            disableClose: true,
+            data: {
+                template: {
+                    id: this.template.id,
+                    base64FileContent: this.templateDocView,
+                    title: this.template.label
+                },
+                signaturePositions: this.template.signaturePositions ?? []
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((res: any) => !this.functionsService.empty(res)),
+            tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
+                this.template['signaturePositions'] = res.signaturePositions;
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     ngOnDestroy() {

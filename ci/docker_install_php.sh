@@ -5,13 +5,15 @@
 
 set -xe
 
-apt-get install -y libpq-dev libxml2-dev libxslt1-dev libpng-dev unoconv xpdf-utils imagemagick ghostscript wkhtmltopdf libzip-dev zip \
+apt-get install -y libpq-dev libxml2-dev libxslt1-dev libpng-dev unoconv xpdf-utils imagemagick libmagickwand-dev ghostscript wkhtmltopdf libzip-dev zip \
 && docker-php-ext-configure pgsql -with-pgsql=/usr/local/pgsql \
 && docker-php-ext-configure pdo_pgsql --with-pdo-pgsql \
 && docker-php-ext-install pdo_pgsql pgsql \
 && docker-php-ext-install xsl soap zip \
 && docker-php-ext-install gd \
 && docker-php-ext-install bcmath \
+&& pecl install imagick \
+&& docker-php-ext-enable imagick \
 && FIREFOX_URL="https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US" \
 && ACTUAL_URL=$(curl -Ls -o /dev/null -w %{url_effective} "$FIREFOX_URL") \
 && curl --silent --show-error --location --fail --retry 3 --output /tmp/firefox.tar.bz2 "$ACTUAL_URL" \

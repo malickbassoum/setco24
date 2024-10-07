@@ -14,6 +14,10 @@
 
 namespace Resource\Domain;
 
+/**
+ * @deprecated see DocServer below
+ * @see \MaarchCourrier\DocumentStorage\Domain\DocServer
+ */
 class Docserver
 {
     private int $id;

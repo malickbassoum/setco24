@@ -9,32 +9,44 @@
                 <a mat-tab-link *ngFor="let user of data.workflow;let i=index" (click)="selectUser(i)"
                     [active]="currentUser === i"
                     [class.current-user]="currentUser === i" [title]="user.labelToDisplay">
-                    <div>
-                        <i class="fas"
-                            [class.fa-pen-nib]="user.requested_signature"
-                            [class.fa-check-double]="!user.requested_signature"></i>&nbsp;{{user.labelToDisplay}} - <i class="user-role">{{ getUserRole(user) }}</i>
+                    <div class="user-item">
+                        <div class="user-label">
+                            <mat-icon class="fas"
+                                [class.fa-pen-nib]="user.requested_signature"
+                                [class.fa-check-double]="!user.requested_signature"></mat-icon>&nbsp;{{user.labelToDisplay}} <i *ngIf="!data?.template" class="user-role">- {{ getUserRole(user) }}</i>
+                        </div>
+                        <div>
+                            <mat-chip-list>
+                                <ng-container *ngFor="let sign of signList">
+                                    <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
+                                        style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
+                                        (click)="goToSignUserPage(i,sign.page)"
+                                        [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
+                                        {{'lang.page' | translate}}
+                                        {{sign.page}}
+                                    </mat-chip>
+                                </ng-container>
+                                <ng-container *ngFor="let date of dateList">
+                                    <mat-chip *ngIf="!hasSign(i, date.page) && date.sequence === i" color="primary"
+                                        style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px; cursor: pointer;"
+                                        (click)="goToSignUserPage(i,date.page)"
+                                        [selected]="currentUser === i && currentPage === date.page">
+                                        {{'lang.page' | translate}}
+                                        {{date.page}}
+                                    </mat-chip>
+                                </ng-container>
+                            </mat-chip-list>
+                        </div>
                     </div>
-                    <div>
-                        <mat-chip-list>
-                            <ng-container *ngFor="let sign of signList">
-                                <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
-                                    style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
-                                    (click)="goToSignUserPage(i,sign.page)"
-                                    [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
-                                    {{'lang.page' | translate}}
-                                    {{sign.page}}
-                                </mat-chip>
-                            </ng-container>
-                            <ng-container *ngFor="let date of dateList">
-                                <mat-chip *ngIf="!hasSign(i, date.page) && date.sequence === i" color="primary"
-                                    style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px; cursor: pointer;"
-                                    (click)="goToSignUserPage(i,date.page)"
-                                    [selected]="currentUser === i && currentPage === date.page">
-                                    {{'lang.page' | translate}}
-                                    {{date.page}}
-                                </mat-chip>
-                            </ng-container>
-                        </mat-chip-list>
+                    <div *ngIf="data?.template">
+                        <button
+                            class="remove-sign-user"
+                            mat-icon-button
+                            color="warn"
+                            [title]="'lang.delete' | translate"
+                            (click)="$event.stopPropagation(); deleteSignUser(i)">
+                            <mat-icon class="fa fa-times"></mat-icon>
+                        </button>
                     </div>
                 </a>
             </nav>
@@ -94,12 +106,18 @@
                     </ng-container>
                 </div>
                 <ng-container *ngIf="!loading">
-                    <ng-container *ngIf="data?.isInternalParaph; else elseTemplate">
-                        <button mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
+                    <ng-container *ngIf="data?.isInternalParaph || data?.template; else elseTemplate">
+                        <button *ngIf="!data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
                             (click)="initSign()"
                             [disabled]="userHasSignature()"
                             [title]="'lang.addSignaturePosition' | translate">
                             <mat-icon class="fas fa-plus" style="height: auto"></mat-icon>
+                        </button>
+
+                        <button *ngIf="data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;"
+                            (click)="addSignUser()"
+                            [title]="'lang.addSignUser' | translate">
+                            <mat-icon class="fas fa-user-plus" style="height: auto"></mat-icon>
                         </button>
                     </ng-container>
                     <ng-template #elseTemplate>
@@ -120,22 +138,22 @@
             </div>
         </div>
         <ng-container *ngIf="pages.length > 1">
-            <button mat-fab *ngIf="currentPage > 1" (click)="goToSignUserPage(currentUser, currentPage-1)"
+            <button mat-fab *ngIf="currentPage > 1" (click)="goToSignUserPage(currentUser, currentPage-1, true)"
                 class="paginate-left">
                 <mat-icon class="fa fa-chevron-left" style="height:auto"></mat-icon>
             </button>
-            <button mat-fab *ngIf="currentPage < pages.length" (click)="goToSignUserPage(currentUser, currentPage+1)"
+            <button mat-fab *ngIf="currentPage < pages.length" (click)="goToSignUserPage(currentUser, currentPage+1, true)"
                 class="paginate-right">
                 <mat-icon class="fa fa-chevron-right" style="height:auto"></mat-icon>
             </button>
         </ng-container>
         <section *ngIf="!loading" class="page-info">
-            <div class="page-info-doc">{{data.resource.title}}</div>
+            <div class="page-info-doc">{{getTitle()}}</div>
             <div class="page-info-page"  [matMenuTriggerFor]="menuPage">
                 {{'lang.page' | translate}} {{ currentPage }} / {{ pages.length }}</div>
             <mat-menu #menuPage="matMenu">
                 <button mat-menu-item *ngFor="let page of pages"
-                    (click)="goToSignUserPage(currentUser, page)">{{'lang.page' | translate}} {{ page }}</button>
+                    (click)="goToSignUserPage(currentUser, page, true)">{{'lang.page' | translate}} {{ page }}</button>
             </mat-menu>
         </section>
     </div>
@@ -152,7 +170,6 @@
         <button name="cancel"
             mat-raised-button
             mat-button
-            [disabled]="loading"
             [mat-dialog-close]="">
             {{'lang.cancel' | translate}}
         </button>

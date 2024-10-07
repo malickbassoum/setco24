@@ -16,10 +16,5 @@ namespace MaarchCourrier\DocumentConversion\Domain\Port;
 
 interface ConvertPdfServiceInterface
 {
-    /**
-     * @param string $extension
-     *
-     * @return bool
-     */
     public function canConvert(string $extension): bool;
 }

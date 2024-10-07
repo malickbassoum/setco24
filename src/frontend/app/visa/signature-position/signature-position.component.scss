@@ -36,7 +36,9 @@
 
 .mat-tab-link {
     display: flex;
-    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
 }
 
 .mat-tab-link:focus,
@@ -153,7 +155,7 @@
       font-weight: 500;
       transition: all 0.3s ease-in-out;
       z-index: 9999;
-  
+
       &-doc {
         max-width: 80%;
         background-color: #F1F4F4;
@@ -164,7 +166,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-  
+
       &-page {
         cursor: pointer;
         text-align: center;
@@ -188,7 +190,28 @@
     background-color: var(--maarch-color-primary-opacity-10);
   }
 
-  .user-role {
+.user-role {
     font-size: 14px;
     opacity: 0.5;
-  }
+}
+
+.user-label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.remove-sign-user {
+    margin-right: -23px;
+    font-size: 16px;
+    margin-left: 9px;
+}

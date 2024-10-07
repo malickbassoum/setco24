@@ -180,13 +180,39 @@
                                             </ng-container>
                                         </mat-select>
                                     </mat-form-field>
-                                    <button mat-raised-button color="default" type="button"
+                                    <button *ngIf="(((creationMode && selectedModelFile && !documentImported) ||
+                                                    (creationMode && selectedModelFile && documentImported && headerService.user.preferences.documentEdition !== 'java')) ||
+                                                    ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
+                                        mat-raised-button
+                                        color="default"
+                                        type="button"
                                         (click)="$event.stopPropagation();editFile()"
-                                        *ngIf="(((creationMode && selectedModelFile && !documentImported) || (creationMode && selectedModelFile && documentImported && headerService.user.preferences.documentEdition !== 'java')) || ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
-                                        [disabled]="lockFound">{{'lang.templateEdition' | translate}}</button>
-                                    <button mat-raised-button color="default" type="button"
-                                        (click)="$event.stopPropagation();uploadSignFileOffice.click()"
-                                        [disabled]="lockFound">{{'lang.importFile' | translate}}</button>
+                                        [disabled]="lockFound">
+                                        {{'lang.templateEdition' | translate}}
+                                    </button>
+                                    <button mat-raised-button
+                                        color="default"
+                                        type="button"
+                                        (click)="$event.stopPropagation(); uploadSignFileOffice.click()"
+                                        [disabled]="lockFound">{{'lang.importFile' | translate}}
+                                    </button>
+                                    <button *ngIf="(((creationMode && selectedModelFile && !documentImported) ||
+                                                    (creationMode && selectedModelFile && documentImported && headerService.user.preferences.documentEdition !== 'java')) ||
+                                                    ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
+                                        mat-raised-button
+                                        color="default"
+                                        class="manage-signatures-positions"
+                                        [title]="((lockFound || functionsService.empty(templateDocView)) ? 'lang.loadingTemplatePreview' : 'lang.manageSignaturesPositions') | translate"
+                                        type="button"
+                                        [disabled]="loading || functionsService.empty(templateDocView)"
+                                        (click)="$event.stopPropagation(); openSignaturePosition()"
+                                        >
+                                        <mat-icon class="fas fa-compress-arrows-alt default" color="primary"
+                                            [class.position]="template?.signaturePositions?.length > 0"
+                                            [title]="(template?.signaturePositions?.length > 0 ? 'lang.templateHasSignaturesPositions' : 'lang.templateHasNoSignaturesPositions') | translate"
+                                            ></mat-icon>
+                                        <span> {{'lang.manageSignaturesPositions' | translate}} </span>
+                                        </button>
                                 </div>
                                 <iframe *ngIf="templateDocView !== null" [src]="templateDocView"
                                     style="width:100%;height:800px;"></iframe>
@@ -307,13 +333,26 @@
                                                     </ng-container>
                                                 </mat-select>
                                             </mat-form-field>
-                                            <button mat-raised-button color="default" type="button"
+                                            <button *ngIf="(((creationMode && selectedModelFile && !documentImported) || (creationMode && selectedModelFile && documentImported && headerService.user.preferences.documentEdition !== 'java')) || ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
+                                                mat-raised-button
+                                                color="default"
+                                                type="button"
+                                                [disabled]="lockFound"
+                                                [title]="'lang.templateEdition' | translate"
                                                 (click)="$event.stopPropagation();editFile()"
-                                                *ngIf="(((creationMode && selectedModelFile && !documentImported) || (creationMode && selectedModelFile && documentImported && headerService.user.preferences.documentEdition !== 'java')) || ((!creationMode && !documentImported) || (!creationMode && documentImported && headerService.user.preferences.documentEdition !== 'java')))"
-                                                [disabled]="lockFound">{{'lang.templateEdition' | translate}}</button>
-                                            <button mat-raised-button color="default" type="button"
-                                                (click)="$event.stopPropagation();uploadSignFileOfficeHtml.click()"
-                                                [disabled]="lockFound">{{'lang.importFile' | translate}}</button>
+                                                >
+                                                {{'lang.templateEdition' | translate}}
+                                            </button>
+                                            <button
+                                                mat-raised-button
+                                                color="default"
+                                                [title]="'lang.importFile' | translate"
+                                                type="button"
+                                                [disabled]="lockFound"
+                                                (click)="$event.stopPropagation(); uploadSignFileOfficeHtml.click()"
+                                                >
+                                                {{'lang.importFile' | translate}}
+                                            </button>
                                         </div>
                                         <iframe *ngIf="templateDocView !== null" [src]="templateDocView"
                                             style="width:100%;height:800px;"></iframe>

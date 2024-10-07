@@ -11,7 +11,6 @@ import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryB
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DatePositionInterface } from '@models/date-position.model';
-
 @Component({
     templateUrl: 'signature-position.component.html',
     styleUrls: ['signature-position.component.scss'],
@@ -73,66 +72,105 @@ export class SignaturePositionComponent implements OnInit {
         public dialogRef: MatDialogRef<SignaturePositionComponent>,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService,
         private notify: NotificationService,
-        public functions: FunctionsService
+        public functions: FunctionsService,
     ) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         this.currentPage = 1;
-        this.getPageAttachment();
+        await this.getPageAttachment();
         this.getAllUnits();
     }
 
     getAllUnits(): void {
-        this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
-            if (user.signaturePositions?.length > 0) {
-                this.signList = this.signList.concat(user.signaturePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
-                    ...pos,
-                    sequence : user.sequence
-                })));
-            }
-            if (user.datePositions?.length > 0) {
-                this.dateList = this.dateList.concat(user.datePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
-                    ...pos,
-                    sequence : index
-                })));
-            }
-        });
+        if (this.data?.template) {
+            this.data.workflow = [];
+            this.data.signaturePositions.forEach((signature: SignaturePositionInterface) => {
+                this.addSignUser(signature.sequence, signature.positionX, signature.positionY, signature.page);
+            });
+            setTimeout(() => {
+                if (this.signList.length === 0) {
+                    this.addSignUser();
+                }
+            }, 10);
+            this.currentUser = this.data.workflow.indexOf(this.data.workflow[0]);
+        } else {
+            this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
+                if (user.signaturePositions?.length > 0) {
+                    this.signList = this.signList.concat(user.signaturePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
+                        ...pos,
+                        sequence : user.sequence
+                    })));
+                }
+                if (user.datePositions?.length > 0) {
+                    this.dateList = this.dateList.concat(user.datePositions.filter((pos: any) => pos.resId === this.data.resource.resId && pos.mainDocument === this.data.resource.mainDocument).map((pos: any) => ({
+                        ...pos,
+                        sequence : index
+                    })));
+                }
+            });
+        }
     }
 
     onSubmit(): void {
         this.dialogRef.close(this.formatData());
     }
 
-    getPageAttachment(): void {
-        if (this.data.resource.mainDocument) {
-            this.http.get(`../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`).pipe(
-                tap((data: any) => {
-                    this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
-                    this.imgContent = 'data:image/png;base64,' + data.fileContent;
-                    this.getImageDimensions(this.imgContent);
-                    this.loading = false;
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    this.loading = false;
-                    return of(false);
-                })
-            ).subscribe();
+    async getPageAttachment(): Promise<void> {
+        if (this.data?.template) {
+            const template: { id: number, base64FileContent: { changingThisBreaksApplicationSecurity: string } } =
+            {
+                id: this.data.template.id,
+                base64FileContent: this.data.template.base64FileContent
+            };
+
+            const url = `../rest/content/thumbnail/${this.currentPage}`;
+            const base64Data: string = template.base64FileContent.changingThisBreaksApplicationSecurity;
+            const base64String: string = base64Data.split(',')[1];
+            const body: { base64FileContent: string } = { base64FileContent: base64String };
+
+            await this.handleApiRequest('POST', url, body);
+        } else if (this.data.resource.mainDocument) {
+            // GET request for main document
+            const url = `../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
+            await this.handleApiRequest('GET', url);
         } else {
-            this.http.get(`../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`).pipe(
-                tap((data: any) => {
-                    this.pages = Array.from({ length: data.pageCount }).map((_, i) => i + 1);
-                    this.imgContent = 'data:image/png;base64,' + data.fileContent;
-                    this.getImageDimensions(this.imgContent);
+            // GET request for other attachments
+            const url = `../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
+            await this.handleApiRequest('GET', url);
+        }
+    }
+
+    handleApiRequest(method: 'GET' | 'POST', url: string, body?: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            let request;
+
+            if (method === 'POST') {
+                request = this.http.post(url, body);
+            } else {
+                request = this.http.get(url);
+            }
+
+            request.pipe(
+                tap((data: { pageCount: number, format: string, fileContent: string }) => {
+                    this.setPagesAndImgContent(data.pageCount, data.fileContent);
                     this.loading = false;
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
                     this.loading = false;
+                    this.dialogRef.close();
+                    resolve(false);
                     return of(false);
                 })
             ).subscribe();
-        }
+        })
+    }
+
+    setPagesAndImgContent(pageCount: number, fileContent: string): void {
+        this.pages = Array.from({ length: pageCount }).map((_, i) => i + 1);
+        this.imgContent = 'data:image/png;base64,' + fileContent;
+        this.getImageDimensions(this.imgContent);
     }
 
     getImageDimensions(imgContent: any): void {
@@ -173,13 +211,13 @@ export class SignaturePositionComponent implements OnInit {
         return this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage).length === 0;
     }
 
-    initSign(): void {
+    initSign(sequence: number = null, positionX: number = null, positionY: number = null, page:number = null): void {
         this.signList.push(
             {
-                sequence: this.data.workflow[this.currentUser].sequence,
-                page: this.currentPage,
-                positionX: 0,
-                positionY: 0
+                sequence: sequence === null ? this.data.workflow[this.currentUser].sequence : sequence,
+                page: page === null ? this.currentPage : page,
+                positionX: positionX === null ? 0 : positionX,
+                positionY: positionY === null ? 0 : positionY
             }
         );
         document.getElementsByClassName('signatureContainer')[0].scrollTo(0, 0);
@@ -215,14 +253,15 @@ export class SignaturePositionComponent implements OnInit {
         return this.data.workflow.find((user: UserWorkflowInterface) => user.sequence === sequence)?.labelToDisplay;
     }
 
-    goToSignUserPage(workflowIndex: number, page: number): void {
-        this.loading = true;
+    async goToSignUserPage(workflowIndex: number, page: number, isEvent: boolean = false): Promise<void> {
+        if (isEvent) {
+            this.loading = true;
+        }
         this.currentUser = workflowIndex;
         this.currentPage = page;
-        this.getPageAttachment();
+        await this.getPageAttachment();
         document.getElementsByClassName('signatureContainer')[0].scrollTop = 0;
         this.loading = false;
-
     }
 
     imgLoaded(): void {
@@ -231,6 +270,11 @@ export class SignaturePositionComponent implements OnInit {
 
     deleteSign(index: number): void {
         this.signList.splice(index, 1);
+
+        if (this.data?.template) {
+            this.data.workflow.splice(index, 1);
+            this.reOrderData();
+        }
     }
 
     deleteDate(index: number): void {
@@ -299,5 +343,40 @@ export class SignaturePositionComponent implements OnInit {
             role = `${role}User`;
         }
         return this.translate.instant('lang.' + role);
+    }
+
+    addSignUser(sequence: number = null, positionX: number = null, positionY: number = null, page:number = null): void {
+        this.data.workflow.push({
+            sequence: sequence === null ? this.data.workflow.length : sequence,
+            labelToDisplay: `Signataire #${this.data.workflow.length + 1}`,
+            currentRole: "sign",
+        });
+
+        this.currentUser = this.data.workflow.length - 1;
+        this.initSign(sequence, positionX, positionY, page);
+    }
+
+    deleteSignUser(userIndex: number): void {
+        this.signList.splice(userIndex, 1);
+        this.data.workflow.splice(userIndex, 1);
+        this.reOrderData();
+    }
+
+    reOrderData(): void {
+        (this.data.workflow as UserWorkflowInterface[]).forEach((user: UserWorkflowInterface, index: number) => {
+            user.labelToDisplay = `Signataire #${index + 1}`;
+            user.sequence = index;
+        });
+
+        this.signList.forEach((sign: SignaturePositionInterface, index: number) => {
+            sign.sequence = index;
+        });
+
+        this.currentUser = this.data.workflow.length - 1;
+    }
+
+    getTitle(): string {
+        const title : string = this.data?.template ? this.data.template.title : this.data.resource.title;
+        return title;
     }
 }

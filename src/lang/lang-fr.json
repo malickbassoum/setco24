@@ -2898,5 +2898,11 @@
     "DeleteSubstituteInSignatoryBookFailed": "La délégation d'utilisateur n'a pas pu être retirée dans le parapheur interne",
     "adminFolders": "Dossiers",
     "adminFoldersDesc": "Administration de l'affichage des listes de résultats des dossiers",
-    "folderAdministration": "Administration des dossiers"
+    "folderAdministration": "Administration des dossiers",
+    "addSignUser": "Ajouter un signataire",
+    "templateHasNoOfficeContent": "Votre modèle de document {{label}} n'a aucun contenu Office",
+    "thisFileTypeIsNotAllowed": "Ce type de fichier n'est pas permis",
+    "templateHasSignaturesPositions": "Le modèle a des positions de signatures",
+    "templateHasNoSignaturesPositions": "le modèle n'a pas de positions de signatures",
+    "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle"
 }

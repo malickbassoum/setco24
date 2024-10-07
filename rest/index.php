@@ -13,8 +13,10 @@
  */
 
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
+use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use Template\controllers\TemplateController;
 
 require '../vendor/autoload.php';
 
@@ -228,6 +230,7 @@ $app->get('/contactsGroupsCorrespondents', \Contact\controllers\ContactGroupCont
 $app->post('/convertedFile', \Convert\controllers\ConvertPdfController::class . ':convertedFile');
 $app->get('/convertedFile/{filename}', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileByFilename');
 $app->post('/convertedFile/encodedFile', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileFromEncodedFile');
+$app->post('/content/thumbnail/{page}', ConvertPdfToThumbnailController::class . ':getFileContentByPage');
 
 //ContentManagement
 $app->post('/jnlp', \ContentManagement\controllers\JnlpController::class . ':generateJnlp');
@@ -469,8 +472,8 @@ $app->get('/resources/{resId}/attachments', \Attachment\controllers\AttachmentCo
 $app->get('/resources/{resId}/contacts', \Contact\controllers\ContactController::class . ':getByResId');
 $app->get('/resources/{resId}/emails', \Email\controllers\EmailController::class . ':getByResId');
 $app->get('/resources/{resId}/notes', \Note\controllers\NoteController::class . ':getByResId');
-$app->get('/resources/{resId}/templates', \Template\controllers\TemplateController::class . ':getByResId');
-$app->get('/resources/{resId}/emailTemplates', \Template\controllers\TemplateController::class . ':getEmailTemplatesByResId');
+$app->get('/resources/{resId}/templates', TemplateController::class . ':getByResId');
+$app->get('/resources/{resId}/emailTemplates', TemplateController::class . ':getEmailTemplatesByResId');
 $app->get('/resources/{resId}/listInstance', \Entity\controllers\ListInstanceController::class . ':getByResId');
 $app->get('/resources/{resId}/listInstanceHistory', \Entity\controllers\ListInstanceHistoryController::class . ':getDiffusionListByResId');
 $app->get('/resources/{resId}/visaCircuit', \Entity\controllers\ListInstanceController::class . ':getVisaCircuitByResId');
@@ -588,15 +591,15 @@ $app->put('/mergeTags', \Tag\controllers\TagController::class . ':merge');
 $app->delete('/tags/{id}', \Tag\controllers\TagController::class . ':delete');
 
 //Templates
-$app->get('/templates', \Template\controllers\TemplateController::class . ':get');
-$app->post('/templates', \Template\controllers\TemplateController::class . ':create');
-$app->get('/templates/{id}/details', \Template\controllers\TemplateController::class . ':getDetailledById');
-$app->get('/templates/{id}/content', \Template\controllers\TemplateController::class . ':getContentById');
-$app->put('/templates/{id}', \Template\controllers\TemplateController::class . ':update');
-$app->delete('/templates/{id}', \Template\controllers\TemplateController::class . ':delete');
-$app->post('/templates/{id}/duplicate', \Template\controllers\TemplateController::class . ':duplicate');
-$app->get('/administration/templates/new', \Template\controllers\TemplateController::class . ':initTemplates');
-$app->post('/templates/{id}/mergeEmail', \Template\controllers\TemplateController::class . ':mergeEmailTemplate');
+$app->get('/templates', TemplateController::class . ':get');
+$app->post('/templates', TemplateController::class . ':create');
+$app->get('/templates/{id}/details', TemplateController::class . ':getDetailledById');
+$app->get('/templates/{id}/content', TemplateController::class . ':getContentById');
+$app->put('/templates/{id}', TemplateController::class . ':update');
+$app->delete('/templates/{id}', TemplateController::class . ':delete');
+$app->post('/templates/{id}/duplicate', TemplateController::class . ':duplicate');
+$app->get('/administration/templates/new', TemplateController::class . ':initTemplates');
+$app->post('/templates/{id}/mergeEmail', TemplateController::class . ':mergeEmailTemplate');
 
 //Tiles
 $app->get('/tiles', \Home\controllers\TileController::class . ':get');
