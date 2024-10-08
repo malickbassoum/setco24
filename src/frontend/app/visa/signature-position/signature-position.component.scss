@@ -20,9 +20,8 @@
 }
 
 .workflowList {
-    ::ng-deep.mat-tab-links {
-        justify-content: center;
-        display: flex;
+    ::ng-deep.mat-tab-label-active {
+        background-color: var(--maarch-color-primary-opacity-20);
     }
 }
 
@@ -184,11 +183,7 @@
     &-info:hover {
       opacity: 1;
     }
-  }
-
-  .current-user {
-    background-color: var(--maarch-color-primary-opacity-10);
-  }
+}
 
 .user-role {
     font-size: 14px;

@@ -375,7 +375,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     openSignaturePosition(resource: ResourceInterface): void {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
-            panelClass: 'maarch-modal',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
                 resource: resource,
