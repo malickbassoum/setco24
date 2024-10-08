@@ -1,5 +1,5 @@
 import { Attachment } from "@models/attachment.model";
-import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
+import { SignatureBookContentHeader, SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
 
 /**
  * Helper function to map attachment data
@@ -19,7 +19,7 @@ export function mapAttachment(data: any): Attachment {
         canDelete: data.canDelete,
         canUpdate: data.canModify,
         hasDigitalSignature: data.hasDigitalSignature,
-        stamps: [],
+        stamps: formatStampsPositions(data.signaturePositions) ?? [],
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null
@@ -39,4 +39,31 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
         format: data.format,
         version: data.version
     });
+}
+
+/**
+ * Helper function to map signature positions data
+ * @param stampsPositions
+ * @returns StampInterface[]
+ */
+export function formatStampsPositions(stampsPositions: {
+    positionX: number,
+    positionY: number,
+    page: number,
+    sequence: number
+}[]): StampInterface[] {
+    return stampsPositions?.map((signature: {
+        positionX: number,
+        positionY: number,
+        page: number,
+        sequence: number
+    }) => ({
+        positionX: signature.positionX,
+        positionY: signature.positionY,
+        page: signature.page,
+        sequence: signature.sequence,
+        width: null,
+        height: null,
+        base64Image: ''
+    }));
 }

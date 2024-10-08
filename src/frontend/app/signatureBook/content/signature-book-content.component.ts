@@ -48,14 +48,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     constructor(
         public functionsService: FunctionsService,
+        public dialog: MatDialog,
         private http: HttpClient,
         private actionsService: ActionsService,
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
-        private signatureBookService: SignatureBookService,
-        public dialog: MatDialog,
+        private signatureBookService: SignatureBookService
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -64,7 +64,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     if (res.id === 'selectedStamp') {
                         if (this.pluginInstance) {
                             const signContent = await this.getSignatureContent(res.data.contentUrl);
-                            this.pluginInstance.addStamp(signContent);
+                            const stamps: StampInterface[] = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId)?.stamps;
+                            const currentUserStamp: StampInterface = stamps.find((stamp: StampInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            if (!this.functionsService.empty(currentUserStamp)) {
+                                this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
+                            } else {
+                                this.pluginInstance.addStamp(signContent);
+                            }
                         }
                     } else if (res.id === 'attachmentSelected' && this.position === res.data.position) {
                         this.currentIndexDocument = res.data.resIndex ?? 0;
@@ -117,7 +123,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
                 content: this.documentContent,
-            }, stamps);
+            }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence)));
         } else {
             this.initPlugin();
         }

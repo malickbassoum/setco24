@@ -211,7 +211,7 @@ export class SignaturePositionComponent implements OnInit {
         return this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage).length === 0;
     }
 
-    initSign(sequence: number = null, positionX: number = null, positionY: number = null, page:number = null): void {
+    initSign(sequence: number = null, positionX: number = null, positionY: number = null, page: number = null): void {
         this.signList.push(
             {
                 sequence: sequence === null ? this.data.workflow[this.currentUser].sequence : sequence,

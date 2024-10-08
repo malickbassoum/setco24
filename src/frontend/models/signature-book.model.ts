@@ -4,28 +4,32 @@ export interface StampInterface {
     /**
      * base64 image
      */
-    "base64Image": string,
+    base64Image: string,
 
     /**
      * stamp width (percentage of page width)
      */
-    "width": number,
+    width: number,
     /**
      * stamp height (percentage of page height)
      */
-    "height": number,
+    height: number,
     /**
      * X position (percentage relative of page width)
      */
-    "positionX": number,
+    positionX: number,
     /**
      * Y position (percentage relative of page height)
      */
-    "positionY": number,
+    positionY: number,
     /**
      * page of stamp located
      */
-    "page": number
+    page: number
+    /**
+     * sequence of stamp
+     */
+    sequence?: number;
 }
 
 export interface SignatureBookConfigInterface {
