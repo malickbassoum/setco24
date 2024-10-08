@@ -853,7 +853,8 @@ class ListInstanceController
                     'process_comment'     => $listInstance['process_comment'] ?? null,
                     'requested_signature' => $listInstance['requested_signature'] ?? false,
                     'signatory'           => $listInstance['signatory'] ?? false,
-                    'delegate'            => $listInstance['delegate'] ?? null
+                    'delegate'            => $listInstance['delegate'] ?? null,
+                    'signature_positions' => $listInstance['signaturePositions'] ?? [],
                 ];
 
                 if ($args['type'] == 'visaCircuit') {
@@ -863,24 +864,45 @@ class ListInstanceController
                         $hasVisa = true;
                     }
                 }
+            }
 
-                if (!empty($listInstance['signaturePositions'])) {
-                    foreach ($listInstance['signaturePositions'] as $signaturePosition) {
-                        $set['signature_positions'] = json_encode($signaturePosition, true);
+            $signaturePositionsMainDocument = [];
+            $groupedByResId = [];
+
+            // Group signature positions by main document and attachment
+            foreach ($listInstances as $listInstanceSign) {
+                if (!empty($listInstanceSign['signature_positions'])) {
+                    foreach ($listInstanceSign['signature_positions'] as $signaturePosition) {
                         if ($signaturePosition['mainDocument']) {
-                            ResModel::update([
-                                'set'   => $set,
-                                'where' => ['res_id in (?)'],
-                                'data'  => [(array)$signaturePosition['resId']]
-                            ]);
+                            $ResIdMainDocument = $signaturePosition['resId'];
+                            $signaturePositionsMainDocument[] = $signaturePosition;
                         } else {
-                            AttachmentModel::update([
-                                'set'   => $set,
-                                'where' => ['res_id in (?)'],
-                                'data'  => [(array)$signaturePosition['resId']]
-                            ]);
+                            $resIdAttachments = $signaturePosition['resId'];
+                            $groupedByResId[$resIdAttachments][] = $signaturePosition;
                         }
                     }
+                }
+            }
+
+            // Update for main document
+            if (!empty($signaturePositionsMainDocument)) {
+                $set['signature_positions'] = json_encode($signaturePositionsMainDocument);
+                ResModel::update([
+                    'set'   => $set,
+                    'where' => ['res_id in (?)'],
+                    'data'  => [(array)$ResIdMainDocument]
+                ]);
+            }
+
+            // Update by resId for attachments
+            if (!empty($groupedByResId)) {
+                foreach ($groupedByResId as $resId => $signaturePositions) {
+                    $set['signature_positions'] = json_encode($signaturePositions);
+                    AttachmentModel::update([
+                        'set'   => $set,
+                        'where' => ['res_id in (?)'],
+                        'data'  => [(array)$resId]
+                    ]);
                 }
             }
 
