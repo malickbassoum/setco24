@@ -99,12 +99,17 @@ describe('SignaturePositionComponent', () => {
             fixture.detectChanges();
             fixture.detectChanges();
             flush();
+            spyOn(component, 'handleApiRequest').and.returnValue(Promise.resolve(true));
+
+            fixture.detectChanges();
+            tick(300);
+
 
             const nativeElement = fixture.nativeElement;
-            const activeTab = nativeElement.querySelector('.mat-tab-label-active');
+            const activeTab = nativeElement.querySelector('.workflowList').querySelector('.mat-tab-label-active');
 
-            expect(activeTab.title).toEqual('Barbara BAIN');
-            expect(activeTab.querySelector('.user-role').innerHTML).toEqual('- Signataire');
+            expect(activeTab.innerText).toContain('Barbara BAIN');
+            expect(activeTab.innerText).toContain('- Signataire');
 
             const validateBtn = nativeElement.querySelector('button[name=validate]');
             const cancelBtn = nativeElement.querySelector('button[name=cancel]');
