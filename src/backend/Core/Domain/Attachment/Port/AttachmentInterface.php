@@ -39,6 +39,7 @@ interface AttachmentInterface
     public function getChrono(): ?string;
 
     public function getDocument(): Document;
+
     public function setDocument(Document $document): self;
 
     /**
@@ -75,6 +76,7 @@ interface AttachmentInterface
      * @return string|null
      */
     public function getFileFormat(): ?string;
+
     public function getFingerprint(): ?string;
 
     /**
@@ -89,7 +91,9 @@ interface AttachmentInterface
     public function setExternalDocumentId(?int $externalDocumentId): self;
 
     public function getExternalState(): array;
+
     public function setExternalState(array $externalState): self;
+
     /**
      * @return int|null
      */
@@ -106,11 +110,18 @@ interface AttachmentInterface
     public function getStatus(): string;
 
     public function getOriginId(): ?int;
+
     public function getVersion(): int;
+
     public function setVersion(int $version): self;
+
     public function getCreationDate(): DateTimeImmutable;
+
     public function setCreationDate(DateTimeImmutable $date): self;
+
     public function getModificationDate(): DateTimeImmutable;
+
     public function setModificationDate(DateTimeImmutable $date): self;
+
     public function getHasDigitalSignature(): ?bool;
 }

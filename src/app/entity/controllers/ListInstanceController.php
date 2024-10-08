@@ -889,8 +889,8 @@ class ListInstanceController
                 $set['signature_positions'] = json_encode($signaturePositionsMainDocument);
                 ResModel::update([
                     'set'   => $set,
-                    'where' => ['res_id in (?)'],
-                    'data'  => [(array)$ResIdMainDocument]
+                    'where' => ['res_id = ?'],
+                    'data'  => [$ResIdMainDocument]
                 ]);
             }
 

@@ -30,7 +30,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     private bool $canDelete = false;
 
     /**
-     * @param  MainResourceInterface  $mainResource
+     * @param MainResourceInterface $mainResource
      * @return SignatureBookResource
      */
     public static function createFromMainResource(MainResourceInterface $mainResource): SignatureBookResource
@@ -40,7 +40,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  AttachmentInterface  $attachment
+     * @param AttachmentInterface $attachment
      * @return SignatureBookResource
      */
     public static function createFromAttachment(AttachmentInterface $attachment): SignatureBookResource
@@ -50,7 +50,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  AttachmentInterface[]  $attachments
+     * @param AttachmentInterface[] $attachments
      * @return SignatureBookResource[]
      */
     public static function createFromAttachments(array $attachments): array
@@ -71,8 +71,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  MainResourceInterface|AttachmentInterface  $resource
-     *
+     * @param MainResourceInterface|AttachmentInterface $resource
      * @return $this
      */
     public function setResource(MainResourceInterface|AttachmentInterface $resource): self
@@ -155,8 +154,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  bool  $isConverted
-     *
+     * @param bool $isConverted
      * @return SignatureBookResource
      */
     public function setIsConverted(bool $isConverted): self
@@ -174,7 +172,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  bool  $canModify
+     * @param bool $canModify
      *
      * @return SignatureBookResource
      */
@@ -193,8 +191,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @param  bool  $canDelete
-     *
+     * @param bool $canDelete
      * @return SignatureBookResource
      */
     public function setCanDelete(bool $canDelete): self
@@ -211,9 +208,6 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getDocument()->getFileExtension();
     }
 
-    /**
-     * @return int
-     */
     /**
      * @return int|null
      */
@@ -254,6 +248,14 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getModificationDate()->format(DateTimeInterface::ATOM);
     }
 
+    /**
+     * @return array|null
+     */
+    private function getSignaturePositons(): ?array
+    {
+        return $this->resource->getSignaturePositions();
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -277,6 +279,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
             'version'             => $this->getVersion(),
             'creationDate'        => $this->getCreationDate(),
             'modificationDate'    => $this->getModificationDate(),
+            'signaturePositions'  => $this->getSignaturePositons(),
         ];
     }
 }
