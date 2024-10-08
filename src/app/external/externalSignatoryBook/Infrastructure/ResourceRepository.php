@@ -14,11 +14,18 @@
 
 namespace ExternalSignatoryBook\Infrastructure;
 
+use Exception;
 use ExternalSignatoryBook\Domain\Ports\ResourceRepositoryInterface;
 use Resource\models\ResModel;
 
 class ResourceRepository implements ResourceRepositoryInterface
 {
+    /**
+     * @param int $id
+     * @param string $externalId
+     * @return void
+     * @throws Exception
+     */
     public function removeExternalLink(int $id, string $externalId): void
     {
         ResModel::removeExternalLink(['resId' => $id, 'externalId' => $externalId]);

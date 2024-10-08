@@ -357,6 +357,7 @@ class ResController extends ResourceControlController
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     public function canUpdateFile(array $args): bool
     {
@@ -1882,6 +1883,7 @@ class ResController extends ResourceControlController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getProcessingData(Request $request, Response $response, array $args): Response
     {

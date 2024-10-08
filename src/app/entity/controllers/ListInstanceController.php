@@ -14,6 +14,7 @@
 
 namespace Entity\controllers;
 
+use Attachment\models\AttachmentModel;
 use Entity\models\EntityModel;
 use Entity\models\ListInstanceHistoryDetailModel;
 use Entity\models\ListInstanceHistoryModel;
@@ -147,11 +148,11 @@ class ListInstanceController
 
             $hasVisaPrivilege = PrivilegeController::hasPrivilege([
                 'privilegeId' => 'visa_documents',
-                'userId' => $value['item_id']
+                'userId'      => $value['item_id']
             ]);
             $hasSignPrivilege = PrivilegeController::hasPrivilege([
                 'privilegeId' => 'sign_document',
-                'userId' => $value['item_id']
+                'userId'      => $value['item_id']
             ]);
 
             if (empty($value['process_date']) && !$hasVisaPrivilege && !$hasSignPrivilege) {
@@ -860,6 +861,25 @@ class ListInstanceController
                         $hasSign = true;
                     } else {
                         $hasVisa = true;
+                    }
+                }
+
+                if (!empty($listInstance['signaturePositions'])) {
+                    foreach ($listInstance['signaturePositions'] as $signaturePosition) {
+                        $set['signature_positions'] = json_encode($signaturePosition, true);
+                        if ($signaturePosition['mainDocument']) {
+                            ResModel::update([
+                                'set'   => $set,
+                                'where' => ['res_id in (?)'],
+                                'data'  => [(array)$signaturePosition['resId']]
+                            ]);
+                        } else {
+                            AttachmentModel::update([
+                                'set'   => $set,
+                                'where' => ['res_id in (?)'],
+                                'data'  => [(array)$signaturePosition['resId']]
+                            ]);
+                        }
                     }
                 }
             }
