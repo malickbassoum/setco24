@@ -756,8 +756,12 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                     id: this.template.id,
                     base64FileContent: this.templateDocView,
                     title: this.template.label
+                } as {
+                    id: number;
+                    base64FileContent: { changingThisBreaksApplicationSecurity: string };
+                    title: string;
                 },
-                signaturePositions: this.template.signaturePositions ?? []
+                signaturePositions: (this.template.signaturePositions ?? []) as SignaturePositionInterface[]
             }
         });
         dialogRef.afterClosed().pipe(
