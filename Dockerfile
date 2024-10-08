@@ -50,8 +50,9 @@ COPY container/php.ini /usr/local/etc/php/php.ini
 
 RUN mkdir -p /home/scripts
 COPY --chown=www-data:www-data container/initialize_app.sh /home/scripts/initialize_app.sh
+COPY --chown=www-data:www-data container/initialize_app_dev.sh /home/scripts/initialize_app_dev.sh
 COPY --chown=www-data:www-data container/initialize_db.sh /home/scripts/initialize_db.sh
-RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_db.sh
+RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_app_dev.sh && chmod +x /home/scripts/initialize_db.sh
 
 
 # Set default healthcheck
