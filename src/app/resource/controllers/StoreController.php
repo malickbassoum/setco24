@@ -112,7 +112,7 @@ class StoreController
      * @param array $args
      * @return int|array
      */
-    public static function storeAttachment(array $args)
+    public static function storeAttachment(array $args): array|int
     {
         try {
             if (empty($args['id'])) {
@@ -201,6 +201,7 @@ class StoreController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
