@@ -62,7 +62,7 @@ export class MaarchParaphComponent implements OnInit {
     openSignaturePosition(resource: any) {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
-            panelClass: 'maarch-modal',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
                 resource: resource,

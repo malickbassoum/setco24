@@ -14,6 +14,8 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
 import { AuthService } from '@service/auth.service';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { DatePositionInterface } from '@models/date-position.model';
 
 @Component({
     selector: 'app-external-visa-workflow',
@@ -517,6 +519,18 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     setSequenceForWorkflowUsers(): void {
         for (let i = 0; i < this.visaWorkflow.items.length; i++) {
             this.visaWorkflow.items[i].sequence = i;
+
+            if (!this.functions.empty(this.visaWorkflow.items[i].signaturePositions)) {
+                this.visaWorkflow.items[i].signaturePositions.forEach((position: SignaturePositionInterface) => {
+                    position.sequence = i;
+                });
+            }
+
+            if (!this.functions.empty(this.visaWorkflow.items[i].datePositions)) {
+                this.visaWorkflow.items[i].signaturePositions.forEach((position: DatePositionInterface) => {
+                    position.sequence = i;
+                });
+            }
         }
     }
 }
