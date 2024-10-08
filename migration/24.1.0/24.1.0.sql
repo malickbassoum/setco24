@@ -1,0 +1,14 @@
+
+-- *************************************************************************--
+--                                                                          --
+--                                                                          --
+-- Model migration script - 24.0.0 to 24.1.0                                --
+--                                                                          --
+--                                                                          --
+-- *************************************************************************--
+
+ALTER TABLE res_letterbox DROP COLUMN IF EXISTS signature_positions;
+ALTER TABLE res_letterbox ADD COLUMN signature_positions jsonb DEFAULT '[]';
+
+ALTER TABLE res_attachments DROP COLUMN IF EXISTS signature_positions;
+ALTER TABLE res_attachments ADD COLUMN signature_positions jsonb DEFAULT '[]';
