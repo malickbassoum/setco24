@@ -558,7 +558,7 @@ class StoreController
             //Récupération templateId version précédente si argument withTemplate = true
             if (!empty($queryParams) && $queryParams['withTemplate'] === 'true') {
                 $templateId = $relations[0]['template_id'];
-            } else if (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
+            } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
                 $templateId = null;
             }
         }
