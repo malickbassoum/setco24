@@ -875,10 +875,20 @@ class ListInstanceController
                     foreach ($listInstanceSign['signature_positions'] as $signaturePosition) {
                         if ($signaturePosition['mainDocument']) {
                             $ResIdMainDocument = $signaturePosition['resId'];
-                            $signaturePositionsMainDocument[] = $signaturePosition;
+                            $signaturePositionsMainDocument[] = [
+                                'page'      => $signaturePosition['page'],
+                                'sequence'  => $signaturePosition['sequence'],
+                                'positionX' => $signaturePosition['positionX'],
+                                'positionY' => $signaturePosition['positionY'],
+                            ];
                         } else {
                             $resIdAttachments = $signaturePosition['resId'];
-                            $groupedByResId[$resIdAttachments][] = $signaturePosition;
+                            $groupedByResId[$resIdAttachments][] = [
+                                'page'      => $signaturePosition['page'],
+                                'sequence'  => $signaturePosition['sequence'],
+                                'positionX' => $signaturePosition['positionX'],
+                                'positionY' => $signaturePosition['positionY'],
+                            ];
                         }
                     }
                 }

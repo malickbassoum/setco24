@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
 use Docserver\controllers\DocserverController;
+use Exception;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
@@ -22,6 +23,11 @@ use Resource\controllers\StoreController;
 
 class StoreSignedResourceService implements StoreSignedResourceServiceInterface
 {
+    /**
+     * @param SignedResource $signedResource
+     * @return array
+     * @throws Exception
+     */
     public function storeResource(SignedResource $signedResource): array
     {
         return DocserverController::storeResourceOnDocServer([
@@ -60,7 +66,8 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'recipientId'              => $attachment->getRecipientId(),
             'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,
-            'signatory_user_serial_id' => $signedResource->getUserSerialId()
+            'signatory_user_serial_id' => $signedResource->getUserSerialId(),
+            'signature_positions'      => $attachment->getSignaturePositions()
         ];
 
         $id = StoreController::storeAttachment($data);
