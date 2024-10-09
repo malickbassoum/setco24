@@ -149,13 +149,14 @@ abstract class TemplateModelAbstract
     public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
-        ValidatorModel::arrayType($args, ['set', 'where', 'data']);
+        ValidatorModel::arrayType($args, ['set', 'where', 'data', 'postSet']);
 
         DatabaseModel::update([
-            'table' => 'templates',
-            'set'   => $args['set'],
-            'where' => $args['where'],
-            'data'  => $args['data']
+            'table'   => 'templates',
+            'set'     => $args['set'],
+            'postSet' => $args['postSet'],
+            'where'   => $args['where'],
+            'data'    => $args['data']
         ]);
 
         return true;

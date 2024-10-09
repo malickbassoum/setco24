@@ -324,15 +324,18 @@ class TemplateController
             $signaturePositions = json_encode($body['signaturePositions'] ?? []);
         }
 
-        $template = [
+        $templateSet = [
             'template_label'           => $body['label'],
             'template_comment'         => $body['description'],
             'template_attachment_type' => $body['template_attachment_type'],
-            'subject'                  => $subject,
-            'signature_positions'      => $signaturePositions
+            'subject'                  => $subject
         ];
+        $templatePostSet = [
+            'signature_positions' => "'$signaturePositions'::jsonb"
+        ];
+
         if (!empty($body['datasource'])) {
-            $template['template_datasource'] = $body['datasource'];
+            $templateSet['template_datasource'] = $body['datasource'];
         }
         if (!empty($body['options'])) {
             if (
@@ -358,13 +361,13 @@ class TemplateController
                 }
                 $options['acknowledgementReceiptFromMail'] = $body['options']['acknowledgementReceiptFromMail'];
             }
-            $template['options'] = json_encode($options);
+            $templateSet['options'] = json_encode($options);
         }
         if (
             $body['type'] == 'TXT' || $body['type'] == 'HTML' ||
             ($body['type'] == 'OFFICE_HTML' && !empty($body['file']['electronic']['content']))
         ) {
-            $template['template_content'] = $body['type'] ==
+            $templateSet['template_content'] = $body['type'] ==
             'OFFICE_HTML' ? $body['file']['electronic']['content'] : $body['file']['content'];
         }
         if (
@@ -396,8 +399,8 @@ class TemplateController
                 );
             }
 
-            $template['template_path'] = $storeResult['destination_dir'];
-            $template['template_file_name'] = $storeResult['file_destination_name'];
+            $templateSet['template_path'] = $storeResult['destination_dir'];
+            $templateSet['template_file_name'] = $storeResult['file_destination_name'];
         }
 
         TemplateAssociationModel::delete(['where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
@@ -406,13 +409,18 @@ class TemplateController
                 TemplateAssociationModel::create(['templateId' => $aArgs['id'], 'entityId' => $entity]);
             }
         }
-        TemplateModel::update(['set' => $template, 'where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
+        TemplateModel::update([
+            'set'     => $templateSet,
+            'postSet' => $templatePostSet,
+            'where'   => ['template_id = ?'],
+            'data'    => [$aArgs['id']]
+        ]);
 
         HistoryController::add([
             'tableName' => 'templates',
             'recordId'  => $aArgs['id'],
             'eventType' => 'UP',
-            'info'      => _TEMPLATE_UPDATED . " : {$template['template_label']}",
+            'info'      => _TEMPLATE_UPDATED . " : {$templateSet['template_label']}",
             'moduleId'  => 'template',
             'eventId'   => 'templateModification',
         ]);
