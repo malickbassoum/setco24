@@ -1,0 +1,10 @@
+-- *************************************************************************--
+--                                                                          --
+--                                                                          --
+-- Model migration script - 24.0.0 to 24.1.0                            --
+--                                                                          --
+--                                                                          --
+-- *************************************************************************--
+
+ALTER TABLE templates DROP COLUMN IF EXISTS signature_positions;
+ALTER TABLE templates ADD COLUMN signature_positions jsonb DEFAULT '[]';
