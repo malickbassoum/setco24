@@ -89,6 +89,12 @@ class TemplateController
             $template['options'] = json_decode($template['options'], true);
         }
 
+        if ($template['template_target'] == 'indexingFile' || $template['template_target'] == 'attachments') {
+            $template['signaturePositions'] = json_decode($template['signature_positions'] ?? [], true);
+            unset($template['signature_positions']);
+        }
+
+
         $rawLinkedEntities = TemplateAssociationModel::get(
             ['select' => ['value_field'], 'where' => ['template_id = ?'], 'data' => [$template['template_id']]]
         );
@@ -156,7 +162,8 @@ class TemplateController
             'template_style'           => $body['style'] ?? null,
             'template_datasource'      => $body['datasource'],
             'template_target'          => $body['target'],
-            'template_attachment_type' => $body['template_attachment_type']
+            'template_attachment_type' => $body['template_attachment_type'],
+            'signature_positions'      => json_encode($body['signaturePositions'] ?? [])
         ];
         if (!empty($body['options'])) {
             if (
@@ -305,7 +312,8 @@ class TemplateController
             'template_label'           => $body['label'],
             'template_comment'         => $body['description'],
             'template_attachment_type' => $body['template_attachment_type'],
-            'subject'                  => $subject
+            'subject'                  => $subject,
+            'signature_positions'      => json_encode($body['signaturePositions'] ?? [])
         ];
         if (!empty($body['datasource'])) {
             $template['template_datasource'] = $body['datasource'];
