@@ -89,7 +89,9 @@ class TemplateController
             $template['options'] = json_decode($template['options'], true);
         }
 
-        if ($template['template_target'] == 'indexingFile' || $template['template_target'] == 'attachments') {
+        $validTargets = ['indexingFile', 'attachments'];
+
+        if (in_array($template['template_target'], $validTargets)) {
             $template['signaturePositions'] = json_decode($template['signature_positions'] ?? [], true);
             unset($template['signature_positions']);
         }
@@ -155,6 +157,13 @@ class TemplateController
             }
         }
 
+        $validTargets = ['indexingFile', 'attachments'];
+        $signaturePositions = [];
+
+        if (in_array($body['target'], $validTargets)) {
+            $signaturePositions = json_encode($body['signaturePositions'] ?? []);
+        }
+
         $template = [
             'template_label'           => $body['label'],
             'template_comment'         => $body['description'],
@@ -163,7 +172,7 @@ class TemplateController
             'template_datasource'      => $body['datasource'],
             'template_target'          => $body['target'],
             'template_attachment_type' => $body['template_attachment_type'],
-            'signature_positions'      => json_encode($body['signaturePositions'] ?? [])
+            'signature_positions'      => $signaturePositions
         ];
         if (!empty($body['options'])) {
             if (
@@ -308,12 +317,19 @@ class TemplateController
             $subject = $body['subject'];
         }
 
+        $validTargets = ['indexingFile', 'attachments'];
+        $signaturePositions = [];
+
+        if (in_array($body['target'], $validTargets)) {
+            $signaturePositions = json_encode($body['signaturePositions'] ?? []);
+        }
+
         $template = [
             'template_label'           => $body['label'],
             'template_comment'         => $body['description'],
             'template_attachment_type' => $body['template_attachment_type'],
             'subject'                  => $subject,
-            'signature_positions'      => json_encode($body['signaturePositions'] ?? [])
+            'signature_positions'      => $signaturePositions
         ];
         if (!empty($body['datasource'])) {
             $template['template_datasource'] = $body['datasource'];
