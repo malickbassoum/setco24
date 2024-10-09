@@ -65,7 +65,8 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
-        $id = StoreController::storeAttachment($body);
+        $queryParams = $request->getQueryParams();
+        $id = StoreController::storeAttachment($body, $queryParams);
         if (empty($id) || !empty($id['errors'])) {
             return $response->withStatus(500)->withJson(
                 ['errors' => '[AttachmentController create] ' . $id['errors']]
