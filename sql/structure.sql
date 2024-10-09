@@ -742,6 +742,7 @@ CREATE TABLE templates
   template_datasource character varying(32),
   template_target character varying(255),
   template_attachment_type character varying(255) DEFAULT NULL::character varying,
+  signature_positions jsonb DEFAULT '[]',
   subject character varying(255),
   options jsonb DEFAULT '{}',
   CONSTRAINT templates_pkey PRIMARY KEY (template_id)
