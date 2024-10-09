@@ -370,6 +370,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         this.loading = false;
                     }
                 };
+                this.triggerEvent.emit('isNewVersionUploaded');
             }
         } else {
             this.loading = false;
@@ -1067,6 +1068,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 })
             ).subscribe();
         }
+        this.triggerEvent.emit('isFileEdited');
     }
 
     editMainDocument() {
@@ -1287,6 +1289,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         this.isDocModified = false;
         if (!isSaveEvent) {
             this.templateId = null;
+            this.triggerEvent.emit('isEditorClosed');
         }
     }
 

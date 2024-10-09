@@ -51,6 +51,8 @@ export class AttachmentPageComponent implements OnInit {
 
     selectedIndex: number = 1;
 
+    newVersionWithTemplate: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -218,7 +220,7 @@ export class AttachmentPageComponent implements OnInit {
                 }
             }),
             filter(() => !this.functions.empty(this.attachment.encodedFile.value)),
-            exhaustMap(() => this.http.post('../rest/attachments', this.getAttachmentValues(true, mode))),
+            exhaustMap(() => this.http.post(`../rest/attachments?withTemplate=${this.newVersionWithTemplate}`, this.getAttachmentValues(true, mode))),
             tap(async (data: any) => {
                 if (this.sendMassMode && mode === 'mailing') {
                     await this.generateMailling(data.id);
@@ -346,6 +348,10 @@ export class AttachmentPageComponent implements OnInit {
             // this.attachment.encodedFile.setValue(this.appAttachmentViewer.getFile().content);
             this.appAttachmentViewer.setDatas(datas);
             // this.setNewVersion();
+        }
+
+        if (this.newVersion && ['isFileEdited', 'isNewVersionUploaded', 'isEditorClosed', 'cleanFile'].indexOf(ev) > -1) {
+            this.newVersionWithTemplate = ev === 'isFileEdited';
         }
     }
 
