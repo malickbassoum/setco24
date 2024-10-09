@@ -306,7 +306,8 @@ class TemplateControllerTest extends CourrierTestCase
             'file'                      => [
                 'content'               => 'Content of this template',
             ],
-            'entities'                  => ['TST_AR', 'PSF']
+            'entities'                  => ['TST_AR', 'PSF'],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -339,7 +340,8 @@ class TemplateControllerTest extends CourrierTestCase
             'file'                      => [
                 'content'               => $encodedFile,
                 'format'                => 'docx'
-            ]
+            ],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -356,7 +358,8 @@ class TemplateControllerTest extends CourrierTestCase
             'template_type'             => 'HTML',
             'template_content'          => 'Content of this template',
             'template_datasource'       => 'letterbox_attachment',
-            'entities'                  => []
+            'entities'                  => [],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -375,7 +378,8 @@ class TemplateControllerTest extends CourrierTestCase
             'template_type'             => 'HTML',
             'template_content'          => 'Content of this template',
             'template_datasource'       => 'letterbox_attachment',
-            'entities'                  => []
+            'entities'                  => [],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -398,7 +402,8 @@ class TemplateControllerTest extends CourrierTestCase
             'file'                      => [
                 'content'               => $encodedFile,
                 'format'                => 'txt'
-            ]
+            ],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
