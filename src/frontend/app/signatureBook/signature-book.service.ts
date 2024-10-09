@@ -54,7 +54,6 @@ export class SignatureBookService {
         this.selectedAttachment = new SelectedAttachment();
         this.selectedDocToSign = new SelectedAttachment();
         this.selectedResources = [];
-        this.basketGroupActions = [];
         this.selectedMailsCount = 0;
     }
 
