@@ -352,11 +352,11 @@ class EntityController
             'address_country'     => $body['addressCountry'] ?? null,
             'email'               => $body['email'] ?? null,
             'business_id'         => $body['business_id'] ?? null,
-            'parent_entity_id'    => $body['parent_entity_id'],
+            'parent_entity_id'    => $body['parent_entity_id'] ?? '',
             'entity_type'         => $body['entity_type'],
             'ldap_id'             => $body['ldap_id'] ?? null,
             'entity_full_name'    => $body['entity_full_name'] ?? null,
-            'producer_service'    => $body['producerService'],
+            'producer_service'    => $body['producerService'] ?? null,
             'external_id'         => !empty($externalId) ? json_encode($externalId) : '{}',
         ]);
         HistoryController::add([

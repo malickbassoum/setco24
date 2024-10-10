@@ -43,7 +43,8 @@ class TemplateControllerTest extends CourrierTestCase
                 'content'               => 'Content of this template',
             ],
             'datasource'                => 'letterbox_attachment',
-            'entities'                  => ['DGS', 'COU', 'PSF']
+            'entities'                  => ['DGS', 'COU', 'PSF'],
+            'signature_positions'       => []
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 

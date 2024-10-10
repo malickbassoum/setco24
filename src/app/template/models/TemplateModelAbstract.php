@@ -133,7 +133,8 @@ abstract class TemplateModelAbstract
                 'template_path'            => $args['template_path'] ?? null,
                 'template_file_name'       => $args['template_file_name'] ?? null,
                 'subject'                  => $args['subject'] ?? null,
-                'options'                  => $args['options'] ?? null
+                'options'                  => $args['options'] ?? null,
+                'signature_positions'      => $args['signature_positions'] ?? '[]'
             ]
         ]);
 
@@ -149,12 +150,11 @@ abstract class TemplateModelAbstract
     public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
-        ValidatorModel::arrayType($args, ['set', 'where', 'data', 'postSet']);
+        ValidatorModel::arrayType($args, ['set', 'where', 'data']);
 
         DatabaseModel::update([
             'table'   => 'templates',
             'set'     => $args['set'],
-            'postSet' => $args['postSet'],
             'where'   => $args['where'],
             'data'    => $args['data']
         ]);

@@ -89,9 +89,7 @@ class TemplateController
             $template['options'] = json_decode($template['options'], true);
         }
 
-        $validTargets = ['indexingFile', 'attachments'];
-
-        if (in_array($template['template_target'], $validTargets)) {
+        if (in_array($template['template_target'], ['indexingFile', 'attachments'])) {
             $template['signaturePositions'] = json_decode($template['signature_positions'] ?? [], true);
             unset($template['signature_positions']);
         }
@@ -157,10 +155,9 @@ class TemplateController
             }
         }
 
-        $validTargets = ['indexingFile', 'attachments'];
-        $signaturePositions = [];
+        $signaturePositions = '[]';
 
-        if (in_array($body['target'], $validTargets)) {
+        if (in_array($body['target'], ['indexingFile', 'attachments'])) {
             $signaturePositions = json_encode($body['signaturePositions'] ?? []);
         }
 
@@ -317,10 +314,9 @@ class TemplateController
             $subject = $body['subject'];
         }
 
-        $validTargets = ['indexingFile', 'attachments'];
-        $signaturePositions = [];
+        $signaturePositions = '[]';
 
-        if (in_array($body['target'], $validTargets)) {
+        if (in_array($body['target'], ['indexingFile', 'attachments'])) {
             $signaturePositions = json_encode($body['signaturePositions'] ?? []);
         }
 
@@ -328,10 +324,8 @@ class TemplateController
             'template_label'           => $body['label'],
             'template_comment'         => $body['description'],
             'template_attachment_type' => $body['template_attachment_type'],
-            'subject'                  => $subject
-        ];
-        $templatePostSet = [
-            'signature_positions' => "'$signaturePositions'::jsonb"
+            'subject'                  => $subject,
+            'signature_positions'      => $signaturePositions
         ];
 
         if (!empty($body['datasource'])) {
@@ -411,7 +405,6 @@ class TemplateController
         }
         TemplateModel::update([
             'set'     => $templateSet,
-            'postSet' => $templatePostSet,
             'where'   => ['template_id = ?'],
             'data'    => [$aArgs['id']]
         ]);
@@ -828,8 +821,8 @@ class TemplateController
         }
 
         if ($data['type'] == 'OFFICE_HTML') {
-            $check = $check && (Validator::notEmpty()->validate($data['file']['paper']['content']) ||
-                    Validator::notEmpty()->validate($data['file']['electronic']['content']));
+            $check = $check && (Validator::notEmpty()->validate($data['file']['paper']['content'] ?? null) ||
+                    Validator::notEmpty()->validate($data['file']['electronic']['content'] ?? null));
             $check = $check && Validator::stringType()->notEmpty()->validate($data['template_attachment_type']);
         }
 
