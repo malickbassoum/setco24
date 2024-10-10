@@ -496,7 +496,9 @@ class Office365SharepointController
                 $configuration['siteId'] . '/drive/items/' . $args['documentId'],
             'bearerAuth' => ['token' => $args['token']],
             'method'     => 'DELETE',
-            'headers' => ['"IF-MATCH": "*"'],
+            'headers' => [
+                '"IF-MATCH": "*"'
+            ],
         ]);
 
         if ($result['code'] != 204) {
