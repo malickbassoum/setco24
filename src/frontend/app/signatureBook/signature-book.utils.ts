@@ -22,7 +22,8 @@ export function mapAttachment(data: any): Attachment {
         stamps: [],
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,
-        fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null
+        fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
+        signaturePositions: data.signaturePositions ?? []
     });
 }
 
@@ -39,31 +40,4 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
         format: data.format,
         version: data.version
     });
-}
-
-/**
- * Helper function to map signature positions data
- * @param stampsPositions
- * @returns StampInterface[]
- */
-export function formatStampsPositions(stampsPositions: {
-    positionX: number,
-    positionY: number,
-    page: number,
-    sequence: number
-}[]): StampInterface[] {
-    return stampsPositions?.map((signature: {
-        positionX: number,
-        positionY: number,
-        page: number,
-        sequence: number
-    }) => ({
-        positionX: signature.positionX,
-        positionY: signature.positionY,
-        page: signature.page,
-        sequence: signature.sequence,
-        width: null,
-        height: null,
-        base64Image: ''
-    }));
 }

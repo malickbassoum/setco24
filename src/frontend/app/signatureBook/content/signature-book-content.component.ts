@@ -15,6 +15,7 @@ import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
 import { MatDialogRef } from "@angular/material/dialog";
 import { StampInterface } from '@models/signature-book.model';
+import { SignaturePositionInterface } from '@models/signature-position.model';
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -64,8 +65,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     if (res.id === 'selectedStamp') {
                         if (this.pluginInstance) {
                             const signContent = await this.getSignatureContent(res.data.contentUrl);
-                            const stamps: StampInterface[] = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId)?.stamps;
-                            const currentUserStamp: StampInterface = stamps.find((stamp: StampInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            const stamps = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId);
+                            const currentUserStamp: SignaturePositionInterface = stamps['signaturePositions'].find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
                             if (!this.functionsService.empty(currentUserStamp)) {
                                 this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
                             } else {

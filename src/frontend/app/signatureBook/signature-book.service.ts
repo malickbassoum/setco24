@@ -6,7 +6,7 @@ import { FiltersListService } from "@service/filtersList.service";
 import { HeaderService } from "@service/header.service";
 import { NotificationService } from "@service/notification/notification.service";
 import { catchError, map, of, tap } from "rxjs";
-import { formatStampsPositions, mapAttachment } from "./signature-book.utils";
+import { mapAttachment } from "./signature-book.utils";
 import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { SelectedAttachment } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
@@ -88,11 +88,10 @@ export class SignatureBookService {
                     // Mapping resources attached as annex
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
-
                     // Mapping cloned resources to set stamps
                     this.docsToSignClone = resourcesToSign;
-                    this.docsToSignClone.forEach((resource: Attachment) => {
-                        resource.stamps = data.resourcesToSign.filter((element: Attachment) => element.resId === resource.resId).map((item: any) => formatStampsPositions(item.signaturePositions))[0];
+                    this.docsToSignClone.forEach((resource: any) => {
+                        resource.stamps = resource.signaturePositions;
                     });
 
                     this.currentWorkflowRole = data.currentWorkflowRole;
