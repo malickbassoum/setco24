@@ -83,6 +83,7 @@ export class SignaturePositionComponent implements OnInit {
                 if (this.data?.template && this.signList.length === 0) {
                     this.addSignUser();
                 }
+                this.currentUser = this.data.workflow.indexOf(this.data.workflow[0]);
             }, 10);
         });
     }
