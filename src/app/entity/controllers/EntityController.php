@@ -352,7 +352,7 @@ class EntityController
             'address_country'     => $body['addressCountry'] ?? null,
             'email'               => $body['email'] ?? null,
             'business_id'         => $body['business_id'] ?? null,
-            'parent_entity_id'    => $body['parent_entity_id'] ?? '',
+            'parent_entity_id'    => $body['parent_entity_id'] ?? null,
             'entity_type'         => $body['entity_type'],
             'ldap_id'             => $body['ldap_id'] ?? null,
             'entity_full_name'    => $body['entity_full_name'] ?? null,
