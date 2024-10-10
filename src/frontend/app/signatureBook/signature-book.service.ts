@@ -90,7 +90,6 @@ export class SignatureBookService {
 
 
                     // Mapping cloned resources to set stamps
-                    this.docsToSignClone = JSON.parse(JSON.stringify(data.resourcesToSign));
                     this.docsToSignClone.forEach((resource: Attachment) => {
                         resource.stamps = data.resourcesToSign.filter((element: Attachment) => element.resId === resource.resId).map((item: any) => formatStampsPositions(item.signaturePositions))[0];
                     });
