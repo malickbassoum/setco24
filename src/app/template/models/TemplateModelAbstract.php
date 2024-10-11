@@ -133,7 +133,8 @@ abstract class TemplateModelAbstract
                 'template_path'            => $args['template_path'] ?? null,
                 'template_file_name'       => $args['template_file_name'] ?? null,
                 'subject'                  => $args['subject'] ?? null,
-                'options'                  => $args['options'] ?? null
+                'options'                  => $args['options'] ?? null,
+                'signature_positions'      => $args['signature_positions'] ?? '[]'
             ]
         ]);
 
@@ -152,10 +153,10 @@ abstract class TemplateModelAbstract
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
 
         DatabaseModel::update([
-            'table' => 'templates',
-            'set'   => $args['set'],
-            'where' => $args['where'],
-            'data'  => $args['data']
+            'table'   => 'templates',
+            'set'     => $args['set'],
+            'where'   => $args['where'],
+            'data'    => $args['data']
         ]);
 
         return true;

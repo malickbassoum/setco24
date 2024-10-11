@@ -77,8 +77,15 @@ export class SignaturePositionComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.currentPage = 1;
-        await this.getPageAttachment();
-        this.getAllUnits();
+        await this.getPageAttachment().then(() => {
+            setTimeout(() => {
+                this.getAllUnits();
+                if (this.data?.template && this.signList.length === 0) {
+                    this.addSignUser();
+                }
+                this.currentUser = this.data.workflow.indexOf(this.data.workflow[0]);
+            }, 100);
+        });
     }
 
     getAllUnits(): void {
@@ -87,12 +94,6 @@ export class SignaturePositionComponent implements OnInit {
             this.data.signaturePositions.forEach((signature: SignaturePositionInterface) => {
                 this.addSignUser(signature.sequence, signature.positionX, signature.positionY, signature.page);
             });
-            setTimeout(() => {
-                if (this.signList.length === 0) {
-                    this.addSignUser();
-                }
-            }, 10);
-            this.currentUser = this.data.workflow.indexOf(this.data.workflow[0]);
         } else {
             this.data.workflow.forEach((user: UserWorkflowInterface, index: number) => {
                 if (user.signaturePositions?.length > 0) {
@@ -345,7 +346,7 @@ export class SignaturePositionComponent implements OnInit {
         return this.translate.instant('lang.' + role);
     }
 
-    addSignUser(sequence: number = null, positionX: number = null, positionY: number = null, page:number = null): void {
+    addSignUser(sequence: number = null, positionX: number = null, positionY: number = null, page: number = null): void {
         this.data.workflow.push({
             sequence: sequence === null ? this.data.workflow.length : sequence,
             labelToDisplay: `Signataire #${this.data.workflow.length + 1}`,
