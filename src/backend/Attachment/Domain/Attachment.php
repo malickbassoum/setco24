@@ -42,6 +42,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
+    private ?array $signaturePositions = [];
 
     /**
      * @return int
@@ -273,7 +274,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     }
 
     /**
-     * @param  ?int  $recipientId
+     * @param  ?int $recipientId
      * @return $this
      */
     public function setRecipientId(?int $recipientId): Attachment
@@ -291,7 +292,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     }
 
     /**
-     * @param  ?string  $recipientType
+     * @param  ?string $recipientType
      * @return $this
      */
     public function setRecipientType(?string $recipientType): Attachment
@@ -328,7 +329,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     }
 
     /**
-     * @param  string  $status
+     * @param string $status
      * @return $this
      */
     public function setStatus(string $status): Attachment
@@ -394,5 +395,20 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     public function getHasDigitalSignature(): ?bool
     {
         return $this->externalState['hasDigitalSignature'] ?? false;
+    }
+
+    public function getSignaturePositions(): array
+    {
+        return $this->signaturePositions;
+    }
+
+    /**
+     * @param array|null $signature_positions
+     * @return $this
+     */
+    public function setSignaturePositions(?array $signature_positions): Attachment
+    {
+        $this->signaturePositions = $signature_positions;
+        return $this;
     }
 }

@@ -112,7 +112,7 @@ class StoreController
      * @param array $args
      * @return int|array
      */
-    public static function storeAttachment(array $args)
+    public static function storeAttachment(array $args): array|int
     {
         try {
             if (empty($args['id'])) {
@@ -201,6 +201,7 @@ class StoreController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
@@ -580,7 +581,8 @@ class StoreController
             'creation_date'            => 'CURRENT_TIMESTAMP',
             'signatory_user_serial_id' => !empty($args['signatory_user_serial_id'])
                 ? $args['signatory_user_serial_id']
-                : null
+                : null,
+            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
         ];
 
         return $preparedData;

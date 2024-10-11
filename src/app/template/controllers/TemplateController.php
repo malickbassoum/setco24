@@ -55,6 +55,7 @@ class TemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -404,9 +405,9 @@ class TemplateController
             }
         }
         TemplateModel::update([
-            'set'     => $templateSet,
-            'where'   => ['template_id = ?'],
-            'data'    => [$aArgs['id']]
+            'set'   => $templateSet,
+            'where' => ['template_id = ?'],
+            'data'  => [$aArgs['id']]
         ]);
 
         HistoryController::add([

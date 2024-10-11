@@ -17,7 +17,6 @@ import { HeaderService } from '@service/header.service';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
-import { DatePositionInterface } from '@models/date-position.model';
 
 @Component({
     selector: 'app-visa-workflow',
@@ -708,7 +707,7 @@ export class VisaWorkflowComponent implements OnInit {
         return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
-    setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[] }): void {
+    setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[] }): void {
         this.clearOldPositionsFromResource(resource);
 
         if (positions.signaturePositions !== undefined) {
@@ -753,10 +752,10 @@ export class VisaWorkflowComponent implements OnInit {
         });
     }
 
-    getDocumentsFromPositions(): any[] {
+    getDocumentsFromPositions(): { resId: number, mainDocument: boolean }[] {
         const documents: any[] = [];
-        this.visaWorkflow.items.forEach((user: any) => {
-            user.signaturePositions?.forEach((element: any) => {
+        this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
+            user.signaturePositions?.forEach((element: SignaturePositionInterface) => {
                 documents.push({
                     resId: element.resId,
                     mainDocument: element.mainDocument

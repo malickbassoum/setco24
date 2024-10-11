@@ -67,7 +67,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     public function getAttachmentsWithAnInternalParapheur(MainResourceInterface $mainResource): array
     {
         $where = [
-            'res_id_master = ?', 'in_signature_book = ?', "status not in ('DEL', 'TMP', 'OBS')",
+            'res_id_master = ?',
+            'in_signature_book = ?',
+            "status not in ('DEL', 'TMP', 'OBS')",
             "external_id->>'internalParapheur' IS NOT NULL"
         ];
         $data = [$mainResource->getResId(), 'true'];
@@ -235,8 +237,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $document = (new Document())
             ->setFileName($data['filename'])
             ->setFileExtension($data['format'])
-            ->setFingerprint($data['fingerprint'])
-        ;
+            ->setFingerprint($data['fingerprint']);
 
         $checkExternalDocumentId = json_decode($data['external_id'], true);
         $externalDocumentId = null;
@@ -262,7 +263,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setOriginId($data['origin_id'])
             ->setVersion($data['relation'])
             ->setCreationDate(new DateTimeImmutable($data['creation_date']))
-            ->setModificationDate(new DateTimeImmutable($data['modification_date']));
+            ->setModificationDate(new DateTimeImmutable($data['modification_date']))
+            ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? []);
     }
 
     /**

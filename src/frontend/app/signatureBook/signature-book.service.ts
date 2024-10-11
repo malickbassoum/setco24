@@ -12,6 +12,7 @@ import { SelectedAttachment } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
 import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
 import { FunctionsService } from "@service/functions.service";
+import { UserWorkflowInterface } from "@models/user-workflow.model";
 
 @Injectable({
     providedIn: 'root'
@@ -21,6 +22,7 @@ export class SignatureBookService {
     toolBarActive: boolean = false;
     resourcesListIds: number[] = [];
     docsToSign: Attachment[] = [];
+    docsToSignClone: Attachment[] = [];
     basketLabel: string = '';
     config: SignatureBookConfig = new SignatureBookConfig();
 
@@ -39,6 +41,8 @@ export class SignatureBookService {
     currentWorkflowRole: string = '';
 
     docsToSignWithStamps: Attachment[] = [];
+
+    currentUserIndex: number = null;
 
     constructor(
         private http: HttpClient,
@@ -83,6 +87,12 @@ export class SignatureBookService {
 
                     // Mapping resources attached as annex
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
+
+                    // Mapping cloned resources to set stamps
+                    this.docsToSignClone = resourcesToSign;
+                    this.docsToSignClone.forEach((resource: any) => {
+                        resource.stamps = resource.signaturePositions;
+                    });
 
                     this.currentWorkflowRole = data.currentWorkflowRole;
 
@@ -254,5 +264,19 @@ export class SignatureBookService {
 
 
         return this.selectedResources;
+    }
+
+    getCurrentUserIndex(resId: number): void {
+        this.http.get(`../rest/resources/${resId}/visaCircuit`).pipe(
+            map((data: {circuit: UserWorkflowInterface[]}) => data.circuit),
+            tap((workflow: UserWorkflowInterface[]) => {
+                const currentUser: UserWorkflowInterface[] = workflow.filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date));
+                this.currentUserIndex = currentUser[0] !== undefined ? workflow.indexOf(currentUser[0]) : null;
+            }),
+            catchError((err: any) => {
+                this.notifications.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 }

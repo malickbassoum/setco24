@@ -24,30 +24,37 @@ interface MainResourceInterface
      * @return int
      */
     public function getResId(): int;
+
     public function setResId(int $resId): self;
 
     /**
      * @return string|null
      */
     public function getSubject(): ?string;
+
     public function setSubject(?string $subject): self;
 
     /**
      * @return UserInterface
      */
     public function getTypist(): UserInterface;
+
     public function setTypist(UserInterface $typist): self;
 
     /**
      * @return string|null
      */
     public function getChrono(): ?string;
-    public function setChrono(?string $chrono): self;
-    public function getDocument(): Document;
-    public function setDocument(Document $document): self;
-    public function getFilename(): ?string;
-    public function getFingerprint(): ?string;
 
+    public function setChrono(?string $chrono): self;
+
+    public function getDocument(): Document;
+
+    public function setDocument(Document $document): self;
+
+    public function getFilename(): ?string;
+
+    public function getFingerprint(): ?string;
 
     /**
      * @return string|null
@@ -69,13 +76,24 @@ interface MainResourceInterface
      * @return self
      */
     public function setExternalDocumentId(?int $externalDocumentId): self;
+
     public function getExternalState(): array;
+
     public function setExternalState(array $externalState): self;
+
     public function getVersion(): int;
+
     public function setVersion(int $version): self;
+
     public function getCreationDate(): DateTimeImmutable;
+
     public function setCreationDate(DateTimeImmutable $date): self;
+
     public function getModificationDate(): DateTimeImmutable;
+
     public function setModificationDate(DateTimeImmutable $date): self;
+
     public function getHasDigitalSignature(): ?bool;
+
+    public function setSignaturePositions(?array $signature_positions);
 }

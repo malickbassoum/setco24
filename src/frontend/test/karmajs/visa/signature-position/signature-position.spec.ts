@@ -99,12 +99,17 @@ describe('SignaturePositionComponent', () => {
             fixture.detectChanges();
             fixture.detectChanges();
             flush();
+            spyOn(component, 'handleApiRequest').and.returnValue(Promise.resolve(true));
+
+            fixture.detectChanges();
+            tick(300);
+
 
             const nativeElement = fixture.nativeElement;
-            const activeTab = nativeElement.querySelector('.mat-tab-label-active');
+            const activeTab = nativeElement.querySelector('.workflowList').querySelector('.mat-tab-label-active');
 
-            expect(activeTab.title).toEqual('Barbara BAIN');
-            expect(activeTab.querySelector('.user-role').innerHTML).toEqual('- Signataire');
+            expect(activeTab.innerText).toContain('Barbara BAIN');
+            expect(activeTab.innerText).toContain('- Signataire');
 
             const validateBtn = nativeElement.querySelector('button[name=validate]');
             const cancelBtn = nativeElement.querySelector('button[name=cancel]');
@@ -120,7 +125,7 @@ describe('SignaturePositionComponent', () => {
         }));
     });
 
-    describe('Get document pages, load users workflow and signatures positions', () => {
+    describe('Get document pages, load users workflow, signatures positions and delete signature position for user', () => {
         it('should get document pages and load users workflow with signatures positions', fakeAsync(() => {
             const res = httpTestingController.expectOne(`../rest/resources/${component.data.resource.resId}/thumbnail/${component.currentPage}`);
             expect(res.request.method).toBe('GET');
@@ -147,6 +152,39 @@ describe('SignaturePositionComponent', () => {
 
             const addSignaturePositionBtn = nativeElement.querySelector('button[name=add-signature-position]');
             expect(addSignaturePositionBtn.disabled).toBeTrue();
+        }));
+
+        it('delete signature position for current user', fakeAsync(() => {
+            const res = httpTestingController.expectOne(`../rest/resources/${component.data.resource.resId}/thumbnail/${component.currentPage}`);
+            expect(res.request.method).toBe('GET');
+            res.flush(getDocumentInfo());
+            tick(300);
+            fixture.detectChanges();
+            fixture.detectChanges();
+            flush();
+
+            component.data.workflow = getWorkflow(false);
+            component.getAllUnits();
+
+            tick(300);
+            fixture.detectChanges();
+
+            const nativeElement = fixture.nativeElement;
+
+            const deleteBtn = nativeElement.querySelector('button[name=delete-stamp]');
+
+            deleteBtn.click();
+
+            fixture.detectChanges();
+            tick();
+
+            // the button to add new signature position sould not be disabled
+            const addSignaturePositionBtn = nativeElement.querySelector('button[name=add-signature-position]');
+            expect(addSignaturePositionBtn.disabled).toBeFalse();
+
+            // the signature div is not defined
+            const signature = nativeElement.querySelector('.signatureContainer').querySelector('.signature');
+            expect(signature).toEqual(null);
         }));
     });
 

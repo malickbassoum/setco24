@@ -38,14 +38,19 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     ) {
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param string $basketClause
+     * @return bool
+     */
     public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool
     {
         try {
             $res = DatabaseModel::select([
-                'select'    => [1],
-                'table'     => ['res_view_letterbox'],
-                'where'     => ['res_id = ?', "($basketClause)"],
-                'data'      => [$mainResource->getResId()]
+                'select' => [1],
+                'table'  => ['res_view_letterbox'],
+                'where'  => ['res_id = ?', "($basketClause)"],
+                'data'   => [$mainResource->getResId()]
             ]);
         } catch (Exception $e) {
             return false;
@@ -60,7 +65,6 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
     /**
      * @param int $resId
-     *
      * @return ?MainResourceInterface
      * @throws Exception
      */
@@ -77,8 +81,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '')
-            ->setFingerprint($resource['fingerprint'] ?? '')
-        ;
+            ->setFingerprint($resource['fingerprint'] ?? '');
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
         $checkExternalDocumentId = json_decode($resource['external_id'], true);
         $externalDocumentId = null;
@@ -100,9 +103,14 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setIntegration($integration)
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
-            ->setModificationDate(new DateTimeImmutable($resource['modification_date']));
+            ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
+            ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? []);
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return bool
+     */
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool
     {
         $signedDocument = AdrModel::getDocuments([
@@ -115,6 +123,11 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         return (!empty($signedDocument));
     }
 
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return void
+     * @throws Exception
+     */
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void
     {
         ResModel::update([

@@ -45,8 +45,8 @@ use IndexingModel\models\IndexingModelModel;
 class EntityController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -62,6 +62,7 @@ class EntityController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
@@ -138,7 +139,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $args['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $args['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -413,7 +414,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $aArgs['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $aArgs['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -526,7 +527,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $aArgs['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $aArgs['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -627,8 +628,8 @@ class EntityController
         $entities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($entities as $entity) {
             if (
-                ($entity['entity_id'] == $aArgs['id'] && $entity['allowed'] == false) ||
-                ($entity['entity_id'] == $aArgs['newEntityId'] && $entity['allowed'] == false)
+                ($entity['entity_id'] == $aArgs['id'] && !$entity['allowed']) ||
+                ($entity['entity_id'] == $aArgs['newEntityId'] && !$entity['allowed'])
             ) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
@@ -871,6 +872,7 @@ class EntityController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getUsersById(Request $request, Response $response, array $aArgs): Response
     {
@@ -900,6 +902,7 @@ class EntityController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getTypes(Request $request, Response $response): Response
     {
@@ -911,6 +914,7 @@ class EntityController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getParentAddress(Request $request, Response $response, array $args): Response
     {
@@ -957,6 +961,7 @@ class EntityController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function export(Request $request, Response $response): Response
     {

@@ -7,7 +7,7 @@ import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import { tap, finalize, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
-import { VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
+import { ResourceInterface, VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { Router } from '@angular/router';
 import { SessionStorageService } from '@service/session-storage.service';
@@ -18,7 +18,6 @@ import { AppService } from '@service/app.service';
 import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { SignaturePositionInterface } from '@models/signature-position.model';
-import { DatePositionInterface } from '@models/date-position.model';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 
 @Component({
@@ -83,7 +82,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             this.checkSignatureBookInIndexingPage();
         }
         this.initVisaWorkflow();
-        if (this.data.resource.integrations.inSignatureBook) {
+        if (this.data?.resource?.integrations?.inSignatureBook && this.data.resIds.length === 1) {
             this.http.get(`../rest/resources/${this.data.resource.resId}/versionsInformations`).pipe(
                 tap((data: any) => {
                     this.mainDocumentSigned = data.SIGN.length !== 0;
@@ -320,13 +319,13 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         await this.checkSignatureBook();
         this.loadWorkflowEntity();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
-        if (data.id === 'setInSignatureBook') {
+        if (data.id === 'setInSignatureBook' && this.data.resIds.length === 1) {
             this.resourcesToSign = [];
             this.loading = true;
             if (this.data.resource.integrations.inSignatureBook) {
                 this.toggleDocToSign(true, this.data.resource, true);
             }
-            const signableAttachments: any[] = data.attachments.filter((attachment: any) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
+            const signableAttachments: any[] = data.attachments.filter((attachment: { signable: boolean, inSignatureBook: boolean, status: string }) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
             signableAttachments.forEach((attachment: any) => {
                 this.toggleDocToSign(true, attachment, false);
             });
@@ -373,10 +372,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         }
     }
 
-    openSignaturePosition(resource: any): void {
+    openSignaturePosition(resource: ResourceInterface): void {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
-            panelClass: 'maarch-modal',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
                 resource: resource,
@@ -386,7 +385,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         });
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
-            tap((res: {signaturePositions: SignaturePositionInterface[], datePositions: DatePositionInterface[]}) => {
+            tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
                 this.appVisaWorkflow.setPositionsWorkfow(resource, res);
             }),
             finalize(() => this.loading = false),
@@ -397,7 +396,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         ).subscribe();
     }
 
-    hasPositions(resource: any): boolean {
+    hasPositions(resource: ResourceInterface): boolean {
         return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: { resId: number, mainDocument: boolean }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 

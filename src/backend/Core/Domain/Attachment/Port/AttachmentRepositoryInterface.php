@@ -29,7 +29,7 @@ interface AttachmentRepositoryInterface
     public function getAttachmentsWithAnInternalParapheur(MainResourceInterface $mainResource): array;
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return AttachmentInterface|null
      */
     public function getAttachmentByResId(int $resId): ?AttachmentInterface;
@@ -37,14 +37,14 @@ interface AttachmentRepositoryInterface
     public function updateAttachment(AttachmentInterface $attachment, array $values): AttachmentInterface;
 
     /**
-     * @param  AttachmentInterface  $attachment
+     * @param AttachmentInterface $attachment
      * @return bool
      */
     public function isSigned(AttachmentInterface $attachment): bool;
 
     /**
-     * @param  AttachmentInterface  $attachment
-     * @param  MainResourceInterface  $mainResource
+     * @param AttachmentInterface $attachment
+     * @param MainResourceInterface $mainResource
      * @return bool
      */
     public function checkConcordanceResIdAndResIdMaster(

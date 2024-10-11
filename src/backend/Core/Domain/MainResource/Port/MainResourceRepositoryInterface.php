@@ -19,7 +19,10 @@ namespace MaarchCourrier\Core\Domain\MainResource\Port;
 interface MainResourceRepositoryInterface
 {
     public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool;
+
     public function getMainResourceByResId(int $resId): ?MainResourceInterface;
+
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
+
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void;
 }

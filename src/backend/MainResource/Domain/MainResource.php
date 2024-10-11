@@ -35,6 +35,7 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
+    private ?array $signaturePositions = [];
 
     /**
      * @return int
@@ -270,5 +271,20 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     public function getHasDigitalSignature(): ?bool
     {
         return $this->externalState['hasDigitalSignature'] ?? false;
+    }
+
+    public function getSignaturePositions(): array
+    {
+        return $this->signaturePositions;
+    }
+
+    /**
+     * @param array|null $signature_positions
+     * @return $this
+     */
+    public function setSignaturePositions(?array $signature_positions): MainResource
+    {
+        $this->signaturePositions = $signature_positions;
+        return $this;
     }
 }

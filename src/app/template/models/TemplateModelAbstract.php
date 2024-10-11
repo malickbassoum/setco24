@@ -23,7 +23,6 @@ abstract class TemplateModelAbstract
 {
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -44,7 +43,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -70,7 +68,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -88,7 +85,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -107,7 +103,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return int
      * @throws Exception
      */
@@ -143,7 +138,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return true
      * @throws Exception
      */
@@ -153,10 +147,10 @@ abstract class TemplateModelAbstract
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
 
         DatabaseModel::update([
-            'table'   => 'templates',
-            'set'     => $args['set'],
-            'where'   => $args['where'],
-            'data'    => $args['data']
+            'table' => 'templates',
+            'set'   => $args['set'],
+            'where' => $args['where'],
+            'data'  => $args['data']
         ]);
 
         return true;
@@ -164,7 +158,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return bool
      * @throws Exception
      */
@@ -213,7 +206,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -271,7 +263,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -293,7 +284,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */

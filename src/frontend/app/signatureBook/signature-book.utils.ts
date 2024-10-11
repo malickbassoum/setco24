@@ -1,5 +1,5 @@
 import { Attachment } from "@models/attachment.model";
-import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
+import { SignatureBookContentHeader, SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
 
 /**
  * Helper function to map attachment data
@@ -22,7 +22,8 @@ export function mapAttachment(data: any): Attachment {
         stamps: [],
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,
-        fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null
+        fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
+        signaturePositions: data.signaturePositions ?? []
     });
 }
 
