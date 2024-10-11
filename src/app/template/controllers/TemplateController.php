@@ -92,7 +92,7 @@ class TemplateController
         }
 
         if (in_array($template['template_target'], ['indexingFile', 'attachments'])) {
-            $template['signaturePositions'] = json_decode($template['signature_positions'] ?? [], true);
+            $template['signaturePositions'] = json_decode($template['signature_positions'] ?? '[]', true);
             unset($template['signature_positions']);
         }
 
