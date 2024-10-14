@@ -37,6 +37,7 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -185,7 +186,8 @@ class ResController extends ResourceControlController
                     'admission_date',
                     'departure_date',
                     'barcode',
-                    'custom_fields'
+                    'custom_fields',
+                    'template_id'
                 ]
             );
         }
@@ -227,9 +229,11 @@ class ResController extends ResourceControlController
                 'documentDate'    => $document['doc_date'],
                 'arrivalDate'     => $document['admission_date'],
                 'departureDate'   => $document['departure_date'],
-                'barcode'         => $document['barcode']
+                'barcode'         => $document['barcode'],
+                'template'        => $document['template_id']
             ]);
         }
+
 
         $modelFields = IndexingModelFieldModel::get([
             'select' => ['identifier'],
@@ -239,7 +243,7 @@ class ResController extends ResourceControlController
         $modelFields = array_column($modelFields, 'identifier');
 
         foreach ($formattedData as $key => $data) {
-            if (!in_array($key, $modelFields)) {
+            if (!in_array($key, $modelFields) && $key !== 'template') {
                 unset($formattedData[$key]);
             }
         }
@@ -322,6 +326,11 @@ class ResController extends ResourceControlController
                 foreach ($registeredMailInfo as $key => $value) {
                     $formattedData['registeredMail_' . $key] = $value;
                 }
+            }
+
+            if (!empty($formattedData['template'])) {
+                $templateRepository = new TemplateRepository();
+                $formattedData['template'] = $templateRepository->getById($formattedData['template']);
             }
         } else {
             $followed = UserFollowedResourceModel::get([
