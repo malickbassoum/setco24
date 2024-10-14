@@ -47,8 +47,12 @@
                         </li>
                     </ul>
                 </div>
-                <app-visa-workflow *ngIf="!noResourceToProcess"
-                       [adminMode]="true" [visaWorkflowFromAction]="visaWorkflowClone" #appVisaWorkflow [lockVisaCircuit] = "lockVisaCircuit">
+                <app-visa-workflow *ngIf="!noResourceToProcess" #appVisaWorkflow
+                       [adminMode]="true"
+                       [visaWorkflowFromAction]="visaWorkflowClone"
+                       [lockVisaCircuit] = "lockVisaCircuit"
+                       [signaturePositions]="signaturePositions"
+                    >
                 </app-visa-workflow>
                 <div *ngIf="signatureBookService.config.isNewInternalParaph && data.resIds.length === 1 && resourcesToSign.length > 0"
                     class="manage-signatures-positions">
