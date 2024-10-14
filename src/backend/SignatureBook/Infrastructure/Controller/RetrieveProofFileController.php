@@ -27,6 +27,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignReposit
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\ProofFileConstructorService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -40,7 +41,9 @@ class RetrieveProofFileController
      */
     private function retrieveProofFileConstruct(): RetrieveProofFile
     {
-        $mainResourceRepository = new MainResourceRepository(new UserRepository());
+        $templateRepository = new TemplateRepository();
+        $userRepository = new UserRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
         return new RetrieveProofFile(
             new CurrentUserInformations(),
             new PrivilegeChecker(),
@@ -49,7 +52,7 @@ class RetrieveProofFileController
             new SignatureServiceJsonConfigLoader(),
             new VisaWorkflowRepository(new UserFactory()),
             $mainResourceRepository,
-            new AttachmentRepository(new UserRepository(), $mainResourceRepository),
+            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
             new UserRepository(),
             new ProofFileConstructorService()
         );

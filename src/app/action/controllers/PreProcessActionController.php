@@ -41,6 +41,7 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -1691,9 +1692,14 @@ class PreProcessActionController
         $basketOwner = null;
 
         if ($env->isNewInternalParapheurEnabled()) {
+            $templateRepository = new TemplateRepository();
             $userRepository = new UserRepository();
-            $mainResourceRepository = new MainResourceRepository($userRepository);
-            $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
+            $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository
+            );
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
 
             $visaWorkflows = [];

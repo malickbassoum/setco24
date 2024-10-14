@@ -109,17 +109,18 @@ class StoreController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
+     * @param  array|null  $queryParams
      * @return int|array
      */
-    public static function storeAttachment(array $args): array|int
+    public static function storeAttachment(array $args, ?array $queryParams = null): array|int
     {
         try {
             if (empty($args['id'])) {
                 $resId = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']);
                 $data = $args;
                 $data['resId'] = $resId;
-                $data = StoreController::prepareAttachmentStorage($data);
+                $data = StoreController::prepareAttachmentStorage($data, $queryParams);
             } else {
                 $resId = $args['id'];
                 $data = StoreController::prepareUpdateAttachmentStorage($args);
@@ -201,7 +202,6 @@ class StoreController
     /**
      * @param array $args
      * @return array
-     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
@@ -339,7 +339,8 @@ class StoreController
             'integrations'       => json_encode($integrations),
             'linked_resources'   => !empty($args['linkedResources']) ? json_encode($args['linkedResources']) : '[]',
             'external_id'        => $externalId,
-            'creation_date'      => 'CURRENT_TIMESTAMP'
+            'creation_date'      => 'CURRENT_TIMESTAMP',
+            'template_id'        => $args['templateId'] ?? null
         ];
 
         return $preparedData;
@@ -494,6 +495,9 @@ class StoreController
             }
             $preparedData['custom_fields'] = json_encode($args['customFields']);
         }
+        if (!empty($args['templateId'])) {
+            $preparedData['template_id'] = $args['templateId'];
+        }
 
         return $preparedData;
     }
@@ -503,7 +507,7 @@ class StoreController
      * @return array
      * @throws Exception
      */
-    public static function prepareAttachmentStorage(array $args): array
+    public static function prepareAttachmentStorage(array $args, ?array $queryParams = null): array
     {
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
@@ -530,10 +534,11 @@ class StoreController
         }
 
         $relation = 1;
+        $templateId = $args['templateId'] ?? null;
         if (!empty($args['originId'])) {
             $relations = AttachmentModel::get(
                 [
-                    'select'  => ['relation', 'in_signature_book'],
+                    'select'  => ['relation', 'in_signature_book', 'template_id'],
                     'where'   => ['(origin_id = ? or res_id = ?)'],
                     'data'    => [$args['originId'], $args['originId']],
                     'orderBy' => ['relation DESC'],
@@ -549,6 +554,13 @@ class StoreController
                 ]
             );
             $shouldBeInSignatureBook = $relations[0]['in_signature_book'];
+
+            //Récupération templateId version précédente si argument withTemplate = true
+            if (!empty($queryParams) && $queryParams['withTemplate'] === 'true') {
+                $templateId = $relations[0]['template_id'];
+            } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
+                $templateId = null;
+            }
         }
         $typist = $GLOBALS['id'];
         if (!empty($args['typist']) && is_numeric($args['typist'])) {
@@ -582,7 +594,8 @@ class StoreController
             'signatory_user_serial_id' => !empty($args['signatory_user_serial_id'])
                 ? $args['signatory_user_serial_id']
                 : null,
-            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'template_id'              => $args['templateId'] ?? null,
+            'signature_positions'      => json_encode($args['signature_positions'] ?? [])
         ];
 
         return $preparedData;

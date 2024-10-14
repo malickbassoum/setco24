@@ -21,6 +21,7 @@ use Slim\Psr7\Headers;
 use Slim\Psr7\Request;
 use Slim\Psr7\Uri;
 use SrcCore\controllers\AuthenticationController;
+use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
 class CourrierTestCase extends TestCase
@@ -31,6 +32,12 @@ class CourrierTestCase extends TestCase
 
         // Force to log as superadmin at the end of every tests
         $this->connectAsUser('superadmin');
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        parent::tearDownAfterClass();
+        DatabasePDO::reset();
     }
 
     public function connectAsUser(string $login)

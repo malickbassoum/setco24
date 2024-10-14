@@ -16,6 +16,7 @@ namespace Functional\SignatureBook\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
+use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
@@ -25,6 +26,7 @@ use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
 
 class RetrieveSignatureBookControllerTest extends CourrierTestCase
 {
@@ -32,6 +34,11 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     private ?int $mainResourceId;
     private ?array $attachmentIds = [];
 
+    public static function setUpBeforeClass(): void
+    {
+        DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 99]);
+        DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1]);
+    }
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
@@ -41,10 +48,25 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
-            ResModel::delete(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
+            DatabaseModel::delete([
+                'table' => 'res_letterbox',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            DatabaseModel::delete([
+                'table' => 'resource_contacts',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
         if (!empty($this->attachmentIds)) {
-            AttachmentModel::delete(['where' => ['res_id in (?)'], 'data' => [$this->attachmentIds]]);
+            DatabaseModel::delete([
+                'table' => 'res_attachments',
+                'where' => ['res_id in (?)'],
+                'data'  => [$this->attachmentIds]
+            ]);
+            AdrModel::deleteAttachmentAdr(['where' => ['res_id in (?)'], 'data' => [$this->attachmentIds]]);
         }
     }
 
@@ -117,6 +139,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+
         $this->attachmentIds[] = $responseBody->id;
     }
 
@@ -171,7 +194,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->createMainResource($encodedFile);
         $mainResourceId = $this->mainResourceId;
 
-            //create attachments
+        //create attachments
         $this->createAttachments($mainResourceId, $encodedFile);
 
         //create workflow visa for resource
@@ -198,12 +221,12 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->assertSame(2, count($responseBody->resourcesToSign));
         $this->assertSame(100, $responseBody->resourcesToSign[0]->resId);
         $this->assertSame('main_document', $responseBody->resourcesToSign[0]->type);
-        $this->assertSame(1, $responseBody->resourcesToSign[1]->resId);
+        $this->assertSame(2, $responseBody->resourcesToSign[1]->resId);
         $this->assertSame('response_project', $responseBody->resourcesToSign[1]->type);
 
         $this->assertNotEmpty($responseBody->resourcesAttached);
         $this->assertSame(1, count($responseBody->resourcesAttached));
-        $this->assertSame(2, $responseBody->resourcesAttached[0]->resId);
+        $this->assertSame(3, $responseBody->resourcesAttached[0]->resId);
         $this->assertSame('simple_attachment', $responseBody->resourcesAttached[0]->type);
     }
 }

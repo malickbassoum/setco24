@@ -22,6 +22,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepositor
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookLinkService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
 
@@ -29,10 +30,13 @@ class ResetWorkflowInSignatureBookActionFactory
 {
     public function create(): ResetWorkflowInSignatureBookAction
     {
-        $mainResourceRepository = new MainResourceRepository(new UserRepository());
+        $userRepository = new UserRepository();
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
         $attachmentRepository = new AttachmentRepository(
-            new UserRepository(),
-            $mainResourceRepository
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository
         );
         $signatureBookWorkflowService = new SignatureBookWorkflowService();
 

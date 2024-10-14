@@ -36,6 +36,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepositor
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureHistoryService;
 use MaarchCourrier\SignatureBook\Infrastructure\StoreSignedResourceService;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -83,11 +84,15 @@ class WebhookController
         $userFactory = new UserFactory();
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+
         $attachmentRepository = new AttachmentRepository(
             $userRepository,
-            new MainResourceRepository($userRepository)
+            $mainResourceRepository,
+            $templateRepository
         );
-        $mainResourceRepository = new MainResourceRepository($userRepository);
+
         $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
 
         $storeSignedResourceService = new StoreSignedResourceService();

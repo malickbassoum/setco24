@@ -14,6 +14,7 @@ use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -27,8 +28,9 @@ class InterruptCircuitActionFactory
     public static function create(): InterruptCircuitAction
     {
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository);
-        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
 
         return new InterruptCircuitAction(
             new CurrentUserInformations(),

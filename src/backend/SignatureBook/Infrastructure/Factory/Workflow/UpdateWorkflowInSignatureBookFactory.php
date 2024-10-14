@@ -19,20 +19,26 @@ use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class UpdateWorkflowInSignatureBookFactory
 {
     public function create(): UpdateWorkflowInSignatureBook
     {
+        $templateRepository = new TemplateRepository();
+        $userRepository = new UserRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+
         return new UpdateWorkflowInSignatureBook(
             new SignatureServiceJsonConfigLoader(),
             new SignatureBookWorkflowService(),
             new UserRepository(),
-            new MainResourceRepository(new UserRepository()),
+            $mainResourceRepository,
             new AttachmentRepository(
-                new UserRepository(),
-                new MainResourceRepository(new UserRepository())
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository
             )
         );
     }

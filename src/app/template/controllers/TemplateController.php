@@ -14,6 +14,7 @@
 
 namespace Template\controllers;
 
+use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use ContentManagement\controllers\MergeController;
 use Convert\controllers\ConvertPdfController;
@@ -91,7 +92,7 @@ class TemplateController
         }
 
         if (in_array($template['template_target'], ['indexingFile', 'attachments'])) {
-            $template['signaturePositions'] = json_decode($template['signature_positions'] ?? [], true);
+            $template['signaturePositions'] = json_decode($template['signature_positions'] ?? '[]', true);
             unset($template['signature_positions']);
         }
 
@@ -442,6 +443,11 @@ class TemplateController
 
         TemplateModel::delete(['where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
         TemplateAssociationModel::delete(['where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
+
+        ResModel::update(['set' => ['template_id' => null], 'where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
+        AttachmentModel::update(
+            ['set' => ['template_id' => null], 'where' => ['template_id = ?'], 'data' => [$aArgs['id']]]
+        );
 
         HistoryController::add([
             'tableName' => 'templates',

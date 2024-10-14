@@ -189,6 +189,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     downloadingProof: boolean = false;
 
+    templateId: number = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -368,6 +370,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         this.loading = false;
                     }
                 };
+                this.triggerEvent.emit('isNewVersionUploaded');
             }
         } else {
             this.loading = false;
@@ -633,6 +636,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             src: null
         };
         this.docToUploadValue = '';
+        this.templateId = null;
         this.triggerEvent.emit('cleanFile');
     }
 
@@ -941,6 +945,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             filter((data: string) => data === 'ok'),
             tap(() => {
                 this.launchEditTemplate(templateId);
+                this.templateId = templateId;
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -1063,6 +1068,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 })
             ).subscribe();
         }
+        this.triggerEvent.emit('isFileEdited');
     }
 
     editMainDocument() {
@@ -1277,10 +1283,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    closeEditor() {
+    closeEditor(isSaveEvent: boolean = false) {
         this.templateListForm.reset();
         this.editInProgress = false;
         this.isDocModified = false;
+        if (!isSaveEvent) {
+            this.templateId = null;
+            this.triggerEvent.emit('isEditorClosed');
+        }
     }
 
     setEditor() {
@@ -1313,7 +1323,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 }),
                 exhaustMap((data) => this.http.put(`../rest/resources/${this.resId}?onlyDocument=true`, data)),
                 tap(() => {
-                    this.closeEditor();
+                    this.closeEditor(true);
                     this.authService.catchEvent().subscribe((res: string) => {
                         if (res === 'login') {
                             this.logoutTrigger = true;
@@ -1376,7 +1386,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
-                    this.closeEditor();
+                    this.closeEditor(true);
                     resolve(true);
                 }),
                 finalize(() => this.loading = false),

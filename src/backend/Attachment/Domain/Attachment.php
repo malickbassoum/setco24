@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
+use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 
@@ -42,6 +43,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private int $version = 1;
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
+    private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
 
     /**
@@ -395,6 +397,17 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     public function getHasDigitalSignature(): ?bool
     {
         return $this->externalState['hasDigitalSignature'] ?? false;
+    }
+
+    public function getTemplate(): ?TemplateInterface
+    {
+        return $this->template;
+    }
+
+    public function setTemplate(?TemplateInterface $template): AttachmentInterface
+    {
+        $this->template = $template;
+        return $this;
     }
 
     public function getSignaturePositions(): array

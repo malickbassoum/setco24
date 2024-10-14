@@ -26,6 +26,7 @@ use MaarchCourrier\SignatureBook\Application\Action\RejectVisaBackToPreviousActi
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
@@ -39,8 +40,9 @@ class RejectVisaBackToPreviousActionFactory
     public static function create(): RejectVisaBackToPreviousAction
     {
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository);
-        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository);
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
 
         return (new RejectVisaBackToPreviousAction(
             new CurrentUserInformations(),
