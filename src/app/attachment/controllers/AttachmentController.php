@@ -211,6 +211,8 @@ class AttachmentController
         if (!empty($attachment['template_id'])) {
             $templateRepository = new TemplateRepository();
             $attachment['template'] = $templateRepository->getById($attachment['template_id']);
+        } else {
+            $attachment['template'] = null;
         }
         unset($attachment['template_id']);
 
