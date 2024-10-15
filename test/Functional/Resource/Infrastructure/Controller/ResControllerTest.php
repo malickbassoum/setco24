@@ -8,6 +8,7 @@ use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
+use Template\controllers\TemplateController;
 
 class ResControllerTest extends CourrierTestCase
 {
@@ -16,16 +17,32 @@ class ResControllerTest extends CourrierTestCase
     private ?int $mainResourceId = null;
 
     private static int $idSeqResourceBeforeTest = 0;
+    private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
+        self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
     }
 
     public static function tearDownAfterClass(): void
     {
         if (!empty(self::$idSeqResourceBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        }
+
+        if (!empty(self::$idCreatedTemplate)) {
+            DatabaseModel::delete([
+                'table' => 'templates_association',
+                'where' => ['template_id = ?'],
+                'data'  => [self::$idCreatedTemplate]
+            ]);
+
+            DatabaseModel::delete([
+                'table' => 'templates',
+                'where' => ['template_id = ?'],
+                'data'  => [self::$idCreatedTemplate]
+            ]);
         }
     }
 
@@ -78,7 +95,7 @@ class ResControllerTest extends CourrierTestCase
 
     public function testCanCreateResourceWithTemplateIdLink(): void
     {
-        $this->body['templateId'] = 1040;
+        $this->body['templateId'] = self::$idCreatedTemplate;
 
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
 
@@ -116,5 +133,65 @@ class ResControllerTest extends CourrierTestCase
 
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
+    }
+
+    public function testCanGetResourceInformationsWithTemplateLink(): void
+    {
+        $resController = new ResController();
+
+        /* Resource creation */
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->mainResourceId = $responseBody->resId;
+
+        $fullRequest = $this->createRequestWithBody('GET', $this->body);
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    private function createNewTemplateAndSetPositions(): int
+    {
+        $templateController = new TemplateController();
+
+        $fileContent = file_get_contents('modules/templates/templates/styles/PR - Générique (Visa externe).docx');
+        $encodedFile = base64_encode($fileContent);
+
+        $args = [
+            'label'                    => 'TEMPLATE TEST OFFICE',
+            'description'              => 'TEMPLATE TEST OFFICE',
+            'target'                   => 'indexingFile',
+            'template_attachment_type' => 'all',
+            'type'                     => 'OFFICE',
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'docx'
+            ],
+            'signaturePositions'      => [
+                [
+                    "page"      => 1,
+                    "sequence"  => 0,
+                    "positionX" => 54.9,
+                    "positionY" => 71.92362093352192
+                ],
+                [
+                    "page"      => 1,
+                    "sequence"  => 1,
+                    "positionX" => 13.8,
+                    "positionY" => 64.002828854314
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $templateController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
+        return $responseBody->template;
     }
 }
