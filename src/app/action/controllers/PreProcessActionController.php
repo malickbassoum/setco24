@@ -1549,6 +1549,9 @@ class PreProcessActionController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
+        $templateRepository = new TemplateRepository();
+
+
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
         foreach ($attachmentsTypes as $type) {
@@ -1563,7 +1566,10 @@ class PreProcessActionController
 
         $resourcesInformations = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'integrations']]);
+            $resource = ResModel::getById([
+                'resId'  => $resId,
+                'select' => ['alt_identifier', 'integrations', 'template_id']
+            ]);
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
             }
@@ -1582,13 +1588,18 @@ class PreProcessActionController
                 ]);
             }
 
+            $templateInformations = (!empty($resource['template_id'])) ?
+                $templateRepository->getById($resource['template_id']) :
+                null;
+
             if (empty($attachments)) {
                 $integrations = json_decode($resource['integrations'], true);
                 if (!empty($integrations['inSignatureBook'])) {
                     $resourcesInformations['success'][] = [
                         'res_id'         => $resId,
                         'alt_identifier' => $resource['alt_identifier'],
-                        'mailing'        => false
+                        'mailing'        => false,
+                        'template'       => $templateInformations
                     ];
                 } else {
                     $resourcesInformations['error'][] = [
@@ -1603,7 +1614,8 @@ class PreProcessActionController
                 $resourcesInformations['success'][] = [
                     'res_id'         => $resId,
                     'alt_identifier' => $resource['alt_identifier'],
-                    'mailing'        => $mailing
+                    'mailing'        => $mailing,
+                    'template'       => $templateInformations
                 ];
             }
         }
