@@ -379,10 +379,10 @@ class CoreConfigModel
 
     /**
      * @param array $args
-     * @return SimpleXMLElement|bool|null
+     * @return SimpleXMLElement|false|null
      * @throws Exception
      */
-    public static function getXmlLoaded(array $args): SimpleXMLElement|bool|null
+    public static function getXmlLoaded(array $args): SimpleXMLElement|false|null
     {
         ValidatorModel::notEmpty($args, ['path']);
         ValidatorModel::stringType($args, ['path']);
