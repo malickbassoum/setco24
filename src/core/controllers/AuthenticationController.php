@@ -912,7 +912,7 @@ class AuthenticationController
         require_once($libDir . 'simplesamlphp/lib/_autoload.php');
         $as = new Simple('default-sp');
         $as->requireAuth([
-            'ReturnTo'        => UrlController::getCoreUrl(),
+            'ReturnTo'        => UrlController::getCoreUrl() . '/',
             'skipRedirection' => true
         ]);
 

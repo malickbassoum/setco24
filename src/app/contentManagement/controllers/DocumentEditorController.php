@@ -38,6 +38,7 @@ class DocumentEditorController
 
     /**
      * @return array
+     * @throws Exception
      */
     public static function getAllowedMethods(): array
     {

@@ -20,6 +20,7 @@ use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use Imagick;
 use ImagickException;
 use Parameter\models\ParameterModel;
 use Resource\controllers\StoreController;
@@ -317,7 +318,7 @@ class ConvertThumbnailController
         $filename = pathinfo($pathToDocument, PATHINFO_FILENAME);
         $tmpPath = CoreConfigModel::getTmpPath();
 
-        $img = new \Imagick();
+        $img = new Imagick();
         $img->pingImage($pathToDocument);
         $pageCount = $img->getNumberImages();
         if ($pageCount < $args['page']) {

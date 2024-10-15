@@ -13,6 +13,7 @@ import { LocalStorageService } from '@service/local-storage.service';
 import { HeaderService } from '@service/header.service';
 import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { Papa } from 'ngx-papaparse';
+import { UserImportInterface } from '@models/user-import.model';
 
 @Component({
     templateUrl: 'users-import.component.html',
@@ -38,7 +39,7 @@ export class UsersImportComponent {
     dataSource = new MatTableDataSource(null);
     hasHeader: boolean = true;
     csvData: any[] = [];
-    userData: any[] = [];
+    userData: UserImportInterface[] = [];
     countAll: number = 0;
     countAdd: number = 0;
     countUp: number = 0;
@@ -87,7 +88,7 @@ export class UsersImportComponent {
             let rawCsv = [];
             const reader = new FileReader();
 
-            reader.readAsText(fileInput.target.files[0], 'ISO-8859-1');
+            reader.readAsText(fileInput.target.files[0], 'UTF-8');
 
             reader.onload = (value: any) => {
                 this.papa.parse(value.target.result, {
@@ -144,27 +145,41 @@ export class UsersImportComponent {
         this.initData();
     }
 
-    initData() {
+    initData(): void {
         this.userData = [];
+
+        // Map CSV column names to corresponding field names
+        const columnMap = {
+            'id': 'id',
+            'user_id': 'user_id',
+            'firstname': 'firstname',
+            'lastname': 'lastname',
+            'mail': 'mail',
+            'phone': 'phone'
+        };
+
+        // Map CSV columns to associated column names
+        this.csvColumns.forEach((col: string, index: number) => {
+            if (columnMap[col]) {
+                this.associatedColmuns[columnMap[col]] = this.csvColumns[index];
+            }
+        });
+
+        // Loop through each row of the CSV data to populate user data
         for (let index = this.hasHeader ? 1 : 0; index < this.csvData.length; index++) {
             const data = this.csvData[index];
-            this.associatedColmuns['id'] = this.csvColumns[0];
-            this.associatedColmuns['user_id'] = this.csvColumns[1];
-            this.associatedColmuns['firstname'] = this.csvColumns[2];
-            this.associatedColmuns['lastname'] = this.csvColumns[3];
-            this.associatedColmuns['mail'] = this.csvColumns[4];
-            this.associatedColmuns['phone'] = this.csvColumns[5];
-
 
             this.userData.push({
-                'id': data[this.csvColumns[0]],
-                'user_id': data[this.csvColumns[1]],
-                'firstname': data[this.csvColumns[2]],
-                'lastname': data[this.csvColumns[3]],
-                'mail': data[this.csvColumns[4]],
-                'phone': data[this.csvColumns[5]]
+                'id': data[this.associatedColmuns['id']],
+                'user_id': data[this.associatedColmuns['user_id']],
+                'firstname': data[this.associatedColmuns['firstname']],
+                'lastname': data[this.associatedColmuns['lastname']],
+                'mail': data[this.associatedColmuns['mail']],
+                'phone': data[this.associatedColmuns['phone']]
             });
         }
+
+        // Initialize the MatTableDataSource with user data and configure the paginator
         setTimeout(() => {
             this.dataSource = new MatTableDataSource(this.userData);
             this.dataSource.paginator = this.paginator;

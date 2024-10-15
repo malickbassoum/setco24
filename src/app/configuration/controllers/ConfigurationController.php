@@ -41,6 +41,7 @@ class ConfigurationController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getByPrivilege(Request $request, Response $response, array $args): Response
     {
@@ -62,7 +63,9 @@ class ConfigurationController
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
         if (!$configuration['value']) {
-            return $response->withStatus(403)->withJson(['errors' => 'Service ' . $args['privilege'] . ' is unknown']);
+            return $response->withStatus(403)->withJson(
+                ['errors' => 'Service ' . $args['privilege'] . ' is unknown']
+            );
         }
 
         $configuration['value'] = json_decode($configuration['value'], true);
