@@ -146,7 +146,7 @@ class ResControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         $this->mainResourceId = $responseBody->resId;
 
-        $fullRequest = $this->createRequestWithBody('GET', $this->body);
+        $fullRequest = $this->createRequestWithBody('GET');
         $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
         $responseBody = json_decode((string)$response->getBody(), true);
 

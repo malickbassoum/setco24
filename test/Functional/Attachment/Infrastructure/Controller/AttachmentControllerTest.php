@@ -10,6 +10,7 @@ use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
+use Template\controllers\TemplateController;
 
 class AttachmentControllerTest extends CourrierTestCase
 {
@@ -21,11 +22,13 @@ class AttachmentControllerTest extends CourrierTestCase
 
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
+    private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
+        self::$idCreatedTemplate = (new AttachmentControllerTest())->createNewTemplateAndSetPositions();
     }
     public static function tearDownAfterClass(): void
     {
@@ -35,6 +38,20 @@ class AttachmentControllerTest extends CourrierTestCase
 
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+        }
+
+        if (!empty(self::$idCreatedTemplate)) {
+            DatabaseModel::delete([
+                'table' => 'templates_association',
+                'where' => ['template_id = ?'],
+                'data'  => [self::$idCreatedTemplate]
+            ]);
+
+            DatabaseModel::delete([
+                'table' => 'templates',
+                'where' => ['template_id = ?'],
+                'data'  => [self::$idCreatedTemplate]
+            ]);
         }
     }
 
@@ -90,7 +107,7 @@ class AttachmentControllerTest extends CourrierTestCase
 
     public function testCanCreateAttachmentWithTemplateIdLink(): void
     {
-        $this->body['templateId'] = 1040;
+        $this->body['templateId'] = self::$idCreatedTemplate;
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
 
         $attachmentController = new AttachmentController();
@@ -127,6 +144,30 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
     }
 
+    public function testCanGetAttachmentInformationsWithTemplateLink(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->attachmentId = $responseBody->id;
+
+        $fullRequest = $this->createRequestWithBody('GET');
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->attachmentId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['template']);
+        $this->assertSame(self::$idCreatedTemplate, $responseBody['template']['id']);
+        $this->assertSame(2, count($responseBody['template']['signaturePositions']));
+        $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
+        $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
+        $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
+    }
+
     private function createMainResource(): void
     {
         $resController = new ResController();
@@ -159,5 +200,47 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
 
         $this->mainResourceId = $responseBody->resId;
+    }
+
+    private function createNewTemplateAndSetPositions(): int
+    {
+        $templateController = new TemplateController();
+
+        $fileContent = file_get_contents('modules/templates/templates/styles/PR - Générique (Visa externe).docx');
+        $encodedFile = base64_encode($fileContent);
+
+        $args = [
+            'label'                    => 'TEMPLATE TEST OFFICE',
+            'description'              => 'TEMPLATE TEST OFFICE',
+            'target'                   => 'indexingFile',
+            'template_attachment_type' => 'all',
+            'type'                     => 'OFFICE',
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'docx'
+            ],
+            'signaturePositions'      => [
+                [
+                    "page"      => 1,
+                    "sequence"  => 0,
+                    "positionX" => 54.9,
+                    "positionY" => 71.92362093352192
+                ],
+                [
+                    "page"      => 1,
+                    "sequence"  => 1,
+                    "positionX" => 13.8,
+                    "positionY" => 64.002828854314
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $templateController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
+        return $responseBody->template;
     }
 }
