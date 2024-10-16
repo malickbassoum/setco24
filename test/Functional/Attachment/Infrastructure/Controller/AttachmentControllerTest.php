@@ -168,6 +168,26 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
     }
 
+    public function testCanGetAttachmentInformationsByResIdMasterWithTemplateLink(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->attachmentId = $responseBody->id;
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getByResId($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertNotEmpty($responseBody['attachments']);
+        $this->assertCount(1, $responseBody['attachments']);
+        $this->assertNotEmpty($responseBody['attachments'][0]['template']);
+        $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
+    }
+
     private function createMainResource(): void
     {
         $resController = new ResController();

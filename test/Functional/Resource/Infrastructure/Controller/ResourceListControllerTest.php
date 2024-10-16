@@ -101,14 +101,14 @@ class ResourceListControllerTest extends CourrierTestCase
         );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['count']);
-        $this->assertSame(3, count($responseBody['resources']));
+        $this->assertCount(3, $responseBody['resources']);
         foreach ($this->createdResources as $resId) {
             $this->assertTrue(in_array($resId, $responseBody['allResources']));
         }
         $this->assertSame($this->createdResources[2], $responseBody['resources'][0]['resId']);
         $this->assertNotEmpty($responseBody['resources'][0]['template']);
         $this->assertSame(self::$idCreatedTemplate, $responseBody['resources'][0]['template']['id']);
-        $this->assertSame(2, count($responseBody['resources'][0]['template']['signaturePositions']));
+        $this->assertCount(2, $responseBody['resources'][0]['template']['signaturePositions']);
 
         $this->assertSame($this->createdResources[1], $responseBody['resources'][1]['resId']);
         $this->assertEmpty($responseBody['resources'][1]['template']);
@@ -116,7 +116,7 @@ class ResourceListControllerTest extends CourrierTestCase
         $this->assertSame($this->createdResources[0], $responseBody['resources'][2]['resId']);
         $this->assertNotEmpty($responseBody['resources'][2]['template']);
         $this->assertSame(self::$idCreatedTemplate, $responseBody['resources'][2]['template']['id']);
-        $this->assertSame(2, count($responseBody['resources'][2]['template']['signaturePositions']));
+        $this->assertCount(2, $responseBody['resources'][2]['template']['signaturePositions']);
     }
 
 
