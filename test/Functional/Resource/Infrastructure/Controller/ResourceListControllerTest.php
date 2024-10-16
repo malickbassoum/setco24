@@ -55,11 +55,13 @@ class ResourceListControllerTest extends CourrierTestCase
         $this->createdResources = [];
 
         $myBasket = BasketModel::getByBasketId(['basketId' => 'Basket_COU', 'select' => ['id', 'basket_id']]);
+        $this->groupId = 4;
         if (empty($myBasket)) {
+            // Ancien jeu de données
             $myBasket = BasketModel::getByBasketId(['basketId' => 'MyBasket', 'select' => ['id', 'basket_id']]);
+            $this->groupId = 2;
         }
 
-        $this->groupId = 4;
         $this->basketId = $myBasket['id'];
     }
 
