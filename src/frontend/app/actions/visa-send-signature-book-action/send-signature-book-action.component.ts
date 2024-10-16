@@ -416,8 +416,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     setSignaturePositions(): void {
         this.signaturePositions = [];
         this.resourcesToSign.forEach((resource) => {
+            // Check if the resource has a non-empty template with signature positions
             if (!this.functions.empty(resource.template)) {
+                // Create a temporary array to store formatted signature positions
                 const formatData: SignaturePositionInterface[] = [];
+
                 (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
                     formatData.push({
                         positionX: signature.positionX,
@@ -427,12 +430,15 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         mainDocument: resource.mainDocument,
                         resId: resource.resId,
                         isFromTemplate: true
-                    })
-                })
+                    });
+                });
+
+                // Concatenate the formatted data to the signaturePositions array
                 this.signaturePositions = this.signaturePositions.concat(formatData);
             }
         });
 
-        this.appVisaWorkflow?.setSignaturePositions();
+        // Call a function to apply the retrieved signature positions to the workflow
+        this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
     }
 }
