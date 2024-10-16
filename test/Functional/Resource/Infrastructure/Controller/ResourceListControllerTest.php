@@ -194,6 +194,7 @@ class ResourceListControllerTest extends CourrierTestCase
 
         $response = $templateController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+        echo "<pre>".print_r($responseBody,true)."</pre>";
 
         return $responseBody->template;
     }
