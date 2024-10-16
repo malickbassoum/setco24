@@ -86,6 +86,11 @@ class ResControllerTest extends CourrierTestCase
                 'data'  => [$this->mainResourceId]
             ]);
             DatabaseModel::delete([
+                'table' => 'listinstance',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            DatabaseModel::delete([
                 'table' => 'resource_contacts',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]

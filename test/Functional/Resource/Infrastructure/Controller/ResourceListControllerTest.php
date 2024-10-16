@@ -78,6 +78,11 @@ class ResourceListControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$resId]
             ]);
+            DatabaseModel::delete([
+                'table' => 'listinstance',
+                'where' => ['res_id = ?'],
+                'data'  => [$resId]
+            ]);
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$resId]]);
         }
     }
