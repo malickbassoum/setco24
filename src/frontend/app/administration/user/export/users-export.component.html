@@ -19,7 +19,7 @@
                 <mat-form-field appearance="outline">
                     <mat-label>{{'lang.delimiter' | translate}}</mat-label>
                     <mat-select placeholder="{{'lang.delimiter' | translate}}" [(ngModel)]="exportModel.delimiter"
-                        [disabled]="exportModel.format != 'csv'">
+                        [disabled]="exportModel.format !== 'csv'">
                         <mat-option *ngFor="let delimiter of delimiters" [value]="delimiter">
                             {{delimiter}}
                         </mat-option>
@@ -59,8 +59,8 @@
                             <div class="col-md-6 available-data">
                                 <h2>
                                     <span class="title">{{'lang.availableDatas' | translate}}</span> <i
-                                        class="fa fa-plus-circle removeAllDatas" 
-                                        [class.disabledIcon]="dataAvailable.length === 0" color="primary" 
+                                        class="fa fa-plus-circle removeAllDatas"
+                                        [class.disabledIcon]="dataAvailable.length === 0" color="primary"
                                         [title]="'lang.addAllData' | translate"
                                         (click)="addAllData()"></i>
                                 </h2>
@@ -71,18 +71,18 @@
                                         *ngFor="let item of dataAvailable | sortBy: 'label' | filterList:listFilter.value:'label'"
                                         cdkDrag id="{{item.value}}">{{item.label}} <i class="fa fa-plus" color="primary"
                                             style="cursor:pointer;" (click)="addData(item)"></i></div>
-                                    <div *ngIf="dataAvailable.length == 0" class="noData">{{'lang.noDataAvailable' | translate}}</div>
+                                    <div *ngIf="dataAvailable.length === 0" class="noData">{{'lang.noDataAvailable' | translate}}</div>
                                 </div>
                             </div>
                             <div style="display: flex;align-items: center;">
                                 <i class="fas fa-arrow-right"></i>
                             </div>
-        
+
                             <div class="col-md-6 active-data">
                                 <h2>
                                     <span class="title">{{'lang.chosenDatas' | translate}}</span> <i class="fa fa-minus-circle removeAllDatas"
-                                        color="warn" [class.disabledIcon]="exportModel.data.length === 0" 
-                                        [title]="'lang.removeAllDatas' | translate" 
+                                        color="warn" [class.disabledIcon]="exportModel.data.length === 0"
+                                        [title]="'lang.removeAllDatas' | translate"
                                         (click)="removeAllData()"></i>
                                     </h2>
                                 <div id="selectedElements" cdkDropList #dataExportList="cdkDropList"
@@ -91,7 +91,7 @@
                                     <div class="columns" *ngFor="let item of exportModel.data;let i = index" cdkDrag
                                         id="{{item.value}}">{{item.label}} <i class="fa fa-minus" color="warn"
                                             style="cursor:pointer;" (click)="removeData(i)"></i></div>
-                                    <div *ngIf="exportModel.data.length == 0" class="noData">{{'lang.noDataAvailable' | translate}}</div>
+                                    <div *ngIf="exportModel.data.length === 0" class="noData">{{'lang.noDataAvailable' | translate}}</div>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +102,7 @@
     </div>
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button mat-button color="primary" [disabled]="exportModel.data.length == 0 && canModifyHeaders"
+        <button mat-raised-button mat-button color="primary" [disabled]="exportModel.data.length === 0 && canModifyHeaders"
             (click)="exportData();" [disabled]="exportModel.data.length === 0 && canModifyHeaders">{{'lang.toExport' | translate}}</button>
         <button mat-raised-button mat-button [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
     </div>

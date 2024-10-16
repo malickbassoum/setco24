@@ -113,15 +113,21 @@ export class TechnicalInformationComponent implements OnInit {
                         };
                     }
                 });
-                Object.keys(data.externalId).forEach(key => {
-                    if (this.functions.empty(this.techData[key])) {
-                        this.techData[key] = {
-                            label: key,
-                            value: data.externalId[key],
-                            icon: 'fa fa-key'
-                        };
-                    }
-                });
+
+                /*
+                 * Do not display technical information
+                 * related to external connectors or other sensitive data
+                 *
+                 *   Object.keys(data.externalId).forEach(key => {
+                 *       if (this.functions.empty(this.techData[key])) {
+                 *           this.techData[key] = {
+                 *               label: key,
+                 *               value: data.externalId[key],
+                 *               icon: 'fa fa-key'
+                 *           };
+                 *       }
+                 *   });
+                */
             }),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);

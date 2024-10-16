@@ -836,17 +836,13 @@ class FolderPrintController
 
 
             if (!empty($documentPaths)) {
-                if (empty($resource['altIdentifier'] . $resource['subject'])) {
+                if (empty($resource['altIdentifier']) && empty($resource['subject'])) {
                     $document = ResModel::getById([
                         'select' => ['alt_identifier', 'subject'],
                         'resId'  => $resource['resId']
                     ]);
-                    $resource['altIdentifier'] = $document['alt_identifier'];
-                    $resource['subject'] = $document['subject'];
-                }
-                if (empty($resource['altIdentifier'] . $resource['subject'])) {
-                    $resource['altIdentifier'] = 'MAARCH';
-                    $resource['subject'] = $resource['resId'];
+                    $resource['altIdentifier'] = $document['alt_identifier'] ?? 'MAARCH';
+                    $resource['subject']       = $document['subject'] ?? $resource['resId'];
                 }
                 $filePathOnTmp = trim(
                     $tmpDir . TextFormatModel::formatFilename([

@@ -107,15 +107,13 @@ class ReceiveMessageExchangeController
         if (!empty($resLetterboxReturn['errors'])) {
             return $response->withStatus(400)->withJson(["errors" => $resLetterboxReturn['errors']]);
         }
+        $resLetterboxReturn = (int)$resLetterboxReturn['resId'];
 
         self::$aComments[] = '[' . date("d/m/Y H:i:s") . '] Message enregistré';
         /************** NOTES *****************/
-        $notesReturn = self::saveNotes(
+        self::saveNotes(
             ["dataObject" => $sDataObject, "resId" => $resLetterboxReturn, "userId" => $GLOBALS['id']]
         );
-        if (!empty($notesReturn['errors'])) {
-            return $response->withStatus(400)->withJson(["errors" => $notesReturn['errors']]);
-        }
         /************** RES ATTACHMENT *****************/
         $resAttachmentReturn = self::saveResAttachment(
             ["dataObject" => $sDataObject, "resId" => $resLetterboxReturn, "defaultConfig" => $aDefaultConfig]
@@ -347,7 +345,7 @@ class ReceiveMessageExchangeController
             );
         }
 
-        return $storeResource['resId'];
+        return $storeResource;
     }
 
     /**

@@ -45,20 +45,7 @@ export class SignatureBookActionsComponent implements OnInit {
         private notify: NotificationService,
         private actionsService: ActionsService,
         private router: Router
-    ) {
-        /*this.subscription = this.actionsService
-            .catchActionWithData()
-            .pipe(
-                tap((res: MessageActionInterface) => {
-                    if (res.id === 'documentToCreate') {
-                        const indexDocument = res.data.resIndex;
-                        delete res.data.resIndex;
-                        this.signatureBookService.docsToSign[indexDocument].stamps = res.data.stamps;
-                    }
-                })
-            )
-            .subscribe();*/
-    }
+    ) { }
 
     async ngOnInit(): Promise<void> {
         await this.getBasketGroupActions();
@@ -67,8 +54,8 @@ export class SignatureBookActionsComponent implements OnInit {
     async getBasketGroupActions(): Promise<void> {
         await this.loadActions()
             .then(() => {
-                this. refusalActions = [];
-                this. validationActions = [];
+                this.refusalActions = [];
+                this.validationActions = [];
 
                 this.selectedValidationAction = null;
                 this.selectedRefusalAction = null;

@@ -17,6 +17,7 @@ namespace ContentManagement\controllers;
 use Attachment\models\AttachmentModel;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
+use DomDocument;
 use DOMException;
 use Exception;
 use Resource\controllers\ResController;
@@ -71,7 +72,7 @@ class JnlpController
             $jarPath = (string)$loadedXml->CONFIG[0]->jar_path;
         }
 
-        $jnlpDocument = new \DomDocument('1.0', 'UTF-8');
+        $jnlpDocument = new DomDocument('1.0', 'UTF-8');
 
         $tagJnlp = $jnlpDocument->createElement('jnlp');
 
@@ -576,7 +577,7 @@ class JnlpController
         ValidatorModel::stringType($aArgs, ['type']);
         ValidatorModel::arrayType($aArgs, ['data']);
 
-        $response = new \DomDocument('1.0', 'UTF-8');
+        $response = new DomDocument('1.0', 'UTF-8');
 
         $tagRoot = $response->createElement($aArgs['type']);
         $response->appendChild($tagRoot);

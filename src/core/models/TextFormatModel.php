@@ -1,22 +1,30 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Text Format Model
-* @author dev@maarch.org
-*/
+ * @brief Text Format Model
+ * @author dev@maarch.org
+ */
 
 namespace SrcCore\models;
 
+use DateTime;
+use Exception;
+
 class TextFormatModel
 {
-    public static function normalize(array $aArgs)
+    /**
+     * @param array $aArgs
+     * @return string
+     * @throws Exception
+     */
+    public static function normalize(array $aArgs): string
     {
         ValidatorModel::notEmpty($aArgs, ['string']);
         ValidatorModel::stringType($aArgs, ['string']);
@@ -31,21 +39,34 @@ class TextFormatModel
         return utf8_encode($string);
     }
 
-    public static function formatFilename(array $args)
+    /**
+     * @param array $args
+     * @return string|null
+     * @throws Exception
+     */
+    public static function formatFilename(array $args): string|null
     {
+        ValidatorModel::stringType($args, ['filename']);
+
         if (!empty($args['maxLength'])) {
             $args['filename'] = mb_substr($args['filename'], 0, $args['maxLength']);
         }
         return preg_replace(utf8_decode('@[\\/:*?"\'<>|,]@'), '_', $args['filename']);
     }
 
-    public static function formatDate($date, $format = null)
+    /**
+     * @param $date
+     * @param $format
+     * @return string
+     * @throws Exception
+     */
+    public static function formatDate($date, $format = null): string
     {
         if (empty($date)) {
             return '';
         }
 
-        $date = new \DateTime($date);
+        $date = new DateTime($date);
 
         if (!empty($format)) {
             return $date->format($format);
@@ -54,18 +75,28 @@ class TextFormatModel
         return $date->format('d-m-Y H:i');
     }
 
-    public static function getEndDayDate(array $args)
+    /**
+     * @param array $args
+     * @return string
+     * @throws Exception
+     */
+    public static function getEndDayDate(array $args): string
     {
         ValidatorModel::notEmpty($args, ['date']);
         ValidatorModel::stringType($args, ['date']);
 
-        $date = new \DateTime($args['date']);
+        $date = new DateTime($args['date']);
         $date->setTime(23, 59, 59);
 
         return $date->format('d-m-Y H:i:s');
     }
 
-    public static function removeAccent(array $aArgs)
+    /**
+     * @param array $aArgs
+     * @return string
+     * @throws Exception
+     */
+    public static function removeAccent(array $aArgs): string
     {
         ValidatorModel::notEmpty($aArgs, ['string']);
         ValidatorModel::stringType($aArgs, ['string', 'charset']);
@@ -83,7 +114,11 @@ class TextFormatModel
         return $string;
     }
 
-    public static function htmlWasher($html)
+    /**
+     * @param $html
+     * @return array|string|string[]
+     */
+    public static function htmlWasher($html): array|string
     {
         $html = str_replace("<br/>", "\\n", $html);
         $html = str_replace("<br />", "\\n", $html);
@@ -104,14 +139,19 @@ class TextFormatModel
         return $html;
     }
 
-    public static function cutString(array $aArgs)
+    /**
+     * @param array $aArgs
+     * @return string
+     * @throws Exception
+     */
+    public static function cutString(array $aArgs): string
     {
         ValidatorModel::notEmpty($aArgs, ['string']);
         ValidatorModel::stringType($aArgs, ['string']);
         ValidatorModel::intType($aArgs, ['max']);
 
         $string = $aArgs['string'];
-        $max    = $aArgs['max'];
+        $max = $aArgs['max'];
         if (strlen($string) >= $max) {
             $string = substr($string, 0, $max);
             $espace = strrpos($string, " ");
@@ -122,18 +162,26 @@ class TextFormatModel
         }
     }
 
-    public static function snakeToCamel($subject)
+    /**
+     * @param $subject
+     * @return array|string|string[]
+     */
+    public static function snakeToCamel($subject): array|string
     {
         $subject = lcfirst(ucwords($subject, '_'));
         $subject = str_replace('_', '', $subject);
         return $subject;
     }
 
-    public static function camelToSnake($subject)
+    /**
+     * @param $subject
+     * @return string
+     */
+    public static function camelToSnake($subject): string
     {
         $snakeCaseSubject = '';
         foreach (str_split($subject) as $index => $character) {
-            if ($index > 0 && strtoupper($character) == $character && strpos('0123456789_', $character) === false) {
+            if ($index > 0 && strtoupper($character) == $character && !str_contains('0123456789_', $character)) {
                 $character = strtolower($character);
                 $character = '_' . $character;
             }
