@@ -163,7 +163,7 @@ class ResControllerTest extends CourrierTestCase
     {
         $templateController = new TemplateController();
 
-        $fileContent = file_get_contents('modules/templates/templates/styles/PR - Générique (Visa externe).docx');
+        $fileContent = file_get_contents('modules/templates/templates/styles/AR_Masse_Simple.docx');
         $encodedFile = base64_encode($fileContent);
 
         $args = [
