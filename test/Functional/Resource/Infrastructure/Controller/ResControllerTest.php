@@ -9,6 +9,7 @@ use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
 use Template\controllers\TemplateController;
+use User\models\UserModel;
 
 class ResControllerTest extends CourrierTestCase
 {
@@ -194,6 +195,10 @@ class ResControllerTest extends CourrierTestCase
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $response = $templateController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
