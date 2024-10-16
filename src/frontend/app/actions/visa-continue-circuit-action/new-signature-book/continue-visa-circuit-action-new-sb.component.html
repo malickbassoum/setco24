@@ -18,6 +18,35 @@
                         [(ngModel)]="parameters.digitalCertificate">
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
+
+                    <mat-checkbox *ngIf="!loading && canShowDigitalCertificate() && resourcesErrors.length === 0"
+                        name="applyStamp"
+                        color="primary"
+                        [(ngModel)]="parameters.stampSelection"
+                        [disabled]="signatureBookService.userStamps.length === 0"
+                        [title]="(signatureBookService.userStamps.length > 0 ? 'lang.applyStampAction': 'lang.emptyStamps') | translate"
+                        (change)="toggleSelection($event)"
+                    >
+                        {{ 'lang.applyStampAction' | translate }}
+                    </mat-checkbox>
+                </div>
+                <div *ngIf="!loading && parameters.stampSelection" class="stamps-component">
+                    <button mat-icon-button *ngIf="!hideLeftScroll" class="scroll-button left" (click)="scrollLeft()">
+                      <mat-icon class="fas fa-chevron-left"></mat-icon>
+                    </button>
+                    <div class="stamps-container" #stampsContainer (scroll)="checkScrollButtons()">
+                      <button
+                        *ngFor="let stamp of signatureBookService.userStamps"
+                        mat-raised-button
+                        class="stamp-button"
+                        [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
+                        [class.selected-stamp]="selectedStamp?.id === stamp.id"
+                        (click)="selectStamp(stamp)"
+                      ></button>
+                    </div>
+                    <button mat-icon-button *ngIf="!hideRightScroll" class="scroll-button right" (click)="scrollRight()">
+                        <mat-icon class="fas fa-chevron-right"></mat-icon>
+                    </button>
                 </div>
                 <div class="make-action-stream-icon">
                     <div class="make-action">

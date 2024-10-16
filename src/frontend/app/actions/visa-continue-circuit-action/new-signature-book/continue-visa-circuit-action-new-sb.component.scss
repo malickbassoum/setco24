@@ -241,6 +241,9 @@
     justify-content: flex-start;
     align-items: center;
     font-size: 18px;
+    gap: 50px;
+    margin-bottom: 12px;
+
     .mat-checkbox {
         color: black;
     }
@@ -276,4 +279,65 @@
     font-size: 15px;
     font-weight: bold;
     color: var(--maarch-color-danger);
+}
+
+.stamps-component {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 28vw;
+    margin-left: 20px;
+    margin-bottom: 12px;
+}
+
+.stamps-container {
+    display: flex;
+    overflow-x: hidden;
+    white-space: nowrap;
+    padding: 6px;
+    scroll-behavior: smooth;
+    flex-grow: 1;
+    max-width: 100%;
+    scroll-behavior: smooth
+}
+
+.stamp-button {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    min-width: 90px;
+    height: 75px;
+    margin-right: 10px;
+    border: 1px solid #d1cdcd;
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.selected-stamp {
+    opacity: 1 !important;
+    border: 2px solid var(--maarch-color-secondary) !important;
+}
+
+.scroll-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: transparent;
+    color: black;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    z-index: 1;
+    visibility: visible;
+}
+
+.scroll-button.left {
+    left: -30px;
+}
+
+.scroll-button.right {
+    right: -30px;
 }

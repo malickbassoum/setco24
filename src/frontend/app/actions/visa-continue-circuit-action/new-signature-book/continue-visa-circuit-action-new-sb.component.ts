@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit, ElementRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -22,17 +22,19 @@ import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/ma
 import { StripTagsPipe } from 'ngx-pipes';
 import { Router } from '@angular/router';
 import { PrivilegeService } from "@service/privileges.service";
+import { UserStampInterface } from '@models/user-stamp.model';
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
     styleUrls: ['continue-visa-circuit-action-new-sb.component.scss'],
     providers: [StripTagsPipe]
 })
-export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy {
+export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy, AfterViewInit {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: false }) myPlugin: ViewContainerRef;
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
     @ViewChild('snav2', { static: false }) public snav2: MatSidenav;
+    @ViewChild('stampsContainer', { static: false }) stampsContainer: ElementRef;
 
     subscription: Subscription;
 
@@ -45,8 +47,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     noResourceToProcess: boolean = null;
     componentInstance: any = null;
 
-    parameters: { digitalCertificate: boolean } = {
-        digitalCertificate: true
+    parameters: { digitalCertificate: boolean, stampSelection: boolean } = {
+        digitalCertificate: true,
+        stampSelection: false
     }
 
     noteExpanded: boolean = false;
@@ -56,6 +59,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     isEmptyWorkflow: boolean = false;
 
     isModalCanceled: boolean = false;
+
+    selectedStamp: UserStampInterface = this.signatureBookService.userStamps[0];
+
+    hideLeftScroll: boolean = true;
+    hideRightScroll: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -88,6 +96,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         }
         await this.checkSignatureBook();
         this.loading = false;
+    }
+
+    ngAfterViewInit(): void {
+        this.checkScrollButtons();
     }
 
     checkSignatureBook(): Promise<boolean> {
@@ -248,6 +260,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     setPluginData(): MaarchPluginFortifyInterface {
         if (!this.canShowDigitalCertificate()) {
             this.parameters.digitalCertificate = false;
+            this.parameters.stampSelection = false;
+            this.selectedStamp = null;
         }
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
@@ -271,6 +285,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         } else {
             if (this.hasOnlyVisaUsers()) {
                 this.parameters.digitalCertificate = false;
+                this.parameters.stampSelection = false;
+                this.selectedStamp = null;
                 return false;
             }
             return this.privilegeService.hasCurrentUserPrivilege('sign_document');
@@ -326,5 +342,64 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         if (!this.isModalCanceled) {
             this.signatureBookService.resetSelection();
         }
+    }
+
+    selectStamp(stamp: UserStampInterface): void {
+        if (this.selectedStamp?.id === stamp.id) {
+            this.selectedStamp = null;
+        } else {
+            this.selectedStamp = stamp;
+        }
+    }
+
+    toggleSelection(state: boolean): void {
+        this.selectedStamp = !state ? null : this.signatureBookService.userStamps[0];
+    }
+
+    scrollLeft(): void {
+        // Get the container element for the stamps
+        const element: HTMLElement = this.stampsContainer.nativeElement;
+
+        // Scroll the container 200px to the left with smooth behavior
+        element.scrollBy({ left: -200, behavior: 'smooth' });
+
+        // Check visibility of scroll buttons after the scroll
+        this.checkScrollButtons();
+    }
+
+    scrollRight(): void {
+        // Get the container element for the stamps
+        const element: HTMLElement = this.stampsContainer.nativeElement;
+
+        // Scroll the container 200px to the right with smooth behavior
+        element.scrollBy({ left: 200, behavior: 'smooth' });
+
+        // Check visibility of scroll buttons after the scroll
+        this.checkScrollButtons();
+    }
+
+    checkScrollButtons(): void {
+        // Get the container element for the stamps
+        const element: HTMLElement = this.stampsContainer.nativeElement;
+
+        // Get the first and last stamp button elements
+        const firstStamp: HTMLElement | null = element.querySelector('.stamp-button:first-child');
+        const lastStamp: HTMLElement | null = element.querySelector('.stamp-button:last-child');
+
+        // Check if the first stamp is fully visible
+        const isFirstStampVisible: boolean = firstStamp
+            ? firstStamp.getBoundingClientRect().left >= element.getBoundingClientRect().left
+            : true;
+
+        // Check if the last stamp is fully visible
+        const isLastStampVisible: boolean = lastStamp
+            ? lastStamp.getBoundingClientRect().right <= element.getBoundingClientRect().right
+            : true;
+
+        // Enable or disable the left scroll button based on the visibility of the first stamp
+        this.hideLeftScroll = isFirstStampVisible;
+
+        // Enable or disable the right scroll button based on the visibility of the last stamp
+        this.hideRightScroll = isLastStampVisible;
     }
 }

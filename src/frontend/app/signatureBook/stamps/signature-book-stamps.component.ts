@@ -5,6 +5,7 @@ import { UserStampInterface } from '@models/user-stamp.model';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { catchError, map, of, tap } from 'rxjs';
+import { SignatureBookService } from '../signature-book.service';
 
 @Component({
     selector: 'app-maarch-sb-stamps',
@@ -17,13 +18,11 @@ export class SignatureBookStampsComponent implements OnInit {
 
     @Output() stampsLoaded: EventEmitter<UserStampInterface> = new EventEmitter();
 
-
     loading: boolean = true;
-
-    userStamps: UserStampInterface[] = [];
 
     constructor(
         public http: HttpClient,
+        public signatureBookService: SignatureBookService,
         public headerService: HeaderService,
         private notificationService: NotificationService,
         private actionsService: ActionsService
@@ -53,8 +52,8 @@ export class SignatureBookStampsComponent implements OnInit {
                     return stamps;
                 }),
                 tap((stamps: UserStampInterface[]) => {
-                    this.userStamps = stamps;
-                    this.stampsLoaded.emit(this.userStamps[0] ?? null);
+                    this.signatureBookService.userStamps = stamps
+                    this.stampsLoaded.emit(this.signatureBookService.userStamps[0] ?? null);
                     resolve(true);
                 }),
                 catchError((err: any) => {

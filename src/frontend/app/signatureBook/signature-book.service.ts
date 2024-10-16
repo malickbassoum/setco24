@@ -13,6 +13,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
+import { UserStampInterface } from "@models/user-stamp.model";
 
 @Injectable({
     providedIn: 'root'
@@ -43,6 +44,8 @@ export class SignatureBookService {
     docsToSignWithStamps: Attachment[] = [];
 
     currentUserIndex: number = null;
+
+    userStamps: UserStampInterface[] =  [];
 
     constructor(
         private http: HttpClient,
