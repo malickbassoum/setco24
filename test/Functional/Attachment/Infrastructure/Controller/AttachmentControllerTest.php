@@ -155,7 +155,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         $this->attachmentId = $responseBody->id;
 
-        $fullRequest = $this->createRequestWithBody('GET');
+        $fullRequest = $this->createRequest('GET');
         $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->attachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
 
