@@ -496,6 +496,8 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => 'Query limit is not an integer']);
         }
 
+        $templateRepository = new TemplateRepository();
+
         $excludeAttachmentTypes = ['signed_response', 'summary_sheet'];
 
         $limit = null;
@@ -519,7 +521,8 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
                 'format',
-                'external_state'
+                'external_state',
+                'template_id'
             ],
             'where'   => ['res_id_master = ?', 'status not in (?)', 'attachment_type not in (?)'],
             'data'    => [$args['resId'], ['DEL', 'OBS'], $excludeAttachmentTypes],
@@ -580,6 +583,13 @@ class AttachmentController
             $attachments[$key]['canDelete'] = AttachmentController::canDeleteAttachment([
                 'attachment' => $attachments[$key]
             ]);
+
+            if (!empty($attachment['template_id'])) {
+                $attachments[$key]['template'] = $templateRepository->getById($attachment['template_id']);
+            } else {
+                $attachments[$key]['template'] = null;
+            }
+            unset($attachments[$key]['template_id']);
         }
 
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
