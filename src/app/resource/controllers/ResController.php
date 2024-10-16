@@ -171,7 +171,8 @@ class ResController extends ResourceControlController
             'retention_frozen',
             'binding',
             'external_id',
-            'external_state'
+            'external_state',
+            'template_id'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -186,8 +187,7 @@ class ResController extends ResourceControlController
                     'admission_date',
                     'departure_date',
                     'barcode',
-                    'custom_fields',
-                    'template_id'
+                    'custom_fields'
                 ]
             );
         }
@@ -217,7 +217,8 @@ class ResController extends ResourceControlController
         $formattedData = [
             'subject'          => $document['subject'],
             'processLimitDate' => $document['process_limit_date'],
-            'priority'         => $document['priority']
+            'priority'         => $document['priority'],
+            'template'         => $document['template_id']
         ];
         if (empty($queryParams['light'])) {
             $formattedData = array_merge($formattedData, [
@@ -229,8 +230,7 @@ class ResController extends ResourceControlController
                 'documentDate'    => $document['doc_date'],
                 'arrivalDate'     => $document['admission_date'],
                 'departureDate'   => $document['departure_date'],
-                'barcode'         => $document['barcode'],
-                'template'        => $document['template_id']
+                'barcode'         => $document['barcode']
             ]);
         }
 
@@ -291,6 +291,11 @@ class ResController extends ResourceControlController
             ]);
         }
 
+        if (!empty($formattedData['template'])) {
+            $templateRepository = new TemplateRepository();
+            $formattedData['template'] = $templateRepository->getById($formattedData['template']);
+        }
+
         if (empty($queryParams['light'])) {
             $formattedData['customFields'] = !empty($document['custom_fields']) ? json_decode(
                 $document['custom_fields'],
@@ -326,11 +331,6 @@ class ResController extends ResourceControlController
                 foreach ($registeredMailInfo as $key => $value) {
                     $formattedData['registeredMail_' . $key] = $value;
                 }
-            }
-
-            if (!empty($formattedData['template'])) {
-                $templateRepository = new TemplateRepository();
-                $formattedData['template'] = $templateRepository->getById($formattedData['template']);
             }
         } else {
             $followed = UserFollowedResourceModel::get([
