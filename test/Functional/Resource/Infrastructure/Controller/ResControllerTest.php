@@ -148,9 +148,15 @@ class ResControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('GET', $this->body);
         $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
-        $responseBody = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['template']);
+        $this->assertSame(self::$idCreatedTemplate, $responseBody['template']['id']);
+        $this->assertSame(2, count($responseBody['template']['signaturePositions']));
+        $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
+        $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
+        $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
     }
 
     private function createNewTemplateAndSetPositions(): int
