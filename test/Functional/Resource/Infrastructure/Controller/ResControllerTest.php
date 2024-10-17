@@ -24,7 +24,7 @@ class ResControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_mlb_seq']) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
         self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
     }
 
@@ -35,7 +35,7 @@ class ResControllerTest extends CourrierTestCase
         }
 
         if (!empty(self::$idSeqListinstanceBeforeTest)) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_mlb_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         }
 
         if (!empty(self::$idCreatedTemplate)) {
