@@ -379,27 +379,29 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     checkScrollButtons(): void {
-        // Get the container element for the stamps
-        const element: HTMLElement = this.stampsContainer.nativeElement;
+        if (!this.functions.empty(this.stampsContainer)) {
+            // Get the container element for the stamps
+            const element: HTMLElement = this.stampsContainer.nativeElement;
 
-        // Get the first and last stamp button elements
-        const firstStamp: HTMLElement | null = element.querySelector('.stamp-button:first-child');
-        const lastStamp: HTMLElement | null = element.querySelector('.stamp-button:last-child');
+            // Get the first and last stamp button elements
+            const firstStamp: HTMLElement | null = element.querySelector('.stamp-button:first-child');
+            const lastStamp: HTMLElement | null = element.querySelector('.stamp-button:last-child');
 
-        // Check if the first stamp is fully visible
-        const isFirstStampVisible: boolean = firstStamp
-            ? firstStamp.getBoundingClientRect().left >= element.getBoundingClientRect().left
-            : true;
+            // Check if the first stamp is fully visible
+            const isFirstStampVisible: boolean = firstStamp
+                ? firstStamp.getBoundingClientRect().left >= element.getBoundingClientRect().left
+                : true;
 
-        // Check if the last stamp is fully visible
-        const isLastStampVisible: boolean = lastStamp
-            ? lastStamp.getBoundingClientRect().right <= element.getBoundingClientRect().right
-            : true;
+            // Check if the last stamp is fully visible
+            const isLastStampVisible: boolean = lastStamp
+                ? lastStamp.getBoundingClientRect().right <= element.getBoundingClientRect().right
+                : true;
 
-        // Enable or disable the left scroll button based on the visibility of the first stamp
-        this.hideLeftScroll = isFirstStampVisible;
+            // Enable or disable the left scroll button based on the visibility of the first stamp
+            this.hideLeftScroll = isFirstStampVisible;
 
-        // Enable or disable the right scroll button based on the visibility of the last stamp
-        this.hideRightScroll = isLastStampVisible;
+            // Enable or disable the right scroll button based on the visibility of the last stamp
+            this.hideRightScroll = isLastStampVisible;
+        }
     }
 }
