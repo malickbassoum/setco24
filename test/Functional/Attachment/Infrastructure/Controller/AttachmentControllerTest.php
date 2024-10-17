@@ -21,6 +21,7 @@ class AttachmentControllerTest extends CourrierTestCase
     private ?int $mainResourceId = null;
     private ?int $attachmentId = null;
 
+    private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
@@ -29,6 +30,7 @@ class AttachmentControllerTest extends CourrierTestCase
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
         self::$idCreatedTemplate = (new AttachmentControllerTest())->createNewTemplateAndSetPositions();
     }
     public static function tearDownAfterClass(): void
@@ -39,6 +41,12 @@ class AttachmentControllerTest extends CourrierTestCase
 
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+        }
+
+        if (!empty(self::$idSeqListinstanceBeforeTest)) {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);
         }
 
         if (!empty(self::$idCreatedTemplate)) {
