@@ -79,11 +79,11 @@ class AttachmentControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
-            /*DatabaseModel::delete([
+            DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
-            ]);*/
+            ]);
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
