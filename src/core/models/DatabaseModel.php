@@ -68,6 +68,7 @@ class DatabaseModel
         $db = new DatabasePDO();
         $stmt = $db->query($query);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        echo "<pre>".print_r($row, true)."</pre>";
         return $row['setval'];
     }
 
