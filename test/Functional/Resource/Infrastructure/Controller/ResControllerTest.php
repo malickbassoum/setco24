@@ -81,24 +81,33 @@ class ResControllerTest extends CourrierTestCase
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
-            echo "Suppression document : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'res_letterbox',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
 
-            echo "Suppression listinstance : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
 
-            echo "Suppression resource_contacts : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'resource_contacts',
                 'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+
+            DatabaseModel::delete([
+                'table' => 'history',
+                'where' => ['record_id = ?', 'table_name = ?'],
+                'data'  => [$this->mainResourceId, 'res_letterbox']
+            ]);
+
+            DatabaseModel::delete([
+                'table' => 'notes',
+                'where' => ['identifier = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
 
