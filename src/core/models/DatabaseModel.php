@@ -63,7 +63,8 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'table', 'key']);
         ValidatorModel::stringType($args, ['id', 'table', 'key']);
 
-        $query = "SELECT setval('\"" . $args['id'] . "\"', (SELECT max(" . $args['key'] . ")+1 FROM " . $args['table'] . "), false)";
+        $query = "SELECT setval('\"" . $args['id'] .
+            "\"', (SELECT max(" . $args['key'] . ")+1 FROM " . $args['table'] . "), false)";
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);

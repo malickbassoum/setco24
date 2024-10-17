@@ -30,15 +30,17 @@ class ResControllerTest extends CourrierTestCase
 
     public static function tearDownAfterClass(): void
     {
-        /* if (!empty(self::$idSeqResourceBeforeTest)) {
+        if (!empty(self::$idSeqResourceBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        } else {
+            DatabaseModel::resetSequence(['id' => 'res_id_mlb_seq', 'key' => 'res_id', 'table' => 'res_letterbox']);
         }
 
         if (!empty(self::$idSeqListinstanceBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
-        } */
-        DatabaseModel::resetSequence(['id' => 'res_id_mlb_seq', 'key' => 'res_id', 'table' => 'res_letterbox']);
-        DatabaseModel::resetSequence(['id' => 'listinstance_id_seq', 'key' => 'listinstance_id', 'table' => 'listinstance']);
+        } else {
+            DatabaseModel::resetSequence(['id' => 'listinstance_id_seq', 'key' => 'listinstance_id', 'table' => 'listinstance']);
+        }
 
         if (!empty(self::$idCreatedTemplate)) {
             DatabaseModel::delete([
