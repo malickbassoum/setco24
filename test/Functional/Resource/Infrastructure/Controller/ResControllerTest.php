@@ -49,7 +49,7 @@ class ResControllerTest extends CourrierTestCase
 
     protected function setUp(): void
     {
-        $this->connectAsUser('mmanfred');
+        $this->connectAsUser('bbain');
         $this->connectedUser = $GLOBALS['id'];
 
         $this->mainResourceId = null;
@@ -59,7 +59,7 @@ class ResControllerTest extends CourrierTestCase
 
         $this->body = [
             'modelId'          => 1,
-            'status'           => 'NEW',
+            'status'           => 'COU',
             'encodedFile'      => $encodedFile,
             'format'           => 'txt',
             'confidentiality'  => false,
@@ -67,13 +67,14 @@ class ResControllerTest extends CourrierTestCase
             'documentDate'     => '2019-01-01 17:18:47',
             'arrivalDate'      => '2019-01-01 17:18:47',
             'processLimitDate' => '2029-01-01',
-            'doctype'          => 103,
-            'destination'      => 4,
+            'doctype'          => 101,
+            'destination'      => 6,
             'subject'          => 'Breaking News : Superman is alive - PHP unit',
             'typist'           => $this->connectedUser,
             'priority'         => 'poiuytre1357nbvc',
-            'senders'          => [['type' => 'user', 'id' => 19]],
-            'integrations'     => ['inSignatureBook' => true]
+            'senders'          => [['type' => 'contact', 'id' => 6, 'label' => 'Bernard PASCONTENT']],
+            'integrations'     => ['inSignatureBook' => true],
+            'diffusionList'    => [['id' => $this->connectedUser, 'mode' => 'dest', 'type' => 'user']]
         ];
     }
 
