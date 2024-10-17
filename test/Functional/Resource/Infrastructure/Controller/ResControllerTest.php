@@ -136,6 +136,28 @@ class ResControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
     }
 
+    public function testCanGetResourceInformationsWithTemplateLink(): void
+    {
+        $resController = new ResController();
+
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->mainResourceId = $responseBody->resId;
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['template']);
+        $this->assertSame(self::$idCreatedTemplate, $responseBody['template']['id']);
+        $this->assertSame(2, count($responseBody['template']['signaturePositions']));
+        $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
+        $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
+        $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
+    }
     private function createNewTemplateAndSetPositions(): int
     {
         $templateController = new TemplateController();
