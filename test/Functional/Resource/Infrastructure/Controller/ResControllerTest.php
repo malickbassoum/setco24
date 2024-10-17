@@ -34,7 +34,7 @@ class ResControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         }
 
-        if (!empty(self::$idSeqListinstanceBeforeTest)) {
+        if (self::$idSeqListinstanceBeforeTest !== 0) {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);

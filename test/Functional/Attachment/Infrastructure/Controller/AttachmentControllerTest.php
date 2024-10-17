@@ -43,7 +43,7 @@ class AttachmentControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
         }
 
-        if (!empty(self::$idSeqListinstanceBeforeTest)) {
+        if (self::$idSeqListinstanceBeforeTest !== 0) {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);
