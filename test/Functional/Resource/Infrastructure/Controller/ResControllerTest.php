@@ -158,6 +158,7 @@ class ResControllerTest extends CourrierTestCase
         $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
     }
+
     private function createNewTemplateAndSetPositions(): int
     {
         $templateController = new TemplateController();
