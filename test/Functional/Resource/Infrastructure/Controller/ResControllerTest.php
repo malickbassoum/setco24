@@ -81,8 +81,7 @@ class ResControllerTest extends CourrierTestCase
             'typist'           => $this->connectedUser,
             'priority'         => 'poiuytre1357nbvc',
             'senders'          => [['type' => 'contact', 'id' => 6, 'label' => 'Bernard PASCONTENT']],
-            'integrations'     => ['inSignatureBook' => true],
-            'diffusionList'    => [['id' => $this->connectedUser, 'mode' => 'dest', 'type' => 'user']]
+            'integrations'     => ['inSignatureBook' => true]
         ];
     }
 
@@ -113,12 +112,6 @@ class ResControllerTest extends CourrierTestCase
                 'data'  => [$this->mainResourceId, 'res_letterbox']
             ]);
 
-            DatabaseModel::delete([
-                'table' => 'notes',
-                'where' => ['identifier = ?'],
-                'data'  => [$this->mainResourceId]
-            ]);
-
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
@@ -131,14 +124,12 @@ class ResControllerTest extends CourrierTestCase
 
         $resController = new ResController();
 
-        echo "Création du document : ";
         $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsInt($responseBody->resId);
 
         $this->mainResourceId = $responseBody->resId;
-        echo $this->mainResourceId . "\n";
     }
 
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
