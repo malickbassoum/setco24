@@ -49,7 +49,7 @@ class ResControllerTest extends CourrierTestCase
 
     protected function setUp(): void
     {
-        $this->connectAsUser('bbain');
+        $this->connectAsUser('mmanfred');
         $this->connectedUser = $GLOBALS['id'];
 
         $this->mainResourceId = null;
@@ -68,7 +68,7 @@ class ResControllerTest extends CourrierTestCase
             'arrivalDate'      => '2019-01-01 17:18:47',
             'processLimitDate' => '2029-01-01',
             'doctype'          => 101,
-            'destination'      => 6,
+            'destination'      => 9,
             'subject'          => 'Breaking News : Superman is alive - PHP unit',
             'typist'           => $this->connectedUser,
             'priority'         => 'poiuytre1357nbvc',
@@ -100,7 +100,7 @@ class ResControllerTest extends CourrierTestCase
         }
     }
 
-    /* public function testCanCreateResourceWithTemplateIdLink(): void
+    public function testCanCreateResourceWithTemplateIdLink(): void
     {
         $this->body['templateId'] = self::$idCreatedTemplate;
 
@@ -113,7 +113,7 @@ class ResControllerTest extends CourrierTestCase
         $this->assertIsInt($responseBody->resId);
 
         $this->mainResourceId = $responseBody->resId;
-    } */
+    }
 
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
     {
