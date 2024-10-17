@@ -19,7 +19,7 @@
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
 
-                    <mat-checkbox *ngIf="!loading && canShowDigitalCertificate() && resourcesErrors.length === 0"
+                    <mat-checkbox *ngIf="!loading && canShowDigitalCertificate() && docsToSignWithEmptyStamps.length > 0"
                         name="applyStamp"
                         color="primary"
                         [(ngModel)]="parameters.stampSelection"
@@ -34,7 +34,9 @@
                     <button mat-icon-button *ngIf="!hideLeftScroll" class="scroll-button left" (click)="scrollLeft()">
                       <mat-icon class="fas fa-chevron-left"></mat-icon>
                     </button>
-                    <div class="stamps-container" #stampsContainer (scroll)="checkScrollButtons()">
+                    <div class="stamps-container" #stampsContainer
+                        [class.center-container]="hideLeftScroll && hideRightScroll"
+                        (scroll)="checkScrollButtons()">
                       <button
                         *ngFor="let stamp of signatureBookService.userStamps"
                         mat-raised-button
@@ -44,7 +46,7 @@
                         (click)="selectStamp(stamp)"
                       ></button>
                     </div>
-                    <button mat-icon-button *ngIf="!hideRightScroll" class="scroll-button right" (click)="scrollRight()">
+                    <button mat-icon-button *ngIf="!hideRightScroll && stampsContainer !== undefined" class="scroll-button right" (click)="scrollRight()">
                         <mat-icon class="fas fa-chevron-right"></mat-icon>
                     </button>
                 </div>

@@ -23,6 +23,8 @@ import { StripTagsPipe } from 'ngx-pipes';
 import { Router } from '@angular/router';
 import { PrivilegeService } from "@service/privileges.service";
 import { UserStampInterface } from '@models/user-stamp.model';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
+import { SignaturePositionInterface } from '@models/signature-position.model';
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -60,10 +62,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     isModalCanceled: boolean = false;
 
-    selectedStamp: UserStampInterface = this.signatureBookService.userStamps[0];
+    selectedStamp: UserStampInterface = null;
 
     hideLeftScroll: boolean = true;
     hideRightScroll: boolean = false;
+
+    docsToSignWithEmptyStamps: number[] = [];
+    visaWorkflowByResource: UserWorkflowInterface[] = [];
 
     constructor(
         public translate: TranslateService,
@@ -130,8 +135,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.resourcesErrors = data.resourcesInformations.error;
                             this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
-                            const ignoredResources: number[] = this.resourcesErrors.map((item: any) => item.res_id);
-                            this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resIdMaster) === -1);
+                            const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
+                            this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
                         }
                         if (data.resourcesInformations.success) {
                             data.resourcesInformations.success.forEach((value: any) => {
@@ -142,12 +147,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                         }
 
                         if (!this.functions.empty(data.visaWorkflow)) {
+                            this.visaWorkflowByResource = data.visaWorkflow;
                             this.setVisaWorkflow(data);
                         }
 
                         if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
                             this.isEmptyWorkflow = true;
                         }
+
+                        this.docsToSignWithEmptyStamps = this.data.resource.docsToSign.filter((resource: Attachment) => this.functions.empty(resource.stamps)).map((item: Attachment) => item.resId);
 
                         resolve(true);
                     }),
@@ -335,7 +343,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return  this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
                 this.data.resource.docsToSign?.length === 0 ||
                 (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
-                (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate);
+                (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
+                (this.hasSomeEmptyStamps() && this.selectedStamp === null);
     }
 
     ngOnDestroy(): void {
@@ -350,10 +359,65 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         } else {
             this.selectedStamp = stamp;
         }
+        this.updateResourcesStamps();
     }
 
-    toggleSelection(state: boolean): void {
-        this.selectedStamp = !state ? null : this.signatureBookService.userStamps[0];
+    toggleSelection(event: { checked: boolean }): void {
+        this.selectedStamp = !event.checked ? null : this.signatureBookService.userStamps[0];
+        this.updateResourcesStamps();
+        setTimeout(() => {
+            this.checkScrollButtons();
+        }, 0);
+    }
+
+    updateResourcesStamps(): void {
+        // Check if the 'selectedStamp' object is not empty
+        if (!this.functions.empty(this.selectedStamp)) {
+            let currentUserIndex: number = null;
+            // Filter the resources that have no stamps assigned
+            this.data.resource.docsToSign
+                .filter((resource: Attachment) => this.functions.empty(resource.stamps))
+                .forEach(async (item: Attachment) => {
+
+                    // Iterate over the 'visaWorkflowByResource' keys to find the workflow corresponding to the resource ID
+                    Object.keys(this.visaWorkflowByResource).forEach((key: string) => {
+                        if (item.resId === parseInt(key)) {
+                            // Find the current user's sequence in the workflow where 'process_date' is empty
+                            currentUserIndex = this.visaWorkflowByResource[key].find((user: UserWorkflowInterface) => this.functions.empty(user.process_date)).sequence;
+                            return;
+                        }
+                    });
+
+                    // Retrieve the stamps corresponding to the current user's sequence from 'docsToSignClone'
+                    const stamps: SignaturePositionInterface[] = this.signatureBookService.docsToSignClone
+                        .find((doc: Attachment) => doc.resId === item.resId)
+                        .signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === currentUserIndex);
+
+                    // If no stamps are found for the current sequence, set an empty array; otherwise, set the retrieved stamps
+                    if (this.functions.empty(stamps)) {
+                        item.stamps = [];
+                    } else {
+                        /**
+                         * TO DO : get base64, width and height from PLUGIN
+                         */
+                        item.stamps = [{
+                            base64Image: await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl),
+                            positionX: stamps[0].positionX,
+                            positionY: stamps[0].positionY,
+                            page: stamps[0].page,
+                            height: null,
+                            width: null
+                        }];
+                    }
+                });
+        } else {
+            // If 'selectedStamp' is empty, set empty stamps for resources in 'docsToSignWithEmptyStamps'
+            this.data.resource.docsToSign.forEach((resource: Attachment) => {
+                if (this.docsToSignWithEmptyStamps.indexOf(resource.resId) > -1) {
+                    resource.stamps = [];
+                }
+            });
+        }
     }
 
     scrollLeft(): void {
@@ -403,5 +467,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             // Enable or disable the right scroll button based on the visibility of the last stamp
             this.hideRightScroll = isLastStampVisible;
         }
+    }
+
+    hasSomeEmptyStamps(): boolean {
+        return this.data.resource.docsToSign?.some((document: Attachment) => this.functions.empty(document.stamps));
     }
 }

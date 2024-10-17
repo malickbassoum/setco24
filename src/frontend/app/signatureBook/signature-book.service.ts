@@ -53,7 +53,7 @@ export class SignatureBookService {
         private filtersListService: FiltersListService,
         private headerService: HeaderService,
         private translate: TranslateService,
-        private functions: FunctionsService
+        private functions: FunctionsService,
     ) {}
 
     resetSelection(): void {
@@ -91,7 +91,8 @@ export class SignatureBookService {
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
                     // Mapping cloned resources to set stamps
-                    this.docsToSignClone = resourcesToSign;
+                    this.docsToSignClone = this.docsToSignClone.concat(resourcesToSign);
+
                     this.docsToSignClone.forEach((resource: any) => {
                         resource.stamps = resource.signaturePositions;
                     });
@@ -280,5 +281,23 @@ export class SignatureBookService {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    getSignatureContent(contentUrl: string): Promise<string> {
+        return new Promise((resolve) => {
+            this.http
+                .get(contentUrl, { responseType: 'blob' })
+                .pipe(
+                    tap(async (res: Blob) => {
+                        resolve(await this.functions.blobToBase64(res));
+                    }),
+                    catchError((err: any) => {
+                        this.notifications.handleSoftErrors(err.error.errors);
+                        resolve('');
+                        return of(false);
+                    })
+                )
+                .subscribe();
+        });
     }
 }
