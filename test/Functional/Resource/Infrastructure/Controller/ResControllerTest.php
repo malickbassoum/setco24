@@ -18,6 +18,7 @@ class ResControllerTest extends CourrierTestCase
     private ?int $mainResourceId = null;
 
     private static int $idSeqResourceBeforeTest = 0;
+    private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
