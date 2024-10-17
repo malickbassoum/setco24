@@ -1716,7 +1716,7 @@ class PreProcessActionController
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
-                $signaturePositions = $mainResource->getSignaturePositions();
+                $mainResourceSignaturePositions = $mainResource->getSignaturePositions();
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
 
                 foreach ($activeVisaWorkflow as $visaStep) {
@@ -1791,41 +1791,57 @@ class PreProcessActionController
 
                     $resourcesInformations['error'][] = $errorInfo;
                 }
-            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
-                $resourcesInformations['error'][] = [
-                    'alt_identifier' => $resource['alt_identifier'],
-                    'res_id'         => $resId,
-                    'reason'         => 'userCannotPerformAction'
-                ];
-            } elseif ($env->isNewInternalParapheurEnabled() && empty($signaturePositions)) {
-                $resourcesInformations['error'][] = [
-                    'alt_identifier' => $resource['alt_identifier'],
-                    'res_id'         => $resId,
-                    'reason'         => 'noSignaturePositionsAvailable'
-                ];
-            } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
-                $warningInfo = [
-                    'alt_identifier' => $resource['alt_identifier'],
-                    'res_id'         => $resId,
-                    'reason'         => 'userHasntSigned'
-                ];
+            } elseif ($env->isNewInternalParapheurEnabled()) {
+                $integration = $mainResource->isInSignatureBook();
+                if (empty($canIPerformAction)) {
+                    $resourcesInformations['error'][] = [
+                        'alt_identifier' => $resource['alt_identifier'],
+                        'res_id'         => $resId,
+                        'reason'         => 'userCannotPerformAction'
+                    ];
+                } elseif ($integration) {
+                    if (empty($mainResourceSignaturePositions)) {
+                        $errorInfo['hasSignaturePositions'] = [
+                            'alt_identifier' => $resource['alt_identifier'],
+                            'res_id'         => $resId,
+                            'reason'         => 'noSignaturePositionsAvailable'
+                        ];
+                        $resourcesInformations['error'][] = $errorInfo;
+                    }
 
-                if ($env->isNewInternalParapheurEnabled()) {
-                    $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+                    if ($env->isNewInternalParapheurEnabled()) {
+                        $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
-                    if (!$warningInfo['hasDigitalSignature']) {
-                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
-                            $mainResource
-                        );
-                        foreach ($attachments as $attachment) {
-                            if ($attachment->getHasDigitalSignature() === true) {
-                                $warningInfo['hasDigitalSignature'] = true;
+                        if (!$warningInfo['hasDigitalSignature']) {
+                            $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                                $mainResource
+                            );
+                            foreach ($attachments as $attachment) {
+                                if ($attachment->getHasDigitalSignature() === true) {
+                                    $warningInfo['hasDigitalSignature'] = true;
+                                }
+                                if (empty($attachment->getSignaturePositions())) {
+                                    $errorInfo = [
+                                        'alt_identifier' => $attachment->getChrono(),
+                                        'res_id'         => $attachment->getResId(),
+                                        'reason'         => 'noSignaturePositionsAvailable'
+                                    ];
+                                }
                             }
                         }
                     }
-                }
 
-                $resourcesInformations['warning'][] = $warningInfo;
+                    $resourcesInformations['warning'][] = $warningInfo;
+                }
+            } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
+                if (!$env->isNewInternalParapheurEnabled()) {
+                    $warningInfo = [
+                        'alt_identifier' => $resource['alt_identifier'],
+                        'res_id'         => $resId,
+                        'reason'         => 'userHasntSigned'
+                    ];
+                    $resourcesInformations['warning'][] = $warningInfo;
+                }
             } else {
                 $attachments = [];
                 if (!empty($signableAttachmentsTypes)) {
@@ -1885,8 +1901,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkRejectVisa(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkRejectVisa(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2029,8 +2049,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkInterruptResetVisa(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkInterruptResetVisa(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2153,8 +2177,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkValidateParallelOpinion(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkValidateParallelOpinion(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2248,8 +2276,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkGiveParallelOpinion(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkGiveParallelOpinion(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2278,7 +2310,8 @@ class PreProcessActionController
 
         $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]);
+            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]
+            );
 
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -2322,7 +2355,13 @@ class PreProcessActionController
 
             $isInCircuit = ListInstanceModel::get([
                 'select' => [1],
-                'where'  => ['res_id = ?', 'difflist_type = ?', 'process_date is null', 'item_id = ?', 'item_mode = ?'],
+                'where'  => [
+                    'res_id = ?',
+                    'difflist_type = ?',
+                    'process_date is null',
+                    'item_id = ?',
+                    'item_mode = ?'
+                ],
                 'data'   => [$resId, 'entity_id', $args['userId'], 'avis']
             ]);
             if (empty($isInCircuit)) {
@@ -2358,8 +2397,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkContinueOpinionCircuit(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkContinueOpinionCircuit(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2388,7 +2431,8 @@ class PreProcessActionController
 
         $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]);
+            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]
+            );
 
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -2478,8 +2522,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function isDestinationChanging(Request $request, Response $response, array $args): Response
-    {
+    public
+    function isDestinationChanging(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         if (!ResController::hasRightByResId(['resId' => [$args['resId']], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
@@ -2510,8 +2558,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public static function checkConfirmWithFieldsAction(Request $request, Response $response, array $args): Response
-    {
+    public
+    static function checkConfirmWithFieldsAction(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2596,8 +2648,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public static function checkCloseWithFieldsAction(Request $request, Response $response, array $args): Response
-    {
+    public
+    static function checkCloseWithFieldsAction(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2695,8 +2751,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkReconcile(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkReconcile(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2740,7 +2800,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformation['success'][] = ['alt_identifier' => $resource['alt_identifier'], 'res_id' => $resId];
+            $resourcesInformation['success'][] = [
+                'alt_identifier' => $resource['alt_identifier'],
+                'res_id'         => $resId
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformation]);
@@ -2753,8 +2816,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkSendAlfresco(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkSendAlfresco(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2830,7 +2897,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformations['success'][] = ['res_id' => $resId, 'alt_identifier' => $resource['alt_identifier']];
+            $resourcesInformations['success'][] = [
+                'res_id'         => $resId,
+                'alt_identifier' => $resource['alt_identifier']
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -2843,8 +2913,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkSendMultigest(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkSendMultigest(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2942,7 +3016,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformations['success'][] = ['res_id' => $resId, 'alt_identifier' => $resource['alt_identifier']];
+            $resourcesInformations['success'][] = [
+                'res_id'         => $resId,
+                'alt_identifier' => $resource['alt_identifier']
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -2955,8 +3032,12 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkPrintDepositList(Request $request, Response $response, array $args): Response
-    {
+    public
+    function checkPrintDepositList(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -3091,8 +3172,10 @@ class PreProcessActionController
      * @return array
      * @throws Exception
      */
-    private static function getNonLockedResources(array $args): array
-    {
+    private
+    static function getNonLockedResources(
+        array $args
+    ): array {
         ValidatorModel::notEmpty($args, ['resources', 'userId']);
         ValidatorModel::arrayType($args, ['resources']);
         ValidatorModel::intVal($args, ['userId']);
