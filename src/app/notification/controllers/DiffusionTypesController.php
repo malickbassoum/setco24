@@ -176,6 +176,7 @@ class DiffusionTypesController
                     $where[] = "listinstance_id = :recordid";
             }
 
+            echo "test getRecipientsByCopie recordId : " . $args['event']['record_id'] . "\n";
             // Main document resource from view
             $resId = DatabaseModel::select([
                 'select'    => ['li.res_id'],

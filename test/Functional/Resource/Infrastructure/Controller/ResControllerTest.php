@@ -111,7 +111,6 @@ class ResControllerTest extends CourrierTestCase
                 'data'  => [$this->mainResourceId]
             ]);
 
-            echo "Suppression adr : " . $this->mainResourceId . "\n";
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
