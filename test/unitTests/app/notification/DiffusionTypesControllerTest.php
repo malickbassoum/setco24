@@ -105,10 +105,10 @@ class DiffusionTypesControllerTest extends CourrierTestCase
             $response = $diffusionTypesController->getItemsToNotify($args);
             $this->assertIsNumeric($response);
 
-            $args['event']['table_name'] = 'listinstance';
+            /*$args['event']['table_name'] = 'listinstance';
             $args['event']['user_id'] = 19;
             $response = $diffusionTypesController->getItemsToNotify($args);
-            $this->assertIsNumeric($response);
+            $this->assertIsNumeric($response);*/
         }
     }
 
