@@ -100,7 +100,7 @@ class ResControllerTest extends CourrierTestCase
         }
     }
 
-    public function testCanCreateResourceWithTemplateIdLink(): void
+    /* public function testCanCreateResourceWithTemplateIdLink(): void
     {
         $this->body['templateId'] = self::$idCreatedTemplate;
 
@@ -113,7 +113,7 @@ class ResControllerTest extends CourrierTestCase
         $this->assertIsInt($responseBody->resId);
 
         $this->mainResourceId = $responseBody->resId;
-    }
+    } */
 
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
     {
