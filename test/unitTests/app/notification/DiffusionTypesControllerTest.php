@@ -51,7 +51,6 @@ class DiffusionTypesControllerTest extends CourrierTestCase
     {
         $diffusionTypesController = new DiffusionTypesController();
 
-        echo "testGetRecipientsByCopie <pre>".print_r($GLOBALS['resources'],true)."</pre>";
         foreach ($GLOBALS['resources'] as $resId) {
             $args = [
                 'notification' => [

@@ -58,6 +58,19 @@ class DatabaseModel
         return $row['setval'];
     }
 
+    public static function resetSequence(array $args): int
+    {
+        ValidatorModel::notEmpty($args, ['id', 'table', 'key']);
+        ValidatorModel::stringType($args, ['id', 'table', 'key']);
+
+        $query = "SELECT setval('\"" . $args['id'] . "\"', (SELECT max(" . $args['key'] . ")+1 FROM " . $args['table'] . "), false)";
+
+        $db = new DatabasePDO();
+        $stmt = $db->query($query);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row['setval'];
+    }
+
     /**
      * Database delete an existing sequence
      * @param array $args
