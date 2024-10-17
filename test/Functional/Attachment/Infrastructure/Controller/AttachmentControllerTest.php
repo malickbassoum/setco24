@@ -43,11 +43,11 @@ class AttachmentControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
         }
 
-        /* if (!empty(self::$idSeqListinstanceBeforeTest)) {
+        if (!empty(self::$idSeqListinstanceBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);
-        } */
+        }
 
         if (!empty(self::$idCreatedTemplate)) {
             DatabaseModel::delete([
@@ -101,11 +101,11 @@ class AttachmentControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
-            /* DatabaseModel::delete([
+            DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
-            ]); */
+            ]);
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
@@ -158,7 +158,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
     }
 
-    /* public function testCanGetAttachmentInformationsWithTemplateLink(): void
+    public function testCanGetAttachmentInformationsWithTemplateLink(): void
     {
         $attachmentController = new AttachmentController();
 
@@ -179,7 +179,26 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
         $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
-    } */
+    }
+
+    public function testCanGetAttachmentInformationsByResIdMasterWithTemplateLink(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->attachmentId = $responseBody->id;
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getByResId($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertNotEmpty($responseBody['attachments']);
+        $this->assertCount(1, $responseBody['attachments']);
+        $this->assertNotEmpty($responseBody['attachments'][0]['template']);
+        $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
+    }
 
     private function createMainResource(): void
     {
