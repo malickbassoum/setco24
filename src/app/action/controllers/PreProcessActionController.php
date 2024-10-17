@@ -1716,6 +1716,7 @@ class PreProcessActionController
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
+                $signaturePositions = $mainResource->getSignaturePositions();
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
 
                 foreach ($activeVisaWorkflow as $visaStep) {
@@ -1748,8 +1749,6 @@ class PreProcessActionController
 
 
             if ($env->isNewInternalParapheurEnabled()) {
-                $mainResource = (new MainResource())
-                    ->setResId($resId);
                 $canIPerformAction = $performActionValidator->check(
                     $mainResource,
                     $connectedUser,
@@ -1797,6 +1796,12 @@ class PreProcessActionController
                     'alt_identifier' => $resource['alt_identifier'],
                     'res_id'         => $resId,
                     'reason'         => 'userCannotPerformAction'
+                ];
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($signaturePositions)) {
+                $resourcesInformations['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'noSignaturePositionsAvailable'
                 ];
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
                 $warningInfo = [
@@ -1866,7 +1871,7 @@ class PreProcessActionController
         if ($env->isNewInternalParapheurEnabled()) {
             return $response->withJson([
                 'resourcesInformations' => $resourcesInformations,
-                'visaWorkflow' => $visaWorkflows
+                'visaWorkflow'          => $visaWorkflows
             ]);
         }
 
