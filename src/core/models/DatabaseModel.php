@@ -58,7 +58,7 @@ class DatabaseModel
         return $row['setval'];
     }
 
-    public static function resetSequence(array $args): int
+    public static function resetSequence(array $args): ?int
     {
         ValidatorModel::notEmpty($args, ['id', 'table', 'key']);
         ValidatorModel::stringType($args, ['id', 'table', 'key']);
@@ -68,7 +68,6 @@ class DatabaseModel
         $db = new DatabasePDO();
         $stmt = $db->query($query);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        echo "<pre>".print_r($row, true)."</pre>";
         return $row['setval'];
     }
 
