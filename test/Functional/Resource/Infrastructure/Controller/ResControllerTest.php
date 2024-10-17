@@ -81,21 +81,28 @@ class ResControllerTest extends CourrierTestCase
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
+            echo "Suppression document : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'res_letterbox',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
+
+            echo "Suppression listinstance : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
+
+            echo "Suppression resource_contacts : " . $this->mainResourceId . "\n";
             DatabaseModel::delete([
                 'table' => 'resource_contacts',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
+
+            echo "Suppression adr : " . $this->mainResourceId . "\n";
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
@@ -107,12 +114,15 @@ class ResControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
 
         $resController = new ResController();
+
+        echo "Création du document : ";
         $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsInt($responseBody->resId);
 
         $this->mainResourceId = $responseBody->resId;
+        echo $this->mainResourceId . "\n";
     }
 
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
