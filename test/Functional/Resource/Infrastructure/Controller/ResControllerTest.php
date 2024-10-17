@@ -17,27 +17,21 @@ class ResControllerTest extends CourrierTestCase
     private array $body = [];
     private ?int $mainResourceId = null;
 
-    private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
         self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
     }
 
     public static function tearDownAfterClass(): void
     {
-        if (!empty(self::$idSeqResourceBeforeTest)) {
+        if (self::$idSeqResourceBeforeTest !== 0) {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
-        }
-
-        if (self::$idSeqListinstanceBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         } else {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1]);
         }
 
         if (!empty(self::$idCreatedTemplate)) {
@@ -98,11 +92,13 @@ class ResControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
-            DatabaseModel::delete([
+
+            /* DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
-            ]);
+            ]); */
+
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
