@@ -25,6 +25,7 @@ export class IxbusParaphComponent implements OnInit {
     messagesModel: any[] = [];
     users: any[] = [];
     ixbusDatas: any = {
+        instanceId: null,
         nature: '',
         messageModel: '',
         userId: '',
@@ -39,6 +40,9 @@ export class IxbusParaphComponent implements OnInit {
     selectNature = new UntypedFormControl();
     selectWorkflow = new UntypedFormControl();
     selectUser = new UntypedFormControl();
+    selectInstance = new UntypedFormControl();
+
+    instances: { id: number, label: string }[] = [];
 
     constructor(
         public translate: TranslateService,
@@ -50,12 +54,14 @@ export class IxbusParaphComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        this.additionalsInfos.ixbus.natures.forEach((element: any) => {
-            this.natures.push({ id: element.identifiant, label: element.nom });
-        });
+        this.instances = this.additionalsInfos.ixbus.instances ?? [];
 
         if (this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`) !== null) {
             this.ixbusDatas.signatureMode = this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`);
+        }
+
+        if (this.instances.length > 0) {
+            this.selectInstance.setValue(this.instances[0].id);
         }
 
         this.loading = false;
@@ -104,5 +110,18 @@ export class IxbusParaphComponent implements OnInit {
             'steps': []
         };
         return this.externalSignatoryBookDatas;
+    }
+
+    changeInstance(instanceId: number): void {
+        this.http.get(`../rest/externalSignatureBook/ixbus/instance/${instanceId}/natures`).pipe(
+            tap((data: { id: number, label: string }[]) => {
+                this.natures = data;
+                this.selectNature.setValue(this.natures[0].id);
+            }),
+            catchError((err: any) => {
+                this.notifications.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 }

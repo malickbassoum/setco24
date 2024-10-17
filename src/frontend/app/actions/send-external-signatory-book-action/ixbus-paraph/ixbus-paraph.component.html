@@ -4,6 +4,7 @@
             <p>{{'lang.sentToIxbusParapheur' | translate}}</p>
         </div>
     </div>
+    <app-maarch-message *ngIf="instances.length === 0" [mode]="'danger'" [content]="'lang.noIxbusNature' | translate"></app-maarch-message>
     <ng-container *ngIf="natures.length === 0">
         <div *ngIf="natures.length === 0">
             <div class="alert-message alert-message-danger mailList" role="alert">
@@ -11,12 +12,22 @@
             </div>
         </div>
     </ng-container>
-    <ng-container *ngIf="natures.length !== 0">
+    <ng-container *ngIf="instances.length > 0">
+        <div class="form-group" style="margin-top: 10px">
+            <div class="col-sm-12">
+                <app-plugin-select-search [showLabel]="true" [class]="''" [label]="'lang.ixbusInstance' | translate"
+                                      [placeholderLabel]="'lang.ixbusInstance' | translate" [formControlSelect]="selectNature"
+                                      [datas]="instances" (afterSelected)="ixbusDatas.instanceId = selectInstance.value; changeInstance(selectInstance.value)"
+                                      style="width:100%;" [required]="true">
+                </app-plugin-select-search>
+            </div>
+        </div>
+
         <div class="form-group" style="margin-top: 10px">
             <div class="col-sm-12">
                 <app-plugin-select-search [showLabel]="true" [class]="''" [label]="'lang.natureIxbusParapheur' | translate"
                                       [placeholderLabel]="'lang.natureIxbusParapheur' | translate" [formControlSelect]="selectNature"
-                                      [datas]="natures" (afterSelected)="ixbusDatas.nature = selectNature.value; changeModel(selectNature.value)"
+                                      [datas]="natures" [disabled]="natures.length === 0" (afterSelected)="ixbusDatas.nature = selectNature.value; changeModel(selectNature.value)"
                                       style="width:100%;" [required]="true">
                 </app-plugin-select-search>
             </div>

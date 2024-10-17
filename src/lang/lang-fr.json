@@ -2904,5 +2904,6 @@
     "thisFileTypeIsNotAllowed": "Ce type de fichier n'est pas permis",
     "templateHasSignaturesPositions": "Le modèle a des positions de signatures",
     "templateHasNoSignaturesPositions": "le modèle n'a pas de positions de signatures",
-    "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle"
+    "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle",
+    "ixbusInstance": "Instance Ixbus"
 }
