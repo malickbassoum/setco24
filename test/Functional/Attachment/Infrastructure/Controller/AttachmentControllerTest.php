@@ -93,6 +93,11 @@ class AttachmentControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
+            DatabaseModel::delete([
+                'table' => 'listinstance',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
@@ -149,6 +154,7 @@ class AttachmentControllerTest extends CourrierTestCase
     {
         $attachmentController = new AttachmentController();
 
+        /* Attachment creation */
         $this->body['templateId'] = self::$idCreatedTemplate;
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $attachmentController->create($fullRequest, new Response());
