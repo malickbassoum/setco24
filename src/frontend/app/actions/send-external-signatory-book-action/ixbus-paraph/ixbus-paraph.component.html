@@ -4,7 +4,13 @@
             <p>{{'lang.sentToIxbusParapheur' | translate}}</p>
         </div>
     </div>
-    <app-maarch-message *ngIf="instances.length === 0" [mode]="'danger'" [content]="'lang.noIxbusNature' | translate"></app-maarch-message>
+    <ng-container *ngIf="instances.length === 0">
+        <div *ngIf="instances.length === 0">
+            <div class="alert-message alert-message-danger mailList" role="alert">
+                <p>{{'lang.noIxbusInstance' | translate}}</p>
+            </div>
+        </div>
+    </ng-container>
     <ng-container *ngIf="natures.length === 0">
         <div *ngIf="natures.length === 0">
             <div class="alert-message alert-message-danger mailList" role="alert">
@@ -12,18 +18,19 @@
             </div>
         </div>
     </ng-container>
-    <ng-container *ngIf="instances.length > 0">
-        <div class="form-group" style="margin-top: 10px">
+    <ng-container *ngIf="instances.length > 0 || natures.length > 0">
+        <div *ngIf="instances.length > 0" class="form-group" style="margin-top: 10px">
             <div class="col-sm-12">
                 <app-plugin-select-search [showLabel]="true" [class]="''" [label]="'lang.ixbusInstance' | translate"
-                                      [placeholderLabel]="'lang.ixbusInstance' | translate" [formControlSelect]="selectNature"
-                                      [datas]="instances" (afterSelected)="ixbusDatas.instanceId = selectInstance.value; changeInstance(selectInstance.value)"
+                                      [placeholderLabel]="'lang.ixbusInstance' | translate" [formControlSelect]="selectInstance"
+                                      [datas]="instances" [disabled]="instances.length === 0"
+                                      (afterSelected)="ixbusDatas.instanceId = selectInstance.value; changeInstance(selectInstance.value)"
                                       style="width:100%;" [required]="true">
                 </app-plugin-select-search>
             </div>
         </div>
 
-        <div class="form-group" style="margin-top: 10px">
+        <div *ngIf="natures.length > 0" class="form-group" style="margin-top: 10px">
             <div class="col-sm-12">
                 <app-plugin-select-search [showLabel]="true" [class]="''" [label]="'lang.natureIxbusParapheur' | translate"
                                       [placeholderLabel]="'lang.natureIxbusParapheur' | translate" [formControlSelect]="selectNature"

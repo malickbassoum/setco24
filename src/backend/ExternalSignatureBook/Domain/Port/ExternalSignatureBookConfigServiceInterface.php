@@ -16,7 +16,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Port;
 
 use SimpleXMLElement;
 
-interface ExternalSignatureBookServiceInterface
+interface ExternalSignatureBookConfigServiceInterface
 {
     public function getConfigById(string $id): SimpleXMLElement;
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
 import { LocalStorageService } from '@service/local-storage.service';
 import { HeaderService } from '@service/header.service';
@@ -37,10 +37,10 @@ export class IxbusParaphComponent implements OnInit {
         editable: true
     };
 
+    selectInstance = new UntypedFormControl();
     selectNature = new UntypedFormControl();
     selectWorkflow = new UntypedFormControl();
     selectUser = new UntypedFormControl();
-    selectInstance = new UntypedFormControl();
 
     instances: { id: number, label: string }[] = [];
 
@@ -62,13 +62,24 @@ export class IxbusParaphComponent implements OnInit {
 
         if (this.instances.length > 0) {
             this.selectInstance.setValue(this.instances[0].id);
+            this.changeInstance(this.instances[0].id);
+        } else if (this.additionalsInfos.ixbus.natures.length > 0) {
+            this.additionalsInfos.ixbus.natures.forEach((element: any) => {
+                this.natures.push({ id: element.identifiant, label: element.nom });
+            });
+            this.selectNature.setValue(this.natures[0].identifiant);
         }
 
         this.loading = false;
     }
 
     changeModel(natureId: string) {
-        this.http.get(`../rest/ixbus/natureDetails/${natureId}`).pipe(
+        let params = new HttpParams();
+        if (!this.functions.empty(this.selectInstance.value)) {
+            params = params.set('instanceId', this.selectInstance.value);
+        }
+
+        this.http.get(`../rest/ixbus/natureDetails/${natureId}`, { params }).pipe(
             tap((data: any) => {
                 if (!this.functions.empty(data.messageModels)) {
                     this.messagesModel = data.messageModels.map((message: any) => ({
@@ -115,8 +126,12 @@ export class IxbusParaphComponent implements OnInit {
     changeInstance(instanceId: number): void {
         this.http.get(`../rest/externalSignatureBook/ixbus/instance/${instanceId}/natures`).pipe(
             tap((data: { id: number, label: string }[]) => {
-                this.natures = data;
-                this.selectNature.setValue(this.natures[0].id);
+                this.natures = [];
+                data.forEach((element: any) => {
+                    this.natures.push({ id: element.identifiant, label: element.nom });
+                });
+
+                this.selectNature.setValue(this.natures[0].identifiant);
             }),
             catchError((err: any) => {
                 this.notifications.handleSoftErrors(err);
