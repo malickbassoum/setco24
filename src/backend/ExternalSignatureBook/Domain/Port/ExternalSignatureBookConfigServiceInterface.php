@@ -14,9 +14,11 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Port;
 
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use SimpleXMLElement;
 
 interface ExternalSignatureBookConfigServiceInterface
 {
-    public function getConfigById(string $id): SimpleXMLElement;
+    public function getEnable(): string;
+    public function getConfigById(ExternalSignatureBookType $type): SimpleXMLElement;
 }

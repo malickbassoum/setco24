@@ -14,29 +14,39 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure;
 
-use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookServiceInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
+use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookConfigServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Problem\ExternalSignatureBookConfigurationFileMissingOrEmptyProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Problem\ExternalSignatureBookFailedToGetConfigurationOfIdProblem;
 use SimpleXMLElement;
 use SrcCore\models\CoreConfigModel;
 
-class ExternalSignatureBookService implements ExternalSignatureBookServiceInterface
+class ExternalSignatureBookConfigService implements ExternalSignatureBookConfigServiceInterface
 {
-
-    /**
-     * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
-     * @throws ExternalSignatureBookFailedToGetConfigurationOfIdProblem
-     */
-    public function getConfigById(string $id): SimpleXMLElement
+    public function getEnable(): string
     {
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
         if (empty($loadedXml)) {
             throw new ExternalSignatureBookConfigurationFileMissingOrEmptyProblem();
         }
 
-        $xmlElement = $loadedXml->xpath(`//signatoryBook[id=\'$id\']`);
+        return isset($loadedXml->signatoryBookEnabled) ? (string)$loadedXml->signatoryBookEnabled : '';
+    }
+
+    /**
+     * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
+     * @throws ExternalSignatureBookFailedToGetConfigurationOfIdProblem
+     */
+    public function getConfigById(ExternalSignatureBookType $type): SimpleXMLElement
+    {
+        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+        if (empty($loadedXml)) {
+            throw new ExternalSignatureBookConfigurationFileMissingOrEmptyProblem();
+        }
+
+        $xmlElement = $loadedXml->xpath("//signatoryBook[id='$type->value']");
         if (empty($xmlElement)) {
-            throw new ExternalSignatureBookFailedToGetConfigurationOfIdProblem($id);
+            throw new ExternalSignatureBookFailedToGetConfigurationOfIdProblem($type->value);
         }
 
         return $xmlElement[0];

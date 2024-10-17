@@ -18,17 +18,27 @@ interface IxbusConfigInterface
 {
     public function getId(): string;
     public function setId(string $id): self;
+    public function getTokenAPI(): ?string;
+    public function setTokenAPI(?string $token): self;
+    public function getUrl(): ?string;
+    public function setUrl(?string $url): self;
+    public function getOptionSendOfficeDocument(): ?bool;
+    public function setOptionSendOfficeDocument(?bool $optionSendOfficeDocument): self;
     /**
-     * @return IxbusInstanceConfigInterface[]
+     * New config from instances
+     * @return bool
      */
-    public function getInstances(): array;
-
+    public function isNewConfig(): bool;
     /**
-     * @param IxbusInstanceConfigInterface[] $instances
+     * @return ?IxbusInstanceConfigInterface[]
+     */
+    public function getInstances(): ?array;
+    /**
+     * @param ?IxbusInstanceConfigInterface[] $instances
      *
      * @return self
      */
-    public function setInstances(array $instances): self;
+    public function setInstances(?array $instances): self;
 
 
     /*

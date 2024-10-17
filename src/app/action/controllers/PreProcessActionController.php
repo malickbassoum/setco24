@@ -30,13 +30,15 @@ use Email\controllers\EmailController;
 use Entity\models\EntityModel;
 use Entity\models\ListInstanceModel;
 use Exception;
-use ExternalSignatoryBook\controllers\IxbusController;
+use ExportSeda\controllers\PreProcessActionSEDATrait;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInstancesFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
@@ -45,6 +47,7 @@ use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MaarchCourrier\User\Infrastructure\UserFactory;
+use Multigest\controllers\MultigestController;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use RegisteredMail\models\RegisteredMailModel;
@@ -57,18 +60,16 @@ use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
 use Shipping\controllers\ShippingTemplateController;
 use Shipping\models\ShippingTemplateModel;
+use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
-use SrcCore\http\Response;
+use SrcCore\controllers\PasswordController;
 use SrcCore\controllers\PreparedClauseController;
+use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use Template\models\TemplateModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
-use ExportSeda\controllers\PreProcessActionSEDATrait;
-use Multigest\controllers\MultigestController;
-use SrcCore\controllers\PasswordController;
-use SignatureBook\controllers\SignatureBookController;
 
 class PreProcessActionController
 {
@@ -631,29 +632,20 @@ class PreProcessActionController
             ['resources' => $data['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-
         $errors = [];
-        $signatureBookEnabled = '';
+        $signatureBookEnabled = (new ExternalSignatureBookConfigService())->getEnable();
         $additionalsInfos = [];
         $availableResources = [];
 
-        if (!empty($loadedXml)) {
-            $config['id'] = (string)$loadedXml->signatoryBookEnabled;
-            foreach ($loadedXml->signatoryBook as $value) {
-                if ($value->id == $config['id']) {
-                    $config['data'] = (array)$value;
-                    break;
-                }
-            }
-
-            $signatureBookEnabled = $config['id'];
+        if (!empty($signatureBookEnabled)) {
             $additionalsInfos = [
                 'attachments'  => [],
                 'noAttachment' => []
             ];
+
             if ($signatureBookEnabled == 'ixbus') {
-                $additionalsInfos['ixbus'] = IxbusController::getInitializeDatas($config);
+                $ixbusRetrieveInstance = (new IxbusRetrieveInstancesFactory())->create();
+                $additionalsInfos['ixbus'] = $ixbusRetrieveInstance->getInitialize();
             }
 
             if (
