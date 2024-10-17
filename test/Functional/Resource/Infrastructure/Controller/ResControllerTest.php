@@ -34,11 +34,11 @@ class ResControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         }
 
-        if (!empty(self::$idSeqListinstanceBeforeTest)) {
+        /* if (!empty(self::$idSeqListinstanceBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1]);
-        }
+        } */
 
         if (!empty(self::$idCreatedTemplate)) {
             DatabaseModel::delete([
@@ -98,11 +98,11 @@ class ResControllerTest extends CourrierTestCase
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
             ]);
-            DatabaseModel::delete([
+            /* DatabaseModel::delete([
                 'table' => 'listinstance',
                 'where' => ['res_id = ?'],
                 'data'  => [$this->mainResourceId]
-            ]);
+            ]); */
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
