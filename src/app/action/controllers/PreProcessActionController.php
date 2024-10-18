@@ -1814,8 +1814,10 @@ class PreProcessActionController
                             }
 
                             $isAttachmentSignable = $attachment->isSignable();
-                            if (($integration && $isRequestedSignatory && $isAttachmentSignable) ||
-                                (!$integration && $isRequestedSignatory && $isAttachmentSignable)) {
+                            if (
+                                ($integration && $isRequestedSignatory && $isAttachmentSignable) ||
+                                (!$integration && $isRequestedSignatory && $isAttachmentSignable)
+                            ) {
                                 if (empty($attachment->getSignaturePositions())) {
                                     $resourcesInformations['error'][] = [
                                         'alt_identifier' => $attachment->getChrono(),
