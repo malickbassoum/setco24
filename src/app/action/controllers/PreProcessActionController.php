@@ -1813,7 +1813,8 @@ class PreProcessActionController
                                 $resourcesInformations['warning'][] = $warningInfo;
                             }
 
-                            if (($integration && $isRequestedSignatory) || (!$integration && $isRequestedSignatory)) {
+                            $isAttachmentSignable = $attachment->isSignable();
+                            if (($integration && $isRequestedSignatory && $isAttachmentSignable) || (!$integration && $isRequestedSignatory && $isAttachmentSignable)) {
                                 if (empty($attachment->getSignaturePositions())) {
                                     $resourcesInformations['error'][] = [
                                         'alt_identifier' => $attachment->getChrono(),
