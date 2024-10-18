@@ -1801,7 +1801,7 @@ class PreProcessActionController
                     ];
                 } elseif ($integration) {
                     if (empty($mainResourceSignaturePositions)) {
-                        $errorInfo['hasSignaturePositions'] = [
+                        $errorInfo = [
                             'alt_identifier' => $resource['alt_identifier'],
                             'res_id'         => $resId,
                             'reason'         => 'noSignaturePositionsAvailable'
