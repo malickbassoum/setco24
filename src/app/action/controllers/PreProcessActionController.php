@@ -1819,6 +1819,7 @@ class PreProcessActionController
                             foreach ($attachments as $attachment) {
                                 if ($attachment->getHasDigitalSignature() === true) {
                                     $warningInfo['hasDigitalSignature'] = true;
+                                    $resourcesInformations['warning'][] = $warningInfo;
                                 }
                                 if (empty($attachment->getSignaturePositions())) {
                                     $errorInfo = [
@@ -1826,12 +1827,11 @@ class PreProcessActionController
                                         'res_id'         => $attachment->getResId(),
                                         'reason'         => 'noSignaturePositionsAvailable'
                                     ];
+                                    $resourcesInformations['error'][] = $errorInfo;
                                 }
                             }
                         }
                     }
-
-                    $resourcesInformations['warning'][] = $warningInfo;
                 }
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
                 if (!$env->isNewInternalParapheurEnabled()) {
@@ -1901,8 +1901,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkRejectVisa(
+    public function checkRejectVisa(
         Request $request,
         Response $response,
         array $args
@@ -2049,8 +2048,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkInterruptResetVisa(
+    public function checkInterruptResetVisa(
         Request $request,
         Response $response,
         array $args
@@ -2177,8 +2175,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkValidateParallelOpinion(
+    public function checkValidateParallelOpinion(
         Request $request,
         Response $response,
         array $args
@@ -2276,8 +2273,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkGiveParallelOpinion(
+    public function checkGiveParallelOpinion(
         Request $request,
         Response $response,
         array $args
@@ -2310,8 +2306,7 @@ class PreProcessActionController
 
         $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]
-            );
+            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]);
 
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -2397,8 +2392,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkContinueOpinionCircuit(
+    public function checkContinueOpinionCircuit(
         Request $request,
         Response $response,
         array $args
@@ -2431,8 +2425,7 @@ class PreProcessActionController
 
         $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]
-            );
+            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'opinion_limit_date']]);
 
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -2522,8 +2515,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function isDestinationChanging(
+    public function isDestinationChanging(
         Request $request,
         Response $response,
         array $args
@@ -2558,8 +2550,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    static function checkConfirmWithFieldsAction(
+    public static function checkConfirmWithFieldsAction(
         Request $request,
         Response $response,
         array $args
@@ -2648,8 +2639,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    static function checkCloseWithFieldsAction(
+    public static function checkCloseWithFieldsAction(
         Request $request,
         Response $response,
         array $args
@@ -2751,8 +2741,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkReconcile(
+    public function checkReconcile(
         Request $request,
         Response $response,
         array $args
@@ -2816,8 +2805,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkSendAlfresco(
+    public function checkSendAlfresco(
         Request $request,
         Response $response,
         array $args
@@ -2913,8 +2901,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkSendMultigest(
+    public function checkSendMultigest(
         Request $request,
         Response $response,
         array $args
@@ -3032,8 +3019,7 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public
-    function checkPrintDepositList(
+    public function checkPrintDepositList(
         Request $request,
         Response $response,
         array $args
@@ -3172,8 +3158,7 @@ class PreProcessActionController
      * @return array
      * @throws Exception
      */
-    private
-    static function getNonLockedResources(
+    private static function getNonLockedResources(
         array $args
     ): array {
         ValidatorModel::notEmpty($args, ['resources', 'userId']);
