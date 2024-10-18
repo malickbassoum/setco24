@@ -50,7 +50,9 @@ class DatabaseModel
         ValidatorModel::stringType($args, ['id']);
         ValidatorModel::intType($args, ['value']);
 
-        $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        $isCalled = (isset($args['isCalled']) && $args['isCalled'] === false);
+
+        $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, " . $isCalled . ")";
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
@@ -58,19 +60,6 @@ class DatabaseModel
         return $row['setval'];
     }
 
-    public static function resetSequence(array $args): ?int
-    {
-        ValidatorModel::notEmpty($args, ['id', 'table', 'key']);
-        ValidatorModel::stringType($args, ['id', 'table', 'key']);
-
-        $query = "SELECT setval('\"" . $args['id'] .
-            "\"', (SELECT max(" . $args['key'] . ")+1 FROM " . $args['table'] . "), false)";
-
-        $db = new DatabasePDO();
-        $stmt = $db->query($query);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row['setval'];
-    }
 
     /**
      * Database delete an existing sequence

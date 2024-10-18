@@ -23,22 +23,34 @@ class AttachmentControllerTest extends CourrierTestCase
 
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
+    private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
         self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
         self::$idCreatedTemplate = (new AttachmentControllerTest())->createNewTemplateAndSetPositions();
     }
     public static function tearDownAfterClass(): void
     {
-        if (!empty(self::$idSeqResourceBeforeTest)) {
+        if (self::$idSeqResourceBeforeTest !== 0) {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1, 'isCalled' => false]);
         }
 
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1, 'isCalled' => false]);
+        }
+
+        if (self::$idSeqListinstanceBeforeTest !== 0) {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
     }
 

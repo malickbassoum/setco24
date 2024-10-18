@@ -18,11 +18,13 @@ class ResControllerTest extends CourrierTestCase
     private ?int $mainResourceId = null;
 
     private static int $idSeqResourceBeforeTest = 0;
+    private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
 
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
         self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
     }
 
@@ -31,7 +33,13 @@ class ResControllerTest extends CourrierTestCase
         if (self::$idSeqResourceBeforeTest !== 0) {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         } else {
-            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1]);
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1, 'isCalled' => false]);
+        }
+
+        if (self::$idSeqListinstanceBeforeTest !== 0) {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
 
         if (!empty(self::$idCreatedTemplate)) {
