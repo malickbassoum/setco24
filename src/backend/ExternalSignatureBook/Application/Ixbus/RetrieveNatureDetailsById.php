@@ -35,7 +35,7 @@ class RetrieveNatureDetailsById
             $config = array_filter($config->getInstances(), function ($item) use ($instanceId) {
                 return $item->getId() == $instanceId;
             });
-            $config = $config[0];
+            $config = array_values($config)[0];
         }
 
         $models = $this->apiService->getNatureById($config, $natureId);

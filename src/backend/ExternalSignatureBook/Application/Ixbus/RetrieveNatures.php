@@ -38,7 +38,7 @@ class RetrieveNatures
         $instanceConfig = array_filter($config->getInstances(), function ($item) use ($instanceId) {
             return $item->getId() === $instanceId;
         });
-        $instanceConfig = $instanceConfig[0];
+        $instanceConfig = array_values($instanceConfig)[0];
 
         $natures = $this->apiService->getNature($instanceConfig);
         if ($natures instanceof CurlErrorInterface) {
