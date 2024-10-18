@@ -1811,11 +1811,8 @@ class PreProcessActionController
                             if ($attachment->getHasDigitalSignature()) {
                                 $warningInfo['hasDigitalSignature'] = true;
                                 $resourcesInformations['warning'][] = $warningInfo;
-                                break;
                             }
-                        }
 
-                        foreach ($attachments as $attachment) {
                             if (($integration && $isRequestedSignatory) || (!$integration && $isRequestedSignatory)) {
                                 if (empty($attachment->getSignaturePositions())) {
                                     $resourcesInformations['error'][] = [
