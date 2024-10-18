@@ -33,6 +33,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 {
     /**
      * @param UserRepositoryInterface $userRepository
+     * @param TemplateRepositoryInterface $templateRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
@@ -105,7 +106,6 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setIntegration($integration)
             ->setExternalDocumentId($externalDocumentId)
             ->setExternalState(json_decode($resource['external_state'], true))
-            ->setIntegration($integration)
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
@@ -116,6 +116,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     /**
      * @param MainResourceInterface $mainResource
      * @return bool
+     * @throws Exception
      */
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool
     {
