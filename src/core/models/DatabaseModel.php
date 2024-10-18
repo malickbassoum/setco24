@@ -52,7 +52,11 @@ class DatabaseModel
 
         $isCalled = (isset($args['isCalled']) && $args['isCalled'] === false);
 
-        $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, " . $isCalled . ")";
+        if (isset($args['isCalled']) && $args['isCalled'] === false) {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, false)";
+        } else {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        }
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
