@@ -252,7 +252,7 @@ class IxbusController
             }
         }
 
-        $attachmentToFreeze = [];
+        $documentsToFreeze = [];
 
         if (empty($mainResource['process_limit_date'])) {
             $processLimitDate = date('Y-m-d', strtotime(date("Y-m-d") . ' + 14 days'));
@@ -289,7 +289,8 @@ class IxbusController
             'dateLimite' => $processLimitDate,
         ];
 
-        $config = IxbusRetrieveConfigFactory::create()->getByInstance($args['instanceId']);
+        $instanceId = $args['instanceId'] ?? null;
+        $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
 
         foreach ($attachments as $value) {
             $resId = $value['res_id'];
@@ -369,7 +370,7 @@ class IxbusController
                 return ['error' => $transmittedFolder['error']];
             }
 
-            $attachmentToFreeze[$collId][$resId] = $folderId;
+            $documentsToFreeze[$collId][$resId] = $folderId;
         }
 
         // Send main document if in signature book
@@ -458,10 +459,43 @@ class IxbusController
                 return ['error' => $transmittedFolder['error']];
             }
 
-            $attachmentToFreeze[$collId][$resId] = $folderId;
+            $documentsToFreeze[$collId][$resId] = $folderId;
         }
 
-        return ['sended' => $attachmentToFreeze];
+        //add ixbus instance to each document send
+        //instance is added in external_state
+        if (!empty($instanceId)) {
+            if (!empty($documentsToFreeze['letterbox_coll'])) {
+                ResModel::update([
+                    'postSet' =>
+                        [
+                            'external_id' => "jsonb_set(
+                            external_id, '{signatureBookIxbusInstanceId}',
+                             '\"$instanceId\"'::text::jsonb
+                            )"
+                        ],
+                    'where'   => ['res_id = ?'],
+                    'data'    => [$mainResource['res_id']]
+                ]);
+            }
+            if (!empty($documentsToFreeze['attachments_coll'])) {
+                foreach ($documentsToFreeze['attachments_coll'] as $resId => $externalId) {
+                    AttachmentModel::update([
+                        'postSet' =>
+                            [
+                                'external_id' => "jsonb_set(
+                            external_id, '{signatureBookIxbusInstanceId}',
+                             '\"$instanceId\"'::text::jsonb
+                            )"
+                            ],
+                        'where'   => ['res_id = ?'],
+                        'data'    => [$resId]
+                    ]);
+                }
+            }
+        }
+
+        return ['sended' => $documentsToFreeze];
     }
 
     /**
