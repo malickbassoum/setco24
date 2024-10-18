@@ -23,4 +23,3 @@ interface IxbusCommonConfigInterface
     public function isOptionSendOfficeDocument(): bool;
     public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): self;
 }
-

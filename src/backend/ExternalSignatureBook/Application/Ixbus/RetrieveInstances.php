@@ -35,7 +35,6 @@ class RetrieveInstances
         $config = $this->config->get();
 
         if ($config->isNewConfig()) {
-
             $instances = [];
             foreach ($config->getInstances() as $instance) {
                 $instances[] = ['id' => $instance->getId(), 'label' => $instance->getLabel()];
@@ -51,6 +50,5 @@ class RetrieveInstances
                 'natures' => $natures
             ];
         }
-
     }
 }

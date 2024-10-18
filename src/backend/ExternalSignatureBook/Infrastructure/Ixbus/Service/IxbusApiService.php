@@ -23,7 +23,6 @@ use SrcCore\models\CurlModel;
 
 class IxbusApiService implements IxbusApiServiceInterface
 {
-
     public function getNature(IxbusConfigInterface|IxbusInstanceConfigInterface $config): CurlErrorInterface|array
     {
         $curlResponse = CurlModel::exec([

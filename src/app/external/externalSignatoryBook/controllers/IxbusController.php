@@ -527,7 +527,8 @@ class IxbusController
      * @return array
      * @throws Exception
      */
-    public static function addFileToFolder(IxbusCommonConfigInterface $config, array $args): array {
+    public static function addFileToFolder(IxbusCommonConfigInterface $config, array $args): array
+    {
         $curlResponse = CurlModel::exec([
             'url'           => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/document/' .
                 $args['folderId'],
@@ -556,7 +557,8 @@ class IxbusController
      * @return array
      * @throws Exception
      */
-    public static function transmitFolder(IxbusCommonConfigInterface $config, string $folderId): array {
+    public static function transmitFolder(IxbusCommonConfigInterface $config, string $folderId): array
+    {
         $curlResponse = CurlModel::exec([
             'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/dossier/$folderId/transmettre",
             'headers' => ['IXBUS_API:' . $config->getTokenAPI()],
