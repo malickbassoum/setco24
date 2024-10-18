@@ -2905,5 +2905,7 @@
     "templateHasSignaturesPositions": "Le modèle a des positions de signatures",
     "templateHasNoSignaturesPositions": "le modèle n'a pas de positions de signatures",
     "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle",
-    "ixbusInstance": "Instance Ixbus"
+    "ixbusInstance": "Instance Ixbus",
+    "noIxbusInstance": "Aucune instance Ixbus n'est configurée",
+    "noIxbusNature": "Aucune nature de document disponible pour Ixbus"
 }
