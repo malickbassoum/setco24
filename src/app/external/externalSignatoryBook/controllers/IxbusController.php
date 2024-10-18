@@ -22,6 +22,8 @@ use Docserver\models\DocserverTypeModel;
 use Exception;
 use History\controllers\HistoryController;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveConfigFactory;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
@@ -147,12 +149,12 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param array $args
      *
      * @return array
      * @throws Exception
      */
-    public static function sendDatas($args): array
+    public static function sendDatas(array $args): array
     {
         $mainResource = ResModel::getById([
             'resId'  => $args['resIdMaster'],
@@ -287,6 +289,8 @@ class IxbusController
             'dateLimite' => $processLimitDate,
         ];
 
+        $config = IxbusRetrieveConfigFactory::create()->getByInstance($args['instanceId']);
+
         foreach ($attachments as $value) {
             $resId = $value['res_id'];
             $collId = 'attachments_coll';
@@ -298,7 +302,7 @@ class IxbusController
                 'fingerprint'  => $value['fingerprint']
             ];
 
-            if (!empty($args['config']['optionSendOfficeDocument'] ?? null)) {
+            if (!empty($config->isOptionSendOfficeDocument())) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
@@ -320,7 +324,7 @@ class IxbusController
 
             $bodyData['nom'] = str_replace(["\r\n", "\n", "\r"], " ", $value['title']);
 
-            $createdFile = IxBusController::createFolder(['config' => $args['config'], 'body' => $bodyData]);
+            $createdFile = IxBusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
@@ -329,37 +333,38 @@ class IxbusController
             $fileExtension = strtolower(pathinfo($adrInfo['filename'], PATHINFO_EXTENSION));
             $fileExtensionLength = strlen($fileExtension);
 
-            $addedFile = IxBusController::addFileToFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId,
-                'filePath' => $filePath,
-                'fileName' => TextFormatModel::formatFilename([
-                        'filename'  => $value['title'],
-                        'maxLength' => 250 - $fileExtensionLength
-                    ]) . ".$fileExtension",
-                'fileType' => 'principal'
-            ]);
+            $addedFile = IxBusController::addFileToFolder(
+                $config,
+                [
+                    'folderId' => $folderId,
+                    'filePath' => $filePath,
+                    'fileName' => TextFormatModel::formatFilename([
+                            'filename'  => $value['title'],
+                            'maxLength' => 250 - $fileExtensionLength
+                        ]) . ".$fileExtension",
+                    'fileType' => 'principal'
+                ]
+            );
             if (!empty($addedFile['error'])) {
                 return ['error' => $addedFile['error']];
             }
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder([
-                    'config'   => $args['config'],
-                    'folderId' => $folderId,
-                    'filePath' => $annexeFile['filePath'],
-                    'fileName' => $annexeFile['fileName'],
-                    'fileType' => 'annexe'
-                ]);
+                $addedFile = IxBusController::addFileToFolder(
+                    $config,
+                    [
+                        'folderId' => $folderId,
+                        'filePath' => $annexeFile['filePath'],
+                        'fileName' => $annexeFile['fileName'],
+                        'fileType' => 'annexe'
+                    ]
+                );
                 if (!empty($addedFile['error'])) {
                     return ['error' => $addedFile['error']];
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId
-            ]);
+            $transmittedFolder = IxBusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }
@@ -381,7 +386,7 @@ class IxbusController
                 'fingerprint'  => $mainResource['fingerprint']
             ];
 
-            if (!empty($args['config']['optionSendOfficeDocument'] ?? null)) {
+            if (!empty($config->isOptionSendOfficeDocument())) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
@@ -410,19 +415,21 @@ class IxbusController
                     'maxLength' => 250 - $fileExtensionLength
                 ]) . ".$fileExtension";
 
-            $createdFile = IxBusController::createFolder(['config' => $args['config'], 'body' => $bodyData]);
+            $createdFile = IxBusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
             $folderId = $createdFile['folderId'];
 
-            $addedFile = IxBusController::addFileToFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId,
-                'filePath' => $filePath,
-                'fileName' => $fileName,
-                'fileType' => 'principal'
-            ]);
+            $addedFile = IxBusController::addFileToFolder(
+                $config,
+                [
+                    'folderId' => $folderId,
+                    'filePath' => $filePath,
+                    'fileName' => $fileName,
+                    'fileType' => 'principal'
+                ]
+            );
             if (!empty($addedFile['error'])) {
                 return ['error' => $addedFile['error']];
             }
@@ -432,22 +439,21 @@ class IxbusController
             });
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder([
-                    'config'   => $args['config'],
-                    'folderId' => $folderId,
-                    'filePath' => $annexeFile['filePath'],
-                    'fileName' => $annexeFile['fileName'],
-                    'fileType' => 'annexe'
-                ]);
+                $addedFile = IxBusController::addFileToFolder(
+                    $config,
+                    [
+                        'folderId' => $folderId,
+                        'filePath' => $annexeFile['filePath'],
+                        'fileName' => $annexeFile['fileName'],
+                        'fileType' => 'annexe'
+                    ]
+                );
                 if (!empty($addedFile['error'])) {
                     return ['error' => $addedFile['error']];
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId
-            ]);
+            $transmittedFolder = IxBusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }
@@ -459,18 +465,19 @@ class IxbusController
     }
 
     /**
-     * @param array $args
+     * @param IxbusCommonConfigInterface $config
+     * @param array $body
      *
      * @return array
      * @throws Exception
      */
-    public static function createFolder(array $args): array
+    public static function createFolder(IxbusCommonConfigInterface $config, array $body): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier',
-            'headers' => ['content-type:application/json', 'IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/dossier',
+            'headers' => ['content-type:application/json', 'IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'POST',
-            'body'    => json_encode($args['body'])
+            'body'    => json_encode($body)
         ]);
         if (!empty($curlResponse['response']['error'])) {
             return ['error' => $curlResponse['response']['message']];
@@ -480,17 +487,17 @@ class IxbusController
     }
 
     /**
+     * @param IxbusCommonConfigInterface $config
      * @param array $args
      *
      * @return array
      * @throws Exception
      */
-    public static function addFileToFolder(array $args): array
-    {
+    public static function addFileToFolder(IxbusCommonConfigInterface $config, array $args): array {
         $curlResponse = CurlModel::exec([
-            'url'           => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/document/' .
+            'url'           => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/document/' .
                 $args['folderId'],
-            'headers'       => ['IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'headers'       => ['IXBUS_API:' . $config->getTokenAPI()],
             'customRequest' => 'POST',
             'method'        => 'CUSTOM',
             'body'          => [
@@ -509,17 +516,16 @@ class IxbusController
     }
 
     /**
-     * @param array $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $folderId
      *
      * @return array
      * @throws Exception
      */
-    public static function transmitFolder(array $args): array
-    {
+    public static function transmitFolder(IxbusCommonConfigInterface $config, string $folderId): array {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier/' .
-                $args['folderId'] . '/transmettre',
-            'headers' => ['IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/dossier/$folderId/transmettre",
+            'headers' => ['IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'POST',
             'body'    => '{}'
         ]);
