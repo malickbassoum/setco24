@@ -1772,25 +1772,17 @@ class PreProcessActionController
                         'res_id'         => $resId,
                         'reason'         => 'endedCircuit'
                     ];
-
-                    if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
-                    }
-
-                    $resourcesInformations['error'][] = $errorInfo;
                 } else {
                     $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
                         'reason'         => 'noCircuitAvailable'
                     ];
-
-                    if ($env->isNewInternalParapheurEnabled()) {
-                        $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
-                    }
-
-                    $resourcesInformations['error'][] = $errorInfo;
                 }
+                if ($env->isNewInternalParapheurEnabled()) {
+                    $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
+                }
+                $resourcesInformations['error'][] = $errorInfo;
             } elseif ($env->isNewInternalParapheurEnabled()) {
                 $integration = $mainResource->isInSignatureBook();
                 if (empty($canIPerformAction)) {
@@ -1800,16 +1792,16 @@ class PreProcessActionController
                         'reason'         => 'userCannotPerformAction'
                     ];
                 } elseif ($integration) {
-                    if (empty($mainResourceSignaturePositions)) {
-                        $errorInfo = [
-                            'alt_identifier' => $resource['alt_identifier'],
-                            'res_id'         => $resId,
-                            'reason'         => 'noSignaturePositionsAvailable'
-                        ];
-                        $resourcesInformations['error'][] = $errorInfo;
-                    }
+                    if ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
+                        if (empty($mainResourceSignaturePositions)) {
+                            $errorInfo = [
+                                'alt_identifier' => $resource['alt_identifier'],
+                                'res_id'         => $resId,
+                                'reason'         => 'noSignaturePositionsAvailable'
+                            ];
+                            $resourcesInformations['error'][] = $errorInfo;
+                        }
 
-                    if ($env->isNewInternalParapheurEnabled()) {
                         $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
                         if (!$warningInfo['hasDigitalSignature']) {
@@ -1817,10 +1809,34 @@ class PreProcessActionController
                                 $mainResource
                             );
                             foreach ($attachments as $attachment) {
-                                if ($attachment->getHasDigitalSignature() === true) {
+                                if ($attachment->getHasDigitalSignature()) {
                                     $warningInfo['hasDigitalSignature'] = true;
                                     $resourcesInformations['warning'][] = $warningInfo;
                                 }
+                                if (empty($attachment->getSignaturePositions())) {
+                                    $errorInfo = [
+                                        'alt_identifier' => $attachment->getChrono(),
+                                        'res_id'         => $attachment->getResId(),
+                                        'reason'         => 'noSignaturePositionsAvailable'
+                                    ];
+                                    $resourcesInformations['error'][] = $errorInfo;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    $warningInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
+
+                    if (!$warningInfo['hasDigitalSignature']) {
+                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                            $mainResource
+                        );
+                        foreach ($attachments as $attachment) {
+                            if ($attachment->getHasDigitalSignature()) {
+                                $warningInfo['hasDigitalSignature'] = true;
+                                $resourcesInformations['warning'][] = $warningInfo;
+                            }
+                            if ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
                                 if (empty($attachment->getSignaturePositions())) {
                                     $errorInfo = [
                                         'alt_identifier' => $attachment->getChrono(),
