@@ -19,29 +19,29 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigIn
 
 class IxbusInstanceConfig implements IxbusInstanceConfigInterface, JsonSerializable
 {
-    private ?string $id;
-    private ?string $label;
+    private string $id;
+    private string $label;
     private string $tokenAPI;
     private string $url;
     private bool $optionSendOfficeDocument;
 
-    public function getId(): ?string
+    public function getId(): string
     {
         return $this->id;
     }
 
-    public function setId(?string $id): IxbusInstanceConfigInterface
+    public function setId(string $id): IxbusInstanceConfigInterface
     {
         $this->id = $id;
         return $this;
     }
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return $this->label;
     }
 
-    public function setLabel(?string $label): IxbusInstanceConfigInterface
+    public function setLabel(string $label): IxbusInstanceConfigInterface
     {
         $this->label = $label;
         return $this;
@@ -52,9 +52,9 @@ class IxbusInstanceConfig implements IxbusInstanceConfigInterface, JsonSerializa
         return $this->tokenAPI;
     }
 
-    public function setTokenAPI(string $tokenAPI): IxbusInstanceConfigInterface
+    public function setTokenAPI(string $token): IxbusInstanceConfigInterface
     {
-        $this->tokenAPI = $tokenAPI;
+        $this->tokenAPI = $token;
         return $this;
     }
 
@@ -69,7 +69,7 @@ class IxbusInstanceConfig implements IxbusInstanceConfigInterface, JsonSerializa
         return $this;
     }
 
-    public function getOptionSendOfficeDocument(): bool
+    public function isOptionSendOfficeDocument(): bool
     {
         return $this->optionSendOfficeDocument;
     }
@@ -87,7 +87,7 @@ class IxbusInstanceConfig implements IxbusInstanceConfigInterface, JsonSerializa
             'label'                     => $this->getLabel(),
             'tokenAPI'                  => $this->getTokenAPI(),
             'url'                       => $this->getUrl(),
-            'optionsSendOfficeDocument' => $this->getOptionSendOfficeDocument()
+            'optionsSendOfficeDocument' => $this->isOptionSendOfficeDocument()
         ];
     }
 }

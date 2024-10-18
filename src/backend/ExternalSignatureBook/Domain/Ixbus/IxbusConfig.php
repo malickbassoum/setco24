@@ -21,9 +21,9 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigIn
 class IxbusConfig implements IxbusConfigInterface, JsonSerializable
 {
     private string $id;
-    private ?string $tokenAPI = null;
-    private ?string $url = null;
-    private ?bool $optionSendOfficeDocument = null;
+    private string $tokenAPI = '';
+    private string $url = '';
+    private bool $optionSendOfficeDocument = false;
 
     private ?array $instances = null;
 
@@ -39,33 +39,33 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
         return $this;
     }
 
-    public function getTokenAPI(): ?string
+    public function getTokenAPI(): string
     {
         return $this->tokenAPI;
     }
 
-    public function setTokenAPI(?string $token): IxbusConfigInterface
+    public function setTokenAPI(string $token): IxbusConfigInterface
     {
         $this->tokenAPI = $token;
         return $this;
     }
 
-    public function getUrl(): ?string
+    public function getUrl(): string
     {
         return $this->url;
     }
 
-    public function setUrl(?string $url): IxbusConfigInterface
+    public function setUrl(string $url): IxbusConfigInterface
     {
         $this->url = $url;
         return $this;
     }
-    public function getOptionSendOfficeDocument(): ?bool
+    public function isOptionSendOfficeDocument(): bool
     {
         return $this->optionSendOfficeDocument;
     }
 
-    public function setOptionSendOfficeDocument(?bool $optionSendOfficeDocument): IxbusConfigInterface
+    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): IxbusConfigInterface
     {
         $this->optionSendOfficeDocument = $optionSendOfficeDocument;
         return $this;
@@ -73,10 +73,10 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
 
     public function isNewConfig(): bool
     {
-        return empty($this->tokenAPI ?? null) &&
-            empty($this->url ?? null) &&
-            !isset($this->optionSendOfficeDocument) &&
-            !empty($this->instances ?? null);
+        return empty($this->tokenAPI) &&
+            empty($this->url) &&
+            empty($this->optionSendOfficeDocument) &&
+            !empty($this->instances);
     }
 
     /**

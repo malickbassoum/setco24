@@ -17,6 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Ixbus;
 use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\IxbusConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\IxbusInstanceConfig;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusMissingAttributeConfigProblem;
@@ -88,6 +89,21 @@ class RetrieveConfig
             $config->setInstances($instances);
         }
 
+
+        return $config;
+    }
+
+    public function getByInstance(?string $instanceId): IxbusCommonConfigInterface
+    {
+        $config = $this->get();
+
+        if (!empty($instanceId) && $config->isNewConfig()) {
+            $config = array_filter($config->getInstances(), function ($item) use ($instanceId) {
+                return $item->getId() == $instanceId;
+            });
+
+            $config = array_values($config)[0];
+        }
 
         return $config;
     }
