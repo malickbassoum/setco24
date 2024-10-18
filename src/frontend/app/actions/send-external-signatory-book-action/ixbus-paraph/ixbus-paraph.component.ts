@@ -62,6 +62,7 @@ export class IxbusParaphComponent implements OnInit {
 
         if (this.instances.length > 0) {
             this.selectInstance.setValue(this.instances[0].id);
+            this.ixbusDatas.instanceId = this.instances[0].id;
             this.changeInstance(this.instances[0].id);
         } else if (this.additionalsInfos.ixbus.natures.length > 0) {
             this.additionalsInfos.ixbus.natures.forEach((element: any) => {
