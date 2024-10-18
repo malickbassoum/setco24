@@ -31,25 +31,38 @@
                     </mat-checkbox>
                 </div>
                 <div *ngIf="!loading && parameters.stampSelection" class="stamps-component">
-                    <button mat-icon-button *ngIf="!hideLeftScroll" class="scroll-button left" (click)="scrollLeft()">
-                      <mat-icon class="fas fa-chevron-left"></mat-icon>
+                    <button
+                        mat-icon-button
+                        *ngIf="!scrollableDirective.disableLeftScroll"
+                        class="scroll-button left"
+                        (click)="scrollableDirective.scrollLeft()">
+                        <mat-icon class="fas fa-chevron-left"></mat-icon>
                     </button>
-                    <div class="stamps-container" #stampsContainer
-                        [class.center-container]="hideLeftScroll && hideRightScroll"
-                        (scroll)="checkScrollButtons()">
-                      <button
-                        *ngFor="let stamp of signatureBookService.userStamps"
-                        mat-raised-button
-                        class="stamp-button"
-                        [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
-                        [class.selected-stamp]="selectedStamp?.id === stamp.id"
-                        (click)="selectStamp(stamp)"
-                      ></button>
+                    <div
+                        class="stamps-container"
+                        appScrollable
+                        [itemSelector]="'.stamp-button'"
+                        #scrollableDirective="appScrollable"
+                        [class.center-container]="scrollableDirective.disableLeftScroll && scrollableDirective.disableRightScroll"
+                        >
+                        <button
+                            *ngFor="let stamp of signatureBookService.userStamps"
+                            mat-raised-button
+                            class="stamp-button"
+                            [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
+                            [class.selected-stamp]="selectedStamp?.id === stamp.id"
+                            (click)="selectStamp(stamp)">
+                        </button>
                     </div>
-                    <button mat-icon-button *ngIf="!hideRightScroll && stampsContainer !== undefined" class="scroll-button right" (click)="scrollRight()">
+                    <button
+                        mat-icon-button
+                        *ngIf="!scrollableDirective.disableRightScroll"
+                        class="scroll-button right"
+                        (click)="scrollableDirective.scrollRight()">
                         <mat-icon class="fas fa-chevron-right"></mat-icon>
                     </button>
                 </div>
+
                 <div class="make-action-stream-icon">
                     <div class="make-action">
                         {{'lang.makeActionOn' | translate}}

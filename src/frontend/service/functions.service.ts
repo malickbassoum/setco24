@@ -223,4 +223,21 @@ export class FunctionsService {
             reader.readAsDataURL(blob);
         });
     }
+
+    getImageSize(base64Img: string): Promise<{ height: number; width: number }> {
+        return new Promise((resolve) => {
+            const i = new Image();
+
+            i.onload = function () {
+                resolve(
+                    {
+                        height: i.height,
+                        width: i.width
+                    }
+                );
+            };
+
+            i.src = base64Img;
+        });
+    }
 }

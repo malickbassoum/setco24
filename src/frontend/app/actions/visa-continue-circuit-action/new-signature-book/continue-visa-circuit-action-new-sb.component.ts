@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit, ElementRef } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -25,6 +25,7 @@ import { PrivilegeService } from "@service/privileges.service";
 import { UserStampInterface } from '@models/user-stamp.model';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
+import { ScrollableDirective } from '@directives/scrollable.directive';
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -36,7 +37,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
     @ViewChild('snav2', { static: false }) public snav2: MatSidenav;
-    @ViewChild('stampsContainer', { static: false }) stampsContainer: ElementRef;
+    @ViewChild('scrollableDirective', { static: false }) scrollableDirective: ScrollableDirective;
 
     subscription: Subscription;
 
@@ -70,6 +71,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     docsToSignWithEmptyStamps: number[] = [];
     visaWorkflowByResource: UserWorkflowInterface[] = [];
 
+    imageDimensions: {height: number, width: number } = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -82,8 +85,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         private authService: AuthService,
         private headerService: HeaderService,
         private router: Router,
-        private privilegeService: PrivilegeService
-    ) {}
+        private privilegeService: PrivilegeService,
+    ) { }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
@@ -104,7 +107,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     ngAfterViewInit(): void {
-        this.checkScrollButtons();
+        if (!this.functions.empty(this.scrollableDirective)) {
+            this.scrollableDirective.checkScrollButtons();
+        }
     }
 
     checkSignatureBook(): Promise<boolean> {
@@ -155,7 +160,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.isEmptyWorkflow = true;
                         }
 
-                        this.docsToSignWithEmptyStamps = this.data.resource.docsToSign.filter((resource: Attachment) => this.functions.empty(resource.stamps)).map((item: Attachment) => item.resId);
+                        this.docsToSignWithEmptyStamps = JSON.parse(JSON.stringify(this.data.resource.docsToSign.filter((resource: Attachment) => this.functions.empty(resource.stamps)).map((item: Attachment) => item.resId)));
 
                         resolve(true);
                     }),
@@ -363,14 +368,18 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     toggleSelection(event: { checked: boolean }): void {
+        // Set the selected stamp based on the toggle's checked state
         this.selectedStamp = !event.checked ? null : this.signatureBookService.userStamps[0];
         this.updateResourcesStamps();
+
         setTimeout(() => {
-            this.checkScrollButtons();
+            if (!this.functions.empty(this.scrollableDirective)) {
+                this.scrollableDirective.checkScrollButtons();
+            }
         }, 0);
     }
 
-    updateResourcesStamps(): void {
+    async updateResourcesStamps(): Promise<void> {
         // Check if the 'selectedStamp' object is not empty
         if (!this.functions.empty(this.selectedStamp)) {
             let currentUserIndex: number = null;
@@ -389,24 +398,23 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     });
 
                     // Retrieve the stamps corresponding to the current user's sequence from 'docsToSignClone'
-                    const stamps: SignaturePositionInterface[] = this.signatureBookService.docsToSignClone
+                    const stamp: SignaturePositionInterface = this.signatureBookService.docsToSignClone
                         .find((doc: Attachment) => doc.resId === item.resId)
-                        .signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === currentUserIndex);
+                        .signaturePositions.find((signature: SignaturePositionInterface) => signature.sequence === currentUserIndex);
 
                     // If no stamps are found for the current sequence, set an empty array; otherwise, set the retrieved stamps
-                    if (this.functions.empty(stamps)) {
+                    if (this.functions.empty(stamp)) {
                         item.stamps = [];
                     } else {
-                        /**
-                         * TO DO : get base64, width and height from PLUGIN
-                         */
+                        const base64: string = await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl);
+                        const imageDimensions: { height: number, width: number } = await this.functions.getImageSize(base64);
                         item.stamps = [{
-                            base64Image: await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl),
-                            positionX: stamps[0].positionX,
-                            positionY: stamps[0].positionY,
-                            page: stamps[0].page,
-                            height: null,
-                            width: null
+                            base64Image: base64,
+                            positionX: stamp.positionX,
+                            positionY: stamp.positionY,
+                            page: stamp.page,
+                            height: imageDimensions.height,
+                            width: imageDimensions.width
                         }];
                     }
                 });
@@ -417,55 +425,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     resource.stamps = [];
                 }
             });
-        }
-    }
-
-    scrollLeft(): void {
-        // Get the container element for the stamps
-        const element: HTMLElement = this.stampsContainer.nativeElement;
-
-        // Scroll the container 200px to the left with smooth behavior
-        element.scrollBy({ left: -200, behavior: 'smooth' });
-
-        // Check visibility of scroll buttons after the scroll
-        this.checkScrollButtons();
-    }
-
-    scrollRight(): void {
-        // Get the container element for the stamps
-        const element: HTMLElement = this.stampsContainer.nativeElement;
-
-        // Scroll the container 200px to the right with smooth behavior
-        element.scrollBy({ left: 200, behavior: 'smooth' });
-
-        // Check visibility of scroll buttons after the scroll
-        this.checkScrollButtons();
-    }
-
-    checkScrollButtons(): void {
-        if (!this.functions.empty(this.stampsContainer)) {
-            // Get the container element for the stamps
-            const element: HTMLElement = this.stampsContainer.nativeElement;
-
-            // Get the first and last stamp button elements
-            const firstStamp: HTMLElement | null = element.querySelector('.stamp-button:first-child');
-            const lastStamp: HTMLElement | null = element.querySelector('.stamp-button:last-child');
-
-            // Check if the first stamp is fully visible
-            const isFirstStampVisible: boolean = firstStamp
-                ? firstStamp.getBoundingClientRect().left >= element.getBoundingClientRect().left
-                : true;
-
-            // Check if the last stamp is fully visible
-            const isLastStampVisible: boolean = lastStamp
-                ? lastStamp.getBoundingClientRect().right <= element.getBoundingClientRect().right
-                : true;
-
-            // Enable or disable the left scroll button based on the visibility of the first stamp
-            this.hideLeftScroll = isFirstStampVisible;
-
-            // Enable or disable the right scroll button based on the visibility of the last stamp
-            this.hideRightScroll = isLastStampVisible;
         }
     }
 
