@@ -15,15 +15,15 @@
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveConfig;
-use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveInstances;
+use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveInitialization;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Service\IxbusApiService;
 
-class IxbusRetrieveInstancesFactory
+class IxbusRetrieveInitializationFactory
 {
-    public static function create(): RetrieveInstances
+    public static function create(): RetrieveInitialization
     {
-        return new RetrieveInstances(
+        return new RetrieveInitialization(
             new RetrieveConfig(
                 new ExternalSignatureBookConfigService()
             ),

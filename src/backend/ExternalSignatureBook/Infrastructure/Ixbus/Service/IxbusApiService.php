@@ -16,14 +16,13 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Service;
 
 use MaarchCourrier\Core\Domain\CurlError;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusConfigInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\IxbusApiServiceInterface;
 use SrcCore\models\CurlModel;
 
 class IxbusApiService implements IxbusApiServiceInterface
 {
-    public function getNature(IxbusConfigInterface|IxbusInstanceConfigInterface $config): CurlErrorInterface|array
+    public function getNature(IxbusCommonConfigInterface $config): CurlErrorInterface|array
     {
         $curlResponse = CurlModel::exec([
             'url'     => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/nature',
@@ -44,7 +43,7 @@ class IxbusApiService implements IxbusApiServiceInterface
     }
 
     public function getNatureById(
-        IxbusConfigInterface|IxbusInstanceConfigInterface $config,
+        IxbusCommonConfigInterface $config,
         string $id
     ): CurlErrorInterface|array {
         $curlResponse = CurlModel::exec([
@@ -63,7 +62,7 @@ class IxbusApiService implements IxbusApiServiceInterface
     }
 
     public function getEditorUsersFromNatureById(
-        IxbusConfigInterface|IxbusInstanceConfigInterface $config,
+        IxbusCommonConfigInterface $config,
         string $id
     ): CurlErrorInterface|array {
         $curlResponse = CurlModel::exec([

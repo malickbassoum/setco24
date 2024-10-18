@@ -38,7 +38,7 @@ use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
-use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInstancesFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
@@ -644,8 +644,8 @@ class PreProcessActionController
             ];
 
             if ($signatureBookEnabled == 'ixbus') {
-                $ixbusRetrieveInstance = (new IxbusRetrieveInstancesFactory())->create();
-                $additionalsInfos['ixbus'] = $ixbusRetrieveInstance->getInitialize();
+                $ixbusInit = (new IxbusRetrieveInitializationFactory())->create();
+                $additionalsInfos['ixbus'] = $ixbusInit->getInitialize();
             }
 
             if (

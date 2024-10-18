@@ -38,10 +38,6 @@ class RetrieveConfig
     {
         $xml = $this->externalSignatureBookConfigService->getConfigById(ExternalSignatureBookType::IXBUS);
 
-        if (empty($xml->id ?? null)) {
-            throw new IxbusMissingAttributeConfigProblem('id');
-        }
-
         $config = (new IxbusConfig())->setId($xml->id);
 
         // check if old config exist

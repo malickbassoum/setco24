@@ -15,18 +15,17 @@
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Port;
 
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusConfigInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
 
 interface IxbusApiServiceInterface
 {
-    public function getNature(IxbusConfigInterface|IxbusInstanceConfigInterface $config): CurlErrorInterface|array;
+    public function getNature(IxbusCommonConfigInterface $config): CurlErrorInterface|array;
     public function getNatureById(
-        IxbusConfigInterface|IxbusInstanceConfigInterface $config,
+        IxbusCommonConfigInterface $config,
         string $id
     ): CurlErrorInterface|array;
     public function getEditorUsersFromNatureById(
-        IxbusConfigInterface|IxbusInstanceConfigInterface $config,
+        IxbusCommonConfigInterface $config,
         string $id
     ): CurlErrorInterface|array;
 }

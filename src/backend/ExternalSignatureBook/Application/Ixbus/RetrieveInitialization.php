@@ -18,7 +18,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Ixbus;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusMissingAttributeConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\IxbusApiServiceInterface;
 
-class RetrieveInstances
+class RetrieveInitialization
 {
     public function __construct(
         private readonly RetrieveConfig $config,
