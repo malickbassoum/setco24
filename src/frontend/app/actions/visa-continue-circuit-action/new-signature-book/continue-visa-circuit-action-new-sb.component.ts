@@ -103,6 +103,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             }
         }
         await this.checkSignatureBook();
+
+        if (this.canShowDigitalCertificate() && this.docsToSignWithEmptyStamps.length > 0 && this.signatureBookService.userStamps.length === 0) {
+            const userId: number = this.headerService.user.id === this.data.userId ? this.data.userId : this.headerService.user.id;
+            await this.signatureBookService.getUserSignatures(userId);
+        }
         this.loading = false;
     }
 
@@ -349,7 +354,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 this.data.resource.docsToSign?.length === 0 ||
                 (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
                 (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
-                (this.hasSomeEmptyStamps() && this.selectedStamp === null);
+                (this.hasSomeEmptyStamps());
     }
 
     ngOnDestroy(): void {

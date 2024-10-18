@@ -300,4 +300,31 @@ export class SignatureBookService {
                 .subscribe();
         });
     }
+
+    getUserSignatures(userId: number): Promise<UserStampInterface[]> {
+        return new Promise<UserStampInterface[]>((resolve) => {
+            this.http.get<UserStampInterface[]>(`../rest/users/${userId}/visaSignatures`).pipe(
+                map((signatures: any) => {
+                    const stamps : UserStampInterface[] = signatures.map((sign: any) => {
+                        return {
+                            id: sign.id,
+                            userId: sign.user_serial_id,
+                            title: sign.signature_label,
+                            contentUrl : `../rest/users/${userId}/signatures/${sign.id}/content`
+                        }
+                    });
+                    return stamps;
+                }),
+                tap((stamps: UserStampInterface[]) => {
+                    this.userStamps = stamps
+                    resolve(this.userStamps);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve([]);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
 }

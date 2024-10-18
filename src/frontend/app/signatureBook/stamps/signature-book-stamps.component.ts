@@ -4,7 +4,6 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
-import { catchError, map, of, tap } from 'rxjs';
 import { SignatureBookService } from '../signature-book.service';
 
 @Component({
@@ -32,36 +31,15 @@ export class SignatureBookStampsComponent implements OnInit {
         await this.getUserSignatures();
     }
 
-    getUserSignatures() {
+    async getUserSignatures() {
         /*
         * In case of delegation
         * set the delegated user id
         */
         const userId: number = this.headerService.user.id === this.userId ? this.userId : this.headerService.user.id;
-        return new Promise<boolean>((resolve) => {
-            this.http.get<UserStampInterface[]>(`../rest/users/${userId}/visaSignatures`).pipe(
-                map((signatures: any) => {
-                    const stamps : UserStampInterface[] = signatures.map((sign: any) => {
-                        return {
-                            id: sign.id,
-                            userId: sign.user_serial_id,
-                            title: sign.signature_label,
-                            contentUrl : `../rest/users/${userId}/signatures/${sign.id}/content`
-                        }
-                    });
-                    return stamps;
-                }),
-                tap((stamps: UserStampInterface[]) => {
-                    this.signatureBookService.userStamps = stamps
-                    this.stampsLoaded.emit(this.signatureBookService.userStamps[0] ?? null);
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notificationService.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        })
+        await this.signatureBookService.getUserSignatures(userId).then(() => {
+            this.stampsLoaded.emit(this.signatureBookService.userStamps[0] ?? null);
+        });
     }
 
     signWithStamp(stamp: UserStampInterface) {
