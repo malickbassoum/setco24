@@ -143,7 +143,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                         if (!this.functions.empty(data.resourcesInformations.error)) {
                             this.resourcesErrors = data.resourcesInformations.error;
-                            this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
                             for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
                                 const error: {reason: string, res_id: number } = this.resourcesErrors[i];
@@ -152,6 +151,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                                 }
                             }
 
+                            this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
                             const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
@@ -362,7 +362,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 this.data.resource.docsToSign?.length === 0 ||
                 (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
                 (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
-                (this.hasSomeEmptyStamps());
+                this.hasSomeEmptyStamps();
     }
 
     ngOnDestroy(): void {
@@ -403,7 +403,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                     // Iterate over the 'visaWorkflowByResource' keys to find the workflow corresponding to the resource ID
                     Object.keys(this.visaWorkflowByResource).forEach((key: string) => {
-                        if (item.resId === parseInt(key)) {
+                        if (item.resIdMaster === parseInt(key)) {
                             // Find the current user's sequence in the workflow where 'process_date' is empty
                             currentUserIndex = this.visaWorkflowByResource[key].find((user: UserWorkflowInterface) => this.functions.empty(user.process_date)).sequence;
                             return;
@@ -442,6 +442,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     hasSomeEmptyStamps(): boolean {
-        return this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable').length > 0;
+        return this.data.resource.docsToSign?.filter((document: Attachment) => this.functions.empty(document.stamps)).length > 0;
     }
 }

@@ -93,10 +93,6 @@ export class SignatureBookService {
                     // Mapping cloned resources to set stamps
                     this.docsToSignClone = this.docsToSignClone.concat(resourcesToSign);
 
-                    this.docsToSignClone.forEach((resource: any) => {
-                        resource.stamps = resource.signaturePositions;
-                    });
-
                     this.currentWorkflowRole = data.currentWorkflowRole;
 
                     const otherData = data;
