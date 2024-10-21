@@ -145,6 +145,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.resourcesErrors = data.resourcesInformations.error;
                             this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
+                            this.resourcesErrors.forEach((error: { res_id: number, reason: string}, index: number) => {
+                                if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
+                                    this.resourcesErrors.splice(index, 1);
+                                }
+                            });
+
+
                             const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
                         }
