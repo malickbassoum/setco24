@@ -23,7 +23,7 @@
                         name="applyStamp"
                         color="primary"
                         [(ngModel)]="parameters.stampSelection"
-                        [disabled]="signatureBookService.userStamps.length === 0"
+                        [disabled]="signatureBookService.userStamps.length === 0 || hasSomeEmptyStamps()"
                         [title]="(signatureBookService.userStamps.length > 0 ? 'lang.applyStampAction': 'lang.emptyStamps') | translate"
                         (change)="toggleSelection($event)"
                     >

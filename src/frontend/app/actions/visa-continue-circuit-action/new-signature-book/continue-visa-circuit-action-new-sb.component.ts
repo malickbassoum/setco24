@@ -145,11 +145,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.resourcesErrors = data.resourcesInformations.error;
                             this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
-                            this.resourcesErrors.forEach((error: { res_id: number, reason: string}, index: number) => {
+                            for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
+                                const error: {reason: string, res_id: number } = this.resourcesErrors[i];
                                 if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
-                                    this.resourcesErrors.splice(index, 1);
+                                    this.resourcesErrors.splice(i, 1);
                                 }
-                            });
+                            }
 
 
                             const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
@@ -441,6 +442,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     hasSomeEmptyStamps(): boolean {
-        return this.data.resource.docsToSign?.some((document: Attachment) => this.functions.empty(document.stamps));
+        return this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable').length > 0;
     }
 }
