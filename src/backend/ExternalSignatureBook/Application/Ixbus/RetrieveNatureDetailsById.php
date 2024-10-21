@@ -15,7 +15,7 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Ixbus;
 
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNatureInfoFromApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\IxbusApiServiceInterface;
 
@@ -50,7 +50,7 @@ class RetrieveNatureDetailsById
 
         $users = $this->apiService->getEditorUsersFromNatureById($config, $natureId);
         if ($users instanceof CurlErrorInterface) {
-            throw new CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem($users, $natureId);
+            throw new CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem($users, $natureId);
         }
 
         return [

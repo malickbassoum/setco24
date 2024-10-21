@@ -17,7 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveNatureDetailsById;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveNaturesByInstance;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNatureInfoFromApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNaturesFromApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusInstanceIdIsNotDefinedProblem;
@@ -54,7 +54,7 @@ class IxbusNaturesController
      * @param array $args
      *
      * @return Response
-     * @throws CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem
+     * @throws CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem
      * @throws CouldNotGetIxbusNatureInfoFromApiServiceProblem
      */
     public function getById(Request $request, Response $response, array $args): Response

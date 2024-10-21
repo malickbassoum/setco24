@@ -17,12 +17,12 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem extends Problem
+class CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem extends Problem
 {
     public function __construct(CurlErrorInterface $curlError, string $natureId)
     {
         parent::__construct(
-            "Could not get Ixbus editor users from nature from api service: {$curlError->getMessage()}",
+            "Could not get Ixbus editor users from nature api service: {$curlError->getMessage()}",
             $curlError->getCode(),
             [
                 'natureId' => $natureId

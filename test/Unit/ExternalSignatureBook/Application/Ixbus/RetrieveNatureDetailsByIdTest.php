@@ -15,10 +15,9 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Ixbus;
 
 use MaarchCourrier\Core\Domain\CurlError;
-use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveNatureDetailsById;
-use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNatureInfoFromApiServiceProblem;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Ixbus\IxbusApiServiceMock;
@@ -78,7 +77,7 @@ class RetrieveNatureDetailsByIdTest extends TestCase
         $curlError = (new CurlError())
             ->setCode(400)
             ->setMessage('Error in getEditorUsersFromNatureById');
-        $this->expectExceptionObject(new CouldNotGetIxbusEditorUsersFromNatureFromApiServiceProblem($curlError, 'nature1'));
+        $this->expectExceptionObject(new CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem($curlError, 'nature1'));
         $this->retrieveNatureDetailsById->get($instanceId, 'nature1');
     }
 
