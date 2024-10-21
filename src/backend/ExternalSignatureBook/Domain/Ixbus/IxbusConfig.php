@@ -81,17 +81,11 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
             !empty($this->instances);
     }
 
-    /**
-     * @return ?IxbusInstanceConfigInterface[]
-     */
     public function getInstances(): ?array
     {
         return $this->instances;
     }
 
-    /**
-     * @param ?IxbusInstanceConfigInterface[] $instances
-     */
     public function setInstances(?array $instances): IxbusConfigInterface
     {
         $this->instances = $instances;
