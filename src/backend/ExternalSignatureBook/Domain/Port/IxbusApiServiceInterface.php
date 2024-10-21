@@ -19,7 +19,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInte
 
 interface IxbusApiServiceInterface
 {
-    public function getNature(IxbusCommonConfigInterface $config): CurlErrorInterface|array;
+    public function getNatures(IxbusCommonConfigInterface $config): CurlErrorInterface|array;
     public function getNatureById(
         IxbusCommonConfigInterface $config,
         string $id

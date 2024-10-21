@@ -19,7 +19,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNa
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusInstanceIdIsNotDefinedProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\IxbusApiServiceInterface;
 
-class RetrieveNatures
+class RetrieveNaturesByInstance
 {
     public function __construct(
         private readonly RetrieveConfig $retrieveConfig,
@@ -40,7 +40,7 @@ class RetrieveNatures
         });
         $instanceConfig = array_values($instanceConfig)[0];
 
-        $natures = $this->apiService->getNature($instanceConfig);
+        $natures = $this->apiService->getNatures($instanceConfig);
         if ($natures instanceof CurlErrorInterface) {
             throw new CouldNotGetIxbusNaturesFromApiServiceProblem($natures);
         }

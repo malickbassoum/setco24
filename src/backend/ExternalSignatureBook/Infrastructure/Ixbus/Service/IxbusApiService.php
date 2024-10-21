@@ -22,7 +22,7 @@ use SrcCore\models\CurlModel;
 
 class IxbusApiService implements IxbusApiServiceInterface
 {
-    public function getNature(IxbusCommonConfigInterface $config): CurlErrorInterface|array
+    public function getNatures(IxbusCommonConfigInterface $config): CurlErrorInterface|array
     {
         $curlResponse = CurlModel::exec([
             'url'     => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/nature',

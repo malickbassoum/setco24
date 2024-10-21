@@ -44,7 +44,7 @@ class RetrieveInitialization
                 'instances' => $instances
             ];
         } else {
-            $natures = $this->apiService->getNature($config);
+            $natures = $this->apiService->getNatures($config);
 
             return [
                 'natures' => $natures
