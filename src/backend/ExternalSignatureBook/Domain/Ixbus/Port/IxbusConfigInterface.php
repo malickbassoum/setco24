@@ -18,12 +18,6 @@ interface IxbusConfigInterface extends IxbusCommonConfigInterface
 {
     public function getId(): string;
     public function setId(string $id): self;
-    public function getTokenAPI(): string;
-    public function setTokenAPI(string $token): self;
-    public function getUrl(): string;
-    public function setUrl(string $url): self;
-    public function isOptionSendOfficeDocument(): bool;
-    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): self;
     /**
      * New config from instances
      * @return bool

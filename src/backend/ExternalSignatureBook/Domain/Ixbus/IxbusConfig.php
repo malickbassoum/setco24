@@ -24,7 +24,9 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
     private string $tokenAPI = '';
     private string $url = '';
     private bool $optionSendOfficeDocument = false;
-
+    /**
+     * @var ?IxbusInstanceConfigInterface[] $instances
+     */
     private ?array $instances = null;
 
 
@@ -44,7 +46,7 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
         return $this->tokenAPI;
     }
 
-    public function setTokenAPI(string $token): IxbusConfigInterface
+    public function setTokenAPI(string $token): static
     {
         $this->tokenAPI = $token;
         return $this;
@@ -55,7 +57,7 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
         return $this->url;
     }
 
-    public function setUrl(string $url): IxbusConfigInterface
+    public function setUrl(string $url): static
     {
         $this->url = $url;
         return $this;
@@ -65,7 +67,7 @@ class IxbusConfig implements IxbusConfigInterface, JsonSerializable
         return $this->optionSendOfficeDocument;
     }
 
-    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): IxbusConfigInterface
+    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): static
     {
         $this->optionSendOfficeDocument = $optionSendOfficeDocument;
         return $this;

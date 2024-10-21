@@ -17,9 +17,9 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port;
 interface IxbusCommonConfigInterface
 {
     public function getTokenAPI(): string;
-    public function setTokenAPI(string $token): self;
+    public function setTokenAPI(string $token): static;
     public function getUrl(): string;
-    public function setUrl(string $url): self;
+    public function setUrl(string $url): static;
     public function isOptionSendOfficeDocument(): bool;
-    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): self;
+    public function setOptionSendOfficeDocument(bool $optionSendOfficeDocument): static;
 }
