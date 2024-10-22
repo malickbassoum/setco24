@@ -106,7 +106,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         }
         await this.checkSignatureBook();
 
-        if (this.canShowDigitalCertificate() && this.docsToSignWithEmptyStamps.length > 0 && this.signatureBookService.userStamps.length === 0) {
+        this.docsToSignWithEmptyStamps = this.data.resource.docsToSign.filter((resource: Attachment) => this.functions.empty(resource.stamps)).map((item: Attachment) => item.resId);
+
+        if (this.canApplyStamp() && this.docsToSignWithEmptyStamps.length > 0 && this.signatureBookService.userStamps.length === 0) {
             const userId: number = this.headerService.user.id === this.data.userId ? this.data.userId : this.headerService.user.id;
             await this.signatureBookService.getUserSignatures(userId);
         }
@@ -122,6 +124,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     checkSignatureBook(): Promise<boolean> {
         this.resourcesErrors = [];
         this.resourcesWarnings = [];
+        this.loading = true;
 
         return new Promise((resolve) => {
             this.http
@@ -134,7 +137,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                         this.data.basketId +
                         '/actions/' +
                         this.data.action.id +
-                        '/checkContinueVisaCircuit',
+                        `/checkContinueVisaCircuit?applyStampEnabled=${this.parameters.stampSelection}`,
                     { resources: this.data.resIds }
                 )
                 .pipe(
@@ -145,19 +148,18 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                         if (!this.functions.empty(data.resourcesInformations.error)) {
                             this.resourcesErrors = data.resourcesInformations.error;
-
-                            for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
-                                const error: { reason: string, res_id: number } = this.resourcesErrors[i];
-                                if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
-                                    this.resourcesErrors.splice(i, 1);
+                            if (this.parameters.stampSelection && this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable').length > 0) {
+                                for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
+                                    const error: { reason: string, res_id: number } = this.resourcesErrors[i];
+                                    if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
+                                        this.resourcesErrors.splice(i, 1);
+                                    }
                                 }
                             }
 
                             this.noSignaturePositionsAvailableErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable');
 
-                            this.resourcesErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable');
-
-                            this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
+                            this.noResourceToProcess = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable').length === this.data.resIds.length;
 
                             const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
@@ -179,12 +181,14 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.isEmptyWorkflow = true;
                         }
 
-                        this.docsToSignWithEmptyStamps = JSON.parse(JSON.stringify(this.data.resource.docsToSign.filter((resource: Attachment) => this.functions.empty(resource.stamps)).map((item: Attachment) => item.resId)));
-
                         resolve(true);
+                    }),
+                    finalize(() => {
+                        this.loading = false;
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
+                        this.loading = false;
                         resolve(false);
                         this.dialogRef?.close();
                         return of(false);
@@ -388,7 +392,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         });
     }
 
-    selectStamp(stamp: UserStampInterface): void {
+    async selectStamp(stamp: UserStampInterface): Promise<void> {
         if (this.selectedStamp !== null && this.selectedStamp?.id === stamp.id) {
             this.selectedStamp = null;
         } else {
@@ -398,15 +402,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         this.updateResourcesStamps();
     }
 
-    toggleSelection(event: { checked: boolean }): void {
+    async toggleSelection(event: { checked: boolean }): Promise<void> {
         // Set the selected stamp based on the toggle's checked state
-        if (event.checked) {
-            this.selectedStamp = this.signatureBookService.userStamps[0];
-            this.resourcesErrors = this.resourcesErrors.concat(this.noSignaturePositionsAvailableErrors);
-        } else {
-            this.selectedStamp = null;
-            this.resourcesErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable');
-        }
+        this.selectedStamp = event.checked ? this.signatureBookService.userStamps[0] : null;
+        await this.checkSignatureBook();
 
         this.updateResourcesStamps();
 
@@ -418,7 +417,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     async updateResourcesStamps(): Promise<void> {
-        this.loading = true;
         // Check if the 'selectedStamp' object is not empty
         if (!this.functions.empty(this.selectedStamp)) {
             let currentUserIndex: number = null;
@@ -471,7 +469,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 }
             });
         }
-        this.loading = false;
     }
 
     canApplyStamp(): boolean {
