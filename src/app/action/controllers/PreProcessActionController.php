@@ -1796,9 +1796,11 @@ class PreProcessActionController
                     $isRequestedSignatory = $isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory'];
                     $warningInfo = ['hasDigitalSignature' => $mainResource->getHasDigitalSignature()];
 
+                    $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
+
                     if (
                         $integration && $isRequestedSignatory && empty($mainResourceSignaturePositions) &&
-                        $data['applyStampEnabled'] == 'true'
+                        $applyStampEnabled == 'true'
                     ) {
                         $resourcesInformations['error'][] = [
                             'alt_identifier' => $resource['alt_identifier'],
@@ -1821,7 +1823,7 @@ class PreProcessActionController
                             if ($isAttachmentSignable) {
                                 if (
                                     empty($attachment->getSignaturePositions()) &&
-                                    $data['applyStampEnabled'] == 'true'
+                                    $applyStampEnabled == 'true'
                                 ) {
                                     $resourcesInformations['error'][] = [
                                         'alt_identifier' => $attachment->getChrono(),
