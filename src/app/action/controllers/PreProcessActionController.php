@@ -1647,6 +1647,7 @@ class PreProcessActionController
     {
         //TODO refacto en hexa
         $body = $request->getParsedBody();
+        $data = $request->getQueryParams();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
@@ -1795,7 +1796,7 @@ class PreProcessActionController
                     $isRequestedSignatory = $isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory'];
                     $warningInfo = ['hasDigitalSignature' => $mainResource->getHasDigitalSignature()];
 
-                    if ($integration && $isRequestedSignatory && empty($mainResourceSignaturePositions)) {
+                    if ($integration && $isRequestedSignatory && empty($mainResourceSignaturePositions) && $data['applyStampEnabled'] == 'true') {
                         $resourcesInformations['error'][] = [
                             'alt_identifier' => $resource['alt_identifier'],
                             'res_id'         => $resId,
@@ -1815,7 +1816,7 @@ class PreProcessActionController
 
                             $isAttachmentSignable = $attachment->isSignable();
                             if ($isAttachmentSignable) {
-                                if (empty($attachment->getSignaturePositions())) {
+                                if (empty($attachment->getSignaturePositions()) && $data['applyStampEnabled'] == 'true') {
                                     $resourcesInformations['error'][] = [
                                         'alt_identifier' => $attachment->getChrono(),
                                         'res_id'         => $attachment->getResId(),
