@@ -101,4 +101,5 @@ interface MainResourceInterface
     public function setTemplate(?TemplateInterface $template): self;
 
     public function setSignaturePositions(?array $signature_positions);
+    public function getSignaturePositions(): array;
 }

@@ -22,9 +22,13 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\UpdateWorkflowInSignatureBookFactory;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -872,16 +876,23 @@ class ListInstanceController
             $signaturePositionsMainDocument = [];
             $groupedByResId = [];
 
-            /* Retrieve current signature positions by main document and attachment */
-            $originMainDocumentSignaturePositions = ResModel::getById([
-                'select' => ['signature_positions'],
-                'resId'  => $resource['resId']
-            ])['signature_positions'];
-            $newSequence = 0;
-
             $attachmentsPositionByResId = [];
 
-            $originMainDocumentSignaturePositions = json_decode($originMainDocumentSignaturePositions,true);
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository
+            );
+            $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
+
+            /* Retrieve current signature positions by main document and attachment */
+            $originMainDocumentSignaturePositions = $currentMainResource->getSignaturePositions();
+            $newSequence = 0;
+
+            $attachmentsForMainResource = $attachmentRepository->getAttachmentsInSignatureBookByMainResource($currentMainResource);
+
             // Group signature positions by main document and attachment
             foreach ($listInstances as $listInstanceSign) {
                 if (!empty($listInstanceSign['signature_positions'])) {
@@ -910,7 +921,7 @@ class ListInstanceController
                     if (!empty($originMainDocumentSignaturePositions)){
                         $ResIdMainDocument = $resource['resId'];
 
-                        foreach ($originMainDocumentSignaturePositions as $originalSignPosition) {
+                        foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
                             if ($listInstanceSign['item_id'] == $originalSignPosition['userId']) {
                                 $signaturePositionsMainDocument[] = [
                                     'page'      => $originalSignPosition['page'],
@@ -920,6 +931,8 @@ class ListInstanceController
                                     'userId'    => $listInstanceSign['item_id']
                                 ];
                                 $newSequence++;
+
+                                $originMainDocumentSignaturePositions[$keyOriginalPos] = [];
                                 break;
                             }
                         }
