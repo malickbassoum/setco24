@@ -872,6 +872,15 @@ class ListInstanceController
             $signaturePositionsMainDocument = [];
             $groupedByResId = [];
 
+            /* Retrieve current signature positions by main document and attachment */
+            $originMainDocumentSignaturePositions = ResModel::getById([
+                'select' => ['signature_positions'],
+                'resId'  => $resource['resId']
+            ])['signature_positions'];
+            $newSequence = 0;
+
+            $attachmentsPositionByResId = [];
+
             // Group signature positions by main document and attachment
             foreach ($listInstances as $listInstanceSign) {
                 if (!empty($listInstanceSign['signature_positions'])) {
@@ -883,6 +892,7 @@ class ListInstanceController
                                 'sequence'  => $signaturePosition['sequence'],
                                 'positionX' => $signaturePosition['positionX'],
                                 'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
                             ];
                         } else {
                             $resIdAttachments = $signaturePosition['resId'];
@@ -891,7 +901,26 @@ class ListInstanceController
                                 'sequence'  => $signaturePosition['sequence'],
                                 'positionX' => $signaturePosition['positionX'],
                                 'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
                             ];
+                        }
+                    }
+                } elseif (!empty($originMainDocumentSignaturePositions) || !empty($attachmentsPositionByResId)) {
+                    if (!empty($originMainDocumentSignaturePositions)){
+                        $ResIdMainDocument = $resource['resId'];
+
+                        foreach ($originMainDocumentSignaturePositions as $originalSignPosition) {
+                            if ($listInstanceSign['item_id'] == $originalSignPosition['userId']) {
+                                $signaturePositionsMainDocument[] = [
+                                    'page'      => $originalSignPosition['page'],
+                                    'sequence'  => $newSequence,
+                                    'positionX' => $originalSignPosition['positionX'],
+                                    'positionY' => $originalSignPosition['positionY'],
+                                    'userId'    => $listInstanceSign['item_id']
+                                ];
+                                $newSequence++;
+                                break;
+                            }
                         }
                     }
                 }
