@@ -49,6 +49,7 @@ export class ShippingAdministrationComponent implements OnInit {
         'color',
         'duplexPrinting',
         'addressPage',
+        'envelopeWindowsType',
     ];
 
     sendModes: string[] = [

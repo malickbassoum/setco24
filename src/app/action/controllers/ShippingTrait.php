@@ -430,10 +430,17 @@ trait ShippingTrait
                 'optional_address_sheet' => in_array(
                     'addressPage',
                     $shippingTemplate['options']['shapingOptions']
-                )
+                ),
+                'envelope_windows_type'  => in_array(
+                    'envelopeWindowsType',
+                    $shippingTemplate['options']['shapingOptions']
+                ),
             ];
             if (!$isRegisteredMail) {
                 $body['postage_type'] = strtoupper($shippingTemplate['options']['sendMode']);
+            }
+            if ($body['envelope_windows_type']) {
+                $body['envelope_windows_type'] = 'DOUBLE';
             }
             $setOptions = CurlModel::exec([
                 'url'        => "{$mailevaConfig['uri']}/{$urlComplement}/sendings/{$sendingId}",
