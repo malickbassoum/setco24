@@ -45,7 +45,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     resourcesMailing: any[] = [];
     resourcesWarnings: any[] = [];
-    resourcesErrors: any[] = [];
+    resourcesErrors: { reason: string, res_id: number, alt_identifier }[] = [];
 
     noResourceToProcess: boolean = null;
     componentInstance: any = null;
@@ -71,7 +71,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     docsToSignWithEmptyStamps: number[] = [];
     visaWorkflowByResource: UserWorkflowInterface[] = [];
 
-    imageDimensions: {height: number, width: number } = null;
+    imageDimensions: { height: number, width: number } = null;
+
+    noSignaturePositionsAvailableErrors: { reason: string, res_id: number, alt_identifier }[] = [];
 
     constructor(
         public translate: TranslateService,
@@ -145,11 +147,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.resourcesErrors = data.resourcesInformations.error;
 
                             for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
-                                const error: {reason: string, res_id: number } = this.resourcesErrors[i];
+                                const error: { reason: string, res_id: number } = this.resourcesErrors[i];
                                 if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
                                     this.resourcesErrors.splice(i, 1);
                                 }
                             }
+
+                            this.noSignaturePositionsAvailableErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable');
+
+                            this.resourcesErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable');
 
                             this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
 
@@ -362,27 +368,46 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 this.data.resource.docsToSign?.length === 0 ||
                 (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
                 (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
-                this.hasSomeEmptyStamps();
+                (   this.parameters.stampSelection &&
+                    this.noSignaturePositionsAvailableErrors.length > 0 &&
+                    this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length
+                );
     }
 
     ngOnDestroy(): void {
         if (!this.isModalCanceled) {
             this.signatureBookService.resetSelection();
         }
+
+        this.data.resource.docsToSign = [];
+
+        this.signatureBookService.docsToSign.forEach((resource: Attachment) => {
+            if (this.docsToSignWithEmptyStamps.indexOf(resource.resId) > -1) {
+                resource.stamps = [];
+            }
+        });
     }
 
     selectStamp(stamp: UserStampInterface): void {
-        if (this.selectedStamp?.id === stamp.id) {
+        if (this.selectedStamp !== null && this.selectedStamp?.id === stamp.id) {
             this.selectedStamp = null;
         } else {
             this.selectedStamp = stamp;
         }
+
         this.updateResourcesStamps();
     }
 
     toggleSelection(event: { checked: boolean }): void {
         // Set the selected stamp based on the toggle's checked state
-        this.selectedStamp = !event.checked ? null : this.signatureBookService.userStamps[0];
+        if (event.checked) {
+            this.selectedStamp = this.signatureBookService.userStamps[0];
+            this.resourcesErrors = this.resourcesErrors.concat(this.noSignaturePositionsAvailableErrors);
+        } else {
+            this.selectedStamp = null;
+            this.resourcesErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable');
+        }
+
         this.updateResourcesStamps();
 
         setTimeout(() => {
@@ -393,42 +418,49 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     async updateResourcesStamps(): Promise<void> {
+        this.loading = true;
         // Check if the 'selectedStamp' object is not empty
         if (!this.functions.empty(this.selectedStamp)) {
             let currentUserIndex: number = null;
+            let isSignUser: boolean = true
             // Filter the resources that have no stamps assigned
             this.data.resource.docsToSign
-                .filter((resource: Attachment) => this.functions.empty(resource.stamps))
                 .forEach(async (item: Attachment) => {
+                    if (item.signaturePositions.length > 0 && this.docsToSignWithEmptyStamps.indexOf(item.resId) > -1) {
+                        // Iterate over the 'visaWorkflowByResource' keys to find the workflow corresponding to the resource ID
+                        Object.keys(this.visaWorkflowByResource).forEach((key: string) => {
+                            if (item.resIdMaster === parseInt(key)) {
+                                const currentUser = this.visaWorkflowByResource[key].find((user: UserWorkflowInterface) => this.functions.empty(user.process_date));
+                                // Find the current user's sequence in the workflow where 'process_date' is empty
+                                isSignUser = currentUser.item_mode === 'sign';
+                                currentUserIndex = currentUser.sequence;
+                                return;
+                            }
+                        });
 
-                    // Iterate over the 'visaWorkflowByResource' keys to find the workflow corresponding to the resource ID
-                    Object.keys(this.visaWorkflowByResource).forEach((key: string) => {
-                        if (item.resIdMaster === parseInt(key)) {
-                            // Find the current user's sequence in the workflow where 'process_date' is empty
-                            currentUserIndex = this.visaWorkflowByResource[key].find((user: UserWorkflowInterface) => this.functions.empty(user.process_date)).sequence;
-                            return;
+                        if (!item.hasDigitalSignature || (item.hasDigitalSignature && isSignUser)) {
+                            // Retrieve the stamps corresponding to the current user's sequence from 'docsToSignClone'
+                            const stamp: SignaturePositionInterface = this.signatureBookService.docsToSignClone
+                                .find((doc: Attachment) => doc.resId === item.resId)
+                                .signaturePositions.find((signature: SignaturePositionInterface) => signature.sequence === currentUserIndex);
+
+                            // If no stamps are found for the current sequence, set an empty array; otherwise, set the retrieved stamps
+                            if (!this.functions.empty(stamp)) {
+                                const base64: string = await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl);
+
+                                const imageDimensions: { height: number, width: number } = await this.functions.getImageSize(base64);
+
+                                item.stamps = [{
+                                    base64Url: base64,
+                                    positionX: stamp.positionX,
+                                    positionY: stamp.positionY,
+                                    page: stamp.page,
+                                    height: imageDimensions.height,
+                                    width: imageDimensions.width
+                                }];
+                            }
                         }
-                    });
 
-                    // Retrieve the stamps corresponding to the current user's sequence from 'docsToSignClone'
-                    const stamp: SignaturePositionInterface = this.signatureBookService.docsToSignClone
-                        .find((doc: Attachment) => doc.resId === item.resId)
-                        .signaturePositions.find((signature: SignaturePositionInterface) => signature.sequence === currentUserIndex);
-
-                    // If no stamps are found for the current sequence, set an empty array; otherwise, set the retrieved stamps
-                    if (this.functions.empty(stamp)) {
-                        item.stamps = [];
-                    } else {
-                        const base64: string = await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl);
-                        const imageDimensions: { height: number, width: number } = await this.functions.getImageSize(base64);
-                        item.stamps = [{
-                            base64Image: base64,
-                            positionX: stamp.positionX,
-                            positionY: stamp.positionY,
-                            page: stamp.page,
-                            height: imageDimensions.height,
-                            width: imageDimensions.width
-                        }];
                     }
                 });
         } else {
@@ -439,9 +471,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 }
             });
         }
+        this.loading = false;
     }
 
-    hasSomeEmptyStamps(): boolean {
-        return this.data.resource.docsToSign?.filter((document: Attachment) => this.functions.empty(document.stamps)).length > 0;
+    canApplyStamp(): boolean {
+        if (this.data.resIds.length === 1 && (this.data.resource.docsToSign as Attachment[]).every((resoure: Attachment) => resoure.hasDigitalSignature)) {
+            return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign';
+        }
+        return true;
     }
 }

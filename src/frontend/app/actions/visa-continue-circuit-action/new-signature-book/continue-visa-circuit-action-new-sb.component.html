@@ -7,10 +7,10 @@
         </div>
         <mat-sidenav-container autosize style="height:100%;">
             <mat-sidenav-content style="background: white;padding:10px;">
-                <div *ngIf="!loading && canShowDigitalCertificate()"
+                <div *ngIf="!loading"
                     class="digital-certificate"
                     [attr.aria-label]="'lang.digitalCertificate' | translate">
-                    <mat-checkbox
+                    <mat-checkbox *ngIf="canShowDigitalCertificate()"
                         name="digitalCertificate"
                         color="primary"
                         [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
@@ -19,7 +19,7 @@
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
 
-                    <mat-checkbox *ngIf="!loading && canShowDigitalCertificate() && docsToSignWithEmptyStamps.length > 0"
+                    <mat-checkbox *ngIf="docsToSignWithEmptyStamps.length > 0 && canApplyStamp()"
                         name="applyStamp"
                         color="primary"
                         [(ngModel)]="parameters.stampSelection"
@@ -177,7 +177,7 @@
                                         <div *ngIf="resource.stamps.length === 0 && canHadStampSignature()"
                                             class="empty-stamp-warn"
                                             [title]="'lang.noStampDesc' | translate">
-                                            <mat-icon class="fas fa-circle-exclamation" color="warn"></mat-icon>
+                                            <mat-icon class="fas fa-circle-exclamation"></mat-icon>
                                             <span
                                                 [attr.aria-label]="'lang.noStamp' | translate"
                                                 class="empty-stamp">

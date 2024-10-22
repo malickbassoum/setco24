@@ -225,19 +225,29 @@ export class FunctionsService {
     }
 
     getImageSize(base64Img: string): Promise<{ height: number; width: number }> {
-        return new Promise((resolve) => {
-            const i = new Image();
+        return new Promise((resolve, reject) => {
+            const img = new Image();
 
-            i.onload = function () {
-                resolve(
-                    {
-                        height: i.height,
-                        width: i.width
-                    }
-                );
+            img.onload = function () {
+                if (img.naturalHeight && img.naturalWidth) {
+                    resolve(
+                        {
+                            height: img.naturalHeight,
+                            width: img.naturalWidth
+                        }
+                    );
+                } else {
+                    reject(new Error('Invalid image dimensions'));
+                }
             };
 
-            i.src = base64Img;
+            img.onerror = () => {
+                reject(new Error('Error occurred while loading the image'));
+            };
+
+            img.src = base64Img.startsWith("data:")
+                ? base64Img
+                : `data:image/png;base64,${base64Img}`;
         });
     }
 }
