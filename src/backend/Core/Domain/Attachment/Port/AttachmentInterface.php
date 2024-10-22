@@ -127,4 +127,5 @@ interface AttachmentInterface
     public function getHasDigitalSignature(): ?bool;
     public function getTemplate(): ?TemplateInterface;
     public function setTemplate(?TemplateInterface $template): self;
+    public function getSignaturePositions(): array;
 }
