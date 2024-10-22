@@ -881,6 +881,7 @@ class ListInstanceController
 
             $attachmentsPositionByResId = [];
 
+            $originMainDocumentSignaturePositions = json_decode($originMainDocumentSignaturePositions,true);
             // Group signature positions by main document and attachment
             foreach ($listInstances as $listInstanceSign) {
                 if (!empty($listInstanceSign['signature_positions'])) {
