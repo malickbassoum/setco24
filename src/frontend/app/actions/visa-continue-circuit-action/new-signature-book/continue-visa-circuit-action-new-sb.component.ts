@@ -383,8 +383,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.signatureBookService.resetSelection();
         }
 
-        this.data.resource.docsToSign = [];
-
         this.signatureBookService.docsToSign.forEach((resource: Attachment) => {
             if (this.docsToSignWithEmptyStamps.indexOf(resource.resId) > -1) {
                 resource.stamps = [];

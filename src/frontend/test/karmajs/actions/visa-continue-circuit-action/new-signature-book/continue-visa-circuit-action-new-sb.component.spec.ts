@@ -94,7 +94,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             component.checkSignatureBook();
 
             // Expect the HTTP request
-            const req = httpTestingController.expectOne(`../rest/resourcesList/users/${component.data.userId}/groups/${component.data.groupId}/baskets/${component.data.basketId}/actions/${component.data.action.id}/checkContinueVisaCircuit`);
+            const req = httpTestingController.expectOne(`../rest/resourcesList/users/${component.data.userId}/groups/${component.data.groupId}/baskets/${component.data.basketId}/actions/${component.data.action.id}/checkContinueVisaCircuit?applyStampEnabled=${component.parameters.stampSelection}`);
             expect(req.request.method).toBe('POST');
             expect(req.request.body).toEqual({ resources: component.data.resIds });
 
@@ -113,6 +113,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             req.flush(mockResponse);
 
             spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve(true));
+            spyOn(component.signatureBookService, 'getUserSignatures').and.returnValue(Promise.resolve([]));
 
             // Ensure async operations are completed
             flush();
