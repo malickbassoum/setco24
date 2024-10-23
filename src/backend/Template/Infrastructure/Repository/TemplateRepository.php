@@ -21,9 +21,14 @@ class TemplateRepository implements TemplateRepositoryInterface
             return null;
         }
 
+        $signaturePositions = $template['signature_positions'] ?
+            json_decode($template['signature_positions'], true) :
+            [];
+
         return (new Template())
             ->setId($template['template_id'])
             ->setLabel($template['template_label'])
-            ->setType($template['template_type']);
+            ->setType($template['template_type'])
+            ->setSignaturePositions($signaturePositions);
     }
 }

@@ -10,4 +10,6 @@ interface TemplateInterface
     public function setLabel(string $label): TemplateInterface;
     public function getType(): string;
     public function setType(string $type): TemplateInterface;
+    public function getSignaturePositions(): array;
+    public function setSignaturePositions(array $signaturePositions): TemplateInterface;
 }

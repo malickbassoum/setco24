@@ -881,6 +881,9 @@ class ListInstanceController
                 $templateRepository
             );
             $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
+            $templateMainResourcePositions = (!empty($currentMainResource->getTemplate())) ?
+                $currentMainResource->getTemplate()->getSignaturePositions() :
+                [];
 
             /* Retrieve current signature positions by main document and attachment */
             $originMainDocumentSignaturePositions = $currentMainResource->getSignaturePositions();
@@ -889,9 +892,15 @@ class ListInstanceController
             $attachmentsForMainResource = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
                 $currentMainResource
             );
+
+            $attachmentsTemplatePositions = [];
             foreach ($attachmentsForMainResource as $attachment) {
                 if (!empty($attachment->getSignaturePositions())) {
                     $attachmentsPositionByResId[$attachment->getResId()] = $attachment->getSignaturePositions();
+                }
+
+                if (!empty($attachment->getTemplate())) {
+                    $attachmentsTemplatePositions[$attachment->getResId()] = $attachment->getTemplate()->getSignaturePositions();
                 }
             }
 
@@ -929,6 +938,7 @@ class ListInstanceController
                         foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
                             if (
                                 $listInstanceSign['item_mode'] === 'sign' &&
+                                isset($originalSignPosition['userId']) &&
                                 $listInstanceSign['item_id'] == $originalSignPosition['userId']
                             ) {
                                 $signaturePositionsMainDocument[] = [
@@ -951,6 +961,7 @@ class ListInstanceController
                             foreach ($attachToSign as $keyOriginalPos => $attachOriginalPos) {
                                 if (
                                     $listInstanceSign['item_mode'] === 'sign' &&
+                                    isset($attachOriginalPos['userId']) &&
                                     $listInstanceSign['item_id'] === $attachOriginalPos['userId']
                                 ) {
                                     $groupedByResId[$attachResId][] = [
@@ -968,6 +979,45 @@ class ListInstanceController
                             }
                         }
                     }
+                }
+            }
+
+            // Affect positions from model
+            $indexSignatory = 0;
+            foreach ($listInstances as $listInstanceSign) {
+                if ($listInstanceSign['item_mode'] === 'sign') {
+                    if (
+                        !empty($originMainDocumentSignaturePositions) &&
+                        empty($signaturePositionsMainDocument[$indexSignatory]) &&
+                        !empty($templateMainResourcePositions[$indexSignatory])
+                    ) {
+                        $signaturePositionsMainDocument[] = [
+                            'page'      => $templateMainResourcePositions[$indexSignatory]['page'],
+                            'sequence'  => $indexSignatory,
+                            'positionX' => $templateMainResourcePositions[$indexSignatory]['positionX'],
+                            'positionY' => $templateMainResourcePositions[$indexSignatory]['positionY'],
+                            'userId'    => $listInstanceSign['item_id']
+                        ];
+                    }
+
+                    /*if (!empty($attachmentsPositionByResId)) {
+                        foreach ($attachmentsForMainResource as $attachment) {
+                            if (empty(
+                                $groupedByResId[$attachment->getResId()][$indexSignatory]
+                                ) && !empty($attachmentsTemplatePositions[$attachment->getResId()][$indexSignatory])) {
+                                $templateCurrentPosition =
+                                    $attachmentsTemplatePositions[$attachment->getResId()][$indexSignatory];
+                                $groupedByResId[$attachment->getResId()][] = [
+                                    'page'      => $templateCurrentPosition['page'],
+                                    'sequence'  => $indexSignatory,
+                                    'positionX' => $templateCurrentPosition['positionX'],
+                                    'positionY' => $templateCurrentPosition['positionY'],
+                                    'userId'    => $listInstanceSign['item_id']
+                                ];
+                            }
+                        }
+                    }*/
+                    $indexSignatory++;
                 }
             }
 
