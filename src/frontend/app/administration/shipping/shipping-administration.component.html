@@ -46,8 +46,13 @@
                                 </div>
                                 <mat-list role="list">
                                     <mat-list-item role="listitem" *ngFor="let option of shapingOptions">
-                                        <mat-slide-toggle color="primary" name="{{option}}" [checked]="shipping.options.shapingOptions.indexOf(option) > -1"
-                                                          (change)="toggleShapingOption(option)">{{'lang.maileva_' + option | translate}}</mat-slide-toggle>
+                                        <mat-slide-toggle color="primary"
+                                            [name]="option"
+                                            [checked]="shipping.options.shapingOptions.indexOf(option) > -1"
+                                            [disabled]="option === 'envelopeWindowsType' && ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(shipping.options.sendMode) > -1"
+                                            (change)="toggleShapingOption(option)">
+                                            {{'lang.maileva_' + option | translate}}
+                                        </mat-slide-toggle>
                                     </mat-list-item>
                                     <div *ngIf="shipping.options.shapingOptions.indexOf('addressPage') === -1" class="alert-message alert-message-danger" role="alert" style="margin-top: 30px;max-width: none;" [innerHTML]="'lang.warnShapingOption' | translate"></div>
                                 </mat-list>
@@ -57,7 +62,10 @@
                                     {{'lang.sendModes' | translate}}
                                 </div>
                                 <mat-radio-group class="radio-group" name="sendMode" [(ngModel)]="shipping.options.sendMode">
-                                    <mat-radio-button *ngFor="let mode of sendModes" name="{{mode}}" [value]="mode" color="primary">
+                                    <mat-radio-button *ngFor="let mode of sendModes"
+                                        [name]="mode"
+                                        [value]="mode" color="primary"
+                                        (change)="changeSendMode(mode, 'envelopeWindowsType')">
                                         {{'lang.maileva_' + mode | translate}}
                                     </mat-radio-button>
                                 </mat-radio-group>
