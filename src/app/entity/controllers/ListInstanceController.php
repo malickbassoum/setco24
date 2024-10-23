@@ -926,11 +926,14 @@ class ListInstanceController
                         }
                     }
                 } elseif (!empty($originMainDocumentSignaturePositions) || !empty($attachmentsPositionByResId)) {
-                    if (!empty($originMainDocumentSignaturePositions)){
+                    if (!empty($originMainDocumentSignaturePositions)) {
                         $ResIdMainDocument = $resource['resId'];
 
                         foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
-                            if ($listInstanceSign['item_id'] == $originalSignPosition['userId']) {
+                            if (
+                                $listInstanceSign['item_mode'] === 'sign' &&
+                                $listInstanceSign['item_id'] == $originalSignPosition['userId']
+                            ) {
                                 $signaturePositionsMainDocument[] = [
                                     'page'      => $originalSignPosition['page'],
                                     'sequence'  => $newSequenceMainResource,
@@ -949,7 +952,10 @@ class ListInstanceController
                     if (!empty($attachmentsPositionByResId)) {
                         foreach ($attachmentsPositionByResId as $attachResId => $attachToSign) {
                             foreach ($attachToSign as $keyOriginalPos => $attachOriginalPos) {
-                                if ($listInstanceSign['item_id'] === $attachOriginalPos['userId']) {
+                                if (
+                                    $listInstanceSign['item_mode'] === 'sign' &&
+                                    $listInstanceSign['item_id'] === $attachOriginalPos['userId']
+                                ) {
                                     $groupedByResId[$attachResId][] = [
                                         'page'      => $attachOriginalPos['page'],
                                         'sequence'  => $newSequenceAttachment,
