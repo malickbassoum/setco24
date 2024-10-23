@@ -49,8 +49,7 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'value']);
         ValidatorModel::stringType($args, ['id']);
         ValidatorModel::intType($args, ['value']);
-
-        $isCalled = (isset($args['isCalled']) && $args['isCalled'] === false);
+        ValidatorModel::boolType($args, ['isCalled']);
 
         if (isset($args['isCalled']) && $args['isCalled'] === false) {
             $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, false)";
