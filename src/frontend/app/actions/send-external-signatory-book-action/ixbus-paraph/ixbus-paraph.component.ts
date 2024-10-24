@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
 import { LocalStorageService } from '@service/local-storage.service';
 import { HeaderService } from '@service/header.service';
@@ -74,6 +74,7 @@ export class IxbusParaphComponent implements OnInit {
             this.selectInstance.setValue(this.instances[0].id);
             this.ixbusDatas.instanceId = this.selectInstance.value
             await this.getNaturesByInstance(this.selectInstance.value);
+            this.changeModel(this.selectNature.value);
         } else if (!this.functions.empty(this.additionalsInfos.ixbus?.natures)) {
             this.natures = this.additionalsInfos.ixbus.natures.map((element: { identifiant: string, nom: string }) => ({
                 id: element.identifiant,
@@ -90,19 +91,16 @@ export class IxbusParaphComponent implements OnInit {
     }
 
     changeModel(natureId: string) {
-        let params = new HttpParams();
-        if (!this.functions.empty(this.selectInstance.value)) {
-            params = params.set('instanceId', this.selectInstance.value);
-        }
-
-        this.http.get(`../rest/ixbus/natureDetails/${natureId}`, { params }).pipe(
+        this.http.get(`../rest/ixbus/natureDetails/${natureId}`, { params: { instanceId: this.selectInstance.value } }).pipe(
             tap((data: any) => {
+                this.messagesModel = [];
                 if (!this.functions.empty(data.messageModels)) {
                     this.messagesModel = data.messageModels.map((message: any) => ({
                         id: message.identifiant,
                         label: message.nom
                     }));
                 }
+                this.users = [];
                 if (!this.functions.empty(data.users)) {
                     this.users = data.users.map((user: any) => ({
                         id: user.identifiant,
