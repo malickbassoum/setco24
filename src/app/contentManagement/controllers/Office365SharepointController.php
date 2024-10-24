@@ -500,14 +500,21 @@ class Office365SharepointController
         ]);
 
         if ($result['code'] != 204) {
+            if (!empty($result['response']['errors'])) {
+                $info = json_encode($result['response']['errors']);
+            } elseif (!empty($result['message'])) {
+                $info = json_encode($result['errors']);
+            } else {
+                $info = 'No errors from curl -> response -> errors and in curl -> errors';
+            }
+
             LogsController::add([
                 'isTech'    => true,
                 'moduleId'  => 'resource',
                 'level'     => 'ERROR',
                 'tableName' => 'letterbox_coll',
                 'recordId'  => $args['resId'],
-                'eventType' => "Failed to delete document {$args['documentId']} : " .
-                    json_encode($result['response']['error']),
+                'eventType' => "Failed to delete document {$args['documentId']} : $info",
                 'eventId'   => "resId : {$args['resId']}"
             ]);
         }
