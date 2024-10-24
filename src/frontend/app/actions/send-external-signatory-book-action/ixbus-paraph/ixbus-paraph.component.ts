@@ -21,10 +21,24 @@ export class IxbusParaphComponent implements OnInit {
 
     loading: boolean = true;
 
-    natures: any[] = [];
-    messagesModel: any[] = [];
-    users: any[] = [];
-    ixbusDatas: any = {
+    natures: { id: string, label: string }[] = [];
+
+    messagesModel: {
+        dateRealisation: string,
+        identifiant: string,
+        nom: string
+    }[] = [];
+
+    users: {
+        email: string,
+        identifiant: string,
+        nom: string,
+        prenom: string,
+        nomUtilisateur: string
+    }[] = [];
+
+    ixbusDatas: { instanceId: number, nature: string, messageModel: string, userId: string, signatureMode: string} = {
+        instanceId: null,
         nature: '',
         messageModel: '',
         userId: '',
@@ -36,9 +50,12 @@ export class IxbusParaphComponent implements OnInit {
         editable: true
     };
 
+    selectInstance = new UntypedFormControl();
     selectNature = new UntypedFormControl();
     selectWorkflow = new UntypedFormControl();
     selectUser = new UntypedFormControl();
+
+    instances: { id: string, label: string }[] = [];
 
     constructor(
         public translate: TranslateService,
@@ -49,10 +66,22 @@ export class IxbusParaphComponent implements OnInit {
         private notifications: NotificationService
     ) { }
 
-    ngOnInit(): void {
-        this.additionalsInfos.ixbus.natures.forEach((element: any) => {
-            this.natures.push({ id: element.identifiant, label: element.nom });
-        });
+    async ngOnInit(): Promise<void> {
+        this.loading = true;
+
+        if (!this.functions.empty(this.additionalsInfos.ixbus?.instances)) {
+            this.instances = this.additionalsInfos.ixbus.instances
+            this.selectInstance.setValue(this.instances[0].id);
+            this.ixbusDatas.instanceId = this.selectInstance.value
+            await this.getNaturesByInstance(this.selectInstance.value);
+            this.changeModel(this.selectNature.value);
+        } else if (!this.functions.empty(this.additionalsInfos.ixbus?.natures)) {
+            this.natures = this.additionalsInfos.ixbus.natures.map((element: { identifiant: string, nom: string }) => ({
+                id: element.identifiant,
+                label: element.nom
+            }));
+            this.selectNature.setValue(this.natures[0].id);
+        }
 
         if (this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`) !== null) {
             this.ixbusDatas.signatureMode = this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`);
@@ -62,14 +91,16 @@ export class IxbusParaphComponent implements OnInit {
     }
 
     changeModel(natureId: string) {
-        this.http.get(`../rest/ixbus/natureDetails/${natureId}`).pipe(
+        this.http.get(`../rest/ixbus/natureDetails/${natureId}`, { params: { instanceId: this.selectInstance.value } }).pipe(
             tap((data: any) => {
+                this.messagesModel = [];
                 if (!this.functions.empty(data.messageModels)) {
                     this.messagesModel = data.messageModels.map((message: any) => ({
                         id: message.identifiant,
                         label: message.nom
                     }));
                 }
+                this.users = [];
                 if (!this.functions.empty(data.users)) {
                     this.users = data.users.map((user: any) => ({
                         id: user.identifiant,
@@ -104,5 +135,27 @@ export class IxbusParaphComponent implements OnInit {
             'steps': []
         };
         return this.externalSignatoryBookDatas;
+    }
+
+    getNaturesByInstance(instanceId: number): Promise<{id: string, label: string}[]> {
+        return new Promise((resolve) => {
+            this.http.get(`../rest/externalSignatureBook/ixbus/instance/${instanceId}/natures`).pipe(
+                tap((data: { identifiant: string, nom: string }[]) => {
+                    this.natures = data.map((nature: { identifiant: string, nom: string }) => ({
+                        id: nature.identifiant,
+                        label: nature.nom
+                    }));
+
+                    this.selectNature.setValue(this.natures[0].id);
+
+                    resolve(this.natures);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve([]);
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 }

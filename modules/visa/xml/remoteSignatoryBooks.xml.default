@@ -9,9 +9,16 @@
     </signatoryBook>
     <signatoryBook>
         <id>ixbus</id>
-        <tokenAPI></tokenAPI>
-        <url></url>
-        <optionSendOfficeDocument>false</optionSendOfficeDocument>
+        <instances>
+            <instance>
+                <id></id>
+                <label></label>
+                <tokenAPI></tokenAPI>
+                <url></url>
+                <optionSendOfficeDocument>false</optionSendOfficeDocument>
+            </instance>
+            <!-- ... -->
+        </instances>
     </signatoryBook>
     <signatoryBook>
         <id>iParapheur</id>

@@ -14,6 +14,7 @@
 
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 use Template\controllers\TemplateController;
@@ -710,7 +711,8 @@ $app->get('/maarchParapheurOtp', \ExternalSignatoryBook\controllers\MaarchParaph
 $app->get('/maarchParapheur/user/{id}/picture', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getUserPicture');
 $app->get('/externalSignatureBooks/enabled', \ExternalSignatoryBook\controllers\ExternalSignatureBookController::class . ':getEnabledSignatureBook');
 $app->get('/externalSummary/{resId}', \ExternalSummary\controllers\SummaryController::class . ':getByResId');
-$app->get('/ixbus/natureDetails/{natureId}', \ExternalSignatoryBook\controllers\IxbusController::class . ':getNatureDetails');
+$app->get('/externalSignatureBook/ixbus/instance/{instanceId}/natures', IxbusNaturesController::class . ':get');
+$app->get('/ixbus/natureDetails/{natureId}', IxbusNaturesController::class . ':getById');
 
 $app->get('/externalConnectionsEnabled', \SrcCore\controllers\CoreController::class . ':externalConnectionsEnabled');
 
