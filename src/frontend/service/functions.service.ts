@@ -224,30 +224,63 @@ export class FunctionsService {
         });
     }
 
-    getImageSize(base64Img: string): Promise<{ height: number; width: number }> {
+    /**
+     * Converts a Base64-encoded string to a Blob object.
+     *
+     * @param {string} base64 - The Base64-encoded image string, including the data type.
+     * @returns {Blob} A Blob object representing the image data.
+     */
+    base64ToBlob(base64: string): Blob {
+        // Decode the Base64 string to get the binary data.
+        const byteString = atob(base64.split(',')[1]);
+
+        // Extract the MIME type from the Base64 string.
+        const mimeString = base64.split(',')[0].split(':')[1].split(';')[0];
+
+        // Create an ArrayBuffer to hold the binary data.
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+
+        // Populate the Uint8Array with the binary data.
+        for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+        }
+
+        // Return a Blob constructed from the ArrayBuffer and the MIME type.
+        return new Blob([ab], { type: mimeString });
+    }
+
+    /**
+     * Retrieves the dimensions of an image from a Base64-encoded string.
+     *
+     * @param {string} base64Img - The Base64-encoded image string, including the data type.
+     * @returns {Promise<{ height: number; width: number }>} A promise that resolves with the image's dimensions.
+     */
+    getImageSizeFromBlob(base64Img: string): Promise<{ height: number; width: number }> {
         return new Promise((resolve, reject) => {
             const img = new Image();
 
+            // Convert the Base64 image to a Blob object.
+            const blob = this.base64ToBlob(base64Img);
+
+            // Create a URL for the Blob object.
+            const url = URL.createObjectURL(blob);
+
+            // Set up the onload event handler for the image.
             img.onload = function () {
-                if (img.naturalHeight && img.naturalWidth) {
-                    resolve(
-                        {
-                            height: img.naturalHeight,
-                            width: img.naturalWidth
-                        }
-                    );
-                } else {
-                    reject(new Error('Invalid image dimensions'));
-                }
+            // Resolve the promise with the image dimensions, adjusting from pixels to points.
+                resolve({
+                    height: (img.height / 96) * 72, // Convert from pixels (96 DPI) to points (72 points per inch).
+                    width: (img.width / 96) * 72 // Convert from pixels (96 DPI) to points (72 points per inch).
+                });
+                URL.revokeObjectURL(url); // Free memory by revoking the Blob URL.
             };
 
-            img.onerror = () => {
-                reject(new Error('Error occurred while loading the image'));
-            };
+            // Set up the onerror event handler for the image.
+            img.onerror = () => reject(new Error('Error loading image'));
 
-            img.src = base64Img.startsWith("data:")
-                ? base64Img
-                : `data:image/png;base64,${base64Img}`;
+            // Set the source of the image to the Blob URL.
+            img.src = url;
         });
     }
 }

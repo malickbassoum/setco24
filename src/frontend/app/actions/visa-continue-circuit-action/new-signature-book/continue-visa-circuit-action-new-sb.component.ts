@@ -444,15 +444,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             if (!this.functions.empty(stamp)) {
                                 const base64: string = await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl);
 
-                                const imageDimensions: { height: number, width: number } = await this.functions.getImageSize(base64);
+                                const imageDimensions: { height: number, width: number } = await this.functions.getImageSizeFromBlob(base64);
 
                                 item.stamps = [{
                                     base64Url: base64,
                                     positionX: stamp.positionX,
                                     positionY: stamp.positionY,
                                     page: stamp.page,
-                                    height: imageDimensions.height,
-                                    width: imageDimensions.width
+                                    height: (imageDimensions.height / 842) * 100,
+                                    width: (imageDimensions.width / 600) * 100
                                 }];
                             }
                         }
