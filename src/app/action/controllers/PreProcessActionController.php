@@ -1719,6 +1719,7 @@ class PreProcessActionController
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $mainResourceSignaturePositions = $mainResource->getSignaturePositions();
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+                $currentUserSequence = null;
 
                 foreach ($activeVisaWorkflow as $visaStep) {
                     $user = $userRepository->getUserById($visaStep->getItemId());
@@ -1728,6 +1729,9 @@ class PreProcessActionController
                         ]);
                     }
                     $visaStep->setExternalId($user->getInternalParapheur());
+                    if ($currentUserSequence === null && $visaStep->getProcessDate() == null) {
+                        $currentUserSequence = $visaStep;
+                    }
                 }
 
                 $visaWorkflows[$resId] = $activeVisaWorkflow;
@@ -1799,8 +1803,11 @@ class PreProcessActionController
                     $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
 
                     if (
-                        $integration && $isRequestedSignatory && empty($mainResourceSignaturePositions) &&
-                        $applyStampEnabled == 'true'
+                        $integration && $isRequestedSignatory && $applyStampEnabled == 'true'
+                        && (empty($mainResourceSignaturePositions) ||
+                            !isset($mainResourceSignaturePositions[$currentUserSequence->getSequence()]) ||
+                            $currentUserSequence->getSequence() !=
+                            $mainResourceSignaturePositions[$currentUserSequence->getSequence()]['sequence'])
                     ) {
                         $resourcesInformations['error'][] = [
                             'alt_identifier' => $resource['alt_identifier'],
@@ -1809,28 +1816,32 @@ class PreProcessActionController
                         ];
                     }
 
-                    if (!$warningInfo['hasDigitalSignature']) {
-                        $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
-                            $mainResource
-                        );
-                        foreach ($attachments as $attachment) {
-                            if ($attachment->getHasDigitalSignature()) {
-                                $warningInfo['hasDigitalSignature'] = true;
-                                $resourcesInformations['warning'][] = $warningInfo;
-                            }
+                    $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                        $mainResource
+                    );
+                    foreach ($attachments as $attachment) {
+                        if ($attachment->getHasDigitalSignature()) {
+                            $warningInfo['hasDigitalSignature'] = true;
+                            $resourcesInformations['warning'][] = $warningInfo;
+                        }
 
-                            $isAttachmentSignable = $attachment->isSignable();
-                            if ($isAttachmentSignable) {
-                                if (
-                                    empty($attachment->getSignaturePositions()) &&
-                                    $applyStampEnabled == 'true'
-                                ) {
-                                    $resourcesInformations['error'][] = [
-                                        'alt_identifier' => $attachment->getChrono(),
-                                        'res_id'         => $attachment->getResId(),
-                                        'reason'         => 'noSignaturePositionsAvailable'
-                                    ];
-                                }
+                        $isAttachmentSignable = $attachment->isSignable();
+                        if ($isAttachmentSignable) {
+                            if (
+                                (empty($attachment->getSignaturePositions()) || !isset(
+                                        $attachment->getSignaturePositions()[$currentUserSequence->getSequence()]
+                                    )
+                                    || $currentUserSequence->getSequence() !=
+                                    $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
+                                    )]['sequence']
+                                ) &&
+                                $applyStampEnabled == 'true'
+                            ) {
+                                $resourcesInformations['error'][] = [
+                                    'alt_identifier' => $attachment->getChrono(),
+                                    'res_id'         => $attachment->getResId(),
+                                    'reason'         => 'noSignaturePositionsAvailable'
+                                ];
                             }
                         }
                     }
