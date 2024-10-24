@@ -218,7 +218,7 @@ foreach ($attachments as $value) {
 
 //On récupère les pj signées dans le parapheur distant
 if ($configRemoteSignatoryBook['id'] == 'ixbus') {
-    $retrievedMails = IxbusController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
+    $retrievedMails = IxbusController::retrieveSignedMails($idsToRetrieve, 'noVersion');
 } elseif ($configRemoteSignatoryBook['id'] == 'iParapheur') {
     $retrievedMails = IParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
 } elseif ($configRemoteSignatoryBook['id'] == 'fastParapheur') {
@@ -257,7 +257,7 @@ if (!empty($idsToRetrieve['resLetterbox'])) {
     } elseif ($configRemoteSignatoryBook['id'] == 'iParapheur') {
         $retrievedLetterboxMails = IParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']);
     } elseif ($configRemoteSignatoryBook['id'] == 'ixbus') {
-        $retrievedLetterboxMails = IxbusController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']);
+        $retrievedLetterboxMails = IxbusController::retrieveSignedMails($idsToRetrieve, 'resLetterbox');
     } elseif ($configRemoteSignatoryBook['id'] == 'pastell') {
         $retrieveFromPastell = RetrieveFromPastellFactory::create();
         $retrievedLetterboxMailsFromPastell = $retrieveFromPastell->retrieve($idsToRetrieve['resLetterbox'], 'resLetterbox');
