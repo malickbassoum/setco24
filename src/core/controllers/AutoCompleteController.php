@@ -311,7 +311,7 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'Query params search is empty']);
         }
 
-        $limit = self::TINY_LIMIT;
+        $limit = 30;
         if (!empty($queryParams['limit']) && is_numeric($queryParams['limit'])) {
             $limit = (int)$queryParams['limit'];
         } elseif (!empty($queryParams['limit']) && $queryParams['limit'] == 'none') {
@@ -1164,6 +1164,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function getOuM2MAnnuary(Request $request, Response $response): Response
     {
@@ -1312,6 +1313,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function getBusinessIdM2MAnnuary(Request $request, Response $response): Response
     {
@@ -1475,6 +1477,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getPostcodes(Request $request, Response $response): Response
     {
