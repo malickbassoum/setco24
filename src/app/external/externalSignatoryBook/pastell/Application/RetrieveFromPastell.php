@@ -78,7 +78,7 @@ class RetrieveFromPastell
 
         foreach ($idsToRetrieve as $key => $value) {
             $externalId = json_decode($value['external_id'], true);
-            $value['external_id'] = (string)$externalId['signatureBookId'];
+            $value['external_id'] = (string)($externalId['signatureBookId'] ?? '');
 
             $info = $this->pastellApi->getFolderDetail($this->config, $value['external_id']);
             if (!empty($info['error'])) {
