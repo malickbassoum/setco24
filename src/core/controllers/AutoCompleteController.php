@@ -50,7 +50,7 @@ use Zend_Search_Lucene_Search_QueryParser;
 class AutoCompleteController
 {
     public const LIMIT = 50;
-    public const TINY_LIMIT = 30;
+    public const TINY_LIMIT = 10;
 
     /**
      * @param Request $request
@@ -311,7 +311,7 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'Query params search is empty']);
         }
 
-        $limit = self::TINY_LIMIT;
+        $limit = 30;
         if (!empty($queryParams['limit']) && is_numeric($queryParams['limit'])) {
             $limit = (int)$queryParams['limit'];
         } elseif (!empty($queryParams['limit']) && $queryParams['limit'] == 'none') {
