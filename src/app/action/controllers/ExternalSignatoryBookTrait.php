@@ -161,8 +161,8 @@ trait ExternalSignatoryBookTrait
                 ]);
             } elseif ($config['id'] == 'ixbus') {
                 $sentInfo = IxbusController::sendDatas([
-                    'config'       => $config,
                     'resIdMaster'  => $args['resId'],
+                    'instanceId'   => $args['data']['ixbus']['instanceId'] ?? null,
                     'referent'     => $args['data']['ixbus']['userId'],
                     'natureId'     => $args['data']['ixbus']['nature'],
                     'messageModel' => $args['data']['ixbus']['messageModel'],

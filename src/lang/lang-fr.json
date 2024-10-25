@@ -2907,5 +2907,8 @@
     "loadingTemplatePreview": "En attente de chargement de la prévisualisation du modèle",
     "applyStampAction": "Apposer une griffe",
     "emptyStamps": "Aucune griffe disponible",
-    "noSignaturePositionsAvailable": "Aucune position de signature définie"
+    "noSignaturePositionsAvailable": "Aucune position de signature définie",
+    "ixbusInstance": "Instance Ixbus",
+    "noIxbusInstance": "Aucune instance Ixbus n'est configurée",
+    "noIxbusNature": "Aucune nature de document disponible pour Ixbus"
 }
