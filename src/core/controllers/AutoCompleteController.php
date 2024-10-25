@@ -50,7 +50,7 @@ use Zend_Search_Lucene_Search_QueryParser;
 class AutoCompleteController
 {
     public const LIMIT = 50;
-    public const TINY_LIMIT = 10;
+    public const TINY_LIMIT = 30;
 
     /**
      * @param Request $request
@@ -1164,6 +1164,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function getOuM2MAnnuary(Request $request, Response $response): Response
     {
@@ -1312,6 +1313,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function getBusinessIdM2MAnnuary(Request $request, Response $response): Response
     {
@@ -1475,6 +1477,7 @@ class AutoCompleteController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getPostcodes(Request $request, Response $response): Response
     {
