@@ -1803,10 +1803,12 @@ class PreProcessActionController
                     $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
 
                     if (
-                        $integration && $isRequestedSignatory && $applyStampEnabled == 'true'
-                        && (empty($mainResourceSignaturePositions) ||
-                            !isset($mainResourceSignaturePositions[$currentUserSequence->getSequence()]) ||
-                            $currentUserSequence->getSequence() !=
+                        $integration
+                        && $isRequestedSignatory
+                        && $applyStampEnabled == 'true'
+                        && (empty($mainResourceSignaturePositions)
+                            || !isset($mainResourceSignaturePositions[$currentUserSequence->getSequence()])
+                            || $currentUserSequence->getSequence() !=
                             $mainResourceSignaturePositions[$currentUserSequence->getSequence()]['sequence'])
                     ) {
                         $resourcesInformations['error'][] = [
@@ -1824,24 +1826,26 @@ class PreProcessActionController
                             $warningInfo['hasDigitalSignature'] = true;
                             $resourcesInformations['warning'][] = $warningInfo;
                         }
-
-                        $isAttachmentSignable = $attachment->isSignable();
-                        if ($isAttachmentSignable) {
-                            if (
-                                (empty($attachment->getSignaturePositions()) || !isset(
+                        if (!$warningInfo['hasDigitalSignature']) {
+                            $isAttachmentSignable = $attachment->isSignable();
+                            if ($isAttachmentSignable) {
+                                if (
+                                    (empty($attachment->getSignaturePositions())
+                                    || !isset(
                                         $attachment->getSignaturePositions()[$currentUserSequence->getSequence()]
                                     )
-                                    || $currentUserSequence->getSequence() !=
-                                    $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
-                                    )]['sequence']
-                                ) &&
-                                $applyStampEnabled == 'true'
-                            ) {
-                                $resourcesInformations['error'][] = [
-                                    'alt_identifier' => $attachment->getChrono(),
-                                    'res_id'         => $attachment->getResId(),
-                                    'reason'         => 'noSignaturePositionsAvailable'
-                                ];
+                                        || $currentUserSequence->getSequence() !=
+                                        $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
+                                        )]['sequence']
+                                    )
+                                    && $applyStampEnabled == 'true'
+                                ) {
+                                    $resourcesInformations['error'][] = [
+                                        'alt_identifier' => $attachment->getChrono(),
+                                        'res_id'         => $attachment->getResId(),
+                                        'reason'         => 'noSignaturePositionsAvailable'
+                                    ];
+                                }
                             }
                         }
                     }
