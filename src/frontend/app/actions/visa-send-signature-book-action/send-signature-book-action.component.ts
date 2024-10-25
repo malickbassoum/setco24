@@ -62,6 +62,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     inLocalStorage: boolean = false;
     mainDocumentSigned: boolean = false;
 
+    signaturePositions: SignaturePositionInterface[] = [];
+
+    isFromTemplate: boolean = true;
+
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         public translate: TranslateService,
@@ -364,12 +368,17 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         chrono: document.chrono,
                         title: document.subject ?? document.title,
                         mainDocument: mainDocument,
+                        template: document.template
                     });
             }
         } else {
             const index = this.resourcesToSign.map((item: any) => `${item.resId}_${item.mainDocument}`).indexOf(`${document.resId}_${mainDocument}`);
             this.resourcesToSign.splice(index, 1);
         }
+
+        setTimeout(() => {
+            this.setSignaturePositions();
+        }, 100);
     }
 
     openSignaturePosition(resource: ResourceInterface): void {
@@ -387,6 +396,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             filter((res: any) => !this.functions.empty(res)),
             tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
                 this.appVisaWorkflow.setPositionsWorkfow(resource, res);
+                this.signaturePositions.filter((data: SignaturePositionInterface) => data.resId === resource.resId).forEach((item: SignaturePositionInterface) => {
+                    item.isFromTemplate = false;
+                });
+                this.notify.success(this.translate.instant('lang.modificationsProcessed'));
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
@@ -400,4 +413,32 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: { resId: number, mainDocument: boolean }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 
+    setSignaturePositions(): void {
+        this.signaturePositions = [];
+        this.resourcesToSign.forEach((resource) => {
+            // Check if the resource has a non-empty template with signature positions
+            if (!this.functions.empty(resource.template)) {
+                // Create a temporary array to store formatted signature positions
+                const formatData: SignaturePositionInterface[] = [];
+
+                (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
+                    formatData.push({
+                        positionX: signature.positionX,
+                        positionY: signature.positionY,
+                        sequence: signature.sequence,
+                        page: signature.page,
+                        mainDocument: resource.mainDocument,
+                        resId: resource.resId,
+                        isFromTemplate: true
+                    });
+                });
+
+                // Concatenate the formatted data to the signaturePositions array
+                this.signaturePositions = this.signaturePositions.concat(formatData);
+            }
+        });
+
+        // Call a function to apply the retrieved signature positions to the workflow
+        this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+    }
 }

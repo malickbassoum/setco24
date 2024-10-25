@@ -32,6 +32,7 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Folder\models\FolderModel;
 use Group\models\GroupModel;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
 use Shipping\models\ShippingModel;
@@ -151,6 +152,10 @@ class ResourceListController
                 $order .= "WHEN {$resId} THEN {$key} ";
             }
             $order .= 'END';
+
+            if (!in_array('template_id', $selectData['select'])) {
+                $selectData['select'][] = 'template_id';
+            }
 
             $resources = ResourceListModel::getOnResource([
                 'select'   => $selectData['select'],
@@ -1182,6 +1187,8 @@ class ResourceListController
         ValidatorModel::intVal($args, ['userId']);
         ValidatorModel::boolType($args, ['checkLocked']);
 
+        $templateRepository = new TemplateRepository();
+
         $formattedResources = [];
 
         $resources = $args['resources'];
@@ -1267,6 +1274,12 @@ class ResourceListController
                     );
                 }
                 $formattedResources[$key]['isLocked'] = $isLocked;
+            }
+
+            if (!empty($resource['template_id'])) {
+                $formattedResources[$key]['template'] = $templateRepository->getById($resource['template_id']);
+            } else {
+                $formattedResources[$key]['template'] = null;
             }
 
             if (isset($args['listDisplay'])) {

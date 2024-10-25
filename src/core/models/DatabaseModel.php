@@ -49,14 +49,20 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'value']);
         ValidatorModel::stringType($args, ['id']);
         ValidatorModel::intType($args, ['value']);
+        ValidatorModel::boolType($args, ['isCalled']);
 
-        $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        if (isset($args['isCalled']) && $args['isCalled'] === false) {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, false)";
+        } else {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        }
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row['setval'];
     }
+
 
     /**
      * Database delete an existing sequence

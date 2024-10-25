@@ -5,6 +5,7 @@ export interface SignaturePositionInterface {
     positionY: number;
     mainDocument?: boolean;
     resId?: number;
+    isFromTemplate?: boolean;
 }
 
 export class SignaturePosition implements SignaturePositionInterface {
@@ -14,4 +15,5 @@ export class SignaturePosition implements SignaturePositionInterface {
     positionY: number = null;
     mainDocument?: boolean = false;
     resId?: number = null;
+    isFromTemplate?: boolean = false;
 }

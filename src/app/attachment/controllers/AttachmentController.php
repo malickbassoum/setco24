@@ -27,6 +27,7 @@ use Email\models\EmailModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\ResourceControlController;
 use Resource\controllers\StoreController;
@@ -139,7 +140,8 @@ class AttachmentController
                 'fulltext_result as "fulltextResult"',
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
-                'external_state'
+                'external_state',
+                'template_id'
             ]
         ]);
 
@@ -204,6 +206,15 @@ class AttachmentController
 
         $attachment['canUpdate'] = AttachmentController::canUpdateAttachment(['attachment' => $attachment]);
         $attachment['canDelete'] = AttachmentController::canDeleteAttachment(['attachment' => $attachment]);
+
+
+        if (!empty($attachment['template_id'])) {
+            $templateRepository = new TemplateRepository();
+            $attachment['template'] = $templateRepository->getById($attachment['template_id']);
+        } else {
+            $attachment['template'] = null;
+        }
+        unset($attachment['template_id']);
 
         return $response->withJson($attachment);
     }
@@ -485,6 +496,8 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => 'Query limit is not an integer']);
         }
 
+        $templateRepository = new TemplateRepository();
+
         $excludeAttachmentTypes = ['signed_response', 'summary_sheet'];
 
         $limit = null;
@@ -508,7 +521,8 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
                 'format',
-                'external_state'
+                'external_state',
+                'template_id'
             ],
             'where'   => ['res_id_master = ?', 'status not in (?)', 'attachment_type not in (?)'],
             'data'    => [$args['resId'], ['DEL', 'OBS'], $excludeAttachmentTypes],
@@ -569,6 +583,13 @@ class AttachmentController
             $attachments[$key]['canDelete'] = AttachmentController::canDeleteAttachment([
                 'attachment' => $attachments[$key]
             ]);
+
+            if (!empty($attachment['template_id'])) {
+                $attachments[$key]['template'] = $templateRepository->getById($attachment['template_id']);
+            } else {
+                $attachments[$key]['template'] = null;
+            }
+            unset($attachments[$key]['template_id']);
         }
 
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();

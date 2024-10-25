@@ -60,9 +60,12 @@ class ListInstanceController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $listInstances = ListInstanceModel::get(
-            ['select' => ['*'], 'where' => ['res_id = ?', 'difflist_type = ?'], 'data' => [$args['resId'], 'entity_id']]
-        );
+        $listInstances = ListInstanceModel::get([
+            'select'   => ['*'],
+             'where'   => ['res_id = ?', 'difflist_type = ?'],
+             'data'    => [$args['resId'], 'entity_id'],
+             'orderBy' => ['listinstance_id asc']
+        ]);
         foreach ($listInstances as $key => $value) {
             if ($value['item_type'] == 'entity_id') {
                 $entity = EntityModel::getById(['id' => $value['item_id'], 'select' => ['entity_label', 'entity_id']]);

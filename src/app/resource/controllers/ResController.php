@@ -37,6 +37,7 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -170,7 +171,8 @@ class ResController extends ResourceControlController
             'retention_frozen',
             'binding',
             'external_id',
-            'external_state'
+            'external_state',
+            'template_id'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -215,7 +217,8 @@ class ResController extends ResourceControlController
         $formattedData = [
             'subject'          => $document['subject'],
             'processLimitDate' => $document['process_limit_date'],
-            'priority'         => $document['priority']
+            'priority'         => $document['priority'],
+            'template'         => $document['template_id']
         ];
         if (empty($queryParams['light'])) {
             $formattedData = array_merge($formattedData, [
@@ -231,6 +234,7 @@ class ResController extends ResourceControlController
             ]);
         }
 
+
         $modelFields = IndexingModelFieldModel::get([
             'select' => ['identifier'],
             'where'  => ['model_id = ?'],
@@ -239,7 +243,7 @@ class ResController extends ResourceControlController
         $modelFields = array_column($modelFields, 'identifier');
 
         foreach ($formattedData as $key => $data) {
-            if (!in_array($key, $modelFields)) {
+            if (!in_array($key, $modelFields) && $key !== 'template') {
                 unset($formattedData[$key]);
             }
         }
@@ -285,6 +289,11 @@ class ResController extends ResourceControlController
                 'where'  => ['res_id = ?', 'mode = ?'],
                 'data'   => [$args['resId'], 'recipient']
             ]);
+        }
+
+        if (!empty($formattedData['template'])) {
+            $templateRepository = new TemplateRepository();
+            $formattedData['template'] = $templateRepository->getById($formattedData['template']);
         }
 
         if (empty($queryParams['light'])) {
