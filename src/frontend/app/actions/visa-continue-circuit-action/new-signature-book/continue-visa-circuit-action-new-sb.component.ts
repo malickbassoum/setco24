@@ -1,31 +1,31 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-import { NotificationService } from '@service/notification/notification.service';
+import {Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit} from '@angular/core';
+import {TranslateService} from '@ngx-translate/core';
+import {NotificationService} from '@service/notification/notification.service';
 import {
     MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
     MatLegacyDialogRef as MatDialogRef,
 } from '@angular/material/legacy-dialog';
-import { HttpClient } from '@angular/common/http';
-import { NoteEditorComponent } from '../../../notes/note-editor.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
-import { Subscription, of } from 'rxjs';
-import { FunctionsService } from '@service/functions.service';
-import { VisaWorkflowComponent } from '../../../visa/visa-workflow.component';
-import { PluginManagerService } from '@service/plugin-manager.service';
-import { AuthService } from '@service/auth.service';
-import { HeaderService } from '@service/header.service';
-import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
-import { ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface } from "@models/actions.model";
-import { MatSidenav } from "@angular/material/sidenav";
-import { Attachment } from "@models/attachment.model";
-import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
-import { StripTagsPipe } from 'ngx-pipes';
-import { Router } from '@angular/router';
-import { PrivilegeService } from "@service/privileges.service";
-import { UserStampInterface } from '@models/user-stamp.model';
-import { UserWorkflowInterface } from '@models/user-workflow.model';
-import { SignaturePositionInterface } from '@models/signature-position.model';
-import { ScrollableDirective } from '@directives/scrollable.directive';
+import {HttpClient} from '@angular/common/http';
+import {NoteEditorComponent} from '../../../notes/note-editor.component';
+import {tap, finalize, catchError} from 'rxjs/operators';
+import {Subscription, of} from 'rxjs';
+import {FunctionsService} from '@service/functions.service';
+import {VisaWorkflowComponent} from '../../../visa/visa-workflow.component';
+import {PluginManagerService} from '@service/plugin-manager.service';
+import {AuthService} from '@service/auth.service';
+import {HeaderService} from '@service/header.service';
+import {SignatureBookService} from '@appRoot/signatureBook/signature-book.service';
+import {ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface} from "@models/actions.model";
+import {MatSidenav} from "@angular/material/sidenav";
+import {Attachment} from "@models/attachment.model";
+import {MaarchPluginFortifyInterface, WorkflowItemsInterface} from '@models/maarch-plugin-fortify-model';
+import {StripTagsPipe} from 'ngx-pipes';
+import {Router} from '@angular/router';
+import {PrivilegeService} from "@service/privileges.service";
+import {UserStampInterface} from '@models/user-stamp.model';
+import {UserWorkflowInterface} from '@models/user-workflow.model';
+import {SignaturePositionInterface} from '@models/signature-position.model';
+import {ScrollableDirective} from '@directives/scrollable.directive';
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -33,11 +33,11 @@ import { ScrollableDirective } from '@directives/scrollable.directive';
     providers: [StripTagsPipe]
 })
 export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy, AfterViewInit {
-    @ViewChild('myPlugin', { read: ViewContainerRef, static: false }) myPlugin: ViewContainerRef;
-    @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
-    @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
-    @ViewChild('snav2', { static: false }) public snav2: MatSidenav;
-    @ViewChild('scrollableDirective', { static: false }) scrollableDirective: ScrollableDirective;
+    @ViewChild('myPlugin', {read: ViewContainerRef, static: false}) myPlugin: ViewContainerRef;
+    @ViewChild('noteEditor', {static: false}) noteEditor: NoteEditorComponent;
+    @ViewChild('appVisaWorkflow', {static: false}) appVisaWorkflow: VisaWorkflowComponent;
+    @ViewChild('snav2', {static: false}) public snav2: MatSidenav;
+    @ViewChild('scrollableDirective', {static: false}) scrollableDirective: ScrollableDirective;
 
     subscription: Subscription;
 
@@ -57,7 +57,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     noteExpanded: boolean = false;
 
-    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
+    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = {currentUserIndex: 0, items: []};
 
     isEmptyWorkflow: boolean = false;
 
@@ -88,7 +88,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         private headerService: HeaderService,
         private router: Router,
         private privilegeService: PrivilegeService,
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
@@ -98,7 +99,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
             }
             this.data = {
-                ... this.data,
+                ...this.data,
                 resource: {
                     docsToSign: this.signatureBookService.selectedResources
                 }
@@ -130,15 +131,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.http
                 .post(
                     '../rest/resourcesList/users/' +
-                        this.data.userId +
-                        '/groups/' +
-                        this.data.groupId +
-                        '/baskets/' +
-                        this.data.basketId +
-                        '/actions/' +
-                        this.data.action.id +
-                        `/checkContinueVisaCircuit?applyStampEnabled=${this.parameters.stampSelection}`,
-                    { resources: this.data.resIds }
+                    this.data.userId +
+                    '/groups/' +
+                    this.data.groupId +
+                    '/baskets/' +
+                    this.data.basketId +
+                    '/actions/' +
+                    this.data.action.id +
+                    `/checkContinueVisaCircuit?applyStampEnabled=${this.parameters.stampSelection}`,
+                    {resources: this.data.resIds}
                 )
                 .pipe(
                     tap((data: any) => {
@@ -148,7 +149,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                         if (!this.functions.empty(data.resourcesInformations.error)) {
                             this.resourcesErrors = data.resourcesInformations.error;
-                            if (this.parameters.stampSelection && this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable').length > 0) {
+                            if (this.parameters.stampSelection && this.resourcesErrors.filter((error: {
+                                reason: string
+                            }) => error.reason === 'noSignaturePositionsAvailable').length > 0) {
                                 for (let i = this.resourcesErrors.length - 1; i >= 0; i--) {
                                     const error: { reason: string, res_id: number } = this.resourcesErrors[i];
                                     if (error.reason === 'noSignaturePositionsAvailable' && this.data.resource.docsToSign.find((res: Attachment) => res.resId === error.res_id)?.stamps?.length > 0) {
@@ -157,11 +160,17 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                                 }
                             }
 
-                            this.noSignaturePositionsAvailableErrors = this.resourcesErrors.filter((error: { reason: string }) => error.reason === 'noSignaturePositionsAvailable');
+                            this.noSignaturePositionsAvailableErrors = this.resourcesErrors.filter((error: {
+                                reason: string
+                            }) => error.reason === 'noSignaturePositionsAvailable');
 
-                            this.noResourceToProcess = this.resourcesErrors.filter((error: { reason: string }) => error.reason !== 'noSignaturePositionsAvailable').length === this.data.resIds.length;
+                            this.noResourceToProcess = this.resourcesErrors.filter((error: {
+                                reason: string
+                            }) => error.reason !== 'noSignaturePositionsAvailable').length === this.data.resIds.length;
 
-                            const ignoredResources: number[] = this.resourcesErrors.filter((error: { reason: string}) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
+                            const ignoredResources: number[] = this.resourcesErrors.filter((error: {
+                                reason: string
+                            }) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
                         }
                         if (data.resourcesInformations.success) {
@@ -200,7 +209,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     async onSubmit(): Promise<void> {
         this.loading = true;
         const realResSelected: number[] = this.data.resIds.filter(
-            (resId: any) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
+            (resId: any) => this.resourcesErrors.filter((error) => error.reason !== "noSignaturePositionsAvailable").map((resErr) => resErr.res_id).indexOf(resId) === -1
         );
         this.noteExpanded = true;
         this.signatureBookService.config.url = this.signatureBookService.config.url?.replace(/\/$/, '')
@@ -227,16 +236,16 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     })
                 ).subscribe();
         } else {
-            this.loading  = false;
+            this.loading = false;
             this.noteExpanded = false;
         }
     }
 
     executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null): void {
-        const dataToSend : ContinueVisaCircuitDataToSendInterface = {
-            resources : realResSelected,
+        const dataToSend: ContinueVisaCircuitDataToSendInterface = {
+            resources: realResSelected,
             note: this.noteEditor.getNote(),
-            data: { ...objToSend, digitalCertificate: this.parameters.digitalCertificate },
+            data: {...objToSend, digitalCertificate: this.parameters.digitalCertificate},
         };
         this.http
             .put(this.data.processActionRoute, dataToSend)
@@ -330,7 +339,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     canHadStampSignature(): boolean {
-        if (this.visaWorkflow.items.length > 0){
+        if (this.visaWorkflow.items.length > 0) {
             return (
                 this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign' ||
                 (this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'visa' && !this.atLeastOneDocumentHasDigitalSignature())
@@ -368,14 +377,14 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     isNotValidAction(): boolean {
-        return  this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
-                this.data.resource.docsToSign?.length === 0 ||
-                (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
-                (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
-                (   this.parameters.stampSelection &&
-                    this.noSignaturePositionsAvailableErrors.length > 0 &&
-                    this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length
-                );
+        return this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
+            this.data.resource.docsToSign?.length === 0 ||
+            (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
+            (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
+            (this.parameters.stampSelection &&
+                this.noSignaturePositionsAvailableErrors.length > 0 &&
+                this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length
+            );
     }
 
     ngOnDestroy(): void {
@@ -444,7 +453,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             if (!this.functions.empty(stamp)) {
                                 const base64: string = await this.signatureBookService.getSignatureContent(this.selectedStamp.contentUrl);
 
-                                const imageDimensions: { height: number, width: number } = await this.functions.getImageSizeFromBlob(base64);
+                                const imageDimensions: {
+                                    height: number,
+                                    width: number
+                                } = await this.functions.getImageSizeFromBlob(base64);
 
                                 item.stamps = [{
                                     base64Url: base64,
