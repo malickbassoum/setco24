@@ -1,31 +1,31 @@
-import {Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit} from '@angular/core';
-import {TranslateService} from '@ngx-translate/core';
-import {NotificationService} from '@service/notification/notification.service';
+import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { NotificationService } from '@service/notification/notification.service';
 import {
     MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
     MatLegacyDialogRef as MatDialogRef,
 } from '@angular/material/legacy-dialog';
-import {HttpClient} from '@angular/common/http';
-import {NoteEditorComponent} from '../../../notes/note-editor.component';
-import {tap, finalize, catchError} from 'rxjs/operators';
-import {Subscription, of} from 'rxjs';
-import {FunctionsService} from '@service/functions.service';
-import {VisaWorkflowComponent} from '../../../visa/visa-workflow.component';
-import {PluginManagerService} from '@service/plugin-manager.service';
-import {AuthService} from '@service/auth.service';
-import {HeaderService} from '@service/header.service';
-import {SignatureBookService} from '@appRoot/signatureBook/signature-book.service';
-import {ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface} from "@models/actions.model";
-import {MatSidenav} from "@angular/material/sidenav";
-import {Attachment} from "@models/attachment.model";
-import {MaarchPluginFortifyInterface, WorkflowItemsInterface} from '@models/maarch-plugin-fortify-model';
-import {StripTagsPipe} from 'ngx-pipes';
-import {Router} from '@angular/router';
-import {PrivilegeService} from "@service/privileges.service";
-import {UserStampInterface} from '@models/user-stamp.model';
-import {UserWorkflowInterface} from '@models/user-workflow.model';
-import {SignaturePositionInterface} from '@models/signature-position.model';
-import {ScrollableDirective} from '@directives/scrollable.directive';
+import { HttpClient } from '@angular/common/http';
+import { NoteEditorComponent } from '../../../notes/note-editor.component';
+import { tap, finalize, catchError } from 'rxjs/operators';
+import { Subscription, of } from 'rxjs';
+import { FunctionsService } from '@service/functions.service';
+import { VisaWorkflowComponent } from '../../../visa/visa-workflow.component';
+import { PluginManagerService } from '@service/plugin-manager.service';
+import { AuthService } from '@service/auth.service';
+import { HeaderService } from '@service/header.service';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface } from "@models/actions.model";
+import { MatSidenav } from "@angular/material/sidenav";
+import { Attachment } from "@models/attachment.model";
+import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
+import { StripTagsPipe } from 'ngx-pipes';
+import { Router } from '@angular/router';
+import { PrivilegeService } from "@service/privileges.service";
+import { UserStampInterface } from '@models/user-stamp.model';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { ScrollableDirective } from '@directives/scrollable.directive';
 
 @Component({
     templateUrl: 'continue-visa-circuit-action-new-sb.component.html',
@@ -33,11 +33,11 @@ import {ScrollableDirective} from '@directives/scrollable.directive';
     providers: [StripTagsPipe]
 })
 export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestroy, AfterViewInit {
-    @ViewChild('myPlugin', {read: ViewContainerRef, static: false}) myPlugin: ViewContainerRef;
-    @ViewChild('noteEditor', {static: false}) noteEditor: NoteEditorComponent;
-    @ViewChild('appVisaWorkflow', {static: false}) appVisaWorkflow: VisaWorkflowComponent;
-    @ViewChild('snav2', {static: false}) public snav2: MatSidenav;
-    @ViewChild('scrollableDirective', {static: false}) scrollableDirective: ScrollableDirective;
+    @ViewChild('myPlugin', { read: ViewContainerRef, static: false }) myPlugin: ViewContainerRef;
+    @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
+    @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
+    @ViewChild('snav2', { static: false }) public snav2: MatSidenav;
+    @ViewChild('scrollableDirective', { static: false }) scrollableDirective: ScrollableDirective;
 
     subscription: Subscription;
 
@@ -57,7 +57,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     noteExpanded: boolean = false;
 
-    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = {currentUserIndex: 0, items: []};
+    visaWorkflow: { currentUserIndex: number, items: WorkflowItemsInterface[] } = { currentUserIndex: 0, items: [] };
 
     isEmptyWorkflow: boolean = false;
 
@@ -139,7 +139,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     '/actions/' +
                     this.data.action.id +
                     `/checkContinueVisaCircuit?applyStampEnabled=${this.parameters.stampSelection}`,
-                    {resources: this.data.resIds}
+                    { resources: this.data.resIds }
                 )
                 .pipe(
                     tap((data: any) => {
@@ -208,9 +208,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     async onSubmit(): Promise<void> {
         this.loading = true;
-        const realResSelected: number[] = this.data.resIds.filter(
-            (resId: any) => this.resourcesErrors.filter((error) => error.reason !== "noSignaturePositionsAvailable").map((resErr) => resErr.res_id).indexOf(resId) === -1
-        );
+        const realResSelected: number[] = this.data.resIds
+            .filter(
+                (resId: any) => this.resourcesErrors
+                    .filter((error) => error.reason !== "noSignaturePositionsAvailable")
+                    .map((resErr) => resErr.res_id).indexOf(resId) === -1
+            );
         this.noteExpanded = true;
         this.signatureBookService.config.url = this.signatureBookService.config.url?.replace(/\/$/, '')
         this.componentInstance = await this.pluginManagerService.initPlugin(
@@ -245,7 +248,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         const dataToSend: ContinueVisaCircuitDataToSendInterface = {
             resources: realResSelected,
             note: this.noteEditor.getNote(),
-            data: {...objToSend, digitalCertificate: this.parameters.digitalCertificate},
+            data: { ...objToSend, digitalCertificate: this.parameters.digitalCertificate },
         };
         this.http
             .put(this.data.processActionRoute, dataToSend)
