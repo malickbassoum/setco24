@@ -485,10 +485,13 @@ class IxbusController
     public static function retrieveSignedMails(array $idsToRetrieve, string $version): array
     {
         foreach ($idsToRetrieve[$version] as $resId => $value) {
-            $instanceId = $value['external_id']['signatureBookIxbusInstanceId'] ?? null;
+            $externalId = json_decode($value['external_id'], true);
+            $signatureBookId = (string)$externalId['signatureBookId'];
+
+            $instanceId = $value['signatureBookIxbusInstanceId'] ?? null;
             $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
 
-            $folderData = IxbusController::getDossier($config, (string)$value['external_id']);
+            $folderData = IxbusController::getDossier($config, $signatureBookId);
 
             if (!empty($folderData['error'])) {
                 LogsController::add([
@@ -511,10 +514,10 @@ class IxbusController
                     try {
                         $type = $version == 'resLetterbox' ? 'resource' : 'attachment';
                         $title = $version == 'resLetterbox' ? $value['subject'] : $value['title'];
-                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $value['external_id']);
+                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $signatureBookId);
                     } catch (Throwable $th) {
                         $info = "[SCRIPT] Failed to remove document link: MaarchCourrier docId {$value['res_id']}, "
-                            . "document type $type, parapheur docId {$value['external_id']}";
+                            . "document type $type, parapheur docId $signatureBookId";
                         LogsController::add([
                             'isTech'    => true,
                             'moduleId'  => $GLOBALS['moduleId'],

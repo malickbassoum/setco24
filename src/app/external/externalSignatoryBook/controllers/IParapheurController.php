@@ -401,6 +401,9 @@ class IParapheurController
         $version = $aArgs['version'];
         $aArgs['idsToRetrieve']['error'] = [$version => []];
         foreach ($aArgs['idsToRetrieve'][$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+
             if (!empty($value['external_id'])) {
                 $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
                 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
