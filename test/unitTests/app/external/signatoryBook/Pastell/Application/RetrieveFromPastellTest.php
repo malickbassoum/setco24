@@ -77,7 +77,7 @@ class RetrieveFromPastellTest extends TestCase
             12 => [
                 'res_id'      => 12,
                 'subject'     => 'Breaking News : Superman is alive - Phpunit',
-                'external_id' => ['signatureBookId' => 'blabla']
+                'external_id' => "['signatureBookId' => 'blabla']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -104,7 +104,7 @@ class RetrieveFromPastellTest extends TestCase
             12 => [
                 'res_id'      => 12,
                 'title'       => 'Breaking News : Superman is alive - Phpunit PJ',
-                'external_id' => ['signatureBookId' => 'blabla']
+                'external_id' => "['signatureBookId' => 'blabla']"
             ]
         ];
         $documentType = 'noVersion';
@@ -133,11 +133,11 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             12 => [
                 'res_id'      => 12,
-                'external_id' => ['signatureBookId' => 'blabla']
+                'external_id' => "['signatureBookId' => 'blabla']"
             ],
             42 => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -148,7 +148,7 @@ class RetrieveFromPastellTest extends TestCase
             [
                 42 => [
                     'res_id'      => 42,
-                    'external_id' => ['signatureBookId' => 'djqfdh'],
+                    'external_id' => "['signatureBookId' => 'djqfdh']",
                     'status'      => 'validated',
                     'format'      => 'pdf',
                     'encodedFile' => 'toto'
@@ -178,15 +178,15 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             12  => [
                 'res_id'      => 12,
-                'external_id' => ['signatureBookId' => 'bloblo']
+                'external_id' => "['signatureBookId' => 'bloblo']"
             ],
             42  => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ],
             152 => [
                 'res_id'      => 152,
-                'external_id' => ['signatureBookId' => 'chuchu']
+                'external_id' => "['signatureBookId' => 'chuchu']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -197,19 +197,19 @@ class RetrieveFromPastellTest extends TestCase
             [
                 12  => [
                     'res_id'      => 12,
-                    'external_id' => ['signatureBookId' => 'bloblo'],
+                    'external_id' => "['signatureBookId' => 'bloblo']",
                     'status'      => 'waiting',
                 ],
                 42  => [
                     'res_id'      => 42,
-                    'external_id' => ['signatureBookId' => 'djqfdh'],
+                    'external_id' => "['signatureBookId' => 'djqfdh']",
                     'status'      => 'validated',
                     'format'      => 'pdf',
                     'encodedFile' => 'toto'
                 ],
                 152 => [
                     'res_id'      => 152,
-                    'external_id' => ['signatureBookId' => 'chuchu'],
+                    'external_id' => "['signatureBookId' => 'chuchu']",
                     'status'      => 'refused',
                     'content'     => 'Un nom : une note'
                 ]
@@ -230,11 +230,11 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             420 => [
                 'res_id'      => 420,
-                'external_id' => ['signatureBookId' => 'testKO']
+                'external_id' => "['signatureBookId' => 'testKO']"
             ],
             42  => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -246,7 +246,7 @@ class RetrieveFromPastellTest extends TestCase
                 'success' => [
                     42 => [
                         'res_id'      => 42,
-                        'external_id' => ['signatureBookId' => 'djqfdh'],
+                        'external_id' => "['signatureBookId' => 'djqfdh']",
                         'status'      => 'validated',
                         'format'      => 'pdf',
                         'encodedFile' => 'toto'
@@ -272,11 +272,11 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             420 => [
                 'res_id'      => 420,
-                'external_id' => ['signatureBookId' => 'testKO']
+                'external_id' => "['signatureBookId' => 'testKO']"
             ],
             42  => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -288,7 +288,7 @@ class RetrieveFromPastellTest extends TestCase
                 'success' => [
                     42 => [
                         'res_id'      => 42,
-                        'external_id' => ['signatureBookId' => 'djqfdh'],
+                        'external_id' => "['signatureBookId' => 'djqfdh']",
                         'status'      => 'validated',
                         'format'      => 'pdf',
                         'encodedFile' => 'toto'
@@ -324,11 +324,11 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             420 => [
                 'res_id'      => 420,
-                'external_id' => ['signatureBookId' => 'testKO']
+                'external_id' => "['signatureBookId' => 'testKO']"
             ],
             42  => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -356,12 +356,12 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             43 => [
                 'res_id'        => 43,
-                'external_id' => ['signatureBookId' => 'testKO'],
+                'external_id' => "['signatureBookId' => 'testKO']",
                 'res_id_master' => 420
             ],
             40 => [
                 'res_id'        => 40,
-                'external_id' => ['signatureBookId' => 'djqfdh'],
+                'external_id' => "['signatureBookId' => 'djqfdh']",
                 'res_id_master' => 42
             ]
         ];
@@ -375,7 +375,7 @@ class RetrieveFromPastellTest extends TestCase
                 'success' => [
                     40 => [
                         'res_id'        => 40,
-                        'external_id' => ['signatureBookId' => 'djqfdh'],
+                        'external_id' => "['signatureBookId' => 'djqfdh']",
                         'res_id_master' => 42,
                         'status'        => 'validated',
                         'format'        => 'pdf',
@@ -402,7 +402,7 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             42 => [
                 'res_id'      => 42,
-                'external_id' => ['signatureBookId' => 'djqfdh'],
+                'external_id' => "['signatureBookId' => 'djqfdh']",
                 'status'      => 'validated'
             ]
         ];
@@ -428,7 +428,7 @@ class RetrieveFromPastellTest extends TestCase
         $idsToRetrieve = [
             41 => [
                 'res_id'      => 41,
-                'external_id' => ['signatureBookId' => 'djqfdh']
+                'external_id' => "['signatureBookId' => 'djqfdh']"
             ]
         ];
         $documentType = 'resLetterbox';
@@ -440,7 +440,7 @@ class RetrieveFromPastellTest extends TestCase
                 'success' => [
                     41 => [
                         'res_id'      => 41,
-                        'external_id' => ['signatureBookId' => 'djqfdh'],
+                        'external_id' => "['signatureBookId' => 'djqfdh']",
                         'status'      => 'validated',
                         'format'      => 'pdf',
                         'encodedFile' => 'toto',
