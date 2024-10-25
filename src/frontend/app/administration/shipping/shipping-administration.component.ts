@@ -22,7 +22,7 @@ export class ShippingAdministrationComponent implements OnInit {
     loading: boolean = false;
     creationMode: boolean = true;
 
-    shipping: any = {
+    shipping: ShipingInterface = {
         label: '',
         description: '',
         options: {
@@ -145,7 +145,7 @@ export class ShippingAdministrationComponent implements OnInit {
     onSubmit() {
         this.loading = true;
         if (this.creationMode) {
-            this.http.post('../rest/administration/shippings', this.shipping).pipe(
+            this.http.post('../rest/administration/shippings', this.getShipping()).pipe(
                 tap(() => {
                     this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                     this.notify.success(this.translate.instant('lang.shippingAdded'));
@@ -157,7 +157,7 @@ export class ShippingAdministrationComponent implements OnInit {
                 })
             ).subscribe();
         } else {
-            this.http.put('../rest/administration/shippings/' + this.shipping.id, this.shipping).pipe(
+            this.http.put('../rest/administration/shippings/' + this.shipping.id, this.getShipping()).pipe(
                 tap(() => {
                     this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                     this.notify.success(this.translate.instant('lang.shippingUpdated'));
@@ -199,4 +199,23 @@ export class ShippingAdministrationComponent implements OnInit {
             }
         }
     }
+
+    getShipping(): ShipingInterface {
+        /**
+         * 'envelopeWindowsType' option used only for simple send mode
+         */
+        this.changeSendMode(this.shipping.options.sendMode, 'envelopeWindowsType');
+        return this.shipping;
+    }
+}
+
+export interface ShipingInterface {
+    id?: number;
+    label: string;
+    description: string;
+    options: { shapingOptions: string[], sendMode: string };
+    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number };
+    account: { id: string, password: string };
+    entities: any[];
+    subscribed?: boolean;
 }

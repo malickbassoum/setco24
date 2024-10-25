@@ -46,7 +46,8 @@
                                 </div>
                                 <mat-list role="list">
                                     <mat-list-item role="listitem" *ngFor="let option of shapingOptions">
-                                        <mat-slide-toggle color="primary"
+                                        <mat-slide-toggle *ngIf="option !== 'envelopeWindowsType' || (option === 'envelopeWindowsType' && ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(shipping.options.sendMode) === -1)"
+                                            color="primary"
                                             [name]="option"
                                             [checked]="shipping.options.shapingOptions.indexOf(option) > -1"
                                             [disabled]="option === 'envelopeWindowsType' && ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(shipping.options.sendMode) > -1"
@@ -65,7 +66,7 @@
                                     <mat-radio-button *ngFor="let mode of sendModes"
                                         [name]="mode"
                                         [value]="mode" color="primary"
-                                        (change)="changeSendMode(mode, 'envelopeWindowsType')">
+                                        >
                                         {{'lang.maileva_' + mode | translate}}
                                     </mat-radio-button>
                                 </mat-radio-group>
