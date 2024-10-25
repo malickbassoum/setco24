@@ -1826,26 +1826,24 @@ class PreProcessActionController
                             $warningInfo['hasDigitalSignature'] = true;
                             $resourcesInformations['warning'][] = $warningInfo;
                         }
-                        if (!$warningInfo['hasDigitalSignature']) {
-                            $isAttachmentSignable = $attachment->isSignable();
-                            if ($isAttachmentSignable) {
-                                if (
-                                    (empty($attachment->getSignaturePositions())
+                        $isAttachmentSignable = $attachment->isSignable();
+                        if ($isAttachmentSignable) {
+                            if (
+                                (empty($attachment->getSignaturePositions())
                                     || !isset(
                                         $attachment->getSignaturePositions()[$currentUserSequence->getSequence()]
                                     )
-                                        || $currentUserSequence->getSequence() !=
-                                        $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
-                                        )]['sequence']
-                                    )
-                                    && $applyStampEnabled == 'true'
-                                ) {
-                                    $resourcesInformations['error'][] = [
-                                        'alt_identifier' => $attachment->getChrono(),
-                                        'res_id'         => $attachment->getResId(),
-                                        'reason'         => 'noSignaturePositionsAvailable'
-                                    ];
-                                }
+                                    || $currentUserSequence->getSequence() !=
+                                    $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
+                                    )]['sequence']
+                                )
+                                && $applyStampEnabled == 'true'
+                            ) {
+                                $resourcesInformations['error'][] = [
+                                    'alt_identifier' => $attachment->getChrono(),
+                                    'res_id'         => $attachment->getResId(),
+                                    'reason'         => 'noSignaturePositionsAvailable'
+                                ];
                             }
                         }
                     }
