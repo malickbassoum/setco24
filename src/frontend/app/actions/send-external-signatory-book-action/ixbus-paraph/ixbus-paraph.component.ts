@@ -74,6 +74,7 @@ export class IxbusParaphComponent implements OnInit {
             this.selectInstance.setValue(this.instances[0].id);
             this.ixbusDatas.instanceId = this.selectInstance.value
             await this.getNaturesByInstance(this.selectInstance.value);
+            this.ixbusDatas.nature = this.selectNature.value;
             this.changeModel(this.selectNature.value);
         } else if (!this.functions.empty(this.additionalsInfos.ixbus?.natures)) {
             this.natures = this.additionalsInfos.ixbus.natures.map((element: { identifiant: string, nom: string }) => ({
