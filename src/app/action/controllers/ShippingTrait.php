@@ -411,9 +411,9 @@ trait ShippingTrait
                         $errors[] = "Maileva recipient creation failed for resource {$resId}";
                         continue 2;
                     }
-                    $contact['recipientId'] = $createRecipient['response']['id'];
+                    $contact['recipientId'] = $createRecipient['response']['id'] ?? null;
                     $contact['acknowledgement_of_receipt_url'] =
-                        $createRecipient['response']['acknowledgement_of_receipt_url'];
+                        $createRecipient['response']['acknowledgement_of_receipt_url'] ?? null;
                     $recipients[] = $contact;
                 }
             }
