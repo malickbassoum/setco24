@@ -411,9 +411,9 @@ trait ShippingTrait
                         $errors[] = "Maileva recipient creation failed for resource {$resId}";
                         continue 2;
                     }
-                    $contact['recipientId'] = $createRecipient['response']['id'];
+                    $contact['recipientId'] = $createRecipient['response']['id'] ?? null;
                     $contact['acknowledgement_of_receipt_url'] =
-                        $createRecipient['response']['acknowledgement_of_receipt_url'];
+                        $createRecipient['response']['acknowledgement_of_receipt_url'] ?? null;
                     $recipients[] = $contact;
                 }
             }
@@ -430,10 +430,17 @@ trait ShippingTrait
                 'optional_address_sheet' => in_array(
                     'addressPage',
                     $shippingTemplate['options']['shapingOptions']
-                )
+                ),
+                'envelope_windows_type'  => in_array(
+                    'envelopeWindowsType',
+                    $shippingTemplate['options']['shapingOptions']
+                ),
             ];
             if (!$isRegisteredMail) {
                 $body['postage_type'] = strtoupper($shippingTemplate['options']['sendMode']);
+            }
+            if ($body['envelope_windows_type']) {
+                $body['envelope_windows_type'] = 'DOUBLE';
             }
             $setOptions = CurlModel::exec([
                 'url'        => "{$mailevaConfig['uri']}/{$urlComplement}/sendings/{$sendingId}",

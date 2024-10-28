@@ -22,7 +22,7 @@ export class ShippingAdministrationComponent implements OnInit {
     loading: boolean = false;
     creationMode: boolean = true;
 
-    shipping: any = {
+    shipping: ShipingInterface = {
         label: '',
         description: '',
         options: {
@@ -49,6 +49,7 @@ export class ShippingAdministrationComponent implements OnInit {
         'color',
         'duplexPrinting',
         'addressPage',
+        'envelopeWindowsType',
     ];
 
     sendModes: string[] = [
@@ -90,8 +91,8 @@ export class ShippingAdministrationComponent implements OnInit {
 
                 this.creationMode = true;
 
-                this.http.get('../rest/administration/shippings/new')
-                    .subscribe((data: any) => {
+                this.http.get('../rest/administration/shippings/new').pipe(
+                    tap((data: any) => {
                         this.entities = data['entities'].map(
                             (item: any) => ({
                                 ...item,
@@ -102,27 +103,32 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.initEntitiesTree(this.entities);
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                         this.loading = false;
-                    }, (err) => {
-                        this.notify.handleErrors(err);
-                    });
-
-                this.loading = false;
-
+                    }),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        this.loading = false;
+                        return of(false);
+                    })
+                ).subscribe()
             } else {
                 this.headerService.setHeader(this.translate.instant('lang.shippingModification'));
                 this.creationMode = false;
 
-                this.http.get('../rest/administration/shippings/' + params['id'])
-                    .subscribe((data: any) => {
+                this.http.get('../rest/administration/shippings/' + params['id']).pipe(
+                    tap((data: any) => {
                         this.shipping = data['shipping'];
                         this.entities = data['entities'];
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                         this.loading = false;
-                    }, (err) => {
-                        this.notify.handleErrors(err);
-                    });
+                    }),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        this.loading = false;
+                        return of(false);
+                    })
+                ).subscribe();
 
             }
         });
@@ -139,23 +145,29 @@ export class ShippingAdministrationComponent implements OnInit {
     onSubmit() {
         this.loading = true;
         if (this.creationMode) {
-            this.http.post('../rest/administration/shippings', this.shipping)
-                .subscribe(() => {
+            this.http.post('../rest/administration/shippings', this.getShipping()).pipe(
+                tap(() => {
                     this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                     this.notify.success(this.translate.instant('lang.shippingAdded'));
                     this.router.navigate(['/administration/shippings']);
-                }, (err) => {
-                    this.notify.handleErrors(err);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         } else {
-            this.http.put('../rest/administration/shippings/' + this.shipping.id, this.shipping)
-                .subscribe(() => {
+            this.http.put('../rest/administration/shippings/' + this.shipping.id, this.getShipping()).pipe(
+                tap(() => {
                     this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                     this.notify.success(this.translate.instant('lang.shippingUpdated'));
                     this.router.navigate(['/administration/shippings']);
-                }, (err) => {
-                    this.notify.handleErrors(err);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         }
         this.loading = false;
     }
@@ -178,4 +190,32 @@ export class ShippingAdministrationComponent implements OnInit {
         this.entities = JSON.parse(JSON.stringify(this.entitiesClone));
         this.initEntitiesTree(this.entities);
     }
+
+    changeSendMode(mode: string, option: string): void {
+        if (['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(mode) > -1) {
+            const index = this.shipping.options.shapingOptions.indexOf(option);
+            if (index !== -1) {
+                this.shipping.options.shapingOptions.splice(index, 1);
+            }
+        }
+    }
+
+    getShipping(): ShipingInterface {
+        /**
+         * 'envelopeWindowsType' option used only for simple send mode
+         */
+        this.changeSendMode(this.shipping.options.sendMode, 'envelopeWindowsType');
+        return this.shipping;
+    }
+}
+
+export interface ShipingInterface {
+    id?: number;
+    label: string;
+    description: string;
+    options: { shapingOptions: string[], sendMode: string };
+    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number };
+    account: { id: string, password: string };
+    entities: any[];
+    subscribed?: boolean;
 }
