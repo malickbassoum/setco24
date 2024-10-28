@@ -488,7 +488,7 @@ class IxbusController
             $externalId = json_decode($value['external_id'], true);
             $signatureBookId = (string)$externalId['signatureBookId'];
 
-            $instanceId = $value['signatureBookIxbusInstanceId'] ?? null;
+            $instanceId = $externalId['signatureBookIxbusInstanceId'] ?? null;
             $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
 
             $folderData = IxbusController::getDossier($config, $signatureBookId);
