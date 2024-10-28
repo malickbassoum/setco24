@@ -102,7 +102,7 @@ class RetrieveConfig
                 $config = array_values($config)[0];
             } else {
                 $config = $config->getInstances()[0];
-            }   
+            }
         }
 
         return $config;
