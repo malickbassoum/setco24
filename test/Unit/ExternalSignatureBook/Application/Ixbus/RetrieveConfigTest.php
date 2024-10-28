@@ -121,25 +121,18 @@ class RetrieveConfigTest extends TestCase
         $this->assertIsBool($config->getInstances()[0]->isOptionSendOfficeDocument());
     }
 
-    public function testCannotGetConfigFromAnInstanceWithNullAsParameter(): void
+    public function testGetFirstInstanceConfigWithNewXmlFormatWhenInstanceIdIsNull(): void
     {
         $config = $this->retrieveConfig->getByInstance(null);
 
         $this->assertNotEmpty($config);
-        $this->assertInstanceOf(IxbusConfigInterface::class, $config);
+        $this->assertInstanceOf(IxbusInstanceConfig::class, $config);
 
         $this->assertNotEmpty($config->getId());
-        $this->assertEmpty($config->getTokenAPI());
-        $this->assertEmpty($config->getUrl());
+        $this->assertNotEmpty($config->getLabel());
+        $this->assertNotEmpty($config->getTokenAPI());
+        $this->assertNotEmpty($config->getUrl());
         $this->assertIsBool($config->isOptionSendOfficeDocument());
-        $this->assertNotEmpty($config->getInstances());
-
-        $this->assertGreaterThan(0, $config->getInstances());
-        $this->assertNotEmpty($config->getInstances()[0]->getId());
-        $this->assertNotEmpty($config->getInstances()[0]->getLabel());
-        $this->assertNotEmpty($config->getInstances()[0]->getTokenAPI());
-        $this->assertNotEmpty($config->getInstances()[0]->getUrl());
-        $this->assertIsBool($config->getInstances()[0]->isOptionSendOfficeDocument());
     }
 
     public function testCanGetConfigFromAnInstanceExpectCommonConfig(): void
