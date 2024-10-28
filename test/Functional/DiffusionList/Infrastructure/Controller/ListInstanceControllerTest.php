@@ -4,6 +4,7 @@ namespace DiffusionList\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
 use Convert\models\AdrModel;
+use Entity\controllers\ListInstanceController;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use SrcCore\http\Response;
@@ -91,7 +92,52 @@ class ListInstanceControllerTest extends CourrierTestCase
 
     public function testCreateVisaCircuitWithPositionsOnMainResource(): void
     {
-
+        $listinstanceController = new ListInstanceController();
+        $this->body = [
+            'resources' => [
+                [
+                    'resId'         => $this->mainResourceId,
+                    'listInstances' => [
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0,
+                            'signaturePositions'  => [
+                                [
+                                    'mainDocument' => true,
+                                    'page'         => 1,
+                                    'positionX'    => 13.5,
+                                    'positionY'    => 65.77086280056577,
+                                    'resId'        => $this->mainResourceId,
+                                    'sequence'     => 0
+                                ]
+                            ]
+                        ],
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0,
+                            'signaturePositions'  => [
+                                [
+                                    'mainDocument' => true,
+                                    'page'         => 1,
+                                    'positionX'    => 55.1,
+                                    'positionY'    => 75.60113154172561,
+                                    'resId'        => $this->mainResourceId,
+                                    'sequence'     => 1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ];
     }
 
     public function testCreateVisaCircuitWithPositionsOnAttachment(): void
