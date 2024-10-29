@@ -1,0 +1,119 @@
+# docker build --file Dockerfile --tag local/courrier:dev --target app_dev --build-arg ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:main .
+# docker compose -p mc_24_dev -f compose-dev.yml up -d
+services:
+  db-mc:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command:  ["-c", "datestyle=iso,dmy"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ~/mc_docker/app/sql:/home/sql
+      - script_path:/home/scripts
+    environment:
+      POSTGRES_DB: MaarchCourrier
+      POSTGRES_USER: maarch
+      POSTGRES_PASSWORD: maarch
+      POSTGRES_HOST_AUTH_METHOD: "trust"
+    ports:
+      - "8088:5432"
+    networks:
+      - traefik
+
+  app-mc:
+    image: local/courrier:dev
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh" ]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    volumes:
+      - ~/mc_docker/app:/var/www/html/MaarchCourrier:rw
+      - docservers_path:/opt/maarch/docservers:rw
+      - script_path:/home/scripts
+      - lib_path:/app/librairies:rw
+      - cron_path:/etc/cron.d
+      - ~/.local/share/mkcert/rootCA.pem:/usr/local/share/ca-certificates/rootCA.crt:ro
+    ports:
+      - "8081:80"
+    environment:
+      LIBRARIES_DIR: /app/librairies
+      MAARCH_TMP_DIR: /tmp
+      XDEBUG_MODE: debug
+      XDEBUG_CONFIG: "client_host=172.17.0.1"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.courrier.rule=Host(`courrier.local`)"
+      - "traefik.http.routers.courrier.entrypoints=webSecure"
+      - "traefik.http.routers.courrier.tls=true"
+    networks:
+      - traefik
+    extra_hosts:
+      - "onlyoffice.courrier.local:172.17.0.1"
+      - "parapheur.courrier.local:172.17.0.1"
+
+  plugin-fortify:
+    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:main
+    restart: unless-stopped
+    environment:
+      ALLOWED_ORIGIN: 'https://courrier.local'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.plugin-fortify.rule=Host(`fortify.courrier.local`)"
+      - "traefik.http.routers.plugin-fortify.entrypoints=webSecure"
+      - "traefik.http.routers.plugin-fortify.tls=true"
+    networks:
+      - traefik
+
+  plugin-pdftron:
+    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:main
+    environment:
+      ALLOWED_ORIGIN: 'https://courrier.local'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.plugin-pdftron.rule=Host(`pdftron.courrier.local`)"
+      - "traefik.http.routers.plugin-pdftron.entrypoints=webSecure"
+      - "traefik.http.routers.plugin-pdftron.tls=true"
+    networks:
+      - traefik
+
+  onlyoffice:
+    image: onlyoffice/documentserver:8.1
+    restart: unless-stopped
+    ports:
+      - 8089:80
+    environment:
+      ALLOWED_ORIGIN: "https://courrier.local"
+      VIRTUAL_HOST: "onlyoffice.courrier.local"
+      JWT_ENABLED: 'false'
+      ALLOW_PRIVATE_IP_ADDRESS: 'true'
+      USE_UNAUTHORIZED_STORAGE: 'true' # Needed avoid ssl verification with self-signed certificate
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.onlyoffice.rule=Host(`onlyoffice.courrier.local`)"
+      - "traefik.http.routers.onlyoffice.entrypoints=webSecure"
+      - "traefik.http.routers.onlyoffice.tls=true"
+      - "traefik.http.routers.onlyoffice.middlewares=onlyoffice-headers"
+      - "traefik.http.middlewares.onlyoffice-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+    networks:
+      - traefik
+    extra_hosts:
+      - "courrier.local:172.17.0.1"
+
+volumes:
+  db-data:
+  docservers_path:
+    driver: local
+    driver_opts:
+      type: none
+      device: ~/mc_docker/docservers
+      o: bind
+  script_path:
+  lib_path:
+  cron_path:
+
+networks:
+  traefik:
+    external: true
+    name: traefik_global

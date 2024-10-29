@@ -1,6 +1,8 @@
 #!/bin/sh
 apt-get update && apt install jq -y
 
+mkdir -p /var/www/html/MaarchCourrier/custom
+
 echo "[{\"id\":\"maarch_courrier\",\"uri\":\"courrier.local\",\"path\":null}]" > /var/www/html/MaarchCourrier/custom/custom.json
 
 mkdir -p /var/www/html/MaarchCourrier/custom/maarch_courrier/config
