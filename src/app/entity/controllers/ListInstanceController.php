@@ -22,9 +22,13 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\UpdateWorkflowInSignatureBookFactory;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -852,6 +856,7 @@ class ListInstanceController
                     'item_id'             => $listInstance['item_id'],
                     'item_type'           => $listInstance['item_type'],
                     'item_mode'           => $listInstance['item_mode'],
+                    'sequence'            => $listInstance['sequence'],
                     'process_date'        => null,
                     'process_comment'     => $listInstance['process_comment'] ?? null,
                     'requested_signature' => $listInstance['requested_signature'] ?? false,
@@ -872,8 +877,31 @@ class ListInstanceController
             $signaturePositionsMainDocument = [];
             $groupedByResId = [];
 
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository
+            );
+            $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
+
+            /* Retrieve current signature positions by main document and attachment */
+            $originMainDocumentSignaturePositions = $currentMainResource->getSignaturePositions();
+            $attachmentsPositionByResId = [];
+
+            $attachmentsForMainResource = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                $currentMainResource
+            );
+
+            foreach ($attachmentsForMainResource as $attachment) {
+                if (!empty($attachment->getSignaturePositions())) {
+                    $attachmentsPositionByResId[$attachment->getResId()] = $attachment->getSignaturePositions();
+                }
+            }
+
             // Group signature positions by main document and attachment
-            foreach ($listInstances as $listInstanceSign) {
+            foreach ($listInstances as $keyListinstance => $listInstanceSign) {
                 if (!empty($listInstanceSign['signature_positions'])) {
                     foreach ($listInstanceSign['signature_positions'] as $signaturePosition) {
                         if ($signaturePosition['mainDocument']) {
@@ -883,6 +911,7 @@ class ListInstanceController
                                 'sequence'  => $signaturePosition['sequence'],
                                 'positionX' => $signaturePosition['positionX'],
                                 'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
                             ];
                         } else {
                             $resIdAttachments = $signaturePosition['resId'];
@@ -891,7 +920,54 @@ class ListInstanceController
                                 'sequence'  => $signaturePosition['sequence'],
                                 'positionX' => $signaturePosition['positionX'],
                                 'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
                             ];
+                        }
+                    }
+                } elseif (!empty($originMainDocumentSignaturePositions) || !empty($attachmentsPositionByResId)) {
+                    if (!empty($originMainDocumentSignaturePositions)) {
+                        $ResIdMainDocument = $resource['resId'];
+
+                        foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
+                            if (
+                                $listInstanceSign['item_mode'] === 'sign' &&
+                                isset($originalSignPosition['userId']) &&
+                                $listInstanceSign['item_id'] == $originalSignPosition['userId']
+                            ) {
+                                $signaturePositionsMainDocument[] = [
+                                    'page'      => $originalSignPosition['page'],
+                                    'sequence'  => $keyListinstance,
+                                    'positionX' => $originalSignPosition['positionX'],
+                                    'positionY' => $originalSignPosition['positionY'],
+                                    'userId'    => $listInstanceSign['item_id']
+                                ];
+
+                                $originMainDocumentSignaturePositions[$keyOriginalPos] = [];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!empty($attachmentsPositionByResId)) {
+                        foreach ($attachmentsPositionByResId as $attachResId => $attachToSign) {
+                            foreach ($attachToSign as $keyOriginalPos => $attachOriginalPos) {
+                                if (
+                                    $listInstanceSign['item_mode'] === 'sign' &&
+                                    isset($attachOriginalPos['userId']) &&
+                                    $listInstanceSign['item_id'] === $attachOriginalPos['userId']
+                                ) {
+                                    $groupedByResId[$attachResId][] = [
+                                        'page'      => $attachOriginalPos['page'],
+                                        'sequence'  => $keyListinstance,
+                                        'positionX' => $attachOriginalPos['positionX'],
+                                        'positionY' => $attachOriginalPos['positionY'],
+                                        'userId'    => $listInstanceSign['item_id']
+                                    ];
+
+                                    $attachmentsPositionByResId[$attachResId][$keyOriginalPos] = [];
+                                    break;
+                                }
+                            }
                         }
                     }
                 }

@@ -5,7 +5,6 @@ namespace MaarchCourrier\Tests\Functional\Resource\Infrastructure\Controller;
 use Convert\models\AdrModel;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
-use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
 use Template\controllers\TemplateController;
