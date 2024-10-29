@@ -82,6 +82,7 @@ export class IxbusParaphComponent implements OnInit {
                 label: element.nom
             }));
             this.selectNature.setValue(this.natures[0].id);
+            this.ixbusDatas.nature = this.selectNature.value;
             this.changeModel(this.selectNature.value);
         }
 
