@@ -3,6 +3,7 @@
 namespace DiffusionList\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
+use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
@@ -164,10 +165,82 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(10, $visaCircuit[1]['item_id']);
     }
 
-    /*public function testCreateVisaCircuitWithPositionsOnAttachment(): void
+    public function testCreateVisaCircuitWithPositionsOnAttachmentOnly(): void
     {
+        $listinstanceController = new ListInstanceController();
+        $this->createAttachment();
 
-    }*/
+        $this->body = [
+            'resources' => [
+                [
+                    'resId'         => $this->mainResourceId,
+                    'listInstances' => [
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0,
+                            'signaturePositions'  => [
+                                [
+                                    'mainDocument' => false,
+                                    'page'         => 1,
+                                    'positionX'    => 13.5,
+                                    'positionY'    => 65.77086280056577,
+                                    'resId'        => $this->attachmentId,
+                                    'sequence'     => 0
+                                ]
+                            ]
+                        ],
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 10,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 1,
+                            'signaturePositions'  => [
+                                [
+                                    'mainDocument' => false,
+                                    'page'         => 1,
+                                    'positionX'    => 55.1,
+                                    'positionY'    => 75.60113154172561,
+                                    'resId'        => $this->attachmentId,
+                                    'sequence'     => 1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $positionsSignatureMainResource = $this->getPositionsSignatureForMainResource();
+        $this->assertCount(0, $positionsSignatureMainResource);
+
+        $positionsSignatureAttachment = $this->getPositionsSignatureForAttachment();
+        $this->assertCount(2, $positionsSignatureAttachment);
+        $this->assertSame(0, $positionsSignatureAttachment[0]['sequence']);
+        $this->assertSame(13.5, $positionsSignatureAttachment[0]['positionX']);
+        $this->assertSame(65.77086280056577, $positionsSignatureAttachment[0]['positionY']);
+        $this->assertSame(17, $positionsSignatureAttachment[0]['userId']);
+        $this->assertSame(1, $positionsSignatureAttachment[1]['sequence']);
+        $this->assertSame(55.1, $positionsSignatureAttachment[1]['positionX']);
+        $this->assertSame(75.60113154172561, $positionsSignatureAttachment[1]['positionY']);
+        $this->assertSame(10, $positionsSignatureAttachment[1]['userId']);
+
+        $visaCircuit = $this->getVisaCircuit();
+        $this->assertCount(2, $visaCircuit);
+        $this->assertSame(0, $visaCircuit[0]['sequence']);
+        $this->assertSame(17, $visaCircuit[0]['item_id']);
+        $this->assertSame(1, $visaCircuit[1]['sequence']);
+        $this->assertSame(10, $visaCircuit[1]['item_id']);
+    }
 
     public function testSynchroSignaturePositionsForResourceOnVisaCircuitChangeOrder(): void
     {
@@ -335,20 +408,184 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[0]['item_id']);
     }
 
-    /*public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitChangeOrder(): void
+    public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitChangeOrder(): void
     {
+        $listinstanceController = new ListInstanceController();
 
+        $this->createAttachment();
+        //Initial circuit creation
+        $this->initializeVisaCircuit(true);
+
+        $this->body = [
+            'resources' => [
+                [
+                    'resId'         => $this->mainResourceId,
+                    'listInstances' => [
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 10,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0
+                        ],
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 1
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $positionsSignatureMainResource = $this->getPositionsSignatureForMainResource();
+        $this->assertCount(0, $positionsSignatureMainResource);
+
+        $positionsSignatureAttachment = $this->getPositionsSignatureForAttachment();
+        $this->assertCount(2, $positionsSignatureAttachment);
+        $this->assertSame(0, $positionsSignatureAttachment[0]['sequence']);
+        $this->assertSame(55.1, $positionsSignatureAttachment[0]['positionX']);
+        $this->assertSame(75.60113154172561, $positionsSignatureAttachment[0]['positionY']);
+        $this->assertSame(10, $positionsSignatureAttachment[0]['userId']);
+
+        $this->assertSame(1, $positionsSignatureAttachment[1]['sequence']);
+        $this->assertSame(13.5, $positionsSignatureAttachment[1]['positionX']);
+        $this->assertSame(65.77086280056577, $positionsSignatureAttachment[1]['positionY']);
+        $this->assertSame(17, $positionsSignatureAttachment[1]['userId']);
+
+        $visaCircuit = $this->getVisaCircuit();
+        $this->assertCount(2, $visaCircuit);
+        $this->assertSame(0, $visaCircuit[0]['sequence']);
+        $this->assertSame(10, $visaCircuit[0]['item_id']);
+        $this->assertSame(1, $visaCircuit[1]['sequence']);
+        $this->assertSame(17, $visaCircuit[1]['item_id']);
     }
 
     public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitUserAddition(): void
     {
+        $listinstanceController = new ListInstanceController();
 
+        $this->createAttachment();
+        //Initial circuit creation
+        $this->initializeVisaCircuit(true);
+
+        $this->body = [
+            'resources' => [
+                [
+                    'resId'         => $this->mainResourceId,
+                    'listInstances' => [
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0
+                        ],
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 18,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 1
+                        ],
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 10,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 2
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+
+        $this->assertSame(204, $response->getStatusCode());
+
+        $positionsSignatureMainResource = $this->getPositionsSignatureForMainResource();
+        $this->assertCount(0, $positionsSignatureMainResource);
+
+        $positionsSignatureAttachment = $this->getPositionsSignatureForAttachment();
+        $this->assertCount(2, $positionsSignatureAttachment);
+        $this->assertSame(0, $positionsSignatureAttachment[0]['sequence']);
+        $this->assertSame(13.5, $positionsSignatureAttachment[0]['positionX']);
+        $this->assertSame(65.77086280056577, $positionsSignatureAttachment[0]['positionY']);
+        $this->assertSame(17, $positionsSignatureAttachment[0]['userId']);
+        $this->assertSame(2, $positionsSignatureAttachment[1]['sequence']);
+        $this->assertSame(55.1, $positionsSignatureAttachment[1]['positionX']);
+        $this->assertSame(75.60113154172561, $positionsSignatureAttachment[1]['positionY']);
+        $this->assertSame(10, $positionsSignatureAttachment[1]['userId']);
+
+        $visaCircuit = $this->getVisaCircuit();
+        $this->assertCount(3, $visaCircuit);
+        $this->assertSame(0, $visaCircuit[0]['sequence']);
+        $this->assertSame(17, $visaCircuit[0]['item_id']);
+        $this->assertSame(1, $visaCircuit[1]['sequence']);
+        $this->assertSame(18, $visaCircuit[1]['item_id']);
+        $this->assertSame(2, $visaCircuit[2]['sequence']);
+        $this->assertSame(10, $visaCircuit[2]['item_id']);
     }
 
     public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitUserDeletion(): void
     {
+        $listinstanceController = new ListInstanceController();
 
-    }*/
+        $this->createAttachment();
+        //Initial circuit creation
+        $this->initializeVisaCircuit(true);
+
+        $this->body = [
+            'resources' => [
+                [
+                    'resId'         => $this->mainResourceId,
+                    'listInstances' => [
+                        [
+                            'difflist_type'       => 'VISA_CIRCUIT',
+                            'item_id'             => 17,
+                            'item_mode'           => 'sign',
+                            'item_type'           => 'user',
+                            'requested_signature' => true,
+                            'sequence'            => 0
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+
+        $this->assertSame(204, $response->getStatusCode());
+
+        $positionsSignatureMainResource = $this->getPositionsSignatureForMainResource();
+        $this->assertCount(0, $positionsSignatureMainResource);
+
+        $positionsSignatureAttachment = $this->getPositionsSignatureForAttachment();
+        $this->assertCount(1, $positionsSignatureAttachment);
+        $this->assertSame(0, $positionsSignatureAttachment[0]['sequence']);
+        $this->assertSame(13.5, $positionsSignatureAttachment[0]['positionX']);
+        $this->assertSame(65.77086280056577, $positionsSignatureAttachment[0]['positionY']);
+        $this->assertSame(17, $positionsSignatureAttachment[0]['userId']);
+
+        $visaCircuit = $this->getVisaCircuit();
+        $this->assertCount(1, $visaCircuit);
+        $this->assertSame(0, $visaCircuit[0]['sequence']);
+        $this->assertSame(17, $visaCircuit[0]['item_id']);
+    }
 
     private function createResourceForCurrentUser(): void
     {
@@ -419,14 +656,23 @@ class ListInstanceControllerTest extends CourrierTestCase
         );
     }
 
+    private function getPositionsSignatureForAttachment(): array
+    {
+        return json_decode(
+            AttachmentModel::getById(['id' => $this->attachmentId, 'select' => ['signature_positions']])['signature_positions'],
+            true
+        );
+    }
+
     private function getVisaCircuit(): array
     {
         return ListInstanceModel::getVisaCircuitByResId(['id' => $this->mainResourceId]);
     }
 
-    private function initializeVisaCircuit(): void
+    private function initializeVisaCircuit($positionsForAttachment = false): void
     {
         $listinstanceController = new ListInstanceController();
+
         $body = [
             'resources' => [
                 [
@@ -441,11 +687,11 @@ class ListInstanceControllerTest extends CourrierTestCase
                             'sequence'            => 0,
                             'signaturePositions'  => [
                                 [
-                                    'mainDocument' => true,
+                                    'mainDocument' => !$positionsForAttachment,
                                     'page'         => 1,
                                     'positionX'    => 13.5,
                                     'positionY'    => 65.77086280056577,
-                                    'resId'        => $this->mainResourceId,
+                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId: $this->mainResourceId,
                                     'sequence'     => 0
                                 ]
                             ]
@@ -459,11 +705,11 @@ class ListInstanceControllerTest extends CourrierTestCase
                             'sequence'            => 1,
                             'signaturePositions'  => [
                                 [
-                                    'mainDocument' => true,
+                                    'mainDocument' => !$positionsForAttachment,
                                     'page'         => 1,
                                     'positionX'    => 55.1,
                                     'positionY'    => 75.60113154172561,
-                                    'resId'        => $this->mainResourceId,
+                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId: $this->mainResourceId,
                                     'sequence'     => 1
                                 ]
                             ]
