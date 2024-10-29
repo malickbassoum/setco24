@@ -248,7 +248,7 @@ class ListInstanceControllerTest extends CourrierTestCase
                         ],
                         [
                             'difflist_type'       => 'VISA_CIRCUIT',
-                            'item_id'             => 19,
+                            'item_id'             => 18,
                             'item_mode'           => 'sign',
                             'item_type'           => 'user',
                             'requested_signature' => true,
@@ -269,7 +269,6 @@ class ListInstanceControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
-        echo "<pre>" . print_r(json_decode($response->getBody(), true), true) . "</pre>";
 
         $this->assertSame(204, $response->getStatusCode());
 
@@ -289,7 +288,7 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(0, $visaCircuit[0]['sequence']);
         $this->assertSame(17, $visaCircuit[0]['item_id']);
         $this->assertSame(1, $visaCircuit[1]['sequence']);
-        $this->assertSame(19, $visaCircuit[1]['item_id']);
+        $this->assertSame(18, $visaCircuit[1]['item_id']);
         $this->assertSame(2, $visaCircuit[2]['sequence']);
         $this->assertSame(10, $visaCircuit[2]['item_id']);
     }
