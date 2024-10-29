@@ -268,8 +268,8 @@ class ListInstanceControllerTest extends CourrierTestCase
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
-        echo "<pre>" . print_r(json_decode($fullRequest->getBody(), true), true) . "</pre>";
         $response = $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+        echo "<pre>" . print_r(json_decode($response->getBody(), true), true) . "</pre>";
 
         $this->assertSame(204, $response->getStatusCode());
 
