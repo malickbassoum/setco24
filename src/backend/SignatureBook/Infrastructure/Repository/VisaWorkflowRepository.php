@@ -94,9 +94,9 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
     public function isWorkflowActiveByMainResource(MainResourceInterface $mainResource): bool
     {
         $listInstances = ListInstanceModel::get([
-            'select'    => ['COUNT(*)'],
-            'where'     => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
-            'data'      => [$mainResource->getResId(), ['visa', 'sign']]
+            'select' => ['COUNT(*)'],
+            'where'  => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
+            'data'   => [$mainResource->getResId(), ['visa', 'sign']]
         ]);
 
         return ((int)$listInstances[0]['count'] > 0);
@@ -119,25 +119,31 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
         return $this->userFactory->createUserFromArray(['id' => $currentStep['item_id']]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool
     {
         $listInstances = ListInstanceModel::get([
-            'select'    => ['COUNT(*)'],
-            'where'     => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
-            'data'      => [$mainResource->getResId(), ['visa', 'sign']]
+            'select' => ['COUNT(*)'],
+            'where'  => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
+            'data'   => [$mainResource->getResId(), ['visa', 'sign']]
         ]);
 
         return ((int)$listInstances[0]['count'] == 1);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getCurrentStepByMainResource(MainResourceInterface $mainResource): ?ListInstanceInterface
     {
         $currentStepVisaWorkflow = ListInstanceModel::get([
-            'select'    => ['*'],
-            'where'     => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
-            'data'      => [$mainResource->getResId(), ['visa', 'sign']],
-            'orderBy'   => ['listinstance_id ASC'],
-            'limit'     => 1
+            'select'  => ['*'],
+            'where'   => ['res_id = ?', 'item_mode in (?)', 'process_date IS NULL'],
+            'data'    => [$mainResource->getResId(), ['visa', 'sign']],
+            'orderBy' => ['listinstance_id ASC'],
+            'limit'   => 1
         ]);
 
         if (empty($currentStepVisaWorkflow)) {
@@ -158,8 +164,8 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
     }
 
     /**
-     * @param  ListInstanceInterface  $listInstance
-     * @param  array  $values
+     * @param ListInstanceInterface $listInstance
+     * @param array $values
      * @return void
      * @throws Exception
      */

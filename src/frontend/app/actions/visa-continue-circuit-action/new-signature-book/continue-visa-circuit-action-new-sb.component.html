@@ -7,10 +7,10 @@
         </div>
         <mat-sidenav-container autosize style="height:100%;">
             <mat-sidenav-content style="background: white;padding:10px;">
-                <div *ngIf="!loading && canShowDigitalCertificate()"
+                <div *ngIf="!loading"
                     class="digital-certificate"
                     [attr.aria-label]="'lang.digitalCertificate' | translate">
-                    <mat-checkbox
+                    <mat-checkbox *ngIf="canShowDigitalCertificate()"
                         name="digitalCertificate"
                         color="primary"
                         [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
@@ -18,7 +18,51 @@
                         [(ngModel)]="parameters.digitalCertificate">
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
+
+                    <mat-checkbox *ngIf="docsToSignWithEmptyStamps.length > 0 && canApplyStamp()"
+                        name="applyStamp"
+                        color="primary"
+                        [(ngModel)]="parameters.stampSelection"
+                        [disabled]="signatureBookService.userStamps.length === 0"
+                        [title]="(signatureBookService.userStamps.length > 0 ? 'lang.applyStampAction': 'lang.emptyStamps') | translate"
+                        (change)="toggleSelection($event)"
+                    >
+                        {{ 'lang.applyStampAction' | translate }}
+                    </mat-checkbox>
                 </div>
+                <div *ngIf="!loading && parameters.stampSelection" class="stamps-component">
+                    <button
+                        mat-icon-button
+                        *ngIf="!scrollableDirective.disableLeftScroll"
+                        class="scroll-button left"
+                        (click)="scrollableDirective.scrollLeft()">
+                        <mat-icon class="fas fa-chevron-left"></mat-icon>
+                    </button>
+                    <div
+                        class="stamps-container"
+                        appScrollable
+                        [itemSelector]="'.stamp-button'"
+                        #scrollableDirective="appScrollable"
+                        [class.center-container]="scrollableDirective.disableLeftScroll && scrollableDirective.disableRightScroll"
+                        >
+                        <button
+                            *ngFor="let stamp of signatureBookService.userStamps"
+                            mat-raised-button
+                            class="stamp-button"
+                            [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
+                            [class.selected-stamp]="selectedStamp?.id === stamp.id"
+                            (click)="selectStamp(stamp)">
+                        </button>
+                    </div>
+                    <button
+                        mat-icon-button
+                        *ngIf="!scrollableDirective.disableRightScroll"
+                        class="scroll-button right"
+                        (click)="scrollableDirective.scrollRight()">
+                        <mat-icon class="fas fa-chevron-right"></mat-icon>
+                    </button>
+                </div>
+
                 <div class="make-action-stream-icon">
                     <div class="make-action">
                         {{'lang.makeActionOn' | translate}}
@@ -133,7 +177,7 @@
                                         <div *ngIf="resource.stamps.length === 0 && canHadStampSignature()"
                                             class="empty-stamp-warn"
                                             [title]="'lang.noStampDesc' | translate">
-                                            <mat-icon class="fas fa-circle-exclamation" color="warn"></mat-icon>
+                                            <mat-icon class="fas fa-circle-exclamation"></mat-icon>
                                             <span
                                                 [attr.aria-label]="'lang.noStamp' | translate"
                                                 class="empty-stamp">

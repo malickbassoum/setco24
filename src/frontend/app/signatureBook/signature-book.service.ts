@@ -13,6 +13,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
+import { UserStampInterface } from "@models/user-stamp.model";
 
 @Injectable({
     providedIn: 'root'
@@ -44,13 +45,15 @@ export class SignatureBookService {
 
     currentUserIndex: number = null;
 
+    userStamps: UserStampInterface[] =  [];
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
         private filtersListService: FiltersListService,
         private headerService: HeaderService,
         private translate: TranslateService,
-        private functions: FunctionsService
+        private functions: FunctionsService,
     ) {}
 
     resetSelection(): void {
@@ -58,6 +61,7 @@ export class SignatureBookService {
         this.selectedAttachment = new SelectedAttachment();
         this.selectedDocToSign = new SelectedAttachment();
         this.selectedResources = [];
+        this.userStamps = [];
         this.selectedMailsCount = 0;
     }
 
@@ -88,10 +92,7 @@ export class SignatureBookService {
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
                     // Mapping cloned resources to set stamps
-                    this.docsToSignClone = resourcesToSign;
-                    this.docsToSignClone.forEach((resource: any) => {
-                        resource.stamps = resource.signaturePositions;
-                    });
+                    this.docsToSignClone = this.docsToSignClone.concat(resourcesToSign);
 
                     this.currentWorkflowRole = data.currentWorkflowRole;
 
@@ -277,5 +278,50 @@ export class SignatureBookService {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    getSignatureContent(contentUrl: string): Promise<string> {
+        return new Promise((resolve) => {
+            this.http
+                .get(contentUrl, { responseType: 'blob' })
+                .pipe(
+                    tap(async (res: Blob) => {
+                        resolve(await this.functions.blobToBase64(res));
+                    }),
+                    catchError((err: any) => {
+                        this.notifications.handleSoftErrors(err.error.errors);
+                        resolve('');
+                        return of(false);
+                    })
+                )
+                .subscribe();
+        });
+    }
+
+    getUserSignatures(userId: number): Promise<UserStampInterface[]> {
+        return new Promise<UserStampInterface[]>((resolve) => {
+            this.http.get<UserStampInterface[]>(`../rest/users/${userId}/visaSignatures`).pipe(
+                map((signatures: any) => {
+                    const stamps : UserStampInterface[] = signatures.map((sign: any) => {
+                        return {
+                            id: sign.id,
+                            userId: sign.user_serial_id,
+                            title: sign.signature_label,
+                            contentUrl : `../rest/users/${userId}/signatures/${sign.id}/content`
+                        }
+                    });
+                    return stamps;
+                }),
+                tap((stamps: UserStampInterface[]) => {
+                    this.userStamps = stamps
+                    resolve(this.userStamps);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve([]);
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 }
