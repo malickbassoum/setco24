@@ -1,5 +1,5 @@
 import { Attachment } from "@models/attachment.model";
-import { SignatureBookContentHeader, SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
+import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
 
 /**
  * Helper function to map attachment data

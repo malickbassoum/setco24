@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Domain;
 
+use Exception;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 
@@ -31,7 +32,7 @@ class ListInstance implements ListInstanceInterface, JsonSerializable
     private ?\DateTimeInterface $processDate;
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public static function createFromArray(array $values): ListInstanceInterface
     {

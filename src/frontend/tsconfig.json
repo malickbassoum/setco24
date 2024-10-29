@@ -32,6 +32,9 @@
       ],
       "@langs/*": [
         "../lang/*"
+      ],
+      "@directives/*": [
+        "./directives/*"
       ]
     }
   },

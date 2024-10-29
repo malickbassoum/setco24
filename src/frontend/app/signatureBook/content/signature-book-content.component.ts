@@ -64,9 +64,9 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 tap(async (res: MessageActionInterface) => {
                     if (res.id === 'selectedStamp') {
                         if (this.pluginInstance) {
-                            const signContent = await this.getSignatureContent(res.data.contentUrl);
+                            const signContent = await this.signatureBookService.getSignatureContent(res.data.contentUrl);
                             const stamps = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId);
-                            const currentUserStamp: SignaturePositionInterface = stamps['signaturePositions'].find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            const currentUserStamp: SignaturePositionInterface = stamps.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
                             if (!this.functionsService.empty(currentUserStamp)) {
                                 this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
                             } else {
@@ -214,24 +214,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notificationService.handleSoftErrors(err);
-                        return of(false);
-                    })
-                )
-                .subscribe();
-        });
-    }
-
-    getSignatureContent(contentUrl: string): Promise<string | false> {
-        return new Promise((resolve) => {
-            this.http
-                .get(contentUrl, { responseType: 'blob' })
-                .pipe(
-                    tap(async (res: Blob) => {
-                        resolve(await this.functionsService.blobToBase64(res));
-                    }),
-                    catchError((err: any) => {
-                        this.notificationService.handleSoftErrors(err.error.errors);
-                        resolve(false);
                         return of(false);
                     })
                 )

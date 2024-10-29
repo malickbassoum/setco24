@@ -1,5 +1,6 @@
 import { SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
 import { WorkflowItemsInterface } from "./maarch-plugin-fortify-model";
+import { SignaturePositionInterface } from "./signature-position.model";
 
 export interface AttachmentInterface {
     /**
@@ -76,6 +77,8 @@ export interface AttachmentInterface {
      * Visa workflow
      */
     visaWorkflow: WorkflowItemsInterface[];
+
+    signaturePositions?: SignaturePositionInterface[];
 }
 
 export class Attachment implements AttachmentInterface {
@@ -97,6 +100,7 @@ export class Attachment implements AttachmentInterface {
     externalDocumentId: number = null;
     fileInformation: SignatureBookContentHeaderInterface = null;
     visaWorkflow: WorkflowItemsInterface[] = [];
+    signaturePositions?: SignaturePositionInterface[];
 
     constructor(json: any = null) {
         if (json) {
