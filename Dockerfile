@@ -1,6 +1,6 @@
 # TODO switch to 8.2/8.3
 ARG BASE_REGISTRY=docker.io/
-ARG ADDIN_OUTLOOK_IMAGE
+ARG ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:24-latest
 
 FROM ${BASE_REGISTRY}php:8.1-apache-bullseye AS base
 
@@ -50,8 +50,9 @@ COPY container/php.ini /usr/local/etc/php/php.ini
 
 RUN mkdir -p /home/scripts
 COPY --chown=www-data:www-data container/initialize_app.sh /home/scripts/initialize_app.sh
+COPY --chown=www-data:www-data container/initialize_app_dev.sh /home/scripts/initialize_app_dev.sh
 COPY --chown=www-data:www-data container/initialize_db.sh /home/scripts/initialize_db.sh
-RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_db.sh
+RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_app_dev.sh && chmod +x /home/scripts/initialize_db.sh
 
 
 # Set default healthcheck
@@ -155,9 +156,30 @@ RUN chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apach
 
 CMD ["/usr/local/bin/apache2-foreground"]
 
-FROM app AS dev_api
+FROM app AS app_dev
+
+# Create user maarch
+RUN  groupadd --gid 1001 maarch \
+  && useradd -m --uid 1001 --gid 1001 maarch --shell /bin/bash \
+  && usermod --groups www-data maarch \
+  && (echo 'maarch'; echo 'maarch') | passwd maarch
+
+RUN  apt-get update \
+  && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
+  && apt-get install -y nodejs nano jq \
+  && apt update && apt upgrade -y \
+  && export NPM_VERSION=$(jq '.engines.npm' package.json) \
+  && export FORMATED_NPM_VERSION=$(echo $NPM_VERSION | tr -dc '[:alnum:].') \
+  && npm install -g npm@"$FORMATED_NPM_VERSION"
+
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
+  && php composer-setup.php \
+  && php -r "unlink('composer-setup.php');" \
+  && mv composer.phar /usr/local/bin/composer
 
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
+
+RUN sed -i 's/display_errors = Off/display_errors = On/' "${PHP_INI_DIR}"/php.ini
 
 COPY container/php-dev.ini "${PHP_INI_DIR}"/conf.d/

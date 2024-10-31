@@ -37,9 +37,9 @@ before_script:
   - mv composer.phar /usr/local/bin/composer
 
 build:
-  image: docker:24.0.2
+  image: docker:27.3
   services:
-    - name: docker:24.0.2-dind
+    - name: docker:27.3-dind
       entrypoint: [ "env", "-u", "DOCKER_HOST" ]
       command: [ "dockerd-entrypoint.sh" ]
       alias: dockerhost
@@ -64,9 +64,6 @@ build:
         ADDIN_OUTLOOK_IMAGE_NAME: $HARBOR_HOST/$HARBOR_PROJECT/courrier-plugin-outlook:$IMAGE_TAG
   before_script:
     - echo "Docker build"
-    - apk update && apk add git
-    - git checkout-index --all --prefix umask-fix-checkout/
-    - cd umask-fix-checkout
   script:
     - docker info
     - echo "$HARBOR_PASSWORD" | docker login -u $HARBOR_USERNAME --password-stdin $HARBOR_URL
@@ -77,8 +74,22 @@ build:
     - docker pull $IMAGE_NAME || true
     - echo $ADDIN_OUTLOOK_IMAGE_NAME
     - docker pull $ADDIN_OUTLOOK_IMAGE_NAME || true
-    - docker build --cache-from $IMAGE_NAME -t $IMAGE_NAME --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg ADDIN_OUTLOOK_IMAGE=$ADDIN_OUTLOOK_IMAGE_NAME --build-arg BUILDKIT_INLINE_CACHE=1 .
-    - docker push $IMAGE_NAME
+    - docker pull $IMAGE_BASE_NAME:$CI_COMMIT_REF_SLUG || true # Pull last image built on branch to use it as cache
+    - EXTRA_TAG=""
+    - |
+      if [[ $IMAGE_TAG == *-RC* ]]; then
+        echo "Tag RC !"
+        EXTRA_TAG="-t $IMAGE_BASE_NAME:RC"
+      else
+        echo "NOT RC !"
+        if [[ $IMAGE_TAG == "$LATEST_MAJOR".* ]]; then
+          echo "latest major !"
+          EXTRA_TAG="-t $IMAGE_BASE_NAME:latest"
+        fi
+      fi
+    - echo "extra = $EXTRA_TAG"
+    - docker build --cache-from $IMAGE_NAME --cache-from $IMAGE_BASE_NAME:$CI_COMMIT_REF_SLUG -t $IMAGE_NAME $EXTRA_TAG --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg ADDIN_OUTLOOK_IMAGE=$ADDIN_OUTLOOK_IMAGE_NAME --build-arg BUILDKIT_INLINE_CACHE=1 .
+    - docker image push --all-tags $IMAGE_BASE_NAME
 
 job_php-8.1:
   image: php:8.1.19-apache
