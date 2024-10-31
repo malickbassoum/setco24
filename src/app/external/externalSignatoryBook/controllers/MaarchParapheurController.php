@@ -854,6 +854,9 @@ class MaarchParapheurController
     {
         $version = $aArgs['version'];
         foreach ($aArgs['idsToRetrieve'][$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+
             if (!is_numeric($value['external_id'])) {
                 continue;
             }

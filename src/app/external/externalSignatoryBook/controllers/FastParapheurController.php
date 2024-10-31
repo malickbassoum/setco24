@@ -414,6 +414,9 @@ class FastParapheurController
         }
 
         foreach ($args['idsToRetrieve'][$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+
             if (empty($value['res_id_master'])) {
                 LogsController::add([
                     'isTech'    => true,

@@ -93,12 +93,16 @@ class RetrieveConfig
     {
         $config = $this->get();
 
-        if (!empty($instanceId) && $config->isNewConfig()) {
-            $config = array_filter($config->getInstances(), function ($item) use ($instanceId) {
-                return $item->getId() == $instanceId;
-            });
+        if ($config->isNewConfig()) {
+            if (!empty($instanceId)) {
+                $config = array_filter($config->getInstances(), function ($item) use ($instanceId) {
+                    return $item->getId() == $instanceId;
+                });
 
-            $config = array_values($config)[0];
+                $config = array_values($config)[0];
+            } else {
+                $config = $config->getInstances()[0];
+            }
         }
 
         return $config;

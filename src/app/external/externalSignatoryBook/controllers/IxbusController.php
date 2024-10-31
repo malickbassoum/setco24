@@ -476,19 +476,22 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param array $idsToRetrieve
+     * @param string $version
      *
      * @return array
      * @throws Exception
      */
-    public static function retrieveSignedMails($args): array
+    public static function retrieveSignedMails(array $idsToRetrieve, string $version): array
     {
-        $version = $args['version'];
-        foreach ($args['idsToRetrieve'][$version] as $resId => $value) {
-            $folderData = IxbusController::getDossier([
-                'config'   => $args['config'],
-                'folderId' => $value['external_id']
-            ]);
+        foreach ($idsToRetrieve[$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $signatureBookId = (string)$externalId['signatureBookId'];
+
+            $instanceId = $externalId['signatureBookIxbusInstanceId'] ?? null;
+            $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
+
+            $folderData = IxbusController::getDossier($config, $signatureBookId);
 
             if (!empty($folderData['error'])) {
                 LogsController::add([
@@ -511,10 +514,10 @@ class IxbusController
                     try {
                         $type = $version == 'resLetterbox' ? 'resource' : 'attachment';
                         $title = $version == 'resLetterbox' ? $value['subject'] : $value['title'];
-                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $value['external_id']);
+                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $signatureBookId);
                     } catch (Throwable $th) {
                         $info = "[SCRIPT] Failed to remove document link: MaarchCourrier docId {$value['res_id']}, "
-                            . "document type $type, parapheur docId {$value['external_id']}";
+                            . "document type $type, parapheur docId $signatureBookId";
                         LogsController::add([
                             'isTech'    => true,
                             'moduleId'  => $GLOBALS['moduleId'],
@@ -526,28 +529,28 @@ class IxbusController
                     }
                 }
 
-                unset($args['idsToRetrieve'][$version][$resId]);
+                unset($idsToRetrieve[$version][$resId]);
                 continue;
             }
 
             if (in_array($folderData['data']['etat'], ['Refusé', 'Terminé'])) {
-                $args['idsToRetrieve'][$version][$resId]['status'] = $folderData['data']['etat'] ==
+                $idsToRetrieve[$version][$resId]['status'] = $folderData['data']['etat'] ==
                 'Refusé' ? 'refused' : 'validated';
-                $signedDocument = IxbusController::getDocument([
-                    'config'     => $args['config'],
-                    'documentId' => $folderData['data']['documents']['principal']['identifiant']
-                ]);
-                $args['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
-                $args['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
+                $signedDocument = IxbusController::getDocument(
+                    $config,
+                    $folderData['data']['documents']['principal']['identifiant']
+                );
+                $idsToRetrieve[$version][$resId]['format'] = 'pdf';
+                $idsToRetrieve[$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                 if (!empty($folderData['data']['detailEtat'])) {
-                    $args['idsToRetrieve'][$version][$resId]['notes'][] = [
+                    $idsToRetrieve[$version][$resId]['notes'][] = [
                         'content' => $folderData['data']['detailEtat']
                     ];
                 }
 
                 if (is_array($folderData['data']['etapes']) && !empty($folderData['data']['etapes'])) {
-                    $args['idsToRetrieve'][$version][$resId]['typist'] = null;
-                    $args['idsToRetrieve'][$version][$resId]['signatory_user_serial_id'] = null;
+                    $idsToRetrieve[$version][$resId]['typist'] = null;
+                    $idsToRetrieve[$version][$resId]['signatory_user_serial_id'] = null;
 
                     $lastStep = count($folderData['data']['etapes']) - 1;
                     $prenom = $folderData['data']['etapes'][$lastStep]['utilisateurRealisation']['prenom'] ?? 'inconnu';
@@ -588,12 +591,12 @@ class IxbusController
                     ]);
                 }
 
-                unset($args['idsToRetrieve'][$version][$resId]);
+                unset($idsToRetrieve[$version][$resId]);
             }
         }
 
         // retourner seulement les mails récupérés (validés ou refusé)
-        return $args['idsToRetrieve'];
+        return $idsToRetrieve;
     }
 
     /**
@@ -630,17 +633,17 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $folderId
      *
      * @return array
      * @throws Exception
      */
-    public static function getDossier($args): array
+    public static function getDossier(IxbusCommonConfigInterface $config, string $folderId): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier/' .
-                $args['folderId'],
-            'headers' => ['content-type:application/json', 'IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/dossier/$folderId",
+            'headers' => ['content-type:application/json', 'IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'GET'
         ]);
         if (!empty($curlResponse['response']['error'])) {
@@ -651,20 +654,20 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $documentId
      *
      * @return array
      * @throws Exception
      */
-    public static function getDocument($args): array
+    public static function getDocument(IxbusCommonConfigInterface $config, string $documentId): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/document/contenu/' .
-                $args['documentId'],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/document/contenu/$documentId",
             'headers' => [
                 'Accept: application/zip',
                 'content-type:application/json',
-                'IXBUS_API:' . $args['config']['data']['tokenAPI']
+                'IXBUS_API:' . $config->getTokenAPI()
             ],
             'method'  => 'GET'
         ]);
