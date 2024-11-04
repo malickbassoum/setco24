@@ -3110,7 +3110,7 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Body login is empty']);
         }
 
-        $user = UserModel::getByLowerLogin(['select' => ['id', 'mail'], 'login' => ($body['login'])]);
+        $user = UserModel::getByLowerLogin(['select' => ['id', 'mail'], 'login' => strtolower($body['login'])]);
         if (empty($user)) {
             return $response->withStatus(204);
         }
