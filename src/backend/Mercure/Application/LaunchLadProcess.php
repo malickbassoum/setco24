@@ -1,6 +1,9 @@
 <?php
 
+namespace MaarchCourrier\Mercure\Application;
+
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
+use MaarchCourrier\Mercure\Domain\Port\MercureServiceInterface;
 
 class LaunchLadProcess
 {
@@ -12,7 +15,7 @@ class LaunchLadProcess
     ) {
     }
 
-    public function execute(string $base64FileContent, string $format, ?int $modelId): array
+    public function execute(string $base64FileContent, string $format, ?int $modelId = null): array
     {
         if (empty($base64FileContent)) {
             throw new ParameterStringCanNotBeEmptyProblem('base64FileContent');

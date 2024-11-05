@@ -12,6 +12,8 @@
  * @author dev@maarch.org
  */
 
+namespace MaarchCourrier\Mercure\Domain\Port;
+
 interface MercureServiceInterface
 {
     public function isEnabled(?int $modelId): bool;
