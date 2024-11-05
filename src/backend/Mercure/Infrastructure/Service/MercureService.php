@@ -7,9 +7,12 @@
  *
  */
 
+namespace MaarchCourrier\Mercure\Infrastructure\Service;
+
 use Configuration\models\ConfigurationModel;
+use DateTime;
 use IndexingModel\models\IndexingModelModel;
-use Mercure\controllers\LadController;
+use MaarchCourrier\Mercure\Domain\Port\MercureServiceInterface;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 
@@ -44,6 +47,10 @@ class MercureService implements MercureServiceInterface
         $customId = CoreConfigModel::getCustomId();
 
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
+
+        if (empty($ladConfiguration)) {
+            return ['errors' => 'LAD configuration file does not exist'];
+        }
 
         $inputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'IN' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;
@@ -90,7 +97,6 @@ class MercureService implements MercureServiceInterface
 
         if ($return == 0) {
             $mappingMercure = $ladConfiguration['mappingLadFields'];
-
             $outputXml = CoreConfigModel::getXmlLoaded(['path' => $outXmlFilename]);
             $mandatoryFields = [
                 'subject',
@@ -128,7 +134,7 @@ class MercureService implements MercureServiceInterface
                         !$disabledField &&
                         (!array_key_exists($nameAttribute, $ladResult) || empty($ladResult[$nameAttribute]))
                     ) {
-                        $aReturn[$nameAttribute] = $this->normalizeField(
+                        $ladResult[$nameAttribute] = $this->normalizeField(
                             (string)$field[0],
                             $normalizationRule,
                             $normalizationFormat
