@@ -88,6 +88,8 @@ class ResController extends ResourceControlController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
+        // TODO : AJOUTER APPEL LAD ICI
+
         $storedResource = StoreController::storeResource($body);
 
         if (!empty($storedResource['errors'])) {
