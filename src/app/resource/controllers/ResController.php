@@ -767,7 +767,7 @@ class ResController extends ResourceControlController
             $contentDisposition = $data['mode'] == 'view' ? 'inline' : 'attachment';
             $response = $response->withAddedHeader(
                 'Content-Disposition',
-                "{$contentDisposition}; filename={$formatFilename}.{$pathInfo['extension']}"
+                "$contentDisposition; filename=$formatFilename.{$pathInfo['extension']}"
             );
             return $response->withHeader('Content-Type', $mimeType);
         }
