@@ -23,6 +23,36 @@ use SrcCore\models\CoreConfigModel;
 
 class MercureService implements MercureServiceInterface
 {
+    public function isValidSetup(): bool|array
+    {
+        $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
+        if (empty($ladConfiguration)) {
+            return ['errors' => 'LAD configuration file does not exist'];
+        }
+
+        $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
+
+        if (!is_dir($mercureLadDirectory)) {
+            return ['errors' => 'Mercure module directory does not exist'];
+        }
+
+        if (
+            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5') ||
+            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5')
+        ) {
+            return [ 'errors' => 'Mercure5 exe is not present in the distribution or is not executable'];
+        }
+
+        if (
+            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep') ||
+            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep')
+        ) {
+            return ['errors' => 'ugrep exe is not present in the distribution or is not executable'];
+        }
+
+        return true;
+    }
+
     public function isEnabled(?int $modelId): bool
     {
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_mercure']);
@@ -46,11 +76,12 @@ class MercureService implements MercureServiceInterface
     {
         $customId = CoreConfigModel::getCustomId();
 
-        $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
-
-        if (empty($ladConfiguration)) {
-            return ['errors' => 'LAD configuration file does not exist'];
+        $isValidSetup = $this->isValidSetup();
+        if (isset($isValidSetup['errors'])) {
+            return $isValidSetup;
         }
+
+        $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
 
         $inputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'IN' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;

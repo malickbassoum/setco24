@@ -69,7 +69,7 @@ class LadController
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_mercure']);
         if (empty($configuration)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Mercure configuration is not enabled']);
+            return $response->withStatus(400)->withJson(['errors' => 'Mercure configuration does not exist']);
         }
 
         $configuration = json_decode($configuration['value'], true);
@@ -157,39 +157,17 @@ class LadController
             ConfigurationModel::create(['value' => $data, 'privilege' => 'admin_mercure']);
         }
 
-        $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
-        if (empty($ladConfiguration)) {
-            return $response->withStatus(400)->withJson(['errors' => 'LAD configuration file does not exist']);
-        }
+        $mercureService = new MercureService();
 
-        $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
-
-        if (!is_dir($mercureLadDirectory)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Mercure module directory does not exist']);
-        }
-
-        if (
-            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5') ||
-            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5')
-        ) {
-            return $response->withStatus(400)->withJson([
-                'errors' => 'Mercure5 exe is not present in the distribution or is not executable'
-            ]);
-        }
-
-        if (
-            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep') ||
-            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'ugrep')
-        ) {
-            return $response->withStatus(400)->withJson([
-                'errors' => 'ugrep exe is not present in the distribution or is not executable'
-            ]);
+        $mercureSetupIsValid = $mercureService->isValidSetup();
+        if (isset($mercureSetupIsValid['errors'])) {
+            return $response->withStatus(400)->withJson(['errors' => $mercureSetupIsValid['errors']]);
         }
 
         $testFile = LadController::generateTestPdf();
         $encodedResource = base64_encode(file_get_contents($testFile));
 
-        $launchLadProcess = new LaunchLadProcess(new MercureService());
+        $launchLadProcess = new LaunchLadProcess($mercureService);
         $ladResult = $launchLadProcess->execute($encodedResource, 'pdf');
 
         if (!empty($ladResult['errors'])) {

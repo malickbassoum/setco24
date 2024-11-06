@@ -16,6 +16,7 @@ namespace MaarchCourrier\Mercure\Domain\Port;
 
 interface MercureServiceInterface
 {
+    public function isValidSetup(): bool|array;
     public function isEnabled(?int $modelId): bool;
     public function processLad(string $encodedResource, string $format): array;
 }
