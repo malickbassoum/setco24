@@ -119,7 +119,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocToSign(): Promise<void> {
         this.documentData = this.signatureBookService.selectedDocToSign.attachment;
         const stamps: StampInterface[] = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId)?.stamps ?? [];
-        await this.loadContent();
+        const documentContentWithAnnotations: Blob = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).annotations;
+        if (!this.functionsService.empty(documentContentWithAnnotations)) {
+            this.documentContent = documentContentWithAnnotations;
+        } else {
+            await this.loadContent();
+        }
+
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
@@ -142,7 +148,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 fileName: this.documentData.title,
                 content: this.documentContent,
             },
-            email: this.headerService.user.mail,
+            userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
@@ -151,9 +157,10 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
-            tap((data: any) => {
+            tap(async (data: { stamps: StampInterface[], fileContent: Blob }) => {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
+                this.signatureBookService.docsToSign[index].annotations = data.fileContent;
 
                 this.documentData.stamps = data.stamps;
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
