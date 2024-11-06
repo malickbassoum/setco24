@@ -87,7 +87,7 @@ class ResController extends ResourceControlController
         if ($body['format'] === 'pdf') {
             if (empty($body['subject'])  || empty($body['senders']) || empty($body['documentDate'])) {
                 $launchLadProcess = new LaunchLadProcess(new MercureService());
-                $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format']);
+                $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
                 if (empty($body['subject']) && !empty($ladResult['subject'])) {
                     $body['subject'] = $ladResult['subject'];
                 }
