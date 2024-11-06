@@ -341,7 +341,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
     }
     $ldapUsersLogin = [];
     foreach ($ldapUsers as $ldapUser) {
-        $ldapUsersLogin[$ldapUser['user_id']] = $ldapUser;
+        $ldapUsersLogin[strtolower($ldapUser['user_id'])] = $ldapUser;
     }
 
     foreach ($ldapUsers as $user) {
