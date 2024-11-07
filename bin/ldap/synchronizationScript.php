@@ -345,7 +345,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
     }
 
     foreach ($ldapUsers as $user) {
-        $user['userId'] = $user['user_id'];
+        $user['userId'] = strtolower($user['user_id']);
         if (!empty($maarchUsersLogin[$user['userId']]) && $maarchUsersLogin[$user['userId']]['status'] != 'DEL') {
             if ($maarchUsersLogin[$user['userId']]['status'] == 'SPD') {
                 $curlResponse = CurlModel::exec([
