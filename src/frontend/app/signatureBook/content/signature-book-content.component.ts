@@ -160,7 +160,9 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             tap(async (data: { stamps: StampInterface[], fileContent: Blob }) => {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
-                this.signatureBookService.docsToSign[index].annotations = data.fileContent;
+                if (!this.functionsService.empty(data.fileContent)) {
+                    this.signatureBookService.docsToSign[index].annotations = data.fileContent;
+                }
 
                 this.documentData.stamps = data.stamps;
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
