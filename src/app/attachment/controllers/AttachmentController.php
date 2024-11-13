@@ -1627,6 +1627,11 @@ class AttachmentController
                 if (!empty($id['errors'])) {
                     return ['errors' => $id['errors']];
                 }
+
+                ConvertPdfController::convert([
+                    'resId'  => $id,
+                    'collId' => 'attachments_coll'
+                ]);
             }
         }
 
