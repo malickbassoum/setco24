@@ -36,7 +36,7 @@
             [adminMode]="privilegeService.hasCurrentUserPrivilege('config_visa_workflow')"
             [target]="'signatureBook'"
             [resId]="resId"
-            (refreshActionsList)="updateCurrentWorkflowUserRole($event)"
+            (refreshActionsList)="updateCurrentWorkflowUserRole()"
         >
     </app-visa-workflow>
     <app-indexing-form
