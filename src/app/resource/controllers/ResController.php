@@ -37,7 +37,10 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource\UpdateResourceContentInSignatoryBookFactory;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -563,6 +566,13 @@ class ResController extends ResourceControlController
                 "php src/app/convert/scripts/FullTextScript.php --customId {$customId} " .
                 "--resId {$args['resId']} --collId letterbox_coll --userId {$GLOBALS['id']} > /dev/null &"
             );
+
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), new TemplateRepository());
+            $mainResource = $mainResourceRepository->getMainResourceByResId($args['resId']);
+            if (!empty($mainResource) && !empty($mainResource->getExternalDocumentId())) {
+                $updateWorkflowInSignatureBook = (new UpdateResourceContentInSignatoryBookFactory())->create();
+                $updateWorkflowInSignatureBook->execute($args['resId'], $body['encodedFile']);
+            }
 
             HistoryController::add([
                 'tableName' => 'res_letterbox',
