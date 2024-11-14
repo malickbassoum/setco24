@@ -84,7 +84,10 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '')
-            ->setFingerprint($resource['fingerprint'] ?? '');
+            ->setFingerprint($resource['fingerprint'] ?? '')
+            ->setPath($resource['path'] ?? '')
+            ->setDocserverId($resource['docserver_id'] ?? '');
+
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
         $checkExternalDocumentId = json_decode($resource['external_id'], true);
         $externalDocumentId = null;

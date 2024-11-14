@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Cannot Update Resource Content In Signatory BookProblem
+ * @brief Cannot Update Resource Content In Signatory Book Problem
  * @author dev@maarch.org
  */
 

@@ -567,13 +567,6 @@ class ResController extends ResourceControlController
                 "--resId {$args['resId']} --collId letterbox_coll --userId {$GLOBALS['id']} > /dev/null &"
             );
 
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), new TemplateRepository());
-            $mainResource = $mainResourceRepository->getMainResourceByResId($args['resId']);
-            if (!empty($mainResource) && !empty($mainResource->getExternalDocumentId())) {
-                $updateWorkflowInSignatureBook = (new UpdateResourceContentInSignatoryBookFactory())->create();
-                $updateWorkflowInSignatureBook->execute($args['resId'], $body['encodedFile']);
-            }
-
             HistoryController::add([
                 'tableName' => 'res_letterbox',
                 'recordId'  => $args['resId'],
