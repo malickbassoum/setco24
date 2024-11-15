@@ -15,15 +15,20 @@
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
+use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
@@ -34,12 +39,13 @@ use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource\CreateVersionAndUpdateResourceContentInSignatoryBookFactory;
 
 class ContinueCircuitAction
 {
@@ -59,7 +65,8 @@ class ContinueCircuitAction
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook,
-        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker,
+        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignatoryBook
     ) {
     }
 
@@ -90,12 +97,12 @@ class ContinueCircuitAction
     }
 
     /**
-     * @param int $resId
-     * @param array $data
-     * @param array $note
-     * @param UserInterface $basketOwner
-     * @param int $basketId
-     * @param int $groupId
+     * @param  int  $resId
+     * @param  array  $data
+     * @param  array  $note
+     * @param  UserInterface  $basketOwner
+     * @param  int  $basketId
+     * @param  int  $groupId
      *
      * @return bool
      * @throws BasketNotFoundProblem
@@ -110,6 +117,9 @@ class ContinueCircuitAction
      * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
      * @throws StampSignatureForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function execute(
         int $resId,
@@ -159,10 +169,6 @@ class ContinueCircuitAction
         $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
-
-        $updateResourceContentAndSynchroWithSignatoryBook =
-            (new CreateVersionAndUpdateResourceContentInSignatoryBookFactory())->create();
-
         foreach ($data[$resId] as $document) {
             $isUserSignatory = false;
             $missingData = [];
@@ -172,7 +178,7 @@ class ContinueCircuitAction
             $flagUpdateAndSynchro = false;
             if ($flagUpdateAndSynchro) {
                 $encodedContent = "blablabla";
-                $updateResourceContentAndSynchroWithSignatoryBook->execute(
+                $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
                     $document['resId'],
                     $encodedContent,
                     (isset($document['isAttachment']) && $document['isAttachment']),

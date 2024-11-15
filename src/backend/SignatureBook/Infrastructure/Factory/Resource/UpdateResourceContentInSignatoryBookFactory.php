@@ -43,9 +43,7 @@ class CreateVersionAndUpdateResourceContentInSignatoryBookFactory
 
         $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             new SignatureServiceJsonConfigLoader(),
-            new MaarchParapheurResourceService(),
-            $mainResourceRepository,
-            $attachmentRepository
+            new MaarchParapheurResourceService()
         );
 
         return new CreateAnnotatedVersionAndSynchroInSignatoryBook(

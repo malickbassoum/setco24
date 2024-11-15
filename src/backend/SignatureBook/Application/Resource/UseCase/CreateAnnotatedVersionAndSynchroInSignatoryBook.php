@@ -41,9 +41,9 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
      */
     public function execute(int $resId, string $encodedContent, bool $isAttachment = false, bool $synchro = false): void
     {
-        $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
+        $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
         if ($synchro) {
-            $this->updateResourceContentInSignatoryBook->execute($resId, $encodedContent, $isAttachment);
+            $this->updateResourceContentInSignatoryBook->execute($resource, $encodedContent);
         }
     }
 }

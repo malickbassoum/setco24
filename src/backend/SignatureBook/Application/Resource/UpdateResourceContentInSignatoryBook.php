@@ -14,9 +14,8 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Resource;
 
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\MaarchParapheurResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
@@ -27,13 +26,11 @@ class UpdateResourceContentInSignatoryBook
 {
     public function __construct(
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceJsonConfigLoader,
-        private readonly MaarchParapheurResourceServiceInterface $maarchParapheurResourceService,
-        private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly AttachmentRepositoryInterface $attachmentRepository
+        private readonly MaarchParapheurResourceServiceInterface $maarchParapheurResourceService
     ) {
     }
 
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): void
+    public function execute(MainResourceInterface|AttachmentInterface $resource, string $encodedContent): void
     {
         $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {
@@ -41,18 +38,10 @@ class UpdateResourceContentInSignatoryBook
         }
         $this->maarchParapheurResourceService->setConfig($signatureBook);
 
-        if ($isAttachment) {
-            $attachment = $this->attachmentRepository->getAttachmentByResId($resId);
-            if ($attachment === null) {
-                throw new ResourceDoesNotExistProblem();
-            }
-            $signatureBookResource = (new SignatureBookResource())::createFromAttachment($attachment);
+        if ($resource instanceof MainResourceInterface) {
+            $signatureBookResource = (new SignatureBookResource())::createFromMainResource($resource);
         } else {
-            $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
-            if ($mainResource === null) {
-                throw new ResourceDoesNotExistProblem();
-            }
-            $signatureBookResource = (new SignatureBookResource())::createFromMainResource($mainResource);
+            $signatureBookResource = (new SignatureBookResource())::createFromAttachment($resource);
         }
 
         $result = $this->maarchParapheurResourceService->updateResourceContent($signatureBookResource, $encodedContent);

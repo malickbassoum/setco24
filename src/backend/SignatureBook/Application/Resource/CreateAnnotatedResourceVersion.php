@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Resource;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
@@ -29,7 +31,7 @@ class CreateAnnotatedResourceVersion
     ) {
     }
 
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): void
+    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): MainResourceInterface|AttachmentInterface
     {
         if ($isAttachment) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($resId);
@@ -53,6 +55,12 @@ class CreateAnnotatedResourceVersion
 
         if (isset($result['errors'])) {
             throw new CannotCreateNewResourceVersionProblem($result['errors']);
+        }
+
+        if ($isAttachment) {
+            return $this->attachmentRepository->getAttachmentByResId($resId);
+        } else {
+            return $this->mainResourceRepository->getMainResourceByResId($resId);
         }
     }
 }

@@ -20,6 +20,9 @@ use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
+use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
@@ -31,6 +34,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
@@ -44,6 +48,8 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Spy\UpdateWorkflowInSignatureBookSpy
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
+use SignatureBook\Mock\Resource\CreateVersionServiceMock;
+use SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 
 class ContinueCircuitActionTest extends TestCase
 {
@@ -56,8 +62,11 @@ class ContinueCircuitActionTest extends TestCase
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
 
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
+    private AttachmentRepositoryMock $attachmentRepositoryMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private UpdateWorkflowInSignatureBookSpy $updateWorkflowInSignatureBookSpy;
+
+    private CreateVersionServiceMock $createVersionServiceMock;
 
     private array $dataMainDocument = [
         "resId"                  => 1,
@@ -131,6 +140,17 @@ class ContinueCircuitActionTest extends TestCase
             'signatures1' => 'signature'
         ];
 
+        $createVersionResource = new CreateAnnotatedResourceVersion(
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock,
+            $this->createVersionServiceMock
+        );
+
+        $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
+            $this->configLoaderMock,
+            new MaarchParapheurResourceServiceMock()
+        );
+
         $this->continueCircuitAction = new ContinueCircuitAction(
             $this->currentUserRepositoryMock,
             $this->signatureServiceMock,
@@ -145,6 +165,10 @@ class ContinueCircuitActionTest extends TestCase
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
                 new RedirectBasketRepositoryMock()
+            ),
+            new CreateAnnotatedVersionAndSynchroInSignatoryBook(
+                $createVersionResource,
+                $updateResourceInSignatoryBook
             )
         );
     }
