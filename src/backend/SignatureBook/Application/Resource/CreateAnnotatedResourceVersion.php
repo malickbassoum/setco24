@@ -17,15 +17,15 @@ namespace MaarchCourrier\SignatureBook\Application\Resource;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
-use MaarchCourrier\SignatureBook\Infrastructure\Service\CreateVersionService;
 
 class CreateAnnotatedResourceVersion
 {
     public function __construct(
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepositoryInterface $attachmentRepository,
-        private readonly CreateVersionService $createVersionService
+        private readonly CreateVersionServiceInterface $createVersionService
     ) {
     }
 

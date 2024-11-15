@@ -39,6 +39,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource\CreateVersionAndUpdateResourceContentInSignatoryBookFactory;
 
 class ContinueCircuitAction
 {
@@ -158,10 +159,27 @@ class ContinueCircuitAction
         $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
+
+        $updateResourceContentAndSynchroWithSignatoryBook =
+            (new CreateVersionAndUpdateResourceContentInSignatoryBookFactory())->create();
+
         foreach ($data[$resId] as $document) {
             $isUserSignatory = false;
             $missingData = [];
             $applySuccess = [];
+
+            //TODO : Ajouter ici l'action de MAJ du document si nécessaire
+            $flagUpdateAndSynchro = false;
+            if ($flagUpdateAndSynchro) {
+                $encodedContent = "blablabla";
+                $updateResourceContentAndSynchroWithSignatoryBook->execute(
+                    $document['resId'],
+                    $encodedContent,
+                    (isset($document['isAttachment']) && $document['isAttachment']),
+                    !empty($document['documentId'])
+                );
+            }
+
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [

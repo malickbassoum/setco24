@@ -16,25 +16,41 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\CreateVersionService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\MaarchParapheurResourceService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
-class UpdateResourceContentInSignatoryBookFactory
+class CreateVersionAndUpdateResourceContentInSignatoryBookFactory
 {
-    public function create(): UpdateResourceContentInSignatoryBook
+    public function create(): CreateAnnotatedVersionAndSynchroInSignatoryBook
     {
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
         $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
-        return new UpdateResourceContentInSignatoryBook(
+        $createVersionService = new CreateVersionService();
+
+        $createVersionResource = new CreateAnnotatedResourceVersion(
+            $mainResourceRepository,
+            $attachmentRepository,
+            $createVersionService
+        );
+
+        $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             new SignatureServiceJsonConfigLoader(),
             new MaarchParapheurResourceService(),
             $mainResourceRepository,
             $attachmentRepository
+        );
+
+        return new CreateAnnotatedVersionAndSynchroInSignatoryBook(
+            $createVersionResource,
+            $updateResourceInSignatoryBook
         );
     }
 }
