@@ -50,6 +50,17 @@ class MercureService implements MercureServiceInterface
             return ['errors' => 'ugrep exe is not present in the distribution or is not executable'];
         }
 
+        $inputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'IN';
+        $outputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'OUT';
+
+        if (!is_writable($inputPath)) {
+            return ['errors' => 'LAD input path is not writable'];
+        }
+
+        if (!is_writable($outputPath)) {
+            return ['errors' => 'LAD output path is not writable'];
+        }
+
         return true;
     }
 
@@ -88,11 +99,12 @@ class MercureService implements MercureServiceInterface
         $outputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'OUT' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;
 
-        if (!is_dir($inputPath)) {
-            mkdir($inputPath, 0777);
+        if (!is_dir($inputPath) && !mkdir($inputPath, 0755)) {
+            return ['errors' => 'Error on input path creation for LAD process'];
         }
-        if (!is_dir($outputPath)) {
-            mkdir($outputPath, 0777);
+
+        if (!is_dir($outputPath) && !mkdir($outputPath, 0755)) {
+            return ['errors' => 'Error on output path creation for LAD process'];
         }
 
         $tmpFilename = 'lad' . rand() . '_' . rand();
