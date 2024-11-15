@@ -31,6 +31,7 @@ export interface ContinueVisaCircuitObjectInterface {
         signature: any[];
         certificate: string;
         tmpUniqueId: string;
+        fileContentWithAnnotations: string;
     }[],
     digitalCertificate: boolean;
 }

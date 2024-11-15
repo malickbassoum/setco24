@@ -106,7 +106,7 @@ export class Attachment implements AttachmentInterface {
     fileInformation: SignatureBookContentHeaderInterface = null;
     visaWorkflow: WorkflowItemsInterface[] = [];
     signaturePositions?: SignaturePositionInterface[];
-    annotations?: Blob = null;
+    fileContentWithAnnotations?: Blob = null;
 
     constructor(json: any = null) {
         if (json) {

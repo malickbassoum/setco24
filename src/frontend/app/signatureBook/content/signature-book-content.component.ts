@@ -119,7 +119,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocToSign(isDocEdited: boolean = false): Promise<void> {
         this.documentData = this.signatureBookService.selectedDocToSign.attachment;
         const stamps: StampInterface[] = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId)?.stamps ?? [];
-        const documentContentWithAnnotations: Blob = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).annotations;
+        const documentContentWithAnnotations: Blob = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).fileContentWithAnnotations;
         if (!this.functionsService.empty(documentContentWithAnnotations) && !isDocEdited) {
             this.documentContent = documentContentWithAnnotations;
         } else {
@@ -161,7 +161,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
                 if (!this.functionsService.empty(data.fileContent)) {
-                    this.signatureBookService.docsToSign[index].annotations = data.fileContent;
+                    this.signatureBookService.docsToSign[index].fileContentWithAnnotations = data.fileContent;
                 }
 
                 this.documentData.stamps = data.stamps;

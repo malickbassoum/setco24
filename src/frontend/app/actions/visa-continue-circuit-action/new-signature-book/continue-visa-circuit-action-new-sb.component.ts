@@ -225,9 +225,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.componentInstance
                 .open()
                 .pipe(
-                    tap((data: any) => {
+                    tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
-                            this.executeAction(realResSelected, this.formatDataToSend(data));
+                            this.executeAction(realResSelected, await this.formatDataToSend(data));
                         } else {
                             this.loading = false;
                             this.noteExpanded = false;
@@ -272,13 +272,18 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             .subscribe();
     }
 
-    formatDataToSend(data: any[]): ContinueVisaCircuitObjectInterface {
+    async formatDataToSend(data: any[]): Promise<ContinueVisaCircuitObjectInterface> {
         const formatedData: ContinueVisaCircuitObjectInterface = {} as ContinueVisaCircuitObjectInterface;
 
         for (const item of data) {
             const mainDocResId: number = item.resIdMaster ?? item.resId;
             if (!formatedData[mainDocResId]) {
                 formatedData[mainDocResId] = [];
+            }
+
+            if (!this.functions.empty(item?.fileContentWithAnnotations)) {
+                const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
+                item.fileContentWithAnnotations = base64.split(',')[1];
             }
             formatedData[mainDocResId].push(item);
         }
