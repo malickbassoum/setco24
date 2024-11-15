@@ -63,7 +63,7 @@ class ContinueCircuitAction
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook,
         private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker,
-        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignatoryBook
+        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
     ) {
     }
 
@@ -173,7 +173,7 @@ class ContinueCircuitAction
 
             //TODO : Ajouter ici l'action de MAJ du document si nécessaire
             if (!empty($document['fileContentWithAnnotations'])) {
-                $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
+                $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
                     (isset($document['isAttachment']) && $document['isAttachment']),
