@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace SignatureBook\Mock\Resource;
+namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource;
 
 use MaarchCourrier\SignatureBook\Domain\Port\MaarchParapheurResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;

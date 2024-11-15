@@ -1,6 +1,6 @@
 <?php
 
-namespace SignatureBook\Mock\Resource;
+namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
