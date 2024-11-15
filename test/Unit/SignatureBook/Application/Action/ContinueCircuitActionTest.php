@@ -108,8 +108,10 @@ class ContinueCircuitActionTest extends TestCase
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
 
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
+        $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
         $this->updateWorkflowInSignatureBookSpy = new UpdateWorkflowInSignatureBookSpy();
+        $this->createVersionServiceMock = new CreateVersionServiceMock();
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
