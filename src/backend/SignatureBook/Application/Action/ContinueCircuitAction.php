@@ -172,12 +172,10 @@ class ContinueCircuitAction
             $applySuccess = [];
 
             //TODO : Ajouter ici l'action de MAJ du document si nécessaire
-            $flagUpdateAndSynchro = false;
-            if ($flagUpdateAndSynchro) {
-                $encodedContent = "blablabla";
+            if (!empty($document['fileContentWithAnnotations'])) {
                 $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
                     $document['resId'],
-                    $encodedContent,
+                    $document['fileContentWithAnnotations'],
                     (isset($document['isAttachment']) && $document['isAttachment']),
                     !empty($document['documentId'])
                 );

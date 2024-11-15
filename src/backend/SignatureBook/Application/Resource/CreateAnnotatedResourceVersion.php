@@ -31,8 +31,11 @@ class CreateAnnotatedResourceVersion
     ) {
     }
 
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): MainResourceInterface|AttachmentInterface
-    {
+    public function execute(
+        int $resId,
+        string $encodedContent,
+        bool $isAttachment = false
+    ): MainResourceInterface|AttachmentInterface {
         if ($isAttachment) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($resId);
             if ($attachment === null) {

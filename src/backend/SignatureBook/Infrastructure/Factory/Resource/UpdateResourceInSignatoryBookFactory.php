@@ -25,7 +25,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
-class CreateVersionAndUpdateResourceContentInSignatoryBookFactory
+class CreateVersionAndUpdateResourceInSignatoryBookFactory
 {
     public function create(): CreateAnnotatedVersionAndSynchroInSignatoryBook
     {

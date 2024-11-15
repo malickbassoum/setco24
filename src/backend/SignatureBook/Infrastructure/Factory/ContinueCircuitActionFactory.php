@@ -24,7 +24,7 @@ use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource\CreateVersionAndUpdateResourceContentInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Resource\CreateVersionAndUpdateResourceInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
@@ -63,7 +63,7 @@ class ContinueCircuitActionFactory
         );
 
         $createVersionResourceAndSynchroSignatoryBook =
-            (new CreateVersionAndUpdateResourceContentInSignatoryBookFactory())->create();
+            (new CreateVersionAndUpdateResourceInSignatoryBookFactory())->create();
 
         return new ContinueCircuitAction(
             $currentUser,
