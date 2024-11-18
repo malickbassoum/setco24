@@ -1,15 +1,19 @@
-<div class="col-md-12" *ngIf="!loading">
+<div class="col-md-12">
     <div>
         <div class="alert-message alert-message-info" role="alert">
             <p>{{'lang.sentToIxbusParapheur' | translate}}</p>
         </div>
     </div>
-
-    <ng-container *ngIf="instances.length === 0 && natures.length === 0">
-        <app-maarch-message [mode]="'danger'" [content]="'lang.noIxbusInstance' | translate"></app-maarch-message>
-    </ng-container>
-    <ng-container *ngIf="natures.length === 0">
-        <app-maarch-message [mode]="'danger'" [content]="'lang.noIxbusNature' | translate"></app-maarch-message>
+    <div *ngIf="loading" class="loading" style="display:flex;height:100%;">
+        <mat-spinner style="margin:auto;"></mat-spinner>
+    </div>
+    <ng-container *ngIf="!loading">
+        <ng-container *ngIf="instances.length === 0 && natures.length === 0">
+            <app-maarch-message [mode]="'danger'" [content]="'lang.noIxbusInstance' | translate"></app-maarch-message>
+        </ng-container>
+        <ng-container *ngIf="natures.length === 0">
+            <app-maarch-message [mode]="'danger'" [content]="'lang.noIxbusNature' | translate"></app-maarch-message>
+        </ng-container>
     </ng-container>
     <ng-container *ngIf="instances.length > 0 || natures.length > 0">
         <div *ngIf="instances.length > 0" class="form-group" style="margin-top: 10px">

@@ -20,6 +20,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\IxbusInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusDuplicatedInstanceIdConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusMissingAttributeConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookConfigServiceInterface;
 
@@ -33,6 +34,7 @@ class RetrieveConfig
     /**
      * @return IxbusConfigInterface
      * @throws IxbusMissingAttributeConfigProblem
+     * @throws IxbusDuplicatedInstanceIdConfigProblem
      */
     public function get(): IxbusConfigInterface
     {
@@ -64,8 +66,18 @@ class RetrieveConfig
              * @var IxbusInstanceConfigInterface[] $instances
              */
             $instances = [];
+            $instanceIds = [];
 
-            foreach ($xml->instances->instance as $instance) {
+            for ($i = 0; $i < count($xml->instances->instance); $i++) {
+                $instance = $xml->instances->instance[$i];
+
+                if (empty($instance->id ?? null)) {
+                    throw new IxbusMissingAttributeConfigProblem('instance.id', $i);
+                } elseif (in_array($instance->id, $instanceIds, true)) {
+                    throw new IxbusDuplicatedInstanceIdConfigProblem($instance->id);
+                }
+                $instanceIds[] = $instance->id;
+
                 $optionSendOfficeDocument = false;
                 if (isset($instance->optionSendOfficeDocument)) {
                     $optionSendOfficeDocument = filter_var(
@@ -75,10 +87,10 @@ class RetrieveConfig
                 }
 
                 $instances[] = (new IxbusInstanceConfig())
-                    ->setId($instance->id ?? null)
-                    ->setLabel($instance->label ?? null)
-                    ->setTokenAPI($instance->tokenAPI)
-                    ->setUrl($instance->url)
+                    ->setId($instance->id ?? '')
+                    ->setLabel($instance->label ?? '')
+                    ->setTokenAPI($instance->tokenAPI ?? '')
+                    ->setUrl($instance->url ?? '')
                     ->setOptionSendOfficeDocument($optionSendOfficeDocument);
             }
 
