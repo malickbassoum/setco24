@@ -723,7 +723,7 @@ export class VisaWorkflowComponent implements OnInit {
     setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[] }): void {
         this.clearOldPositionsFromResource(resource);
 
-        if (positions.signaturePositions !== undefined) {
+        if (!this.functions.empty(positions.signaturePositions)) {
             Object.keys(positions.signaturePositions).forEach(key => {
                 const objPos = {
                     ...positions.signaturePositions[key],
@@ -736,13 +736,14 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     clearOldPositionsFromResource(resource: ResourceInterface): void {
-        this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
+        this.visaWorkflow.items.forEach((user: UserWorkflowInterface, index: number) => {
 
-            if (user.signaturePositions === undefined) {
+            if (this.functions.empty(user.signaturePositions)) {
                 user.signaturePositions = [];
             } else {
                 const signaturePositionsToKeep = [];
                 user.signaturePositions.forEach((pos: any) => {
+                    pos.sequence = index;
                     if (pos.resId !== resource.resId && pos.mainDocument === resource.mainDocument) {
                         signaturePositionsToKeep.push(pos);
                     } else if (pos.mainDocument !== resource.mainDocument) {
@@ -820,6 +821,8 @@ export class VisaWorkflowComponent implements OnInit {
                             position.sequence = index; // Reassign the sequence for each position
                             position.isFromTemplate = false; // Mark the positions as manually adjusted
                         });
+                    } else {
+                        item.signaturePositions = [];
                     }
                 });
             }
