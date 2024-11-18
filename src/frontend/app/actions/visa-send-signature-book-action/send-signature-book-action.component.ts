@@ -378,7 +378,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
         setTimeout(() => {
             this.setSignaturePositions();
-        }, 100);
+        }, 500);
     }
 
     openSignaturePosition(resource: ResourceInterface): void {
@@ -437,8 +437,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                 this.signaturePositions = this.signaturePositions.concat(formatData);
             }
         });
-
-        // Call a function to apply the retrieved signature positions to the workflow
-        this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+        if (this.signaturePositions.length > 0) {
+            // Call a function to apply the retrieved signature positions to the workflow
+            setTimeout(() => {
+                this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+            }, 100);
+        }
     }
 }
