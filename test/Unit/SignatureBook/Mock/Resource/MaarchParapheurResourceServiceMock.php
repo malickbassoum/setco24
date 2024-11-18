@@ -31,11 +31,10 @@ class MaarchParapheurResourceServiceMock implements MaarchParapheurResourceServi
 
     public function updateResourceContent(SignatureBookResource $resource, string $encodedContent): bool|array
     {
-        $this->updateResourceContentIsCalled = true;
-
         if ($this->errorReturnApi) {
             return $this->errorReturnApiContent;
         }
+        $this->updateResourceContentIsCalled = true;
 
         return $this->updateResourceContentIsCalled;
     }

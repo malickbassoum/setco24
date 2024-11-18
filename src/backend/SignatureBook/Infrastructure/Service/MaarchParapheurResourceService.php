@@ -36,11 +36,12 @@ class MaarchParapheurResourceService implements MaarchParapheurResourceServiceIn
     public function updateResourceContent(SignatureBookResource $resource, string $encodedContent): bool|array
     {
         $body = [
-            'encodedContent' => $encodedContent
+            'base64FileContent' => $encodedContent
         ];
 
-        //TODO : change with JLD route
-        $url = rtrim($this->config->getUrl(), '/') . "/rest/documents/{$resource->getExternalDocumentId()}";
+        $url = rtrim($this->config->getUrl(), '/') .
+            "/rest/documents/{$resource->getExternalDocumentId()}/content";
+
         $response = CurlModel::exec([
             'url'       => $url,
             'basicAuth' => [
