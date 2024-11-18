@@ -8,7 +8,9 @@ use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterf
 
 class CreateVersionServiceMock implements CreateVersionServiceInterface
 {
-
+    public bool $mainResourceUpdated = false;
+    public bool $attachmentUpdated = false;
+    public int $newId = 101;
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
@@ -19,7 +21,9 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
             return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
         }
 
-        return [];
+        $this->mainResourceUpdated = true;
+
+        return ['success' => true];
     }
 
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
@@ -32,6 +36,8 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
             return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
         }
 
-        return [];
+        $this->attachmentUpdated = true;
+
+        return ['newId' => $this->newId];
     }
 }

@@ -3,6 +3,8 @@
 namespace SignatureBook\Application\Resource;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -101,10 +103,27 @@ class CreateAnnotatedResourceVersionTest extends TestCase
     {
         $this->encodedContent = '';
         $this->expectException(CannotCreateNewResourceVersionProblem::class);
-        $result = $this->createAnnotatedResourceVersion->execute(
+        $this->createAnnotatedResourceVersion->execute(
             $this->resId,
             $this->encodedContent
         );
+    }
+
+    /**
+     * @return void
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCanCreateMainResourceVersion(): void
+    {
+        $newResource = $this->createAnnotatedResourceVersion->execute(
+            $this->resId,
+            $this->encodedContent
+        );
+
+        $this->assertIsObject($newResource);
+        $this->assertInstanceOf(MainResourceInterface::class, $newResource);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -137,5 +156,24 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             $this->encodedContent,
             true
         );
+    }
+
+
+    /**
+     * @return void
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCanCreateAttachmentVersion(): void
+    {
+        $newResource = $this->createAnnotatedResourceVersion->execute(
+            $this->resId,
+            $this->encodedContent,
+            true
+        );
+
+        $this->assertIsObject($newResource);
+        $this->assertInstanceOf(AttachmentInterface::class, $newResource);
+        $this->assertTrue($this->createVersionServiceMock->attachmentUpdated);
     }
 }
