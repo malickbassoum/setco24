@@ -30,7 +30,8 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'value']);
         ValidatorModel::stringType($args, ['id']);
 
-        $query = "CREATE SEQUENCE \"{$args['id']}\" INCREMENT 1 MINVALUE 1
+        $sequenceId = strtolower($args['id']);
+        $query = "CREATE SEQUENCE \"{$sequenceId}\" INCREMENT 1 MINVALUE 1
          MAXVALUE 9223372036854775807 START {$args['value']} CACHE 1";
 
         $db = new DatabasePDO();
@@ -93,7 +94,8 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['chronoIdName', 'chronoSeqName']);
         ValidatorModel::stringType($args, ['chronoIdName', 'chronoSeqName']);
 
-        $query = "SELECT increase_chrono('{$args['chronoSeqName']}' ,'{$args['chronoIdName']}')";
+        $sequenceId = strtolower($args['chronoSeqName']);
+        $query = "SELECT increase_chrono('{$sequenceId}' ,'{$args['chronoIdName']}')";
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
