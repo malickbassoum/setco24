@@ -420,18 +420,19 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             if (!this.functions.empty(resource.template)) {
                 // Create a temporary array to store formatted signature positions
                 const formatData: SignaturePositionInterface[] = [];
-
-                (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
-                    formatData.push({
-                        positionX: signature.positionX,
-                        positionY: signature.positionY,
-                        sequence: signature.sequence,
-                        page: signature.page,
-                        mainDocument: resource.mainDocument,
-                        resId: resource.resId,
-                        isFromTemplate: true
+                if (!this.functions.empty(resource.template?.signaturePositions)) {
+                    (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
+                        formatData.push({
+                            positionX: signature.positionX,
+                            positionY: signature.positionY,
+                            sequence: signature.sequence,
+                            page: signature.page,
+                            mainDocument: resource.mainDocument,
+                            resId: resource.resId,
+                            isFromTemplate: true
+                        });
                     });
-                });
+                }
 
                 // Concatenate the formatted data to the signaturePositions array
                 this.signaturePositions = this.signaturePositions.concat(formatData);
