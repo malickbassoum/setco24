@@ -680,7 +680,7 @@ export class VisaWorkflowComponent implements OnInit {
         let nbVisaRole: number = 0;
         let nbSignRole: number = 0;
         items.forEach(item => {
-            if (this.functions.empty(item.process_date)) {
+            if (this.functions.empty(item?.process_date)) {
                 if (item.requested_signature) {
                     nbSignRole++;
                 } else {
@@ -708,8 +708,8 @@ export class VisaWorkflowComponent implements OnInit {
         }
 
         if (this.lastOneMustBeSignatory) {
-            const lastItem = items[items.length - 1];
-            this.lastOneIsSign = this.functions.empty(lastItem.process_date) ? lastItem.requested_signature : lastItem.signatory;
+            const lastItem: UserWorkflowInterface = items[items.length - 1];
+            this.lastOneIsSign = this.functions.empty(lastItem?.process_date) ? lastItem?.requested_signature : lastItem.signatory;
         }
     }
 
