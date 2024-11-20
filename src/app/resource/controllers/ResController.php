@@ -37,6 +37,8 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Mercure\Application\LaunchLadProcess;
+use MaarchCourrier\Mercure\Infrastructure\Service\MercureService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
@@ -81,6 +83,23 @@ class ResController extends ResourceControlController
         }
 
         $body = $request->getParsedBody();
+
+        if ($body['format'] === 'pdf') {
+            if (empty($body['subject'])  || empty($body['senders']) || empty($body['documentDate'])) {
+                $launchLadProcess = new LaunchLadProcess(new MercureService());
+                $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
+                if (empty($body['subject']) && !empty($ladResult['subject'])) {
+                    $body['subject'] = $ladResult['subject'];
+                }
+                if (empty($body['documentDate']) && !empty($ladResult['documentDate'])) {
+                    $body['documentDate'] = $ladResult['documentDate'];
+                }
+                if (empty($body['senders']) && !empty($ladResult['contactIdx'])) {
+                    $body['senders'][] = ['type' => 'contact', 'id' => $ladResult['contactIdx']];
+                }
+            }
+        }
+
         $body = StoreController::setDisabledAndEmptyMandatoryFields($body);
 
         $control = ResourceControlController::controlResource(['body' => $body]);
