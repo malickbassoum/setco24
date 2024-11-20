@@ -51,7 +51,7 @@
                         </span>
                     </div>
                 </div>
-                <div style="height:90%;overflow:auto;position:absolute;width:100%;">
+                <div class="followed-document-list-container">
                     <table #tableBasketListSort="matSort" cdkDropList id="folder-list"
                         [cdkDropListConnectedTo]="listTodrag()" [cdkDropListData]="data"
                         [cdkDropListDisabled]="dragInit || appService.getViewMode()" mat-table [dataSource]="data"

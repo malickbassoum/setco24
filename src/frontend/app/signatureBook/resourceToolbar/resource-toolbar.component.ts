@@ -15,6 +15,8 @@ import { ActionsService } from '../../actions/actions.service';
 import { HeaderService } from '@service/header.service';
 import { FunctionsService } from '@service/functions.service';
 import { Router } from "@angular/router";
+import { UserWorkflowInterface } from '@models/user-workflow.model';
+import { SignatureBookService } from '../signature-book.service';
 
 @Component({
     selector: 'app-resource-toolbar',
@@ -120,6 +122,7 @@ export class ResourceToolbarComponent implements OnInit {
         public actionService: ActionsService,
         public headerService: HeaderService,
         public functions: FunctionsService,
+        public signatureBookService: SignatureBookService,
         private router: Router
     ) { }
 
@@ -239,5 +242,9 @@ export class ResourceToolbarComponent implements OnInit {
             await this.appNotesList?.addNote();
             this.loadBadges();
         }
+    }
+
+    updateCurrentWorkflowUserRole(): void {
+        this.signatureBookService.currentWorkflowRole = this.appVisaWorkflow.visaWorkflow.items.filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date))[0].currentRole;
     }
 }

@@ -116,13 +116,16 @@
                                 <div>
                                     <ng-container *ngIf="attach.status !== 'SIGN' && !attach.isSigned">
                                         <button mat-raised-button class="extensionButton" color="primary"
-                                                (click)="toggleAttachMail(attach,keyVal.key,'original');">.{{attach.format}}
+                                                (click)="toggleAttachMail(attach, keyVal.key, 'original');">.{{attach.format}}
                                         </button>
                                         <br/>
                                     </ng-container>
                                     <ng-container *ngIf="(!functions.empty(attach.convertedDocument) && attach.format !== 'pdf') || attach.status === 'SIGN' || attach.isSigned">
-                                        <button mat-raised-button class="extensionButton" color="primary"
-                                                (click)="toggleAttachMail(attach,keyVal.key,'pdf');">.{{attach.format}}
+                                        <button mat-raised-button
+                                            class="extensionButton"
+                                            color="primary"
+                                            (click)="toggleAttachMail(attach, keyVal.key, 'pdf');">
+                                            .pdf
                                         </button>
                                         <br/>
                                     </ng-container>

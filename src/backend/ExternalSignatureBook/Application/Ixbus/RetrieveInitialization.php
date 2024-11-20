@@ -15,6 +15,7 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Ixbus;
 
 
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusDuplicatedInstanceIdConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\IxbusMissingAttributeConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\IxbusApiServiceInterface;
 
@@ -27,8 +28,9 @@ class RetrieveInitialization
     }
 
     /**
-     * @return array[]
+     * @return array|array[]
      * @throws IxbusMissingAttributeConfigProblem
+     * @throws IxbusDuplicatedInstanceIdConfigProblem
      */
     public function getInitialize(): array
     {

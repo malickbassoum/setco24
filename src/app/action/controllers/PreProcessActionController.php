@@ -1826,10 +1826,6 @@ class PreProcessActionController
                         $mainResource
                     );
                     foreach ($attachments as $attachment) {
-                        if ($attachment->getHasDigitalSignature()) {
-                            $warningInfo['hasDigitalSignature'] = true;
-                            $resourcesInformations['warning'][] = $warningInfo;
-                        }
                         $isAttachmentSignable = $attachment->isSignable();
                         if ($isAttachmentSignable) {
                             if (

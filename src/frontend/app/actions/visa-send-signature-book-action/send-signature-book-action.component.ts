@@ -378,7 +378,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
         setTimeout(() => {
             this.setSignaturePositions();
-        }, 100);
+        }, 500);
     }
 
     openSignaturePosition(resource: ResourceInterface): void {
@@ -420,25 +420,29 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             if (!this.functions.empty(resource.template)) {
                 // Create a temporary array to store formatted signature positions
                 const formatData: SignaturePositionInterface[] = [];
-
-                (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
-                    formatData.push({
-                        positionX: signature.positionX,
-                        positionY: signature.positionY,
-                        sequence: signature.sequence,
-                        page: signature.page,
-                        mainDocument: resource.mainDocument,
-                        resId: resource.resId,
-                        isFromTemplate: true
+                if (!this.functions.empty(resource.template?.signaturePositions)) {
+                    (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
+                        formatData.push({
+                            positionX: signature.positionX,
+                            positionY: signature.positionY,
+                            sequence: signature.sequence,
+                            page: signature.page,
+                            mainDocument: resource.mainDocument,
+                            resId: resource.resId,
+                            isFromTemplate: true
+                        });
                     });
-                });
+                }
 
                 // Concatenate the formatted data to the signaturePositions array
                 this.signaturePositions = this.signaturePositions.concat(formatData);
             }
         });
-
-        // Call a function to apply the retrieved signature positions to the workflow
-        this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+        if (this.signaturePositions.length > 0) {
+            // Call a function to apply the retrieved signature positions to the workflow
+            setTimeout(() => {
+                this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+            }, 100);
+        }
     }
 }
