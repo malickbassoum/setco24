@@ -161,7 +161,6 @@ class ContinueCircuitAction
             );
         }
 
-
         $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
         $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
@@ -176,8 +175,7 @@ class ContinueCircuitAction
                 $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
-                    (isset($document['isAttachment']) && $document['isAttachment']),
-                    !empty($document['documentId'])
+                    (isset($document['isAttachment']) && $document['isAttachment'])
                 );
             }
 

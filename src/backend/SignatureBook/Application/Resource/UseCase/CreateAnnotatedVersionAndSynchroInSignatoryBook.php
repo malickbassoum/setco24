@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Resource\UseCase;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
@@ -39,10 +41,13 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
      */
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false, bool $synchro = false): void
+    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): void
     {
         $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
-        if ($synchro) {
+        if (
+            ($resource instanceof MainResourceInterface && !empty($resource->getExternalDocumentId())) ||
+            ($resource instanceof AttachmentInterface && !empty($resource->getExternalDocumentId()))
+        ) {
             $this->updateResourceContentInSignatoryBook->execute($resource, $encodedContent);
         }
     }
