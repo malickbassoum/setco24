@@ -115,12 +115,20 @@ class CollaboraOnlineController
 
             if (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'resourceModification') {
                 ResModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$tokenCheckResult['resId']]]
+                    [
+                        'set' => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data' => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             } elseif (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'attachmentModification') {
                 AttachmentModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$tokenCheckResult['resId']]]
+                    [
+                        'set' => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data' => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             }
