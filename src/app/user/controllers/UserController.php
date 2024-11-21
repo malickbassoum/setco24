@@ -2817,7 +2817,6 @@ class UserController
         $allowedUsers = [];
         if (!$isRoot) {
             $entities = EntityModel::getAllEntitiesByUserId(['userId' => $GLOBALS['id']]);
-            $allowedUsers = [];
             if (!empty($entities)) {
                 $allowedUsers = UserEntityModel::getWithUsers([
                     'select' => ['DISTINCT users.id'],
@@ -3222,6 +3221,7 @@ class UserController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignatures(Request $request, Response $response): Response
     {
@@ -3234,6 +3234,7 @@ class UserController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignaturesList(Request $request, Response $response): Response
     {

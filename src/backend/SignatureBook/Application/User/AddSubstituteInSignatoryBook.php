@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 
@@ -40,10 +41,12 @@ class AddSubstituteInSignatoryBook
     /**
      * @param UserInterface $ownerUser
      * @param UserInterface $substitute
+     * @param UserInterface|null $intermediateUser
      * @return void
      * @throws AddSubstituteInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws UserExternalIdNotFoundProblem
+     * @throws DeleteSubstituteInSignatoryBookProblem
      * @throws Exception
      */
     public function addSubstitute(
