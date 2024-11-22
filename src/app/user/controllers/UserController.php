@@ -3618,4 +3618,149 @@ class UserController
 
         return true;
     }
+
+    /**
+     * @throws Exception
+     */
+    public function addSignatorySubstitute(Request $request, Response $response, array $args): Response
+    {
+        $error = $this->hasUsersRights(['id' => $args['id'], 'himself' => true]);
+        if (!empty($error['error'])) {
+            return $response->withStatus($error['status'])->withJson(['errors' => $error['error']]);
+        }
+
+        $body = $request->getParsedBody();
+
+        $env = new Environment();
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $addSignatorySubstitute = (new AddSubstituteInSignatoryBookFactory())
+                ->create();
+
+            $addedSubstitutes = [];
+            foreach ($body as $signatorySubstitute) {
+                if (empty($signatorySubstitute['originalOwner'])) {
+                    $ownerSignatory = $userRepository->getUserById($args['id']);
+                } else {
+                    $ownerSignatory = $userRepository->getUserById($signatorySubstitute['originalOwner']);
+                }
+
+                $destSignatoryUser = $userRepository->getUserById($signatorySubstitute['actual_user_id']);
+
+                if (!in_array([$ownerSignatory->getId(), $destSignatoryUser->getId()], $addedSubstitutes)) {
+                    try {
+                        $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
+                        $addedSubstitutes[] = [$ownerSignatory->getId(), $destSignatoryUser->getId()];
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
+                }
+            }
+        }
+
+        $result = UserController::redirectBasket(
+            ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
+        );
+        if (!empty($result['errors'])) {
+            return $response->withStatus(400)->withJson(['errors' => $result['errors']]);
+        }
+
+        $user = UserModel::getById(['id' => $args['id'], 'select' => ['user_id']]);
+
+        $userBaskets = BasketModel::getBasketsByLogin(['login' => $user['user_id']]);
+
+        if ($GLOBALS['login'] == $user['user_id']) {
+            foreach ($userBaskets as $key => $basket) {
+                if (!$basket['allowed']) {
+                    unset($userBaskets[$key]);
+                }
+            }
+            $userBaskets = array_values($userBaskets);
+        }
+
+        return $response->withJson([
+            'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]),
+            'baskets'           => $userBaskets,
+            'problem'           => $problem
+        ]);
+    }
+
+    public function deleteSignatorySubstitute(Request $request, Response $response, array $args)
+    {
+        $error = $this->hasUsersRights(['id' => $args['id'], 'himself' => true]);
+        if (!empty($error['error'])) {
+            return $response->withStatus($error['status'])->withJson(['errors' => $error['error']]);
+        }
+
+        $data = $request->getQueryParams();
+
+        DatabaseModel::beginTransaction();
+
+        if (!Validator::notEmpty()->arrayType()->validate($data['redirectedBasketIds'])) {
+            DatabaseModel::rollbackTransaction();
+            return $response->withStatus(400)->withJson(
+                ['errors' => 'RedirectedBasketIds is empty or not an array']
+            );
+        }
+
+        $user = UserModel::getById(['id' => $args['id'], 'select' => ['user_id']]);
+        if (empty($user)) {
+            DatabaseModel::rollbackTransaction();
+            return $response->withStatus(400)->withJson(['errors' => 'User not found']);
+        }
+
+        $env = new Environment();
+        $redirectionsToDeleteInApi = [];
+        foreach ($data['redirectedBasketIds'] as $redirectedBasketId) {
+            $redirectedBasket = RedirectBasketModel::get(
+                [
+                    'select' => ['actual_user_id', 'owner_user_id', 'basket_id'],
+                    'where'  => ['id = ?'],
+                    'data'   => [$redirectedBasketId]
+                ]
+            );
+            if (
+                empty($redirectedBasket[0]) || ($redirectedBasket[0]['actual_user_id'] != $args['id'] &&
+                    $redirectedBasket[0]['owner_user_id'] != $args['id'])
+            ) {
+                DatabaseModel::rollbackTransaction();
+                return $response->withStatus(403)->withJson(['errors' => 'Redirected basket out of perimeter']);
+            }
+            if ($env->isNewInternalParapheurEnabled()) {
+                $redirectedForOwner = RedirectBasketModel::getRedirectedBasketsByUserId(
+                    ['userId' => $redirectedBasket[0]['owner_user_id']]
+                );
+
+                $tabSubstitutionUsers = [];
+                foreach ($redirectedForOwner as $redirectBasket) {
+                    $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
+                }
+                $nbOccurrences = array_count_values($tabSubstitutionUsers);
+
+                if (
+                    !in_array(
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
+                        $redirectionsToDeleteInApi
+                    ) &&
+                    isset($nbOccurrences[$redirectedBasket[0]['actual_user_id']]) &&
+                    $nbOccurrences[$redirectedBasket[0]['actual_user_id']] === 1
+                ) {
+                    $redirectionsToDeleteInApi[] =
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+                }
+            }
+
+            RedirectBasketModel::delete(['where' => ['id = ?'], 'data' => [$redirectedBasketId]]);
+
+            HistoryController::add([
+                'tableName' => 'redirected_baskets',
+                'recordId'  => $GLOBALS['login'],
+                'eventType' => 'DEL',
+                'eventId'   => 'basketRedirection',
+                'info'      => _BASKET_REDIRECTION_SUPPRESSION . " {$user['user_id']} : " .
+                    $redirectedBasket[0]['basket_id']
+            ]);
+        }
+    }
 }

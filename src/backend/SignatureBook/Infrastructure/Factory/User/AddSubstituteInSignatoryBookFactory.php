@@ -18,7 +18,6 @@ use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\SignatureBook\Application\User\AddSubstituteInSignatoryBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurUserService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddSubstituteInSignatoryBookFactory
 {
@@ -27,13 +26,11 @@ class AddSubstituteInSignatoryBookFactory
         $signatureBookUser = new MaarchParapheurUserService();
         $signatureBookConfigLoader = new SignatureServiceJsonConfigLoader();
         $redirectBasketRepository = new RedirectBasketRepository();
-        $userRepository = new UserRepository();
 
         return new AddSubstituteInSignatoryBook(
             $signatureBookUser,
             $signatureBookConfigLoader,
             $redirectBasketRepository,
-            $userRepository
         );
     }
 }

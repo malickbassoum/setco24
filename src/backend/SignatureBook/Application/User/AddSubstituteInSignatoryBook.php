@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProb
 use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
+use MaarchCourrier\User\Domain\User;
 
 class AddSubstituteInSignatoryBook
 {
@@ -97,5 +98,11 @@ class AddSubstituteInSignatoryBook
         } else {
             throw new UserExternalIdNotFoundProblem();
         }
+    }
+
+    public function addSignatorySubstitute(
+        User $ownerSignatory,
+        User $signatorySubstitute
+    ) {
     }
 }
