@@ -149,6 +149,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 content: this.documentContent,
             },
             userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
+            userId: (this.headerService.user.id as number).toString(),
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
