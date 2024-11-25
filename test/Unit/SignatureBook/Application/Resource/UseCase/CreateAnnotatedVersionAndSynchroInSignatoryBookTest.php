@@ -11,6 +11,7 @@ use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVer
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\User\Domain\User;
@@ -23,16 +24,20 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
     private SignatureServiceJsonConfigLoaderMock $signatureServiceJsonConfigLoaderMock;
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
+    private CurrentUserInformationsMock $currentUserInformationsMock;
     private string $encodedContent = '';
 
     protected function setUp(): void
     {
+
         $this->signatureServiceJsonConfigLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->maarchParapheurResourceServiceMock = new MaarchParapheurResourceServiceMock();
+        $this->currentUserInformationsMock = new CurrentUserInformationsMock();
 
         $updateResourceContentInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             $this->signatureServiceJsonConfigLoaderMock,
-            $this->maarchParapheurResourceServiceMock
+            $this->maarchParapheurResourceServiceMock,
+            $this->currentUserInformationsMock
         );
 
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
@@ -54,6 +59,8 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->attachmentRepositoryMock->attachment = $this->createAttachment();
 
         $this->encodedContent = 'encodedContent';
+
+        $this->connectAsUser('ppetit');
     }
 
     private function createMainResource(): MainResource
@@ -99,6 +106,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     public function testCanCreateVersionOnlyIfResourceIsNotSynchronizable(): void
     {
+        $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(null);
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent
@@ -110,6 +118,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     public function testCanCreateVersionOnlyIfAttachmentIsNotSynchronizable(): void
     {
+        $this->attachmentRepositoryMock->attachment->setExternalDocumentId(null);
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
@@ -122,11 +131,11 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     public function testCanCreateVersionAndSynchronizeMainResource(): void
     {
+        $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(1);
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
-            false,
-            true
+            false
         );
 
         $this->assertTrue($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
@@ -135,10 +144,10 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     public function testCanCreateVersionAndSynchronizeAttachment(): void
     {
+        $this->attachmentRepositoryMock->attachment->setExternalDocumentId(1);
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
-            true,
             true
         );
 

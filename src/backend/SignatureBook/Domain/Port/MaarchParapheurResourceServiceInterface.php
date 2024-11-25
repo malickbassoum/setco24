@@ -20,5 +20,5 @@ use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 interface MaarchParapheurResourceServiceInterface
 {
     public function setConfig(SignatureBookServiceConfig $config): void;
-    public function updateResourceContent(SignatureBookResource $resource, string $encodedContent): bool|array;
+    public function updateResourceContent(SignatureBookResource $resource, string $encodedContent, string $accessToken): bool|array;
 }

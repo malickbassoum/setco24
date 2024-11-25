@@ -147,7 +147,8 @@ class ContinueCircuitActionTest extends TestCase
 
         $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             $this->configLoaderMock,
-            new MaarchParapheurResourceServiceMock()
+            new MaarchParapheurResourceServiceMock(),
+            $this->currentUserRepositoryMock
         );
 
         $this->continueCircuitAction = new ContinueCircuitAction(

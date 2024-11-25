@@ -77,7 +77,8 @@ class ContinueCircuitActionFactory
 
         $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             new SignatureServiceJsonConfigLoader(),
-            new MaarchParapheurResourceService()
+            new MaarchParapheurResourceService(),
+            $currentUser
         );
 
         $createVersionResourceAndSynchroSignatoryBook = new CreateAnnotatedVersionAndSynchroInSignatoryBook(

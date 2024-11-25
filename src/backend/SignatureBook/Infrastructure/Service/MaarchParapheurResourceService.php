@@ -33,8 +33,11 @@ class MaarchParapheurResourceService implements MaarchParapheurResourceServiceIn
         $this->config = $config;
     }
 
-    public function updateResourceContent(SignatureBookResource $resource, string $encodedContent): bool|array
-    {
+    public function updateResourceContent(
+        SignatureBookResource $resource,
+        string $encodedContent,
+        string $accessToken
+    ): bool|array {
         $body = [
             'base64FileContent' => $encodedContent
         ];
@@ -44,17 +47,15 @@ class MaarchParapheurResourceService implements MaarchParapheurResourceServiceIn
 
         $response = CurlModel::exec([
             'url'       => $url,
-            'basicAuth' => [
-                'user'     => $this->config->getUserWebService()->getLogin(),
-                'password' => $this->config->getUserWebService()->getPassword(),
-            ],
             'method'    => 'PUT',
+            'bearerAuth' => ['token' => $accessToken],
             'headers'   => [
                 'content-type: application/json',
                 'Accept: application/json',
             ],
             'body'      => json_encode($body)
         ]);
+
 
         if ($response['code'] === 200) {
             return true;

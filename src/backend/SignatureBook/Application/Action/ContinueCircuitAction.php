@@ -178,6 +178,7 @@ class ContinueCircuitAction
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
             }
+            exit();
 
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;

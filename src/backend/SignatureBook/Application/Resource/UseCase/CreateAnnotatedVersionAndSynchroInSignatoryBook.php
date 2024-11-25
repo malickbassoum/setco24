@@ -17,8 +17,10 @@ namespace MaarchCourrier\SignatureBook\Application\Resource\UseCase;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
@@ -36,10 +38,11 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
      * @param  string  $encodedContent
      * @param  bool  $isAttachment
      * @return void
+     * @throws CannotCreateNewResourceVersionProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
-     * @throws CannotCreateNewResourceVersionProblem
      */
     public function execute(int $resId, string $encodedContent, bool $isAttachment = false): void
     {
