@@ -22,6 +22,7 @@ use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSig
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +32,7 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
     private UpdateResourceContentInSignatoryBook $updateResourceContentInSignatoryBook;
     private SignatureServiceJsonConfigLoaderMock $signatureServiceJsonConfigLoaderMock;
     private MaarchParapheurResourceServiceMock $maarchParapheurResourceServiceMock;
+    private CurrentUserInformationsMock $currentUserInformationsMock;
 
     private ?MainResource $mainResource = null;
     private ?Attachment $attachment = null;
@@ -40,10 +42,12 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
     {
         $this->signatureServiceJsonConfigLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->maarchParapheurResourceServiceMock = new MaarchParapheurResourceServiceMock();
+        $this->currentUserInformationsMock = new CurrentUserInformationsMock();
 
         $this->updateResourceContentInSignatoryBook = new UpdateResourceContentInSignatoryBook(
             $this->signatureServiceJsonConfigLoaderMock,
-            $this->maarchParapheurResourceServiceMock
+            $this->maarchParapheurResourceServiceMock,
+            $this->currentUserInformationsMock
         );
 
         $this->mainResource = $this->createMainResource();

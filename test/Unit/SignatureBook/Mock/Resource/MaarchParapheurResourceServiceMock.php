@@ -29,7 +29,7 @@ class MaarchParapheurResourceServiceMock implements MaarchParapheurResourceServi
         $this->config = $config;
     }
 
-    public function updateResourceContent(SignatureBookResource $resource, string $encodedContent): bool|array
+    public function updateResourceContent(SignatureBookResource $resource, string $encodedContent, string $accessToken): bool|array
     {
         if ($this->errorReturnApi) {
             return $this->errorReturnApiContent;

@@ -59,8 +59,6 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->attachmentRepositoryMock->attachment = $this->createAttachment();
 
         $this->encodedContent = 'encodedContent';
-
-        $this->connectAsUser('ppetit');
     }
 
     private function createMainResource(): MainResource
