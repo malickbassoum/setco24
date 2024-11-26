@@ -19,6 +19,7 @@ use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
@@ -99,8 +100,9 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
 
     /**
      * @return void
-     * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotUpdateContentIfConfigNotFound(): void
     {
@@ -109,23 +111,50 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
         $this->updateResourceContentInSignatoryBook->execute($this->mainResource, $this->encodedContent);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     */
     public function testCanUpdateResourceInSignatoryBook(): void
     {
         $this->updateResourceContentInSignatoryBook->execute($this->mainResource, $this->encodedContent);
         $this->assertTrue($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     */
     public function testCanUpdateAttachmentInSignatoryBook(): void
     {
         $this->updateResourceContentInSignatoryBook->execute($this->attachment, $this->encodedContent);
         $this->assertTrue($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
     }
 
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     */
     public function testCannotUpdateResourceIfSignatoryBookReturnsError(): void
     {
         $this->maarchParapheurResourceServiceMock->errorReturnApi = true;
         $this->maarchParapheurResourceServiceMock->errorReturnApiContent = ['error' => 'API Error'];
         $this->expectException(CannotUpdateResourceContentInSignatoryBookProblem::class);
+        $this->updateResourceContentInSignatoryBook->execute($this->mainResource, $this->encodedContent);
+    }
+
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     */
+    public function testCannotUpdateResourceIfTokenIsEmpty(): void
+    {
+        $this->currentUserInformationsMock->token = '';
+        $this->expectException(CurrentTokenIsNotFoundProblem::class);
         $this->updateResourceContentInSignatoryBook->execute($this->mainResource, $this->encodedContent);
     }
 }
