@@ -106,7 +106,7 @@ class CreateVersionService implements CreateVersionServiceInterface
             'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,
             'signature_positions'      => $attachment->getSignaturePositions(),
-            'templateId'               => $attachment->getTemplate()->getId()
+            'templateId'               => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
         ];
 
         $id = StoreController::storeAttachment($data);

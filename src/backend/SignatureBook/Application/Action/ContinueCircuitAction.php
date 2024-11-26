@@ -171,8 +171,9 @@ class ContinueCircuitAction
             $applySuccess = [];
 
             //TODO : Ajouter ici l'action de MAJ du document si nécessaire
+            $newResId = null;
             if (!empty($document['fileContentWithAnnotations'])) {
-                $this->createAnnotatedVersionAndSynchroInSignBook->execute(
+                $newResId = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
@@ -204,7 +205,7 @@ class ContinueCircuitAction
                 $document['documentId'] = intval($document['documentId'] ?? 0);
 
                 $resourceToSign = [
-                    'resId' => $document['resId']
+                    'resId' => $newResId ?? $document['resId']
                 ];
 
                 if (isset($document['isAttachment']) && $document['isAttachment']) {
@@ -247,7 +248,7 @@ class ContinueCircuitAction
                 $document['documentId'] = intval($document['documentId'] ?? 0);
 
                 $resourceToSign = [
-                    'resId' => $document['resId']
+                    'resId' => $newResId ?? $document['resId']
                 ];
 
                 if (isset($document['isAttachment']) && $document['isAttachment']) {
