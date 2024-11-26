@@ -43,7 +43,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      */
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): int
+    public function execute(int $resId, string $encodedContent, bool $isAttachment = false): ?int
     {
         $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
         if (
@@ -53,6 +53,10 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
             $this->updateResourceContentInSignatoryBook->execute($resource, $encodedContent);
         }
 
-        return $resource->getResId();
+        if ($resource instanceof MainResourceInterface || $resource instanceof AttachmentInterface) {
+            return $resource->getResId();
+        }
+
+        return null;
     }
 }

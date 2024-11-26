@@ -26,6 +26,7 @@ interface AttachmentInterface
      * @return int
      */
     public function getResId(): int;
+    public function setResId(int $resId): self;
 
     /**
      * @return MainResourceInterface

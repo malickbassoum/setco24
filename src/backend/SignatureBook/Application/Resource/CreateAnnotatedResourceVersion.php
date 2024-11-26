@@ -62,9 +62,13 @@ class CreateAnnotatedResourceVersion
 
         if ($isAttachment) {
             $newId = $result['newId'];
-            return $this->attachmentRepository->getAttachmentByResId($newId);
+            $resource = $this->attachmentRepository->getAttachmentByResId($newId);
+            $resource->setResId($newId);
         } else {
-            return $this->mainResourceRepository->getMainResourceByResId($resId);
+            $resource = $this->mainResourceRepository->getMainResourceByResId($resId);
+            $resource->setResId($resId);
         }
+
+        return $resource;
     }
 }
