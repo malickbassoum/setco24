@@ -93,20 +93,20 @@ class CreateVersionService implements CreateVersionServiceInterface
         $originId = $attachment->getOriginId() ?? $attachment->getResId();
 
         $data = [
-            'title'                    => $attachment->getTitle(),
-            'encodedFile'              => $infos['encodedFile'],
-            'status'                   => $attachment->getStatus(),
-            'format'                   => $infos['format'],
-            'typist'                   => $attachment->getTypist()->getId(),
-            'resIdMaster'              => $attachment->getMainResource()->getResId(),
-            'chrono'                   => $attachment->getChrono(),
-            'type'                     => $attachment->getType()->getType(),
-            'originId'                 => $originId,
-            'recipientId'              => $attachment->getRecipientId(),
-            'recipientType'            => $attachment->getRecipientType(),
-            'inSignatureBook'          => true,
-            'signature_positions'      => $attachment->getSignaturePositions(),
-            'templateId'               => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
+            'title'               => $attachment->getTitle(),
+            'encodedFile'         => $infos['encodedFile'],
+            'status'              => $attachment->getStatus(),
+            'format'              => $infos['format'],
+            'typist'              => $attachment->getTypist()->getId(),
+            'resIdMaster'         => $attachment->getMainResource()->getResId(),
+            'chrono'              => $attachment->getChrono(),
+            'type'                => $attachment->getType()->getType(),
+            'originId'            => $originId,
+            'recipientId'         => $attachment->getRecipientId(),
+            'recipientType'       => $attachment->getRecipientType(),
+            'inSignatureBook'     => true,
+            'signature_positions' => $attachment->getSignaturePositions(),
+            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
         ];
 
         $id = StoreController::storeAttachment($data);
