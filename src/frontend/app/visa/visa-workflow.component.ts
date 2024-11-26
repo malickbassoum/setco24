@@ -849,7 +849,9 @@ export class VisaWorkflowComponent implements OnInit {
             .filter((user: UserWorkflowInterface) => user.currentRole === 'sign' || user.role === 'sign')
             .forEach((user: UserWorkflowInterface, index: number) => {
                 // Assign the signature positions from the template based on the sequence index
-                user.signaturePositions = this.signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === index);
+                let signaturePositions: SignaturePositionInterface[] = this.signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === index);
+                signaturePositions = JSON.parse(JSON.stringify(signaturePositions));
+                user.signaturePositions = signaturePositions;
             });
 
         // Filter users who are "visa" (approvers) and clear their signature positions
@@ -859,6 +861,18 @@ export class VisaWorkflowComponent implements OnInit {
             .forEach((user: UserWorkflowInterface) => {
                 user.signaturePositions = [];
             });
+
+        this.visaWorkflow.items.forEach((item: UserWorkflowInterface, index: number) => {
+            item.sequence = index; // Set the user's sequence
+            if (!this.functions.empty(item.signaturePositions)) {
+                item.signaturePositions.forEach(position => {
+                    position.sequence = index; // Reassign the sequence for each position
+                    position.isFromTemplate = true;
+                });
+            } else {
+                item.signaturePositions = [];
+            }
+        });
     }
 
     private _filter(value: string): string[] {
