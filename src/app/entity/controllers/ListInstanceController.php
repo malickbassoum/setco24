@@ -65,10 +65,10 @@ class ListInstanceController
         }
 
         $listInstances = ListInstanceModel::get([
-            'select'   => ['*'],
-             'where'   => ['res_id = ?', 'difflist_type = ?'],
-             'data'    => [$args['resId'], 'entity_id'],
-             'orderBy' => ['listinstance_id asc']
+            'select'  => ['*'],
+            'where'   => ['res_id = ?', 'difflist_type = ?'],
+            'data'    => [$args['resId'], 'entity_id'],
+            'orderBy' => ['listinstance_id asc']
         ]);
         foreach ($listInstances as $key => $value) {
             if ($value['item_type'] == 'entity_id') {
