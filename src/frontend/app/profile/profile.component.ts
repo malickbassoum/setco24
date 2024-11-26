@@ -21,7 +21,7 @@ import { SignatureBookService } from '@appRoot/signatureBook/signature-book.serv
 
 @Component({
     templateUrl: 'profile.component.html',
-    styleUrls: ['profile.component.css']
+    styleUrls: ['profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
 
