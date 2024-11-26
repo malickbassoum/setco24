@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { DelegatedUsersComponent } from './delegated-users.component';
+import { DelegatedUsersComponent } from '@appRoot/profile/parameters/delegated-users/delegated-users.component';
 
 describe('DelegatedUsersComponent', () => {
     let component: DelegatedUsersComponent;
