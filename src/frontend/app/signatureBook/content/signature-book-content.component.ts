@@ -213,7 +213,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.documentContent = null;
         return new Promise((resolve) => {
             this.subscriptionDocument = this.http
-                .get(`../${this.documentData.resourceUrn}`, { responseType: 'blob' })
+                .get(`../${this.documentData.resourceUrn}?watermark=false`, { responseType: 'blob' })
                 .pipe(
                     tap((data: Blob) => {
                         this.documentContent = data;
