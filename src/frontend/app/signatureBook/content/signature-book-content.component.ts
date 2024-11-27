@@ -26,6 +26,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() position: 'left' | 'right' = 'right';
+    @Input() userId: number = null;
 
     @Output() documentChangeEnd = new EventEmitter<any>();
     @Output() documentLoaded = new EventEmitter<boolean>();
@@ -143,13 +144,19 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     }
 
     async initPlugin(): Promise<void> {
+        /*
+        * In case of delegation
+        * set the delegated user id
+        */
+        const userId: number = this.headerService.user.id === this.userId ? this.userId : this.headerService.user.id;
+
         const data: any = {
             file: {
                 fileName: this.documentData.title,
                 content: this.documentContent,
             },
             userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
-            userId: (this.headerService.user.id as number).toString(),
+            userId: userId.toString(),
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
