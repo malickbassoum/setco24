@@ -390,9 +390,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     item.visaWorkflow = this.formatVisaWorkflow(visaWorkflow[resId]);
                 });
         });
-
-        console.log(this.data.resource.docsToSign);
-        
     }
 
     isNotValidAction(): boolean {
