@@ -118,7 +118,7 @@ class ConstructProofFile
                     $stepWorkflow['signatureMode'] = $apiHistoryItem['data']['signatureMode'];
                     $stepWorkflow['processDate'] = $apiHistoryItem['date'];
                     $stepWorkflow['message'] = $apiHistoryItem['message'];
-                    $stepWorkflow['document'] = $apiHistoryItem['document'];
+                    $stepWorkflow['document'] = $apiHistoryItem['document'] ?? null;
 
                     $history['workflow'][] = $stepWorkflow;
                 }
