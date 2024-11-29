@@ -40,6 +40,51 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
     }
 
     /**
+     * @param  int  $documentId
+     * @param  string  $certificate
+     * @param  array|null  $signatures
+     * @param  string  $accessToken
+     * @param  string|null  $cookieSession
+     * @return array
+     * @throws Exception
+     */
+    public function hashCertificateStep(
+        int $documentId,
+        string $certificate,
+        ?array $signatures,
+        string $accessToken,
+        ?string $cookieSession
+    ): array {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/1',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json',
+                'cookie: PHPSESSID=' . $cookieSession
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'signatures'  => $signatures,
+                'certificate' => $certificate,
+                'step'        => 'hashCertificate'
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while applying the signature';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return $response['response'];
+    }
+
+    /**
      * @param int $documentId
      * @param string|null $hashSignature
      * @param array|null $signatures
