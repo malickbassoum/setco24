@@ -170,14 +170,35 @@ class ContinueCircuitAction
             $missingData = [];
             $applySuccess = [];
 
-            //TODO : Ajouter ici l'action de MAJ du document si nécessaire
             $newResId = null;
             if (!empty($document['fileContentWithAnnotations'])) {
-                $newResId = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
+                $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
+
+                $newResId = $resultCreateAndSynchro['resId'];
+
+                if (
+                    $resultCreateAndSynchro['isUpdatedResource'] &&
+                    $currentRole !== Mode::VISA &&
+                    !empty($data['digitalCertificate'])
+                ) {
+                    $resultHash = $this->signatureService
+                        ->setConfig($signatureBook)
+                        ->hashCertificateStep(
+                            $document['documentId'],
+                            $document['certificate'],
+                            $document['signatures'] ?? [],
+                            $accessToken,
+                            $document['cookieSession']
+                        );
+
+                    $document['signatureContentLength'] = $resultHash['signatureContentLength'];
+                    $document['signatureFieldName'] = $resultHash['signatureFieldName'];
+                    $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
+                }
             }
 
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
