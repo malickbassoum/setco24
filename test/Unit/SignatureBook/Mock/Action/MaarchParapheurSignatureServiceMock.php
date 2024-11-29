@@ -49,7 +49,8 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
         int $documentId,
         string $certificate,
         ?array $signatures,
-        string $accessToken
+        string $accessToken,
+        ?string $cookieSession
     ): array {
         return $this->returnFromHashStep;
     }

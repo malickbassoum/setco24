@@ -166,7 +166,6 @@ class ContinueCircuitAction
 
         $isUserSignatory = false;
         foreach ($data[$resId] as $document) {
-
             $missingData = [];
             $applySuccess = [];
 
