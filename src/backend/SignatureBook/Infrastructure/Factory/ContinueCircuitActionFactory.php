@@ -23,9 +23,14 @@ use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
+use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurSignatureService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\CreateVersionService;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\MaarchParapheurResourceService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
@@ -61,6 +66,26 @@ class ContinueCircuitActionFactory
             )
         );
 
+        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
+        $createVersionService = new CreateVersionService();
+
+        $createVersionResource = new CreateAnnotatedResourceVersion(
+            $mainResourceRepository,
+            $attachmentRepository,
+            $createVersionService
+        );
+
+        $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
+            new SignatureServiceJsonConfigLoader(),
+            new MaarchParapheurResourceService(),
+            $currentUser
+        );
+
+        $createVersionResourceAndSynchroSignatoryBook = new CreateAnnotatedVersionAndSynchroInSignatoryBook(
+            $createVersionResource,
+            $updateResourceInSignatoryBook
+        );
+
         return new ContinueCircuitAction(
             $currentUser,
             $signatureService,
@@ -75,7 +100,8 @@ class ContinueCircuitActionFactory
                 $mainResourceRepository,
                 $visaWorkflowRepository,
                 new RedirectBasketRepository()
-            )
+            ),
+            $createVersionResourceAndSynchroSignatoryBook
         );
     }
 }

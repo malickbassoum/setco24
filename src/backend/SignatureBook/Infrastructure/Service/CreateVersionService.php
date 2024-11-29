@@ -1,0 +1,119 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief CreateVersionService class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
+
+use Convert\controllers\ConvertPdfController;
+use Convert\models\AdrModel;
+use History\controllers\HistoryController;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
+use Resource\controllers\StoreController;
+use SrcCore\models\CoreConfigModel;
+
+class CreateVersionService implements CreateVersionServiceInterface
+{
+    public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
+    {
+        if (empty($infos['encodedFile'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
+        }
+
+        if (empty($infos['format'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
+        }
+
+        if (!empty($mainResource->getFilename())) {
+            AdrModel::createDocumentAdr([
+                'resId'       => $mainResource->getResId(),
+                'type'        => 'DOC',
+                'docserverId' => $mainResource->getDocument()->getDocserverId(),
+                'path'        => $mainResource->getDocument()->getPath(),
+                'filename'    => $mainResource->getFilename(),
+                'version'     => $mainResource->getVersion(),
+                'fingerprint' => $mainResource->getFingerprint()
+            ]);
+        }
+
+        $infos['resId'] = $mainResource->getResId();
+        $storedResource = StoreController::storeResource($infos);
+        if (!empty($storedResource['errors'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] ' . $storedResource['errors']];
+        }
+
+        ConvertPdfController::convert([
+            'encodedFile' => $infos['encodedFile'],
+            'format'      => $infos['format'],
+            'resId'       => $infos['resId'],
+            'collId'      => 'letterbox_coll',
+            'version'     => $mainResource->getVersion() + 1
+        ]);
+
+        $customId = CoreConfigModel::getCustomId();
+        $customId = empty($customId) ? 'null' : $customId;
+        exec(
+            "php src/app/convert/scripts/FullTextScript.php --customId {$customId} " .
+            "--resId {$infos['resId']} --collId letterbox_coll --userId {$GLOBALS['id']} > /dev/null &"
+        );
+
+        HistoryController::add([
+            'tableName' => 'res_letterbox',
+            'recordId'  => $infos['resId'],
+            'eventType' => 'UP',
+            'info'      => _FILE_UPDATED . " : {$mainResource->getChrono()}",
+            'moduleId'  => 'resource',
+            'eventId'   => 'fileModification'
+        ]);
+
+        return ['success' => true];
+    }
+
+    public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
+    {
+        if (empty($infos['encodedFile'])) {
+            return ['errors' => '[CreateVersionService createVersionForAttachment] encodedFile is mandatory'];
+        }
+
+        if (empty($infos['format'])) {
+            return ['errors' => '[CreateVersionService createVersionForAttachment] format is mandatory'];
+        }
+
+        $originId = $attachment->getOriginId() ?? $attachment->getResId();
+
+        $data = [
+            'title'               => $attachment->getTitle(),
+            'encodedFile'         => $infos['encodedFile'],
+            'status'              => $attachment->getStatus(),
+            'format'              => $infos['format'],
+            'typist'              => $attachment->getTypist()->getId(),
+            'resIdMaster'         => $attachment->getMainResource()->getResId(),
+            'chrono'              => $attachment->getChrono(),
+            'type'                => $attachment->getType()->getType(),
+            'originId'            => $originId,
+            'recipientId'         => $attachment->getRecipientId(),
+            'recipientType'       => $attachment->getRecipientType(),
+            'inSignatureBook'     => true,
+            'signature_positions' => $attachment->getSignaturePositions(),
+            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
+        ];
+
+        $id = StoreController::storeAttachment($data);
+        if (!empty($id['errors'])) {
+            return ['errors' => $id['errors']];
+        }
+
+        return ['newId' => $id];
+    }
+}
