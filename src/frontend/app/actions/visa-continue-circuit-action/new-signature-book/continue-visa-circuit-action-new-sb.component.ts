@@ -172,6 +172,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                                 reason: string
                             }) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
+                        } else {
+                            this.noSignaturePositionsAvailableErrors = [];
+                            this.noResourceToProcess = null;
                         }
                         if (data.resourcesInformations.success) {
                             data.resourcesInformations.success.forEach((value: any) => {
@@ -291,6 +294,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     isValidAction(): boolean {
+        if (this.noSignaturePositionsAvailableErrors.length > 0) {
+            return false;
+        }
         return !this.noResourceToProcess;
     }
 

@@ -126,7 +126,12 @@ interface AttachmentInterface
     public function setModificationDate(DateTimeImmutable $date): self;
 
     public function getHasDigitalSignature(): ?bool;
+
     public function getTemplate(): ?TemplateInterface;
+
     public function setTemplate(?TemplateInterface $template): self;
+
     public function getSignaturePositions(): array;
+
+    public function getSignaturePositionBySequence(int $sequence): array;
 }
