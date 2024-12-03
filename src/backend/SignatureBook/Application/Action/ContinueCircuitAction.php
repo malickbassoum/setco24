@@ -68,9 +68,9 @@ class ContinueCircuitAction
     }
 
     /**
-     * @param  Mode  $currentRole
-     * @param  MainResourceInterface  $mainResource
-     * @param  array  $data
+     * @param Mode $currentRole
+     * @param MainResourceInterface $mainResource
+     * @param array $data
      * @return void
      * @throws DigitalSignatureIsMandatoryProblem
      * @throws SignatureIsMandatoryProblem
@@ -94,13 +94,12 @@ class ContinueCircuitAction
     }
 
     /**
-     * @param  int  $resId
-     * @param  array  $data
-     * @param  array  $note
-     * @param  UserInterface  $basketOwner
-     * @param  int  $basketId
-     * @param  int  $groupId
-     *
+     * @param int $resId
+     * @param array $data
+     * @param array $note
+     * @param UserInterface $basketOwner
+     * @param int $basketId
+     * @param int $groupId
      * @return bool
      * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
@@ -165,8 +164,9 @@ class ContinueCircuitAction
         $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
+        $isUserSignatory = false;
+
         foreach ($data[$resId] as $document) {
-            $isUserSignatory = false;
             $missingData = [];
             $applySuccess = [];
 
@@ -324,10 +324,6 @@ class ContinueCircuitAction
                 }
             }
 
-            if ($isUserSignatory) {
-                $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
-            }
-
             if (!empty($applySuccess['errors'])) {
                 $error = $applySuccess['errors'];
                 if (!empty($applySuccess['context'])) {
@@ -335,6 +331,10 @@ class ContinueCircuitAction
                 }
                 throw new SignatureNotAppliedProblem($error);
             }
+        }
+
+        if ($isUserSignatory) {
+            $this->visaWorkflowRepository->updateListInstance($currentStepVisaWorkflow, ['signatory' => 'true']);
         }
 
         return true;
