@@ -23,7 +23,8 @@ export function mapAttachment(data: any): Attachment {
         isAttachment: data.resIdMaster !== null,
         externalDocumentId: data.externalDocumentId ?? null,
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
-        signaturePositions: data.signaturePositions ?? []
+        signaturePositions: data.signaturePositions ?? [],
+        annotations: data.annotations ?? null
     });
 }
 
