@@ -18,10 +18,15 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class IxbusMissingAttributeConfigProblem extends Problem
 {
-    public function __construct(string $paramName)
+    public function __construct(string $paramName, ?int $position = null)
     {
+        $info = "Missing attribute '$paramName' in signature book configuration.";
+        if ($position !== null) {
+            $info = "At position $position. $info";
+        }
+
         parent::__construct(
-            "Ixbus: Missing attribute '$paramName' in signature book configuration.",
+            "Ixbus: $info",
             400
         );
     }

@@ -1707,8 +1707,6 @@ class PreProcessActionController
             );
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
 
-            $visaWorkflows = [];
-
             $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
             $connectedUser = (new User())
                 ->setId($GLOBALS['id']);
@@ -1801,19 +1799,12 @@ class PreProcessActionController
                         'reason'         => 'userCannotPerformAction'
                     ];
                 } else {
-                    $isRequestedSignatory = $isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory'];
-                    $warningInfo = ['hasDigitalSignature' => $mainResource->getHasDigitalSignature()];
-
                     $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
+                    $objetSequence = $mainResource->getSignaturePositionBySequence($currentUserSequence->getSequence());
 
                     if (
-                        $integration
-                        && $isRequestedSignatory
-                        && $applyStampEnabled == 'true'
-                        && (empty($mainResourceSignaturePositions)
-                            || !isset($mainResourceSignaturePositions[$currentUserSequence->getSequence()])
-                            || $currentUserSequence->getSequence() !=
-                            $mainResourceSignaturePositions[$currentUserSequence->getSequence()]['sequence'])
+                        $integration && $applyStampEnabled == 'true'
+                        && (empty($mainResourceSignaturePositions) || empty($objetSequence))
                     ) {
                         $resourcesInformations['error'][] = [
                             'alt_identifier' => $resource['alt_identifier'],
@@ -1826,21 +1817,13 @@ class PreProcessActionController
                         $mainResource
                     );
                     foreach ($attachments as $attachment) {
-                        if ($attachment->getHasDigitalSignature()) {
-                            $warningInfo['hasDigitalSignature'] = true;
-                            $resourcesInformations['warning'][] = $warningInfo;
-                        }
                         $isAttachmentSignable = $attachment->isSignable();
                         if ($isAttachmentSignable) {
+                            $objetSequence = $attachment->getSignaturePositionBySequence(
+                                $currentUserSequence->getSequence()
+                            );
                             if (
-                                (empty($attachment->getSignaturePositions())
-                                    || !isset(
-                                        $attachment->getSignaturePositions()[$currentUserSequence->getSequence()]
-                                    )
-                                    || $currentUserSequence->getSequence() !=
-                                    $attachment->getSignaturePositions()[$currentUserSequence->getSequence(
-                                    )]['sequence']
-                                )
+                                (empty($attachment->getSignaturePositions()) || empty($objetSequence))
                                 && $applyStampEnabled == 'true'
                             ) {
                                 $resourcesInformations['error'][] = [

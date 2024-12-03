@@ -424,4 +424,19 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
         $this->signaturePositions = $signature_positions;
         return $this;
     }
+
+    /**
+     * @param int $sequence
+     * @return array
+     */
+    public function getSignaturePositionBySequence(int $sequence): array
+    {
+        $signaturePositions = $this->getSignaturePositions();
+        foreach ($signaturePositions as $position) {
+            if ($position['sequence'] === $sequence) {
+                return $position;
+            }
+        }
+        return [];
+    }
 }

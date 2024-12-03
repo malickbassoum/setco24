@@ -51,6 +51,10 @@ class TextFormatModel
         if (!empty($args['maxLength'])) {
             $args['filename'] = mb_substr($args['filename'], 0, $args['maxLength']);
         }
+
+        // Replace line breaks with underscores
+        $args['filename'] = str_replace(["\r\n", "\n", "\r"], "_", $args['filename']);
+
         return preg_replace(utf8_decode('@[\\/:*?"\'<>|,]@'), '_', $args['filename']);
     }
 

@@ -446,6 +446,7 @@ export class VisaWorkflowComponent implements OnInit {
                     })
                 ).subscribe();
             } else if (this.isValidWorkflow()) {
+                this.reOrderSequences();
                 const arrVisa = resIds.map(resId => ({
                     resId: resId,
                     listInstances: this.visaWorkflow.items
@@ -680,7 +681,7 @@ export class VisaWorkflowComponent implements OnInit {
         let nbVisaRole: number = 0;
         let nbSignRole: number = 0;
         items.forEach(item => {
-            if (this.functions.empty(item.process_date)) {
+            if (this.functions.empty(item?.process_date)) {
                 if (item.requested_signature) {
                     nbSignRole++;
                 } else {
@@ -708,8 +709,8 @@ export class VisaWorkflowComponent implements OnInit {
         }
 
         if (this.lastOneMustBeSignatory) {
-            const lastItem = items[items.length - 1];
-            this.lastOneIsSign = this.functions.empty(lastItem.process_date) ? lastItem.requested_signature : lastItem.signatory;
+            const lastItem: UserWorkflowInterface = items[items.length - 1];
+            this.lastOneIsSign = this.functions.empty(lastItem?.process_date) ? lastItem?.requested_signature : lastItem.signatory;
         }
     }
 
@@ -723,7 +724,7 @@ export class VisaWorkflowComponent implements OnInit {
     setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[] }): void {
         this.clearOldPositionsFromResource(resource);
 
-        if (positions.signaturePositions !== undefined) {
+        if (!this.functions.empty(positions.signaturePositions)) {
             Object.keys(positions.signaturePositions).forEach(key => {
                 const objPos = {
                     ...positions.signaturePositions[key],
@@ -736,13 +737,14 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     clearOldPositionsFromResource(resource: ResourceInterface): void {
-        this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
+        this.visaWorkflow.items.forEach((user: UserWorkflowInterface, index: number) => {
 
-            if (user.signaturePositions === undefined) {
+            if (this.functions.empty(user.signaturePositions)) {
                 user.signaturePositions = [];
             } else {
                 const signaturePositionsToKeep = [];
                 user.signaturePositions.forEach((pos: any) => {
+                    pos.sequence = index;
                     if (pos.resId !== resource.resId && pos.mainDocument === resource.mainDocument) {
                         signaturePositionsToKeep.push(pos);
                     } else if (pos.mainDocument !== resource.mainDocument) {
@@ -755,71 +757,65 @@ export class VisaWorkflowComponent implements OnInit {
     }
 
     setSequenceForWorkflowUsers(): void {
-        // If all signature positions come from the template
-        if (this.signaturePositions.every((data: SignaturePositionInterface) => data.isFromTemplate)) {
-            // Apply the positions retrieved from the template
-            this.setSignaturePositionsRetreivedFromTemplate();
-        }
-        // If some signature positions come from the template and others are manually adjusted
-        else if (this.signaturePositions.some((data: SignaturePositionInterface) => data.isFromTemplate)) {
-            this.signaturePositions.forEach((signature: SignaturePositionInterface) => {
-                // For manually adjusted signature positions (not from the template)
-                if (!signature.isFromTemplate) {
-                    // Update sequence based on the current workflow users
-                    this.visaWorkflow.items.forEach((user: UserWorkflowInterface, index: number) => {
-                        if (!this.functions.empty(user.signaturePositions)) {
-                            user.signaturePositions.forEach(position => {
-                                // Ensure correct mapping of sequence and resId
-                                if (position.resId === signature.resId && user.sequence === position.sequence) {
-                                    position.sequence = index; // Reassign sequence to match the new order
-                                }
-                            });
-                        }
-                        user.sequence = index; // Update the user's sequence in the workflow
-                    });
-                }
-                // For template-based signature positions
-                else {
-                    let signIndex = 0; // Start the index for signatories
-                    this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
-                        // If the user is a "visa" (not a signatory), remove their signature positions
-                        if (user.currentRole === 'visa' || user.role === 'visa') {
-                            user.signaturePositions = user.signaturePositions.filter((data: SignaturePositionInterface) => signature.resId !== data.resId);
-                        }
-                        // If the user is a signatory, assign their positions from the template
-                        else {
-                            const userSignaturePositions = this.signaturePositions.filter((pos: SignaturePositionInterface) =>
-                                pos.sequence === signIndex && pos.isFromTemplate && pos.resId === signature.resId
-                            );
-                            if (userSignaturePositions.length > 0) {
-                                // Append the template positions for this user
-                                user.signaturePositions = user.signaturePositions.concat(userSignaturePositions);
+        if (this.signaturePositions.length > 0) {
+            // If all signature positions come from the template
+            if (this.signaturePositions.every((data: SignaturePositionInterface) => data.isFromTemplate)) {
+                // Apply the positions retrieved from the template
+                this.setSignaturePositionsRetreivedFromTemplate();
+            }
+            // If some signature positions come from the template and others are manually adjusted
+            else if (this.signaturePositions.some((data: SignaturePositionInterface) => data.isFromTemplate)) {
+                this.signaturePositions.forEach((signature: SignaturePositionInterface) => {
+                    // For manually adjusted signature positions (not from the template)
+                    if (!signature.isFromTemplate) {
+                        // Update sequence based on the current workflow users
+                        this.visaWorkflow.items.forEach((user: UserWorkflowInterface, index: number) => {
+                            if (!this.functions.empty(user.signaturePositions)) {
+                                user.signaturePositions.forEach(position => {
+                                    // Ensure correct mapping of sequence and resId
+                                    if (position.resId === signature.resId && user.sequence === position.sequence) {
+                                        position.sequence = index; // Reassign sequence to match the new order
+                                    }
+                                });
                             }
+                            user.sequence = index; // Update the user's sequence in the workflow
+                        });
+                    }
+                    // For template-based signature positions
+                    else {
+                        let signIndex = 0; // Start the index for signatories
+                        this.visaWorkflow.items.forEach((user: UserWorkflowInterface) => {
+                            // If the user is a "visa" (not a signatory), remove their signature positions
+                            if (user.currentRole === 'visa' || user.role === 'visa') {
+                                user.signaturePositions = user.signaturePositions.filter((data: SignaturePositionInterface) => signature.resId !== data.resId);
+                            }
+                            // If the user is a signatory, assign their positions from the template
+                            else {
+                                const userSignaturePositions = this.signaturePositions.filter((pos: SignaturePositionInterface) =>
+                                    pos.sequence === signIndex && pos.isFromTemplate && pos.resId === signature.resId
+                                );
+                                if (userSignaturePositions.length > 0) {
+                                    // Append the template positions for this user
+                                    user.signaturePositions = user.signaturePositions.concat(userSignaturePositions);
+                                }
 
-                            // Filter out any duplicate signature positions
-                            user.signaturePositions = user.signaturePositions.filter((signature: SignaturePositionInterface, index: number, self: SignaturePositionInterface[]) =>
-                                index === self.findIndex((t) => t.resId === signature.resId && signature.sequence === t.sequence)
-                            );
+                                // Filter out any duplicate signature positions
+                                user.signaturePositions = user.signaturePositions.filter((signature: SignaturePositionInterface, index: number, self: SignaturePositionInterface[]) =>
+                                    index === self.findIndex((t) => t.resId === signature.resId && signature.sequence === t.sequence)
+                                );
 
-                            signIndex++; // Increment the index for the next signatory
-                        }
-                    });
-                }
-            });
+                                signIndex++; // Increment the index for the next signatory
+                            }
+                        });
+                    }
+                });
+            }
         }
         // If there are no signature positions or all were manually adjusted (not from the template)
         else {
             if (this.signaturePositions.length === 0 || this.signaturePositions.every((data: SignaturePositionInterface) => !data.isFromTemplate)) {
                 // Update the sequence of each workflow user
-                this.visaWorkflow.items.forEach((item: UserWorkflowInterface, index: number) => {
-                    item.sequence = index; // Set the user's sequence
-                    if (!this.functions.empty(item.signaturePositions)) {
-                        item.signaturePositions.forEach(position => {
-                            position.sequence = index; // Reassign the sequence for each position
-                            position.isFromTemplate = false; // Mark the positions as manually adjusted
-                        });
-                    }
-                });
+                this.reOrderSequences();
             }
         }
     }
@@ -844,7 +840,9 @@ export class VisaWorkflowComponent implements OnInit {
             .filter((user: UserWorkflowInterface) => user.currentRole === 'sign' || user.role === 'sign')
             .forEach((user: UserWorkflowInterface, index: number) => {
                 // Assign the signature positions from the template based on the sequence index
-                user.signaturePositions = this.signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === index);
+                let signaturePositions: SignaturePositionInterface[] = this.signaturePositions.filter((signature: SignaturePositionInterface) => signature.sequence === index);
+                signaturePositions = JSON.parse(JSON.stringify(signaturePositions));
+                user.signaturePositions = signaturePositions;
             });
 
         // Filter users who are "visa" (approvers) and clear their signature positions
@@ -854,6 +852,32 @@ export class VisaWorkflowComponent implements OnInit {
             .forEach((user: UserWorkflowInterface) => {
                 user.signaturePositions = [];
             });
+
+        this.visaWorkflow.items.forEach((item: UserWorkflowInterface, index: number) => {
+            item.sequence = index; // Set the user's sequence
+            if (!this.functions.empty(item.signaturePositions)) {
+                item.signaturePositions.forEach(position => {
+                    position.sequence = index; // Reassign the sequence for each position
+                    position.isFromTemplate = true;
+                });
+            } else {
+                item.signaturePositions = [];
+            }
+        });
+    }
+
+    reOrderSequences(): void {
+        this.visaWorkflow.items.forEach((item: UserWorkflowInterface, index: number) => {
+            item.sequence = index; // Set the user's sequence
+            if (!this.functions.empty(item.signaturePositions)) {
+                item.signaturePositions.forEach(position => {
+                    position.sequence = index; // Reassign the sequence for each position
+                    position.isFromTemplate = false;
+                });
+            } else {
+                item.signaturePositions = [];
+            }
+        });
     }
 
     private _filter(value: string): string[] {

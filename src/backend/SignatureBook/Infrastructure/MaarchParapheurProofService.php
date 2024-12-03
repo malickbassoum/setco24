@@ -32,8 +32,9 @@ class MaarchParapheurProofService implements SignatureBookProofServiceInterface
 
 
     /**
-     * @param  int  $documentId
-     * @param  string  $accessToken
+     * @param int $documentId
+     * @param string $accessToken
+     * @param string $mode
      * @return array
      * @throws CurlRequestErrorProblem
      */

@@ -1547,7 +1547,8 @@ class AttachmentController
                 'path',
                 'filename',
                 'format',
-                'attachment_type'
+                'attachment_type',
+                'template_id'
             ],
             'id'     => $args['id']
         ]);
@@ -1589,6 +1590,7 @@ class AttachmentController
                 'resIdMaster'     => $attachment['res_id_master'],
                 'chrono'          => $attachment['identifier'],
                 'type'            => $attachment['attachment_type'],
+                'templateId'      => $attachment['template_id'],
                 'inSignatureBook' => true
             ];
 
@@ -1620,6 +1622,7 @@ class AttachmentController
                     'type'            => $attachment['attachment_type'],
                     'recipientId'     => $recipient['item_id'],
                     'recipientType'   => 'contact',
+                    'templateId'      => $attachment['template_id'],
                     'inSignatureBook' => true
                 ];
 
@@ -1627,6 +1630,11 @@ class AttachmentController
                 if (!empty($id['errors'])) {
                     return ['errors' => $id['errors']];
                 }
+
+                ConvertPdfController::convert([
+                    'resId'  => $id,
+                    'collId' => 'attachments_coll'
+                ]);
             }
         }
 

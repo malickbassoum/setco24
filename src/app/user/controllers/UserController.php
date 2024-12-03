@@ -348,7 +348,7 @@ class UserController
             PrivilegeController::hasPrivilege(
                 ['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']]
             ) && !empty($body['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $body['phone']) ||
-                !Validator::stringType()->length(0, 32)->validate($body['phone'] ?? ''))
+                !Validator::stringType()->length(0, 32)->validate($body['phone']))
         ) {
             return $response->withStatus(400)->withJson(['errors' => 'Body phone is not valid']);
         }
@@ -519,7 +519,7 @@ class UserController
             PrivilegeController::hasPrivilege(
                 ['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']]
             ) && !empty($body['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $body['phone']) ||
-                !Validator::stringType()->length(0, 32)->validate($body['phone'] ?? ''))
+                !Validator::stringType()->length(0, 32)->validate($body['phone']))
         ) {
             return $response->withStatus(400)->withJson(['errors' => 'Body phone is not correct']);
         }
@@ -3110,7 +3110,7 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Body login is empty']);
         }
 
-        $user = UserModel::getByLogin(['select' => ['id', 'mail'], 'login' => strtolower($body['login'])]);
+        $user = UserModel::getByLowerLogin(['select' => ['id', 'mail'], 'login' => strtolower($body['login'])]);
         if (empty($user)) {
             return $response->withStatus(204);
         }

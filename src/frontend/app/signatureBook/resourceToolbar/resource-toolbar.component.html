@@ -35,7 +35,9 @@
             *ngIf="currentTool === 'visaCircuit'"
             [adminMode]="privilegeService.hasCurrentUserPrivilege('config_visa_workflow')"
             [target]="'signatureBook'"
-            [resId]="resId">
+            [resId]="resId"
+            (refreshActionsList)="updateCurrentWorkflowUserRole()"
+        >
     </app-visa-workflow>
     <app-indexing-form
             *ngIf="currentTool === 'info'"
