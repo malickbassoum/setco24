@@ -15,7 +15,8 @@
                         color="primary"
                         [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
                         [disabled]="atLeastOneDocumentHasDigitalSignature()"
-                        [(ngModel)]="parameters.digitalCertificate">
+                        [(ngModel)]="parameters.digitalCertificate"
+                        (change)="setVisaWorkflow(visaWorkflowByResource)">
                         {{'lang.digitalCertificate' | translate}}
                     </mat-checkbox>
 

@@ -186,7 +186,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                         if (!this.functions.empty(data.visaWorkflow)) {
                             this.visaWorkflowByResource = data.visaWorkflow;
-                            this.setVisaWorkflow(data);
+                            this.setVisaWorkflow(this.visaWorkflowByResource);
                         }
 
                         if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
@@ -362,9 +362,16 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return visaWorkflow.map((user: any) => ({
             userId: user.externalId,
             mode: user.item_mode,
-            signatureMode: user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp',
+            signatureMode: this.getUserMode(user),
             signaturePositions: []
         }));
+    }
+
+    getUserMode(user: { item_mode: string }): string {
+        if (this.parameters.digitalCertificate) {
+            return user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp';
+        }
+        return 'stamp';
     }
 
     hasOnlyVisaUsers(): boolean {
@@ -375,12 +382,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return allItemsVisa;
     }
 
-    setVisaWorkflow(data: any): void {
-        Object.keys(data.visaWorkflow).forEach((resId: string) => {
+    setVisaWorkflow(visaWorkflow: UserWorkflowInterface[]): void {
+        Object.keys(visaWorkflow).forEach((resId: string) => {
             (this.data.resource.docsToSign as Attachment[])
                 .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
                 .forEach((item: Attachment) => {
-                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                    item.visaWorkflow = this.formatVisaWorkflow(visaWorkflow[resId]);
                 });
         });
     }
