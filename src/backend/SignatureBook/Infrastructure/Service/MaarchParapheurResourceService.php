@@ -56,7 +56,6 @@ class MaarchParapheurResourceService implements MaarchParapheurResourceServiceIn
             'body'      => json_encode($body)
         ]);
 
-
         if ($response['code'] === 200) {
             return true;
         } else {

@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 
+use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use History\controllers\HistoryController;
@@ -113,6 +114,22 @@ class CreateVersionService implements CreateVersionServiceInterface
         if (!empty($id['errors'])) {
             return ['errors' => $id['errors']];
         }
+
+        $setValues = [];
+        $setValues['external_state'] = json_encode($attachment->getExternalState());
+
+        if (!empty($attachment->getExternalState())) {
+            $externalId = [
+                'internalParapheur' => $attachment->getExternalDocumentId()
+            ];
+            $setValues['external_id'] = json_encode($externalId);
+        }
+
+        AttachmentModel::update([
+            'set'   => $setValues,
+            'where' => ['res_id = ?'],
+            'data'  => [$id]
+        ]);
 
         return ['newId' => $id];
     }
