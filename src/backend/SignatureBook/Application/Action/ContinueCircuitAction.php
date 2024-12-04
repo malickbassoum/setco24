@@ -94,12 +94,12 @@ class ContinueCircuitAction
     }
 
     /**
-     * @param  int  $resId
-     * @param  array  $data
-     * @param  array  $note
-     * @param  UserInterface  $basketOwner
-     * @param  int  $basketId
-     * @param  int  $groupId
+     * @param int $resId
+     * @param array $data
+     * @param array $note
+     * @param UserInterface $basketOwner
+     * @param int $basketId
+     * @param int $groupId
      * @return bool
      * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
