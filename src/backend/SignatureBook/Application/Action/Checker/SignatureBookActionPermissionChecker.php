@@ -23,6 +23,7 @@ use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 
 class SignatureBookActionPermissionChecker
@@ -33,7 +34,8 @@ class SignatureBookActionPermissionChecker
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
-        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository
+        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository,
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
@@ -95,12 +97,18 @@ class SignatureBookActionPermissionChecker
         );
 
         $currentWorkflowUserStep = $this->visaWorkflowRepository->getCurrentStepUserByMainResource($mainResource);
+        if (!empty($currentWorkflowUserStep)) {
+            $currentWorkflowUserStep = $this->userRepository->getUserById($currentWorkflowUserStep->getId());
+        }
 
         // check if the connected user is the current workflow user step of main resource
         if (
             !$isMainResourceFoundInSignatureBookBasket ||
             empty($currentWorkflowUserStep) ||
-            $currentWorkflowUserStep->getId() != $connectedUser->getId()
+            (
+                $currentWorkflowUserStep->getId() != $connectedUser->getId() &&
+                !in_array($connectedUser->getId(), $currentWorkflowUserStep->getSignatureSubstitutes())
+            )
         ) {
             return false;
         }

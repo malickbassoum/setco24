@@ -1708,8 +1708,10 @@ class PreProcessActionController
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
 
             $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+
             $connectedUser = (new User())
                 ->setId($GLOBALS['id']);
+
             $basketOwner = (new User())
                 ->setId($args['userId']);
         }

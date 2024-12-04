@@ -25,6 +25,7 @@ use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
 use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,7 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
     public GroupRepositoryMock $groupRepositoryMock;
     public MainResourceRepositoryMock $mainResourceRepositoryMock;
     public VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
+    public UserRepositoryMock $userRepositoryMock;
     public RedirectBasketRepositoryMock $redirectBasketRepositoryMock;
     public SignatureBookActionPermissionChecker $performActionValidator;
     public User $connectedUser;
@@ -49,6 +51,7 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
         $this->redirectBasketRepositoryMock = new RedirectBasketRepositoryMock();
+        $this->userRepositoryMock = new UserRepositoryMock();
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
@@ -65,7 +68,8 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
             $this->groupRepositoryMock,
             $this->mainResourceRepositoryMock,
             $this->visaWorkflowRepositoryMock,
-            $this->redirectBasketRepositoryMock
+            $this->redirectBasketRepositoryMock,
+            $this->userRepositoryMock
         );
     }
 

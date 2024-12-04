@@ -25,6 +25,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignature
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,7 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     private CurrentUserInformationsMock $currentUserRepositoryMock;
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
+    private UserRepositoryMock $userRepositoryMock;
 
     protected function setUp(): void
     {
@@ -45,6 +47,7 @@ class RejectVisaBackToPreviousActionTest extends TestCase
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+        $this->userRepositoryMock = new UserRepositoryMock();
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
@@ -69,7 +72,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
                 new GroupRepositoryMock(),
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
-                new RedirectBasketRepositoryMock()
+                new RedirectBasketRepositoryMock(),
+                $this->userRepositoryMock
             )
         );
 
