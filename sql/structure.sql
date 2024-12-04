@@ -238,6 +238,7 @@ CREATE TABLE users
   external_id jsonb DEFAULT '{}',
   feature_tour jsonb NOT NULL DEFAULT '[]',
   absence jsonb,
+  signature_substitutes jsonb DEFAULT '[]',
   CONSTRAINT users_pkey PRIMARY KEY (user_id),
   CONSTRAINT users_id_key UNIQUE (id)
 )
