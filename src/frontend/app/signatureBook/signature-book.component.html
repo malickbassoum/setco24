@@ -44,6 +44,7 @@
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"
                             style="display: contents;"
+                            [userId]="userId"
                         ></app-maarch-sb-content>
                     </div>
                 </div>
@@ -57,6 +58,7 @@
                                 <app-maarch-sb-content *ngIf="!loadingDocsToSign"
                                     position="right"
                                     style="display: contents;"
+                                    [userId]="userId"
                                 ></app-maarch-sb-content>
                                 <app-maarch-sb-actions
                                     #actionsList

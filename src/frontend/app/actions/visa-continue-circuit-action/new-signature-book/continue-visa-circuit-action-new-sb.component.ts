@@ -172,6 +172,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                                 reason: string
                             }) => error.reason !== 'noSignaturePositionsAvailable').map((item: any) => item.res_id);
                             this.data.resource.docsToSign = this.data.resource.docsToSign.filter((attachment: Attachment) => ignoredResources.indexOf(attachment.resId) === -1);
+                        } else {
+                            this.noSignaturePositionsAvailableErrors = [];
+                            this.noResourceToProcess = null;
                         }
                         if (data.resourcesInformations.success) {
                             data.resourcesInformations.success.forEach((value: any) => {
@@ -183,7 +186,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
                         if (!this.functions.empty(data.visaWorkflow)) {
                             this.visaWorkflowByResource = data.visaWorkflow;
-                            this.setVisaWorkflow(data);
+                            this.setVisaWorkflow(this.visaWorkflowByResource);
                         }
 
                         if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
@@ -225,9 +228,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.componentInstance
                 .open()
                 .pipe(
-                    tap((data: any) => {
+                    tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
-                            this.executeAction(realResSelected, this.formatDataToSend(data));
+                            this.executeAction(realResSelected, await this.formatDataToSend(data));
                         } else {
                             this.loading = false;
                             this.noteExpanded = false;
@@ -272,7 +275,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             .subscribe();
     }
 
-    formatDataToSend(data: any[]): ContinueVisaCircuitObjectInterface {
+    async formatDataToSend(data: any[]): Promise<ContinueVisaCircuitObjectInterface> {
         const formatedData: ContinueVisaCircuitObjectInterface = {} as ContinueVisaCircuitObjectInterface;
 
         for (const item of data) {
@@ -280,12 +283,20 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             if (!formatedData[mainDocResId]) {
                 formatedData[mainDocResId] = [];
             }
+
+            if (!this.functions.empty(item?.fileContentWithAnnotations)) {
+                const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
+                item.fileContentWithAnnotations = base64.split(',')[1];
+            }
             formatedData[mainDocResId].push(item);
         }
         return formatedData;
     }
 
     isValidAction(): boolean {
+        if (this.noSignaturePositionsAvailableErrors.length > 0) {
+            return false;
+        }
         return !this.noResourceToProcess;
     }
 
@@ -356,9 +367,16 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return visaWorkflow.map((user: any) => ({
             userId: user.externalId,
             mode: user.item_mode,
-            signatureMode: user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp',
+            signatureMode: this.getUserMode(user),
             signaturePositions: []
         }));
+    }
+
+    getUserMode(user: { item_mode: string }): string {
+        if (this.parameters.digitalCertificate) {
+            return user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp';
+        }
+        return 'stamp';
     }
 
     hasOnlyVisaUsers(): boolean {
@@ -369,12 +387,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return allItemsVisa;
     }
 
-    setVisaWorkflow(data: any): void {
-        Object.keys(data.visaWorkflow).forEach((resId: string) => {
+    setVisaWorkflow(visaWorkflow: UserWorkflowInterface[]): void {
+        Object.keys(visaWorkflow).forEach((resId: string) => {
             (this.data.resource.docsToSign as Attachment[])
                 .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
                 .forEach((item: Attachment) => {
-                    item.visaWorkflow = this.formatVisaWorkflow(data.visaWorkflow[resId]);
+                    item.visaWorkflow = this.formatVisaWorkflow(visaWorkflow[resId]);
                 });
         });
     }

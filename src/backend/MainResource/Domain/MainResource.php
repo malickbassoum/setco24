@@ -300,4 +300,15 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
         $this->signaturePositions = $signature_positions;
         return $this;
     }
+
+    public function getSignaturePositionBySequence(int $sequence): array
+    {
+        $signaturePositions = $this->getSignaturePositions();
+        foreach ($signaturePositions as $position) {
+            if ($position['sequence'] === $sequence) {
+                return $position;
+            }
+        }
+        return [];
+    }
 }

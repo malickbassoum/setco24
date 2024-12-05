@@ -24,6 +24,8 @@ class Document
     private string $fileName;
     private string $fileExtension;
     private string $fingerprint;
+    private string $path;
+    private string $docserverId;
 
     /**
      * @return string
@@ -79,6 +81,28 @@ class Document
     public function setFingerprint(string $fingerprint): Document
     {
         $this->fingerprint = $fingerprint;
+        return $this;
+    }
+
+    public function getPath(): string
+    {
+        return $this->path;
+    }
+
+    public function setPath(string $path): Document
+    {
+        $this->path = $path;
+        return $this;
+    }
+
+    public function getDocserverId(): string
+    {
+        return $this->docserverId;
+    }
+
+    public function setDocserverId(string $docserverId): Document
+    {
+        $this->docserverId = $docserverId;
         return $this;
     }
 }

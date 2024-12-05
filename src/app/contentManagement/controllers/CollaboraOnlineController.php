@@ -72,7 +72,7 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
+            'id'     => $tokenCheckResult['resId'],
             'type'   => $tokenCheckResult['type'],
             'format' => $tokenCheckResult['format']
         ]);
@@ -115,12 +115,20 @@ class CollaboraOnlineController
 
             if (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'resourceModification') {
                 ResModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$args['id']]]
+                    [
+                        'set' => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data' => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             } elseif (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'attachmentModification') {
                 AttachmentModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$args['id']]]
+                    [
+                        'set' => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data' => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             }
@@ -195,7 +203,7 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
+            'id'     => $tokenCheckResult['resId'],
             'type'   => $tokenCheckResult['type'],
             'format' => $tokenCheckResult['format']
         ]);
@@ -249,7 +257,7 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
+            'id'     => $tokenCheckResult['resId'],
             'type'   => $tokenCheckResult['type'],
             'format' => $tokenCheckResult['format']
         ]);
@@ -521,17 +529,20 @@ class CollaboraOnlineController
             $dataToMerge = array_merge($dataToMerge, $body['data']);
         }
 
+        $wopiKey = rand();
+
         $payload = [
             'userId' => $GLOBALS['id'],
             'resId'  => $body['resId'],
             'type'   => $body['type'],
             'format' => $extension,
-            'data'   => json_encode($dataToMerge)
+            'data'   => json_encode($dataToMerge),
+            'wopiKey' => $wopiKey
         ];
 
         $jwt = JWT::encode($payload, CoreConfigModel::getEncryptKey(), 'HS256');
 
-        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . '/rest/wopi/files/' . $body['resId'] . '&access_token=' . $jwt .
+        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . '/rest/wopi/files/' . $wopiKey . '&access_token=' . $jwt .
             '&NotWOPIButIframe=true';
 
         if (!empty($body['lang'])) {
@@ -612,7 +623,7 @@ class CollaboraOnlineController
             return ['code' => 401, 'errors' => 'Collabora Online access token is invalid'];
         }
 
-        if (!empty($args['id']) && $jwt->resId != $args['id']) {
+        if (!empty($args['id']) && $jwt->wopiKey != $args['id']) {
             return ['code' => 401, 'errors' => 'Collabora Online access token is invalid'];
         }
 

@@ -32,10 +32,27 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
         'filename'        => "PDF_signature.pdf"
     ];
 
+    public array $returnFromHashStep = [
+        'dataToSign'             => 'contentDataToSign',
+        'signatureContentLength' => 30000,
+        'signatureFieldName'     => "Signature_859821014",
+        'tmpUniqueId'            => 'snk12f1a052gr88p'
+    ];
+
     public function setConfig(SignatureBookServiceConfig $config): SignatureServiceInterface
     {
         $this->config = $config;
         return $this;
+    }
+
+    public function hashCertificateStep(
+        int $documentId,
+        string $certificate,
+        ?array $signatures,
+        string $accessToken,
+        ?string $cookieSession
+    ): array {
+        return $this->returnFromHashStep;
     }
 
     /**

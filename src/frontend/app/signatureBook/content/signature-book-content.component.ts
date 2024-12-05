@@ -26,6 +26,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     @Input() position: 'left' | 'right' = 'right';
+    @Input() userId: number = null;
 
     @Output() documentChangeEnd = new EventEmitter<any>();
     @Output() documentLoaded = new EventEmitter<boolean>();
@@ -116,10 +117,16 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     }
 
-    async initDocToSign(): Promise<void> {
+    async initDocToSign(isDocEdited: boolean = false): Promise<void> {
         this.documentData = this.signatureBookService.selectedDocToSign.attachment;
         const stamps: StampInterface[] = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId)?.stamps ?? [];
-        await this.loadContent();
+        const documentContentWithAnnotations: Blob = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).fileContentWithAnnotations;
+        if (!this.functionsService.empty(documentContentWithAnnotations) && !isDocEdited) {
+            this.documentContent = documentContentWithAnnotations;
+        } else {
+            await this.loadContent();
+        }
+
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
@@ -137,12 +144,19 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     }
 
     async initPlugin(): Promise<void> {
+        /*
+        * In case of delegation
+        * set the delegated user id
+        */
+        const userId: number = this.headerService.user.id === this.userId ? this.userId : this.headerService.user.id;
+
         const data: any = {
             file: {
                 fileName: this.documentData.title,
                 content: this.documentContent,
             },
-            email: this.headerService.user.mail,
+            userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
+            userId: `${userId.toString()}-${this.signatureBookService.currentUserIndex}`,
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             documentChangeEnd: this.documentChangeEnd,
@@ -151,9 +165,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
-            tap((data: any) => {
+            tap(async (data: { stamps: StampInterface[], fileContent: Blob }) => {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
+                if (!this.functionsService.empty(data.fileContent)) {
+                    this.signatureBookService.docsToSign[index].fileContentWithAnnotations = data.fileContent;
+                }
 
                 this.documentData.stamps = data.stamps;
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
@@ -203,7 +220,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.documentContent = null;
         return new Promise((resolve) => {
             this.subscriptionDocument = this.http
-                .get(`../${this.documentData.resourceUrn}`, { responseType: 'blob' })
+                .get(`../${this.documentData.resourceUrn}?watermark=false`, { responseType: 'blob' })
                 .pipe(
                     tap((data: Blob) => {
                         this.documentContent = data;
@@ -236,7 +253,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             filter((data: any) => !this.functionsService.empty(data)),
             tap((data: any) => {
                 if (data === 'fileSaved') {
-                    this.initDocToSign();
+                    this.initDocToSign(true);
                 }
             }),
         ).subscribe();

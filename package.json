@@ -1,6 +1,6 @@
 {
   "name": "maarchcourrier",
-  "version": "24.1.0-RC",
+  "version": "24.1.0",
   "description": "",
   "engines": {
     "npm": "^8.19.3",
