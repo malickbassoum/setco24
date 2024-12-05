@@ -46,8 +46,11 @@ export class DelegatedUsersComponent {
     }
 
     addUser(user: { serialId: number, idToDisplay: string }) {
-        const usersIds: number[] = [user.serialId].concat(this.delegatedUsers.map((user) => user.id));
-        this.http.put(`../rest/users/${this.headerService.user.id}/signatorySubstitute`, { users: usersIds } ).pipe(
+        this.http.put(`../rest/users/${this.headerService.user.id}/signatorySubstitute`,
+            {
+                originalOwner: this.headerService.user.id,
+                destUser: user.serialId
+            } ).pipe(
             tap(() => {
                 this.delegatedUsers.push({
                     id: user.serialId,
@@ -65,11 +68,15 @@ export class DelegatedUsersComponent {
     removeUser(selectedUser: { id: number, fullName: string, checked: boolean } = null): void {
         let usersIds: number[] = [];
         if (selectedUser !== null) {
-            usersIds = this.delegatedUsers.filter((user) => user.id !== selectedUser.id).map((user) => user.id);
+            usersIds = [selectedUser.id];
         } else {
-            usersIds = this.delegatedUsers.filter((user) => !user.checked).map((user) => user.id);
+            usersIds = this.delegatedUsers.filter((user) => user.checked).map((user) => user.id);
         }
-        this.http.delete(`../rest/users/${this.headerService.user.id}/signatorySubstitute`, { body: { users: usersIds } }).pipe(
+        this.http.delete(`../rest/users/${this.headerService.user.id}/signatorySubstitute`,
+            { body: {
+                originalOwner: this.headerService.user.id,
+                destUsers: usersIds
+            } }).pipe(
             tap(() => {
                 if (!this.functions.empty(selectedUser)) {
                     const index: number = this.delegatedUsers.indexOf(selectedUser);
