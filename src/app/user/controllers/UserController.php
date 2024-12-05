@@ -984,7 +984,8 @@ class UserController
                     'status',
                     'mode',
                     'feature_tour',
-                    'absence'
+                    'absence',
+                    'signature_substitutes'
                 ]
             ]
         );
@@ -1022,6 +1023,7 @@ class UserController
         if (!empty($user['absence'])) {
             $user['absence'] = json_decode($user['absence'], true);
         }
+        $user['signature_substitutes'] = json_decode($user['signature_substitutes'], true);
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
         if (in_array($loggingMethod['id'], self::ALTERNATIVES_CONNECTIONS_METHODS)) {
@@ -3686,6 +3688,9 @@ class UserController
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function deleteSignatorySubstitute(Request $request, Response $response, array $args)
     {
         $error = $this->hasUsersRights(['id' => $args['id'], 'himself' => true]);
