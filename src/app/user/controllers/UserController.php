@@ -3657,7 +3657,7 @@ class UserController
                     $result = UserModel::update(
                         [
                             'postSet' => [
-                                'signature_substitutes' => "signature_substitutes || '[{$destSignatoryUser->getId()}]'::jsonb"
+                                'signature_substitutes' => "signature_substitutes || '{$destSignatoryUser->getId()}'::jsonb"
                             ],
                             'where'   => ['id = ?'],
                             'data'    => [$ownerSignatory->getId()]
@@ -3673,7 +3673,9 @@ class UserController
 
                     $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
                     $addedSignatorySubstitute[] = [$destSignatoryUser->getId()];
+                    DatabaseModel::commitTransaction();
                 } catch (Problem $p) {
+                    DatabaseModel::rollbackTransaction();
                     $problem = $p;
                 }
             }
