@@ -24,7 +24,6 @@ use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookP
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\User\Domain\User;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddSubstituteInSignatoryBook
 {
