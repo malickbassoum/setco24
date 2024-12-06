@@ -24,6 +24,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookP
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddSubstituteInSignatoryBook
 {
@@ -35,7 +36,7 @@ class AddSubstituteInSignatoryBook
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly RedirectBasketRepository $redirectBasketRepository
+        private readonly RedirectBasketRepository $redirectBasketRepository,
     ) {
     }
 
@@ -100,9 +101,48 @@ class AddSubstituteInSignatoryBook
         }
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
+     * @throws Exception
+     */
     public function addSignatorySubstitute(
         User $ownerSignatory,
         User $signatorySubstitute
-    ) {
+    ): void {
+        $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
+        if ($signatureBook === null) {
+            throw new SignatureBookNoConfigFoundProblem();
+        }
+        $this->signatureBookUserService->setConfig($signatureBook);
+
+        if (!empty($ownerSignatory->getInternalParapheur()) && !empty($signatorySubstitute->getInternalParapheur())) {
+            $signatorySubstitutedForUser = $ownerSignatory->getSignatureSubstitutes();
+            $signatorySubstitutionAlreadyExists = false;
+
+            $tabSubstitutionUsers = [];
+            foreach ($signatorySubstitutedForUser as $signatorySubstituted) {
+                $tabSubstitutionUsers[] = $signatorySubstituted;
+            }
+
+            $nbOccurrences = array_count_values($tabSubstitutionUsers);
+            if (isset($nbOccurrences[$signatorySubstitute->getId()])) {
+                $signatorySubstitutionAlreadyExists = true;
+            }
+
+            if (!$signatorySubstitutionAlreadyExists) {
+                $isSignatorySubstituteAdded = $this->signatureBookUserService->addSubstitute(
+                    $ownerSignatory,
+                    $signatorySubstitute
+                );
+                if (!empty($isSignatorySubstituteAdded['errors'])) {
+                    throw new AddSubstituteInSignatoryBookProblem($isSignatorySubstituteAdded);
+                }
+            } else {
+                throw new Exception("Signatory substitute already added");
+            }
+        } else {
+            throw new UserExternalIdNotFoundProblem();
+        }
     }
 }

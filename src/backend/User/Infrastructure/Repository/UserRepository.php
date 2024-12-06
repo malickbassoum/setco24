@@ -37,7 +37,16 @@ class UserRepository implements UserRepositoryInterface
 
         $user = UserModel::getById([
             'id'     => $userId,
-            'select' => ['id', 'user_id', 'firstName', 'lastName', 'mail', 'phone', 'external_id']
+            'select' => [
+                'id',
+                'user_id',
+                'firstName',
+                'lastName',
+                'mail',
+                'phone',
+                'external_id',
+                'signature_substitutes'
+            ]
         ]);
 
         if (empty($user)) {
@@ -68,8 +77,8 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
-     * @param  array  $values
+     * @param UserInterface $user
+     * @param array $values
      * @return void
      * @throws Exception
      */
@@ -84,7 +93,7 @@ class UserRepository implements UserRepositoryInterface
 
 
     /**
-     * @param  UserInterface  $user
+     * @param UserInterface $user
      * @return Group[]
      * @throws Exception
      */

@@ -3624,7 +3624,7 @@ class UserController
     /**
      * @throws Exception
      */
-    public function addSignatorySubstitute(Request $request, Response $response, array $args): Response
+    public function addSignatorySubstitute(Request $request, Response $response, array $args)
     {
         $error = $this->hasUsersRights(['id' => $args['id'], 'himself' => true]);
         if (!empty($error['error'])) {
@@ -3633,6 +3633,8 @@ class UserController
 
         $body = $request->getParsedBody();
 
+        DatabaseModel::beginTransaction();
+
         $env = new Environment();
         $problem = null;
         if ($env->isNewInternalParapheurEnabled()) {
@@ -3640,51 +3642,46 @@ class UserController
             $addSignatorySubstitute = (new AddSubstituteInSignatoryBookFactory())
                 ->create();
 
-            $addedSubstitutes = [];
-            foreach ($body as $signatorySubstitute) {
-                if (empty($signatorySubstitute['originalOwner'])) {
-                    $ownerSignatory = $userRepository->getUserById($args['id']);
-                } else {
-                    $ownerSignatory = $userRepository->getUserById($signatorySubstitute['originalOwner']);
-                }
+            $addedSignatorySubstitute = [];
 
-                $destSignatoryUser = $userRepository->getUserById($signatorySubstitute['actual_user_id']);
+            if (empty($body['originalOwner'])) {
+                $ownerSignatory = $userRepository->getUserById($args['id']);
+            } else {
+                $ownerSignatory = $userRepository->getUserById($body['originalOwner']);
+            }
 
-                if (!in_array([$ownerSignatory->getId(), $destSignatoryUser->getId()], $addedSubstitutes)) {
-                    try {
-                        $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
-                        $addedSubstitutes[] = [$ownerSignatory->getId(), $destSignatoryUser->getId()];
-                    } catch (Problem $p) {
-                        $problem = $p;
+            $destSignatoryUser = $userRepository->getUserById($body['destUser']);
+
+            if (!in_array([$ownerSignatory->getId(), $destSignatoryUser->getId()], $addedSignatorySubstitute)) {
+                try {
+                    $result = UserModel::update(
+                        [
+                            'postSet' => [
+                                'signature_substitutes' => "signature_substitutes || '[{$destSignatoryUser->getId()}]'::jsonb"
+                            ],
+                            'where'   => ['id = ?'],
+                            'data'    => [$ownerSignatory->getId()]
+                        ]
+                    );
+
+                    if (!$result) {
+                        DatabaseModel::rollbackTransaction();
+                        return $response->withStatus(400)->withJson(
+                            ['errors' => "Signatory substitute not added for current user "]
+                        );
                     }
+
+                    $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
+                    $addedSignatorySubstitute[] = [$destSignatoryUser->getId()];
+                } catch (Problem $p) {
+                    $problem = $p;
                 }
             }
-        }
-
-        $result = UserController::redirectBasket(
-            ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
-        );
-        if (!empty($result['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $result['errors']]);
-        }
-
-        $user = UserModel::getById(['id' => $args['id'], 'select' => ['user_id']]);
-
-        $userBaskets = BasketModel::getBasketsByLogin(['login' => $user['user_id']]);
-
-        if ($GLOBALS['login'] == $user['user_id']) {
-            foreach ($userBaskets as $key => $basket) {
-                if (!$basket['allowed']) {
-                    unset($userBaskets[$key]);
-                }
-            }
-            $userBaskets = array_values($userBaskets);
         }
 
         return $response->withJson([
-            'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]),
-            'baskets'           => $userBaskets,
-            'problem'           => $problem
+            'addedSignatorySubstitute' => $addedSignatorySubstitute,
+            'problem'                  => $problem
         ]);
     }
 

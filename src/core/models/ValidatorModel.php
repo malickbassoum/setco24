@@ -14,6 +14,7 @@
 
 namespace SrcCore\models;
 
+use Exception;
 use Respect\Validation\Validator;
 
 class ValidatorModel
@@ -21,7 +22,7 @@ class ValidatorModel
     public static function notEmpty(array $args, $keys)
     {
         if (!Validator::arrayType()->notEmpty()->validate($args)) {
-            throw new \Exception('First argument must be a non empty array');
+            throw new Exception('First argument must be a non empty array');
         }
         foreach ($keys as $key) {
             if (Validator::stringType()->validate($args[$key]) && trim($args[$key]) == '' && $args[$key] != '') {
@@ -31,7 +32,7 @@ class ValidatorModel
                 $args[$key] .= 'NOT_EMPTY';
             }
             if (!Validator::notEmpty()->validate($args[$key])) {
-                throw new \Exception("Argument {$key} is empty");
+                throw new Exception("Argument {$key} is empty");
             }
         }
     }
@@ -43,7 +44,7 @@ class ValidatorModel
                 continue;
             }
             if (!Validator::intVal()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not an integer (value)");
+                throw new Exception("Argument {$key} is not an integer (value)");
             }
         }
     }
@@ -55,7 +56,7 @@ class ValidatorModel
                 continue;
             }
             if (!Validator::json()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not a json (value)");
+                throw new Exception("Argument {$key} is not a json (value)");
             }
         }
     }
@@ -67,7 +68,7 @@ class ValidatorModel
                 continue;
             }
             if (!Validator::intType()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not an integer (type)");
+                throw new Exception("Argument {$key} is not an integer (type)");
             }
         }
     }
@@ -79,19 +80,22 @@ class ValidatorModel
                 continue;
             }
             if (!Validator::stringType()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not a string (type)");
+                throw new Exception("Argument {$key} is not a string (type)");
             }
         }
     }
 
-    public static function arrayType(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function arrayType(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
                 continue;
             }
             if (!Validator::arrayType()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not an array (type)");
+                throw new Exception("Argument {$key} is not an array (type)");
             }
         }
     }
@@ -103,7 +107,7 @@ class ValidatorModel
                 continue;
             }
             if (!Validator::boolType()->validate($aArgs[$key])) {
-                throw new \Exception("Argument {$key} is not a boolean (type)");
+                throw new Exception("Argument {$key} is not a boolean (type)");
             }
         }
     }

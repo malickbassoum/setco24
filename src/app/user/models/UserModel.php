@@ -144,12 +144,13 @@ class UserModel
      */
     public static function update(array $args): bool
     {
-        ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
-        ValidatorModel::arrayType($args, ['set', 'where', 'data']);
+        ValidatorModel::notEmpty($args, ['where', 'data']);
+        ValidatorModel::arrayType($args, ['set', 'postSet', 'where', 'data']);
 
         DatabaseModel::update([
             'table' => 'users',
-            'set'   => $args['set'],
+            'set'   => $args['set'] ?? null,
+            'postSet' => $args['postSet'] ?? null,
             'where' => $args['where'],
             'data'  => $args['data']
         ]);
