@@ -13,6 +13,7 @@
  */
 
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
+use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsLicense;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
@@ -97,6 +98,7 @@ $app->get('/authenticate/token', \SrcCore\controllers\AuthenticationController::
 
 //Initialize
 $app->get('/images', \SrcCore\controllers\CoreController::class . ':getImages');
+$app->get('/plugins-license', FetchPluginsLicense::class . ':getByName');
 
 //Acknowledgement Receipt
 $app->post('/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':createPaperAcknowledgement');

@@ -14,13 +14,14 @@
 
 namespace MaarchCourrier\Core\Domain\Plugin;
 
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\Plugin\Port\PluginInterface;
 
-class Plugin implements PluginInterface
+class Plugin implements PluginInterface, JsonSerializable
 {
     public string $id;
     public string $url;
-    public array $config;
+    public array $config = [];
 
     public function setId(string $id): PluginInterface
     {
@@ -53,5 +54,20 @@ class Plugin implements PluginInterface
     public function getConfig(): array
     {
         return $this->config;
+    }
+
+    public function jsonSerialize(): array
+    {
+        $return = [
+            'id'     => $this->id,
+            'url'    => $this->url,
+            'config' => $this->config
+        ];
+
+        if (empty($this->config)) {
+            unset($return['config']);
+        }
+
+        return $return;
     }
 }

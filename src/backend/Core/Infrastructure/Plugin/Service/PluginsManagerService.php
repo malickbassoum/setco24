@@ -43,7 +43,7 @@ class PluginsManagerService implements PluginsManagerServiceInterface
         if (isset($config['config']['plugins']) && is_array($config['config']['plugins'])) {
             foreach ($config['config']['plugins'] as $plugin) {
                 if (!empty($plugin['id'] ?? null) && !empty($plugin['url'] ?? null)) {
-                    $plugins[$plugin['id']] = (new Plugin())
+                    $plugins[] = (new Plugin())
                         ->setId($plugin['id'])
                         ->setUrl($plugin['url'])
                         ->setConfig($plugin['config'] ?? []);
