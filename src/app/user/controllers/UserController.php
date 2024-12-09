@@ -3684,16 +3684,21 @@ class UserController
                     }
 
                     $check = RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]);
-
-                    $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
-                    $addedSignatorySubstitute[] = [$destSignatoryUser->getId()];
-                    DatabaseModel::commitTransaction();
+                    if (!empty($check)) {
+                        $check = array_column($check, 'actual_user_id');
+                        if (!in_array($destSignatoryUser->getId(), $check)) {
+                            $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
+                            $addedSignatorySubstitute[] = [$destSignatoryUser->getId()];
+                        }
+                    }
                 } catch (Problem $p) {
                     DatabaseModel::rollbackTransaction();
                     $problem = $p;
                 }
             }
         }
+
+        DatabaseModel::commitTransaction();
 
         return $response->withJson([
             'addedSignatorySubstitute' => $addedSignatorySubstitute,
