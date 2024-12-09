@@ -968,6 +968,7 @@ class UserController
      */
     public function getProfile(Request $request, Response $response): Response
     {
+        // TODO object user with label (firstname lastname)
         $user = UserModel::getById(
             [
                 'id'     => $GLOBALS['id'],
@@ -3657,7 +3658,8 @@ class UserController
                     $result = UserModel::update(
                         [
                             'postSet' => [
-                                'signature_substitutes' => "signature_substitutes || '{$destSignatoryUser->getId()}'::jsonb"
+                                'signature_substitutes' =>
+                                    "signature_substitutes || '{$destSignatoryUser->getId()}'::jsonb"
                             ],
                             'where'   => ['id = ?'],
                             'data'    => [$ownerSignatory->getId()]
