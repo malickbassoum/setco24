@@ -39,7 +39,8 @@ export class ProfileComponent implements OnInit {
 
     highlightMe: boolean = false;
     user: any = {
-        baskets: []
+        baskets: [],
+        signatureSubstitutes: []
     };
     histories: any[] = [];
     passwordModel: any = {
@@ -146,6 +147,7 @@ export class ProfileComponent implements OnInit {
                         }
                     });
                 });
+                this.user.signatureSubstitutes = data.signature_substitutes ?? [];
                 this.loading = false;
             });
     }

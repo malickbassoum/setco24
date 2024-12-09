@@ -278,7 +278,7 @@
                                             {{ 'lang.delegatedUsersDesc' | translate }}
                                         </mat-panel-description>
                                     </mat-expansion-panel-header>
-                                    <app-delegated-users></app-delegated-users>
+                                    <app-delegated-users [delegatedUsers]="user.signatureSubstitutes"></app-delegated-users>
                                 </mat-expansion-panel>
                                 <mat-expansion-panel>
                                     <mat-expansion-panel-header>
