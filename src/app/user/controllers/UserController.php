@@ -3644,16 +3644,15 @@ class UserController
 
         $body = $request->getParsedBody();
 
-        DatabaseModel::beginTransaction();
-
         $env = new Environment();
         $problem = null;
+        $addedSignatorySubstitute = [];
+
         if ($env->isNewInternalParapheurEnabled()) {
+            DatabaseModel::beginTransaction();
             $userRepository = new UserRepository();
             $addSignatorySubstitute = (new AddSubstituteInSignatoryBookFactory())
                 ->create();
-
-            $addedSignatorySubstitute = [];
 
             $ownerSignatory = $userRepository->getUserById($args['id']);
 
