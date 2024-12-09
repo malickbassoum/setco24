@@ -50,7 +50,7 @@ class RetrieveProofFileController
             new MaarchParapheurProofService(),
             new ResourceToSignRepository(),
             new SignatureServiceJsonConfigLoader(),
-            new VisaWorkflowRepository(new UserFactory()),
+            new VisaWorkflowRepository(new UserRepository()),
             $mainResourceRepository,
             new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
             new UserRepository(),

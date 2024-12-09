@@ -24,7 +24,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowSer
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 
 class ResetWorkflowInSignatureBookActionFactory
 {
@@ -44,7 +43,7 @@ class ResetWorkflowInSignatureBookActionFactory
             new Environment(),
             new SignatureServiceJsonConfigLoader(),
             $signatureBookWorkflowService,
-            new VisaWorkflowRepository(new UserFactory()),
+            new VisaWorkflowRepository(new UserRepository()),
             $mainResourceRepository,
             $attachmentRepository,
             new SignatureBookLinkService(

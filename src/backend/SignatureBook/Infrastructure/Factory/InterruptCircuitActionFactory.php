@@ -17,7 +17,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 
 class InterruptCircuitActionFactory
 {
@@ -43,7 +42,7 @@ class InterruptCircuitActionFactory
                 new BasketClauseService(),
                 new GroupRepository(),
                 $mainResourceRepository,
-                new VisaWorkflowRepository(new UserFactory()),
+                new VisaWorkflowRepository(new UserRepository()),
                 new RedirectBasketRepository()
             )
         );

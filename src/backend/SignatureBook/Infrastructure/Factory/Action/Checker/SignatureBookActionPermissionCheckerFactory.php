@@ -23,7 +23,6 @@ use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionP
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 
 class SignatureBookActionPermissionCheckerFactory
 {

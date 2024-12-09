@@ -1705,7 +1705,7 @@ class PreProcessActionController
                 $mainResourceRepository,
                 $templateRepository
             );
-            $visaWorkflowRepository = new VisaWorkflowRepository(new UserFactory());
+            $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
 
             $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
 
