@@ -968,7 +968,6 @@ class UserController
      */
     public function getProfile(Request $request, Response $response): Response
     {
-        // TODO object user with label (firstname lastname)
         $user = UserModel::getById(
             [
                 'id'     => $GLOBALS['id'],
@@ -1025,6 +1024,17 @@ class UserController
             $user['absence'] = json_decode($user['absence'], true);
         }
         $user['signature_substitutes'] = json_decode($user['signature_substitutes'], true);
+        if (!empty($user['signature_substitutes'])) {
+            $result = [];
+            foreach ($user['signature_substitutes'] as $substituteId) {
+                $fullName = (new UserRepository())->getUserById($substituteId)->getFullName();
+                $result[] = [
+                    'id'       => $substituteId,
+                    'fullName' => $fullName,
+                ];
+                $user['signature_substitutes'] = $result;
+            }
+        }
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
         if (in_array($loggingMethod['id'], self::ALTERNATIVES_CONNECTIONS_METHODS)) {
@@ -3672,6 +3682,8 @@ class UserController
                             ['errors' => "Signatory substitute not added for current user "]
                         );
                     }
+
+                    $check = RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]);
 
                     $addSignatorySubstitute->addSignatorySubstitute($ownerSignatory, $destSignatoryUser);
                     $addedSignatorySubstitute[] = [$destSignatoryUser->getId()];
