@@ -3655,11 +3655,7 @@ class UserController
 
             $addedSignatorySubstitute = [];
 
-            if (empty($body['originalOwner'])) {
-                $ownerSignatory = $userRepository->getUserById($args['id']);
-            } else {
-                $ownerSignatory = $userRepository->getUserById($body['originalOwner']);
-            }
+            $ownerSignatory = $userRepository->getUserById($args['id']);
 
             $destSignatoryUser = $userRepository->getUserById($body['destUser']);
 
