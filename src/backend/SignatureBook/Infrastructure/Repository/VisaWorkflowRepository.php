@@ -20,8 +20,8 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
@@ -30,7 +30,7 @@ use SrcCore\models\DatabaseModel;
 class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 {
     public function __construct(
-        private readonly UserFactoryInterface $userFactory
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
@@ -116,7 +116,7 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
             return null;
         }
 
-        return $this->userFactory->createUserFromArray(['id' => $currentStep['item_id']]);
+        return $this->userRepository->getUserById($currentStep['item_id']);
     }
 
     /**

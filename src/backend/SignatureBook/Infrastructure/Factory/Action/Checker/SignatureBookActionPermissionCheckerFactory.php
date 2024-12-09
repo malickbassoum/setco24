@@ -34,9 +34,8 @@ class SignatureBookActionPermissionCheckerFactory
             new BasketClauseService(),
             new GroupRepository(),
             new MainResourceRepository(new UserRepository(), new TemplateRepository()),
-            new VisaWorkflowRepository(new UserFactory()),
-            new RedirectBasketRepository(),
-            new UserRepository()
+            new VisaWorkflowRepository(new UserRepository()),
+            new RedirectBasketRepository()
         );
     }
 }

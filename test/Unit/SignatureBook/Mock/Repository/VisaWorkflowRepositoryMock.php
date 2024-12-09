@@ -22,6 +22,7 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
      * @var ListInstance[]
      */
     public array $activeWorkflow = [];
+    public string $currentStepSignatureSubstitutes = '[]';
     public array $fullWorkflow = [];
     public bool $isInWorkflow = true;
     public bool $hasWorkflow = true;
@@ -37,7 +38,10 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
         if (!$this->doesCurrentStepUserExist) {
             return null;
         }
-        return User::createFromArray(['id' => $mainResource->getTypist()->getId()]);
+        return User::createFromArray([
+            'id'                    => $mainResource->getTypist()->getId(),
+            'signature_substitutes' => $this->currentStepSignatureSubstitutes
+        ]);
     }
 
     public function isLastStepWorkflowByMainResource(MainResourceInterface $mainResource): bool
