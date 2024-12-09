@@ -30,7 +30,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 

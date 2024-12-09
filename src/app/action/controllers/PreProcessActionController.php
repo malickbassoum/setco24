@@ -46,7 +46,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepositor
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 use Multigest\controllers\MultigestController;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
