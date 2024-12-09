@@ -16,10 +16,12 @@ namespace MaarchCourrier\User\Infrastructure\Controller;
 use Exception;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
+use MaarchCourrier\Core\Infrastructure\Factory\DeleteSignatorySubstituteAndSynchroFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Application\AddSignatorySubstitute;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Core\Infrastructure\Factory\DeleteSignatorySubstituteAndSynchroFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use Respect\Validation\Validator;
@@ -50,5 +52,12 @@ class SignatorySubstituteController
         ));
         $result = $addSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
         return $response->withStatus(200)->withJson($result);
+    }
+
+    public function deleteSignatorySubstitute(Request $request, Response $response, array $args)
+    {
+        $body = $request->getParsedBody();
+        $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteAndSynchroFactory())->create();
+        $deleteSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
     }
 }
