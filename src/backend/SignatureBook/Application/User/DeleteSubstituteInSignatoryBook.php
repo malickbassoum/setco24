@@ -29,7 +29,7 @@ class DeleteSubstituteInSignatoryBook
      */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
-        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
     ) {
     }
 

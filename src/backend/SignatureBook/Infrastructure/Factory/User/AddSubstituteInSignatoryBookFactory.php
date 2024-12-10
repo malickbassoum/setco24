@@ -15,11 +15,12 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\User;
 
 
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\AddSubstituteInSignatoryBookFactoryInterface;
 use MaarchCourrier\SignatureBook\Application\User\AddSubstituteInSignatoryBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurUserService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 
-class AddSubstituteInSignatoryBookFactory
+class AddSubstituteInSignatoryBookFactory implements AddSubstituteInSignatoryBookFactoryInterface
 {
     public function create(): AddSubstituteInSignatoryBook
     {

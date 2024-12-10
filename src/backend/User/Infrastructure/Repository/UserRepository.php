@@ -25,7 +25,6 @@ class UserRepository implements UserRepositoryInterface
 {
     /**
      * @param int $userId
-     *
      * @return ?User
      * @throws Exception
      */
@@ -110,5 +109,23 @@ class UserRepository implements UserRepositoryInterface
         }
 
         return $groups;
+    }
+
+
+    /**
+     * @throws Exception
+     */
+    public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void
+    {
+        UserModel::update(
+            [
+                'postSet' => [
+                    'signature_substitutes' =>
+                        "signature_substitutes || '{$signatorySubstitutes->getId()}'::jsonb"
+                ],
+                'where'   => ['id = ?'],
+                'data'    => [$ownerSignatory->getId()]
+            ]
+        );
     }
 }

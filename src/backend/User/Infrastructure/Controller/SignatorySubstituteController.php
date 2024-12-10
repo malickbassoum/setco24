@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ */
+
+/**
+ * @brief Add SignatorynSubstitute Controller
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\User\Infrastructure\Controller;
+
+use Exception;
+use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
+use MaarchCourrier\User\Application\AddSignatorySubstitute;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use Slim\Psr7\Request;
+use SrcCore\http\Response;
+use Respect\Validation\Validator;
+
+class SignatorySubstituteController
+{
+    /**
+     * @throws Exception
+     */
+    public function addSignatorySubstitute(Request $request, Response $response, array $args): Response
+    {
+        if (!Validator::intVal()->validate($args['id'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Id is empty or not an integer']);
+        }
+
+        $body = $request->getParsedBody();
+
+        if (!Validator::intVal()->validate($body['destUser'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Body param destUser is empty or not an integer']);
+        }
+
+        $addSignatorySubstituteAndSynchro = (new AddSignatorySubstitute(
+            new UserRepository(),
+            new RedirectBasketRepository(),
+            new AddSubstituteInSignatoryBookFactory(),
+            new DatabaseService()
+        ));
+        $result = $addSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
+        return $response->withStatus(200)->withJson($result);
+    }
+}

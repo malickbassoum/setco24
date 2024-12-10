@@ -17,6 +17,7 @@ use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThum
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
 use Template\controllers\TemplateController;
 
 require '../vendor/autoload.php';
@@ -651,8 +652,8 @@ $app->put('/users/{id}/baskets', \User\controllers\UserController::class . ':upd
 $app->put('/users/{id}/accountActivationNotification', \User\controllers\UserController::class . ':sendAccountActivationNotification');
 $app->put('/users/{id}/absence', \User\controllers\UserController::class . ':setAbsenceRange');
 $app->get('/users/{id}/visaSignatures', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveUserStampsController::class . ':getUserSignatureStamps');
-$app->put('/users/{id}/signatorySubstitute', \User\controllers\UserController::class . ':addSignatorySubstitute');
-$app->delete('/users/{id}/signatorySubstitute', \User\controllers\UserController::class . ':deleteSignatorySubstitute');
+$app->put('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':addSignatorySubstitute');
+$app->delete('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':deleteSignatorySubstitute');
 
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');
