@@ -7,7 +7,7 @@
  */
 
 /**
- * @brief Add SignatorynSubstitute Controller
+ * @brief Add Signatory Substitute Controller
  * @author dev@maarch.org
  */
 
