@@ -81,7 +81,6 @@ class AuthenticationController
         $appName = CoreConfigModel::getApplicationName();
         $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
         $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
-        $plugins = $configFile['config']['plugins'] ?? [];
 
         $parameter = ParameterModel::getById(['id' => 'loginpage_message', 'select' => ['param_value_string']]);
 
@@ -166,8 +165,7 @@ class AuthenticationController
             'maarchUrl'             => $maarchUrl,
             'externalSignatoryBook' => $externalSignatoryBook,
             'idleTime'              => $idleTime,
-            'migrating'             => VersionUpdateController::isMigrating(),
-            'plugins'               => $plugins
+            'migrating'             => VersionUpdateController::isMigrating()
         ];
 
         if (!empty($keycloakState)) {

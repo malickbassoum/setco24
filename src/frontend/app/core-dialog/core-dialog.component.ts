@@ -47,13 +47,13 @@ export class CoreDialogComponent implements OnInit {
         private iconService: IconService,
         private functionsService: FunctionsService,
         private localStorage: LocalStorageService,
-        private pluginManagerService: PluginManagerService,
         private headerService: HeaderService,
         private notify: NotificationService,
         private router: Router,
         private authService: AuthService,
         private translate: TranslateService,
-        private signatureBookService: SignatureBookService
+        private signatureBookService: SignatureBookService,
+        private pluginManagerService: PluginManagerService
     ) {
         this.initializeIcons();
     }
@@ -115,6 +115,7 @@ export class CoreDialogComponent implements OnInit {
                 .pipe(
                     tap(async () => {
                         await this.signatureBookService.getInternalSignatureBookConfig();
+                        await this.pluginManagerService.fetchPlugins()
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -171,9 +172,6 @@ export class CoreDialogComponent implements OnInit {
                         this.authService.authUri = data.authUri;
                         this.authService.maarchUrl = data.maarchUrl;
                         this.authService.idleTime = data.idleTime;
-                        this.headerService.plugins = data.plugins;
-                        this.pluginManagerService.storePlugins(data.plugins);
-
 
                         if (this.authService.authMode === 'keycloak') {
                             const keycloakState = this.localStorage.get('keycloakState');
