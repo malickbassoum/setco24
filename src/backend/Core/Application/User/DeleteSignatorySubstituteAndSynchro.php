@@ -3,7 +3,6 @@ namespace MaarchCourrier\Core\Application\User;
 
 use MaarchCourrier\SignatureBook\Application\User\DeleteSubstituteInSignatoryBook;
 use MaarchCourrier\User\Application\DeleteSignatorySubstitute;
-use MaarchCourrier\User\Domain\User;
 
 class DeleteSignatorySubstituteAndSynchro
 {

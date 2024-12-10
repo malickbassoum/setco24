@@ -2,15 +2,15 @@
 
 namespace MaarchCourrier\User\Application;
 
-use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\User\Domain\Problem\NotSignatorySubstituteProblem;
 
 class DeleteSignatorySubstitute
 {
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
-        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository
+        private readonly CurrentUserInterface $currentUserInformations
     ) {
     }
 
@@ -20,8 +20,15 @@ class DeleteSignatorySubstitute
     ): array {
         $ownerSignatory = $this->userRepository->getUserById($ownerSignatoryId);
         $signatorySubstitute = $this->userRepository->getUserById($signatorySubstituteId);
+
+        if (!in_array($signatorySubstitute->getId(), $ownerSignatory->getSignatureSubstitutes())) {
+            throw new NotSignatorySubstituteProblem(
+                ['ownerSignatory' => $ownerSignatoryId, 'signatorySubstitute' => $signatorySubstituteId]
+            );
+        }
+
         return [
-            'ownerSignatory' => $ownerSignatory,
+            'ownerSignatory'      => $ownerSignatory,
             'signatorySubstitute' => $signatorySubstitute
         ];
     }

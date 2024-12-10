@@ -111,7 +111,6 @@ class UserRepository implements UserRepositoryInterface
         return $groups;
     }
 
-
     /**
      * @throws Exception
      */
@@ -122,6 +121,23 @@ class UserRepository implements UserRepositoryInterface
                 'postSet' => [
                     'signature_substitutes' =>
                         "signature_substitutes || '{$signatorySubstitutes->getId()}'::jsonb"
+                ],
+                'where'   => ['id = ?'],
+                'data'    => [$ownerSignatory->getId()]
+            ]
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute)
+    {
+        UserModel::update(
+            [
+                'postSet' => [
+                    'signature_substitutes' =>
+                        "signature_substitutes - '{$signatorySubstitute->getId()}'::jsonb"
                 ],
                 'where'   => ['id = ?'],
                 'data'    => [$ownerSignatory->getId()]

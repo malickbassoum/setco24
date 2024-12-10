@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\User;
 
+use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
@@ -29,7 +30,8 @@ class DeleteSubstituteInSignatoryBook
      */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
-        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
+        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository
     ) {
     }
 

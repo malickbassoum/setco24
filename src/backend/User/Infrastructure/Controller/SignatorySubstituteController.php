@@ -57,6 +57,15 @@ class SignatorySubstituteController
     public function deleteSignatorySubstitute(Request $request, Response $response, array $args)
     {
         $body = $request->getParsedBody();
+
+        if (!Validator::intVal()->validate($args['id'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Id is empty or not an integer']);
+        }
+
+        if (!Validator::intVal()->validate($args['destUser'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Body param destUser is empty or not an integer']);
+        }
+
         $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteAndSynchroFactory())->create();
         $deleteSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
     }

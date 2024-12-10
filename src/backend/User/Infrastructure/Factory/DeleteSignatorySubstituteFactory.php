@@ -2,8 +2,8 @@
 
 namespace MaarchCourrier\User\Infrastructure\Factory;
 
-use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\User\Application\DeleteSignatorySubstitute;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class DeleteSignatorySubstituteFactory
@@ -12,7 +12,7 @@ class DeleteSignatorySubstituteFactory
     {
         return new DeleteSignatorySubstitute(
             new UserRepository(),
-            new RedirectBasketRepository()
+            new CurrentUserInformations()
         );
     }
 }
