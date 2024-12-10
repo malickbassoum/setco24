@@ -13,19 +13,18 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\User;
 
-use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\DeleteSubstituteInSignatoryBookFactoryInterface;
 use MaarchCourrier\SignatureBook\Application\User\DeleteSubstituteInSignatoryBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurUserService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 
-class DeleteSubstituteInSignatoryBookFactory
+class DeleteSubstituteInSignatoryBookFactory implements DeleteSubstituteInSignatoryBookFactoryInterface
 {
     public function create(): DeleteSubstituteInSignatoryBook
     {
         return new DeleteSubstituteInSignatoryBook(
             new MaarchParapheurUserService(),
-            new SignatureServiceJsonConfigLoader(),
-            new RedirectBasketRepository()
+            new SignatureServiceJsonConfigLoader()
         );
     }
 }

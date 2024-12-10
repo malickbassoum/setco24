@@ -16,12 +16,11 @@ namespace MaarchCourrier\User\Infrastructure\Controller;
 use Exception;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
-use MaarchCourrier\Core\Infrastructure\Factory\DeleteSignatorySubstituteAndSynchroFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Application\AddSignatorySubstitute;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\Core\Infrastructure\Factory\DeleteSignatorySubstituteAndSynchroFactory;
+use MaarchCourrier\User\Infrastructure\Factory\DeleteSignatorySubstituteFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use Respect\Validation\Validator;
@@ -66,7 +65,7 @@ class SignatorySubstituteController
             return $response->withStatus(400)->withJson(['errors' => 'Body param destUser is empty or not an integer']);
         }
 
-        $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteAndSynchroFactory())->create();
+        $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteFactory())->create();
         $deleteSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
     }
 }
