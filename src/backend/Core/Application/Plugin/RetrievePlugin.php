@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Retrieve Plugins Licenses class
+ * @brief Retrieve Plugins class
  * @author dev@maarch.org
  */
 

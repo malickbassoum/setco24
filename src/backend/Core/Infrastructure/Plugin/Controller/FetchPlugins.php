@@ -8,13 +8,15 @@
  */
 
 /**
- * @brief Fetch Plugin License By Name class
+ * @brief Fetch Plugins class
  * @author dev@maarch.org
  */
 
 namespace MaarchCourrier\Core\Infrastructure\Plugin\Controller;
 
 use MaarchCourrier\Core\Application\Plugin\RetrievePlugin;
+use MaarchCourrier\Core\Domain\Plugin\Problem\CouldNotFindPluginProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\Plugin\Service\PluginsManagerService;
 use Slim\Psr7\Request;
@@ -27,8 +29,10 @@ class FetchPlugins
      * @param Response $response
      *
      * @return Response
+     * @throws CouldNotFindPluginProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
      */
-    public function get(Request $request, Response $response)
+    public function get(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
         $pluginName = $queryParams['pluginId'] ?? null;

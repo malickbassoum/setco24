@@ -40,16 +40,16 @@ class PluginsManagerServiceMock implements PluginsManagerServiceInterface
 
         return [
             (new Plugin())
-                ->setId('test-1')
+                ->setId('maarch-plugins-test')
                 ->setUrl('https://demo.maarchcourrier.com')
                 ->setConfig(['license' => 'key Info']),
             (new Plugin())
-                ->setId('test-2')
+                ->setId('maarch-plugins-test2')
                 ->setUrl('https://preview.maarchcourrier.com')
                 ->setConfig(['license' => 'key Info']),
 
             (new Plugin())
-                ->setId('test-3')
+                ->setId('maarch-plugins-test3')
                 ->setUrl('https://example.maarchcourrier.com'),
         ];
     }
