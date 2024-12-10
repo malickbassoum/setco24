@@ -19,7 +19,6 @@ use SrcCore\models\DatabaseModel;
 
 class DatabaseService implements DatabaseServiceInterface
 {
-
     /**
      * @throws Exception
      */
