@@ -3,6 +3,8 @@
 namespace MaarchCourrier\User\Application;
 
 use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
+use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
+use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\DeleteSubstituteInSignatoryBookFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -19,7 +21,8 @@ class DeleteSignatorySubstitute
         private readonly UserRepositoryInterface $userRepository,
         private readonly CurrentUserInterface $currentUserInformations,
         private readonly RedirectBasketRepositoryInterface $redirectBasketRepository,
-        private readonly DeleteSubstituteInSignatoryBookFactoryInterface $deleteSubstituteInSignatoryBookFactory
+        private readonly DeleteSubstituteInSignatoryBookFactoryInterface $deleteSubstituteInSignatoryBookFactory,
+        private readonly DatabaseServiceInterface $databaseService
     ) {
     }
 
@@ -30,6 +33,7 @@ class DeleteSignatorySubstitute
      * @throws SignatureBookNoConfigFoundProblem
      * @throws NotSignatorySubstituteProblem
      * @throws NotCurrentUserProblem
+     * @throws Problem
      */
     public function execute(
         int $ownerSignatoryId,
@@ -55,6 +59,7 @@ class DeleteSignatorySubstitute
             );
         }
 
+        $this->databaseService->beginTransaction();
         $this->userRepository->removeSignatorySubstitute($ownerSignatory, $signatorySubstitute);
 
         $redirectedBaskets = $this->redirectBasketRepository->getRedirectedBasketsByUser($ownerSignatory);
@@ -69,7 +74,13 @@ class DeleteSignatorySubstitute
 
         if (!$delegatedUserInBaskets) {
             $deleteSubstituteInSignatoryBook = $this->deleteSubstituteInSignatoryBookFactory->create();
-            $deleteSubstituteInSignatoryBook->deleteSubstitute($ownerSignatory, $signatorySubstitute);
+            try {
+                $deleteSubstituteInSignatoryBook->deleteSubstitute($ownerSignatory, $signatorySubstitute);
+            } catch (Problem $p) {
+                $this->databaseService->rollbackTransaction();
+                throw $p;
+            }
         }
+        $this->databaseService->commitTransaction();
     }
 }
