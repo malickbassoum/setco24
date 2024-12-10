@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Fetch Plugins class
+ * @brief Fetch Plugins Controller class
  * @author dev@maarch.org
  */
 
@@ -22,7 +22,7 @@ use MaarchCourrier\Core\Infrastructure\Plugin\Service\PluginsManagerService;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 
-class FetchPlugins
+class FetchPluginsController
 {
     /**
      * @param Request $request
