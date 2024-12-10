@@ -22,7 +22,7 @@ class CouldNotFindPluginProblem extends Problem
     {
         parent::__construct(
             "Could not find plugin '$name'.",
-            500,
+            404,
             [
                 "pluginName" => $name
             ]

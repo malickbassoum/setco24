@@ -56,6 +56,13 @@ class Plugin implements PluginInterface, JsonSerializable
         return $this->config;
     }
 
+    public function updateLicense(string $license): void
+    {
+        $pluginConfig = $this->getConfig();
+        $pluginConfig['license'] = $license;
+        $this->setConfig($pluginConfig);
+    }
+
     public function jsonSerialize(): array
     {
         $return = [

@@ -22,4 +22,5 @@ interface PluginInterface
     public function getUrl(): string;
     public function setConfig(array $config): self;
     public function getConfig(): array;
+    public function updateLicense(string $license): void;
 }

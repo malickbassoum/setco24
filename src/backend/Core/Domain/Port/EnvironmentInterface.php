@@ -17,8 +17,8 @@ namespace MaarchCourrier\Core\Domain\Port;
 interface EnvironmentInterface
 {
     public function isDebug(): bool;
-
     public function isNewInternalParapheurEnabled(): bool;
-
     public function getTmpDir(): string;
+    public function getPluginLicense(string $pluginEnvName): ?string;
+    public function getPluginsLicense(): array;
 }

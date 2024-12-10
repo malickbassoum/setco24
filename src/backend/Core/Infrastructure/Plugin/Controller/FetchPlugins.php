@@ -14,27 +14,27 @@
 
 namespace MaarchCourrier\Core\Infrastructure\Plugin\Controller;
 
-use MaarchCourrier\Core\Application\Plugin\RetrievePluginLicense;
-use MaarchCourrier\Core\Domain\Plugin\Problem\CouldNotFindPluginLicenseProblem;
+use MaarchCourrier\Core\Application\Plugin\RetrievePlugin;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\Plugin\Service\PluginsManagerService;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 
-class FetchPluginsLicense
+class FetchPlugins
 {
     /**
      * @param Request $request
      * @param Response $response
      *
      * @return Response
-     * @throws CouldNotFindPluginLicenseProblem
      */
-    public function getByName(Request $request, Response $response)
+    public function getById(Request $request, Response $response)
     {
         $queryParams = $request->getQueryParams();
-        $pluginName = $queryParams['pluginName'] ?? null;
+        $pluginName = $queryParams['pluginId'] ?? null;
 
-        $license = (new RetrievePluginLicense(
+        $license = (new RetrievePlugin(
+            new Environment(),
             new PluginsManagerService()
         ))->get($pluginName);
 
