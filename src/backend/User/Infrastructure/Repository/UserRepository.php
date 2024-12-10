@@ -137,7 +137,8 @@ class UserRepository implements UserRepositoryInterface
             [
                 'postSet' => [
                     'signature_substitutes' =>
-                        "signature_substitutes - '{$signatorySubstitute->getId()}'::jsonb"
+                        "to_jsonb(array_remove(ARRAY(" .
+                        "SELECT jsonb_array_elements_text(signature_substitutes)), '{$signatorySubstitute->getId()}'))"
                 ],
                 'where'   => ['id = ?'],
                 'data'    => [$ownerSignatory->getId()]

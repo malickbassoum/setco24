@@ -46,6 +46,8 @@ class DeleteSignatorySubstitute
 
         $this->userRepository->removeSignatorySubstitute($ownerSignatory, $signatorySubstitute);
 
-        $deleteSubstituteInSignatoryBook = $this->deleteSubstituteInSignatoryBookFactory->create();
+        $redirectedBaskets = $this->redirectBasketRepository->getRedirectedBasketsByUser($ownerSignatory);
+
+        //$deleteSubstituteInSignatoryBook = $this->deleteSubstituteInSignatoryBookFactory->create();
     }
 }

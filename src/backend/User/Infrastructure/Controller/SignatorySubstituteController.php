@@ -61,7 +61,7 @@ class SignatorySubstituteController
             return $response->withStatus(400)->withJson(['errors' => 'Id is empty or not an integer']);
         }
 
-        if (!Validator::intVal()->validate($args['destUser'])) {
+        if (!Validator::intVal()->validate($body['destUser'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body param destUser is empty or not an integer']);
         }
 
