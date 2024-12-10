@@ -1412,10 +1412,13 @@ class UserController
             foreach ($redirectionsToDeleteInApi as $redirection) {
                 $ownerUser = $userRepository->getUserById($redirection[0]);
                 $targetUser = $userRepository->getUserById($redirection[1]);
-                try {
-                    $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
-                } catch (Problem $p) {
-                    $problem = $p;
+
+                if (!in_array($targetUser->getId(), $ownerUser->getSignatureSubstitutes())) {
+                    try {
+                        $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
                 }
             }
         }
