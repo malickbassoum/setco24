@@ -98,7 +98,7 @@ $app->get('/authenticate/token', \SrcCore\controllers\AuthenticationController::
 
 //Initialize
 $app->get('/images', \SrcCore\controllers\CoreController::class . ':getImages');
-$app->get('/plugins', FetchPlugins::class . ':getById');
+$app->get('/plugins', FetchPlugins::class . ':get');
 
 //Acknowledgement Receipt
 $app->post('/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':createPaperAcknowledgement');

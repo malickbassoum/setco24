@@ -28,7 +28,7 @@ class FetchPlugins
      *
      * @return Response
      */
-    public function getById(Request $request, Response $response)
+    public function get(Request $request, Response $response)
     {
         $queryParams = $request->getQueryParams();
         $pluginName = $queryParams['pluginId'] ?? null;
