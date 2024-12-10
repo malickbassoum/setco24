@@ -7,6 +7,9 @@ use MaarchCourrier\Core\Domain\SignatureBook\Port\DeleteSubstituteInSignatoryBoo
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\User\Domain\Problem\NotCurrentUserProblem;
 use MaarchCourrier\User\Domain\Problem\NotSignatorySubstituteProblem;
 
@@ -20,6 +23,14 @@ class DeleteSignatorySubstitute
     ) {
     }
 
+    /**
+     * @throws DeleteSubstituteInSignatoryBookProblem
+     * @throws UserExternalIdNotFoundProblem
+     * @throws UserDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws NotSignatorySubstituteProblem
+     * @throws NotCurrentUserProblem
+     */
     public function execute(
         int $ownerSignatoryId,
         int $signatorySubstituteId
@@ -48,6 +59,17 @@ class DeleteSignatorySubstitute
 
         $redirectedBaskets = $this->redirectBasketRepository->getRedirectedBasketsByUser($ownerSignatory);
 
-        //$deleteSubstituteInSignatoryBook = $this->deleteSubstituteInSignatoryBookFactory->create();
+        $delegatedUserInBaskets = false;
+        foreach ($redirectedBaskets as $redirectedBasket) {
+            if ($redirectedBasket['actual_user_id'] === $signatorySubstitute->getId()) {
+                $delegatedUserInBaskets = true;
+                break;
+            }
+        }
+
+        if (!$delegatedUserInBaskets) {
+            $deleteSubstituteInSignatoryBook = $this->deleteSubstituteInSignatoryBookFactory->create();
+            $deleteSubstituteInSignatoryBook->deleteSubstitute($ownerSignatory, $signatorySubstitute);
+        }
     }
 }

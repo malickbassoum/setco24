@@ -61,11 +61,15 @@ class SignatorySubstituteController
             return $response->withStatus(400)->withJson(['errors' => 'Id is empty or not an integer']);
         }
 
-        if (!Validator::intVal()->validate($body['destUser'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Body param destUser is empty or not an integer']);
+        if (!Validator::notEmpty()->arrayType()->validate($body['destUsers'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Body param destUsers is empty or not an array']);
         }
 
-        $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteFactory())->create();
-        $deleteSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
+        foreach ($body['destUsers'] as $destUserId) {
+            $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstituteFactory())->create();
+            $deleteSignatorySubstituteAndSynchro->execute($args['id'], $destUserId);
+        }
+
+        return $response->withStatus(204);
     }
 }
