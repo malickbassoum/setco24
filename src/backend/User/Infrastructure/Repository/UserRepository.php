@@ -131,7 +131,7 @@ class UserRepository implements UserRepositoryInterface
     /**
      * @throws Exception
      */
-    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute)
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void
     {
         UserModel::update(
             [

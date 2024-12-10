@@ -25,13 +25,16 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
     public bool $userUpdated = false;
+    public bool $signatorySubstituteAdded = false;
+    public bool $signatorySubstituteRemoved = false;
+    public string $signatorySubstitutes = '[]';
+
     public array $userGroup = [
         'group_id'    => 'TEST',
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
-    public string $signatorySubstitutes = '[]';
-    public bool $signatorySubstituteAdded = false;
+
 
     /**
      * @param  int  $userId
@@ -111,5 +114,15 @@ class UserRepositoryMock implements UserRepositoryInterface
     public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void
     {
         $this->signatorySubstituteAdded = true;
+    }
+
+    /**
+     * @param UserInterface $ownerSignatory
+     * @param UserInterface $signatorySubstitute
+     * @return void
+     */
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void
+    {
+        $this->signatorySubstituteRemoved = true;
     }
 }
