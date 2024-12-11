@@ -30,7 +30,7 @@ use MaarchCourrier\Tests\Unit\Authorization\Mock\MainResourcePerimeterCheckerSer
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\DocumentConversion\Mock\ConvertPdfServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\SignatureBookRepositoryMock;
 use MaarchCourrier\User\Domain\User;

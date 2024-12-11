@@ -1,17 +1,35 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief   CreateAnnotatedVersionAndSynchroInSignatoryBookTest
+ * @author  dev@maarch.org
+ */
+
 namespace SignatureBook\Application\Resource\UseCase;
+
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
+use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\User\Domain\User;
@@ -29,7 +47,6 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     protected function setUp(): void
     {
-
         $this->signatureServiceJsonConfigLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->maarchParapheurResourceServiceMock = new MaarchParapheurResourceServiceMock();
         $this->currentUserInformationsMock = new CurrentUserInformationsMock();
@@ -99,9 +116,15 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
 
     protected function tearDown(): void
     {
-
     }
 
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanCreateVersionOnlyIfResourceIsNotSynchronizable(): void
     {
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(null);
@@ -114,6 +137,13 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCanCreateVersionOnlyIfAttachmentIsNotSynchronizable(): void
     {
         $this->attachmentRepositoryMock->attachment->setExternalDocumentId(null);
@@ -127,6 +157,13 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->assertTrue($this->createVersionServiceMock->attachmentUpdated);
     }
 
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanCreateVersionAndSynchronizeMainResource(): void
     {
         $this->mainResourceRepositoryMock->mainResource->setExternalDocumentId(1);
@@ -140,6 +177,13 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
+    /**
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCanCreateVersionAndSynchronizeAttachment(): void
     {
         $this->attachmentRepositoryMock->attachment->setExternalDocumentId(1);
