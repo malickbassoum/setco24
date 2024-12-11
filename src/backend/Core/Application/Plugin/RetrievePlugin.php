@@ -51,7 +51,7 @@ class RetrievePlugin
             });
             $plugin = array_shift($plugin);
 
-            if(empty($plugin)) {
+            if (empty($plugin)) {
                 throw new CouldNotFindPluginProblem($pluginId);
             }
 
