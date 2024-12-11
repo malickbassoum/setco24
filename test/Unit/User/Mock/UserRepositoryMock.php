@@ -12,7 +12,7 @@
  * @author  dev@maarch.org
  */
 
-namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock;
+namespace MaarchCourrier\Tests\Unit\User\Mock;
 
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -25,12 +25,12 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
     public bool $userUpdated = false;
-
     public array $userGroup = [
         'group_id'    => 'TEST',
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
+    public bool $signatorySubstituteAdded = false;
 
     /**
      * @param  int  $userId
@@ -99,5 +99,15 @@ class UserRepositoryMock implements UserRepositoryInterface
             ->setExternalId($externalId);
 
         return [$group];
+    }
+
+    /**
+     * @param UserInterface $ownerSignatory
+     * @param UserInterface $signatorySubstitutes
+     * @return void
+     */
+    public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void
+    {
+        $this->signatorySubstituteAdded = true;
     }
 }
