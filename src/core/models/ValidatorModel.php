@@ -1,16 +1,16 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Validator Model
-* @author dev@maarch.org
-*/
+ * @brief Validator Model
+ * @author dev@maarch.org
+ */
 
 namespace SrcCore\models;
 
@@ -19,7 +19,10 @@ use Respect\Validation\Validator;
 
 class ValidatorModel
 {
-    public static function notEmpty(array $args, $keys)
+    /**
+     * @throws Exception
+     */
+    public static function notEmpty(array $args, $keys): void
     {
         if (!Validator::arrayType()->notEmpty()->validate($args)) {
             throw new Exception('First argument must be a non empty array');
@@ -37,7 +40,10 @@ class ValidatorModel
         }
     }
 
-    public static function intVal(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function intVal(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
@@ -49,7 +55,10 @@ class ValidatorModel
         }
     }
 
-    public static function json(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function json(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
@@ -61,7 +70,10 @@ class ValidatorModel
         }
     }
 
-    public static function intType(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function intType(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
@@ -73,7 +85,10 @@ class ValidatorModel
         }
     }
 
-    public static function stringType(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function stringType(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
@@ -100,7 +115,10 @@ class ValidatorModel
         }
     }
 
-    public static function boolType(array $aArgs, $aKeys)
+    /**
+     * @throws Exception
+     */
+    public static function boolType(array $aArgs, $aKeys): void
     {
         foreach ($aKeys as $key) {
             if (!isset($aArgs[$key])) {
