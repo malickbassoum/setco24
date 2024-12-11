@@ -584,6 +584,7 @@ class ContinueCircuitActionTest extends TestCase
     }
 
     /**
+     * @dataProvider currentStepPayloadDataWithoutDigitalCertificateProvider
      * @throws CurrentTokenIsNotFoundProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws SignatureIsMandatoryProblem
@@ -654,6 +655,7 @@ class ContinueCircuitActionTest extends TestCase
     }
 
     /**
+     * @dataProvider currentStepPayloadDataWithDigitalCertificateProvider
      * @throws CurrentTokenIsNotFoundProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws SignatureIsMandatoryProblem
