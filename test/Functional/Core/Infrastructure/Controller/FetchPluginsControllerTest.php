@@ -25,7 +25,7 @@ class FetchPluginsControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$generalConfigPath = (
-        file_exists("config/config.json") ? "config/config.json" : "config/config.json.default"
+            file_exists("config/config.json") ? "config/config.json" : "config/config.json.default"
         );
 
         $generalConfig = file_get_contents(self::$generalConfigPath);

@@ -14,8 +14,6 @@
 
 namespace MaarchCourrier\Core\Domain\Problem;
 
-use MaarchCourrier\Core\Domain\Problem\Problem;
-
 class CouldNotLoadJsonFileProblem extends Problem
 {
     public function __construct(string $filePath)
