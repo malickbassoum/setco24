@@ -45,11 +45,12 @@
                         </div>
                     </div>
                 </mat-checkbox>
-                <button mat-icon-button
-                        color="warn"
-                        [title]="'lang.delete' | translate"
-                        (click)="$event.stopPropagation(); removeUser(user)"
-                    >
+                <button class="delete-user"
+                    mat-icon-button
+                    color="warn"
+                    [title]="'lang.delete' | translate"
+                    (click)="$event.stopPropagation(); removeUser(user)"
+                >
                     <mat-icon class="fa fa-trash" aria-hidden="true"></mat-icon>
                 </button>
             </div>
