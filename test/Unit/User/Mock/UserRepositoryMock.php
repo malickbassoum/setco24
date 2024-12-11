@@ -35,7 +35,6 @@ class UserRepositoryMock implements UserRepositoryInterface
         'external_id' => '{}'
     ];
 
-
     /**
      * @param  int  $userId
      * @return User|null

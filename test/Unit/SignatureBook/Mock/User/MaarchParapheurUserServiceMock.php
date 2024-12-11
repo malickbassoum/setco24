@@ -36,6 +36,9 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     public bool $substituteAdded = false;
     public string $errorOnExecution = '';
 
+    public bool $substituteAdded = false;
+    public bool $substituteDeleted = false;
+
     /**
      * @param UserInterface $user
      * @return array|int
@@ -132,6 +135,7 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
      */
     public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
+        $this->substituteDeleted = true;
         return true;
     }
 }
