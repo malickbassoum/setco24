@@ -18,6 +18,7 @@ use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Application\AddSignatorySubstitute;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -44,7 +45,8 @@ class SignatorySubstituteController
             new UserRepository(),
             new RedirectBasketRepository(),
             new AddSubstituteInSignatoryBookFactory(),
-            new DatabaseService()
+            new DatabaseService(),
+            new CurrentUserInformations()
         ));
         $result = $addSignatorySubstituteAndSynchro->execute($args['id'], $body['destUser']);
         return $response->withStatus(200)->withJson($result);
