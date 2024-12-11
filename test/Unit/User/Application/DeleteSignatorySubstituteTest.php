@@ -15,6 +15,7 @@
 namespace User\Application;
 
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
 use MaarchCourrier\Tests\Unit\Basket\Mock\RedirectBasketRepositoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\DatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Infrastructure\Factory\DeleteSubstituteInSignatoryBookFactoryMock;
@@ -91,6 +92,17 @@ class DeleteSignatorySubstituteTest extends TestCase
         $this->deleteSignatorySubstitute->execute(1,2);
     }
 
+    public function testCannnotDeleteSubstituteIfErrorOnSynchronization(): void
+    {
+        $this->userRepository->signatorySubstitutes = '[2]';
+        $this->userRepository->doesInternalParapheurExist = true;
+
+        $this->maarchParapheurUserServiceMock->errorOnExecution = 'Erreur à la synchronisation';
+
+        $this->expectException(DeleteSubstituteInSignatoryBookProblem::class);
+        $this->deleteSignatorySubstitute->execute(1,2);
+    }
+
     public function testCanDeleteAndSynchroSignatorySubstituteUser(): void
     {
         $this->userRepository->signatorySubstitutes = '[2]';
@@ -99,6 +111,7 @@ class DeleteSignatorySubstituteTest extends TestCase
         $this->deleteSignatorySubstitute->execute(1,2);
         $this->assertTrue($this->userRepository->signatorySubstituteRemoved);
         $this->assertTrue($this->maarchParapheurUserServiceMock->substituteDeleted);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
     }
 
     public function testCanDeleteButNoSynchroSignatorySubstituteUserIfSubstituteUserIsInRedirectedBasketTarget(): void
@@ -117,5 +130,6 @@ class DeleteSignatorySubstituteTest extends TestCase
         $this->deleteSignatorySubstitute->execute(1,2);
         $this->assertTrue($this->userRepository->signatorySubstituteRemoved);
         $this->assertFalse($this->maarchParapheurUserServiceMock->substituteDeleted);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
     }
 }
