@@ -34,6 +34,7 @@ export class PluginManagerService {
     async fetchPlugins(): Promise<void> {
         this.http.get('../rest/plugins').pipe(
             tap((data: any) => {
+                this.headerService.plugins = data
                 this.storePlugins(data)
             }),
             catchError(() => {
