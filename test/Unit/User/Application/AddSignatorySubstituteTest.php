@@ -90,6 +90,4 @@ class AddSignatorySubstituteTest extends CourrierTestCase
         $this->expectException(NotCurrentUserProblem::class);
         $this->addSignatorySubstitute->execute(1,2);
     }
-
-
 }
