@@ -5,8 +5,9 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
-import { catchError, filter, of, tap } from 'rxjs';
+import { catchError, exhaustMap, filter, of, tap } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
     selector: 'app-delegated-users',
@@ -16,6 +17,8 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 export class DelegatedUsersComponent {
 
     @Input() delegatedUsers: { id: number, fullName: string, checked: boolean }[] = [];
+
+    dialogRef: MatDialogRef<ConfirmComponent>;
 
     constructor(
         public functions: FunctionsService,
@@ -68,7 +71,14 @@ export class DelegatedUsersComponent {
     }
 
     removeUser(selectedUser: { id: number, fullName: string, checked: boolean } = null): void {
-        const dialogRef = this.dialog.open(ConfirmComponent, {
+        let usersIds: number[] = [];
+        if (selectedUser !== null) {
+            usersIds = [selectedUser.id];
+        } else {
+            usersIds = this.delegatedUsers.filter((user) => user.checked).map((user) => user.id);
+        }
+
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
             panelClass: 'maarch-modal',
             autoFocus: false,
             disableClose: true,
@@ -76,36 +86,23 @@ export class DelegatedUsersComponent {
                 title: `${this.translate.instant('lang.delete')}`,
                 msg: this.translate.instant('lang.confirmAction')
             } });
-        dialogRef.afterClosed().pipe(
+        this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
+            exhaustMap(() => this.http.delete(`../rest/users/${this.headerService.user.id}/signatorySubstitute`, { body: { destUsers: usersIds } })),
             tap(() => {
-                let usersIds: number[] = [];
-                if (selectedUser !== null) {
-                    usersIds = [selectedUser.id];
+                if (!this.functions.empty(selectedUser)) {
+                    const index: number = this.delegatedUsers.indexOf(selectedUser);
+                    if (index !== -1) {
+                        this.delegatedUsers.splice(index, 1);
+                    }
                 } else {
-                    usersIds = this.delegatedUsers.filter((user) => user.checked).map((user) => user.id);
-                }
-                this.http.delete(`../rest/users/${this.headerService.user.id}/signatorySubstitute`, { body: { destUsers: usersIds } }).pipe(
-                    tap(() => {
-                        if (!this.functions.empty(selectedUser)) {
-                            const index: number = this.delegatedUsers.indexOf(selectedUser);
-                            if (index !== -1) {
-                                this.delegatedUsers.splice(index, 1);
-                            }
-                        } else {
-                            this.delegatedUsers.forEach((user: { checked: boolean }, index: number) => {
-                                if (user.checked) {
-                                    this.delegatedUsers.splice(index, 1);
-                                }
-                            });
+                    this.delegatedUsers.forEach((user: { checked: boolean }, index: number) => {
+                        if (user.checked) {
+                            this.delegatedUsers.splice(index, 1);
                         }
-                        this.notifications.success(this.translate.instant('lang.userDeleted'));
-                    }),
-                    catchError((err: any) => {
-                        this.notifications.handleSoftErrors(err);
-                        return of(false);
-                    })
-                ).subscribe();
+                    });
+                }
+                this.notifications.success(this.translate.instant('lang.userDeleted'));
             }),
             catchError((err: any) => {
                 this.notifications.handleSoftErrors(err);
