@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Application\User;
 
 use Exception;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
@@ -35,7 +36,7 @@ class AddSubstituteInSignatoryBook
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly RedirectBasketRepository $redirectBasketRepository,
+        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository,
     ) {
     }
 

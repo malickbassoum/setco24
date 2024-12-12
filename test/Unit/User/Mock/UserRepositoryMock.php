@@ -30,6 +30,7 @@ class UserRepositoryMock implements UserRepositoryInterface
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
+    public string $signatorySubstitutes = '[]';
     public bool $signatorySubstituteAdded = false;
 
     /**
@@ -49,7 +50,8 @@ class UserRepositoryMock implements UserRepositoryInterface
             'lastName'    => 'last',
             'mail'        => 'test@test.com',
             'phone'       => '0712345678',
-            'external_id' => '[]'
+            'external_id' => '[]',
+            'signature_substitutes' => $this->signatorySubstitutes,
         ];
 
         if ($this->doesInternalParapheurExist) {

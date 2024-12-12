@@ -37,7 +37,6 @@ use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
-
 use MaarchCourrier\Tests\Unit\SignatureBook\Spy\ProofFileConstructorServiceSpy;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;

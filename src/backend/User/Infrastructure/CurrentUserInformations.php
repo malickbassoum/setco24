@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\User\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\controllers\AuthenticationController;
@@ -45,11 +46,17 @@ class CurrentUserInformations implements CurrentUserInterface
         return $GLOBALS['token'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function generateNewToken(): string
     {
         return AuthenticationController::getJWT();
     }
 
+    /**
+     * @throws Exception
+     */
     public function setCurrentUser(int $userId): void
     {
         CoreController::setGlobals(['userId' => $userId]);
