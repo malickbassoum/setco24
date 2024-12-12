@@ -18,10 +18,10 @@ use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\AddSubstituteInSignatoryBookFactoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\Problem\NotCurrentUserProblem;
-use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 
 class AddSignatorySubstitute
 {
@@ -30,7 +30,7 @@ class AddSignatorySubstitute
         private readonly RedirectBasketRepositoryInterface $redirectBasketRepository,
         private readonly AddSubstituteInSignatoryBookFactoryInterface $addSubstituteInSignatoryBookFactory,
         private readonly DatabaseServiceInterface $databaseService,
-        private readonly CurrentUserInformations $currentUserInformations
+        private readonly CurrentUserInterface $currentUserInformations
     ) {
     }
 
