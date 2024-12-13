@@ -25,4 +25,6 @@ interface RedirectBasketRepositoryInterface
         GroupInterface $group,
         BasketInterface $basket
     ): bool;
+
+    public function getRedirectedBasketsByUser(UserInterface $basketOwner): array;
 }

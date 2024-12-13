@@ -174,13 +174,19 @@ class User implements UserInterface, JsonSerializable
         return $this->getExternalId()['internalParapheur'] ?? null;
     }
 
-
+    /**
+     * @return array
+     */
     public function getSignatureSubstitutes(): array
     {
         return $this->signatureSubstitutes;
     }
 
-    public function setSignatureSubstitutes(array $signatureSubstitutes): User
+    /**
+     * @param array $signatureSubstitutes
+     * @return UserInterface
+     */
+    public function setSignatureSubstitutes(array $signatureSubstitutes): UserInterface
     {
         $this->signatureSubstitutes = $signatureSubstitutes;
         return $this;

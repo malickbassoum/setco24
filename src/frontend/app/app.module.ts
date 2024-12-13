@@ -178,6 +178,7 @@ import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component
 import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 import { JavaEditorComponent } from "@plugins/java-editor/java-editor.component";
 import { WelcomeMessageComponent } from "@appRoot/home/welcome-message/welcome-message.component";
+import { DelegatedUsersComponent } from './profile/parameters/delegated-users/delegated-users.component';
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -345,7 +346,8 @@ export class MyHammerConfig extends HammerGestureConfig {
         DashboardResumeComponent,
         EditorManagerComponent,
         EditorManagerModalComponent,
-        JavaEditorComponent
+        JavaEditorComponent,
+        DelegatedUsersComponent
     ],
     exports: [
         SharedModule

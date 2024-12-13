@@ -23,7 +23,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +34,6 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
     private SignatureServiceJsonConfigLoaderMock $signatureServiceJsonConfigLoaderMock;
     private MaarchParapheurResourceServiceMock $maarchParapheurResourceServiceMock;
     private CurrentUserInformationsMock $currentUserInformationsMock;
-
     private ?MainResource $mainResource = null;
     private ?Attachment $attachment = null;
     private string $encodedContent = '';

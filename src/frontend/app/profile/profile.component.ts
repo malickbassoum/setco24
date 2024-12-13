@@ -16,11 +16,12 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { of, Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 
 
 @Component({
     templateUrl: 'profile.component.html',
-    styleUrls: ['profile.component.css']
+    styleUrls: ['profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
 
@@ -38,7 +39,8 @@ export class ProfileComponent implements OnInit {
 
     highlightMe: boolean = false;
     user: any = {
-        baskets: []
+        baskets: [],
+        signatureSubstitutes: []
     };
     histories: any[] = [];
     passwordModel: any = {
@@ -92,6 +94,7 @@ export class ProfileComponent implements OnInit {
         public headerService: HeaderService,
         public appService: AppService,
         public authService: AuthService,
+        public signatureBookService: SignatureBookService,
         private zone: NgZone,
         private _activatedRoute: ActivatedRoute,
         private notify: NotificationService,
@@ -144,6 +147,7 @@ export class ProfileComponent implements OnInit {
                         }
                     });
                 });
+                this.user.signatureSubstitutes = data.signature_substitutes ?? [];
                 this.loading = false;
             });
     }

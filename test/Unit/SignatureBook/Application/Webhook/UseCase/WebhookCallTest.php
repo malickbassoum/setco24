@@ -29,9 +29,9 @@ use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\SignatureHistoryServiceSpy;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\StoreSignedResourceServiceMock;
@@ -47,10 +47,10 @@ class WebhookCallTest extends TestCase
     private array $bodySentByMP = [
         'identifier'     => 'TDy3w2zAOM41M216',
         'signatureState' => [
-            'error'               => '',
-            'state'               => 'VAL',
-            'message'             => '',
-            'updatedDate'         => null
+            'error'       => '',
+            'state'       => 'VAL',
+            'message'     => '',
+            'updatedDate' => null
         ],
         'payload'        => [
             'idParapheur' => 30
