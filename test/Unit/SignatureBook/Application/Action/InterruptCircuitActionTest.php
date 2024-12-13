@@ -83,8 +83,7 @@ class InterruptCircuitActionTest extends TestCase
                 new GroupRepositoryMock(),
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
-                new RedirectBasketRepositoryMock(),
-                $this->userRepositoryMock
+                new RedirectBasketRepositoryMock()
             )
         );
 
