@@ -43,6 +43,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConf
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Spy\UpdateWorkflowInSignatureBookSpy;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +65,8 @@ class ContinueCircuitActionTest extends TestCase
     private UpdateWorkflowInSignatureBookSpy $updateWorkflowInSignatureBookSpy;
 
     private CreateVersionServiceMock $createVersionServiceMock;
+
+    private UserRepositoryMock $userRepositoryMock;
 
     private array $dataMainDocument = [
         "resId"                  => 1,
@@ -109,6 +112,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
         $this->updateWorkflowInSignatureBookSpy = new UpdateWorkflowInSignatureBookSpy();
         $this->createVersionServiceMock = new CreateVersionServiceMock();
+        $this->userRepositoryMock = new UserRepositoryMock();
 
         $this->mainResourceRepositoryMock->mainResource =
             (new MainResource())
@@ -164,7 +168,8 @@ class ContinueCircuitActionTest extends TestCase
                 new GroupRepositoryMock(),
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
-                new RedirectBasketRepositoryMock()
+                new RedirectBasketRepositoryMock(),
+                $this->userRepositoryMock
             ),
             new CreateAnnotatedVersionAndSynchroInSignatoryBook(
                 $createVersionResource,

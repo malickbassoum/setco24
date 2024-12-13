@@ -26,6 +26,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     public array $userArray = [];
     public bool $userUpdated = false;
 
+    public string $signatureSubstitutes = '[]';
     public array $userGroup = [
         'group_id'    => 'TEST',
         'group_desc'  => 'Groupe de test',
@@ -43,13 +44,14 @@ class UserRepositoryMock implements UserRepositoryInterface
         }
 
         $this->userArray = [
-            'id'          => $userId,
-            'user_id'     => 'testLogin',
-            'firstName'   => 'first',
-            'lastName'    => 'last',
-            'mail'        => 'test@test.com',
-            'phone'       => '0712345678',
-            'external_id' => '[]'
+            'id'                    => $userId,
+            'user_id'               => 'testLogin',
+            'firstName'             => 'first',
+            'lastName'              => 'last',
+            'mail'                  => 'test@test.com',
+            'phone'                 => '0712345678',
+            'external_id'           => '[]',
+            'signature_substitutes' => $this->signatureSubstitutes
         ];
 
         if ($this->doesInternalParapheurExist) {

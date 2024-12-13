@@ -36,8 +36,17 @@ class UserRepository implements UserRepositoryInterface
         }
 
         $user = UserModel::getById([
-            'id'     => $userId,
-            'select' => ['id', 'user_id', 'firstName', 'lastName', 'mail', 'phone', 'external_id']
+            'id' => $userId,
+            'select' => [
+                'id',
+                'user_id',
+                'firstName',
+                'lastName',
+                'mail',
+                'phone',
+                'external_id',
+                'signature_substitutes'
+            ]
         ]);
 
         if (empty($user)) {

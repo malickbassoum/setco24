@@ -39,7 +39,6 @@ use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
@@ -81,7 +80,6 @@ class WebhookController
 
         //Initialisation
         $userRepository = new UserRepository();
-        $userFactory = new UserFactory();
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
         $templateRepository = new TemplateRepository();
@@ -93,7 +91,7 @@ class WebhookController
             $templateRepository
         );
 
-        $visaWorkflowRepository = new VisaWorkflowRepository($userFactory);
+        $visaWorkflowRepository = new VisaWorkflowRepository($userRepository);
 
         $storeSignedResourceService = new StoreSignedResourceService();
         $signatureHistoryService = new SignatureHistoryService();

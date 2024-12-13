@@ -156,6 +156,23 @@ class SignatureBookActionPermissionCheckerTest extends TestCase
         $this->assertFalse($result);
     }
 
+    public function testCanPerformeAnActionIfConnectedUserIsInSignatorySubOfCurrentWorkflowUserOfMainResource(): void
+    {
+        $this->basketRepositoryMock->basket = (new Basket())
+            ->setId(1);
+        $this->visaWorkflowRepositoryMock->currentStepSignatureSubstitutes = '[99]';
+        $this->connectedUser = $this->connectedUser->setId(99);
+
+        $result = $this->performActionValidator->check(
+            $this->mainResourceRepositoryMock->mainResource,
+            $this->connectedUser,
+            $this->basketOwner,
+            1,
+            1
+        );
+        $this->assertTrue($result);
+    }
+
     public function testBasketClauseWillPrepareIfNotEmpty(): void
     {
         $this->basketRepositoryMock->basket = (new Basket())
