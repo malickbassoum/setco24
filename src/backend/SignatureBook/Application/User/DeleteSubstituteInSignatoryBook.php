@@ -54,7 +54,7 @@ class DeleteSubstituteInSignatoryBook
                 $ownerUser,
                 $substitute
             );
-            if (!empty($isSubstitutionDeleted['errors'])) {
+            if (!empty($isSubstituteDeleted['errors'])) {
                 throw new DeleteSubstituteInSignatoryBookProblem($isSubstituteDeleted);
             }
         } else {
