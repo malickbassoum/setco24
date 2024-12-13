@@ -9,7 +9,6 @@ import { AdministrationService } from '@appRoot/administration/administration.se
 import { FoldersService } from '@appRoot/folder/folders.service';
 import { FiltersListService } from '@service/filtersList.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { MatLegacyDialogModule } from '@angular/material/legacy-dialog';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacySnackBarModule } from '@angular/material/legacy-snack-bar';
 import { LatinisePipe } from 'ngx-pipes';
@@ -34,10 +33,9 @@ describe('DelegatedUsersComponent', () => {
     let translateService: TranslateService;
     let httpTestingController: HttpTestingController;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
             imports: [
-                MatLegacyDialogModule,
                 MatLegacySnackBarModule,
                 BrowserAnimationsModule,
                 BrowserModule,
@@ -47,7 +45,6 @@ describe('DelegatedUsersComponent', () => {
                     loader: { provide: TranslateLoader, useClass: FakeLoader },
                 }),
             ],
-            declarations: [DelegatedUsersComponent],
             providers: [
                 ConfirmComponent,
                 ActionsService,
@@ -65,8 +62,9 @@ describe('DelegatedUsersComponent', () => {
                     useFactory: (overlay: Overlay) => () => overlay.scrollStrategies.reposition(),
                     deps: [Overlay],
                 },
-            ]
-        });
+            ],
+            declarations: [DelegatedUsersComponent]
+        }).compileComponents();
 
         // Set lang
         translateService = TestBed.inject(TranslateService);
@@ -161,14 +159,14 @@ describe('DelegatedUsersComponent', () => {
             tick(100);
 
             const usersContainer = nativeElement.querySelector('.users-container');
-            const userItems = usersContainer.querySelectorAll('.user-item');
+            let userItems = usersContainer.querySelectorAll('.user-item');
 
             const deleteUserBtn = userItems[0].querySelector('.delete-user');
 
             deleteUserBtn.click();
 
             fixture.detectChanges();
-            tick(100);
+            tick(300);
 
             // confirm deleting user
             component.dialogRef.close('ok');
@@ -181,7 +179,7 @@ describe('DelegatedUsersComponent', () => {
             deleteReq.flush({});
 
             fixture.detectChanges();
-            tick(100);
+            tick(300);
             flush();
 
             // expect success notification message
@@ -192,7 +190,9 @@ describe('DelegatedUsersComponent', () => {
             flush();
 
             fixture.detectChanges();
-            tick(100);
+            tick(300);
+
+            userItems = usersContainer.querySelectorAll('.user-item');
 
             expect(userItems.length).toEqual(1);
         }));
