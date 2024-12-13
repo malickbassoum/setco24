@@ -34,11 +34,7 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     public bool $deleteUserToGroupCalled = false;
     public SignatureBookServiceConfig $config;
     public bool $substituteAdded = false;
-    public string $errorOnExecution = '';
-
-    public bool $substituteAdded = false;
     public bool $substituteDeleted = false;
-
     public string $errorOnExecution = '';
 
     /**

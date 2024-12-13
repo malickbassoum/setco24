@@ -64,6 +64,8 @@ class DeleteSignatorySubstituteTest extends TestCase
         );
 
         $this->currentUserInformations->userId = 1;
+
+        $this->maarchParapheurUserServiceMock->substituteDeleted = false;
     }
 
     public function testCannotDeleteSubstituteIfOwnerDoesNotExists(): void
@@ -119,7 +121,7 @@ class DeleteSignatorySubstituteTest extends TestCase
         $this->userRepository->signatorySubstitutes = '[2]';
         $this->userRepository->doesInternalParapheurExist = true;
 
-        $this->redirectBasketRepository->redirectedBasket = [
+        $this->redirectBasketRepository->redirectedBaskets = [
             [
                 'actual_user_id' => 2,
                 'basket_id'      => 'MyBasket',
