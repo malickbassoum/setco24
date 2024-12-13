@@ -31,37 +31,37 @@ use MaarchCourrier\User\Domain\Problem\NotCurrentUserProblem;
 class AddSignatorySubstituteTest extends CourrierTestCase
 {
     private AddSignatorySubstitute $addSignatorySubstitute;
-    private UserRepositoryMock $userRepositoryMock;
-    private CurrentUserInformationsMock $currentUserInformationsMock;
-    private RedirectBasketRepositoryMock $redirectBasketRepositoryMock;
+    private UserRepositoryMock $userRepository;
+    private CurrentUserInformationsMock $currentUserInformations;
+    private RedirectBasketRepositoryMock $redirectBasketRepository;
     private AddSubstituteInSignatoryBookFactoryMock $addSubstituteInSignatoryBookFactory;
-    private DatabaseServiceMock $databaseServiceMock;
-    private MaarchParapheurUserServiceMock $maarchParapheurUserServiceMock;
-    private SignatureServiceJsonConfigLoaderMock $jsonConfigLoaderMock;
+    private DatabaseServiceMock $databaseService;
+    private MaarchParapheurUserServiceMock $maarchParapheurUserService;
+    private SignatureServiceJsonConfigLoaderMock $jsonConfigLoader;
 
     protected function setUp(): void
     {
-        $this->userRepositoryMock = new UserRepositoryMock();
-        $this->redirectBasketRepositoryMock = new RedirectBasketRepositoryMock();
-        $this->currentUserInformationsMock = new CurrentUserInformationsMock();
+        $this->userRepository = new UserRepositoryMock();
+        $this->redirectBasketRepository = new RedirectBasketRepositoryMock();
+        $this->currentUserInformations = new CurrentUserInformationsMock();
         $this->maarchParapheurUserService = new MaarchParapheurUserServiceMock();
-        $this->jsonConfigLoaderMock = new SignatureServiceJsonConfigLoaderMock();
+        $this->jsonConfigLoader = new SignatureServiceJsonConfigLoaderMock();
         $this->addSubstituteInSignatoryBookFactory = new AddSubstituteInSignatoryBookFactoryMock(
             $this->maarchParapheurUserService,
-            $this->jsonConfigLoaderMock,
-            $this->redirectBasketRepositoryMock,
+            $this->jsonConfigLoader,
+            $this->redirectBasketRepository,
         );
-        $this->databaseServiceMock = new DatabaseServiceMock();
+        $this->databaseService = new DatabaseServiceMock();
 
         $this->addSignatorySubstitute = new AddSignatorySubstitute(
-            $this->userRepositoryMock,
-            $this->redirectBasketRepositoryMock,
+            $this->userRepository,
+            $this->redirectBasketRepository,
             $this->addSubstituteInSignatoryBookFactory,
-            $this->databaseServiceMock,
-            $this->currentUserInformationsMock,
+            $this->databaseService,
+            $this->currentUserInformations,
         );
 
-        $this->currentUserInformationsMock->userId = 1;
+        $this->currentUserInformations->userId = 1;
     }
 
     /**
@@ -70,7 +70,7 @@ class AddSignatorySubstituteTest extends CourrierTestCase
     public function testCannotAddSignatorySubstituteWhenUserDoesNotExists(): void
     {
         $this->expectException(UserDoesNotExistProblem::class);
-        $this->addSignatorySubstitute->execute(0, 2);
+        $this->addSignatorySubstitute->execute(0,2);
     }
 
     /**
@@ -79,16 +79,76 @@ class AddSignatorySubstituteTest extends CourrierTestCase
     public function testCannotAddSignatorySubstituteWhenSubstituteDoesNotExist()
     {
         $this->expectException(UserDoesNotExistProblem::class);
-        $this->addSignatorySubstitute->execute(1, 0);
+        $this->addSignatorySubstitute->execute(1,0);
     }
 
     /**
      * @throws Exception
      */
-    public function testCannotAddSignatorySubstituteWhenOwnerIsDifferentThanCurrentUser(): void
+    public function testCannotAddSignatorySubstituteWhenUserIsDifferentThanCurrentUser(): void
     {
-        $this->currentUserInformationsMock->userId = 100;
+        $this->currentUserInformations->userId = 100;
         $this->expectException(NotCurrentUserProblem::class);
-        $this->addSignatorySubstitute->execute(1, 2);
+        $this->addSignatorySubstitute->execute(1,2);
+    }
+
+    public function testCannotAddSubstituteIfErrorOnSynchronization(): void
+    {
+        $this->userRepository->signatorySubstitutes = '[]';
+        $this->userRepository->doesInternalParapheurExist = true;
+
+        $this->maarchParapheurUserService->errorOnExecution = 'Erreur à la synchronisation';
+
+        $this->expectException(AddSubstituteInSignatoryBookProblem::class);
+        $this->addSignatorySubstitute->execute(1,2);
+    }
+
+    public function testCanAddAndSynchroSignatorySubstituteUser(): void
+    {
+        $this->userRepository->signatorySubstitutes = '[]';
+        $this->userRepository->doesInternalParapheurExist = true;
+        $this->addSignatorySubstitute->execute(1,2);
+
+        $this->assertTrue($this->userRepository->signatorySubstituteAdded);
+        $this->assertTrue($this->maarchParapheurUserService->substituteAdded);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
+    }
+    public function testCanAddSignatorySubstituteButNoSynchroIfSubstituteUserIsInRedirectedBasketTarget(): void
+    {
+        $this->userRepository->signatorySubstitutes = '[]';
+        $this->userRepository->doesInternalParapheurExist = true;
+
+        $this->redirectBasketRepository->redirectedBaskets = [
+            [
+                'actual_user_id' => 2,
+                'basket_id'      => 'MyBasket',
+                'group_id'       => 2
+            ]
+        ];
+
+        $this->addSignatorySubstitute->execute(1,2);
+        $this->assertTrue($this->userRepository->signatorySubstituteAdded);
+        $this->assertFalse($this->maarchParapheurUserService->substituteAdded);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
+    }
+
+    public function testCanAddAndSynchroSignatorySubstituteUserIfOtherTargetIsInRedirectedBasket(): void
+    {
+        $this->userRepository->signatorySubstitutes = '[]';
+        $this->userRepository->doesInternalParapheurExist = true;
+
+        $this->redirectBasketRepository->redirectedBaskets = [
+            [
+                'actual_user_id' => 3,
+                'basket_id'      => 'MyBasket',
+                'group_id'       => 2
+            ]
+        ];
+
+        $this->addSignatorySubstitute->execute(1,2);
+
+        $this->assertTrue($this->userRepository->signatorySubstituteAdded);
+        $this->assertTrue($this->maarchParapheurUserService->substituteAdded);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
     }
 }
