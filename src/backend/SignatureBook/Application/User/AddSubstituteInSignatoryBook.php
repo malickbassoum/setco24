@@ -22,6 +22,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatorySubstituteAlreadyExistsProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
 use MaarchCourrier\User\Domain\User;
@@ -139,7 +140,7 @@ class AddSubstituteInSignatoryBook
                     throw new AddSubstituteInSignatoryBookProblem($isSignatorySubstituteAdded);
                 }
             } else {
-                throw new Exception("Signatory substitute already added");
+                throw new SignatorySubstituteAlreadyExistsProblem();
             }
         } else {
             throw new UserExternalIdNotFoundProblem();
