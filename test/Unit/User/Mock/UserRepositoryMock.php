@@ -36,7 +36,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     ];
 
     /**
-     * @param  int  $userId
+     * @param int $userId
      * @return User|null
      */
     public function getUserById(int $userId): ?User
@@ -53,7 +53,7 @@ class UserRepositoryMock implements UserRepositoryInterface
             'mail'                  => 'test@test.com',
             'phone'                 => '0712345678',
             'external_id'           => '[]',
-            'signature_substitutes' => $this->signatureSubstitutes
+            'signature_substitutes' => $this->signatorySubstitutes
         ];
 
         if ($this->doesInternalParapheurExist) {
@@ -80,8 +80,8 @@ class UserRepositoryMock implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
-     * @param  array  $values
+     * @param UserInterface $user
+     * @param array $values
      * @return void
      */
     public function updateUser(UserInterface $user, array $values): void
@@ -90,7 +90,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
+     * @param UserInterface $user
      * @return Group[]
      */
     public function getGroupsById(UserInterface $user): array

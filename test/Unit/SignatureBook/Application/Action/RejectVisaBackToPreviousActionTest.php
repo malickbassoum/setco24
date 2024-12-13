@@ -37,7 +37,7 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignature
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
