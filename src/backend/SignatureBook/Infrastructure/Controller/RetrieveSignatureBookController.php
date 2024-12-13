@@ -29,7 +29,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepositor
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -66,7 +65,7 @@ class RetrieveSignatureBookController
             new ConvertPdfService(),
             new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
             new PrivilegeChecker(),
-            new VisaWorkflowRepository(new UserFactory())
+            new VisaWorkflowRepository(new UserRepository())
         );
         $signatureBook = $retrieve->getSignatureBook($args['resId']);
         return $response->withJson($signatureBook);

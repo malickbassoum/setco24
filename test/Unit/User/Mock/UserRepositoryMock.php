@@ -44,14 +44,14 @@ class UserRepositoryMock implements UserRepositoryInterface
         }
 
         $this->userArray = [
-            'id'          => $userId,
-            'user_id'     => 'testLogin',
-            'firstName'   => 'first',
-            'lastName'    => 'last',
-            'mail'        => 'test@test.com',
-            'phone'       => '0712345678',
-            'external_id' => '[]',
-            'signature_substitutes' => $this->signatorySubstitutes,
+            'id'                    => $userId,
+            'user_id'               => 'testLogin',
+            'firstName'             => 'first',
+            'lastName'              => 'last',
+            'mail'                  => 'test@test.com',
+            'phone'                 => '0712345678',
+            'external_id'           => '[]',
+            'signature_substitutes' => $this->signatureSubstitutes
         ];
 
         if ($this->doesInternalParapheurExist) {

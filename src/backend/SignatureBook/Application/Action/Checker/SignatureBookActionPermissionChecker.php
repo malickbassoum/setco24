@@ -100,7 +100,10 @@ class SignatureBookActionPermissionChecker
         if (
             !$isMainResourceFoundInSignatureBookBasket ||
             empty($currentWorkflowUserStep) ||
-            $currentWorkflowUserStep->getId() != $connectedUser->getId()
+            (
+                $currentWorkflowUserStep->getId() != $connectedUser->getId() &&
+                !in_array($connectedUser->getId(), $currentWorkflowUserStep->getSignatureSubstitutes())
+            )
         ) {
             return false;
         }

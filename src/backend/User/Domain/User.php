@@ -195,15 +195,15 @@ class User implements UserInterface, JsonSerializable
     public function jsonSerialize(): array
     {
         return [
-            'id'         => $this->getId(),
-            'externalId' => $this->getExternalId(),
-            'firstname'  => $this->getFirstname(),
-            'lastname'   => $this->getLastname(),
-            'fullName'   => $this->getFullName(),
-            'mail'       => $this->getMail(),
-            'login'      => $this->getLogin(),
-            'phone'      => $this->getPhone(),
-            'signatureSubstitutes' => $this->getSignatureSubstitutes(),
+            'id'                   => $this->getId(),
+            'externalId'           => $this->getExternalId(),
+            'firstname'            => $this->getFirstname(),
+            'lastname'             => $this->getLastname(),
+            'fullName'             => $this->getFullName(),
+            'mail'                 => $this->getMail(),
+            'login'                => $this->getLogin(),
+            'phone'                => $this->getPhone(),
+            'signatureSubstitutes' => $this->getSignatureSubstitutes()
         ];
     }
 }
