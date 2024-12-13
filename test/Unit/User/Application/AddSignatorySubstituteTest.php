@@ -70,7 +70,7 @@ class AddSignatorySubstituteTest extends CourrierTestCase
     public function testCannotAddSignatorySubstituteWhenUserDoesNotExists(): void
     {
         $this->expectException(UserDoesNotExistProblem::class);
-        $this->addSignatorySubstitute->execute(0,2);
+        $this->addSignatorySubstitute->execute(0, 2);
     }
 
     /**
@@ -79,7 +79,7 @@ class AddSignatorySubstituteTest extends CourrierTestCase
     public function testCannotAddSignatorySubstituteWhenSubstituteDoesNotExist()
     {
         $this->expectException(UserDoesNotExistProblem::class);
-        $this->addSignatorySubstitute->execute(1,0);
+        $this->addSignatorySubstitute->execute(1, 0);
     }
 
     /**
@@ -89,9 +89,12 @@ class AddSignatorySubstituteTest extends CourrierTestCase
     {
         $this->currentUserInformations->userId = 100;
         $this->expectException(NotCurrentUserProblem::class);
-        $this->addSignatorySubstitute->execute(1,2);
+        $this->addSignatorySubstitute->execute(1, 2);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCannotAddSubstituteIfErrorOnSynchronization(): void
     {
         $this->userRepository->signatorySubstitutes = '[]';
@@ -100,19 +103,26 @@ class AddSignatorySubstituteTest extends CourrierTestCase
         $this->maarchParapheurUserService->errorOnExecution = 'Erreur à la synchronisation';
 
         $this->expectException(AddSubstituteInSignatoryBookProblem::class);
-        $this->addSignatorySubstitute->execute(1,2);
+        $this->addSignatorySubstitute->execute(1, 2);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCanAddAndSynchroSignatorySubstituteUser(): void
     {
         $this->userRepository->signatorySubstitutes = '[]';
         $this->userRepository->doesInternalParapheurExist = true;
-        $this->addSignatorySubstitute->execute(1,2);
+        $this->addSignatorySubstitute->execute(1, 2);
 
         $this->assertTrue($this->userRepository->signatorySubstituteAdded);
         $this->assertTrue($this->maarchParapheurUserService->substituteAdded);
         $this->assertTrue($this->databaseService->commitTransactionCalled);
     }
+
+    /**
+     * @throws Exception
+     */
     public function testCanAddSignatorySubstituteButNoSynchroIfSubstituteUserIsInRedirectedBasketTarget(): void
     {
         $this->userRepository->signatorySubstitutes = '[]';
@@ -126,12 +136,15 @@ class AddSignatorySubstituteTest extends CourrierTestCase
             ]
         ];
 
-        $this->addSignatorySubstitute->execute(1,2);
+        $this->addSignatorySubstitute->execute(1, 2);
         $this->assertTrue($this->userRepository->signatorySubstituteAdded);
         $this->assertFalse($this->maarchParapheurUserService->substituteAdded);
         $this->assertTrue($this->databaseService->commitTransactionCalled);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCanAddAndSynchroSignatorySubstituteUserIfOtherTargetIsInRedirectedBasket(): void
     {
         $this->userRepository->signatorySubstitutes = '[]';
@@ -145,7 +158,7 @@ class AddSignatorySubstituteTest extends CourrierTestCase
             ]
         ];
 
-        $this->addSignatorySubstitute->execute(1,2);
+        $this->addSignatorySubstitute->execute(1, 2);
 
         $this->assertTrue($this->userRepository->signatorySubstituteAdded);
         $this->assertTrue($this->maarchParapheurUserService->substituteAdded);
