@@ -34,6 +34,7 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     public bool $deleteUserToGroupCalled = false;
     public SignatureBookServiceConfig $config;
     public bool $substituteAdded = false;
+    public string $errorOnExecution = '';
 
     /**
      * @param UserInterface $user
@@ -117,6 +118,9 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
      */
     public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
     {
+        if (!empty($this->errorOnExecution)) {
+            return ['errors' => $this->errorOnExecution];
+        }
         $this->substituteAdded = true;
         return true;
     }

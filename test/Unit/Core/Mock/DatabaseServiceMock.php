@@ -18,9 +18,9 @@ use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 
 class DatabaseServiceMock implements DatabaseServiceInterface
 {
-    private bool $beginTransactionCalled = false;
-    private bool $commitTransactionCalled = false;
-    private bool $rollbackTransactionCalled = false;
+    public bool $beginTransactionCalled = false;
+    public bool $commitTransactionCalled = false;
+    public bool $rollbackTransactionCalled = false;
 
     /**
      * @return bool
