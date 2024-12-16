@@ -21,6 +21,9 @@ class EnvironmentMock implements EnvironmentInterface
     public bool $debug = false;
     public bool $isNewInternalParapheurEnabled = false;
     public string $tmpPath = '/tmp';
+    public array $pluginsLicense = [
+        'MAARCH_PLUGINS_TEST_LICENSE' => 'Hello World!'
+    ];
 
     public function isDebug(): bool
     {
@@ -38,5 +41,15 @@ class EnvironmentMock implements EnvironmentInterface
     public function getTmpDir(): string
     {
         return $this->tmpPath;
+    }
+
+    public function getPluginLicense(string $pluginEnvName): ?string
+    {
+        return $this->pluginsLicense[$pluginEnvName] ?? null;
+    }
+
+    public function getPluginsLicense(): array
+    {
+        return $this->pluginsLicense;
     }
 }

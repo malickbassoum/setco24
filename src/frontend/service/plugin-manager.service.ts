@@ -3,6 +3,8 @@ import { loadRemoteModule } from '@angular-architects/module-federation';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from './notification/notification.service';
 import { HeaderService } from "@service/header.service";
+import {catchError, tap} from "rxjs/operators";
+import {of} from "rxjs";
 
 export interface PluginConfigInterface {
     id: string;
@@ -27,6 +29,19 @@ export class PluginManagerService {
 
     get notification(): NotificationService {
         return this.notificationService;
+    }
+
+    async fetchPlugins(): Promise<void> {
+        this.http.get('../rest/plugins').pipe(
+            tap((data: any) => {
+                this.headerService.plugins = data;
+                this.storePlugins(data);
+            }),
+            catchError((err: any) => {
+                this.notification.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     async storePlugins(plugins: PluginConfigInterface[]) {
