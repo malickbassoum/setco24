@@ -830,7 +830,8 @@ class ActionMethodController
                     $args['resId'],
                     $basketOwner,
                     $args['basketId'],
-                    $args['groupId']
+                    $args['groupId'],
+                    $args['data']
                 );
             } catch (Throwable $th) {
                 return ['errors' => [$th->getMessage()]];
