@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\Port\Link\SignatureBookLinkServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
@@ -45,7 +46,8 @@ class ResetWorkflowInSignatureBookAction
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepositoryInterface $attachmentRepository,
-        private readonly SignatureBookLinkServiceInterface $signatureBookLinkService
+        private readonly SignatureBookLinkServiceInterface $signatureBookLinkService,
+        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
     ) {
     }
 
@@ -58,8 +60,10 @@ class ResetWorkflowInSignatureBookAction
      * @throws SignatureBookNoConfigFoundProblem
      * @throws WorkflowHasEndedProblem
      */
-    public function reset(int $resourceId): void
-    {
+    public function reset(
+        int $resourceId,
+        array $data
+    ): void {
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
         if ($mainResource === null) {
             throw new ResourceDoesNotExistProblem();
@@ -79,6 +83,20 @@ class ResetWorkflowInSignatureBookAction
                 throw new SignatureBookNoConfigFoundProblem();
             }
             $this->signatureBookWorkflowService->setConfig($signatureBook);
+
+            foreach ($data[$resourceId] as $document) {
+                if (!empty($document['fileContentWithAnnotations'])) {
+                    $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
+                        $document['resId'],
+                        $document['fileContentWithAnnotations'],
+                        (isset($document['isAttachment']) && $document['isAttachment'])
+                    );
+
+                    if ($resultCreateAndSynchro['isUpdatedResource']) {
+                        $this->mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
+                    }
+                }
+            }
 
             $mainResourceToSing = [];
             if ($mainResource->getExternalDocumentId() !== null) {
