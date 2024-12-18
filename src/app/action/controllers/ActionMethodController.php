@@ -830,7 +830,8 @@ class ActionMethodController
                     $args['resId'],
                     $basketOwner,
                     $args['basketId'],
-                    $args['groupId']
+                    $args['groupId'],
+                    $args['data']
                 );
             } catch (Throwable $th) {
                 return ['errors' => [$th->getMessage()]];
@@ -860,7 +861,7 @@ class ActionMethodController
 
         try {
             $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookActionFactory())->create();
-            $resetWorkflowInSignatureBook->reset($args['resId']);
+            $resetWorkflowInSignatureBook->reset($args['resId'], $args['data']);
         } catch (Throwable $th) {
             return ['errors' => [$th->getMessage()]];
         }
@@ -889,7 +890,8 @@ class ActionMethodController
                     $args['note'],
                     $basketOwner,
                     $args['basketId'],
-                    $args['groupId']
+                    $args['groupId'],
+                    $args['data']
                 );
             } catch (Throwable $th) {
                 return ['errors' => [$th->getMessage()]];
