@@ -8,6 +8,8 @@ import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
 import { FunctionsService } from '@service/functions.service';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { mapVisaCircuitActionDataToSend } from '@appRoot/signatureBook/signature-book.utils';
 
 @Component({
     templateUrl: 'reject-visa-back-to-previous-action.component.html',
@@ -26,12 +28,13 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
     noResourceToProcess: boolean = null;
 
     constructor(
+        @Inject(MAT_DIALOG_DATA) public data: any,
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialogRef: MatDialogRef<RejectVisaBackToPrevousActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        public signatureBookService: SignatureBookService,
+        private notify: NotificationService,
     ) { }
 
     async ngOnInit() {
@@ -45,8 +48,8 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
         this.resourcesWarnings = [];
 
         return new Promise((resolve) => {
-            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkRejectVisa', { resources: this.data.resIds })
-                .subscribe((data: any) => {
+            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkRejectVisa', { resources: this.data.resIds }).pipe(
+                tap((data: any) => {
                     if (!this.functions.empty(data.resourcesInformations.warning)) {
                         this.resourcesWarnings = data.resourcesInformations.warning;
                     }
@@ -56,10 +59,14 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
                         this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
                     }
                     resolve(true);
-                }, (err: any) => {
+                }),
+                catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
                     this.dialogRef.close();
-                });
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 
@@ -68,11 +75,16 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
         this.executeAction();
     }
 
-    executeAction() {
+    async executeAction() {
         const realResSelected: number[] = this.data.resIds.filter(
             (resId: number) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
         );
-        this.http.put(this.data.processActionRoute, { resources : realResSelected, note : this.noteEditor.getNote() }).pipe(
+        this.http.put(this.data.processActionRoute,
+            {
+                resources : realResSelected,
+                note : this.noteEditor.getNote(),
+                data: await mapVisaCircuitActionDataToSend(await this.signatureBookService.formatDataToSend(this.signatureBookService.getDocsToSign()))
+            }).pipe(
             tap(() => {
                 this.dialogRef.close(this.data.resIds);
             }),
