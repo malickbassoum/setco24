@@ -1,5 +1,6 @@
 RewriteEngine On
 
+RewriteRule "modules/content_management/dist/(.*)" "modules/content_management/dist/$1" [QSA,L]
 RewriteRule "dist/(.*)" "dist/$1" [QSA,L]
 RewriteRule "dist-addin/(.*)" "dist-addin/$1" [QSA,L]
 RewriteRule "rest/(.*)" "rest/$1" [QSA,L]
