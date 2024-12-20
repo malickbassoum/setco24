@@ -18,6 +18,7 @@ use Attachment\models\AttachmentModel;
 use Configuration\models\ConfigurationModel;
 use Convert\models\AdrModel;
 use DateTime;
+use DateTimeZone;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
@@ -46,10 +47,6 @@ use User\models\UserModel;
 class CollaboraOnlineController
 {
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function getFileContent(Request $request, Response $response, array $args): Response
@@ -93,10 +90,10 @@ class CollaboraOnlineController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) .
             $document['filename'];
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found on docserver']);
@@ -104,8 +101,7 @@ class CollaboraOnlineController
 
         if (
             $tokenCheckResult['type'] == 'resourceModification' ||
-            $tokenCheckResult['type'] == 'attachmentModification'
-        ) {
+            $tokenCheckResult['type'] == 'attachmentModification') {
             $docserverType = DocserverTypeModel::getById(
                 ['id' => $docserver['docserver_type_id'], 'select' => ['fingerprint_mode']]
             );
@@ -116,18 +112,18 @@ class CollaboraOnlineController
             if (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'resourceModification') {
                 ResModel::update(
                     [
-                        'set' => ['fingerprint' => $fingerprint],
+                        'set'   => ['fingerprint' => $fingerprint],
                         'where' => ['res_id = ?'],
-                        'data' => [$tokenCheckResult['resId']]
+                        'data'  => [$tokenCheckResult['resId']]
                     ]
                 );
                 $document['fingerprint'] = $fingerprint;
             } elseif (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'attachmentModification') {
                 AttachmentModel::update(
                     [
-                        'set' => ['fingerprint' => $fingerprint],
+                        'set'   => ['fingerprint' => $fingerprint],
                         'where' => ['res_id = ?'],
-                        'data' => [$tokenCheckResult['resId']]
+                        'data'  => [$tokenCheckResult['resId']]
                     ]
                 );
                 $document['fingerprint'] = $fingerprint;
@@ -177,10 +173,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function getCheckFileInfo(Request $request, Response $response, array $args): Response
@@ -213,7 +205,7 @@ class CollaboraOnlineController
         }
 
         $modificationDate = new DateTime($document['modification_date']);
-        $modificationDate->setTimezone(new \DateTimeZone('UTC'));
+        $modificationDate->setTimezone(new DateTimeZone('UTC'));
         $modificationDate = $modificationDate->format(DateTime::ISO8601);
 
         return $response->withJson([
@@ -231,10 +223,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function saveFile(Request $request, Response $response, array $args): Response
@@ -281,9 +269,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public function getTmpFile(Request $request, Response $response): Response
@@ -311,7 +296,7 @@ class CollaboraOnlineController
         }
 
         $extension = pathinfo($document['filename'], PATHINFO_EXTENSION);
-        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['resId']}.{$extension}";
+        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['wopiKey']}.{$extension}";
         $tmpPath = CoreConfigModel::getTmpPath();
         $pathToDocument = $tmpPath . $filename;
 
@@ -330,9 +315,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public function deleteTmpFile(Request $request, Response $response): Response
@@ -360,7 +342,7 @@ class CollaboraOnlineController
         }
 
         $extension = pathinfo($document['filename'], PATHINFO_EXTENSION);
-        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['resId']}.{$extension}";
+        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['wopiKey']}.{$extension}";
         $tmpPath = CoreConfigModel::getTmpPath();
         $pathToDocument = $tmpPath . $filename;
 
@@ -372,12 +354,9 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
-    public static function isAvailable(Request $request, Response $response): Response
+    public static function isAvailable(Request $request, Response $response)
     {
         $configuration = ConfigurationModel::getByPrivilege(
             ['privilege' => 'admin_document_editors', 'select' => ['value']]
@@ -411,9 +390,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public static function getConfiguration(Request $request, Response $response): Response
@@ -425,8 +401,7 @@ class CollaboraOnlineController
 
         if (
             empty($configuration) || empty($configuration['collaboraonline']) ||
-            empty($configuration['collaboraonline']['uri'])
-        ) {
+            empty($configuration['collaboraonline']['uri'])) {
             return $response->withStatus(400)->withJson(
                 ['errors' => 'Collabora Online is not enabled', 'lang' => 'collaboraOnlineNotEnabled']
             );
@@ -532,11 +507,11 @@ class CollaboraOnlineController
         $wopiKey = rand();
 
         $payload = [
-            'userId' => $GLOBALS['id'],
-            'resId'  => $body['resId'],
-            'type'   => $body['type'],
-            'format' => $extension,
-            'data'   => json_encode($dataToMerge),
+            'userId'  => $GLOBALS['id'],
+            'resId'   => $body['resId'],
+            'type'    => $body['type'],
+            'format'  => $extension,
+            'data'    => json_encode($dataToMerge),
             'wopiKey' => $wopiKey
         ];
 
@@ -553,9 +528,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response|array
      * @throws Exception
      */
     public function saveTmpEncodedDocument(Request $request, Response $response): Response|array
@@ -581,8 +553,7 @@ class CollaboraOnlineController
         $mimeType = $finfo->buffer($fileContent);
         if (
             !StoreController::isFileAllowed(['extension' => $body['format'], 'type' => $mimeType]) ||
-            !in_array($mimeType, TemplateController::AUTHORIZED_MIMETYPES)
-        ) {
+            !in_array($mimeType, TemplateController::AUTHORIZED_MIMETYPES)) {
             return $response->withStatus(400)->withJson(['errors' => _WRONG_FILE_TYPE . ' : ' . $mimeType]);
         }
 
@@ -599,8 +570,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param array $args
-     * @return array
      * @throws Exception
      */
     private static function checkToken(array $args): array
@@ -633,16 +602,15 @@ class CollaboraOnlineController
             'type'   => $jwt->type,
             'resId'  => $jwt->resId,
             'format' => $jwt->format,
-            'data'   => json_decode($jwt->data, true)
+            'data'    => json_decode($jwt->data, true),
+            'wopiKey' => $jwt->wopiKey,
         ];
     }
 
     /**
-     * @param array $args
-     * @return array|mixed
      * @throws Exception
      */
-    public static function getDocument(array $args): mixed
+    public static function getDocument(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id', 'type']);
         ValidatorModel::stringType($args, ['type', 'format', 'path']);
@@ -650,10 +618,7 @@ class CollaboraOnlineController
 
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
-                [
-                    'select' => ['template_file_name', 'template_target', 'template_path', 'template_file_name'],
-                    'id'     => $args['id']
-                ]
+                ['select' => ['template_file_name', 'template_target', 'template_path'], 'id' => $args['id']]
             );
             if (empty($document)) {
                 return ['code' => 400, 'errors' => 'Document does not exist'];
@@ -735,9 +700,8 @@ class CollaboraOnlineController
                 return ['code' => 400, 'errors' => 'Document does not exist'];
             }
 
-            if (
-                !ResController::hasRightByResId(['resId' => [$document['res_id_master']], 'userId' => $GLOBALS['id']])
-            ) {
+            if (!ResController::hasRightByResId(['resId' => [$document['res_id_master']], 'userId' => $GLOBALS['id']]
+            )) {
                 return ['code' => 403, 'errors' => 'Document out of perimeter'];
             }
 
