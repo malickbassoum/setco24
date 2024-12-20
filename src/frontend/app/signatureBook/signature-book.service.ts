@@ -47,6 +47,8 @@ export class SignatureBookService {
 
     userStamps: UserStampInterface[] =  [];
 
+    attachmentsTypes: any[] = [];
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
@@ -323,5 +325,59 @@ export class SignatureBookService {
                 })
             ).subscribe();
         });
+    }
+
+    async createNewVersion(resource: Attachment, encodedFile: string): Promise<void> {
+        if (resource.isAttachment && !this.functions.empty(encodedFile)) {
+            const attachmentData = await this.getAttachment(resource.resId);
+            if (!this.functions.empty(attachmentData)) {
+                attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
+                attachmentData['encodedFile'] = encodedFile
+                attachmentData['relation'] = attachmentData['relation'] + 1;
+                this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
+                    tap(() => { }),
+                    catchError((err: any) => {
+                        this.notifications.handleSoftErrors(err);
+                        return of(false);
+                    })
+                ).subscribe();
+            }
+        }
+    }
+
+    loadAttachmentTypes(): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/attachmentsTypes').pipe(
+                tap((data: any) => {
+                    Object.keys(data.attachmentsTypes).forEach(templateType => {
+                        this.attachmentsTypes.push({
+                            ...data.attachmentsTypes[templateType],
+                            id: templateType
+                        });
+                    });
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    getAttachment(resId: number): Promise<any>{
+        return new Promise((resolve) => {
+            this.http.get(`../rest/attachments/${resId}`).pipe(
+                tap((data) => {
+                    resolve(data);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
+        })
     }
 }

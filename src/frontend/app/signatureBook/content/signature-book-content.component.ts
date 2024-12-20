@@ -49,6 +49,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
+    newVersion: boolean = false;
+
     constructor(
         public functionsService: FunctionsService,
         public dialog: MatDialog,
@@ -253,7 +255,18 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         });
     }
 
-    openDocumentEditor() {
+    async openDocumentEditor() {
+        const createVersion: { enabled: boolean, default: boolean } = { enabled: false, default: false };
+        if (this.documentData.isAttachment) {
+            await this.signatureBookService.loadAttachmentTypes().then(() => {
+                const selectedAttachment: { versionEnabled: boolean, newVersionDefault: boolean } = this.signatureBookService.attachmentsTypes.find((item) => item.typeId === this.documentData.type);
+                if (selectedAttachment?.versionEnabled) {
+                    createVersion.enabled = true;
+                    createVersion.default = selectedAttachment.newVersionDefault;
+                }
+            });
+        }
+
         const dialogRef: MatDialogRef<EditorManagerModalComponent, any> = this.dialog.open(EditorManagerModalComponent, {
             panelClass: 'maarch-full-height-modal',
             disableClose: true,
@@ -262,14 +275,22 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             data: {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
-                isNewInternalParaph: true
+                typeLabel: this.documentData.type,
+                createVersion: createVersion
             }
         });
         dialogRef.afterClosed().pipe(
             filter((data: any) => !this.functionsService.empty(data)),
-            tap((data: any) => {
+            tap(async (data: any) => {
                 if (data === 'fileSaved') {
-                    this.initDocToSign(true);
+                    const newVersion: boolean = dialogRef.componentInstance?.editorManager?.createVersion?.default;
+                    const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
+                    await this.initDocToSign(true).then(() => {
+                        this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
+                        if (newVersion) {
+                            this.signatureBookService.createNewVersion(this.documentData, encodedFile);
+                        }
+                    });
                 }
             }),
         ).subscribe();

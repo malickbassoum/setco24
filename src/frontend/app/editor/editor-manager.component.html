@@ -62,9 +62,11 @@
         <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
     </button>
     <div mat-dialog-actions class="actions">
-        <ng-container *ngIf="isNewInternalParaph">
-            <mat-slide-toggle name="history" color="primary"
-                [title]="'lang.newVersion' | translate">
+        <ng-container *ngIf="createVersion?.enabled">
+            <mat-slide-toggle name="newVersion" color="primary" style="margin-left: -50px;"
+                [title]="'lang.newVersion' | translate"
+                [(ngModel)]="createVersion.default"
+                [checked]="createVersion.default">
                 {{'lang.newVersion' | translate}}
             </mat-slide-toggle>
             <div class="divider"></div>
