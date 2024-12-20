@@ -26,8 +26,10 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\MainResourceDoesNotExistInSignatureBookBasketProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBook;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
+use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 
 class RetrieveSignatureBook
 {
@@ -59,6 +61,7 @@ class RetrieveSignatureBook
      * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
+     * @throws StampSignatureForbiddenProblem
      */
     public function getSignatureBook(int $resId): SignatureBook
     {
@@ -139,6 +142,15 @@ class RetrieveSignatureBook
             ->setHasActiveWorkflow($hasActiveWorkflow)
             ->setIsCurrentWorkflowUser($isCurrentUserWorkflow)
             ->setCurrentWorkflowRole(($currentStepWorkflow) ? $currentStepWorkflow->getItemMode() : null);
+
+        foreach ($signatureBook->getResourcesToSign() as $resourceToSign) {
+            $alreadySigned = (new RetrieveSignatureBookController())->checkDocumentSignatureField(
+                ['encodedDocument' => $resourceToSign]
+            );
+            if ($alreadySigned) {
+                throw new StampSignatureForbiddenProblem();
+            }
+        }
 
         return $signatureBook;
     }

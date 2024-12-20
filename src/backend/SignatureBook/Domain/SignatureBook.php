@@ -102,6 +102,7 @@ class SignatureBook implements JsonSerializable
 
     /**
      * @param bool $canSignResources
+     * @return SignatureBook
      */
     public function setCanSignResources(bool $canSignResources): self
     {
