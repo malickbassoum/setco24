@@ -28,6 +28,7 @@ export class EditorManagerComponent implements OnInit {
 
     @Input() resId: number;
     @Input() isAttachment: boolean = false;
+    @Input() isNewInternalParaph: boolean = false;
 
     @Output() metaDataLoaded: EventEmitter<string> = new EventEmitter<string>();
     @Output() fileSaved: EventEmitter<boolean> = new EventEmitter<boolean>();

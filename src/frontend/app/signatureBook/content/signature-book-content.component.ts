@@ -30,6 +30,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     @Output() documentChangeEnd = new EventEmitter<any>();
     @Output() documentLoaded = new EventEmitter<boolean>();
+    @Output() versionSelected = new EventEmitter<{ relation: number, resId: number }>();
 
     editDocumentAction = new EventEmitter<boolean>();
 
@@ -141,6 +142,10 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
         this.subscriptionDocument?.unsubscribe();
+        this.versionSelected.unsubscribe();
+        this.documentChangeEnd.unsubscribe();
+        this.documentLoaded.unsubscribe();
+        this.editDocumentAction.unsubscribe();
     }
 
     async initPlugin(): Promise<void> {
@@ -159,9 +164,11 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             userId: `${userId.toString()}-${this.signatureBookService.currentUserIndex}`,
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
+            versions: this.documentData.versions,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction,
-            documentLoaded: this.documentLoaded
+            documentLoaded: this.documentLoaded,
+            versionSelected: this.versionSelected
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
@@ -197,6 +204,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                         this.signatureBookService.docsToSign[index].stamps = docWithStamp.stamps;
                         this.pluginInstance.loadStamps(docWithStamp.stamps);
                     }
+                }
+            })
+        ).subscribe();
+
+        this.versionSelected.pipe(
+            tap((version: { relation: number, resId: number }) => {
+                if (!this.functionsService.empty(version)) {
+                    // TODO : Call document viewer modal with the selected version
                 }
             })
         ).subscribe();
@@ -247,6 +262,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             data: {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
+                isNewInternalParaph: true
             }
         });
         dialogRef.afterClosed().pipe(

@@ -84,6 +84,11 @@ export interface AttachmentInterface {
      * Document annotations
      */
     annotations?: Blob;
+
+    /**
+     * Versions of document
+     */
+    versions?: { relation: number, resId: number }[];
 }
 
 export class Attachment implements AttachmentInterface {
@@ -107,6 +112,7 @@ export class Attachment implements AttachmentInterface {
     visaWorkflow: WorkflowItemsInterface[] = [];
     signaturePositions?: SignaturePositionInterface[];
     fileContentWithAnnotations?: Blob = null;
+    versions?: { relation: number, resId: number }[] = [];
 
     constructor(json: any = null) {
         if (json) {

@@ -62,17 +62,26 @@
         <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
     </button>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button  color="primary"
-            [disabled]="!modified || processing"
-            [title]="'lang.saveModifications' | translate"
-            (click)="saveFile()">
-                {{ 'lang.validate' | translate }}
-        </button>
-        <button mat-raised-button  color="default"
-            [title]="'lang.cancel' | translate"
-            [disabled]="processing"
-            (click)="closeModal()">
-                {{ 'lang.cancel' | translate }}
-        </button>
+        <ng-container *ngIf="isNewInternalParaph">
+            <mat-slide-toggle name="history" color="primary"
+                [title]="'lang.newVersion' | translate">
+                {{'lang.newVersion' | translate}}
+            </mat-slide-toggle>
+            <div class="divider"></div>
+        </ng-container>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button mat-raised-button  color="primary"
+                [disabled]="!modified || processing"
+                [title]="'lang.saveModifications' | translate"
+                (click)="saveFile()">
+                    {{ 'lang.validate' | translate }}
+            </button>
+            <button mat-raised-button  color="default"
+                [title]="'lang.cancel' | translate"
+                [disabled]="processing"
+                (click)="closeModal()">
+                    {{ 'lang.cancel' | translate }}
+            </button>
+        </div>
     </div>
 </ng-container>
