@@ -25,6 +25,7 @@ use MaarchCourrier\SignatureBook\Application\Action\ResetWorkflowInSignatureBook
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\NoWorkflowDefinedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\WorkflowHasEndedProblem;
@@ -137,10 +138,12 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
 
         $this->data = [
             "100" => [
-                "resId" => 100,
-                "resIdMaster" => 100,
-                "isAttachment" => false,
-                "fileContentWithAnnotations" => "encodedContentAnnotation"
+                [
+                    "resId"                      => 100,
+                    "resIdMaster"                => 100,
+                    "isAttachment"               => false,
+                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                ]
             ]
         ];
     }
@@ -203,6 +206,14 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
         $this->resetWorkflowInSignatureBook->reset(100, $this->data);
     }
 
+    public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
+    {
+        $this->data = [];
+        $this->environmentMock->isNewInternalParapheurEnabled = true;
+        $this->expectException(NoDocumentsInSignatureBookForThisId::class);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
+    }
+
     /**
      * @return void
      * @throws ResourceDoesNotExistProblem
@@ -222,5 +233,6 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
         $this->environmentMock->isNewInternalParapheurEnabled = true;
         $this->resetWorkflowInSignatureBook->reset(100, $this->data);
         $this->assertTrue($this->visaWorkflowRepositoryMock->hasWorkflowResetForMainResource);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 }

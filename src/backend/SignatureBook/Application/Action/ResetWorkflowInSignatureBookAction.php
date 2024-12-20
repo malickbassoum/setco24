@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\Link\SignatureBookLinkServiceInterf
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\SignatureBookWorkflowServiceInterface;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\NoWorkflowDefinedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\WorkflowHasEndedProblem;
@@ -75,6 +76,10 @@ class ResetWorkflowInSignatureBookAction
             } else {
                 throw new NoWorkflowDefinedProblem();
             }
+        }
+
+        if (!isset($data[$resourceId])) {
+            throw new NoDocumentsInSignatureBookForThisId();
         }
 
         if ($this->environment->isNewInternalParapheurEnabled()) {

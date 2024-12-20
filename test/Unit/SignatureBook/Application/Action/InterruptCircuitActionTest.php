@@ -29,6 +29,7 @@ use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -136,10 +137,12 @@ class InterruptCircuitActionTest extends TestCase
 
         $this->data = [
             "100" => [
-                "resId" => 100,
-                "resIdMaster" => 100,
-                "isAttachment" => false,
-                "fileContentWithAnnotations" => "encodedContentAnnotation"
+                [
+                    "resId"                      => 100,
+                    "resIdMaster"                => 100,
+                    "isAttachment"               => false,
+                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                ]
             ]
         ];
     }
@@ -264,6 +267,24 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
+    public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
+    {
+        $this->data = [];
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
+
+        $this->expectException(NoDocumentsInSignatureBookForThisId::class);
+        $this->interruptCircuitAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            [],
+            $basketOwner,
+            1,
+            1,
+            $this->data
+        );
+    }
+
     /**
      * @throws CurrentTokenIsNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
@@ -287,6 +308,7 @@ class InterruptCircuitActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -313,6 +335,7 @@ class InterruptCircuitActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -338,6 +361,7 @@ class InterruptCircuitActionTest extends TestCase
             $this->data
         );
         $this->assertSame('A_TRA', $this->attachmentRepositoryMock->attachment->getStatus());
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -363,5 +387,6 @@ class InterruptCircuitActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($result);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 }

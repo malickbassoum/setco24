@@ -29,6 +29,7 @@ use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -133,10 +134,12 @@ class RejectVisaBackToPreviousActionTest extends TestCase
 
         $this->data = [
             "100" => [
-                "resId" => 100,
-                "resIdMaster" => 100,
-                "isAttachment" => false,
-                "fileContentWithAnnotations" => "encodedContentAnnotation"
+                [
+                    "resId"                      => 100,
+                    "resIdMaster"                => 100,
+                    "isAttachment"               => false,
+                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                ]
             ]
         ];
     }
@@ -255,6 +258,23 @@ class RejectVisaBackToPreviousActionTest extends TestCase
         );
     }
 
+    public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
+    {
+        $this->data = [];
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
+
+        $this->expectException(NoDocumentsInSignatureBookForThisId::class);
+        $this->rejectVisaBackToPreviousAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            $basketOwner,
+            1,
+            1,
+            $this->data
+        );
+    }
+
     /**
      * @throws CurrentTokenIsNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
@@ -277,6 +297,7 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($this->signatureServiceMock->revertVisaStep);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -302,6 +323,7 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($this->signatureServiceMock->revertVisaStep);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -326,5 +348,6 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->data
         );
         $this->assertTrue($result);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 }
