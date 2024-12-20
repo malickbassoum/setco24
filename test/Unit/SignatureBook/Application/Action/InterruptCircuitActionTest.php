@@ -22,6 +22,9 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
+use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
@@ -35,6 +38,8 @@ use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
@@ -49,7 +54,8 @@ class InterruptCircuitActionTest extends TestCase
     private CurrentUserInformationsMock $currentUserRepositoryMock;
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
-    private UserRepositoryMock $userRepositoryMock;
+    private CreateVersionServiceMock $createVersionServiceMock;
+    private array $data = [];
 
     protected function setUp(): void
     {
@@ -59,6 +65,7 @@ class InterruptCircuitActionTest extends TestCase
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
+        $this->createVersionServiceMock = new CreateVersionServiceMock();
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
@@ -70,6 +77,19 @@ class InterruptCircuitActionTest extends TestCase
                 ->setSignatory(true)
                 ->setRequestedSignature(true)
                 ->setListInstanceId(1);
+
+
+        $createVersionResource = new CreateAnnotatedResourceVersion(
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock,
+            $this->createVersionServiceMock
+        );
+
+        $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
+            $this->configLoaderMock,
+            new MaarchParapheurResourceServiceMock(),
+            $this->currentUserRepositoryMock
+        );
 
         $this->interruptCircuitAction = new InterruptCircuitAction(
             $this->currentUserRepositoryMock,
@@ -84,6 +104,10 @@ class InterruptCircuitActionTest extends TestCase
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
                 new RedirectBasketRepositoryMock()
+            ),
+            new CreateAnnotatedVersionAndSynchroInSignatoryBook(
+                $createVersionResource,
+                $updateResourceInSignatoryBook
             )
         );
 
@@ -109,6 +133,15 @@ class InterruptCircuitActionTest extends TestCase
 
 
         $this->signatureServiceMock->refuseSignature = false;
+
+        $this->data = [
+            "100" => [
+                "resId" => 100,
+                "resIdMaster" => 100,
+                "isAttachment" => false,
+                "fileContentWithAnnotations" => "encodedContentAnnotation"
+            ]
+        ];
     }
 
     /**
@@ -129,7 +162,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -152,7 +186,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -176,7 +211,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -199,7 +235,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -222,7 +259,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -245,7 +283,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
@@ -270,7 +309,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($this->signatureServiceMock->refuseSignature);
     }
@@ -294,7 +334,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertSame('A_TRA', $this->attachmentRepositoryMock->attachment->getStatus());
     }
@@ -318,7 +359,8 @@ class InterruptCircuitActionTest extends TestCase
             [],
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($result);
     }
