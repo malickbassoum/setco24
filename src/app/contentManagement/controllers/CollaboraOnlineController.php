@@ -90,10 +90,10 @@ class CollaboraOnlineController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $document['path']
-            ) .
+            '#',
+            DIRECTORY_SEPARATOR,
+            $document['path']
+        ) .
             $document['filename'];
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found on docserver']);
@@ -101,7 +101,8 @@ class CollaboraOnlineController
 
         if (
             $tokenCheckResult['type'] == 'resourceModification' ||
-            $tokenCheckResult['type'] == 'attachmentModification') {
+            $tokenCheckResult['type'] == 'attachmentModification'
+        ) {
             $docserverType = DocserverTypeModel::getById(
                 ['id' => $docserver['docserver_type_id'], 'select' => ['fingerprint_mode']]
             );
@@ -401,7 +402,8 @@ class CollaboraOnlineController
 
         if (
             empty($configuration) || empty($configuration['collaboraonline']) ||
-            empty($configuration['collaboraonline']['uri'])) {
+            empty($configuration['collaboraonline']['uri'])
+        ) {
             return $response->withStatus(400)->withJson(
                 ['errors' => 'Collabora Online is not enabled', 'lang' => 'collaboraOnlineNotEnabled']
             );
@@ -553,7 +555,8 @@ class CollaboraOnlineController
         $mimeType = $finfo->buffer($fileContent);
         if (
             !StoreController::isFileAllowed(['extension' => $body['format'], 'type' => $mimeType]) ||
-            !in_array($mimeType, TemplateController::AUTHORIZED_MIMETYPES)) {
+            !in_array($mimeType, TemplateController::AUTHORIZED_MIMETYPES)
+        ) {
             return $response->withStatus(400)->withJson(['errors' => _WRONG_FILE_TYPE . ' : ' . $mimeType]);
         }
 
@@ -700,8 +703,9 @@ class CollaboraOnlineController
                 return ['code' => 400, 'errors' => 'Document does not exist'];
             }
 
-            if (!ResController::hasRightByResId(['resId' => [$document['res_id_master']], 'userId' => $GLOBALS['id']]
-            )) {
+            if (
+                !ResController::hasRightByResId(['resId' => [$document['res_id_master']], 'userId' => $GLOBALS['id']])
+            ) {
                 return ['code' => 403, 'errors' => 'Document out of perimeter'];
             }
 
