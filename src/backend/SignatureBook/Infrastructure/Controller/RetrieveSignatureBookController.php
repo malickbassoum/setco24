@@ -70,7 +70,7 @@ class RetrieveSignatureBookController
                 // return an error and block the action if a certificat is detected
                 return $response->withJson([
                     'status'  => 'error',
-                    'message' => 'Impossible d’ajouter une griffe ou de modifier le document. Un certificat numérique est présent.',
+                    'message' => 'Impossible d’ajouter une griffe. Un certificat numérique est présent.',
                 ], 400);
             }
         }
