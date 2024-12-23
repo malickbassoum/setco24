@@ -83,7 +83,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $versions = AdrModel::getDocuments(
             [
-                'select' => ['res_id','version'],
+                'select' => ['res_id','version as relation'],
                 'where' => ['res_id = ?', 'type = ?'],
                 'data' => [$resId, 'PDF']
             ]
