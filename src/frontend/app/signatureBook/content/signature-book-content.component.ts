@@ -312,7 +312,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             filename: '',
             base64: '',
         }
-        const url: string = this.documentData.isAttachment ? `../rest/attachments/${version.resId}/originalContent?mode=base64` : `../rest/resources/${version.resId}/content/${version.relation}?type=PDF`;
+        const url: string = this.documentData.isAttachment ? `../rest/attachments/${version.resId}/content?mode=base64` : `../rest/resources/${version.resId}/content/${version.relation}?type=PDF`;
 
         this.http.get(url).pipe(
             tap((data: { encodedDocument: string, filename: string }) => {
