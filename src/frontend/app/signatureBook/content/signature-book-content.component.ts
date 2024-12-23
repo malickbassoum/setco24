@@ -11,11 +11,11 @@ import { PluginManagerService } from '@service/plugin-manager.service';
 import { Subscription, catchError, finalize, of, tap } from 'rxjs';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
-import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
-import { MatDialogRef } from "@angular/material/dialog";
 import { StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
+import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -49,7 +49,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     pluginInstance: any = false;
 
-    newVersion: boolean = false;
+    dialogRef: MatDialogRef<DocumentViewerModalComponent>;
 
     constructor(
         public functionsService: FunctionsService,
@@ -134,7 +134,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
                 content: this.documentContent,
-            }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence)));
+            }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence))
+            ,this.documentData.versions);
         } else {
             this.initPlugin();
         }
@@ -213,7 +214,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.versionSelected.pipe(
             tap((version: { relation: number, resId: number }) => {
                 if (!this.functionsService.empty(version)) {
-                    // TODO : Call document viewer modal with the selected version
+                    this.openDocumentViewerModal(version);
                 }
             })
         ).subscribe();
@@ -285,14 +286,55 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 if (data === 'fileSaved') {
                     const newVersion: boolean = dialogRef.componentInstance?.editorManager?.createVersion?.default;
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
-                    await this.initDocToSign(true).then(() => {
-                        this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
-                        if (newVersion) {
-                            this.signatureBookService.createNewVersion(this.documentData, encodedFile);
+                    this.loading = true;
+                    await this.initDocToSign(true).then(async () => {
+                        if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
+                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then((resId: number) => {
+                                this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
+                                this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
+                                this.documentData.resId = resId;
+                                this.signatureBookService.selectedDocToSign.attachment.resId = resId;
+                            });
                         }
+                    }).catch((err: any) => {
+                        this.notificationService.handleSoftErrors(err);
+                        this.loading = false;
                     });
+                    this.loading = false;
                 }
             }),
+        ).subscribe();
+    }
+
+    openDocumentViewerModal(version: { resId: number, relation: number }): void {
+        const file = {
+            title: '',
+            filename: '',
+            base64: '',
+        }
+        const url: string = this.documentData.isAttachment ? `../rest/attachments/${version.resId}/originalContent?mode=base64` : `../rest/resources/${version.resId}/content/${version.relation}?type=PDF`;
+
+        this.http.get(url).pipe(
+            tap((data: { encodedDocument: string, filename: string }) => {
+                file['base64'] = data['encodedDocument'];
+                file['filename'] = data['filename'];
+                file['title'] = `${this.translateService.instant('lang.version')} ${version.relation}`;
+
+                this.dialog.open(DocumentViewerModalComponent, {
+                    autoFocus: false,
+                    disableClose: true,
+                    panelClass: ['maarch-full-height-modal', 'maarch-doc-modal'],
+                    data: {
+                        title: file.title,
+                        filename: file.filename,
+                        base64: file.base64
+                    }
+                });
+            }),
+            catchError((err: any) => {
+                this.notificationService.handleSoftErrors(err);
+                return of(false);
+            })
         ).subscribe();
     }
 }

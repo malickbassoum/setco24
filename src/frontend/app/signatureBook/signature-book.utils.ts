@@ -25,7 +25,7 @@ export function mapAttachment(data: any): Attachment {
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
         signaturePositions: data.signaturePositions ?? [],
         annotations: data.annotations ?? null,
-        versions: data.versions ?? []
+        versions: mapVerions(data.versions) ?? []
     });
 }
 
@@ -42,4 +42,20 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
         format: data.format,
         version: data.version
     });
+}
+
+/**
+ * Helper function to map versions data
+ * @param versions
+ * @returns { resId: number, relation: number }[]
+ */
+
+export function mapVerions(versions: { res_id: number, relation: number }[]): { resId: number, relation: number }[] {
+    if (versions.length === 0) {
+        return [];
+    }
+    return versions.map((data: { res_id: number, relation: number }) => ({
+        resId: data.res_id,
+        relation: data.relation
+    }));
 }

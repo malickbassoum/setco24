@@ -64,6 +64,7 @@ export class SignatureBookService {
         this.selectedDocToSign = new SelectedAttachment();
         this.selectedResources = [];
         this.userStamps = [];
+        this.attachmentsTypes = [];
         this.selectedMailsCount = 0;
     }
 
@@ -327,21 +328,24 @@ export class SignatureBookService {
         });
     }
 
-    async createNewVersion(resource: Attachment, encodedFile: string): Promise<void> {
-        if (resource.isAttachment && !this.functions.empty(encodedFile)) {
-            const attachmentData = await this.getAttachment(resource.resId);
-            if (!this.functions.empty(attachmentData)) {
+    async createNewVersion(resource: Attachment, encodedFile: string): Promise<number> {
+        const attachmentData = await this.getAttachment(resource.resId);
+        if (!this.functions.empty(attachmentData)) {
+            return new Promise((resolve) => {
                 attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
                 attachmentData['encodedFile'] = encodedFile
                 attachmentData['relation'] = attachmentData['relation'] + 1;
                 this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
-                    tap(() => { }),
+                    tap((data: { id: number }) => {
+                        resolve(data.id);
+                    }),
                     catchError((err: any) => {
                         this.notifications.handleSoftErrors(err);
+                        resolve(resource.resId);
                         return of(false);
                     })
                 ).subscribe();
-            }
+            });
         }
     }
 
