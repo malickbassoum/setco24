@@ -237,7 +237,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($data['res_id_master']);
         }
 
-        $versions = $this->fetchOlderAttachmentVersions($data['origin_id'], $mainResource->getResId()) ?? [];
+        $versions = $this->fetchOlderAttachmentVersions($data['origin_id'], $mainResource->getResId());
 
         $document = (new Document())
             ->setFileName($data['filename'])
