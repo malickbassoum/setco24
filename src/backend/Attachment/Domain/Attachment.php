@@ -399,6 +399,12 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
         return $this->externalState['hasDigitalSignature'] ?? false;
     }
 
+    public function setHasDigitalSignature(?bool $hasDigitalSignature): AttachmentInterface
+    {
+        $this->externalState['hasDigitalSignature'] = $hasDigitalSignature ?? false;
+        return $this;
+    }
+
     public function getTemplate(): ?TemplateInterface
     {
         return $this->template;

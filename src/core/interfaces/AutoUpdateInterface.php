@@ -15,6 +15,8 @@
 
 namespace SrcCore\interfaces;
 
+use Exception;
+
 interface AutoUpdateInterface
 {
     /**
@@ -22,7 +24,7 @@ interface AutoUpdateInterface
      * Use trycatch at the root of the function.
      *
      * @return  void   If backup is successful
-     * @throws  \Exception If the backup failed
+     * @throws  Exception If the backup failed
      */
     public function backup(): void;
 
@@ -31,7 +33,7 @@ interface AutoUpdateInterface
      * Use trycatch at the root of the function.
      *
      * @return  void   If update is successful
-     * @throws  \Exception If the update failed
+     * @throws  Exception If the update failed
      */
     public function update(): void;
 
@@ -40,7 +42,7 @@ interface AutoUpdateInterface
      * Use trycatch at the root of the function.
      *
      * @return  void   If rollback is successful
-     * @throws  \Exception If the rollback failed
+     * @throws  Exception If the rollback failed
      */
     public function rollback(): void;
 }

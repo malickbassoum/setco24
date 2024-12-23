@@ -252,6 +252,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $template = (!empty($resource['template_id'])) ?
             $this->templateRepository->getById($data['template_id']) : null;
 
+        $hasDigitalSignature = json_decode($data['external_state'], true)['hasDigitalSignature'] ?? false;
+
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -271,7 +273,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setCreationDate(new DateTimeImmutable($data['creation_date']))
             ->setModificationDate(new DateTimeImmutable($data['modification_date']))
             ->setTemplate($template)
-            ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? []);
+            ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? [])
+            ->setHasDigitalSignature($hasDigitalSignature);
     }
 
     /**
