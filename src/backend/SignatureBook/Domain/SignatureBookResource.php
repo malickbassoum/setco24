@@ -256,6 +256,15 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getSignaturePositions();
     }
 
+
+    /**
+     * @return array
+     */
+    public function getVersions(): array
+    {
+        return $this->resource->getVersions();
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -280,6 +289,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
             'creationDate'        => $this->getCreationDate(),
             'modificationDate'    => $this->getModificationDate(),
             'signaturePositions'  => $this->getSignaturePositons(),
+            'versions'            => $this->getVersions()
         ];
     }
 }

@@ -131,6 +131,10 @@ interface AttachmentInterface
 
     public function setTemplate(?TemplateInterface $template): self;
 
+    public function getVersions(): array;
+
+    public function setVersions(array $versions): self;
+
     public function getSignaturePositions(): array;
 
     public function getSignaturePositionBySequence(int $sequence): array;

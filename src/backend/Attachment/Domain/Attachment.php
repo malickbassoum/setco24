@@ -41,6 +41,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private string $status;
     private ?int $originId;
     private int $version = 1;
+    private array $versions = [];
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
     private ?TemplateInterface $template;
@@ -438,5 +439,23 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
             }
         }
         return [];
+    }
+
+    /**
+     * @return array
+     */
+    public function getVersions(): array
+    {
+        return $this->versions;
+    }
+
+    /**
+     * @param array $versions
+     * @return self
+     */
+    public function setVersions(array $versions): Attachment
+    {
+        $this->versions = $versions;
+        return $this;
     }
 }

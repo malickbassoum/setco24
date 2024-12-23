@@ -81,6 +81,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $typist = $this->userRepository->getUserById((int)$resource['typist']);
 
+        $versions = AdrModel::getDocuments(['select' => ['res_id','version'], 'where' => ['res_id = ?', 'type <> ?'], 'data' => [$resId, 'TNL'] ]);
+
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '')
@@ -113,6 +115,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
             ->setTemplate($template)
+            ->setVersions($versions)
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? []);
     }
 

@@ -34,6 +34,7 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     private ?int $externalDocumentId = null;
     private array $externalState = [];
     private int $version = 1;
+    private array $versions = [];
     private DateTimeImmutable $creationDate;
     private DateTimeImmutable $modificationDate;
     private ?TemplateInterface $template;
@@ -283,6 +284,17 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     public function setTemplate(?TemplateInterface $template): MainResourceInterface
     {
         $this->template = $template;
+        return $this;
+    }
+
+    public function getVersions(): array
+    {
+        return $this->versions;
+    }
+
+    public function setVersions(array $versions): MainResource
+    {
+        $this->versions = $versions;
         return $this;
     }
 
