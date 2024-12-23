@@ -81,7 +81,13 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $typist = $this->userRepository->getUserById((int)$resource['typist']);
 
-        $versions = AdrModel::getDocuments(['select' => ['res_id','version'], 'where' => ['res_id = ?', 'type <> ?'], 'data' => [$resId, 'TNL'] ]);
+        $versions = AdrModel::getDocuments(
+            [
+                'select' => ['res_id','version'],
+                'where' => ['res_id = ?', 'type <> ?'],
+                'data' => [$resId, 'TNL']
+            ]
+        );
 
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
