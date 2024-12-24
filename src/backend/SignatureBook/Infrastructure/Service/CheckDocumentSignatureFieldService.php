@@ -7,7 +7,6 @@ use SrcCore\models\CoreConfigModel;
 use SetaPDF_Core_Document;
 use SetaPDF_FormFiller;
 use SetaPDF_FormFiller_Field_Signature;
-use SetaPDF_Signer;
 
 class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFieldsInterface
 {
