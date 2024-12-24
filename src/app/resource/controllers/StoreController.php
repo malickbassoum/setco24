@@ -63,9 +63,9 @@ class StoreController
                 $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($encodedDocument);
 
                 if ($hasElectronicCertificate) {
-                    $data['external_state']['hasDigitalCertificate'] = true;
+                    $data['external_state']['hasDigitalSignature'] = true;
                 } else {
-                    $data['external_state']['hasDigitalCertificate'] = false;
+                    $data['external_state']['hasDigitalSignature'] = false;
                 }
 
                 if (isset($data['external_state']) && is_array($data['external_state'])) {
