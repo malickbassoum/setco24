@@ -39,7 +39,13 @@ const resMock = {
             "originalFormat": "pdf",
             "version": 2,
             "creationDate": "2024-06-28T17:27:16+02:00",
-            "modificationDate": "2024-06-28T17:27:16+02:00"
+            "modificationDate": "2024-06-28T17:27:16+02:00",
+            "versions": [
+                {
+                    resId: 222,
+                    relation: 1
+                }
+            ]
         },
         {
             "resId": 100,
@@ -61,7 +67,8 @@ const resMock = {
             "originalFormat": "pdf",
             "version": 1,
             "creationDate": "2024-06-28T17:13:23+02:00",
-            "modificationDate": "2024-06-28T17:34:00+02:00"
+            "modificationDate": "2024-06-28T17:34:00+02:00",
+            "versions": []
         }
     ],
     "resourcesAttached": [],

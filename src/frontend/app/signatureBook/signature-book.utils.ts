@@ -25,7 +25,7 @@ export function mapAttachment(data: any): Attachment {
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
         signaturePositions: data.signaturePositions ?? [],
         annotations: data.annotations ?? null,
-        versions: data.versions.sort((a, b) => a.relation - b.relation) ?? []
+        versions:  sortVersionsByRelation(data.versions ?? [])
     });
 }
 
@@ -42,4 +42,8 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
         format: data.format,
         version: data.version
     });
+}
+
+export function sortVersionsByRelation(versions: { resId: number, relation: number }[]): { resId: number, relation: number }[] {
+    return versions.sort((a, b) => a.relation - b.relation);
 }
