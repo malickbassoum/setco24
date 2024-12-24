@@ -288,19 +288,22 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
                     this.loading = true;
                     await this.initDocToSign(true).then(async () => {
+                        this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
                             await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then((resId: number) => {
-                                this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData.resId = resId;
                                 this.signatureBookService.selectedDocToSign.attachment.resId = resId;
-                            });
+                                this.loading = false;
+                            }).catch((err: any) => {
+                                this.notificationService.handleSoftErrors(err);
+                                this.loading = false;
+                            })
                         }
                     }).catch((err: any) => {
                         this.notificationService.handleSoftErrors(err);
                         this.loading = false;
                     });
-                    this.loading = false;
                 }
             }),
         ).subscribe();
