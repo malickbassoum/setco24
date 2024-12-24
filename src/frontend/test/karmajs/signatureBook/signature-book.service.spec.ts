@@ -9,6 +9,7 @@ import * as langFrJson from "@langs/lang-fr.json";
 import { FiltersListService } from "@service/filtersList.service";
 import { FoldersService } from "@appRoot/folder/folders.service";
 import { DatePipe } from "@angular/common";
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -76,6 +77,7 @@ describe('SignatureBook Service', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [
+                BrowserAnimationsModule,
                 SharedModule,
                 TranslateModule,
                 HttpClientTestingModule,
