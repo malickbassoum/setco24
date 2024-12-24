@@ -309,6 +309,17 @@ class CoreConfigModel
         return $libPath;
     }
 
+    public static function getSetaPdfSignerLibrary(): ?string
+    {
+        $libDir = CoreConfigModel::getLibrariesDirectory();
+        $libPath = null;
+
+        if (!empty($libDir) && is_file($libDir . 'SetaPDF-Signer/library/SetaPDF/Autoload.php')) {
+            $libPath = $libDir . 'SetaPDF-Signer/library/SetaPDF/Autoload.php';
+        }
+        return $libPath;
+    }
+
     /**
      * @return string|null
      */

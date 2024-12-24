@@ -31,10 +31,7 @@ class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFields
 
             foreach ($allFields as $fieldValue) {
                 if ($fieldValue instanceof SetaPDF_FormFiller_Field_Signature) {
-                    $signer = new SetaPDF_Signer($document);
-                    if ($signer->hasSignature()) {
-                        $alreadySigned = true;
-                    }
+                    $alreadySigned = true;
                     break;
                 }
             }
