@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { MessageActionInterface } from '@models/actions.model';
-import { Attachment, AttachmentInterface } from '@models/attachment.model';
+import { Attachment, AttachmentInterface, DocumentVersionsInterface } from '@models/attachment.model';
 import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
@@ -30,7 +30,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     @Output() documentChangeEnd = new EventEmitter<any>();
     @Output() documentLoaded = new EventEmitter<boolean>();
-    @Output() versionSelected = new EventEmitter<{ relation: number, resId: number }>();
+    @Output() versionSelected = new EventEmitter<DocumentVersionsInterface>();
+    @Output() fetchVersions = new EventEmitter<string>();
 
     editDocumentAction = new EventEmitter<boolean>();
 
@@ -80,6 +81,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     } else if (res.id === 'attachmentSelected' && this.position === res.data.position) {
                         this.currentIndexDocument = res.data.resIndex ?? 0;
                         this.initDocument();
+                    } else if (res.id === 'setVersions' && this.pluginInstance) {
+                        const selectedResource: Attachment = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId);
+                        const versions: DocumentVersionsInterface[] = selectedResource.versions;
+                        this.pluginInstance.fetchDocumentVerions(versions);
+                        this.signatureBookService.selectedDocToSign = {
+                            attachment: selectedResource,
+                            index: this.signatureBookService.docsToSign.indexOf(selectedResource)
+                        }
                     }
                 }),
                 catchError((err: any) => {
@@ -212,7 +221,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         ).subscribe();
 
         this.versionSelected.pipe(
-            tap((version: { relation: number, resId: number }) => {
+            tap((version: DocumentVersionsInterface) => {
                 if (!this.functionsService.empty(version)) {
                     this.openDocumentViewerModal(version);
                 }
@@ -293,23 +302,27 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                             await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then((resId: number) => {
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData.resId = resId;
-                                this.signatureBookService.selectedDocToSign.attachment.resId = resId;
+                                this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
                                 this.loading = false;
                             }).catch((err: any) => {
                                 this.notificationService.handleSoftErrors(err);
                                 this.loading = false;
                             })
                         }
-                    }).catch((err: any) => {
-                        this.notificationService.handleSoftErrors(err);
+                    }).finally(() => {
+                        this.fetchVersions.emit('fetchVersions');
                         this.loading = false;
-                    });
+                    })
+                        .catch((err: any) => {
+                            this.notificationService.handleSoftErrors(err);
+                            this.loading = false;
+                        });
                 }
             }),
         ).subscribe();
     }
 
-    openDocumentViewerModal(version: { resId: number, relation: number }): void {
+    openDocumentViewerModal(version: DocumentVersionsInterface): void {
         const file = {
             title: '',
             filename: '',

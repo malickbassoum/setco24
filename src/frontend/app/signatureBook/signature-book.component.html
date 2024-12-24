@@ -59,6 +59,7 @@
                                     position="right"
                                     style="display: contents;"
                                     [userId]="userId"
+                                    (fetchVersions)="initDocuments($event)"
                                 ></app-maarch-sb-content>
                                 <app-maarch-sb-actions
                                     #actionsList

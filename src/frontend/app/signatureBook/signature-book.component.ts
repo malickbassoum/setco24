@@ -121,7 +121,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.subscription?.unsubscribe();
     }
 
-    async initDocuments(): Promise<void>{
+    async initDocuments(event = null): Promise<void>{
         await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
             this.signatureBookService.canUpdateResources = data.canUpdateResources;
 
@@ -133,6 +133,14 @@ export class SignatureBookComponent implements OnDestroy {
             this.signatureBookService.toolBarActive = data.resourcesAttached.length === 0;
             this.signatureBookService.docsToSign = data.resourcesToSign;
             this.attachments = data.resourcesAttached;
+
+            if (event === 'fetchVersions') {
+                this.actionsService.emitActionWithData({
+                    id: 'setVersions',
+                    data: {},
+                });
+            }
+
             this.loadingAttachments = false;
             this.loadingDocsToSign = false;
             this.loading = false;

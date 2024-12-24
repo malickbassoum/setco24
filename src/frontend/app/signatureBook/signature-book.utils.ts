@@ -1,4 +1,4 @@
-import { Attachment } from "@models/attachment.model";
+import { Attachment, DocumentVersionsInterface } from "@models/attachment.model";
 import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
 
 /**
@@ -44,6 +44,6 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
     });
 }
 
-export function sortVersionsByRelation(versions: { resId: number, relation: number }[]): { resId: number, relation: number }[] {
+export function sortVersionsByRelation(versions: DocumentVersionsInterface[]): DocumentVersionsInterface[] {
     return versions.sort((a, b) => a.relation - b.relation);
 }
