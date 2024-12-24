@@ -26,10 +26,8 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\MainResourceDoesNotExistInSignatureBookBasketProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBook;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
-use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 
 class RetrieveSignatureBook
 {
