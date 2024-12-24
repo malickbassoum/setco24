@@ -19,5 +19,3 @@ interface CheckDocumentSignatureFieldsInterface
 {
     public function checkDocumentSignatureFields(array $args);
 }
-
-
