@@ -59,14 +59,9 @@ class StoreController
 
                 //Check if electronic certificat is applied on main resource
                 $checkSignatureService = new CheckDocumentSignatureFieldService();
-                $encodedDocument = ['encodedDocument' => $args['encodedFile']];
-                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($encodedDocument);
+                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($args['encodedFile']);
 
-                if ($hasElectronicCertificate) {
-                    $data['external_state']['hasDigitalSignature'] = true;
-                } else {
-                    $data['external_state']['hasDigitalSignature'] = false;
-                }
+                $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
 
                 if (isset($data['external_state']) && is_array($data['external_state'])) {
                     $data['external_state'] = json_encode($data['external_state']);
@@ -147,14 +142,9 @@ class StoreController
 
                 //Check if electronic certificat is applied on attachment
                 $checkSignatureService = new CheckDocumentSignatureFieldService();
-                $encodedAttachment = ['encodedDocument' => $args['encodedFile']];
-                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($encodedAttachment);
+                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($args['encodedFile']);
 
-                if ($hasElectronicCertificate) {
-                    $data['external_state']['hasDigitalSignature'] = true;
-                } else {
-                    $data['external_state']['hasDigitalSignature'] = false;
-                }
+                $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
 
                 if (isset($data['external_state']) && is_array($data['external_state'])) {
                     $data['external_state'] = json_encode($data['external_state']);

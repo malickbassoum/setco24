@@ -10,7 +10,7 @@ use SetaPDF_FormFiller_Field_Signature;
 
 class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFieldsInterface
 {
-    public function checkDocumentSignatureFields(array $args): bool
+    public function checkDocumentSignatureFields(string $args): bool
     {
         $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
         $alreadySigned = false;
@@ -20,8 +20,7 @@ class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFields
 
             $targetFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() .
                 "_target_watermark.pdf";
-            $args['encodedDocument'] = json_encode($args['encodedDocument'], true);
-            file_put_contents($targetFile, base64_decode($args['encodedDocument']));
+            file_put_contents($targetFile, base64_decode($args));
             $document = SetaPDF_Core_Document::loadByFilename($targetFile);
 
             $formFiller = new SetaPDF_FormFiller($document);

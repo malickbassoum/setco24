@@ -17,5 +17,5 @@ namespace SrcCore\interfaces;
 
 interface CheckDocumentSignatureFieldsInterface
 {
-    public function checkDocumentSignatureFields(array $args);
+    public function checkDocumentSignatureFields(string $args);
 }
