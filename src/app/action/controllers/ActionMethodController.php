@@ -861,7 +861,7 @@ class ActionMethodController
 
         try {
             $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookActionFactory())->create();
-            $resetWorkflowInSignatureBook->reset($args['resId'], $args['data']);
+            $resetWorkflowInSignatureBook->reset($args['resId']);
         } catch (Throwable $th) {
             return ['errors' => [$th->getMessage()]];
         }

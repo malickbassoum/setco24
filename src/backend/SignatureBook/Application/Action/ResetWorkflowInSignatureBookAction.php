@@ -59,8 +59,7 @@ class ResetWorkflowInSignatureBookAction
      * @throws WorkflowHasEndedProblem
      */
     public function reset(
-        int $resourceId,
-        array $data
+        int $resourceId
     ): void {
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
         if ($mainResource === null) {
