@@ -43,8 +43,12 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      */
-    public function execute(int $resId, string $encodedContent, bool $isAttachment = false, bool $synchroActivated = true): array
-    {
+    public function execute(
+        int $resId,
+        string $encodedContent,
+        bool $isAttachment = false,
+        bool $synchroActivated = true
+    ): array {
         $isUpdatedResource = false;
         $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
         if (
