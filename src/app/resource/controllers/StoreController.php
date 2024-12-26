@@ -57,14 +57,18 @@ class StoreController
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
 
-                //Check if electronic certificat is applied on main resource
-                $checkSignatureService = new CheckDocumentSignatureFieldService();
-                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($args['encodedFile']);
+                //Check if electronic certificat is applied on main resource only for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
 
-                $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
 
-                if (isset($data['external_state']) && is_array($data['external_state'])) {
-                    $data['external_state'] = json_encode($data['external_state']);
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
                 }
 
                 if (
@@ -140,14 +144,18 @@ class StoreController
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
 
-                //Check if electronic certificat is applied on attachment
-                $checkSignatureService = new CheckDocumentSignatureFieldService();
-                $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields($args['encodedFile']);
+                //Check if electronic certificat is applied on attachment for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
 
-                $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
 
-                if (isset($data['external_state']) && is_array($data['external_state'])) {
-                    $data['external_state'] = json_encode($data['external_state']);
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
                 }
 
                 if (
