@@ -18,12 +18,10 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
-use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\Port\Link\SignatureBookLinkServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\Workflow\SignatureBookWorkflowServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\NoWorkflowDefinedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\WorkflowHasEndedProblem;
@@ -47,8 +45,7 @@ class ResetWorkflowInSignatureBookAction
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepositoryInterface $attachmentRepository,
-        private readonly SignatureBookLinkServiceInterface $signatureBookLinkService,
-        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
+        private readonly SignatureBookLinkServiceInterface $signatureBookLinkService
     ) {
     }
 
@@ -78,30 +75,12 @@ class ResetWorkflowInSignatureBookAction
             }
         }
 
-        if (!isset($data[$resourceId])) {
-            throw new NoDocumentsInSignatureBookForThisId();
-        }
-
         if ($this->environment->isNewInternalParapheurEnabled()) {
             $signatureBook = $this->signatureServiceJsonConfigLoader->getSignatureServiceConfig();
             if ($signatureBook === null) {
                 throw new SignatureBookNoConfigFoundProblem();
             }
             $this->signatureBookWorkflowService->setConfig($signatureBook);
-
-            foreach ($data[$resourceId] as $document) {
-                if (!empty($document['fileContentWithAnnotations'])) {
-                    $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
-                        $document['resId'],
-                        $document['fileContentWithAnnotations'],
-                        (isset($document['isAttachment']) && $document['isAttachment'])
-                    );
-
-                    if ($resultCreateAndSynchro['isUpdatedResource']) {
-                        $this->mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
-                    }
-                }
-            }
 
             $mainResourceToSing = [];
             if ($mainResource->getExternalDocumentId() !== null) {

@@ -102,7 +102,8 @@ class InterruptCircuitAction
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
-                    (isset($document['isAttachment']) && $document['isAttachment'])
+                    (isset($document['isAttachment']) && $document['isAttachment']),
+                    false
                 );
 
                 if ($resultCreateAndSynchro['isUpdatedResource']) {
