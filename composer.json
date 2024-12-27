@@ -81,7 +81,7 @@
     "stevenmaguire/oauth2-keycloak": "~5.1.0",
     "apereo/phpcas": "~1.6.1",
     "php-ews/php-ews": "^1.0",
-    "monolog/monolog": "^2.9.3",
+    "monolog/monolog": "^3.5.0",
     "psr/log": "~3.0.0",
     "psr/cache": "~3.0.0",
     "slim/psr7": "^1.6.1",
