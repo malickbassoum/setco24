@@ -70,7 +70,7 @@ class LogsControllerTest extends CourrierTestCase
         $logConfig = [];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, []);
+        $logger = LogsController::initMonologLogger($logConfig, [], false, 'Test');
 
         // Assert
         $this->assertNotEmpty($logger);
@@ -83,7 +83,7 @@ class LogsControllerTest extends CourrierTestCase
         $logConfig = ["toto"];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, []);
+        $logger = LogsController::initMonologLogger($logConfig, [], false, 'Test');
 
         // Assert
         $this->assertNotEmpty($logger);
@@ -96,7 +96,7 @@ class LogsControllerTest extends CourrierTestCase
         $logConfig = ["dateTimeFormat" => "d/m/Y H:i:s"];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, []);
+        $logger = LogsController::initMonologLogger($logConfig, [], false, 'Test');
 
         // Assert
         $this->assertNotEmpty($logger);
@@ -114,7 +114,12 @@ class LogsControllerTest extends CourrierTestCase
         ];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, $loggerConfiguration);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $loggerConfiguration,
+            false,
+            'Test'
+        );
         $handlers = $logger->getHandlers();
 
         // Assert
@@ -130,7 +135,12 @@ class LogsControllerTest extends CourrierTestCase
         $loggerConfiguration = ["lineFormat" => "test"];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, $loggerConfiguration);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $loggerConfiguration,
+            false,
+            'Test'
+        );
 
         // Assert
         $this->assertNotEmpty($logger);
@@ -148,7 +158,12 @@ class LogsControllerTest extends CourrierTestCase
         ];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, $loggerConfiguration);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $loggerConfiguration,
+            false,
+            'Test'
+        );
 
         // Assert
         $this->assertNotEmpty($logger);
@@ -167,7 +182,12 @@ class LogsControllerTest extends CourrierTestCase
         ];
 
         // Act
-        $logger = LogsController::initMonologLogger($logConfig, $loggerConfiguration);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $loggerConfiguration,
+            false,
+            'Test'
+        );
         $processors = $logger->getProcessors();
 
         // Assert
