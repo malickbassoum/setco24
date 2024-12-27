@@ -283,12 +283,14 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             return [];
         }
 
-        return AttachmentModel::get([
-            'select'  => ['res_id as "resId"', 'relation'],
-            'where'   => ['(origin_id = ? OR res_id = ?)', 'res_id != ?', 'status not in (?)'],
-            'data'    => [$attachment, $attachment, $args, ['DEL']],
+        $result = AttachmentModel::get([
+            'select' => ['res_id as "resId"', 'relation'],
+            'where' => ['(origin_id = ? OR res_id = ?)', 'res_id != ?', 'status not in (?)'],
+            'data' => [$attachment, $attachment, $args, ['DEL']],
             'orderBy' => ['relation DESC']
         ]);
+
+        return array_slice($result, 1);
     }
 
 
