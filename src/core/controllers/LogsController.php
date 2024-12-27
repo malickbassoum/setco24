@@ -48,8 +48,7 @@ class LogsController implements LogsInterface
         array $loggerConfig,
         bool $isCustomFormatLineUse,
         ?string $name
-    ): Logger|array
-    {
+    ): Logger|array {
         if (empty($logConfig)) {
             return ['code' => 400, 'errors' => "Log config is empty !"];
         }
