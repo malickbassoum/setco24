@@ -15,6 +15,7 @@ import { FunctionsService } from '@service/functions.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
 import { SignatureBookActionsComponent } from "@appRoot/signatureBook/actions/signature-book-actions.component";
+import { MaarchSbContentComponent } from '@appRoot/signatureBook/content/signature-book-content.component';
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -26,6 +27,7 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('drawerResList', { static: false }) drawerResList: MatDrawer;
     @ViewChild('resourcesList', { static: false }) resourcesList: ResourcesListComponent;
     @ViewChild('actionsList', { static: false }) actionsList: SignatureBookActionsComponent;
+    @ViewChild('signatureBookContent', { static: false }) signatureBookContent: MaarchSbContentComponent;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -134,11 +136,8 @@ export class SignatureBookComponent implements OnDestroy {
             this.signatureBookService.docsToSign = data.resourcesToSign;
             this.attachments = data.resourcesAttached;
 
-            if (event === 'fetchVersions') {
-                this.actionsService.emitActionWithData({
-                    id: 'setVersions',
-                    data: {},
-                });
+            if (event === 'fetchVersions' && this.signatureBookContent?.position === 'right') {
+                this.signatureBookContent?.fetchDocumentVersions();
             }
 
             this.loadingAttachments = false;

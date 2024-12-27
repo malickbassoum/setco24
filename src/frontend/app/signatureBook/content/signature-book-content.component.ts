@@ -81,14 +81,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     } else if (res.id === 'attachmentSelected' && this.position === res.data.position) {
                         this.currentIndexDocument = res.data.resIndex ?? 0;
                         this.initDocument();
-                    } else if (res.id === 'setVersions' && this.pluginInstance) {
-                        const selectedResource: Attachment = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId);
-                        const versions: DocumentVersionsInterface[] = selectedResource.versions;
-                        this.pluginInstance.fetchDocumentVerions(versions);
-                        this.signatureBookService.selectedDocToSign = {
-                            attachment: selectedResource,
-                            index: this.signatureBookService.docsToSign.indexOf(selectedResource)
-                        }
                     }
                 }),
                 catchError((err: any) => {
@@ -297,22 +289,22 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
                     this.loading = true;
                     await this.initDocToSign(true).then(async () => {
-                        this.notificationService.success(this.translateService.instant('lang.modificationsProcessed'));
+                        this.loading = true;
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
                             await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then((resId: number) => {
-                                this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
-                                this.documentData.resId = resId;
-                                this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
-                                this.loading = false;
+                                this.fetchVersions.emit('fetchVersions');
+                                setTimeout(() => {
+                                    this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
+                                    this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
+                                    this.documentData.fileInformation.version++;
+                                }, 50);
                             }).catch((err: any) => {
                                 this.notificationService.handleSoftErrors(err);
                                 this.loading = false;
                             })
                         }
-                    }).finally(() => {
-                        this.fetchVersions.emit('fetchVersions');
                         this.loading = false;
-                    })
+                    }).finally(() =>  this.notificationService.success(this.translateService.instant('lang.modificationsProcessed')))
                         .catch((err: any) => {
                             this.notificationService.handleSoftErrors(err);
                             this.loading = false;
@@ -352,5 +344,17 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    fetchDocumentVersions(): void {
+        if (this.pluginInstance) {
+            const selectedResource: Attachment = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId);
+            const versions: DocumentVersionsInterface[] = selectedResource.versions;
+            this.pluginInstance.fetchDocumentVerions(versions);
+            this.signatureBookService.selectedDocToSign = {
+                attachment: selectedResource,
+                index: this.signatureBookService.docsToSign.indexOf(selectedResource)
+            }
+        }
     }
 }
