@@ -84,8 +84,8 @@ class ResController extends ResourceControlController
 
         $body = $request->getParsedBody();
 
-        if ($body['format'] === 'pdf') {
-            if (empty($body['subject'])  || empty($body['senders']) || empty($body['documentDate'])) {
+        if (!empty($body['format']) && $body['format'] === 'pdf') {
+            if (empty($body['subject']) || empty($body['senders']) || empty($body['documentDate'])) {
                 $launchLadProcess = new LaunchLadProcess(new MercureService());
                 $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
                 if (empty($body['subject']) && !empty($ladResult['subject'])) {
@@ -813,7 +813,7 @@ class ResController extends ResourceControlController
         $signedVersions = [];
         $noteVersions = [];
         $resource = ResModel::getById([
-            'resId' => $args['resId'],
+            'resId'  => $args['resId'],
             'select' => ['version', 'filename', 'format', 'external_state']
         ]);
 

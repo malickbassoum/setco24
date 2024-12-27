@@ -275,6 +275,12 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
         return $this->externalState['hasDigitalSignature'] ?? false;
     }
 
+    public function setHasDigitalSignature(?bool $hasDigitalSignature): MainResource
+    {
+        $this->externalState['hasDigitalSignature'] = $hasDigitalSignature ?? false;
+        return $this;
+    }
+
     public function getTemplate(): ?TemplateInterface
     {
         return $this->template;
