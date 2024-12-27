@@ -177,9 +177,8 @@ class LogsController implements LogsInterface
             ['lineFormat' => $log['lineFormat'], 'file' => $log['path'], 'level' => $log['levelConfig']]
         );
 
-        //$log['line'] = null;
+        $log['line'] = null;
 
-        $log['line'] = $log['logData']['message'] ?? '[Message par défaut]';
         $logger->pushProcessor(new LogProcessor($log['logData'], !empty($log['isSql'])));
 
         switch ($log['level']) {

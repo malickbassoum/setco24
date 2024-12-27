@@ -17,8 +17,6 @@ namespace SrcCore\processors;
 
 // using Monolog version 2.6.0
 
-use Monolog\LogRecord;
-
 class LogProcessor
 {
     private array $lineData;
@@ -38,29 +36,28 @@ class LogProcessor
     }
 
     /**
-     * @param LogRecord $record
-     * @return LogRecord
+     * @param array $record
+     * @return array
      */
-    public function __invoke(LogRecord $record): LogRecord
+    public function __invoke(array $record): array
     {
-        $extra = $record->extra;
-        $extra['processId'] = getmypid();
-        $extra['extraData'] = $this->extraData;
+        $record['extra']['processId'] = getmypid();
+        $record['extra']['extraData'] = $this->extraData;
 
-        $extra = $this->prepareRecord($extra);
+        $record = $this->prepareRecord($record);
 
         if ($this->isSql) {
-            $extra = $this->prepareSqlRecord($extra);
+            $record = $this->prepareSqlRecord($record);
         }
 
-        return $record->with(extra: $extra);
+        return $record;
     }
 
     /**
-     * @param array $extra
+     * @param array $record
      * @return array
      */
-    public function prepareRecord(array $extra): array
+    public function prepareRecord(array $record = []): array
     {
         $newData = [
             'WHERE'     => $this->lineData['tableName'] ?? ':noTableName',
@@ -74,14 +71,14 @@ class LogProcessor
                 gethostbyname(gethostname()) : $_SERVER['REMOTE_ADDR']
         ];
 
-        return array_merge($extra, $newData);
+        return array_merge($record, $newData);
     }
 
     /**
-     * @param array $extra
+     * @param array $record
      * @return array
      */
-    public function prepareSqlRecord(array $extra): array
+    public function prepareSqlRecord(array $record = []): array
     {
         $sqlData = ':noSqlData';
         if (!empty($this->lineData['sqlData'])) {
@@ -92,10 +89,10 @@ class LogProcessor
             }
         }
 
-        $extra['QUERY'] = $this->lineData['sqlQuery'] ?? ':noSqlQuery';
-        $extra['DATA'] = $sqlData;
-        $extra['EXCEPTION'] = $this->lineData['sqlException'] ?? ':noSqlException';
+        $record['QUERY'] = $this->lineData['sqlQuery'] ?? ':noSqlQuery';
+        $record['DATA'] = $sqlData;
+        $record['EXCEPTION'] = $this->lineData['sqlException'] ?? ':noSqlException';
 
-        return $extra;
+        return $record;
     }
 }
