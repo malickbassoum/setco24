@@ -33,9 +33,9 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
     /**
-     * @param  UserRepositoryInterface  $userRepository
-     * @param  MainResourceRepositoryInterface  $mainResourceRepository
-     * @param  TemplateRepositoryInterface  $templateRepository
+     * @param UserRepositoryInterface $userRepository
+     * @param MainResourceRepositoryInterface $mainResourceRepository
+     * @param TemplateRepositoryInterface $templateRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
@@ -276,9 +276,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setModificationDate(new DateTimeImmutable($data['modification_date']))
             ->setTemplate($template)
             ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? [])
-            ->setHasDigitalSignature($hasDigitalSignature);
+            ->setHasDigitalSignature($hasDigitalSignature)
+            ->setVersions($versions);
     }
 
+    /**
+     * @throws Exception
+     */
     private function fetchOlderAttachmentVersions(?int $attachment, int $args): array
     {
         if (empty($attachment)) {
@@ -286,9 +290,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
 
         return AttachmentModel::get([
-            'select' => ['res_id as "resId"', 'relation'],
-            'where' => ['(origin_id = ? OR res_id = ?)', 'res_id != ?', 'status not in (?)'],
-            'data' => [$attachment, $attachment, $args, ['DEL']],
+            'select'  => ['res_id as "resId"', 'relation'],
+            'where'   => ['(origin_id = ? OR res_id = ?)', 'res_id != ?', 'status not in (?)'],
+            'data'    => [$attachment, $attachment, $args, ['DEL']],
             'orderBy' => ['relation DESC']
         ]);
     }
