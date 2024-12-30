@@ -150,6 +150,7 @@ export class EditorManagerComponent implements OnInit {
     saveFile(): void {
         this.encodedFile = '';
         this.processing = true;
+        const isNewVersion: boolean = this.createVersion?.enabled ? this.createVersion?.default : false;
         this.editorComp?.getFile().pipe(
             take(1),
             map((data: any) => {
@@ -161,8 +162,9 @@ export class EditorManagerComponent implements OnInit {
                 };
             }),
             exhaustMap((data) => {
-                if (!this.isAttachment && this.resId !== null) {
-                    return this.http.put(`../rest/resources/${this.resId}?onlyDocument=true`, data);
+                if (this.resId !== null && ((this.isAttachment && !isNewVersion) || (!this.isAttachment))) {
+                    const type: string = this.isAttachment ? 'attachments' : 'resources';
+                    return this.http.put(`../rest/${type}/${this.resId}?onlyDocument=true`, data);
                 }
                 return of(null);
             }),
