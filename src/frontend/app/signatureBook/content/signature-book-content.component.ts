@@ -300,6 +300,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
                                 this.documentData.fileInformation.version++;
+                                await this.initDocToSign(true, resId);
                             }).catch((err: any) => {
                                 this.notificationService.handleSoftErrors(err);
                                 this.loading = false;
