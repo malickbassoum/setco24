@@ -12,13 +12,13 @@
  * @author dev@maarch.org
  */
 
-use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
+use SrcCore\controllers\LogsController;
 use Template\controllers\TemplateController;
 
 require '../vendor/autoload.php';
@@ -804,8 +804,12 @@ $app->add($contentLengthMiddleware);
  * Note: This middleware should be added last. It will not handle any exceptions/errors
  * for middleware added after it.
  */
-$errorMiddleware = $app->addErrorMiddleware(true, true, true); // TODO use monolog to log errors
-$errorMiddleware->setDefaultErrorHandler(ErrorHandler::class);
+
+$logConfig = LogsController::getLogConfig();
+$logTypeInfo = LogsController::getLogType('logTechnique');
+$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, 'Slim');
+
+$app->addErrorMiddleware(true, true, true, $logger);
 
 // Get the default error handler and register my custom error renderer.
 //$errorHandler = $errorMiddleware->getDefaultErrorHandler();

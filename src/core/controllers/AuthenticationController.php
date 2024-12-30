@@ -701,7 +701,12 @@ class AuthenticationController
         }
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
 
         phpCAS::setLogger($logger);
 
@@ -756,7 +761,12 @@ class AuthenticationController
 
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
         phpCAS::setLogger($logger);
 
         if (!empty($logTypeInfo['errors'])) {
