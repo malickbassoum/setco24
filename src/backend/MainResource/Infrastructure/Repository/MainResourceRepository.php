@@ -89,8 +89,6 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ]
         );
 
-        $versions = array_slice($versions, 1);
-
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '')
