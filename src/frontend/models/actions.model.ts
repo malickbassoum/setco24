@@ -14,11 +14,11 @@ export interface DataToSendActionInterface {
     data: any;
 }
 
-export interface ContinueVisaCircuitDataToSendInterface extends DataToSendActionInterface {
-    data : ContinueVisaCircuitObjectInterface;
+export interface VisaCircuitActionDataToSendInterface extends DataToSendActionInterface {
+    data : VisaCircuitActionObjectInterface;
 }
 
-export interface ContinueVisaCircuitObjectInterface {
+export interface VisaCircuitActionObjectInterface {
     [key:number]: {
         resId: number;
         resIdMaster: number;

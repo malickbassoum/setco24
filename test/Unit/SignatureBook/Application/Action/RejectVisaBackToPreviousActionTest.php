@@ -22,10 +22,14 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Action\RejectVisaBackToPreviousAction;
+use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
+use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -35,9 +39,10 @@ use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
-use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -49,7 +54,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     private CurrentUserInformationsMock $currentUserRepositoryMock;
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
-    private UserRepositoryMock $userRepositoryMock;
+    private CreateVersionServiceMock $createVersionServiceMock;
+    private array $data = [];
 
     protected function setUp(): void
     {
@@ -59,7 +65,7 @@ class RejectVisaBackToPreviousActionTest extends TestCase
         $this->configLoaderMock = new SignatureServiceJsonConfigLoaderMock();
         $this->signatureServiceMock = new MaarchParapheurSignatureServiceMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
-        $this->userRepositoryMock = new UserRepositoryMock();
+        $this->createVersionServiceMock = new CreateVersionServiceMock();
 
         $this->visaWorkflowRepositoryMock->listInstance =
             (new ListInstance())
@@ -71,6 +77,18 @@ class RejectVisaBackToPreviousActionTest extends TestCase
                 ->setSignatory(true)
                 ->setRequestedSignature(true)
                 ->setListInstanceId(1);
+
+        $createVersionResource = new CreateAnnotatedResourceVersion(
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock,
+            $this->createVersionServiceMock
+        );
+
+        $updateResourceInSignatoryBook = new UpdateResourceContentInSignatoryBook(
+            $this->configLoaderMock,
+            new MaarchParapheurResourceServiceMock(),
+            $this->currentUserRepositoryMock
+        );
 
         $this->rejectVisaBackToPreviousAction = new RejectVisaBackToPreviousAction(
             $this->currentUserRepositoryMock,
@@ -84,8 +102,11 @@ class RejectVisaBackToPreviousActionTest extends TestCase
                 new GroupRepositoryMock(),
                 $this->mainResourceRepositoryMock,
                 $this->visaWorkflowRepositoryMock,
-                new RedirectBasketRepositoryMock(),
-                $this->userRepositoryMock
+                new RedirectBasketRepositoryMock()
+            ),
+            new CreateAnnotatedVersionAndSynchroInSignatoryBook(
+                $createVersionResource,
+                $updateResourceInSignatoryBook
             )
         );
 
@@ -110,6 +131,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             ->setExternalDocumentId(20);
 
         $this->signatureServiceMock->revertVisaStep = false;
+
+        $this->data = [
+            "100" => [
+                [
+                    "resId"                      => 100,
+                    "resIdMaster"                => 100,
+                    "isAttachment"               => false,
+                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                ]
+            ]
+        ];
     }
 
     /**
@@ -129,7 +161,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -150,7 +183,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -173,7 +207,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $resId,
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -195,7 +230,8 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
     }
 
@@ -217,7 +253,25 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
+        );
+    }
+
+    public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
+    {
+        $this->data = [];
+        $basketOwner = (new User())
+            ->setId(13);
+        $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
+
+        $this->expectException(NoDocumentsInSignatureBookForThisId::class);
+        $this->rejectVisaBackToPreviousAction->execute(
+            $this->mainResourceRepositoryMock->mainResource->getResId(),
+            $basketOwner,
+            1,
+            1,
+            $this->data
         );
     }
 
@@ -239,9 +293,11 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($this->signatureServiceMock->revertVisaStep);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -263,9 +319,11 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($this->signatureServiceMock->revertVisaStep);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 
     /**
@@ -286,8 +344,10 @@ class RejectVisaBackToPreviousActionTest extends TestCase
             $this->mainResourceRepositoryMock->mainResource->getResId(),
             $basketOwner,
             1,
-            1
+            1,
+            $this->data
         );
         $this->assertTrue($result);
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
     }
 }

@@ -123,8 +123,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
             ->setTemplate($template)
-            ->setVersions($versions)
-            ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? []);
+            ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
+            ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false);
     }
 
     /**

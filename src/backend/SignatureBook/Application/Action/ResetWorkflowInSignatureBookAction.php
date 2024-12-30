@@ -58,8 +58,9 @@ class ResetWorkflowInSignatureBookAction
      * @throws SignatureBookNoConfigFoundProblem
      * @throws WorkflowHasEndedProblem
      */
-    public function reset(int $resourceId): void
-    {
+    public function reset(
+        int $resourceId
+    ): void {
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resourceId);
         if ($mainResource === null) {
             throw new ResourceDoesNotExistProblem();

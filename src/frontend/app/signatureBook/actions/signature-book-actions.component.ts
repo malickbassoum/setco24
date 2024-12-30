@@ -121,7 +121,7 @@ export class SignatureBookActionsComponent implements OnInit {
         let resIds: number[] = [this.resId];
         resIds = resIds.concat(this.signatureBookService.selectedResources.map((resource: Attachment) => resource.resIdMaster));
         // Get docs to sign attached to the current resource by default if the selection is empty
-        const docsToSign: Attachment[] = this.signatureBookService.selectedResources.length === 0 ? this.signatureBookService.docsToSign : this.signatureBookService.getAllDocsToSign();
+        const docsToSign: Attachment[] = this.signatureBookService.getDocsToSign();
         this.http
             .get(`../rest/resources/${this.resId}?light=true`)
             .pipe(

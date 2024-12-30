@@ -39,7 +39,6 @@ class RetrieveSignatureBookController
      * @param Request $request
      * @param Response $response
      * @param array $args
-     *
      * @return Response
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
@@ -57,6 +56,7 @@ class RetrieveSignatureBookController
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+
         $retrieve = new RetrieveSignatureBook(
             $mainResourceRepository,
             new CurrentUserInformations(),
@@ -67,6 +67,7 @@ class RetrieveSignatureBookController
             new PrivilegeChecker(),
             new VisaWorkflowRepository(new UserRepository())
         );
+
         $signatureBook = $retrieve->getSignatureBook($args['resId']);
         return $response->withJson($signatureBook);
     }

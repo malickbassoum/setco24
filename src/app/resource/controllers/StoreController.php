@@ -24,6 +24,7 @@ use Entity\models\EntityModel;
 use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
@@ -55,6 +56,20 @@ class StoreController
             $fileContent = '';
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
+
+                //Check if electronic certificat is applied on main resource only for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
+
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
+                }
 
                 if (
                     empty($args['resId']) && in_array($args['format'], MergeController::OFFICE_EXTENSIONS) &&
@@ -109,8 +124,8 @@ class StoreController
     }
 
     /**
-     * @param  array  $args
-     * @param  array|null  $queryParams
+     * @param array $args
+     * @param array|null $queryParams
      * @return int|array
      */
     public static function storeAttachment(array $args, ?array $queryParams = null): array|int
@@ -128,6 +143,20 @@ class StoreController
 
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
+
+                //Check if electronic certificat is applied on attachment for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
+
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
+                }
 
                 if (
                     empty($args['id']) && in_array($args['format'], MergeController::OFFICE_EXTENSIONS) &&
@@ -202,6 +231,7 @@ class StoreController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
@@ -504,6 +534,7 @@ class StoreController
 
     /**
      * @param array $args
+     * @param array|null $queryParams
      * @return array
      * @throws Exception
      */

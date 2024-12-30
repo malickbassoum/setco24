@@ -60,7 +60,7 @@
         <mat-list-item disableRipple *ngFor="let diffusion of avisWorkflow.items;let i=index" cdkDrag class="columns workflow"
             [cdkDragDisabled]="!adminMode || !functions.empty(diffusion.process_date)"
             [class.notDraggable]="!adminMode || !functions.empty(diffusion.process_date)"
-            [class.notEditable]="!adminMode" [class.processed]="diffusion.process_date !== null">
+            [class.notEditable]="!adminMode" [class.processed]="!functions.empty(diffusion.process_date)">
             <mat-icon *ngIf="getCurrentAvisUserIndex() === i && !adminMode" class="fa fa-chevron-right fa-2x"
                 mat-list-icon color="accent">
             </mat-icon>
@@ -70,16 +70,16 @@
                 [class.invalid]="!diffusion.hasPrivilege || !diffusion.isValid"
                 [style.background-image]="!functions.empty(diffusion.picture) ? 'url('+diffusion.picture+')' : ''">
             </mat-icon>
-            <ng-container *ngIf="!adminMode || diffusion.process_date !== null">
+            <ng-container *ngIf="!adminMode || !functions.empty(diffusion.process_date)">
                 <mat-icon mat-list-icon class="fa-2x far" [class.fa-hourglass]="diffusion.process_date === null"
-                    [class.fa-thumbs-up]="diffusion.process_date !== null" [class.valid]="diffusion.process_date !== null"
+                    [class.fa-thumbs-up]="!functions.empty(diffusion.process_date)" [class.valid]="!functions.empty(diffusion.process_date)"
                     style="opacity:0.5;"></mat-icon>
             </ng-container>
             <div mat-line class="workflowLine">
                 <div class="workflowLineContainer">
                     <div class="workflowLineLabel" [title]="diffusion.labelToDisplay" [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid">
                         {{diffusion.labelToDisplay}}
-                        <ng-container *ngIf="diffusion.process_date !== null && diffusion.delegatedBy !== null">
+                        <ng-container *ngIf="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null">
                             <mat-icon mat-list-icon class="fas fa-exclamation-circle"
                                       [title]="('lang.insteadOf' | translate) + ' ' + diffusion.delegatedBy"
                                       style="opacity:0.5;font-size: 125%;height: 15px;color: red"></mat-icon>
@@ -88,7 +88,7 @@
                     <div class="workflowLineSubLabel" [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid">
                         {{diffusion.item_entity}}
                     </div>
-                    <div *ngIf="diffusion.process_date !== null" class="workflowLineProcessDate"
+                    <div *ngIf="!functions.empty(diffusion.process_date)" class="workflowLineProcessDate"
                         title='{{diffusion.process_date | fullDate}}' color="accent">{{'lang.avisSent' | translate}} {{diffusion.process_date
                                                 | timeAgo : 'full'}}</div>
                 </div>
