@@ -81,6 +81,14 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $typist = $this->userRepository->getUserById((int)$resource['typist']);
 
+        $versions = AdrModel::getDocuments(
+            [
+                'select' => ['res_id as "resId"','version as relation'],
+                'where' => ['res_id = ?', 'type = ?'],
+                'data' => [$resId, 'PDF']
+            ]
+        );
+
         $document = (new Document())
             ->setFileName($resource['filename'] ?? '')
             ->setFileExtension($resource['format'] ?? '')
@@ -114,7 +122,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
             ->setTemplate($template)
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
-            ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false);
+            ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
+            ->setVersions($versions);
     }
 
     /**

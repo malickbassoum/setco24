@@ -1,5 +1,5 @@
+import { Attachment, DocumentVersionsInterface } from "@models/attachment.model";
 import { VisaCircuitActionObjectInterface } from "@models/actions.model";
-import { Attachment } from "@models/attachment.model";
 import { SignatureBookContentHeader, SignatureBookContentHeaderInterface } from "@models/signature-book.model";
 
 /**
@@ -25,7 +25,8 @@ export function mapAttachment(data: any): Attachment {
         externalDocumentId: data.externalDocumentId ?? null,
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
         signaturePositions: data.signaturePositions ?? [],
-        annotations: data.annotations ?? null
+        annotations: data.annotations ?? null,
+        versions:  sortVersionsByRelation(data.versions ?? [])
     });
 }
 
@@ -42,6 +43,10 @@ export function mapFileInfo(data: { creationDate: string, user: { id: number, la
         format: data.format,
         version: data.version
     });
+}
+
+export function sortVersionsByRelation(versions: DocumentVersionsInterface[]): DocumentVersionsInterface[] {
+    return versions.sort((a, b) => a.relation - b.relation);
 }
 
 /**

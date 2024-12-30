@@ -55,10 +55,11 @@
                                 <app-maarch-sb-stamps [userId]="userId" (stampsLoaded)="defaultUserStamp = $event"></app-maarch-sb-stamps>
                             </mat-drawer>
                             <mat-drawer-content style="display: flex; flex-direction: column; overflow-x: hidden;">
-                                <app-maarch-sb-content *ngIf="!loadingDocsToSign"
+                                <app-maarch-sb-content *ngIf="!loadingDocsToSign" #signatureBookContent
                                     position="right"
                                     style="display: contents;"
                                     [userId]="userId"
+                                    (fetchVersions)="initDocuments($event)"
                                 ></app-maarch-sb-content>
                                 <app-maarch-sb-actions
                                     #actionsList

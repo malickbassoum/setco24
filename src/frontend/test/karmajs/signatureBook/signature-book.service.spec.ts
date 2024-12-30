@@ -9,6 +9,7 @@ import * as langFrJson from "@langs/lang-fr.json";
 import { FiltersListService } from "@service/filtersList.service";
 import { FoldersService } from "@appRoot/folder/folders.service";
 import { DatePipe } from "@angular/common";
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -38,7 +39,13 @@ const resMock = {
             "originalFormat": "pdf",
             "version": 2,
             "creationDate": "2024-06-28T17:27:16+02:00",
-            "modificationDate": "2024-06-28T17:27:16+02:00"
+            "modificationDate": "2024-06-28T17:27:16+02:00",
+            "versions": [
+                {
+                    resId: 222,
+                    relation: 1
+                }
+            ]
         },
         {
             "resId": 100,
@@ -60,7 +67,8 @@ const resMock = {
             "originalFormat": "pdf",
             "version": 1,
             "creationDate": "2024-06-28T17:13:23+02:00",
-            "modificationDate": "2024-06-28T17:34:00+02:00"
+            "modificationDate": "2024-06-28T17:34:00+02:00",
+            "versions": []
         }
     ],
     "resourcesAttached": [],
@@ -76,6 +84,7 @@ describe('SignatureBook Service', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [
+                BrowserAnimationsModule,
                 SharedModule,
                 TranslateModule,
                 HttpClientTestingModule,

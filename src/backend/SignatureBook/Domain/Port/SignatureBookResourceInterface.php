@@ -42,4 +42,5 @@ interface SignatureBookResourceInterface
     public function getVersion(): int;
     public function getCreationDate(): string;
     public function getModificationDate(): string;
+    public function getVersions(): array;
 }

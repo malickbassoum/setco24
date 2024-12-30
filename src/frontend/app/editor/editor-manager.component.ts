@@ -14,6 +14,8 @@ import {
 } from "@models/editor-manager.model";
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { FunctionsService } from '@service/functions.service';
 
 
 @Component({
@@ -28,6 +30,7 @@ export class EditorManagerComponent implements OnInit {
 
     @Input() resId: number;
     @Input() isAttachment: boolean = false;
+    @Input() createVersion: { enabled: boolean, default: boolean } = null;
 
     @Output() metaDataLoaded: EventEmitter<string> = new EventEmitter<string>();
     @Output() fileSaved: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -48,13 +51,17 @@ export class EditorManagerComponent implements OnInit {
 
     modified: boolean = false;
 
+    encodedFile: string = '';
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
         public headerService: HeaderService,
         public dialog: MatDialog,
+        public functions: FunctionsService,
         private notificationService: NotificationService,
         private authService: AuthService,
+        private signatureBookService: SignatureBookService
     ) { }
 
     async ngOnInit(): Promise<void> {
@@ -141,17 +148,26 @@ export class EditorManagerComponent implements OnInit {
     }
 
     saveFile(): void {
+        this.encodedFile = '';
         this.processing = true;
+        const isNewVersion: boolean = this.createVersion?.enabled ? this.createVersion?.default : false;
         this.editorComp?.getFile().pipe(
             take(1),
             map((data: any) => {
+                this.encodedFile = data.content;
                 return {
-                    encodedFile: data.content,
+                    encodedFile: this.encodedFile,
                     format: data.format,
                     resId: this.resId
                 };
             }),
-            exhaustMap((data) => this.http.put(`../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}?onlyDocument=true`, data)),
+            exhaustMap((data) => {
+                if (this.resId !== null && ((this.isAttachment && !isNewVersion) || (!this.isAttachment))) {
+                    const type: string = this.isAttachment ? 'attachments' : 'resources';
+                    return this.http.put(`../rest/${type}/${this.resId}?onlyDocument=true`, data);
+                }
+                return of(null);
+            }),
             tap(() => {
                 this.fileSaved.emit(true);
             }),
