@@ -335,6 +335,7 @@ export class SignatureBookService {
                 attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
                 attachmentData['encodedFile'] = encodedFile
                 attachmentData['relation'] = attachmentData['relation'] + 1;
+                delete attachmentData['resId'];
                 this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
                     tap((data: { id: number }) => {
                         resolve(data.id);

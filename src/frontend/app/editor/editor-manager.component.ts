@@ -160,7 +160,12 @@ export class EditorManagerComponent implements OnInit {
                     resId: this.resId
                 };
             }),
-            exhaustMap((data) => this.http.put(`../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}?onlyDocument=true`, data)),
+            exhaustMap((data) => {
+                if (!this.isAttachment && this.resId !== null) {
+                    return this.http.put(`../rest/resources/${this.resId}?onlyDocument=true`, data);
+                }
+                return of(null);
+            }),
             tap(() => {
                 this.fileSaved.emit(true);
             }),

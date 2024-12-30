@@ -121,14 +121,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     }
 
-    async initDocToSign(isDocEdited: boolean = false): Promise<void> {
+    async initDocToSign(isDocEdited: boolean = false, resId: number = null): Promise<void> {
         this.documentData = this.signatureBookService.selectedDocToSign.attachment;
         const stamps: StampInterface[] = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId)?.stamps ?? [];
         const documentContentWithAnnotations: Blob = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).fileContentWithAnnotations;
         if (!this.functionsService.empty(documentContentWithAnnotations) && !isDocEdited) {
             this.documentContent = documentContentWithAnnotations;
         } else {
-            await this.loadContent();
+            await this.loadContent(resId);
         }
 
         if (this.pluginInstance) {
@@ -235,11 +235,15 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         }
     }
 
-    loadContent(): Promise<boolean> {
+    loadContent(resId: number = null): Promise<boolean> {
+        let resourceUrn: string = this.documentData.resourceUrn;
+        if (resId !== null) {
+            resourceUrn = `rest/attachments/${resId}/content`
+        }
         this.documentContent = null;
         return new Promise((resolve) => {
             this.subscriptionDocument = this.http
-                .get(`../${this.documentData.resourceUrn}?watermark=false`, { responseType: 'blob' })
+                .get(`../${resourceUrn}?watermark=false`, { responseType: 'blob' })
                 .pipe(
                     tap((data: Blob) => {
                         this.documentContent = data;
@@ -291,13 +295,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     await this.initDocToSign(true).then(async () => {
                         this.loading = true;
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
-                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then((resId: number) => {
+                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then(async (resId: number) => {
                                 this.fetchVersions.emit('fetchVersions');
-                                setTimeout(() => {
-                                    this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
-                                    this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
-                                    this.documentData.fileInformation.version++;
-                                }, 50);
+                                this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
+                                this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
+                                this.documentData.fileInformation.version++;
+                                await this.initDocToSign(true, resId);
                             }).catch((err: any) => {
                                 this.notificationService.handleSoftErrors(err);
                                 this.loading = false;
