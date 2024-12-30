@@ -14,6 +14,7 @@ import { BasketGroupListActionInterface } from "@appRoot/administration/basket/l
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
+import { VisaCircuitActionObjectInterface } from "@models/actions.model";
 
 @Injectable({
     providedIn: 'root'
@@ -323,5 +324,44 @@ export class SignatureBookService {
                 })
             ).subscribe();
         });
+    }
+
+    /**
+     * Formats the input data for sending in a visa circuit action.
+     *
+     * @param {Attachment[]} data - An array of items to be formatted. Each item should represent a document or attachment.
+     * @returns {Promise<VisaCircuitActionObjectInterface>} A promise that resolves to an object where:
+     *   - Keys are the main document resource IDs (resIdMaster or resId)
+     *   - Values are arrays of formatted items associated with that main document
+     *
+     * @description
+     * This method processes the input data array and organizes it by main document ID.
+     * It also handles the conversion of file content with annotations to base64 format.
+     *
+     * The resulting structure is suitable for visa circuit actions, where multiple
+     * items (like attachments) may be associated with a single main document.
+     */
+    async formatDataToSend(data: any[]): Promise<VisaCircuitActionObjectInterface> {
+
+        const formatedData: VisaCircuitActionObjectInterface = {} as VisaCircuitActionObjectInterface;
+
+        for (const item of data) {
+            const mainDocResId: number = item.resIdMaster ?? item.resId;
+            if (this.functions.empty(formatedData[mainDocResId])) {
+                formatedData[mainDocResId] = [];
+            }
+
+            if (!this.functions.empty(item?.fileContentWithAnnotations)) {
+                const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
+                item.fileContentWithAnnotations = base64.split(',')[1];
+            }
+            formatedData[mainDocResId].push(item);
+        }
+
+        return formatedData;
+    }
+
+    getDocsToSign(): Attachment[] {
+        return this.selectedResources.length === 0 ? this.docsToSign : this.getAllDocsToSign();
     }
 }
