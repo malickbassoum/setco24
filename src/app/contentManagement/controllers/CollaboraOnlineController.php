@@ -690,7 +690,12 @@ class CollaboraOnlineController
                 return ['code' => 400, 'errors' => 'Template is not for resource creation'];
             }
             $document['filename'] = $document['template_file_name'];
-            $document['docserver_id'] = 'TEMPLATES';
+
+            $docserver = DocserverModel::getCurrentDocserver(
+                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+            );
+
+            $document['docserver_id'] = $docserver['docserver_id'];
             $document['path'] = $document['template_path'];
 
             $document['modification_date'] = new DateTime('now');
