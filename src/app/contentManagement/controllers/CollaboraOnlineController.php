@@ -651,7 +651,13 @@ class CollaboraOnlineController
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
                 [
-                    'select' => ['template_file_name', 'template_target', 'template_path', 'template_file_name', 'docserver_id'],
+                    'select' => [
+                        'template_file_name',
+                        'template_target',
+                        'template_path',
+                        'template_file_name',
+                        'docserver_id'
+                    ],
                     'id'     => $args['id']
                 ]
             );
