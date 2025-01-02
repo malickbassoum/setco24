@@ -206,7 +206,21 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         private authService: AuthService,
         private localStorage: LocalStorageService
     ) {
-        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.js';
+        /**
+         * The `pdf.worker.min.mjs` file is used instead of `pdf.worker.min.js` starting from
+         * version 4.x of `pdfjs-dist` to align with modern JavaScript module standards.
+         *
+         * The `.mjs` extension indicates that this file is an ES (ECMAScript) module,
+         * which is necessary for environments that support modules like modern browsers
+         * or bundlers like Webpack.
+         *
+         * Using `.mjs` allows `pdfjs-dist` to take advantage of native module loading,
+         * providing better optimization and compatibility with JavaScript’s module system.
+         *
+         * It is important to configure the `workerSrc` path to point to this `.mjs` file
+         * in projects using `pdfjs-dist` version 4.x and above.
+        **/
+        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.mjs';
     }
 
     ngOnInit() {
