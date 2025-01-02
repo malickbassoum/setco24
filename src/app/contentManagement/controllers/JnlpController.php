@@ -262,11 +262,8 @@ class JnlpController
 
                 $pathToCopy = $queryParams['objectId'];
             } elseif ($queryParams['objectType'] == 'templateModification') {
-                $docserver = DocserverModel::getCurrentDocserver(
-                    ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-                );
                 $template = TemplateModel::getById(
-                    ['id' => $queryParams['objectId'], 'select' => ['template_path', 'template_file_name']]
+                    ['id' => $queryParams['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
                 );
                 if (empty($template)) {
                     $xmlResponse = JnlpController::generateResponse(
@@ -275,6 +272,10 @@ class JnlpController
                     $response->write($xmlResponse);
                     return $response->withHeader('Content-Type', 'application/xml');
                 }
+
+                $docserver = DocserverModel::getByDocserverId(
+                    ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+                );
 
                 $pathToCopy = $docserver['path_template'] .
                     str_replace(
@@ -288,11 +289,8 @@ class JnlpController
                 $queryParams['objectType'] == 'resourceCreation' ||
                 $queryParams['objectType'] == 'attachmentCreation'
             ) {
-                $docserver = DocserverModel::getCurrentDocserver(
-                    ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-                );
                 $template = TemplateModel::getById(
-                    ['id' => $queryParams['objectId'], 'select' => ['template_path', 'template_file_name']]
+                    ['id' => $queryParams['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
                 );
                 if (empty($template)) {
                     $xmlResponse = JnlpController::generateResponse(
@@ -301,6 +299,10 @@ class JnlpController
                     $response->write($xmlResponse);
                     return $response->withHeader('Content-Type', 'application/xml');
                 }
+
+                $docserver = DocserverModel::getByDocserverId(
+                    ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+                );
 
                 $pathToCopy = $docserver['path_template'] .
                     str_replace(

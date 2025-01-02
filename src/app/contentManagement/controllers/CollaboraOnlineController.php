@@ -651,7 +651,7 @@ class CollaboraOnlineController
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
                 [
-                    'select' => ['template_file_name', 'template_target', 'template_path', 'template_file_name'],
+                    'select' => ['template_file_name', 'template_target', 'template_path', 'template_file_name', 'docserver_id'],
                     'id'     => $args['id']
                 ]
             );
@@ -691,11 +691,6 @@ class CollaboraOnlineController
             }
             $document['filename'] = $document['template_file_name'];
 
-            $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-            );
-
-            $document['docserver_id'] = $docserver['docserver_id'];
             $document['path'] = $document['template_path'];
 
             $document['modification_date'] = new DateTime('now');

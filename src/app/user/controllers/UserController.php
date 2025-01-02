@@ -2453,19 +2453,22 @@ class UserController
                 'templates.template_file_name',
                 'templates.template_path',
                 'templates.template_target',
-                'templates.template_attachment_type'
+                'templates.template_attachment_type',
+                'templates.docserver_id'
             ],
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['templates.template_label']
         ]);
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-        );
         foreach ($templates as $key => $template) {
             $explodeFile = explode('.', $template['template_file_name']);
             $ext = $explodeFile[count($explodeFile) - 1];
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
+
             $exists = is_file(
                 $docserver['path_template'] . str_replace(
                     '#',
