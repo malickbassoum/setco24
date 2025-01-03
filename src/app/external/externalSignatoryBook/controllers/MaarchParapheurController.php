@@ -1442,7 +1442,7 @@ class MaarchParapheurController
 
             if (!empty($externalId['maarchParapheur'])) {
                 $userSignatures = UserSignatureModel::get([
-                    'select' => ['signature_path', 'signature_file_name', 'id'],
+                    'select' => ['signature_path', 'signature_file_name', 'id', 'docserver_id'],
                     'where'  => ['user_serial_id = ?'],
                     'data'   => [$aArgs['id']]
                 ]);
@@ -1450,18 +1450,18 @@ class MaarchParapheurController
                     return $response->withStatus(400)->withJson(['errors' => 'User has no signature']);
                 }
 
-                $docserver = DocserverModel::getCurrentDocserver(
-                    ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-                );
-                if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
-                    return $response->withStatus(400)->withJson(
-                        ['errors' => 'Path for signature docserver does not exists']
-                    );
-                }
-
                 $signatures = [];
                 $signaturesId = [];
                 foreach ($userSignatures as $value) {
+                    $docserver = DocserverModel::getByDocserverId(
+                        ['docserverId' => $value['docserver_id'], 'select' => ['path_template']]
+                    );
+                    if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
+                        return $response->withStatus(400)->withJson(
+                            ['errors' => 'Path for signature docserver does not exists']
+                        );
+                    }
+
                     $pathToSignature = $docserver['path_template'] . str_replace(
                         '#',
                         '/',

@@ -72,17 +72,21 @@ abstract class UserSignatureModelAbstract
 
     public static function create(array $aArgs)
     {
-        ValidatorModel::notEmpty($aArgs, ['userSerialId', 'signatureLabel', 'signaturePath', 'signatureFileName']);
-        ValidatorModel::stringType($aArgs, ['signatureLabel', 'signaturePath', 'signatureFileName']);
+        ValidatorModel::notEmpty(
+            $aArgs,
+            ['userSerialId', 'signatureLabel', 'signaturePath', 'signatureFileName', 'docserver_id']
+        );
+        ValidatorModel::stringType($aArgs, ['signatureLabel', 'signaturePath', 'signatureFileName', 'docserver_id']);
         ValidatorModel::intVal($aArgs, ['userSerialId']);
 
         DatabaseModel::insert([
             'table'         => 'user_signatures',
             'columnsValues' => [
-                'user_serial_id'        => $aArgs['userSerialId'],
-                'signature_label'       => $aArgs['signatureLabel'],
-                'signature_path'        => $aArgs['signaturePath'],
-                'signature_file_name'   => $aArgs['signatureFileName']
+                'user_serial_id'      => $aArgs['userSerialId'],
+                'signature_label'     => $aArgs['signatureLabel'],
+                'signature_path'      => $aArgs['signaturePath'],
+                'signature_file_name' => $aArgs['signatureFileName'],
+                'docserver_id'        => $aArgs['docserver_id']
             ]
         ]);
 
