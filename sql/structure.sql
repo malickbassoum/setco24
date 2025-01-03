@@ -999,6 +999,7 @@ CREATE TABLE user_signatures
   signature_path character varying(255) DEFAULT NULL::character varying,
   signature_file_name character varying(255) DEFAULT NULL::character varying,
   fingerprint character varying(255) DEFAULT NULL::character varying,
+  docserver_id character varying(255) DEFAULT NULL::character varying,
   CONSTRAINT user_signatures_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
