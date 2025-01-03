@@ -1061,7 +1061,7 @@ class ContactController
                 ($civilities[$args['civility']]['label'] ?? '') . ' ' . $args['fullName']
             ) > $args['strMaxLength']
         ) {
-            $args['civility'] = $civilities[$args['civility']]['abbreviation'] ?? null;
+            $args['civility'] = $civilities[$args['civility']]['abbreviation'];
         } else {
             $args['civility'] = $civilities[$args['civility']]['label'] ?? null;
         }
