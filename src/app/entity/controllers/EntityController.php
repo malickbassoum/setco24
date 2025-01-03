@@ -557,7 +557,7 @@ class EntityController
             if (!empty($control['errors'])) {
                 return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
             }
-            $entities['deleted'] = $control['deleted'];
+            $entities['deleted'] = $control['deleted'] ?? null;
         }
 
         $templateLists = ListTemplateModel::get(
@@ -641,7 +641,7 @@ class EntityController
             if (!empty($control['errors'])) {
                 return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
             }
-            $entities['deleted'] = $control['deleted'];
+            $entities['deleted'] = $control['deleted'] ?? null;
         }
 
         //Documents
