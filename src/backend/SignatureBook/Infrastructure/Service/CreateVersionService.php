@@ -118,7 +118,7 @@ class CreateVersionService implements CreateVersionServiceInterface
         $setValues = [];
         $setValues['external_state'] = json_encode($attachment->getExternalState());
 
-        if (!empty($attachment->getExternalState())) {
+        if (!empty($attachment->getExternalDocumentId())) {
             $externalId = [
                 'internalParapheur' => $attachment->getExternalDocumentId()
             ];
