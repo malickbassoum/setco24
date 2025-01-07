@@ -641,7 +641,9 @@ class ListTemplateController
             );
             foreach ($listTemplates as $listTemplate) {
                 $entity = EntityModel::getById(['select' => ['short_label'], 'id' => $listTemplate['entity_id']]);
-                $roles[$key]['usedIn'][] = $entity['short_label'];
+                if (!empty($entity)) {
+                    $roles[$key]['usedIn'][] = $entity['short_label'];
+                }
             }
         }
 
