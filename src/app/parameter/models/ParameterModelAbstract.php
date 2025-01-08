@@ -65,7 +65,7 @@ abstract class ParameterModelAbstract
     /**
      * @throws Exception
      */
-    public static function create(array $aArgs): true
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::stringType($aArgs, ['id', 'description', 'param_value_string']);
@@ -88,7 +88,7 @@ abstract class ParameterModelAbstract
     /**
      * @throws Exception
      */
-    public static function update(array $aArgs): true
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::stringType($aArgs, ['id', 'description', 'param_value_string']);
@@ -112,7 +112,7 @@ abstract class ParameterModelAbstract
     /**
      * @throws Exception
      */
-    public static function delete(array $aArgs): true
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::stringType($aArgs, ['id']);
