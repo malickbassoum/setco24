@@ -271,7 +271,7 @@ class ParameterController
             $body['id'] = $args['id'];
             ParameterModel::update($body);
             if (str_contains($body['id'], 'chrono_')) {
-                if (Validator::notEmpty()->intVal()->validate($body['param_value_int'])) {
+                if (!Validator::notEmpty()->intVal()->validate($body['param_value_int'])) {
                     return $response->withStatus(400)->withJson(['errors' => _PARAMETER_VALUE_INT_FOR_CHRONO]);
                 }
                 DatabaseModel::updateSequence(['id' => $body['id'] . '_seq', 'value' => $body['param_value_int']]);
