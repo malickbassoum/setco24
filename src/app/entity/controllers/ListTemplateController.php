@@ -35,8 +35,8 @@ use BroadcastList\models\BroadcastListRoleModel;
 class ListTemplateController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function get(Request $request, Response $response): Response
@@ -50,9 +50,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -139,8 +139,8 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -270,9 +270,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -352,9 +352,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -415,9 +415,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -536,9 +536,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -592,9 +592,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -651,10 +651,11 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function updateTypeRoles(Request $request, Response $response, array $aArgs): Response
     {
@@ -719,9 +720,10 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getRoles(Request $request, Response $response): Response
     {
@@ -801,8 +803,8 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      */
     public function getAvailableCircuits(Request $request, Response $response): Response
@@ -833,9 +835,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -920,7 +922,7 @@ class ListTemplateController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string[]|true
      * @throws Exception
      */
