@@ -16,6 +16,7 @@
 
 namespace Parameter\controllers;
 
+use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Parameter\models\ParameterModel;
@@ -27,7 +28,10 @@ use SrcCore\models\DatabaseModel;
 
 class ParameterController
 {
-    public function get(Request $request, Response $response)
+    /**
+     * @throws Exception
+     */
+    public function get(Request $request, Response $response): Response
     {
         $where = [];
         $data = [];
@@ -73,6 +77,9 @@ class ParameterController
         return $response->withJson(['parameters' => $parameters]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getById(Request $request, Response $response, array $aArgs)
     {
         if (
@@ -104,6 +111,9 @@ class ParameterController
         return $response->withJson(['parameter' => $parameter]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function create(Request $request, Response $response)
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
@@ -126,7 +136,7 @@ class ParameterController
         }
 
         ParameterModel::create($data);
-        if (strpos($data['id'], 'chrono_') !== false) {
+        if (str_contains($data['id'], 'chrono_')) {
             if (Validator::notEmpty()->intVal()->validate($data['param_value_int'])) {
                 return $response->withStatus(400)->withJson(['errors' => _PARAMETER_VALUE_INT_FOR_CHRONO]);
             }
@@ -144,6 +154,9 @@ class ParameterController
         return $response->withJson(['success' => 'success']);
     }
 
+    /**
+     * @throws Exception
+     */
     public function update(Request $request, Response $response, array $args)
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
@@ -163,7 +176,7 @@ class ParameterController
                 mkdir("custom/{$customId}/img", 0755, true);
             }
             if ($args['id'] == 'logo') {
-                if (strpos($body['image'], 'data:image/svg+xml;base64,') === false) {
+                if (!str_contains($body['image'], 'data:image/svg+xml;base64,')) {
                     return $response->withStatus(400)->withJson(['errors' => 'Body image is not a base64 image']);
                 }
                 $tmpFileName = $tmpPath . 'parameter_logo_' . rand() . '_file.svg';
@@ -177,7 +190,7 @@ class ParameterController
                 }
                 copy($tmpFileName, "custom/{$customId}/img/logo.svg");
             } elseif ($args['id'] == 'bodyImage') {
-                if (strpos($body['image'], 'data:image/jpeg;base64,') === false) {
+                if (!str_contains($body['image'], 'data:image/jpeg;base64,')) {
                     if (!is_file("dist/{$body['image']}")) {
                         return $response->withStatus(400)->withJson(['errors' => 'Body image does not exist']);
                     }
@@ -243,7 +256,7 @@ class ParameterController
                     return $response->withStatus(400)->withJson(['errors' => 'Parameter not found']);
                 }
                 ParameterModel::create(['id' => $args['id']]);
-                if (strpos($args['id'], 'chrono_') !== false) {
+                if (str_contains($args['id'], 'chrono_')) {
                     DatabaseModel::createSequence(['id' => $args['id'] . '_seq']);
                 }
             }
@@ -257,7 +270,7 @@ class ParameterController
 
             $body['id'] = $args['id'];
             ParameterModel::update($body);
-            if (strpos($body['id'], 'chrono_') !== false) {
+            if (str_contains($body['id'], 'chrono_')) {
                 if (Validator::notEmpty()->intVal()->validate($body['param_value_int'])) {
                     return $response->withStatus(400)->withJson(['errors' => _PARAMETER_VALUE_INT_FOR_CHRONO]);
                 }
@@ -277,6 +290,9 @@ class ParameterController
         return $response->withStatus(204);
     }
 
+    /**
+     * @throws Exception
+     */
     public function delete(Request $request, Response $response, array $aArgs)
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
@@ -284,7 +300,7 @@ class ParameterController
         }
 
         ParameterModel::delete(['id' => $aArgs['id']]);
-        if (strpos($aArgs['id'], 'chrono_') !== false) {
+        if (str_contains($aArgs['id'], 'chrono_')) {
             DatabaseModel::deleteSequence(['id' => $aArgs['id'] . '_seq']);
         }
         HistoryController::add([
