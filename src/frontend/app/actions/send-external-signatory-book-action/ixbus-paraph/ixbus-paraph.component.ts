@@ -87,7 +87,7 @@ export class IxbusParaphComponent implements OnInit {
                 }));
                 this.selectNature.setValue(this.natures[0].id);
                 this.ixbusDatas.nature = this.selectNature.value;
-                this.changeModel(this.selectNature.value);
+                await this.changeModel(this.selectNature.value);
             }
 
             if (this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`) !== null) {

@@ -4,7 +4,6 @@ import { catchError, of, tap } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MaarchParapheurService } from './maarch-parapheur.service';
 import { FastParapheurService } from './fast-parapheur.service';
-import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
@@ -17,7 +16,6 @@ export class ExternalSignatoryBookManagerService {
     serviceInjected: MaarchParapheurService | FastParapheurService;
     signatoryBookEnabled: string = '';
     currentWorkflow: UserWorkflow[] = null;
-    dataToPersist = null;
 
     private componentStates = new Map<string, any>();
 
@@ -25,7 +23,6 @@ export class ExternalSignatoryBookManagerService {
         private injector: Injector,
         private http: HttpClient,
         private notifications: NotificationService,
-        private translate: TranslateService,
         private authService: AuthService,
         private functions: FunctionsService
     ) {
