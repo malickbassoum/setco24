@@ -180,6 +180,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                         this.signatureBookService.docsToSign[index].stamps = docWithStamp.stamps;
                         this.pluginInstance.loadStamps(docWithStamp.stamps);
                     }
+
+                    setTimeout(() => {
+                        this.actionsService.emitActionWithData({
+                            id: 'documentLoaded',
+                            data: {}
+                        });
+                    }, 0);
                 }
             })
         ).subscribe();
@@ -214,6 +221,10 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notificationService.handleSoftErrors(err);
+                        this.actionsService.emitActionWithData({
+                            id: 'documentLoaded',
+                            data: {}
+                        });
                         return of(false);
                     })
                 )
