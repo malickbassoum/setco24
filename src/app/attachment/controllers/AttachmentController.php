@@ -549,6 +549,7 @@ class AttachmentController
             }
 
             $attachments[$key]['external_state'] = json_decode($attachment['external_state'], true);
+            $attachments[$key]['external_id'] = json_decode($attachment['external_id'], true);
 
             if ($attachment['status'] == 'SIGN') {
                 $signedResponse = AttachmentModel::get([
