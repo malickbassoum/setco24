@@ -17,6 +17,9 @@ export class ExternalSignatoryBookManagerService {
     serviceInjected: MaarchParapheurService | FastParapheurService;
     signatoryBookEnabled: string = '';
     currentWorkflow: UserWorkflow[] = null;
+    dataToPersist = null;
+
+    private componentStates = new Map<string, any>();
 
     constructor(
         private injector: Injector,
@@ -219,5 +222,17 @@ export class ExternalSignatoryBookManagerService {
 
     canAddDateBlock(): boolean {
         return this.serviceInjected.canAddDateBlock;
+    }
+
+    saveComponentState(componentId: string, state: any): void {
+        this.componentStates.set(componentId, { ...state });
+    }
+
+    getComponentState(componentId: string): any | null {
+        return this.componentStates.get(componentId) || null;
+    }
+
+    clearComponentState(componentId: string): void {
+        this.componentStates.delete(componentId);
     }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
@@ -8,13 +8,14 @@ import { catchError, tap } from 'rxjs/operators';
 import { NotificationService } from '@service/notification/notification.service';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
+import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 
 @Component({
     selector: 'app-ixbus-paraph',
     templateUrl: 'ixbus-paraph.component.html',
     styleUrls: ['ixbus-paraph.component.scss'],
 })
-export class IxbusParaphComponent implements OnInit {
+export class IxbusParaphComponent implements OnInit, OnDestroy {
 
     @Input() additionalsInfos: any;
     @Input() externalSignatoryBookDatas: any;
@@ -63,28 +64,40 @@ export class IxbusParaphComponent implements OnInit {
         public headerService: HeaderService,
         public functions: FunctionsService,
         private localStorage: LocalStorageService,
-        private notifications: NotificationService
+        private notifications: NotificationService,
+        private externalSignatureBookService: ExternalSignatoryBookManagerService
     ) { }
 
     async ngOnInit(): Promise<void> {
-        if (!this.functions.empty(this.additionalsInfos.ixbus?.instances)) {
-            this.instances = this.additionalsInfos.ixbus.instances
-            this.selectInstance.setValue(this.instances[0].id);
-            this.ixbusDatas.instanceId = this.selectInstance.value
-            await this.getNaturesByInstance(this.selectInstance.value);
-        } else if (!this.functions.empty(this.additionalsInfos.ixbus?.natures)) {
-            this.natures = this.additionalsInfos.ixbus.natures.map((element: { identifiant: string, nom: string }) => ({
-                id: element.identifiant,
-                label: element.nom
-            }));
-            this.selectNature.setValue(this.natures[0].id);
-            this.ixbusDatas.nature = this.selectNature.value;
-            this.changeModel(this.selectNature.value);
-        }
+        const savedState = this.externalSignatureBookService.getComponentState('IxbusParaphComponent');
+        if (savedState) {
+            this.loading = true;
+            Object.assign(this, savedState);
+            this.loading = false;
+        } else {
+            if (!this.functions.empty(this.additionalsInfos.ixbus?.instances)) {
+                this.instances = this.additionalsInfos.ixbus.instances
+                this.selectInstance.setValue(this.instances[0].id);
+                this.ixbusDatas.instanceId = this.selectInstance.value
+                await this.getNaturesByInstance(this.selectInstance.value);
+            } else if (!this.functions.empty(this.additionalsInfos.ixbus?.natures)) {
+                this.natures = this.additionalsInfos.ixbus.natures.map((element: { identifiant: string, nom: string }) => ({
+                    id: element.identifiant,
+                    label: element.nom
+                }));
+                this.selectNature.setValue(this.natures[0].id);
+                this.ixbusDatas.nature = this.selectNature.value;
+                this.changeModel(this.selectNature.value);
+            }
 
-        if (this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`) !== null) {
-            this.ixbusDatas.signatureMode = this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`);
+            if (this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`) !== null) {
+                this.ixbusDatas.signatureMode = this.localStorage.get(`ixBusSignatureMode_${this.headerService.user.id}`);
+            }
         }
+    }
+
+    ngOnDestroy(): void {
+        this.externalSignatureBookService.clearComponentState('IxbusParaphComponent');
     }
 
     changeModel(natureId: string): Promise<boolean> {
@@ -111,6 +124,7 @@ export class IxbusParaphComponent implements OnInit {
                             label: `${user.prenom} ${user.nom}`
                         }));
                     }
+                    this.persistDatas();
                     this.loading = false;
                     resolve(true);
                 }),
@@ -172,5 +186,9 @@ export class IxbusParaphComponent implements OnInit {
                 })
             ).subscribe();
         });
+    }
+
+    persistDatas(): void {
+        this.externalSignatureBookService.saveComponentState('IxbusParaphComponent', this);
     }
 }
