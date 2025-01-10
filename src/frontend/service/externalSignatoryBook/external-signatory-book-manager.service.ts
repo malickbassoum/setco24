@@ -8,6 +8,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
+import { UserWorkflow } from '@models/user-workflow.model';
 @Injectable()
 
 export class ExternalSignatoryBookManagerService {
@@ -15,6 +16,7 @@ export class ExternalSignatoryBookManagerService {
     allowedSignatoryBook: string[] = ['maarchParapheur', 'fastParapheur'];
     serviceInjected: MaarchParapheurService | FastParapheurService;
     signatoryBookEnabled: string = '';
+    currentWorkflow: UserWorkflow[] = null;
 
     constructor(
         private injector: Injector,
