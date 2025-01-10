@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
@@ -15,7 +15,7 @@ import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryB
     templateUrl: 'ixbus-paraph.component.html',
     styleUrls: ['ixbus-paraph.component.scss'],
 })
-export class IxbusParaphComponent implements OnInit, OnDestroy {
+export class IxbusParaphComponent implements OnInit {
 
     @Input() additionalsInfos: any;
     @Input() externalSignatoryBookDatas: any;
@@ -96,9 +96,6 @@ export class IxbusParaphComponent implements OnInit, OnDestroy {
         }
     }
 
-    ngOnDestroy(): void {
-        this.externalSignatureBookService.clearComponentState('IxbusParaphComponent');
-    }
 
     changeModel(natureId: string): Promise<boolean> {
         this.loading = true;
