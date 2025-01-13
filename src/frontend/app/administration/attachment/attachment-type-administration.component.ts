@@ -27,7 +27,7 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         visible: new UntypedFormControl({ value: true, disabled: false }),
         chrono: new UntypedFormControl({ value: true, disabled: false }),
         emailLink: new UntypedFormControl({ value: false, disabled: false }),
-        signable: new UntypedFormControl({ value: false, disabled: false }),
+        signable: new UntypedFormControl({ value: false, disabled: true }),
         icon: new UntypedFormControl({ value: '', disabled: false }),
         versionEnabled: new UntypedFormControl({ value: false, disabled: false }),
         newVersionDefault: new UntypedFormControl({ value: false, disabled: false }),
