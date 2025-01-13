@@ -27,11 +27,11 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         visible: new UntypedFormControl({ value: true, disabled: false }),
         chrono: new UntypedFormControl({ value: true, disabled: false }),
         emailLink: new UntypedFormControl({ value: false, disabled: false }),
-        signable: new UntypedFormControl({ value: false, disabled: true }),
+        signable: new UntypedFormControl({ value: false, disabled: false }),
         icon: new UntypedFormControl({ value: '', disabled: false }),
         versionEnabled: new UntypedFormControl({ value: false, disabled: false }),
         newVersionDefault: new UntypedFormControl({ value: false, disabled: false }),
-        signedByDefault: new UntypedFormControl({ value: false, disabled: true })
+        signedByDefault: new UntypedFormControl({ value: false, disabled: false })
     };
 
     unlistedAttachmentTypes: string[] = ['signed_response', 'summary_sheet', 'shipping_deposit_proof', 'shipping_acknowledgement_of_receipt'];
@@ -69,9 +69,13 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
                             if (key === 'typeId') {
                                 this.attachmentType[key].disable();
                             }
-                            if (key === 'visible' && this.attachmentType['typeId'].value === 'signed_response') {
-                                this.attachmentType[key].setValue(false);
-                                this.attachmentType[key].disable();
+                            if (this.attachmentType['typeId'].value === 'signed_response') {
+                                if (['visible', 'signedByDefault', 'signable'].indexOf(key) > -1) {
+                                    this.attachmentType[key].disable();
+                                    if (key === 'visible') {
+                                        this.attachmentType[key].setValue(false);
+                                    }
+                                }
                             }
                         });
                         this.headerService.setHeader(this.translate.instant('lang.attachmentTypeModification'), this.attachmentType.label.value);
