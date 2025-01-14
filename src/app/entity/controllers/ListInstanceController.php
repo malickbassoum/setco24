@@ -84,7 +84,7 @@ class ListInstanceController
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(['id' => $value['item_id']]);
                 $listInstances[$key]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(
                     ['id' => $value['item_id'], 'select' => ['entities.entity_label']]
-                )['entity_label'];
+                )['entity_label'] ?? '';
             }
         }
         $hasHistory = ListInstanceHistoryDetailModel::get([
