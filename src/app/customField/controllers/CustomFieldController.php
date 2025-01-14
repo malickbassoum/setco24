@@ -262,14 +262,14 @@ class CustomFieldController
         $newValues = [];
         if (empty($body['SQLMode'])) {
             if (in_array($field['type'], ['select', 'radio', 'checkbox'])) {
-                foreach ($body['values'] as $value) {
+                foreach ($body['values'] as $key => $value) {
                     if ($value['label'] != null) {
                         $newValues[] = $value['label'];
                     }
 
                     if (
-                        empty($values['table']) && !empty($values[$value['key']]) && !empty($value['label']) &&
-                        $value['label'] != $values[$value['key']]
+                        empty($values['table']) && !empty($values[$key]) && !empty($value['label']) &&
+                        $value['label'] != $values[$key]
                     ) {
                         ResModel::update([
                             'postSet' => [
