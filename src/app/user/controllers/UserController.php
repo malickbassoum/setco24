@@ -1536,7 +1536,7 @@ class UserController
         }
 
         $signatures = UserSignatureModel::get([
-            'select' => ['signature_path', 'signature_file_name'],
+            'select' => ['signature_path', 'signature_file_name', 'docserver_id'],
             'where'  => ['user_serial_id = ?', 'id = ?'],
             'data'   => [$aArgs['id'], $aArgs['signatureId']]
         ]);
@@ -1544,8 +1544,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signatures[0]['docserver_id'], 'select' => ['path_template']]
         );
         if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
             return [];
@@ -1640,6 +1640,7 @@ class UserController
             'signatureLabel'    => $data['label'],
             'signaturePath'     => $storeInfos['destination_dir'],
             'signatureFileName' => $storeInfos['file_destination_name'],
+            'docserver_id'      => $storeInfos['docserver_id']
         ]);
 
         return $response->withJson([
@@ -2469,19 +2470,22 @@ class UserController
                 'templates.template_file_name',
                 'templates.template_path',
                 'templates.template_target',
-                'templates.template_attachment_type'
+                'templates.template_attachment_type',
+                'templates.docserver_id'
             ],
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['templates.template_label']
         ]);
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-        );
         foreach ($templates as $key => $template) {
             $explodeFile = explode('.', $template['template_file_name']);
             $ext = $explodeFile[count($explodeFile) - 1];
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
+
             $exists = is_file(
                 $docserver['path_template'] . str_replace(
                     '#',

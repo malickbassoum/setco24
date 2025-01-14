@@ -623,7 +623,16 @@ class CollaboraOnlineController
 
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
-                ['select' => ['template_file_name', 'template_target', 'template_path'], 'id' => $args['id']]
+                [
+                    'select' => [
+                        'template_file_name',
+                        'template_target',
+                        'template_path',
+                        'template_file_name',
+                        'docserver_id'
+                    ],
+                    'id'     => $args['id']
+                ]
             );
             if (empty($document)) {
                 return ['code' => 400, 'errors' => 'Document does not exist'];
@@ -660,7 +669,7 @@ class CollaboraOnlineController
                 return ['code' => 400, 'errors' => 'Template is not for resource creation'];
             }
             $document['filename'] = $document['template_file_name'];
-            $document['docserver_id'] = 'TEMPLATES';
+
             $document['path'] = $document['template_path'];
 
             $document['modification_date'] = new DateTime('now');

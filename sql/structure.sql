@@ -739,6 +739,7 @@ CREATE TABLE templates
   template_comment character varying(255) DEFAULT NULL::character varying,
   template_content text,
   template_type character varying(32) NOT NULL DEFAULT 'HTML'::character varying,
+  docserver_id character varying(255),
   template_path character varying(255),
   template_file_name character varying(255),
   template_style character varying(255),
@@ -999,6 +1000,7 @@ CREATE TABLE user_signatures
   signature_path character varying(255) DEFAULT NULL::character varying,
   signature_file_name character varying(255) DEFAULT NULL::character varying,
   fingerprint character varying(255) DEFAULT NULL::character varying,
+  docserver_id character varying(255) DEFAULT NULL::character varying,
   CONSTRAINT user_signatures_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);

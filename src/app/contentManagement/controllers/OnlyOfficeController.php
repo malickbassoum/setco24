@@ -187,15 +187,17 @@ class OnlyOfficeController
                 return $response->withStatus(400)->withJson(['errors' => 'No content found']);
             }
         } elseif ($body['objectType'] == 'templateModification') {
-            $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-            );
             $template = TemplateModel::getById(
-                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name']]
+                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
             );
+
             if (empty($template)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Template does not exist']);
             }
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
 
             $path = $docserver['path_template'] . str_replace(
                 '#',
@@ -208,15 +210,17 @@ class OnlyOfficeController
             }
             $fileContent = file_get_contents($path);
         } elseif ($body['objectType'] == 'resourceCreation' || $body['objectType'] == 'attachmentCreation') {
-            $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-            );
             $template = TemplateModel::getById(
-                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name']]
+                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
             );
+
             if (empty($template)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Template does not exist']);
             }
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
 
             $path = $docserver['path_template'] . str_replace(
                 '#',
