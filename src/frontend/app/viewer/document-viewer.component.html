@@ -108,7 +108,7 @@
                         <mat-icon color="primary" class="fas fa-file-upload"></mat-icon>
                         <span style="white-space: pre-wrap;">{{'lang.uploadNewVersion' | translate}}</span>
                     </button>
-                    <button mat-menu-item *ngIf="(file.contentView !== undefined || base64 !== null) && resId != null && mode !== 'attachment' && externalId.signatureBookId && !functions.empty(externalSignatoryBook.signatoryBookEnabled)"
+                    <button mat-menu-item *ngIf="(file.contentView !== undefined || base64 !== null) && resId !== null && mode !== 'attachment' && externalId.signatureBookId && !functions.empty(externalSignatoryBook.signatoryBookEnabled)"
                         [disabled]="!externalSignatoryBook.canViewWorkflow()"
                         [title]="getTitle()"
                         (click)="openExternalSignatoryBookWorkflow()">
@@ -205,7 +205,7 @@
     (click)="saveTmpDocument()">
     <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
 </button>
-<button mat-raised-button 
+<button mat-raised-button
     *ngIf="(!isDocModified && mode === 'mainDocument' && resId !== null && !functions.empty(file.subinfos) && file.subinfos.signedDocVersions && this.headerService.user.id == file.signatoryId) && !hideTools && editMode" 
     color="warn"
     [title]="'lang.unsign' | translate" style="position: fixed;z-index: 1;bottom: 100px;right: 150px;"

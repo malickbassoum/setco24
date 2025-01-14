@@ -3,8 +3,8 @@ import { loadRemoteModule } from '@angular-architects/module-federation';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from './notification/notification.service';
 import { HeaderService } from "@service/header.service";
-import {catchError, tap} from "rxjs/operators";
-import {of} from "rxjs";
+import { catchError, tap } from "rxjs/operators";
+import { of } from "rxjs";
 
 export interface PluginConfigInterface {
     id: string;
