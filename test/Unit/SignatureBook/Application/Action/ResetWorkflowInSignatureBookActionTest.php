@@ -46,6 +46,8 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
     private SignatureBookLinkServiceMock $signatureBookLinkServiceMock;
     private ResetWorkflowInSignatureBookAction $resetWorkflowInSignatureBook;
 
+    private array $data = [];
+
     protected function setUp(): void
     {
         $this->environmentMock = new EnvironmentMock();
@@ -104,6 +106,17 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
             $this->attachmentRepositoryMock,
             $this->signatureBookLinkServiceMock
         );
+
+        $this->data = [
+            "100" => [
+                [
+                    "resId"                      => 100,
+                    "resIdMaster"                => 100,
+                    "isAttachment"               => false,
+                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                ]
+            ]
+        ];
     }
 
     /**
@@ -117,7 +130,7 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
     {
         $this->mainResourceRepositoryMock->mainResource = null;
         $this->expectExceptionObject(new ResourceDoesNotExistProblem());
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
     }
 
     /**
@@ -131,7 +144,7 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
     {
         $this->visaWorkflowRepositoryMock->isInWorkflow = false;
         $this->expectExceptionObject(new WorkflowHasEndedProblem());
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
     }
 
     /**
@@ -146,7 +159,7 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
         $this->visaWorkflowRepositoryMock->isInWorkflow = false;
         $this->visaWorkflowRepositoryMock->hasWorkflow = false;
         $this->expectExceptionObject(new NoWorkflowDefinedProblem());
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
     }
 
     /**
@@ -161,7 +174,7 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
         $this->environmentMock->isNewInternalParapheurEnabled = true;
         $this->signatureServiceConfigLoaderMock->isFileLoaded = false;
         $this->expectException(SignatureBookNoConfigFoundProblem::class);
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
     }
 
     /**
@@ -174,14 +187,14 @@ class ResetWorkflowInSignatureBookActionTest extends TestCase
     public function testGetSignatureServiceJsonConfig(): void
     {
         $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
         $this->assertNotEmpty($this->signatureBookWorkflowServiceMock->config);
     }
 
     public function testCanResetWorkflow(): void
     {
         $this->environmentMock->isNewInternalParapheurEnabled = true;
-        $this->resetWorkflowInSignatureBook->reset(100);
+        $this->resetWorkflowInSignatureBook->reset(100, $this->data);
         $this->assertTrue($this->visaWorkflowRepositoryMock->hasWorkflowResetForMainResource);
     }
 }

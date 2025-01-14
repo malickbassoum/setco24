@@ -15,7 +15,7 @@ import { PluginManagerService } from '@service/plugin-manager.service';
 import { AuthService } from '@service/auth.service';
 import { HeaderService } from '@service/header.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
-import { ContinueVisaCircuitDataToSendInterface, ContinueVisaCircuitObjectInterface } from "@models/actions.model";
+import { VisaCircuitActionDataToSendInterface, VisaCircuitActionObjectInterface } from "@models/actions.model";
 import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
 import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
@@ -228,9 +228,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.componentInstance
                 .open()
                 .pipe(
-                    tap((data: any) => {
+                    tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
-                            this.executeAction(realResSelected, this.formatDataToSend(data));
+                            this.executeAction(realResSelected, await this.signatureBookService.formatDataToSend(data));
                         } else {
                             this.loading = false;
                             this.noteExpanded = false;
@@ -247,8 +247,8 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         }
     }
 
-    executeAction(realResSelected: number[], objToSend: ContinueVisaCircuitObjectInterface = null): void {
-        const dataToSend: ContinueVisaCircuitDataToSendInterface = {
+    executeAction(realResSelected: number[], objToSend: VisaCircuitActionObjectInterface = null): void {
+        const dataToSend: VisaCircuitActionDataToSendInterface = {
             resources: realResSelected,
             note: this.noteEditor.getNote(),
             data: { ...objToSend, digitalCertificate: this.parameters.digitalCertificate },
@@ -273,19 +273,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 })
             )
             .subscribe();
-    }
-
-    formatDataToSend(data: any[]): ContinueVisaCircuitObjectInterface {
-        const formatedData: ContinueVisaCircuitObjectInterface = {} as ContinueVisaCircuitObjectInterface;
-
-        for (const item of data) {
-            const mainDocResId: number = item.resIdMaster ?? item.resId;
-            if (!formatedData[mainDocResId]) {
-                formatedData[mainDocResId] = [];
-            }
-            formatedData[mainDocResId].push(item);
-        }
-        return formatedData;
     }
 
     isValidAction(): boolean {

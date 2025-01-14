@@ -79,6 +79,16 @@ export interface AttachmentInterface {
     visaWorkflow: WorkflowItemsInterface[];
 
     signaturePositions?: SignaturePositionInterface[];
+
+    /**
+     * Document annotations
+     */
+    annotations?: Blob;
+
+    /**
+     * Versions of document
+     */
+    versions?: DocumentVersionsInterface[];
 }
 
 export class Attachment implements AttachmentInterface {
@@ -101,6 +111,8 @@ export class Attachment implements AttachmentInterface {
     fileInformation: SignatureBookContentHeaderInterface = null;
     visaWorkflow: WorkflowItemsInterface[] = [];
     signaturePositions?: SignaturePositionInterface[];
+    fileContentWithAnnotations?: Blob = null;
+    versions?: DocumentVersionsInterface[] = [];
 
     constructor(json: any = null) {
         if (json) {
@@ -111,4 +123,9 @@ export class Attachment implements AttachmentInterface {
             }
         }
     }
+}
+
+export interface DocumentVersionsInterface {
+    resId: number;
+    relation: number;
 }

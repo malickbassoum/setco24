@@ -12,7 +12,7 @@
  * @author  dev@maarch.org
  */
 
-namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock;
+namespace MaarchCourrier\Tests\Unit\User\Mock;
 
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -25,6 +25,9 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
     public bool $userUpdated = false;
+    public bool $signatorySubstituteAdded = false;
+    public bool $signatorySubstituteRemoved = false;
+    public string $signatorySubstitutes = '[]';
 
     public array $userGroup = [
         'group_id'    => 'TEST',
@@ -33,7 +36,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     ];
 
     /**
-     * @param  int  $userId
+     * @param int $userId
      * @return User|null
      */
     public function getUserById(int $userId): ?User
@@ -43,13 +46,14 @@ class UserRepositoryMock implements UserRepositoryInterface
         }
 
         $this->userArray = [
-            'id'          => $userId,
-            'user_id'     => 'testLogin',
-            'firstName'   => 'first',
-            'lastName'    => 'last',
-            'mail'        => 'test@test.com',
-            'phone'       => '0712345678',
-            'external_id' => '[]'
+            'id'                    => $userId,
+            'user_id'               => 'testLogin',
+            'firstName'             => 'first',
+            'lastName'              => 'last',
+            'mail'                  => 'test@test.com',
+            'phone'                 => '0712345678',
+            'external_id'           => '[]',
+            'signature_substitutes' => $this->signatorySubstitutes
         ];
 
         if ($this->doesInternalParapheurExist) {
@@ -76,8 +80,8 @@ class UserRepositoryMock implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
-     * @param  array  $values
+     * @param UserInterface $user
+     * @param array $values
      * @return void
      */
     public function updateUser(UserInterface $user, array $values): void
@@ -86,7 +90,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
+     * @param UserInterface $user
      * @return Group[]
      */
     public function getGroupsById(UserInterface $user): array
@@ -99,5 +103,25 @@ class UserRepositoryMock implements UserRepositoryInterface
             ->setExternalId($externalId);
 
         return [$group];
+    }
+
+    /**
+     * @param UserInterface $ownerSignatory
+     * @param UserInterface $signatorySubstitutes
+     * @return void
+     */
+    public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void
+    {
+        $this->signatorySubstituteAdded = true;
+    }
+
+    /**
+     * @param UserInterface $ownerSignatory
+     * @param UserInterface $signatorySubstitute
+     * @return void
+     */
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void
+    {
+        $this->signatorySubstituteRemoved = true;
     }
 }

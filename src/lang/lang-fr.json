@@ -2912,5 +2912,7 @@
     "ixbusInstance": "Instance Ixbus",
     "noIxbusInstance": "Aucune instance Ixbus n'est configurée",
     "noIxbusNature": "Aucune nature de document disponible pour Ixbus",
-    "ixbusDuplicatedInstanceConfig": "La configuration de l'instance ixbus est dupliquée"
+    "ixbusDuplicatedInstanceConfig": "La configuration de l'instance ixbus est dupliquée",
+    "delegatedUsers": "Utilisateurs délégataires",
+    "delegatedUsersDesc": "Déléguer la signature à d'autres utilisateurs"
 }

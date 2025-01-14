@@ -170,6 +170,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
         $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
+        $this->assertTrue($responseBody['canUpdate']);
     }
 
     public function testCanGetAttachmentInformationsByResIdMasterWithTemplateLink(): void
@@ -190,8 +191,41 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertCount(1, $responseBody['attachments']);
         $this->assertNotEmpty($responseBody['attachments'][0]['template']);
         $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
+        $this->assertTrue($responseBody['attachments'][0]['canUpdate']);
     }
 
+    public function testCheckCanUpdateAttributeIsFalseIfStatusIsSign(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->attachmentId = $responseBody->id;
+
+        $this->updateAttachmentStatus($this->attachmentId, 'SIGN');
+
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->attachmentId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($responseBody['canUpdate']);
+    }
+
+    private function updateAttachmentStatus(int $id, string $status): void
+    {
+        AttachmentModel::update([
+            'set'   => [
+                'status' => $status,
+            ],
+            'where' => ['res_id = ?'],
+            'data'  => [$id]
+        ]);
+    }
     private function createMainResource(): void
     {
         $resController = new ResController();

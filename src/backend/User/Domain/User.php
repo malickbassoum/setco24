@@ -26,6 +26,7 @@ class User implements UserInterface, JsonSerializable
     private string $mail;
     private string $login;
     private string $phone;
+    private array $signatureSubstitutes = [];
 
     /**
      * Create User from an array
@@ -42,7 +43,8 @@ class User implements UserInterface, JsonSerializable
             ->setLastname($array['lastname'] ?? '')
             ->setMail($array['mail'] ?? '')
             ->setLogin($array['login'] ?? '')
-            ->setPhone($array['phone'] ?? '');
+            ->setPhone($array['phone'] ?? '')
+            ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true));
     }
 
     /**
@@ -172,17 +174,36 @@ class User implements UserInterface, JsonSerializable
         return $this->getExternalId()['internalParapheur'] ?? null;
     }
 
+    /**
+     * @return array
+     */
+    public function getSignatureSubstitutes(): array
+    {
+        return $this->signatureSubstitutes;
+    }
+
+    /**
+     * @param array $signatureSubstitutes
+     * @return UserInterface
+     */
+    public function setSignatureSubstitutes(array $signatureSubstitutes): UserInterface
+    {
+        $this->signatureSubstitutes = $signatureSubstitutes;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
-            'id'         => $this->getId(),
-            'externalId' => $this->getExternalId(),
-            'firstname'  => $this->getFirstname(),
-            'lastname'   => $this->getLastname(),
-            'fullName'   => $this->getFullName(),
-            'mail'       => $this->getMail(),
-            'login'      => $this->getLogin(),
-            'phone'      => $this->getPhone()
+            'id'                   => $this->getId(),
+            'externalId'           => $this->getExternalId(),
+            'firstname'            => $this->getFirstname(),
+            'lastname'             => $this->getLastname(),
+            'fullName'             => $this->getFullName(),
+            'mail'                 => $this->getMail(),
+            'login'                => $this->getLogin(),
+            'phone'                => $this->getPhone(),
+            'signatureSubstitutes' => $this->getSignatureSubstitutes()
         ];
     }
 }

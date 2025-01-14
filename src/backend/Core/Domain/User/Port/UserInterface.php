@@ -98,4 +98,8 @@ interface UserInterface
      * @return int|null
      */
     public function getInternalParapheur(): ?int;
+
+    public function getSignatureSubstitutes(): array;
+
+    public function setSignatureSubstitutes(array $signatureSubstitutes): UserInterface;
 }

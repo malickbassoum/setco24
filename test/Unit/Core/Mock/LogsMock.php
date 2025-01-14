@@ -21,7 +21,12 @@ class LogsMock implements LogsInterface
 {
 
     public static string $message = "";
-    public static function initMonologLogger(array $logConfig, array $loggerConfig): Logger|array
+    public static function initMonologLogger(
+        array $logConfig,
+        array $loggerConfig,
+        bool $isCustomFormatLineUse,
+        ?string $name
+    ): Logger|array
     {
         return [];
     }

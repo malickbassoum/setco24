@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief   RetrieveProofFileTest
+ * @author  dev@maarch.org
+ */
+
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\ProofFile;
 
 use DateTimeImmutable;
@@ -21,11 +33,10 @@ use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurProofServiceMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Config\SignatureServiceConfigLoaderMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
-
 use MaarchCourrier\Tests\Unit\SignatureBook\Spy\ProofFileConstructorServiceSpy;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
@@ -86,10 +97,12 @@ class RetrieveProofFileTest extends TestCase
             ->setMainResource($this->mainResourceRepositoryMock->mainResource)
             ->setTypist($this->user)
             ->setRelation(1)
-            ->setType((new AttachmentType())
-                ->setType('response_project')
-                ->setLabel('Projet de réponse')
-                ->setSignable(true))
+            ->setType(
+                (new AttachmentType())
+                    ->setType('response_project')
+                    ->setLabel('Projet de réponse')
+                    ->setSignable(true)
+            )
             ->setDocument($document)
             ->setCreationDate(new DateTimeImmutable())
             ->setModificationDate(new DateTimeImmutable());
@@ -151,6 +164,11 @@ class RetrieveProofFileTest extends TestCase
         $this->retrieveProofFile->execute($this->resId, false);
     }
 
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws DocumentIsNotSignedProblem
+     */
     public function testCannotGetProofFileIfExternalIdNotFound(): void
     {
         $this->resourceToSignRepositoryMock->resourceInformations['external_id'] = null;
@@ -195,6 +213,12 @@ class RetrieveProofFileTest extends TestCase
         );
     }
 
+    /**
+     * @throws DocumentIsNotSignedProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws ExternalIdNotFoundProblem
+     */
     public function testCanGetProofFileForSignedAttachment(): void
     {
         $proofFile = $this->retrieveProofFile->execute($this->resId, true);
@@ -208,20 +232,35 @@ class RetrieveProofFileTest extends TestCase
         );
     }
 
-    public function testCannotGetProofFileForInexistentResource(): void
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws DocumentIsNotSignedProblem
+     * @throws ExternalIdNotFoundProblem
+     */
+    public function testCannotGetProofFileForNonExistentResource(): void
     {
         $this->resourceToSignRepositoryMock->resourceNotExists = true;
         $this->expectException(ResourceDoesNotExistProblem::class);
         $proofFile = $this->retrieveProofFile->execute($this->resId, false);
     }
 
-    public function testCannotGetProofFileForInexistentAttachment(): void
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ExternalIdNotFoundProblem
+     * @throws DocumentIsNotSignedProblem
+     */
+    public function testCannotGetProofFileForNonExistentAttachment(): void
     {
         $this->resourceToSignRepositoryMock->attachmentNotExists = true;
         $this->expectException(ResourceDoesNotExistProblem::class);
         $proofFile = $this->retrieveProofFile->execute($this->resId, true);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws ExternalIdNotFoundProblem
+     */
     public function testCannotGetProofFileForUnsignedResource(): void
     {
         $this->resourceToSignRepositoryMock->resourceAlreadySigned = false;
@@ -229,6 +268,11 @@ class RetrieveProofFileTest extends TestCase
         $proofFile = $this->retrieveProofFile->execute($this->resId, false);
     }
 
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ExternalIdNotFoundProblem
+     */
     public function testCannotGetProofFileForUnsignedAttachment(): void
     {
         $this->resourceToSignRepositoryMock->resourceAlreadySigned = false;
@@ -236,6 +280,11 @@ class RetrieveProofFileTest extends TestCase
         $proofFile = $this->retrieveProofFile->execute($this->resId, true);
     }
 
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws DocumentIsNotSignedProblem
+     */
     public function testCannotGetProofFileIfMaarchParapheurExternalIdIsNotSet(): void
     {
         $this->resourceToSignRepositoryMock->resourceInformations['external_id'] = '{}';

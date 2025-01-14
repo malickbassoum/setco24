@@ -96,11 +96,17 @@ interface MainResourceInterface
 
     public function getHasDigitalSignature(): ?bool;
 
+    public function setHasDigitalSignature(?bool $hasDigitalSignature);
+
     public function getTemplate(): ?TemplateInterface;
 
     public function setTemplate(?TemplateInterface $template): self;
 
-    public function setSignaturePositions(?array $signature_positions);
+    public function getVersions(): array;
+
+    public function setVersions(array $versions): self;
+
+    public function setSignaturePositions(?array $signature_positions): self;
 
     public function getSignaturePositions(): array;
 

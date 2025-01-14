@@ -12,11 +12,13 @@
  * @author dev@maarch.org
  */
 
-use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
+use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
+use SrcCore\controllers\LogsController;
 use Template\controllers\TemplateController;
 
 require '../vendor/autoload.php';
@@ -97,6 +99,7 @@ $app->get('/authenticate/token', \SrcCore\controllers\AuthenticationController::
 
 //Initialize
 $app->get('/images', \SrcCore\controllers\CoreController::class . ':getImages');
+$app->get('/plugins', FetchPluginsController::class . ':get');
 
 //Acknowledgement Receipt
 $app->post('/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':createPaperAcknowledgement');
@@ -651,6 +654,8 @@ $app->put('/users/{id}/baskets', \User\controllers\UserController::class . ':upd
 $app->put('/users/{id}/accountActivationNotification', \User\controllers\UserController::class . ':sendAccountActivationNotification');
 $app->put('/users/{id}/absence', \User\controllers\UserController::class . ':setAbsenceRange');
 $app->get('/users/{id}/visaSignatures', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveUserStampsController::class . ':getUserSignatureStamps');
+$app->put('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':addSignatorySubstitute');
+$app->delete('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':deleteSignatorySubstitute');
 
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');
@@ -799,8 +804,12 @@ $app->add($contentLengthMiddleware);
  * Note: This middleware should be added last. It will not handle any exceptions/errors
  * for middleware added after it.
  */
-$errorMiddleware = $app->addErrorMiddleware(true, true, true); // TODO use monolog to log errors
-$errorMiddleware->setDefaultErrorHandler(ErrorHandler::class);
+
+$logConfig = LogsController::getLogConfig();
+$logTypeInfo = LogsController::getLogType('logTechnique');
+$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, 'Slim');
+
+$app->addErrorMiddleware(true, true, true, $logger);
 
 // Get the default error handler and register my custom error renderer.
 //$errorHandler = $errorMiddleware->getDefaultErrorHandler();

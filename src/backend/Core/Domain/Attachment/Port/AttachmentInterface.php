@@ -26,6 +26,7 @@ interface AttachmentInterface
      * @return int
      */
     public function getResId(): int;
+    public function setResId(int $resId): self;
 
     /**
      * @return MainResourceInterface
@@ -126,9 +127,15 @@ interface AttachmentInterface
 
     public function getHasDigitalSignature(): ?bool;
 
+    public function setHasDigitalSignature(?bool $hasDigitalSignature): self;
+
     public function getTemplate(): ?TemplateInterface;
 
     public function setTemplate(?TemplateInterface $template): self;
+
+    public function getVersions(): array;
+
+    public function setVersions(array $versions): self;
 
     public function getSignaturePositions(): array;
 

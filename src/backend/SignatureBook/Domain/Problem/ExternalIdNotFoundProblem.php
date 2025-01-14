@@ -9,7 +9,7 @@ class ExternalIdNotFoundProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Document not liked to MaarchParapheur API",
+            "Document not linked to MaarchParapheur API",
             400
         );
     }

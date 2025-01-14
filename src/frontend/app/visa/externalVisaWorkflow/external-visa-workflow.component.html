@@ -85,7 +85,7 @@
                             [matMenuTriggerFor]="rolesMenu" [disabled]="!adminMode">{{'lang.' + diffusion.role + (diffusion.role === 'sign' ? 'User' : '') | translate}}</button>
                         <mat-menu #rolesMenu="matMenu">
                             <ng-container *ngFor="let role of diffusion.availableRoles">
-                                <button mat-menu-item (click)="diffusion.role=role" [class.selected]="diffusion.role===role" [disabled]="!isValidRole(i,role,diffusion.role)">{{'lang.'+ role + (role === 'sign' ? 'User' : '') | translate}}</button>
+                                <button mat-menu-item (click)="diffusion.role = role; workflowUpdated.emit(visaWorkflow.items)" [class.selected]="diffusion.role===role" [disabled]="!isValidRole(i,role,diffusion.role)">{{'lang.'+ role + (role === 'sign' ? 'User' : '') | translate}}</button>
                             </ng-container>
                         </mat-menu>
                     </ng-container>

@@ -123,7 +123,7 @@
                         <mat-icon class="fa fa-trash" color="warn"></mat-icon>
                         <span>{{'lang.removeFile' | translate}}</span>
                     </button>
-                    <button mat-menu-item *ngIf="!loading && resId !== null && file?.subinfos?.signedDocVersions && signatureBookService.config.isNewInternalParaph && privilegeService.hasCurrentUserPrivilege('download_proof_file')"
+                    <button mat-menu-item *ngIf="!loading && canDownloadProof()"
                         [title]="'lang.downloadProof' | translate"
                         [disabled]="downloadingProof"
                         (click)="$event.stopPropagation(); downloadProof({resId: resId, chrono: chrono})">

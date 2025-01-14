@@ -23,10 +23,12 @@ use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
@@ -43,7 +45,8 @@ class RejectVisaBackToPreviousAction
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly SignatureServiceInterface $parapheurSignatureService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker,
+        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
     ) {
     }
 
@@ -65,7 +68,8 @@ class RejectVisaBackToPreviousAction
         int $resId,
         UserInterface $basketOwner,
         int $basketId,
-        int $groupId
+        int $groupId,
+        array $data
     ): bool {
         $this->signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($this->signatureBook === null) {
@@ -74,6 +78,10 @@ class RejectVisaBackToPreviousAction
         $this->accessToken = $this->currentUser->getCurrentUserToken();
         if (empty($this->accessToken)) {
             throw new CurrentTokenIsNotFoundProblem();
+        }
+
+        if (!isset($data[$resId])) {
+            throw new NoDocumentsInSignatureBookForThisId();
         }
 
         $this->mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
@@ -96,6 +104,21 @@ class RejectVisaBackToPreviousAction
                 $groupId,
                 $basketId
             );
+        }
+
+        // Mise à jour du document avec annotations
+        foreach ($data[$resId] as $document) {
+            if (!empty($document['fileContentWithAnnotations'])) {
+                $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
+                    $document['resId'],
+                    $document['fileContentWithAnnotations'],
+                    (isset($document['isAttachment']) && $document['isAttachment'])
+                );
+
+                if ($resultCreateAndSynchro['isUpdatedResource']) {
+                    $this->mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+                }
+            }
         }
 
         $this->attachments =

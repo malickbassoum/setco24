@@ -29,7 +29,7 @@ class DeleteSubstituteInSignatoryBook
      */
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
-        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
+        private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader
     ) {
     }
 
@@ -54,7 +54,7 @@ class DeleteSubstituteInSignatoryBook
                 $ownerUser,
                 $substitute
             );
-            if (!empty($isSubstitutionDeleted['errors'])) {
+            if (!empty($isSubstituteDeleted['errors'])) {
                 throw new DeleteSubstituteInSignatoryBookProblem($isSubstituteDeleted);
             }
         } else {

@@ -19,11 +19,13 @@ use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
+use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
 use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
@@ -34,6 +36,8 @@ use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DigitalSignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
@@ -58,7 +62,8 @@ class ContinueCircuitAction
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
         private readonly UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook,
-        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+        private readonly SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker,
+        private readonly CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
     ) {
     }
 
@@ -108,6 +113,9 @@ class ContinueCircuitAction
      * @throws SignatureIsMandatoryProblem
      * @throws SignatureNotAppliedProblem
      * @throws StampSignatureForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function execute(
         int $resId,
@@ -152,16 +160,46 @@ class ContinueCircuitAction
             );
         }
 
-
         $currentStepVisaWorkflow = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
         $currentRole = $currentStepVisaWorkflow->getItemMode();
         $this->validateBeforeExecution($currentRole, $mainResource, $data);
 
         $isUserSignatory = false;
-
         foreach ($data[$resId] as $document) {
             $missingData = [];
             $applySuccess = [];
+
+            $newResId = null;
+            if (!empty($document['fileContentWithAnnotations'])) {
+                $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
+                    $document['resId'],
+                    $document['fileContentWithAnnotations'],
+                    (isset($document['isAttachment']) && $document['isAttachment'])
+                );
+
+                $newResId = $resultCreateAndSynchro['resId'];
+
+                if (
+                    $resultCreateAndSynchro['isUpdatedResource'] &&
+                    $currentRole !== Mode::VISA &&
+                    !empty($data['digitalCertificate'])
+                ) {
+                    $resultHash = $this->signatureService
+                        ->setConfig($signatureBook)
+                        ->hashCertificateStep(
+                            $document['documentId'],
+                            $document['certificate'],
+                            $document['signatures'] ?? [],
+                            $accessToken,
+                            $document['cookieSession']
+                        );
+
+                    $document['signatureContentLength'] = $resultHash['signatureContentLength'];
+                    $document['signatureFieldName'] = $resultHash['signatureFieldName'];
+                    $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
+                }
+            }
+
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
                 $requiredData = [
@@ -187,7 +225,7 @@ class ContinueCircuitAction
                 $document['documentId'] = intval($document['documentId'] ?? 0);
 
                 $resourceToSign = [
-                    'resId' => $document['resId']
+                    'resId' => $newResId ?? $document['resId']
                 ];
 
                 if (isset($document['isAttachment']) && $document['isAttachment']) {
@@ -230,7 +268,7 @@ class ContinueCircuitAction
                 $document['documentId'] = intval($document['documentId'] ?? 0);
 
                 $resourceToSign = [
-                    'resId' => $document['resId']
+                    'resId' => $newResId ?? $document['resId']
                 ];
 
                 if (isset($document['isAttachment']) && $document['isAttachment']) {

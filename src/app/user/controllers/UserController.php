@@ -984,7 +984,8 @@ class UserController
                     'status',
                     'mode',
                     'feature_tour',
-                    'absence'
+                    'absence',
+                    'signature_substitutes'
                 ]
             ]
         );
@@ -1021,6 +1022,18 @@ class UserController
         $user['nbFollowedResources'] = $userFollowed[0]['nb'];
         if (!empty($user['absence'])) {
             $user['absence'] = json_decode($user['absence'], true);
+        }
+        $user['signature_substitutes'] = json_decode($user['signature_substitutes'], true);
+        if (!empty($user['signature_substitutes'])) {
+            $result = [];
+            foreach ($user['signature_substitutes'] as $substituteId) {
+                $fullName = (new UserRepository())->getUserById($substituteId)->getFullName();
+                $result[] = [
+                    'id'       => $substituteId,
+                    'fullName' => $fullName,
+                ];
+                $user['signature_substitutes'] = $result;
+            }
         }
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
@@ -1399,10 +1412,13 @@ class UserController
             foreach ($redirectionsToDeleteInApi as $redirection) {
                 $ownerUser = $userRepository->getUserById($redirection[0]);
                 $targetUser = $userRepository->getUserById($redirection[1]);
-                try {
-                    $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
-                } catch (Problem $p) {
-                    $problem = $p;
+
+                if (!in_array($targetUser->getId(), $ownerUser->getSignatureSubstitutes())) {
+                    try {
+                        $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
                 }
             }
         }
@@ -2821,7 +2837,6 @@ class UserController
         $allowedUsers = [];
         if (!$isRoot) {
             $entities = EntityModel::getAllEntitiesByUserId(['userId' => $GLOBALS['id']]);
-            $allowedUsers = [];
             if (!empty($entities)) {
                 $allowedUsers = UserEntityModel::getWithUsers([
                     'select' => ['DISTINCT users.id'],
@@ -3226,6 +3241,7 @@ class UserController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignatures(Request $request, Response $response): Response
     {
@@ -3238,6 +3254,7 @@ class UserController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignaturesList(Request $request, Response $response): Response
     {

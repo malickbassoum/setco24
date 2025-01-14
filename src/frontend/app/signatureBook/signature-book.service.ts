@@ -14,6 +14,7 @@ import { BasketGroupListActionInterface } from "@appRoot/administration/basket/l
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
+import { VisaCircuitActionObjectInterface } from "@models/actions.model";
 
 @Injectable({
     providedIn: 'root'
@@ -47,6 +48,8 @@ export class SignatureBookService {
 
     userStamps: UserStampInterface[] =  [];
 
+    attachmentsTypes: any[] = [];
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
@@ -62,6 +65,7 @@ export class SignatureBookService {
         this.selectedDocToSign = new SelectedAttachment();
         this.selectedResources = [];
         this.userStamps = [];
+        this.attachmentsTypes = [];
         this.selectedMailsCount = 0;
     }
 
@@ -323,5 +327,102 @@ export class SignatureBookService {
                 })
             ).subscribe();
         });
+    }
+
+    async createNewVersion(resource: Attachment, encodedFile: string): Promise<number> {
+        const attachmentData = await this.getAttachment(resource.resId);
+        if (!this.functions.empty(attachmentData)) {
+            return new Promise((resolve) => {
+                attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
+                attachmentData['encodedFile'] = encodedFile
+                attachmentData['relation'] = attachmentData['relation'] + 1;
+                delete attachmentData['resId'];
+                this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
+                    tap((data: { id: number }) => {
+                        resolve(data.id);
+                    }),
+                    catchError((err: any) => {
+                        this.notifications.handleSoftErrors(err);
+                        resolve(resource.resId);
+                        return of(false);
+                    })
+                ).subscribe();
+            });
+        }
+    }
+
+    loadAttachmentTypes(): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/attachmentsTypes').pipe(
+                tap((data: any) => {
+                    Object.keys(data.attachmentsTypes).forEach(templateType => {
+                        this.attachmentsTypes.push({
+                            ...data.attachmentsTypes[templateType],
+                            id: templateType
+                        });
+                    });
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    getAttachment(resId: number): Promise<any>{
+        return new Promise((resolve) => {
+            this.http.get(`../rest/attachments/${resId}`).pipe(
+                tap((data) => {
+                    resolve(data);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
+        })
+    }
+
+    /**
+     * Formats the input data for sending in a visa circuit action.
+     *
+     * @param {Attachment[]} data - An array of items to be formatted. Each item should represent a document or attachment.
+     * @returns {Promise<VisaCircuitActionObjectInterface>} A promise that resolves to an object where:
+     *   - Keys are the main document resource IDs (resIdMaster or resId)
+     *   - Values are arrays of formatted items associated with that main document
+     *
+     * @description
+     * This method processes the input data array and organizes it by main document ID.
+     * It also handles the conversion of file content with annotations to base64 format.
+     *
+     * The resulting structure is suitable for visa circuit actions, where multiple
+     * items (like attachments) may be associated with a single main document.
+     */
+    async formatDataToSend(data: any[]): Promise<VisaCircuitActionObjectInterface> {
+
+        const formatedData: VisaCircuitActionObjectInterface = {} as VisaCircuitActionObjectInterface;
+
+        for (const item of data) {
+            const mainDocResId: number = item.resIdMaster ?? item.resId;
+            if (this.functions.empty(formatedData[mainDocResId])) {
+                formatedData[mainDocResId] = [];
+            }
+
+            if (!this.functions.empty(item?.fileContentWithAnnotations)) {
+                const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
+                item.fileContentWithAnnotations = base64.split(',')[1];
+            }
+            formatedData[mainDocResId].push(item);
+        }
+
+        return formatedData;
+    }
+
+    getDocsToSign(): Attachment[] {
+        return this.selectedResources.length === 0 ? this.docsToSign : this.getAllDocsToSign();
     }
 }

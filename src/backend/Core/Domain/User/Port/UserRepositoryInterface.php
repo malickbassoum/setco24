@@ -27,4 +27,8 @@ interface UserRepositoryInterface
     public function updateUser(UserInterface $user, array $values): void;
 
     public function getGroupsById(UserInterface $user): array;
+
+    public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void;
+
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void;
 }

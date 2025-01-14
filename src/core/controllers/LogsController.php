@@ -39,10 +39,16 @@ class LogsController implements LogsInterface
     /**
      * @param array $logConfig
      * @param array $loggerConfig
+     * @param bool $isCustomFormatLineUse
+     * @param string|null $name
      * @return Logger|array $logger
      */
-    public static function initMonologLogger(array $logConfig, array $loggerConfig): Logger|array
-    {
+    public static function initMonologLogger(
+        array $logConfig,
+        array $loggerConfig,
+        bool $isCustomFormatLineUse,
+        ?string $name
+    ): Logger|array {
         if (empty($logConfig)) {
             return ['code' => 400, 'errors' => "Log config is empty !"];
         }
@@ -61,14 +67,15 @@ class LogsController implements LogsInterface
         if (empty($loggerConfig['level'])) {
             return ['code' => 400, 'errors' => "Logger configuration 'level' is empty"];
         }
-
-        $formatter = new LineFormatter($output, $dateFormat);
-
         $streamHandler = new StreamHandler($loggerConfig['file']);
-        $streamHandler->setFormatter($formatter);
 
-        $customId = CoreConfigModel::getCustomId() ?: 'SCRIPT';
-        $logger = new Logger($customId);
+        if ($isCustomFormatLineUse) {
+            $formatter = new LineFormatter($output, $dateFormat);
+            $streamHandler->setFormatter($formatter);
+        }
+
+        $loggerName = $name ?: 'SCRIPT';
+        $logger = new Logger($loggerName);
         $filterHandler = new FilterHandler($streamHandler, $logger->toMonologLevel($loggerConfig['level']));
         $logger->pushHandler($filterHandler);
 
@@ -174,7 +181,9 @@ class LogsController implements LogsInterface
 
         $logger = LogsController::initMonologLogger(
             ['dateTimeFormat' => $log['dateTimeFormat']],
-            ['lineFormat' => $log['lineFormat'], 'file' => $log['path'], 'level' => $log['levelConfig']]
+            ['lineFormat' => $log['lineFormat'], 'file' => $log['path'], 'level' => $log['levelConfig']],
+            true,
+            CoreConfigModel::getCustomId()
         );
 
         $log['line'] = null;

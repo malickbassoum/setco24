@@ -29,7 +29,6 @@ use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepositor
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MaarchCourrier\User\Infrastructure\UserFactory;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -40,7 +39,6 @@ class RetrieveSignatureBookController
      * @param Request $request
      * @param Response $response
      * @param array $args
-     *
      * @return Response
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
@@ -58,6 +56,7 @@ class RetrieveSignatureBookController
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+
         $retrieve = new RetrieveSignatureBook(
             $mainResourceRepository,
             new CurrentUserInformations(),
@@ -66,8 +65,9 @@ class RetrieveSignatureBookController
             new ConvertPdfService(),
             new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
             new PrivilegeChecker(),
-            new VisaWorkflowRepository(new UserFactory())
+            new VisaWorkflowRepository(new UserRepository())
         );
+
         $signatureBook = $retrieve->getSignatureBook($args['resId']);
         return $response->withJson($signatureBook);
     }

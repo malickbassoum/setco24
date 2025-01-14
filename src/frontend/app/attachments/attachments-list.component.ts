@@ -314,7 +314,8 @@ export class AttachmentsListComponent implements OnInit {
                     Object.keys(data.attachmentsTypes).forEach((type: any) => {
                         this.attachmentTypes.push({
                             typeId: data.attachmentsTypes[type].typeId,
-                            signable: data.attachmentsTypes[type].signable
+                            signable: data.attachmentsTypes[type].signable,
+                            signedByDefault: data.attachmentsTypes[type].signedByDefault
                         });
                     });
 
@@ -355,6 +356,19 @@ export class AttachmentsListComponent implements OnInit {
         }
         const attachTypes: string[] = this.attachments.map((attachment: any) => attachment.type);
         this.filterAttachTypes = filterAttachTypesClone.filter((element: any) => attachTypes.indexOf(element.id) > -1);
+    }
+
+    canDownloadProof(attachment: { status: string, type: string, external_id: { internalParapheur: number } }): boolean {
+        const attachmentType : { signedByDefault: boolean } = this.attachmentTypes.find((type: any) => type.typeId === attachment.type);
+        if (attachmentType.signedByDefault) {
+            return false;
+        }
+
+        const internalParaphId: number = attachment?.external_id?.internalParapheur;
+        return attachment.status === 'SIGN' &&
+            !this.functions.empty(internalParaphId) &&
+            this.signatureBookService.config.isNewInternalParaph &&
+            this.privilegeService.hasCurrentUserPrivilege('download_proof_file');
     }
 
     async downloadProof(data: { resId: number, chrono: string }): Promise<void> {

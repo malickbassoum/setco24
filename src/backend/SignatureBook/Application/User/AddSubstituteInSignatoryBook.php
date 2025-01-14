@@ -16,12 +16,16 @@ namespace MaarchCourrier\SignatureBook\Application\User;
 
 use Exception;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
+use MaarchCourrier\Core\Domain\Basket\Port\RedirectBasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AddSubstituteInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatorySubstituteAlreadyExistsProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
+use MaarchCourrier\User\Domain\User;
 
 class AddSubstituteInSignatoryBook
 {
@@ -33,17 +37,19 @@ class AddSubstituteInSignatoryBook
     public function __construct(
         private readonly SignatureBookUserServiceInterface $signatureBookUserService,
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
-        private readonly RedirectBasketRepository $redirectBasketRepository
+        private readonly RedirectBasketRepositoryInterface $redirectBasketRepository,
     ) {
     }
 
     /**
      * @param UserInterface $ownerUser
      * @param UserInterface $substitute
+     * @param UserInterface|null $intermediateUser
      * @return void
      * @throws AddSubstituteInSignatoryBookProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws UserExternalIdNotFoundProblem
+     * @throws DeleteSubstituteInSignatoryBookProblem
      * @throws Exception
      */
     public function addSubstitute(
@@ -90,6 +96,51 @@ class AddSubstituteInSignatoryBook
                 if (!empty($isSubstituteAdded['errors'])) {
                     throw new AddSubstituteInSignatoryBookProblem($isSubstituteAdded);
                 }
+            }
+        } else {
+            throw new UserExternalIdNotFoundProblem();
+        }
+    }
+
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws UserExternalIdNotFoundProblem
+     * @throws Exception
+     */
+    public function addSignatorySubstitute(
+        User $ownerSignatory,
+        User $signatorySubstitute
+    ): void {
+        $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
+        if ($signatureBook === null) {
+            throw new SignatureBookNoConfigFoundProblem();
+        }
+        $this->signatureBookUserService->setConfig($signatureBook);
+
+        if (!empty($ownerSignatory->getInternalParapheur()) && !empty($signatorySubstitute->getInternalParapheur())) {
+            $signatorySubstitutedForUser = $ownerSignatory->getSignatureSubstitutes();
+            $signatorySubstitutionAlreadyExists = false;
+
+            $tabSubstitutionUsers = [];
+            foreach ($signatorySubstitutedForUser as $signatorySubstituted) {
+                $tabSubstitutionUsers[] = $signatorySubstituted;
+            }
+
+            $nbOccurrences = array_count_values($tabSubstitutionUsers);
+            if (isset($nbOccurrences[$signatorySubstitute->getId()])) {
+                $signatorySubstitutionAlreadyExists = true;
+            }
+
+            if (!$signatorySubstitutionAlreadyExists) {
+                $isSignatorySubstituteAdded = $this->signatureBookUserService->addSubstitute(
+                    $ownerSignatory,
+                    $signatorySubstitute
+                );
+                if (!empty($isSignatorySubstituteAdded['errors'])) {
+                    throw new AddSubstituteInSignatoryBookProblem($isSignatorySubstituteAdded);
+                }
+            } else {
+                throw new SignatorySubstituteAlreadyExistsProblem();
             }
         } else {
             throw new UserExternalIdNotFoundProblem();

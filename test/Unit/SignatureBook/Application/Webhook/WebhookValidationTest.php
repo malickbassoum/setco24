@@ -28,8 +28,8 @@ use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
@@ -63,7 +63,6 @@ class WebhookValidationTest extends TestCase
         'userSerialId' => 10
     ];
 
-
     protected function setUp(): void
     {
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
@@ -96,7 +95,7 @@ class WebhookValidationTest extends TestCase
         $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
     }
 
-    private function makeAttachment(Document $document) : Attachment
+    private function makeAttachment(Document $document): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')

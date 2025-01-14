@@ -47,4 +47,23 @@ class Environment implements EnvironmentInterface
     {
         return CoreConfigModel::getTmpPath();
     }
+
+    public function getPluginLicense(string $pluginEnvName): ?string
+    {
+        return $_ENV[$pluginEnvName] ?? $_SERVER[$pluginEnvName] ?? null;
+    }
+
+    public function getPluginsLicense(): array
+    {
+        // Loop through $_ENV and filter keys that match 'MAARCH_PLUGINS_*_LICENSE'
+        $envArray = array_filter($_ENV, function ($key) {
+            return preg_match('/^MAARCH_PLUGINS_.*_LICENSE$/', $key);
+        }, ARRAY_FILTER_USE_KEY);
+        // Loop through $_SERVER and filter keys that match 'MAARCH_PLUGINS_*_LICENSE'
+        $serverArray = array_filter($_SERVER, function ($key) {
+            return preg_match('/^MAARCH_PLUGINS_.*_LICENSE$/', $key);
+        }, ARRAY_FILTER_USE_KEY);
+        // Avoid duplicates
+        return $envArray + $serverArray;
+    }
 }

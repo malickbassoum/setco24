@@ -25,7 +25,6 @@ class UserRepository implements UserRepositoryInterface
 {
     /**
      * @param int $userId
-     *
      * @return ?User
      * @throws Exception
      */
@@ -37,7 +36,16 @@ class UserRepository implements UserRepositoryInterface
 
         $user = UserModel::getById([
             'id'     => $userId,
-            'select' => ['id', 'user_id', 'firstName', 'lastName', 'mail', 'phone', 'external_id']
+            'select' => [
+                'id',
+                'user_id',
+                'firstName',
+                'lastName',
+                'mail',
+                'phone',
+                'external_id',
+                'signature_substitutes'
+            ]
         ]);
 
         if (empty($user)) {
@@ -68,8 +76,8 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * @param  UserInterface  $user
-     * @param  array  $values
+     * @param UserInterface $user
+     * @param array $values
      * @return void
      * @throws Exception
      */
@@ -84,7 +92,7 @@ class UserRepository implements UserRepositoryInterface
 
 
     /**
-     * @param  UserInterface  $user
+     * @param UserInterface $user
      * @return Group[]
      * @throws Exception
      */
@@ -101,5 +109,40 @@ class UserRepository implements UserRepositoryInterface
         }
 
         return $groups;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void
+    {
+        UserModel::update(
+            [
+                'postSet' => [
+                    'signature_substitutes' =>
+                        "signature_substitutes || '{$signatorySubstitutes->getId()}'::jsonb"
+                ],
+                'where'   => ['id = ?'],
+                'data'    => [$ownerSignatory->getId()]
+            ]
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void
+    {
+        UserModel::update(
+            [
+                'postSet' => [
+                    'signature_substitutes' =>
+                        "to_jsonb(array_remove(ARRAY(" .
+                        "SELECT jsonb_array_elements_text(signature_substitutes)), '{$signatorySubstitute->getId()}'))"
+                ],
+                'where'   => ['id = ?'],
+                'data'    => [$ownerSignatory->getId()]
+            ]
+        );
     }
 }

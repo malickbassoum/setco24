@@ -50,8 +50,12 @@ export class MaarchParaphComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
-        if (!this.functions.empty(this.additionalsInfos?.destinationId)) {
-            await this.appExternalVisaWorkflow.loadListModel(this.additionalsInfos.destinationId).finally(() => this.loading = false);
+        if (this.externalSignatoryBookManagerService.currentWorkflow !== null) {
+            this.appExternalVisaWorkflow.visaWorkflow.items = this.externalSignatoryBookManagerService.currentWorkflow;
+        } else {
+            if (!this.functions.empty(this.additionalsInfos?.destinationId)) {
+                await this.appExternalVisaWorkflow.loadListModel(this.additionalsInfos.destinationId).finally(() => this.loading = false);
+            }
         }
     }
 
@@ -88,5 +92,9 @@ export class MaarchParaphComponent implements OnInit {
 
     getErrorMessage(): string {
         return `${this.translate.instant('lang.usersMissingInSignatureBook')} ${this.translate.instant('lang.' + this.externalSignatoryBookManagerService.signatoryBookEnabled)}`;
+    }
+
+    setWorkflow(workflow: UserWorkflow[]): void {
+        this.externalSignatoryBookManagerService.currentWorkflow = JSON.parse(JSON.stringify(workflow));
     }
 }
