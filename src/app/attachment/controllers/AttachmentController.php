@@ -670,6 +670,9 @@ class AttachmentController
             }
         }
 
+        if (isset($attachment['status']) && ($attachment['status'] === 'SIGN' || $attachment['status'] === 'FRZ')) {
+            $canUpdate = false;
+        }
         return $canUpdate;
     }
 
