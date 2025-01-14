@@ -1035,54 +1035,37 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     }
 
     openDocument(type: string, document: any): void {
-        if (!this.functions.empty(document.convertedDocument)) {
-            if (type === 'attachments') {
-                this.http.get(`../rest/attachments/${document.id}/content?mode=base64`).pipe(
-                    tap((data: any) => {
-                        this.dialog.open(DocumentViewerModalComponent,
-                            {
-                                autoFocus: false,
-                                panelClass: ['maarch-full-height-modal', 'maarch-doc-modal'],
-                                data: {
-                                    title: `${document.label}`,
-                                    base64: data.encodedDocument,
-                                    filename: data.filename,
-                                    source: 'mailEditor',
-                                    contentMode: 'route',
-                                    content: `../rest/attachments/${document.id}/originalContent?mode=base64`
-                                }
+        let isConverted: boolean = false;
+
+        if (type === 'resources') {
+            isConverted = !this.functions.empty(this.emailAttachTool['document']['list'].find((attachment: { id: string }) => parseInt(attachment.id) === document.id).convertedDocument);
+        } else if (type === 'attachments') {
+            isConverted = !this.functions.empty(this.emailAttachTool[type]['list'].find((attachment: { id: string }) => parseInt(attachment.id) === document.id).convertedDocument);
+        }
+
+        if (isConverted) {
+            this.http.get(`../rest/${type}/${document.id}/content?mode=base64`).pipe(
+                tap((data: any) => {
+                    this.dialog.open(DocumentViewerModalComponent,
+                        {
+                            autoFocus: false,
+                            panelClass: ['maarch-full-height-modal', 'maarch-doc-modal'],
+                            data: {
+                                title: `${document.label}`,
+                                base64: data.encodedDocument,
+                                filename: data.filename,
+                                source: 'mailEditor',
+                                contentMode: 'route',
+                                content: `../rest/${type}/${document.id}/originalContent?mode=base64`
                             }
-                        );
-                    }),
-                    catchError((err: any) => {
-                        this.notify.handleSoftErrors(err);
-                        return of(false);
-                    })
-                ).subscribe();
-            } else if (type === 'resources') {
-                this.http.get(`../rest/resources/${document.id}/content?mode=base64`).pipe(
-                    tap((data: any) => {
-                        this.dialog.open(DocumentViewerModalComponent,
-                            {
-                                autoFocus: false,
-                                panelClass: ['maarch-full-height-modal', 'maarch-doc-modal'],
-                                data: {
-                                    title: `${document.label}`,
-                                    base64: data.encodedDocument,
-                                    filename: data.filename,
-                                    source: 'mailEditor',
-                                    contentMode: 'route',
-                                    content: `../rest/resources/${document.id}/originalContent?mode=base64`
-                                }
-                            }
-                        );
-                    }),
-                    catchError((err: any) => {
-                        this.notify.handleSoftErrors(err);
-                        return of(false);
-                    })
-                ).subscribe();
-            }
+                        }
+                    );
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         } else {
             this.notify.error(this.translate.instant('lang.noAvailablePreview'));
         }
