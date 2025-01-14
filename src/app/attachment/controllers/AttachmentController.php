@@ -522,7 +522,8 @@ class AttachmentController
                 'in_send_attach as "inSendAttach"',
                 'format',
                 'external_state',
-                'template_id'
+                'template_id',
+                'external_id'
             ],
             'where'   => ['res_id_master = ?', 'status not in (?)', 'attachment_type not in (?)'],
             'data'    => [$args['resId'], ['DEL', 'OBS'], $excludeAttachmentTypes],
@@ -548,6 +549,7 @@ class AttachmentController
             }
 
             $attachments[$key]['external_state'] = json_decode($attachment['external_state'], true);
+            $attachments[$key]['external_id'] = json_decode($attachment['external_id'], true);
 
             if ($attachment['status'] == 'SIGN') {
                 $signedResponse = AttachmentModel::get([

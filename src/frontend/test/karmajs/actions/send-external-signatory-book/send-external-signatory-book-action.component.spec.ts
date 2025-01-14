@@ -142,7 +142,7 @@ describe('SendExternalSignatoryBookActionComponent', () => {
             fixture.detectChanges();
             tick(300);
 
-            // Check if filter selected by default is : inSignatureBook 
+            // Check if filter selected by default is : inSignatureBook
             const matButtonToggleChecked = matButtonToggleGroup.querySelector('mat-button-toggle[ng-reflect-checked = true]');
             expect(matButtonToggleChecked.getAttribute('title')).toEqual(component.translate.instant('lang.attachInSignatureBookDesc'))
             flush();
@@ -151,34 +151,6 @@ describe('SendExternalSignatoryBookActionComponent', () => {
 });
 
 function loadAttachments(component: SendExternalSignatoryBookActionComponent, fixture: ComponentFixture<SendExternalSignatoryBookActionComponent>) {
-    const attachmentsTypesMock: any =  {
-        response_project: {
-            id: 3,
-            typeId: 'response_project',
-            label: 'Projet de réponse',
-            visible: true,
-            emailLink: true,
-            signable: true,
-            signedByDefault: false,
-            icon: 'R',
-            chrono: true,
-            versionEnabled: true,
-            newVersionDefault: true
-        },
-        simple_attachment: {
-            id: 4,
-            typeId: 'simple_attachment',
-            label: 'Pièce jointe',
-            visible: true,
-            emailLink: true,
-            signable: false,
-            signedByDefault: false,
-            icon: 'PJ',
-            chrono: true,
-            versionEnabled: false,
-            newVersionDefault: false
-        }
-    };
 
     const filterAttachTypesMock: any[] = [
         {
@@ -242,7 +214,7 @@ function loadAttachments(component: SendExternalSignatoryBookActionComponent, fi
         }
     ];
 
-    component.attachmentsList.attachmentTypes = attachmentsTypesMock;
+    component.attachmentsList.attachmentTypes = setAttachmentTypes();
     component.attachmentsList.attachments = attachmentsMock;
     component.attachmentsList.attachmentsClone = component.attachmentsList.attachments;
     component.attachmentsList.filterAttachTypes = filterAttachTypesMock;
@@ -251,4 +223,59 @@ function loadAttachments(component: SendExternalSignatoryBookActionComponent, fi
     fixture.detectChanges();
     tick(300);
     flush();
+}
+
+function setAttachmentTypes() {
+    return [
+        {
+            "typeId": "signed_response",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "acknowledgement_record_management",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "reply_record_management",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "shipping_deposit_proof",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "shipping_acknowledgement_of_receipt",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "simple_attachment",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "incoming_mail_attachment",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "outgoing_mail",
+            "signable": true,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "response_project",
+            "signable": true,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "signed_by_default",
+            "signable": true,
+            "signedByDefault": true
+        }
+    ];
 }

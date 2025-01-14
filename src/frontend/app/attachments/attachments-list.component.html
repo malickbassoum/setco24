@@ -82,7 +82,7 @@
                         </mat-checkbox>
                         {{'lang.putInSendAttach' | translate}}
                     </button>
-                    <button *ngIf="!loading && attachment.status === 'SIGN' && signatureBookService.config.isNewInternalParaph && privilegeService.hasCurrentUserPrivilege('download_proof_file')"
+                    <button *ngIf="!loading && canDownloadProof(attachment)"
                         mat-menu-item
                         [title]="'lang.downloadProof' | translate"
                         [disabled]="downloadingProof"

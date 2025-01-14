@@ -1583,4 +1583,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         this.downloadingProof = true;
         await this.signatureBookService.downloadProof(data, false).then(() => this.downloadingProof = false);
     }
+
+    canDownloadProof(): boolean {
+        return this.resId !== null &&
+                !this.functions.empty(this.externalId?.internalParapheur) &&
+                this.file?.subinfos?.signedDocVersions &&
+                this.signatureBookService.config.isNewInternalParaph &&
+                this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+    }
 }
