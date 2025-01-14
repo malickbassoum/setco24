@@ -4,10 +4,10 @@ import { catchError, of, tap } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MaarchParapheurService } from './maarch-parapheur.service';
 import { FastParapheurService } from './fast-parapheur.service';
-import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
+import { UserWorkflow } from '@models/user-workflow.model';
 @Injectable()
 
 export class ExternalSignatoryBookManagerService {
@@ -15,12 +15,14 @@ export class ExternalSignatoryBookManagerService {
     allowedSignatoryBook: string[] = ['maarchParapheur', 'fastParapheur'];
     serviceInjected: MaarchParapheurService | FastParapheurService;
     signatoryBookEnabled: string = '';
+    currentWorkflow: UserWorkflow[] = null;
+
+    private componentStates = new Map<string, any>();
 
     constructor(
         private injector: Injector,
         private http: HttpClient,
         private notifications: NotificationService,
-        private translate: TranslateService,
         private authService: AuthService,
         private functions: FunctionsService
     ) {
@@ -217,5 +219,17 @@ export class ExternalSignatoryBookManagerService {
 
     canAddDateBlock(): boolean {
         return this.serviceInjected.canAddDateBlock;
+    }
+
+    saveComponentState(componentId: string, state: any): void {
+        this.componentStates.set(componentId, { ...state });
+    }
+
+    getComponentState(componentId: string): any | null {
+        return this.componentStates.get(componentId) || null;
+    }
+
+    clearComponentState(componentId: string): void {
+        this.componentStates.delete(componentId);
     }
 }

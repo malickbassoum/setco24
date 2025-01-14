@@ -89,6 +89,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             if (this.canMoveUserExtParaph(event)) {
                 moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
                 this.setSequenceForWorkflowUsers();
+                this.workflowUpdated.emit(this.visaWorkflow.items);
             } else {
                 this.notify.error(this.translate.instant('lang.errorUserSignType'));
             }
@@ -109,7 +110,6 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             }
         }
         arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0]);
-        this.workflowUpdated.emit(this.visaWorkflow.items);
         return arr;
     }
 
@@ -192,6 +192,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
     deleteItem(index: number) {
         this.visaWorkflow.items.splice(index, 1);
+        this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
 
@@ -298,10 +299,10 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 role: item.signatureModes[item.signatureModes.length - 1]
             };
             this.visaWorkflow.items.push(user);
-            this.setSequenceForWorkflowUsers();
             if (!this.isValidRole(this.visaWorkflow.items.length - 1, item.signatureModes[item.signatureModes.length - 1], item.signatureModes[item.signatureModes.length - 1])) {
                 this.visaWorkflow.items[this.visaWorkflow.items.length - 1].role = 'visa';
             }
+            this.setSequenceForWorkflowUsers();
             this.getUserAvatar(item.externalId[this.externalSignatoryBookManagerService.signatoryBookEnabled], this.visaWorkflow.items.length - 1);
             this.searchVisaSignUser.reset();
             this.workflowUpdated.emit(this.visaWorkflow.items);
