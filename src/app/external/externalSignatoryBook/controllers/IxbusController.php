@@ -206,7 +206,7 @@ class IxbusController
                 'fingerprint'  => $value['fingerprint']
             ];
 
-            if (!empty($config->isOptionSendOfficeDocument())) {
+            if (!$config->isOptionSendOfficeDocument()) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
@@ -290,7 +290,7 @@ class IxbusController
                 'fingerprint'  => $mainResource['fingerprint']
             ];
 
-            if (!empty($config->isOptionSendOfficeDocument())) {
+            if (!$config->isOptionSendOfficeDocument()) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
