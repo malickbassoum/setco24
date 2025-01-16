@@ -133,7 +133,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             await this.getAvailableSenders();
         }
 
-        this.initSignEmailModelsList();
 
         if (this.resId !== null) {
             Object.keys(this.emailAttachTool).forEach(element => {
@@ -171,6 +170,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
 
         this.initEmailsList();
+        this.initSignEmailModelsList();
+
 
         if (!this.bodyHide) {
             setTimeout(() => {
@@ -333,6 +334,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 }),
                 catchError((err) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     resolve(false);
                     return of(false);
                 })
@@ -510,6 +512,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    this.loading = false;
                     resolve(false);
                     return of(false);
                 })
@@ -563,7 +566,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         tinymce.init({
             setup: (editor: any) => {
                 editor.on('init', () => {
-                    this.loading = false;
+                    // this.loading = false;
                 });
             },
             selector: 'textarea#emailSignature',
@@ -589,6 +592,10 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 'undo redo | fontselect fontsizeselect | bold italic underline strikethrough forecolor | maarch_b64image | \
             alignleft aligncenter alignright alignjustify \
             bullist numlist outdent indent | removeformat' : false
+        }).then(() => {
+            setTimeout(() => {
+                this.loading = false;
+            }, 10);
         });
     }
 
@@ -910,11 +917,11 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                     tap(async (sheetData: any) => {
                         await this.saveSummarySheet(sheetData.encodedDocument);
 
-                        this.loading = false;
                         resolve(true);
                     }),
                     catchError((err) => {
                         this.notify.handleErrors(err);
+                        this.loading = false;
                         resolve(false);
                         return of(false);
                     })
@@ -942,6 +949,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err) => {
                         this.notify.handleErrors(err);
+                        this.loading = false;
                         resolve(false);
                         return of(false);
                     })
