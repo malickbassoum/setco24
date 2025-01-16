@@ -26,9 +26,9 @@ WHERE user_signatures.docserver_id IS NULL;
 -- noteVisibilityOffAction
 INSERT INTO parameters (id, description, param_value_string, param_value_int, param_value_date)
 VALUES ('noteVisibilityOffAction', 'Visibilité par défaut des annotations hors actions (0 = toutes les entités, 1 = restreint)', NULL, 0, NULL)
-    ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING;
 
 -- noteVisibilityOnAction
 INSERT INTO parameters (id, description, param_value_string, param_value_int, param_value_date)
-VALUES ('noteVisibilityOnAction', 'Visibilité par défaut des annotations sur les actions (0 = toutes les entités, 1 = restreint)', NULL, 0, NULL);
+VALUES ('noteVisibilityOnAction', 'Visibilité par défaut des annotations sur les actions (0 = toutes les entités, 1 = restreint)', NULL, 0, NULL)
 ON CONFLICT (id) DO NOTHING;
