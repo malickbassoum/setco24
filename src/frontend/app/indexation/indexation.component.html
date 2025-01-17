@@ -83,7 +83,7 @@
                     [style.display]="this.currentIndexingModel.category !== 'registeredMail' ? 'block' : 'none'"
                     #appDocumentViewer [editMode]="true" [tmpFilename]="tmpFilename"
                     (triggerEvent)="refreshDatas($event)"
-                    (triggerFullScreen)="attachmentsListPanelOpened ? snav2?.close() : snav2?.close()"
+                    (triggerFullScreen)="attachmentsListPanelOpened ? snav2?.toggle() : snav2?.close()"
                     style="height:100%;width:100%;">
                 </app-document-viewer>
                 <div *ngIf="this.currentIndexingModel.category === 'registeredMail'"
