@@ -66,6 +66,8 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     resourceToLink: number[];
 
+    attachmentsListPanelOpened: boolean = false;
+
     constructor(
         public translate: TranslateService,
         private route: ActivatedRoute,

@@ -108,6 +108,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
       * Event emitter
       */
     @Output() triggerEvent = new EventEmitter<string>();
+    @Output() triggerFullScreen = new EventEmitter<void>();
 
 
     /**
