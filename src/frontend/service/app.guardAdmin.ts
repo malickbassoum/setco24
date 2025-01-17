@@ -80,8 +80,7 @@ export class AppGuardAdmin implements CanActivate {
             subAdminPath: privilege.subAdminPath ?? ''
         }));
 
-        const currentAdminPrivilege = adminPrivilegesService.find((privilege) => route.routeConfig.path.includes(privilege.subAdminPath));
-
+        const currentAdminPrivilege = adminPrivilegesService.find((privilege) => route.routeConfig.path !== 'administration' && route.routeConfig.path.includes(privilege.subAdminPath));
         if (!this.functions.empty(currentAdminPrivilege)) {
             return this.privileges.hasCurrentUserPrivilege(currentAdminPrivilege.id);
         } else {
