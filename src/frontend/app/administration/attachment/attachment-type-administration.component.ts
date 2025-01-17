@@ -69,9 +69,13 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
                             if (key === 'typeId') {
                                 this.attachmentType[key].disable();
                             }
-                            if (key === 'visible' && this.attachmentType['typeId'].value === 'signed_response') {
-                                this.attachmentType[key].setValue(false);
-                                this.attachmentType[key].disable();
+                            if (this.attachmentType['typeId'].value === 'signed_response') {
+                                if (['visible', 'signedByDefault', 'signable'].indexOf(key) > -1) {
+                                    this.attachmentType[key].disable();
+                                    if (key === 'visible') {
+                                        this.attachmentType[key].setValue(false);
+                                    }
+                                }
                             }
                         });
                         this.headerService.setHeader(this.translate.instant('lang.attachmentTypeModification'), this.attachmentType.label.value);
