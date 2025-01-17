@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from './app.service';
 import { PrivilegeService } from '@service/privileges.service';
+import { FunctionsService } from './functions.service';
 @Injectable({
     providedIn: 'root',
 })
@@ -19,7 +20,8 @@ export class AppGuardAdmin implements CanActivate {
         private router: Router,
         private appService: AppService,
         private authService: AuthService,
-        private privileges: PrivilegeService
+        private privileges: PrivilegeService,
+        private functions: FunctionsService
     ) {}
 
     canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
@@ -28,7 +30,7 @@ export class AppGuardAdmin implements CanActivate {
         this.headerService.resetSideNavSelection();
 
         if (this.appService.coreLoaded) {
-            if (!this.handleNavigaton(state) || !this.hasAdminPrivilege(state)) {
+            if (!this.handleNavigaton(state) || !this.hasAdminPrivilege(state, route)) {
                 this.router.navigate(['/home']);
                 return of(false);
             }
@@ -39,7 +41,7 @@ export class AppGuardAdmin implements CanActivate {
         return this.appService.catchEvent().pipe(
             map(() => {
                 const isAuth: boolean = this.handleNavigaton(state);
-                if (!isAuth || !this.hasAdminPrivilege(state)) {
+                if (!isAuth || !this.hasAdminPrivilege(state, route)) {
                     this.router.navigate(['/home']);
                 }
                 return isAuth;
@@ -69,13 +71,21 @@ export class AppGuardAdmin implements CanActivate {
         return state;
     }
 
-    hasAdminPrivilege(state: RouterStateSnapshot): boolean {
+    hasAdminPrivilege(state: RouterStateSnapshot, route: ActivatedRouteSnapshot): boolean {
         const userPrivileges: any[] = this.headerService.user.privileges;
         const urlState: string  = state.url;
         const adminPrivilegesService: any[] = this.privileges.getAdministrations().map((privilege: any)=> ({
             id: privilege.id,
-            route: privilege.route
+            route: privilege.route,
+            subAdminPath: privilege.subAdminPath ?? ''
         }));
-        return (userPrivileges.indexOf(adminPrivilegesService.find((item: any) => urlState.startsWith(item.route))?.id) > -1) || (urlState === '/administration' && userPrivileges.includes('admin'));
+
+        const currentAdminPrivilege = adminPrivilegesService.find((privilege) => route.routeConfig.path.includes(privilege.subAdminPath));
+
+        if (!this.functions.empty(currentAdminPrivilege)) {
+            return this.privileges.hasCurrentUserPrivilege(currentAdminPrivilege.id);
+        } else {
+            return (userPrivileges.indexOf(adminPrivilegesService.find((item: any) => urlState.startsWith(item.route))?.id) > -1) || (urlState === '/administration' && userPrivileges.includes('admin'));
+        }
     }
 }
