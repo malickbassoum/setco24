@@ -2191,11 +2191,17 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
-                    ListTemplateItemModel::update([
-                        'set'   => ['item_id' => $data['newUser']['serialId']],
-                        'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
-                        'data'  => [$templateList['id'], $aArgs['id'], 'user']
-                    ]);
+                    if ($data['mode'] == 'reaffect') {
+                        ListTemplateItemModel::update([
+                            'set'   => ['item_id' => $data['newUser']['serialId']],
+                            'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
+                            'data'  => [$templateList['id'], $aArgs['id'], 'user']
+                        ]);
+                    } else {
+                        ListTemplateItemModel::delete(
+                            ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
+                        );
+                    }
                 }
             }
 
