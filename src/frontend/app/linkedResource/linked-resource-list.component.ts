@@ -41,6 +41,7 @@ export class LinkedResourceListComponent implements OnInit {
 
     thumbnailUrl: string = '';
 
+    loadingIframe: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -169,6 +170,7 @@ export class LinkedResourceListComponent implements OnInit {
     }
 
     viewDocument(row: { resId: number, chrono: string }): void {
+        this.loadingIframe = true;
         this.http.get(`../rest/resources/${row.resId}/content?mode=view`, { responseType: 'blob' }).pipe(
             tap((data: any) => {
                 const file: Blob = new Blob([data], { type: 'application/pdf' });
@@ -182,9 +184,11 @@ export class LinkedResourceListComponent implements OnInit {
                         allowfullscreen>
                     </iframe>`);
                 newWindow.document.title = row.chrono;
+                this.loadingIframe = false;
             }),
             catchError((err: any) => {
                 this.notify.handleBlobErrors(err);
+                this.loadingIframe = false;
                 return of(false);
             })
         ).subscribe();
