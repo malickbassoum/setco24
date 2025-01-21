@@ -2191,10 +2191,11 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
-                    //TODO : Modifier la liste de diffusion avec le nouvel utilisateur plutôt que supprimer
-                    ListTemplateItemModel::delete(
-                        ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
-                    );
+                    ListTemplateItemModel::update([
+                        'set'   => ['item_id' => $data['newUser']['serialId']],
+                        'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
+                        'data'  => [$templateList['id'], $aArgs['id'], 'user']
+                    ]);
                 }
             }
 
