@@ -15,6 +15,15 @@ export interface StateGroup {
     names: any[];
 }
 
+export interface ToolsListButtonsInterface {
+    id: string;
+    label: string;
+    icon: string;
+    allowedSources: string[];
+    hasCurrentUserPrivilege: boolean;
+    click: () => void;
+}
+
 @Component({
     selector: 'app-tools-list',
     templateUrl: 'tools-list.component.html',
@@ -28,13 +37,13 @@ export class ToolsListComponent {
     @Input() currentBasketInfo: any;
 
     @Input() selectedRes: any;
-    @Input() totalRes: number;
+    @Input() totalRes: number = null;
 
-    @Input() from: string;
+    @Input() from: string = '';
 
     @Input() notAllowedResources: number[] = [];
 
-    toolsListButtons: any[] = [
+    toolsListButtons: ToolsListButtonsInterface[] = [
         {
             id: 'summarySheets',
             label: this.translate.instant('lang.summarySheets'),
