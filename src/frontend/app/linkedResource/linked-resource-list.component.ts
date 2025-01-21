@@ -167,4 +167,26 @@ export class LinkedResourceListComponent implements OnInit {
             this.router.navigate([`/resources/${resId}`]);
         }
     }
+
+    viewDocument(row: { resId: number, chrono: string }): void {
+        this.http.get(`../rest/resources/${row.resId}/content?mode=view`, { responseType: 'blob' }).pipe(
+            tap((data: any) => {
+                const file: Blob = new Blob([data], { type: 'application/pdf' });
+                const fileURL: string = URL.createObjectURL(file);
+                const newWindow = window.open();
+                newWindow.document.write(
+                    `<iframe
+                        style="width: 100%;height: 100%; margin: 0; padding: 0;"
+                        src="${fileURL}"
+                        frameborder="0"
+                        allowfullscreen>
+                    </iframe>`);
+                newWindow.document.title = row.chrono;
+            }),
+            catchError((err: any) => {
+                this.notify.handleBlobErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
 }
