@@ -2191,6 +2191,7 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
+                    //TODO : Modifier la liste de diffusion avec le nouvel utilisateur plutôt que supprimer
                     ListTemplateItemModel::delete(
                         ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
                     );
@@ -2198,7 +2199,7 @@ class UserController
             }
 
             if ($data['mode'] == 'reaffect') {
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     ['select' => ['listinstance.res_id'], 'entityId' => $aArgs['entityId'], 'userId' => $aArgs['id']]
                 );
                 $resIdsToReplace = array_column($listInstances, 'res_id');
@@ -2207,6 +2208,12 @@ class UserController
                         'set'   => ['item_id' => $data['newUser']['serialId']],
                         'where' => ['res_id in (?)', 'item_id = ?', 'process_date is null'],
                         'data'  => [$resIdsToReplace, $aArgs['id']]
+                    ]);
+
+                    ResModel::update([
+                        'set'   => ['dest_user' => $data['newUser']['serialId']],
+                        'where' => ['res_id in (?)', 'status <> ?'],
+                        'data'  => [$resIdsToReplace, 'DEL']
                     ]);
                 }
             } else {
@@ -2260,7 +2267,7 @@ class UserController
                     }
                 }
 
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     [
                         'select'   => ['listinstance.res_id', 'listinstance.difflist_type'],
                         'entityId' => $aArgs['entityId'],
@@ -2340,9 +2347,14 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Entity does not exist']);
         }
 
-        $listInstances = ListInstanceModel::getWithConfidentiality(
+        /*$listInstances = ListInstanceModel::getWithConfidentiality(
             ['select' => [1], 'entityId' => $args['entityId'], 'userId' => $args['id']]
-        );
+        );*/
+        $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination([
+            'select'   => [1],
+            'entityId' => $args['entityId'],
+            'userId'   => $args['id']
+        ]);
 
         $listTemplates = ListTemplateModel::getWithItems(
             [
@@ -2353,7 +2365,7 @@ class UserController
         );
 
         return $response->withJson(
-            ['hasConfidentialityInstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
+            ['hasListinstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
         );
     }
 
