@@ -111,4 +111,10 @@ interface MainResourceInterface
     public function getSignaturePositions(): array;
 
     public function getSignaturePositionBySequence(int $sequence): array;
+
+    public function setIsAnnotated(bool $isAnnotated): self;
+
+    public function getIsAnnotated(): bool;
+
+
 }

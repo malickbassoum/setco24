@@ -17,6 +17,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -26,6 +27,9 @@ use SrcCore\models\CoreConfigModel;
 
 class CreateVersionService implements CreateVersionServiceInterface
 {
+    /**
+     * @throws Exception
+     */
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
@@ -81,6 +85,9 @@ class CreateVersionService implements CreateVersionServiceInterface
         return ['success' => true];
     }
 
+    /**
+     * @throws Exception
+     */
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
     {
         if (empty($infos['encodedFile'])) {

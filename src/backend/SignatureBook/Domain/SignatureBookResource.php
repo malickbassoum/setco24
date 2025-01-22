@@ -28,6 +28,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     private bool $isConverted = false;
     private bool $canModify = false;
     private bool $canDelete = false;
+    private bool $isAnnotated = false;
 
     /**
      * @param MainResourceInterface $mainResource
@@ -256,13 +257,17 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getSignaturePositions();
     }
 
-
     /**
      * @return array
      */
     public function getVersions(): array
     {
         return $this->resource->getVersions();
+    }
+
+    private function getIsAnnotated(): bool
+    {
+        return $this->isAnnotated;
     }
 
     public function jsonSerialize(): array
@@ -289,7 +294,8 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
             'creationDate'        => $this->getCreationDate(),
             'modificationDate'    => $this->getModificationDate(),
             'signaturePositions'  => $this->getSignaturePositons(),
-            'versions'            => $this->getVersions()
+            'versions'            => $this->getVersions(),
+            'isAnnotated'         => $this->getIsAnnotated()
         ];
     }
 }
