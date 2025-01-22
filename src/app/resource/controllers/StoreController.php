@@ -27,6 +27,7 @@ use IndexingModel\models\IndexingModelModel;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
+use Resource\models\ResourceContactModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
@@ -542,6 +543,20 @@ class StoreController
     {
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+
+        $resContact = ResourceContactModel::get([
+            'select'    => ['item_id', 'type'],
+            'where'     => ['res_id = ?', 'mode = ?'],
+            'data'      => [$args['resIdMaster'], 'recipient'],
+            'orderBy'   => ['id ASC'],
+            'limit'     => 1
+        ]);
+        if (!empty($resContact) && empty($args['recipientId'] ?? null) && empty($args['recipientType'] ?? null)) {
+            $args['recipientId'] = $resContact[0]['item_id'];
+            $args['recipientType'] = $resContact[0]['type'];
+            $args['status'] = 'A_TRA';
+        }
+
         if ($attachmentsTypes[$args['type']]['chrono'] && empty($args['chrono'])) {
             $resource = ResModel::getById(['select' => ['destination', 'type_id'], 'resId' => $args['resIdMaster']]);
             $args['chrono'] = ChronoModel::getChrono(
