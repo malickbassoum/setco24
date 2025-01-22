@@ -341,6 +341,4 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     {
         return $this->isAnnotated;
     }
-
-
 }
