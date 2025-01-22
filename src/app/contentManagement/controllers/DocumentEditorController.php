@@ -28,6 +28,7 @@ class DocumentEditorController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public static function get(Request $request, Response $response): Response
     {
@@ -91,10 +92,10 @@ class DocumentEditorController
     }
 
     /**
-     * @param $args
+     * @param string $args
      * @return bool|null
      */
-    public static function uriIsValid($args): ?bool
+    public static function uriIsValid(string $args): ?bool
     {
         $whitelist = '/^(?:\w+(?:\/)?|' .
             '(?:https?:\/\/)?((?:[\da-z.-]+)\.' .

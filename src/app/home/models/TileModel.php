@@ -14,29 +14,36 @@
 
 namespace Home\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class TileModel
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $tiles = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['tiles'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'groupBy'   => empty($args['groupBy']) ? [] : $args['groupBy'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['tiles'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'groupBy'  => empty($args['groupBy']) ? [] : $args['groupBy'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $tiles;
     }
 
+    /**
+     * @throws Exception
+     */
     public static function getById(array $args)
     {
         ValidatorModel::notEmpty($args, ['id']);
@@ -44,10 +51,10 @@ class TileModel
         ValidatorModel::arrayType($args, ['select']);
 
         $tile = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['tiles'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['tiles'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']],
         ]);
 
         if (empty($tile[0])) {
@@ -57,7 +64,10 @@ class TileModel
         return $tile[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['user_id', 'type', 'view']);
         ValidatorModel::stringType($args, ['type', 'view', 'parameters', 'color']);
@@ -68,35 +78,41 @@ class TileModel
         DatabaseModel::insert([
             'table'         => 'tiles',
             'columnsValues' => [
-                'id'            => $nextSequenceId,
-                'user_id'       => $args['user_id'],
-                'type'          => $args['type'],
-                'view'          => $args['view'],
-                'position'      => $args['position'],
-                'color'         => $args['color'],
-                'parameters'    => $args['parameters'],
+                'id'         => $nextSequenceId,
+                'user_id'    => $args['user_id'],
+                'type'       => $args['type'],
+                'view'       => $args['view'],
+                'position'   => $args['position'],
+                'color'      => $args['color'],
+                'parameters' => $args['parameters'],
             ]
         ]);
 
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
 
         DatabaseModel::update([
-            'table'     => 'tiles',
-            'set'       => empty($args['set']) ? [] : $args['set'],
-            'where'     => $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data']
+            'table' => 'tiles',
+            'set'   => empty($args['set']) ? [] : $args['set'],
+            'where' => $args['where'],
+            'data'  => empty($args['data']) ? [] : $args['data']
         ]);
 
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

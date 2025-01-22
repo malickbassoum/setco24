@@ -14,37 +14,44 @@
 
 namespace User\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 abstract class UserSignatureModelAbstract
 {
-    public static function get(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function get(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['select', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 
         $signatures = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['user_signatures'],
-            'where'     => $aArgs['where'],
-            'data'      => $aArgs['data']
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['user_signatures'],
+            'where'  => $aArgs['where'],
+            'data'   => $aArgs['data']
         ]);
 
         return $signatures;
     }
 
-    public static function getById(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $signature = DatabaseModel::select([
-            'select'    => $args['select'] ?? ['*'],
-            'table'     => ['user_signatures'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']],
+            'select' => $args['select'] ?? ['*'],
+            'table'  => ['user_signatures'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']],
         ]);
 
         if (empty($signature[0])) {
@@ -54,23 +61,29 @@ abstract class UserSignatureModelAbstract
         return $signature[0];
     }
 
-    public static function getByUserSerialId(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getByUserSerialId(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['userSerialid']);
         ValidatorModel::intVal($aArgs, ['userSerialid']);
 
         $signatures = DatabaseModel::select([
-            'select'    => ['id', 'user_serial_id', 'signature_label'],
-            'table'     => ['user_signatures'],
-            'where'     => ['user_serial_id = ?'],
-            'data'      => [$aArgs['userSerialid']],
-            'order_by'  => ['id']
+            'select'   => ['id', 'user_serial_id', 'signature_label'],
+            'table'    => ['user_signatures'],
+            'where'    => ['user_serial_id = ?'],
+            'data'     => [$aArgs['userSerialid']],
+            'order_by' => ['id']
         ]);
 
         return $signatures;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty(
             $aArgs,
@@ -93,33 +106,39 @@ abstract class UserSignatureModelAbstract
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['signatureId', 'userSerialId', 'label']);
         ValidatorModel::stringType($aArgs, ['label']);
         ValidatorModel::intVal($aArgs, ['signatureId', 'userSerialId']);
 
         DatabaseModel::update([
-            'table'     => 'user_signatures',
-            'set'       => [
-                'signature_label'   => $aArgs['label']
+            'table' => 'user_signatures',
+            'set'   => [
+                'signature_label' => $aArgs['label']
             ],
-            'where'     => ['user_serial_id = ?', 'id = ?'],
-            'data'      => [$aArgs['userSerialId'], $aArgs['signatureId']]
+            'where' => ['user_serial_id = ?', 'id = ?'],
+            'data'  => [$aArgs['userSerialId'], $aArgs['signatureId']]
         ]);
 
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['signatureId', 'userSerialId']);
         ValidatorModel::intVal($aArgs, ['signatureId', 'userSerialId']);
 
         DatabaseModel::delete([
-            'table'     => 'user_signatures',
-            'where'     => ['user_serial_id = ?', 'id = ?'],
-            'data'      => [$aArgs['userSerialId'], $aArgs['signatureId']],
+            'table' => 'user_signatures',
+            'where' => ['user_serial_id = ?', 'id = ?'],
+            'data'  => [$aArgs['userSerialId'], $aArgs['signatureId']],
         ]);
 
         return true;

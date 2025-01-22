@@ -256,7 +256,6 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getSignaturePositions();
     }
 
-
     /**
      * @return array
      */

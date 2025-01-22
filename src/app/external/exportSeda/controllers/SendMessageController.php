@@ -23,7 +23,10 @@ use ZipArchive;
 
 class SendMessageController
 {
-    public static function send($messageObject, $messageId, $type)
+    /**
+     * @throws Exception
+     */
+    public static function send(stdClass $messageObject, string $messageId, string $type): bool|array
     {
         $channel = $messageObject->ArchivalAgency->OrganizationDescriptiveMetadata->Communication[0]->Channel;
 
@@ -229,12 +232,12 @@ class SendMessageController
      * @throws Exception
      */
     private static function getArchiveUnit(
-        $type,
-        $object = null,
-        $attachments = null,
-        $archiveUnitId = null,
-        $dataObjectReferenceId = null,
-        $relatedObjectReference = null
+        string $type,
+        ?stdClass $object = null,
+        mixed $attachments = null,
+        ?string $archiveUnitId = null,
+        ?string $dataObjectReferenceId = null,
+        ?array $relatedObjectReference = null
     ): stdClass {
         $archiveUnit = new stdClass();
 
@@ -292,8 +295,11 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    private static function getContent($type, $object = null, $relatedObjectReference = null): stdClass
-    {
+    private static function getContent(
+        string $type,
+        ?stdClass $object = null,
+        ?array $relatedObjectReference = null
+    ): stdClass {
         $content = new stdClass();
 
         switch ($type) {
@@ -425,7 +431,7 @@ class SendMessageController
         return $content;
     }
 
-    private static function getManagement($valueInData = null): stdClass
+    private static function getManagement(?stdClass $valueInData = null): stdClass
     {
         $management = new stdClass();
 
@@ -457,7 +463,7 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    private static function getCustodialHistoryItem($history): stdClass
+    private static function getCustodialHistoryItem(stdClass $history): stdClass
     {
         $date = new DateTime($history->event_date);
 
@@ -468,7 +474,7 @@ class SendMessageController
         return $custodialHistoryItem;
     }
 
-    private static function getContactData($informations): stdClass
+    private static function getContactData(stdClass $informations): stdClass
     {
         $contactData = new stdClass();
 
