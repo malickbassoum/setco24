@@ -14,7 +14,7 @@
     </mat-sidenav>
     <mat-sidenav-content class="maarch-content-root" style="position: relative">
         <router-outlet *ngIf="!loading"></router-outlet>
-        <app-ragtime-button [snavRight]="snavRight"></app-ragtime-button>
+        <app-ragtime-button *ngIf="!loading && router.url.includes('process/users')" [snavRight]="snavRight"></app-ragtime-button>
     </mat-sidenav-content>
     <mat-sidenav #snavRight [mode]="'side'"
                  [fixedInViewport]="appService.getViewMode()"
