@@ -28,6 +28,7 @@ use Email\models\EmailModel;
 use Entity\models\EntityModel;
 use Exception;
 use finfo;
+use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelFieldModel;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
@@ -58,6 +59,10 @@ class FolderPrintController
     public function generateFile(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+
+        if (!PrivilegeController::hasPrivilege(['privilegeId' => 'print_folder_doc', 'userId' => $GLOBALS['id']])) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
+        }
 
         if (!Validator::notEmpty()->arrayType()->validate($body['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty']);
