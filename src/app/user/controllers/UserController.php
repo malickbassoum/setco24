@@ -2191,16 +2191,49 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
+                    $newListItemsTemplate = [];
                     if ($data['mode'] == 'reaffect') {
-                        ListTemplateItemModel::update([
-                            'set'   => ['item_id' => $data['newUser']['serialId']],
-                            'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
-                            'data'  => [$templateList['id'], $aArgs['id'], 'user']
+                        $currentListItems = ListTemplateItemModel::get([
+                            'select'  => ['*'],
+                            'where'   => ['list_template_id = ?'],
+                            'data'    => [$templateList['id']],
+                            'orderBy' => ["sequence asc"]
                         ]);
-                    } else {
-                        ListTemplateItemModel::delete(
-                            ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
-                        );
+
+                        $roles = [];
+                        $sequence = 0;
+                        foreach ($currentListItems as $item) {
+                            if (!array_key_exists($item['item_mode'], $roles)) {
+                                $roles[$item['item_mode']] = [];
+                            }
+
+                            $itemIdToAssign = ($item['item_type'] === 'user' && $item['item_id'] == $aArgs['id'])
+                                ? $data['newUser']['serialId']
+                                : $item['item_id'];
+
+                            if (!in_array($itemIdToAssign, $roles[$item['item_mode']])) {
+                                $roles[$item['item_mode']][] = $itemIdToAssign;
+                                $newListItemsTemplate[] = [
+                                    'list_template_id' => $item['list_template_id'],
+                                    'item_id'          => $itemIdToAssign,
+                                    'item_type'        => $item['item_type'],
+                                    'item_mode'        => $item['item_mode'],
+                                    'sequence'         => $sequence
+                                ];
+                            }
+
+                            $sequence++;
+                        }
+                    }
+
+                    ListTemplateItemModel::delete(
+                        ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
+                    );
+
+                    if (!empty($newListItemsTemplate)) {
+                        foreach ($newListItemsTemplate as $item) {
+                            ListTemplateItemModel::create($item);
+                        }
                     }
                 }
             }
@@ -2211,6 +2244,7 @@ class UserController
                 );
                 $resIdsToReplace = array_column($listInstances, 'res_id');
                 if (!empty($resIdsToReplace)) {
+                    //TODO : Tester si l'utilisateur cible n'est pas déjà présent dans la liste de diffusion, avec le même rôle
                     ListInstanceModel::update([
                         'set'   => ['item_id' => $data['newUser']['serialId']],
                         'where' => ['res_id in (?)', 'item_id = ?', 'process_date is null'],
