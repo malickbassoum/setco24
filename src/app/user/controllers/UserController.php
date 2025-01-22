@@ -2244,12 +2244,66 @@ class UserController
                 );
                 $resIdsToReplace = array_column($listInstances, 'res_id');
                 if (!empty($resIdsToReplace)) {
-                    //TODO : Tester si l'utilisateur cible n'est pas déjà présent dans la liste de diffusion, avec le même rôle
+                    //Liste des res_id ayant un conflit pour le rôle copy
+                    $conflitResIds = ListInstanceModel::get([
+                        'select' => ['DISTINCT res_id'],
+                        'where' => [
+                            "res_id IN (?)",
+                            "item_id = ?",
+                            "item_mode = 'cc'",
+                            "process_date IS NULL",
+                            "EXISTS (
+                                SELECT 1 
+                                FROM listinstance li2
+                                WHERE li2.res_id = listinstance.res_id
+                                  AND li2.item_mode = 'cc'
+                                  AND li2.item_id = ?
+                            )"
+                        ],
+
+                        'data' => [$resIdsToReplace, $data['newUser']['serialId'], $aArgs['id']]
+                    ]);
+
+                    $conflitResIds = array_column($conflitResIds, 'res_id');
+
+
+                    if (!empty($conflitResIds)) {
+                        ListInstanceModel::delete([
+                            'where' => [
+                                "res_id IN (?)",
+                                "item_id = ?",
+                                "item_mode = 'cc'",
+                                "process_date IS NULL"
+                            ],
+                            'data' => [$conflitResIds, $data['newUser']['serialId']]
+                        ]);
+                    }
+
                     ListInstanceModel::update([
                         'set'   => ['item_id' => $data['newUser']['serialId']],
                         'where' => ['res_id in (?)', 'item_id = ?', 'process_date is null'],
                         'data'  => [$resIdsToReplace, $aArgs['id']]
                     ]);
+
+                    //Recalcul des séquences si nécessaire
+                    if (!empty($conflitResIds)) {
+                        foreach ($conflitResIds as $resId) {
+                            $rows = ListInstanceModel::get([
+                                'select' => ['listinstance_id'],
+                                'where'  => ['res_id = ?', 'difflist_type = ?'],
+                                'order'  => ['sequence ASC'],
+                                'data'   => [$resId, 'entity_id']
+                            ]);
+
+                            foreach ($rows as $index => $row) {
+                                ListInstanceModel::update([
+                                    'set'   => ['sequence' => $index],
+                                    'where' => ['listinstance_id = ?'],
+                                    'data'  => [$row['listinstance_id']]
+                                ]);
+                            }
+                        }
+                    }
 
                     ResModel::update([
                         'set'   => ['dest_user' => $data['newUser']['serialId']],
