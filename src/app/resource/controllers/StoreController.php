@@ -559,8 +559,6 @@ class StoreController
                 $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
                 $args['recipientType'] = $resContactsOrUsers[0]['type'];
                 $args['status'] = 'A_TRA';
-            } else {
-                $args['status'] = 'SEND_MASS';
             }
         }
 
