@@ -252,7 +252,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     /**
      * @return array|null
      */
-    private function getSignaturePositons(): ?array
+    public function getSignaturePositons(): ?array
     {
         return $this->resource->getSignaturePositions();
     }
@@ -265,9 +265,15 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getVersions();
     }
 
-    private function getIsAnnotated(): bool
+    public function getIsAnnotated(): bool
     {
         return $this->isAnnotated;
+    }
+
+    public function setIsAnnotated(bool $isAnnotated): self
+    {
+        $this->isAnnotated = $isAnnotated;
+        return $this;
     }
 
     public function jsonSerialize(): array
