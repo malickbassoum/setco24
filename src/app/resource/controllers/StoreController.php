@@ -548,10 +548,14 @@ class StoreController
             'select'  => ['item_id', 'type'],
             'where'   => ['res_id = ?', 'mode in (?)'],
             'data'    => [$args['resIdMaster'], ['sender', 'recipient']],
-            'orderBy' => ['id ASC'],
-            'limit'   => 1
+            'orderBy' => ['id ASC']
         ]);
-        if (!empty($resContact) && empty($args['recipientId'] ?? null) && empty($args['recipientType'] ?? null)) {
+        if (
+            !empty($resContact) &&
+            count($resContact) == 1 &&
+            empty($args['recipientId'] ?? null) &&
+            empty($args['recipientType'] ?? null)
+        ) {
             $args['recipientId'] = $resContact[0]['item_id'];
             $args['recipientType'] = $resContact[0]['type'];
             $args['status'] = 'A_TRA';
