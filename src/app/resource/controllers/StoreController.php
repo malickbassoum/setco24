@@ -545,11 +545,11 @@ class StoreController
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
 
         $resContact = ResourceContactModel::get([
-            'select'    => ['item_id', 'type'],
-            'where'     => ['res_id = ?', 'mode = ?'],
-            'data'      => [$args['resIdMaster'], 'recipient'],
-            'orderBy'   => ['id ASC'],
-            'limit'     => 1
+            'select'  => ['item_id', 'type'],
+            'where'   => ['res_id = ?', 'mode in (?)'],
+            'data'    => [$args['resIdMaster'], ['sender', 'recipient']],
+            'orderBy' => ['id ASC'],
+            'limit'   => 1
         ]);
         if (!empty($resContact) && empty($args['recipientId'] ?? null) && empty($args['recipientType'] ?? null)) {
             $args['recipientId'] = $resContact[0]['item_id'];
