@@ -544,21 +544,24 @@ class StoreController
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
 
-        $resContact = ResourceContactModel::get([
+        $resContactsOrUsers = ResourceContactModel::get([
             'select'  => ['item_id', 'type'],
-            'where'   => ['res_id = ?', 'mode in (?)'],
-            'data'    => [$args['resIdMaster'], ['sender', 'recipient']],
+            'where'   => ['res_id = ?', 'type in (?)', 'mode in (?)'],
+            'data'    => [$args['resIdMaster'], ['contact', 'user'], ['sender', 'recipient']],
             'orderBy' => ['id ASC']
         ]);
         if (
-            !empty($resContact) &&
-            count($resContact) == 1 &&
+            !empty($resContactsOrUsers) &&
             empty($args['recipientId'] ?? null) &&
             empty($args['recipientType'] ?? null)
         ) {
-            $args['recipientId'] = $resContact[0]['item_id'];
-            $args['recipientType'] = $resContact[0]['type'];
-            $args['status'] = 'A_TRA';
+            if (count($resContactsOrUsers) == 1) {
+                $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
+                $args['recipientType'] = $resContactsOrUsers[0]['type'];
+                $args['status'] = 'A_TRA';
+            } else {
+                $args['status'] = 'SEND_MASS';
+            }
         }
 
         if ($attachmentsTypes[$args['type']]['chrono'] && empty($args['chrono'])) {
