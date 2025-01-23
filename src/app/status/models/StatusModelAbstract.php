@@ -1,49 +1,56 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Status Model
-* @author dev@maarch.org
-*/
+ * @brief Status Model
+ * @author dev@maarch.org
+ */
 
 namespace Status\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class StatusModelAbstract
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data']);
 
         $statuses = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['status'],
-            'where'     => $args['where'] ?? [],
-            'data'      => $args['data'] ?? [],
-            'order_by'  => ['label_status']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['status'],
+            'where'    => $args['where'] ?? [],
+            'data'     => $args['data'] ?? [],
+            'order_by' => ['label_status']
         ]);
 
         return $statuses;
     }
 
-    public static function getById(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::stringType($aArgs, ['id']);
 
         $aReturn = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['status'],
-            'where'     => ['id = ?'],
-            'data'      => [$aArgs['id']]
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['status'],
+            'where'  => ['id = ?'],
+            'data'   => [$aArgs['id']]
         ]);
 
         if (empty($aReturn[0])) {
@@ -53,22 +60,28 @@ abstract class StatusModelAbstract
         return $aReturn[0];
     }
 
-    public static function getByIdentifier(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getByIdentifier(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['identifier']);
         ValidatorModel::intVal($aArgs, ['identifier']);
 
         $aReturn = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['status'],
-            'where'     => ['identifier = ?'],
-            'data'      => [$aArgs['identifier']]
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['status'],
+            'where'  => ['identifier = ?'],
+            'data'   => [$aArgs['identifier']]
         ]);
 
         return $aReturn;
     }
 
-    public static function getByResId(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getByResId(array $args): array
     {
         ValidatorModel::notEmpty($args, ['resId', 'collId']);
         ValidatorModel::intVal($args, ['resId']);
@@ -96,7 +109,10 @@ abstract class StatusModelAbstract
         return $status[0];
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id', 'label_status']);
         ValidatorModel::stringType($aArgs, ['id', 'label_status']);
@@ -109,7 +125,10 @@ abstract class StatusModelAbstract
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['label_status', 'identifier']);
         ValidatorModel::intVal($aArgs, ['identifier']);
@@ -128,7 +147,10 @@ abstract class StatusModelAbstract
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['identifier']);
         ValidatorModel::intVal($aArgs, ['identifier']);
