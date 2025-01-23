@@ -66,6 +66,12 @@ class CreateVersionService implements CreateVersionServiceInterface
             'version'     => $mainResource->getVersion() + 1
         ]);
 
+        if (!empty($infos['annotations']) || (isset($infos['isAnnotated']) && $infos['isAnnotated'] === true)) {
+            $mainResource->setIsAnnotated(true);
+        } else {
+            $mainResource->setIsAnnotated(false);
+        }
+
         $customId = CoreConfigModel::getCustomId();
         $customId = empty($customId) ? 'null' : $customId;
         exec(
