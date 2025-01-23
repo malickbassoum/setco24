@@ -768,7 +768,7 @@ class UserControllerTest extends CourrierTestCase
         );
         $responseBody = json_decode((string)$response->getBody());
 
-        $this->assertSame(false, $responseBody->hasConfidentialityInstances);
+        $this->assertSame(false, $responseBody->hasListinstances);
         $this->assertSame(false, $responseBody->hasListTemplates);
 
         // Fail

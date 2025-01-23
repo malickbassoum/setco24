@@ -3,8 +3,8 @@
     <mat-dialog-content>
         <form #redirectConfForm="ngForm">
 
-            <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasConfidentialityInstances"
-                [innerHTML]="'lang.redirectConfidentialInfo' | translate">
+            <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasListinstances"
+                [innerHTML]="'lang.redirectListinstances' | translate">
             </div>
             <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasListTemplates"
                 [innerHTML]="'lang.redirectModelInfo' | translate">
