@@ -104,10 +104,12 @@ class RetrieveSignatureBook
         $attachments = $this->attachmentRepository->getAttachmentsInSignatureBookByMainResource($resource);
         foreach ($attachments as $attachment) {
             $isConverted = $this->convertPdfService->canConvert($attachment->getFileFormat());
+            $isAnnotated = $attachment->getIsAnnotated();
 
             if ($attachment->isSignable()) {
                 $resourcesToSign[] = (SignatureBookResource::createFromAttachment($attachment))
-                    ->setIsConverted($isConverted);
+                    ->setIsConverted($isConverted)
+                    ->setIsAnnotated($isAnnotated);
             } else {
                 $isCreator = $attachment->getTypist()->getId() == $this->currentUser->getCurrentUser()->getId();
                 $canModify = $canUpdateDocuments || $isCreator;
@@ -116,7 +118,8 @@ class RetrieveSignatureBook
                 $resourcesAttached[] = (SignatureBookResource::createFromAttachment($attachment))
                     ->setIsConverted($isConverted)
                     ->setCanModify($canModify)
-                    ->setCanDelete($canDelete);
+                    ->setCanDelete($canDelete)
+                    ->setIsAnnotated($isAnnotated);
             }
         }
 

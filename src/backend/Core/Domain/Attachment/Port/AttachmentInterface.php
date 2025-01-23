@@ -26,6 +26,7 @@ interface AttachmentInterface
      * @return int
      */
     public function getResId(): int;
+
     public function setResId(int $resId): self;
 
     /**
@@ -140,4 +141,8 @@ interface AttachmentInterface
     public function getSignaturePositions(): array;
 
     public function getSignaturePositionBySequence(int $sequence): array;
+
+    public function setIsAnnotated(bool $isAnnotated): self;
+
+    public function getIsAnnotated(): bool;
 }

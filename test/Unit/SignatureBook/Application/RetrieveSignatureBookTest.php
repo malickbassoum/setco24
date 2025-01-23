@@ -246,7 +246,8 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCanModifyMainResourceWhenNotIntegratedAndSignatureBookParamDisabledAndCurrentUserIsDocCreator(): void
+    public function testCanModifyMainResourceWhenNotIntegratedAndSignatureBookParamDisabledAndCurrentUserIsDocCreator(
+    ): void
     {
         $this->currentUserInformationsMock->userId = 1;
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
@@ -265,7 +266,8 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCannotModifyMainResourceWhenNotIntegratedAndSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(): void
+    public function testCannotModifyMainResourceWhenNotIntegratedAndSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
+    ): void
     {
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
         $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
@@ -402,7 +404,8 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCannotModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(): void
+    public function testCannotModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
+    ): void
     {
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
 
@@ -455,7 +458,8 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCannotDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(): void
+    public function testCannotDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
+    ): void
     {
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
 
@@ -535,5 +539,19 @@ class RetrieveSignatureBookTest extends TestCase
         $this->assertContainsOnlyInstancesOf(SignatureBookResource::class, $signatureBook->getResourcesToSign());
 
         $this->assertContainsOnlyInstancesOf(SignatureBookResource::class, $signatureBook->getResourcesAttached());
+    }
+
+    public function testAttachmentIsAnnotatedCanBeUpdated(): void
+    {
+        $this->assertFalse($this->attachmentRepositoryMock->attachment->getIsAnnotated());
+
+        $updatedAttachment = $this->attachmentRepositoryMock->updateAttachment(
+            $this->attachmentRepositoryMock->attachment,
+            ['external_state' => json_encode(['isAnnotated' => true])]
+        );
+
+        $this->assertTrue($updatedAttachment->getIsAnnotated());
+
+        $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
     }
 }

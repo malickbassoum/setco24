@@ -46,6 +46,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private DateTimeImmutable $modificationDate;
     private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
+    private bool $isAnnotated = false;
 
     /**
      * @return int
@@ -463,5 +464,23 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     {
         $this->versions = $versions;
         return $this;
+    }
+
+    /**
+     * @param bool $isAnnotated
+     * @return self
+     */
+    public function setIsAnnotated(bool $isAnnotated): Attachment
+    {
+        $this->isAnnotated = $isAnnotated;
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    public function getIsAnnotated(): bool
+    {
+        return $this->isAnnotated;
     }
 }
