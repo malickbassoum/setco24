@@ -19,7 +19,7 @@ class AttachmentControllerTest extends CourrierTestCase
     private array $body = [];
 
     private ?int $mainResourceId = null;
-    private ?int $attachmentId = null;
+    private array $createdAttachmentId = [];
 
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
@@ -60,7 +60,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->connectedUser = $GLOBALS['id'];
 
         $this->mainResourceId = null;
-        $this->attachmentId = null;
+        $this->createdAttachmentId = [];
         $this->createMainResource();
 
         $fileContent = file_get_contents('test/Functional/samples/test.txt');
@@ -99,13 +99,15 @@ class AttachmentControllerTest extends CourrierTestCase
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
-        if (!empty($this->attachmentId)) {
-            DatabaseModel::delete([
-                'table' => 'res_attachments',
-                'where' => ['res_id = ?'],
-                'data'  => [$this->attachmentId]
-            ]);
-            AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$this->attachmentId]]);
+        if (!empty($this->createdAttachmentId)) {
+            foreach ($this->createdAttachmentId as $attachmentId) {
+                DatabaseModel::delete([
+                    'table' => 'res_attachments',
+                    'where' => ['res_id = ?'],
+                    'data'  => [$attachmentId]
+                ]);
+                AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$attachmentId]]);
+            }
         }
     }
 
@@ -119,7 +121,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         $this->assertIsInt($responseBody->id);
 
-        $this->attachmentId = $responseBody->id;
+        $this->createdAttachmentId[] = $responseBody->id;
     }
 
     public function testCannotCreateAttachmentIfTemplateIdIsNotInteger(): void
@@ -157,10 +159,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        $this->attachmentId = $responseBody->id;
+        $this->createdAttachmentId[] = $responseBody->id;
 
         $fullRequest = $this->createRequest('GET');
-        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->attachmentId]);
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -181,7 +183,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        $this->attachmentId = $responseBody->id;
+        $this->createdAttachmentId[] = $responseBody->id;
 
         $fullRequest = $this->createRequest('GET');
         $response = $attachmentController->getByResId($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
@@ -190,6 +192,137 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertCount(1, $responseBody['attachments']);
         $this->assertNotEmpty($responseBody['attachments'][0]['template']);
         $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
+    }
+
+    public function testCannotRetrieveOriginalContentIfIdIsNotAnInteger(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        $request = $this->createRequest('GET');
+        $response = $attachmentController->getOriginalFileContent($request, new Response(), ['id' => 'toto']);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Route id is not an integer', $responseBody['errors']);
+    }
+
+    public function testCannotRetrieveOriginalContentIfAttachmentIsNotFound(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        $request = $this->createRequest('GET');
+        $response = $attachmentController->getOriginalFileContent($request, new Response(), ['id' => self::$idSeqAttachmentBeforeTest + 100]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Attachment not found', $responseBody['errors']);
+    }
+
+    public function testCanRetrieveOriginalContent(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'  => 'base64'
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($encodedFile, $responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['extension']);
+        $this->assertSame('text/plain', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
+    }
+
+    public function testCanRetrieveOriginalContentOfLastAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+
+        /* Version Creation */
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64'
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($encodedFile, $responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['extension']);
+        $this->assertSame('text/plain', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT_V2.txt', $responseBody['filename']);
+    }
+
+    public function testCanRetrieveOriginalContentOfLastNotAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+
+        /* Version Creation */
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64',
+            'editMode' => true
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($encodedFile, $responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['extension']);
+        $this->assertSame('text/plain', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
     }
 
     private function createMainResource(): void
@@ -270,5 +403,14 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
 
         return $responseBody->template;
+    }
+
+    private function setAttachmentAsAnnotated(int $resId): void
+    {
+        AttachmentModel::update([
+            'set'   => ['is_annotated' => 'true'],
+            'where' => ['res_id = ?'],
+            'data'  => [$resId]
+        ]);
     }
 }
