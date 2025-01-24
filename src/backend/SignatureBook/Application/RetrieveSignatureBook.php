@@ -104,7 +104,7 @@ class RetrieveSignatureBook
         $attachments = $this->attachmentRepository->getAttachmentsInSignatureBookByMainResource($resource);
         foreach ($attachments as $attachment) {
             $isConverted = $this->convertPdfService->canConvert($attachment->getFileFormat());
-            $isAnnotated = $attachment->getIsAnnotated();
+            $isAnnotated = $attachment->isAnnotated();
 
             if ($attachment->isSignable()) {
                 $resourcesToSign[] = (SignatureBookResource::createFromAttachment($attachment))

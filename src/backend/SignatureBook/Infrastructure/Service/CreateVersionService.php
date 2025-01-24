@@ -100,7 +100,7 @@ class CreateVersionService implements CreateVersionServiceInterface
 
         $originId = $attachment->getOriginId() ?? $attachment->getResId();
 
-        $isAnnotated = $attachment->getIsAnnotated();
+        $isAnnotated = $attachment->isAnnotated();
 
         $data = [
             'title'               => $attachment->getTitle(),

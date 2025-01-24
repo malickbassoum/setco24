@@ -144,5 +144,5 @@ interface AttachmentInterface
 
     public function setIsAnnotated(bool $isAnnotated): self;
 
-    public function getIsAnnotated(): bool;
+    public function isAnnotated(): bool;
 }

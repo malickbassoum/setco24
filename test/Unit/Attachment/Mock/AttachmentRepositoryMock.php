@@ -67,7 +67,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                 case 'external_state':
                     $attachment->setExternalState(json_decode($value, true));
                     break;
-                case 'isAnnotated': // Ajout pour gérer le cas 'isAnnotated'
+                case 'isAnnotated':
                     $attachment->setIsAnnotated($value);
                     break;
                 default :

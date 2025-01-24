@@ -265,7 +265,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
         return $this->resource->getVersions();
     }
 
-    public function getIsAnnotated(): bool
+    public function isAnnotated(): bool
     {
         return $this->isAnnotated;
     }
@@ -301,7 +301,7 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
             'modificationDate'    => $this->getModificationDate(),
             'signaturePositions'  => $this->getSignaturePositons(),
             'versions'            => $this->getVersions(),
-            'isAnnotated'         => $this->getIsAnnotated()
+            'isAnnotated'         => $this->isAnnotated()
         ];
     }
 }
