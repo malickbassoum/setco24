@@ -551,8 +551,8 @@ class RetrieveSignatureBookTest extends TestCase
         $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(true);
         $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
         $resourcesAttached = $signatureBook->getResourcesAttached();
-        $this->assertNotEmpty($resourcesAttached);
 
+        $this->assertNotEmpty($resourcesAttached);
         $this->assertTrue($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
     }
 
@@ -568,7 +568,6 @@ class RetrieveSignatureBookTest extends TestCase
         $resourcesAttached = $signatureBook->getResourcesAttached();
 
         $this->assertNotEmpty($resourcesAttached);
-
         $this->assertFalse($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
     }
 }
