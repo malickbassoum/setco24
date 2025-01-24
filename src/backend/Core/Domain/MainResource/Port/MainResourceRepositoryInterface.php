@@ -25,4 +25,6 @@ interface MainResourceRepositoryInterface
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
 
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void;
+
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): int;
 }

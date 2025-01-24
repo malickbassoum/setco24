@@ -37,9 +37,11 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Mercure\Application\LaunchLadProcess;
 use MaarchCourrier\Mercure\Infrastructure\Service\MercureService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -968,6 +970,15 @@ class ResController extends ResourceControlController
 
             if (!Validator::boolType()->validate($signedVersion)) {
                 return $response->withStatus(403)->withJson(['errors' => 'signedVersion param is not a boolean']);
+            }
+        }
+
+        if (isset($data['editMode'])) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId($args['id']);
+            if (!empty($notAnnotatedResourceVersion)) {
+
             }
         }
 

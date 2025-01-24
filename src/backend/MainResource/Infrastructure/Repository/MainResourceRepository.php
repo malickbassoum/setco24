@@ -156,4 +156,9 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             'data'    => [$mainResource->getResId()]
         ]);
     }
+
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): int
+    {
+        return 1;
+    }
 }
