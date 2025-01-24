@@ -559,6 +559,13 @@ class StoreController
                 $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
                 $args['recipientType'] = $resContactsOrUsers[0]['type'];
                 $args['status'] = 'A_TRA';
+            } else {
+                $contacts = array_filter($resContactsOrUsers, function ($contact) {
+                    return $contact['type'] == 'contact';
+                });
+                if (count($contacts) > 2) {
+                    $args['status'] = 'SEND_MASS';
+                }
             }
         }
 
