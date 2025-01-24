@@ -86,7 +86,7 @@ class RetrieveSignatureBook
 
         $mainSignatureBookResource = SignatureBookResource::createFromMainResource($resource);
 
-        $mainSignatureBookResource->setIsAnnotated($resource->getIsAnnotated());
+        $mainSignatureBookResource->setIsAnnotated($resource->isAnnotated());
 
         if (!empty($resource->getFilename())) {
             $isConverted = $this->convertPdfService->canConvert($resource->getFileFormat());
