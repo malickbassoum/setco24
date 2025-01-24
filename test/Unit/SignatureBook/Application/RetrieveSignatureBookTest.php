@@ -558,4 +558,20 @@ class RetrieveSignatureBookTest extends TestCase
             "The isAnnotated property should be propagated to the SignatureBookResource."
         );
     }
+
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     */
+    public function testIsAnnotatedPropertyIsFalse(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(false);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+
+        $this->assertNotEmpty($resourcesAttached);
+
+        $this->assertFalse($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
+    }
 }
