@@ -176,13 +176,15 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
-            tap(async (data: { stamps: StampInterface[], fileContent: Blob }) => {
+            tap(async (data: { stamps: StampInterface[], fileContent: Blob, isAnnotated: boolean }) => {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
                 if (!this.functionsService.empty(data.fileContent)) {
                     this.signatureBookService.docsToSign[index].fileContentWithAnnotations = data.fileContent;
                 }
 
+                this.signatureBookService.docsToSign[index].isAnnotated = data.isAnnotated;
+                this.documentData.isAnnotated = data.isAnnotated;
                 this.documentData.stamps = data.stamps;
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
 

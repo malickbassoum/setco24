@@ -89,6 +89,11 @@ export interface AttachmentInterface {
      * Versions of document
      */
     versions?: DocumentVersionsInterface[];
+
+    /**
+     * If the document is annotated
+     */
+    isAnnotated: boolean;
 }
 
 export class Attachment implements AttachmentInterface {
@@ -113,6 +118,7 @@ export class Attachment implements AttachmentInterface {
     signaturePositions?: SignaturePositionInterface[];
     fileContentWithAnnotations?: Blob = null;
     versions?: DocumentVersionsInterface[] = [];
+    isAnnotated: boolean = false;
 
     constructor(json: any = null) {
         if (json) {
