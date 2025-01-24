@@ -343,7 +343,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
     }
 
-    public function getLastNotAttotatedAttachmentByResId(int $resId): ?AttachmentInterface
+    public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface
     {
         $attachmentTypes = $this->getAttachmentTypes();
 

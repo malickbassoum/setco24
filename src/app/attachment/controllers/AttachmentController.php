@@ -1283,7 +1283,7 @@ class AttachmentController
                 $templateRepository
             );
 
-            $notAnnotatedAttachment = $attachmentRepository->getLastNotAttotatedAttachmentByResId($args['id']);
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
             if (!empty($notAnnotatedAttachment)) {
                 $attachmentTodisplay['res_id'] = $notAnnotatedAttachment->getResId();
                 $attachmentTodisplay['path'] = $notAnnotatedAttachment->getDocument()->getPath();

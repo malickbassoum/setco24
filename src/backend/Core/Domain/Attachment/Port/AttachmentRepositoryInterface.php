@@ -59,5 +59,5 @@ interface AttachmentRepositoryInterface
      */
     public function removeSignatureBookLink(AttachmentInterface $attachment): void;
 
-    public function getLastNotAttotatedAttachmentByResId(int $resId): ?AttachmentInterface;
+    public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface;
 }
