@@ -479,7 +479,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     /**
      * @return bool
      */
-    public function IsAnnotated(): bool
+    public function isAnnotated(): bool
     {
         return $this->isAnnotated;
     }
