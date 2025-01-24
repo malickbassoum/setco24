@@ -553,10 +553,7 @@ class RetrieveSignatureBookTest extends TestCase
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $this->assertNotEmpty($resourcesAttached);
 
-        $this->assertTrue(
-            $resourcesAttached[0]->jsonSerialize()['isAnnotated'],
-            "The isAnnotated property should be propagated to the SignatureBookResource."
-        );
+        $this->assertTrue($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
     }
 
     /**
