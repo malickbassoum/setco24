@@ -27,7 +27,10 @@ use Email\models\EmailModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\ResourceControlController;
 use Resource\controllers\StoreController;
@@ -1269,6 +1272,30 @@ class AttachmentController
         }
 
         $attachmentTodisplay = $attachment[0];
+
+        $data = $request->getQueryParams();
+        if (isset($data['editMode'])) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAttotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $attachmentTodisplay['res_id'] = $notAnnotatedAttachment->getResId();
+                $attachmentTodisplay['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                $attachmentTodisplay['filename'] = $notAnnotatedAttachment->getFilename();
+                $attachmentTodisplay['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                $attachmentTodisplay['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                $attachmentTodisplay['title'] = $notAnnotatedAttachment->getTitle();
+                $attachmentTodisplay['relation'] = $notAnnotatedAttachment->getRelation();
+                $attachmentTodisplay['res_id_master'] = $notAnnotatedAttachment->getMainResource()->getResId();
+            }
+        }
+
         $id = $attachmentTodisplay['res_id'];
 
         $document['docserver_id'] = $attachmentTodisplay['docserver_id'];
@@ -1322,7 +1349,7 @@ class AttachmentController
         }
         $mimeType = $mimeAndSize['mime'];
         $pathInfo = pathinfo($pathToDocument);
-        $data = $request->getQueryParams();
+
         $filename = TextFormatModel::formatFilename(['filename' => $attachmentTodisplay['title'], 'maxLength' => 250]);
         if ($attachmentTodisplay['relation'] > 1) {
             $filename .= '_V' . $attachmentTodisplay['relation'];
