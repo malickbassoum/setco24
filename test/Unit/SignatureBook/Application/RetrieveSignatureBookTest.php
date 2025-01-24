@@ -543,15 +543,17 @@ class RetrieveSignatureBookTest extends TestCase
 
     public function testAttachmentIsAnnotatedCanBeUpdated(): void
     {
+        $attachments = $this->makeAttachmentList(new Document());
+        $this->attachmentRepositoryMock->attachment = $attachments[0];
+
         $this->assertFalse($this->attachmentRepositoryMock->attachment->getIsAnnotated());
 
         $updatedAttachment = $this->attachmentRepositoryMock->updateAttachment(
             $this->attachmentRepositoryMock->attachment,
-            ['external_state' => json_encode(['isAnnotated' => true])]
+            ['isAnnotated' => true]
         );
 
         $this->assertTrue($updatedAttachment->getIsAnnotated());
-
         $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
     }
 }
