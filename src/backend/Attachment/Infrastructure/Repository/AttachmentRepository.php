@@ -361,17 +361,12 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             return $this->mapAttachment($data, $attachmentTypes);
         }
 
-
         $data = AttachmentModel::get([
             'select'  => ['*'],
             'where'   => ['res_id = ? OR origin_id = ?'],
             'data'    => [$data['origin_id'], $data['origin_id']],
             'orderBy' => ['relation DESC']
         ]);
-
-        if (empty($data)) {
-            return null;
-        }
 
         $attachmentData = [];
 
