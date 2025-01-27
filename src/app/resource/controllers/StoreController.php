@@ -563,7 +563,7 @@ class StoreController
                 $contacts = array_filter($resContactsOrUsers, function ($contact) {
                     return $contact['type'] == 'contact';
                 });
-                if (count($contacts) > 2) {
+                if (count($contacts) >= 2) {
                     $args['status'] = 'SEND_MASS';
                 }
             }
