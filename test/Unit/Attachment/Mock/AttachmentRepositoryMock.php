@@ -91,7 +91,6 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
 
     public function removeSignatureBookLink(AttachmentInterface $attachment): void
     {
-        ;
         $this->isSignatureBookLinkRemoved = true;
     }
 

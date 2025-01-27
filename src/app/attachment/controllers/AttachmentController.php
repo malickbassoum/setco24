@@ -1271,7 +1271,7 @@ class AttachmentController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $attachmentTodisplay = $attachment[0];
+        $attachmentToDisplay = $attachment[0];
 
         $data = $request->getQueryParams();
         if (isset($data['editMode'])) {
@@ -1285,23 +1285,23 @@ class AttachmentController
 
             $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
             if (!empty($notAnnotatedAttachment)) {
-                $attachmentTodisplay['res_id'] = $notAnnotatedAttachment->getResId();
-                $attachmentTodisplay['path'] = $notAnnotatedAttachment->getDocument()->getPath();
-                $attachmentTodisplay['filename'] = $notAnnotatedAttachment->getFilename();
-                $attachmentTodisplay['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
-                $attachmentTodisplay['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
-                $attachmentTodisplay['title'] = $notAnnotatedAttachment->getTitle();
-                $attachmentTodisplay['relation'] = $notAnnotatedAttachment->getRelation();
-                $attachmentTodisplay['res_id_master'] = $notAnnotatedAttachment->getMainResource()->getResId();
+                $attachmentToDisplay['res_id'] = $notAnnotatedAttachment->getResId();
+                $attachmentToDisplay['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                $attachmentToDisplay['filename'] = $notAnnotatedAttachment->getFilename();
+                $attachmentToDisplay['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                $attachmentToDisplay['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                $attachmentToDisplay['title'] = $notAnnotatedAttachment->getTitle();
+                $attachmentToDisplay['relation'] = $notAnnotatedAttachment->getRelation();
+                $attachmentToDisplay['res_id_master'] = $notAnnotatedAttachment->getMainResource()->getResId();
             }
         }
 
-        $id = $attachmentTodisplay['res_id'];
+        $id = $attachmentToDisplay['res_id'];
 
-        $document['docserver_id'] = $attachmentTodisplay['docserver_id'];
-        $document['path'] = $attachmentTodisplay['path'];
-        $document['filename'] = $attachmentTodisplay['filename'];
-        $document['fingerprint'] = $attachmentTodisplay['fingerprint'];
+        $document['docserver_id'] = $attachmentToDisplay['docserver_id'];
+        $document['path'] = $attachmentToDisplay['path'];
+        $document['filename'] = $attachmentToDisplay['filename'];
+        $document['fingerprint'] = $attachmentToDisplay['fingerprint'];
 
         $docserver = DocserverModel::getByDocserverId(
             ['docserverId' => $document['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
@@ -1350,9 +1350,9 @@ class AttachmentController
         $mimeType = $mimeAndSize['mime'];
         $pathInfo = pathinfo($pathToDocument);
 
-        $filename = TextFormatModel::formatFilename(['filename' => $attachmentTodisplay['title'], 'maxLength' => 250]);
-        if ($attachmentTodisplay['relation'] > 1) {
-            $filename .= '_V' . $attachmentTodisplay['relation'];
+        $filename = TextFormatModel::formatFilename(['filename' => $attachmentToDisplay['title'], 'maxLength' => 250]);
+        if ($attachmentToDisplay['relation'] > 1) {
+            $filename .= '_V' . $attachmentToDisplay['relation'];
         } else {
             $attachmentVersion = AttachmentModel::get([
                 'select' => [1],
@@ -1375,9 +1375,9 @@ class AttachmentController
 
         HistoryController::add([
             'tableName' => 'res_letterbox',
-            'recordId'  => $attachmentTodisplay['res_id_master'],
+            'recordId'  => $attachmentToDisplay['res_id_master'],
             'eventType' => 'VIEW',
-            'info'      => _ATTACH_DISPLAYING . " : {$attachmentTodisplay['title']}",
+            'info'      => _ATTACH_DISPLAYING . " : {$attachmentToDisplay['title']}",
             'moduleId'  => 'attachment',
             'eventId'   => 'resview'
         ]);

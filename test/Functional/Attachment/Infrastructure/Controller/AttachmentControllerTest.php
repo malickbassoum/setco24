@@ -5,6 +5,7 @@ namespace Attachment\Infrastructure\Controller;
 use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -17,15 +18,17 @@ class AttachmentControllerTest extends CourrierTestCase
 {
     private int $connectedUser;
     private array $body = [];
-
     private ?int $mainResourceId = null;
     private array $createdAttachmentId = [];
-
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
     private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
@@ -33,6 +36,11 @@ class AttachmentControllerTest extends CourrierTestCase
         self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
         self::$idCreatedTemplate = (new AttachmentControllerTest())->createNewTemplateAndSetPositions();
     }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function tearDownAfterClass(): void
     {
         if (self::$idSeqResourceBeforeTest !== 0) {
@@ -54,11 +62,14 @@ class AttachmentControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
         $this->connectedUser = $GLOBALS['id'];
-
         $this->mainResourceId = null;
         $this->createdAttachmentId = [];
         $this->createMainResource();
@@ -78,6 +89,10 @@ class AttachmentControllerTest extends CourrierTestCase
         ];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
@@ -111,6 +126,10 @@ class AttachmentControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanCreateAttachmentWithTemplateIdLink(): void
     {
         $this->body['templateId'] = self::$idCreatedTemplate;
@@ -124,6 +143,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->createdAttachmentId[] = $responseBody->id;
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotCreateAttachmentIfTemplateIdIsNotInteger(): void
     {
         $this->body['templateId'] = 'toto';
@@ -137,6 +160,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId is not an integer", $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotCreateAttachmentIfTemplateIdNotExists(): void
     {
         $this->body['templateId'] = 99999999;
@@ -150,6 +177,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanGetAttachmentInformationsWithTemplateLink(): void
     {
         $attachmentController = new AttachmentController();
@@ -174,6 +205,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanGetAttachmentInformationsByResIdMasterWithTemplateLink(): void
     {
         $attachmentController = new AttachmentController();
@@ -194,6 +229,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotRetrieveOriginalContentIfIdIsNotAnInteger(): void
     {
         $attachmentController = new AttachmentController();
@@ -205,6 +244,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Route id is not an integer', $responseBody['errors']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotRetrieveOriginalContentIfAttachmentIsNotFound(): void
     {
         $attachmentController = new AttachmentController();
@@ -216,6 +259,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment not found', $responseBody['errors']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanRetrieveOriginalContent(): void
     {
         $attachmentController = new AttachmentController();
@@ -244,6 +291,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanRetrieveOriginalContentOfLastAnnotatedVersion(): void
     {
         $attachmentController = new AttachmentController();
@@ -284,6 +335,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Reponse PASCONTENT_V2.txt', $responseBody['filename']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanRetrieveOriginalContentOfLastNotAnnotatedVersion(): void
     {
         $attachmentController = new AttachmentController();
@@ -294,7 +349,6 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         $this->createdAttachmentId[] = $responseBody->id;
 
-
         /* Version Creation */
         $bodyNewVersion = $this->body;
         $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
@@ -304,7 +358,6 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->createdAttachmentId[] = $responseBody->id;
 
         $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
-
 
         $fileContent = file_get_contents('test/Functional/samples/test.txt');
         $encodedFile = base64_encode($fileContent);
@@ -325,6 +378,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     private function createMainResource(): void
     {
         $resController = new ResController();
@@ -359,6 +416,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->mainResourceId = $responseBody->resId;
     }
 
+    /**
+     * @return int
+     * @throws Exception
+     */
     private function createNewTemplateAndSetPositions(): int
     {
         $templateController = new TemplateController();
@@ -405,6 +466,11 @@ class AttachmentControllerTest extends CourrierTestCase
         return $responseBody->template;
     }
 
+    /**
+     * @param  int  $resId
+     * @return void
+     * @throws Exception
+     */
     private function setAttachmentAsAnnotated(int $resId): void
     {
         AttachmentModel::update([
