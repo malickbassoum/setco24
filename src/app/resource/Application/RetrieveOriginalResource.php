@@ -23,6 +23,7 @@ use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
 use Resource\Domain\Exceptions\ResourceHasNoFileException;
 use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 use Resource\Domain\Ports\ResourceFileInterface;
+use Resource\Domain\ResourceConverted;
 use Resource\Domain\ResourceFileInfo;
 
 class RetrieveOriginalResource
@@ -56,8 +57,11 @@ class RetrieveOriginalResource
      * @throws ResourceDocserverDoesNotExistException
      * @throws ResourceNotFoundInDocserverException
      */
-    public function getResourceFile(int $resId, bool $isSignedVersion = false): ResourceFileInfo
-    {
+    public function getResourceFile(
+        int $resId,
+        bool $isSignedVersion = false,
+        ?int $specificVersion = null
+    ): ResourceFileInfo {
         if ($resId <= 0) {
             throw new ParameterMustBeGreaterThanZeroException('resId');
         }
@@ -79,6 +83,22 @@ class RetrieveOriginalResource
             if ($signedDocument != null) {
                 $signedDocument->setSubject($document->getSubject());
                 $document = $signedDocument;
+            }
+        } elseif ($specificVersion) {
+            $versionDocument = $this->resourceRepository->getResourceVersion($resId, 'DOC', $specificVersion);
+            if ($versionDocument != null) {
+                $tmpSubject = $document->getSubject();
+                $document = new ResourceConverted(
+                    $versionDocument['id'],
+                    $resId,
+                    'DOC',
+                    $specificVersion,
+                    $versionDocument['docserver_id'],
+                    $versionDocument['path'],
+                    $versionDocument['filename'],
+                    $versionDocument['fingerprint']
+                );
+                $document->setSubject($tmpSubject);
             }
         }
 

@@ -973,19 +973,28 @@ class ResController extends ResourceControlController
             }
         }
 
+        $specificVersion = null;
         if (isset($data['editMode'])) {
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
-            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId($args['id']);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId($args['resId']);
             if (!empty($notAnnotatedResourceVersion)) {
-
+                $specificVersion = $notAnnotatedResourceVersion;
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
             }
         }
 
         $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
 
         try {
-            $originalMainFile = $retrieveResourceFactory->getResourceFile($args['resId'], $signedVersion);
+            $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                $args['resId'],
+                $signedVersion,
+                $specificVersion
+            );
         } catch (Throwable $th) {
             return $response->withStatus(
                 $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()

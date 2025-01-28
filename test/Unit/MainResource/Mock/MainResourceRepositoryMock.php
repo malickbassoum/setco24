@@ -34,7 +34,7 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
         $this->isSignatureBookLinkRemoved = true;
     }
 
-    public function getLastNotAnnotatedResourceVersionByResId(int $resId): int
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
     {
         return 1;
     }
