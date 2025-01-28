@@ -284,9 +284,9 @@ class ResControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('PUT', $bodyVersion);
         $fullRequest = $fullRequest->withQueryParams($queryParams);
         $response = $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
-        $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         echo "MainResource (" . $this->mainResourceId . "): " . print_r($responseBody,true);
+        $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('Body encodedFile is not set or empty', $responseBody['errors']);
     }
 
