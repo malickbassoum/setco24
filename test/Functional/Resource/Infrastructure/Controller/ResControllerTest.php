@@ -264,6 +264,9 @@ class ResControllerTest extends CourrierTestCase
      */
     public function testCannotCreateVersionOfResourceIfEncodedFileIsEmpty(): void
     {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
         $resController = new ResController();
 
         $this->body['templateId'] = self::$idCreatedTemplate;
@@ -271,7 +274,6 @@ class ResControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        echo "TEST " . print_r($responseBody,true);
         $this->mainResourceId = $responseBody->resId;
 
         $bodyVersion = [
@@ -296,6 +298,9 @@ class ResControllerTest extends CourrierTestCase
      */
     public function testCanCreateVersionOfResource(): void
     {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
         $resController = new ResController();
 
         $this->body['templateId'] = self::$idCreatedTemplate;
@@ -353,6 +358,9 @@ class ResControllerTest extends CourrierTestCase
      */
     public function testCannotRetrieveOriginalContentIfResourceIsNotFound(): void
     {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
         $resController = new ResController();
         $this->createMainResourceAndVersion();
         $this->setResourceAsAnnotated();
@@ -375,6 +383,9 @@ class ResControllerTest extends CourrierTestCase
      */
     public function testCanRetrieveOriginalContentOfLastAnnotatedVersion(): void
     {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
         $resController = new ResController();
         $this->createMainResourceAndVersion();
         $this->setResourceAsAnnotated();
@@ -403,6 +414,9 @@ class ResControllerTest extends CourrierTestCase
      */
     public function testCanRetrieveOriginalContentOfLastNotAnnotatedVersion(): void
     {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
         $resController = new ResController();
         $this->createMainResourceAndVersion();
         $this->setResourceAsAnnotated();
