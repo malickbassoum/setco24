@@ -27,6 +27,7 @@ use IndexingModel\models\IndexingModelModel;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
+use Resource\models\ResourceContactModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
@@ -542,6 +543,32 @@ class StoreController
     {
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+
+        $resContactsOrUsers = ResourceContactModel::get([
+            'select'  => ['item_id', 'type'],
+            'where'   => ['res_id = ?', 'type in (?)', 'mode in (?)'],
+            'data'    => [$args['resIdMaster'], ['contact', 'user'], ['sender', 'recipient']],
+            'orderBy' => ['id ASC']
+        ]);
+        if (
+            !empty($resContactsOrUsers) &&
+            empty($args['recipientId'] ?? null) &&
+            empty($args['recipientType'] ?? null)
+        ) {
+            if (count($resContactsOrUsers) == 1) {
+                $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
+                $args['recipientType'] = $resContactsOrUsers[0]['type'];
+                $args['status'] = 'A_TRA';
+            } else {
+                $contacts = array_filter($resContactsOrUsers, function ($contact) {
+                    return $contact['type'] == 'contact';
+                });
+                if (count($contacts) >= 2) {
+                    $args['status'] = 'SEND_MASS';
+                }
+            }
+        }
+
         if ($attachmentsTypes[$args['type']]['chrono'] && empty($args['chrono'])) {
             $resource = ResModel::getById(['select' => ['destination', 'type_id'], 'resId' => $args['resIdMaster']]);
             $args['chrono'] = ChronoModel::getChrono(
