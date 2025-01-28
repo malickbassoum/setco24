@@ -1274,7 +1274,9 @@ class AttachmentController
         $attachmentToDisplay = $attachment[0];
 
         $data = $request->getQueryParams();
-        if (isset($data['editMode'])) {
+        $editMode = filter_var($data['edit_mode'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($editMode) {
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
             $attachmentRepository = new AttachmentRepository(
