@@ -974,7 +974,9 @@ class ResController extends ResourceControlController
         }
 
         $specificVersion = null;
-        if (isset($data['editMode'])) {
+        $editMode = filter_var($data['editMode'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($editMode) {
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
             $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
