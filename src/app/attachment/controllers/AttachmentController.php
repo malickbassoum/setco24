@@ -1274,7 +1274,7 @@ class AttachmentController
         $attachmentToDisplay = $attachment[0];
 
         $data = $request->getQueryParams();
-        $editMode = filter_var($data['edit_mode'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+        $editMode = filter_var($data['editMode'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
 
         if ($editMode) {
             $templateRepository = new TemplateRepository();
