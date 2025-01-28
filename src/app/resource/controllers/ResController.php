@@ -977,7 +977,9 @@ class ResController extends ResourceControlController
         if (isset($data['editMode'])) {
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
-            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId($args['resId']);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
             if (!empty($notAnnotatedResourceVersion)) {
                 $specificVersion = $notAnnotatedResourceVersion;
             } else {

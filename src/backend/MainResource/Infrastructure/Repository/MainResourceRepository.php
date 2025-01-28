@@ -157,6 +157,11 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         ]);
     }
 
+    /**
+     * @param  int  $resId
+     * @return int|null
+     * @throws Exception
+     */
     public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
     {
         $resource = ResModel::getById(['resId' => $resId, 'select' => ['version', 'is_annotated']]);

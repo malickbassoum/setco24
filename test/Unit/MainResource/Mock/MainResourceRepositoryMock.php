@@ -15,25 +15,46 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public bool $isSignatureBookLinkRemoved = false;
     public bool $doesExistOnView = true;
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @param  string  $basketClause
+     * @return bool
+     */
     public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool {
         return $this->doesExistOnView;
     }
 
+    /**
+     * @param  int  $resId
+     * @return MainResourceInterface|null
+     */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
         return $this->mainResource;
     }
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @return bool
+     */
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool
     {
         return $this->isResourceSigned;
     }
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @return void
+     */
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void
     {
         $this->isSignatureBookLinkRemoved = true;
     }
 
+    /**
+     * @param  int  $resId
+     * @return int|null
+     */
     public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
     {
         return 1;

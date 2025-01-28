@@ -45,16 +45,17 @@ class RetrieveOriginalResource
     /**
      * Retrieves the resource file info.
      *
-     * @param int $resId The ID of the resource.
-     * @param bool $isSignedVersion (Optional) Whether to retrieve the signed version. Default is false.
+     * @param  int  $resId  The ID of the resource.
+     * @param  bool  $isSignedVersion  (Optional) Whether to retrieve the signed version. Default is false.
+     * @param  int|null  $specificVersion
      *
      * @return  ResourceFileInfo
      * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceDoesNotExistException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceFingerPrintDoesNotMatchException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
      * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
      */
     public function getResourceFile(
