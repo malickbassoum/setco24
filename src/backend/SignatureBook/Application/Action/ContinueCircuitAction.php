@@ -174,6 +174,7 @@ class ContinueCircuitAction
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
+                    $document['isAnnotated'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
 

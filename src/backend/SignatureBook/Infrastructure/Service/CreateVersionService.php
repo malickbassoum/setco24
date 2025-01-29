@@ -42,13 +42,14 @@ class CreateVersionService implements CreateVersionServiceInterface
 
         if (!empty($mainResource->getFilename())) {
             AdrModel::createDocumentAdr([
-                'resId'       => $mainResource->getResId(),
-                'type'        => 'DOC',
-                'docserverId' => $mainResource->getDocument()->getDocserverId(),
-                'path'        => $mainResource->getDocument()->getPath(),
-                'filename'    => $mainResource->getFilename(),
-                'version'     => $mainResource->getVersion(),
-                'fingerprint' => $mainResource->getFingerprint()
+                'resId'        => $mainResource->getResId(),
+                'type'         => 'DOC',
+                'docserverId'  => $mainResource->getDocument()->getDocserverId(),
+                'path'         => $mainResource->getDocument()->getPath(),
+                'filename'     => $mainResource->getFilename(),
+                'version'      => $mainResource->getVersion(),
+                'fingerprint'  => $mainResource->getFingerprint(),
+                'is_annotated' => $mainResource->isAnnotated()
             ]);
         }
 
@@ -66,7 +67,7 @@ class CreateVersionService implements CreateVersionServiceInterface
             'version'     => $mainResource->getVersion() + 1
         ]);
 
-        if (!empty($infos['annotations']) || (isset($infos['isAnnotated']) && $infos['isAnnotated'] === true)) {
+        if ((isset($infos['isAnnotated']) && $infos['isAnnotated'] === true)) {
             $mainResource->setIsAnnotated(true);
         } else {
             $mainResource->setIsAnnotated(false);

@@ -529,6 +529,10 @@ class StoreController
             $preparedData['template_id'] = $args['templateId'];
         }
 
+        if(isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
+        }
+
         return $preparedData;
     }
 

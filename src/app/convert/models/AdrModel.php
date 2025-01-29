@@ -135,6 +135,7 @@ class AdrModel
         ValidatorModel::notEmpty($args, ['resId', 'docserverId', 'path', 'filename', 'type', 'version']);
         ValidatorModel::stringType($args, ['docserverId', 'path', 'filename', 'type', 'fingerprint']);
         ValidatorModel::intVal($args, ['resId', 'version']);
+        ValidatorModel::boolType($args, ['is_annotated']);
 
         DatabaseModel::insert([
             'table'         => 'adr_letterbox',
@@ -145,7 +146,8 @@ class AdrModel
                 'path'         => $args['path'],
                 'filename'     => $args['filename'],
                 'version'      => $args['version'],
-                'fingerprint'  => empty($args['fingerprint']) ? null : $args['fingerprint']
+                'fingerprint'  => empty($args['fingerprint']) ? null : $args['fingerprint'],
+                'is_annotated' => !isset($args['is_annotated']) || !$args['is_annotated'] ? 'false' : 'true',
             ]
         ]);
 
