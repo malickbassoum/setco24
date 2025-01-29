@@ -289,6 +289,7 @@ CREATE TABLE res_attachments
   external_state jsonb DEFAULT '{}',
   template_id INTEGER DEFAULT NULL,
   signature_positions jsonb default '[]',
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT res_attachments_pkey PRIMARY KEY (res_id)
 )
 WITH (OIDS=FALSE);
