@@ -140,6 +140,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             $this->resId,
             $this->encodedContent,
             true,
+            true
         );
     }
 
@@ -155,6 +156,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             $this->resId,
             $this->encodedContent,
             true,
+            true
         );
     }
 
@@ -170,6 +172,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             $this->resId,
             $this->encodedContent,
             true,
+            true
         );
 
         $this->assertIsObject($newResource);

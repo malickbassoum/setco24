@@ -151,6 +151,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
             100,
             $this->encodedContent,
             true,
+            true
         );
 
         $this->assertFalse($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
@@ -171,6 +172,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
             100,
             $this->encodedContent,
             false,
+            false
         );
 
         $this->assertTrue($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
@@ -191,6 +193,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
             100,
             $this->encodedContent,
             true,
+            true
         );
 
         $this->assertTrue($this->maarchParapheurResourceServiceMock->updateResourceContentIsCalled);
