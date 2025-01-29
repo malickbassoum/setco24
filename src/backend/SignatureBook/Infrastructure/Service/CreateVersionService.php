@@ -107,6 +107,8 @@ class CreateVersionService implements CreateVersionServiceInterface
 
         $originId = $attachment->getOriginId() ?? $attachment->getResId();
 
+        $isAnnotated = $attachment->isAnnotated();
+
         $data = [
             'title'               => $attachment->getTitle(),
             'encodedFile'         => $infos['encodedFile'],
@@ -121,7 +123,8 @@ class CreateVersionService implements CreateVersionServiceInterface
             'recipientType'       => $attachment->getRecipientType(),
             'inSignatureBook'     => true,
             'signature_positions' => $attachment->getSignaturePositions(),
-            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
+            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null,
+            'is_annotated'        => $isAnnotated,
         ];
 
         $id = StoreController::storeAttachment($data);

@@ -277,7 +277,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setTemplate($template)
             ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? [])
             ->setHasDigitalSignature($hasDigitalSignature)
-            ->setVersions($versions);
+            ->setVersions($versions)
+            ->setIsAnnotated($data['is_annotated']);
     }
 
     /**

@@ -61,11 +61,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                     $attachment->setRelation($value);
                     break;
                 case 'external_id':
-                    $externalId = json_decode($value,true)['internalParapheur'];
+                    $externalId = json_decode($value, true)['internalParapheur'];
                     $attachment->setExternalDocumentId($externalId);
                     break;
                 case 'external_state':
-                    $attachment->setExternalState(json_decode($value,true));
+                    $attachment->setExternalState(json_decode($value, true));
+                    break;
+                case 'isAnnotated':
+                    $attachment->setIsAnnotated($value);
                     break;
                 default :
                     break;
@@ -87,7 +90,8 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     }
 
     public function removeSignatureBookLink(AttachmentInterface $attachment): void
-    {;
+    {
+        ;
         $this->isSignatureBookLinkRemoved = true;
     }
 }
