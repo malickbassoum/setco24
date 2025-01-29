@@ -504,39 +504,39 @@ class ActionController
             $set = ['modification_date' => 'CURRENT_TIMESTAMP'];
             $where = ['res_id = ?'];
 
-            if (!empty($args['fillRequiredFields'])) {
-                $fillRequiredFields = $args['fillRequiredFields'];
+        if (!empty($args['fillRequiredFields'])) {
+            $fillRequiredFields = $args['fillRequiredFields'];
 
-                $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['custom_fields', 'model_id']]);
-                $resourceCustomFields = json_decode($resource['custom_fields'], true);
-                $modelFields = IndexingModelFieldModel::get([
-                    'select' => ['identifier'],
-                    'where'  => ['model_id = ?', "identifier LIKE 'indexingCustomField_%'"],
-                    'data'   => [$resource['model_id']]
-                ]);
-                $modelFields = array_column($modelFields, 'identifier');
+            $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['custom_fields', 'model_id']]);
+            $resourceCustomFields = json_decode($resource['custom_fields'], true);
+            $modelFields = IndexingModelFieldModel::get([
+                'select' => ['identifier'],
+                'where'  => ['model_id = ?', "identifier LIKE 'indexingCustomField_%'"],
+                'data'   => [$resource['model_id']]
+            ]);
+            $modelFields = array_column($modelFields, 'identifier');
 
-                foreach ($fillRequiredFields as $fillRequiredFieldItem) {
-                    $idCustom = explode("_", $fillRequiredFieldItem['id'])[1];
-                    $customFieldModel = CustomFieldModel::get(
-                        ['select' => ['label'], 'where' => ['id = ?'], 'data' => [$idCustom]]
-                    );
+            foreach ($fillRequiredFields as $fillRequiredFieldItem) {
+                $idCustom = explode("_", $fillRequiredFieldItem['id'])[1];
+                $customFieldModel = CustomFieldModel::get(
+                    ['select' => ['label'], 'where' => ['id = ?'], 'data' => [$idCustom]]
+                );
 
-                    if (
-                        !empty($customFieldModel) && in_array($fillRequiredFieldItem['id'], $modelFields) &&
-                        !empty($fillRequiredFieldItem['value'])
-                    ) {
-                        $resourceCustomFields[$idCustom] = $fillRequiredFieldItem['value'];
-                        if ($fillRequiredFieldItem['value'] === '_TODAY') {
-                            $resourceCustomFields[$idCustom] = date('Y-m-d');
-                        }
+                if (
+                    !empty($customFieldModel) && in_array($fillRequiredFieldItem['id'], $modelFields) &&
+                    !empty($fillRequiredFieldItem['value'])
+                ) {
+                    $resourceCustomFields[$idCustom] = $fillRequiredFieldItem['value'];
+                    if ($fillRequiredFieldItem['value'] === '_TODAY') {
+                        $resourceCustomFields[$idCustom] = date('Y-m-d');
                     }
                 }
-                if (!empty($resourceCustomFields)) {
-                    $set['custom_fields'] = json_encode($resourceCustomFields);
-                    ResModel::update(['set' => $set, 'where' => $where, 'data' => [$args['resId']]]);
-                }
             }
+            if (!empty($resourceCustomFields)) {
+                $set['custom_fields'] = json_encode($resourceCustomFields);
+                ResModel::update(['set' => $set, 'where' => $where, 'data' => [$args['resId']]]);
+            }
+        }
         return true;
     }
 }
