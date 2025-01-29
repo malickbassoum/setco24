@@ -53,7 +53,12 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
         bool $synchroActivated = true
     ): array {
         $isUpdatedResource = false;
-        $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAnnotated, $isAttachment);
+        $resource = $this->createAnnotatedResourceVersion->execute(
+            $resId,
+            $encodedContent,
+            $isAnnotated,
+            $isAttachment
+        );
         if (
             $synchroActivated &&
             (($resource instanceof MainResourceInterface && !empty($resource->getExternalDocumentId())) ||
