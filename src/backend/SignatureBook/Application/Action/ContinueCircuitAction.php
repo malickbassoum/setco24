@@ -54,6 +54,7 @@ class ContinueCircuitAction
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
      * @param SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+     * @param CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -325,7 +326,6 @@ class ContinueCircuitAction
                     // send the update workflow
                     $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook, [$resourceToUpdate]);
                 }
-
 
                 if ($document['documentId'] !== 0) {
                     $applySuccess = $this->signatureService
