@@ -33,10 +33,12 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
     }
 
     /**
-     * @param  int  $resId
-     * @param  string  $encodedContent
-     * @param  bool  $isAttachment
-     * @return int
+     * @param int $resId
+     * @param string $encodedContent
+     * @param bool $isAnnotated
+     * @param bool $isAttachment
+     * @param bool $synchroActivated
+     * @return array
      * @throws CannotCreateNewResourceVersionProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws CurrentTokenIsNotFoundProblem
@@ -46,15 +48,21 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
     public function execute(
         int $resId,
         string $encodedContent,
+        bool $isAnnotated = false,
         bool $isAttachment = false,
         bool $synchroActivated = true
     ): array {
         $isUpdatedResource = false;
-        $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
+        $resource = $this->createAnnotatedResourceVersion->execute(
+            $resId,
+            $encodedContent,
+            $isAnnotated,
+            $isAttachment
+        );
         if (
             $synchroActivated &&
             (($resource instanceof MainResourceInterface && !empty($resource->getExternalDocumentId())) ||
-            ($resource instanceof AttachmentInterface && !empty($resource->getExternalDocumentId())))
+                ($resource instanceof AttachmentInterface && !empty($resource->getExternalDocumentId())))
         ) {
             $this->updateResourceContentInSignatoryBook->execute($resource, $encodedContent);
             $isUpdatedResource = true;

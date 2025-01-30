@@ -54,6 +54,7 @@ class ContinueCircuitAction
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
      * @param SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+     * @param CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -174,6 +175,7 @@ class ContinueCircuitAction
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
+                    $document['isAnnotated'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
 

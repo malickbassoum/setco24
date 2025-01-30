@@ -19,6 +19,7 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use ContentManagement\controllers\MergeController;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Entity\models\EntityModel;
 use Exception;
@@ -330,7 +331,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -500,7 +501,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -592,7 +593,6 @@ class StoreController
         }
 
         $relation = 1;
-        $templateId = $args['templateId'] ?? null;
         if (!empty($args['originId'])) {
             $relations = AttachmentModel::get(
                 [
@@ -612,14 +612,8 @@ class StoreController
                 ]
             );
             $shouldBeInSignatureBook = $relations[0]['in_signature_book'];
-
-            //Récupération templateId version précédente si argument withTemplate = true
-            if (!empty($queryParams) && $queryParams['withTemplate'] === 'true') {
-                $templateId = $relations[0]['template_id'];
-            } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
-                $templateId = null;
-            }
         }
+
         $typist = $GLOBALS['id'];
         if (!empty($args['typist']) && is_numeric($args['typist'])) {
             $typist = $args['typist'];
