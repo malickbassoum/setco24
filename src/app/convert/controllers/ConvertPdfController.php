@@ -43,6 +43,7 @@ class ConvertPdfController
     {
         $tmpPath = CoreConfigModel::getTmpPath();
         $extension = pathinfo($aArgs['fullFilename'], PATHINFO_EXTENSION);
+        $output = $return = null;
         if (strtolower($extension) == 'html' || strtolower($extension) == 'htm') {
             $pdfFilepath = str_replace('.' . $extension, '', $aArgs['fullFilename']) . '.pdf';
             $command = "wkhtmltopdf -B 10mm -L 10mm -R 10mm -T 10mm --load-error-handling ignore" .
@@ -409,10 +410,10 @@ class ConvertPdfController
     }
 
     /**
-     * @param $filePath
+     * @param  string  $filePath
      * @return void
      */
-    public static function addBom($filePath): void
+    public static function addBom(string $filePath): void
     {
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
         if (strtolower($extension) == strtolower('txt')) {

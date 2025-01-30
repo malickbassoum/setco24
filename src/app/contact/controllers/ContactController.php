@@ -1821,13 +1821,11 @@ class ContactController
                 }
                 $set['custom_fields'] = !empty($set['custom_fields']) ? json_encode($set['custom_fields']) : '{}';
 
-                if (!empty($set)) {
-                    ContactModel::update([
-                        'set'   => $set,
-                        'where' => ['id = ?'],
-                        'data'  => [$contact['id']]
-                    ]);
-                }
+                ContactModel::update([
+                    'set'   => $set,
+                    'where' => ['id = ?'],
+                    'data'  => [$contact['id']]
+                ]);
             }
         }
 

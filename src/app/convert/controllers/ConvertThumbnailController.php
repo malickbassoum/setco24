@@ -302,6 +302,10 @@ class ConvertThumbnailController
             ]);
         }
 
+        if (empty($convertedDocument)) {
+            return ['errors' => '[ConvertThumbnail] Converted document does not exist'];
+        }
+
         $docserver = DocserverModel::getByDocserverId([
             'docserverId' => $convertedDocument['docserver_id'],
             'select'      => ['path_template', 'docserver_type_id']
