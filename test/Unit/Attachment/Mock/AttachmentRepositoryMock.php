@@ -91,7 +91,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
 
     public function removeSignatureBookLink(AttachmentInterface $attachment): void
     {
-        ;
         $this->isSignatureBookLinkRemoved = true;
+    }
+
+    public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface
+    {
+        if ($this->attachmentNotExists) {
+            return null;
+        }
+        return $this->attachment;
     }
 }
