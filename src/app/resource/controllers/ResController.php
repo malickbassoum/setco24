@@ -37,9 +37,11 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Mercure\Application\LaunchLadProcess;
 use MaarchCourrier\Mercure\Infrastructure\Service\MercureService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -971,10 +973,32 @@ class ResController extends ResourceControlController
             }
         }
 
+        $specificVersion = null;
+        $editMode = filter_var($data['editMode'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($editMode) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
+        }
+
         $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
 
         try {
-            $originalMainFile = $retrieveResourceFactory->getResourceFile($args['resId'], $signedVersion);
+            $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                $args['resId'],
+                $signedVersion,
+                $specificVersion
+            );
         } catch (Throwable $th) {
             return $response->withStatus(
                 $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()

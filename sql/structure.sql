@@ -963,6 +963,7 @@ CREATE TABLE res_letterbox
   binding boolean,
   template_id INTEGER DEFAULT NULL,
   signature_positions jsonb default '[]',
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT res_letterbox_pkey PRIMARY KEY  (res_id)
 )
 WITH (OIDS=FALSE);
@@ -977,6 +978,7 @@ CREATE TABLE adr_letterbox
   path character varying(255) NOT NULL,
   filename character varying(255) NOT NULL,
   fingerprint character varying(255) DEFAULT NULL,
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT adr_letterbox_pkey PRIMARY KEY (id),
   CONSTRAINT adr_letterbox_unique_key UNIQUE (res_id, type, version)
 )
