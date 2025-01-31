@@ -96,7 +96,7 @@ interface MainResourceInterface
 
     public function getHasDigitalSignature(): ?bool;
 
-    public function setHasDigitalSignature(?bool $hasDigitalSignature);
+    public function setHasDigitalSignature(?bool $hasDigitalSignature): self;
 
     public function getTemplate(): ?TemplateInterface;
 

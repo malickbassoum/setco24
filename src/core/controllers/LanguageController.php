@@ -20,14 +20,14 @@ use SrcCore\models\ValidatorModel;
 
 class LanguageController
 {
-    public function getByLang(Request $request, Response $response, array $args)
+    public function getByLang(Request $request, Response $response, array $args): Response
     {
         $language = LanguageController::getLanguage(['language' => $args['lang']]);
 
         return $response->withJson($language);
     }
 
-    public static function getLanguage(array $args)
+    public static function getLanguage(array $args): array
     {
         ValidatorModel::notEmpty($args, ['language']);
         ValidatorModel::stringType($args, ['language']);
