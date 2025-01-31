@@ -652,7 +652,7 @@ class StoreController
                 : null,
             'template_id'              => $args['templateId'] ?? null,
             'signature_positions'      => json_encode($args['signature_positions'] ?? []),
-            'is_annotated'             => $isAnnotated
+            'is_annotated'             => $isAnnotated ?? 'false'
         ];
 
         return $preparedData;
