@@ -157,4 +157,32 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             'data'    => [$mainResource->getResId()]
         ]);
     }
+
+    /**
+     * @param  int  $resId
+     * @return int|null
+     * @throws Exception
+     */
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
+    {
+        $resource = ResModel::getById(['resId' => $resId, 'select' => ['version', 'is_annotated']]);
+        if (!$resource['is_annotated']) {
+            return $resource['version'];
+        }
+
+        $data = AdrModel::getDocuments([
+            'select'  => ['version', 'is_annotated'],
+            'where'   => ['res_id = ?', 'type = ?'],
+            'data'    => [$resId, 'DOC'],
+            'orderBy' => ['version DESC']
+        ]);
+
+        foreach ($data as $dataVersion) {
+            if (!$dataVersion['is_annotated']) {
+                return $dataVersion['version'];
+            }
+        }
+
+        return null;
+    }
 }

@@ -3,8 +3,11 @@
 namespace MaarchCourrier\Tests\Functional\Resource\Infrastructure\Controller;
 
 use Convert\models\AdrModel;
+use Exception;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
+use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
 use Template\controllers\TemplateController;
@@ -15,11 +18,14 @@ class ResControllerTest extends CourrierTestCase
     private int $connectedUser;
     private array $body = [];
     private ?int $mainResourceId = null;
-
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqListinstanceBeforeTest = 0;
     private static int $idCreatedTemplate = 0;
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
@@ -27,6 +33,10 @@ class ResControllerTest extends CourrierTestCase
         self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function tearDownAfterClass(): void
     {
         if (self::$idSeqResourceBeforeTest !== 0) {
@@ -56,6 +66,9 @@ class ResControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
@@ -86,6 +99,10 @@ class ResControllerTest extends CourrierTestCase
         ];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
@@ -110,6 +127,10 @@ class ResControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanCreateResourceWithTemplateIdLink(): void
     {
         $this->body['templateId'] = self::$idCreatedTemplate;
@@ -125,6 +146,10 @@ class ResControllerTest extends CourrierTestCase
         $this->mainResourceId = $responseBody->resId;
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotCreateResourceIfTemplateIdIsNotInteger(): void
     {
         $this->body['templateId'] = 'toto';
@@ -138,6 +163,10 @@ class ResControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId is not an integer", $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotCreateResourceIfTemplateIdNotExists(): void
     {
         $this->body['templateId'] = 99999999;
@@ -152,6 +181,10 @@ class ResControllerTest extends CourrierTestCase
         $this->assertSame("Body templateId does not exist", $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanGetResourceInformationsWithTemplateLink(): void
     {
         $resController = new ResController();
@@ -175,6 +208,10 @@ class ResControllerTest extends CourrierTestCase
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
     }
 
+    /**
+     * @return int
+     * @throws Exception
+     */
     private function createNewTemplateAndSetPositions(): int
     {
         $templateController = new TemplateController();
@@ -219,5 +256,227 @@ class ResControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
 
         return $responseBody->template;
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateVersionOfResourceIfEncodedFileIsEmpty(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+
+        $this->body['templateId'] = self::$idCreatedTemplate;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->mainResourceId = $responseBody->resId;
+
+        $bodyVersion = [
+            "resId"       => $this->mainResourceId
+        ];
+
+        $queryParams = [
+            'onlyDocument' => true
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $bodyVersion);
+        $fullRequest = $fullRequest->withQueryParams($queryParams);
+        $response = $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body encodedFile is not set or empty', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanCreateVersionOfResource(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+
+        $this->body['templateId'] = self::$idCreatedTemplate;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->mainResourceId = $responseBody->resId;
+
+        // Creation de la version
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $bodyVersion = [
+            "encodedFile" => $encodedFile,
+            "format"      => "txt",
+            "resId"       => $this->mainResourceId
+        ];
+
+        $queryParams = [
+            'onlyDocument' => true
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $bodyVersion);
+        $fullRequest = $fullRequest->withQueryParams($queryParams);
+        $response = $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $this->assertSame(204, $response->getStatusCode());
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotRetrieveOriginalContentIfIdIsNotAnInteger(): void
+    {
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64',
+            'editMode' => true
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => 'toto']);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotRetrieveOriginalContentIfResourceIsNotFound(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64',
+            'editMode' => true
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => self::$idSeqResourceBeforeTest + 100]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveOriginalContentOfLastAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64'
+        ];
+
+        $fileContent = file_get_contents('test/Functional/samples/test.pdf');
+        $encodedFile = base64_encode($fileContent);
+
+        $fullRequest = $request->withQueryParams($aArgs);
+        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($encodedFile, $responseBody['encodedDocument']);
+        $this->assertSame('pdf', $responseBody['extension']);
+        $this->assertSame('application/pdf', $responseBody['mimeType']);
+        $this->assertSame('Breaking News _ Superman is alive - PHP unit.pdf', $responseBody['filename']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveOriginalContentOfLastNotAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64',
+            'editMode' => true
+        ];
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $fullRequest = $request->withQueryParams($aArgs);
+        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($encodedFile, $responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['extension']);
+        $this->assertSame('text/plain', $responseBody['mimeType']);
+        $this->assertSame('Breaking News _ Superman is alive - PHP unit.txt', $responseBody['filename']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function createMainResourceAndVersion(): void
+    {
+        $resController = new ResController();
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->mainResourceId = $responseBody->resId;
+
+        $fileContent = file_get_contents('test/Functional/samples/test.pdf');
+        $encodedFile = base64_encode($fileContent);
+
+        $bodyVersion = [
+            "encodedFile" => $encodedFile,
+            "format"      => "pdf",
+            "resId"       => $this->mainResourceId
+        ];
+
+        $queryParams = [
+            'onlyDocument' => true
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $bodyVersion);
+        $fullRequest = $fullRequest->withQueryParams($queryParams);
+        $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+    }
+
+    private function setResourceAsAnnotated()
+    {
+        ResModel::update([
+            'set'   => ['is_annotated' => 'true'],
+            'where' => ['res_id = ?'],
+            'data'  => [$this->mainResourceId]
+        ]);
     }
 }
