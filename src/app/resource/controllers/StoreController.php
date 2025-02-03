@@ -593,6 +593,7 @@ class StoreController
         }
 
         $relation = 1;
+        $templateId = $args['templateId'] ?? null;
         if (!empty($args['originId'])) {
             $relations = AttachmentModel::get(
                 [
@@ -612,6 +613,13 @@ class StoreController
                 ]
             );
             $shouldBeInSignatureBook = $relations[0]['in_signature_book'];
+
+            //Récupération templateId version précédente si argument withTemplate = true
+            if (!empty($queryParams) && $queryParams['withTemplate'] === 'true') {
+                $templateId = $relations[0]['template_id'];
+            } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
+                $templateId = null;
+            }
         }
 
         $typist = $GLOBALS['id'];
