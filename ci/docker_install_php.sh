@@ -14,8 +14,6 @@ apt-get install -y libpq-dev libxml2-dev libxslt1-dev libpng-dev unoconv xpdf-ut
 && docker-php-ext-install bcmath \
 && pecl install imagick \
 && docker-php-ext-enable imagick \
-#&& FIREFOX_URL="https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US" \
-#&& ACTUAL_URL=$(curl -Ls -o /dev/null -w %{url_effective} "$FIREFOX_URL") \
 && ACTUAL_URL="https://download-installer.cdn.mozilla.net/pub/firefox/releases/134.0.2/linux-x86_64/en-US/firefox-134.0.2.tar.bz2" \
 && curl --silent --show-error --location --fail --retry 3 --output /tmp/firefox.tar.bz2 "$ACTUAL_URL" \
 && tar -xvjf /tmp/firefox.tar.bz2 -C /opt \
