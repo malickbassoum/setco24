@@ -214,15 +214,17 @@ class ListInstanceController
         );
         foreach ($listInstances as $key => $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(['select' => ['entity_label'], 'id' => $value['item_id']]);
-            $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
             $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status']]);
+
+            $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
-
+            $listInstances[$key]['status'] = $user['status'];
             $listInstances[$key]['item_type'] = 'user';
-            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
 
+            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
             $listInstances[$key]['labelToDisplay'] = $itemLabel;
             $listInstances[$key]['delegatedBy'] = null;
+
             if (!empty($listInstances[$key]['delegate'])) {
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(
                     ['id' => $listInstances[$key]['delegate']]
