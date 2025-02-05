@@ -12,9 +12,9 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ListInstance\Domain\Port;
+namespace MaarchCourrier\DiffusionList\Domain\Port;
 
-use MaarchCourrier\ListInstance\Domain\ListInstance;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
 
 interface ListInstanceRepositoryInterface
 {

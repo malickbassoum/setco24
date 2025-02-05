@@ -25,7 +25,7 @@ use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
-use MaarchCourrier\ListInstance\Domain\ListInstance;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;

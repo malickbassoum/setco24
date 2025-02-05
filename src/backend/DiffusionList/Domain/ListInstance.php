@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ListInstance\Domain;
+namespace MaarchCourrier\DiffusionList\Domain;
 
 use Exception;
 use JsonSerializable;

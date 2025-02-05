@@ -23,7 +23,7 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
-use MaarchCourrier\ListInstance\Domain\ListInstance;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;

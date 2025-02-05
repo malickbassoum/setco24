@@ -425,9 +425,9 @@ class ActionMethodController
 
     public static function addUserInCopyAction(array $args): bool|array
     {
-        ValidatorModel::notEmpty($args, ['resId', 'data']);
+        ValidatorModel::notEmpty($args, ['resId', 'usersEntitiesAsCopy']);
         ValidatorModel::intVal($args, ['resId']);
-        ValidatorModel::arrayType($args, ['data']);
+        ValidatorModel::arrayType($args, ['usersEntitiesAsCopy']);
 
         return true;
     }
