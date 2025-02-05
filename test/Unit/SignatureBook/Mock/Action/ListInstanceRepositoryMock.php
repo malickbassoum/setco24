@@ -52,4 +52,9 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
     {
         return $args;
     }
+
+    public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void
+    {
+        // TODO: Implement replaceListInstanceByResIdAndType() method.
+    }
 }

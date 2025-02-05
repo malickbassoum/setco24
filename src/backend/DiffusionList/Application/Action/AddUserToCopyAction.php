@@ -16,10 +16,12 @@ namespace MaarchCourrier\DiffusionList\Application\Action;
 
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 use MaarchCourrier\DiffusionList\Domain\Privilege\AdminUsersPrivilege;
 use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionDetailsPrivilege;
@@ -79,7 +81,40 @@ class AddUserToCopyAction
         ]);
 
         // TODO 4 : Ajouter les utilisateurs à la liste de diffusion (s'ils n'ont pas déjà le rôle en copie)
+        $newListInstances = [];
+        $numSequence = 0;
+        foreach ($listInstance as $instance) {
+            $newListInstances[] = $instance;
+            if ($instance->getItemMode() === 'cc') {
+                $type = $instance->getItemType() == 'user_id' ? 'user' : 'entity';
 
+                $userOrEntityAlreadyIn = ['id' => $instance->getItemId(), 'type' => $type];
+                $data['usersEntitiesAsCopy'] = array_filter(
+                    $data['usersEntitiesAsCopy'],
+                    function ($item) use ($userOrEntityAlreadyIn) {
+                        return $item !== $userOrEntityAlreadyIn;
+                    }
+                );
+            }
+
+            $numSequence++;
+        }
+
+        foreach ($data['usersEntitiesAsCopy'] as $userOrEntityToAdd) {
+            $type = $userOrEntityToAdd['type'] == 'user' ? 'user_id' : 'entity_id';
+
+            $newListInstances[] = (new ListInstance())
+                ->setResId($resId)
+                ->setItemId($userOrEntityToAdd['id'])
+                ->setItemType($type)
+                ->setSequence($numSequence)
+                ->setItemMode(Mode::COPY);
+
+            $numSequence++;
+        }
+
+        $this->listInstanceRepository->replaceListInstanceByResIdAndType($resId, 'entity_id', $newListInstances);
+        echo print_r($newListInstances, true);
         return true;
     }
 }

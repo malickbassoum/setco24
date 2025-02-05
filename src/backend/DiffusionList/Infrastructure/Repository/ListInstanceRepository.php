@@ -106,4 +106,9 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
 
         return $listInstance;
     }
+
+    public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void
+    {
+        // TODO: Implement replaceListInstanceByResIdAndType() method.
+    }
 }
