@@ -114,6 +114,7 @@ class AttachmentControllerTest extends CourrierTestCase
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
+        /*
         if (!empty($this->createdAttachmentId)) {
             foreach ($this->createdAttachmentId as $attachmentId) {
                 DatabaseModel::delete([
@@ -124,6 +125,13 @@ class AttachmentControllerTest extends CourrierTestCase
                 AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$attachmentId]]);
             }
         }
+        */
+        DatabaseModel::delete([
+            'table' => 'res_attachments',
+            'where' => ['res_id IN (?)'],
+            'data'  => [$this->createdAttachmentId]
+        ]);
+        AdrModel::deleteAttachmentAdr(['where' => ['res_id IN (?)'], 'data' => [$this->createdAttachmentId]]);
     }
 
     /**
