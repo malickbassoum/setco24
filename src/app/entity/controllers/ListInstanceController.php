@@ -78,8 +78,9 @@ class ListInstanceController
                 $listInstances[$key]['labelToDisplay'] = $entity['entity_label'];
                 $listInstances[$key]['descriptionToDisplay'] = '';
             } else {
-                $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['user_id']]);
+                $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['user_id', 'status']]);
                 $listInstances[$key]['item_id'] = $user['user_id'];
+                $listInstances[$key]['status'] = $user['status'];
                 $listInstances[$key]['itemSerialId'] = $value['item_id'];
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(['id' => $value['item_id']]);
                 $listInstances[$key]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(

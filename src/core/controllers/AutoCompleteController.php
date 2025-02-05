@@ -88,7 +88,7 @@ class AutoCompleteController
         ]);
 
         $users = UserModel::get([
-            'select'  => ['id', 'user_id', 'firstname', 'lastname'],
+            'select'  => ['id', 'user_id', 'firstname', 'lastname', 'status'],
             'where'   => $requestData['where'],
             'data'    => $requestData['data'],
             'orderBy' => ['lastname'],
@@ -109,7 +109,8 @@ class AutoCompleteController
                 'serialId'             => $value['id'],
                 'idToDisplay'          => "{$value['firstname']} {$value['lastname']}",
                 'descriptionToDisplay' => empty($primaryEntity) ? '' : $primaryEntity['entity_label'],
-                'otherInfo'            => ''
+                'otherInfo'            => '',
+                'status'               => $value['status']
             ];
         }
 
