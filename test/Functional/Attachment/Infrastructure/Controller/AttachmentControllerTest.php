@@ -393,11 +393,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody());
         $this->createdAttachmentId[] = $responseBody->id;
 
-        $this->updateAttachmentStatus($this->attachmentId, 'SIGN');
-
+        $this->updateAttachmentStatus($this->createdAttachmentId[0], 'SIGN');
 
         $fullRequest = $this->createRequest('GET');
-        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->attachmentId]);
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
