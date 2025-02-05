@@ -387,6 +387,8 @@ class AttachmentControllerTest extends CourrierTestCase
 
     public function testCheckCanUpdateAttributeIsFalseIfStatusIsSign(): void
     {
+        $attachmentController = new AttachmentController();
+
         $this->body['templateId'] = self::$idCreatedTemplate;
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $attachmentController->create($fullRequest, new Response());
