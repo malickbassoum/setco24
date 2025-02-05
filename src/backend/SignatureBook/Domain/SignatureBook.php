@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Domain;
 
 use JsonSerializable;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 
 class SignatureBook implements JsonSerializable
 {
