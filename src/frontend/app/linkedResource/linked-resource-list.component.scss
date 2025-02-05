@@ -48,3 +48,7 @@
 .can-click {
     cursor: pointer;
 }
+
+button:disabled {
+    cursor: not-allowed;
+}

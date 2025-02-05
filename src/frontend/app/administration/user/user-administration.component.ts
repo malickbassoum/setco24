@@ -539,7 +539,7 @@ export class UserAdministrationComponent implements OnInit {
             // first check confidential state
             this.http.get('../rest/users/' + this.serialId + '/entities/' + entityId)
                 .subscribe((data: any) => {
-                    if (!data['hasConfidentialityInstances'] && !data['hasListTemplates']) {
+                    if (!data['hasListinstances'] && !data['hasListTemplates']) {
                         this.http.delete('../rest/users/' + this.serialId + '/entities/' + entityId)
                             .subscribe((dataEntities: any) => {
                                 this.user.entities = dataEntities.entities;
@@ -552,7 +552,7 @@ export class UserAdministrationComponent implements OnInit {
                                 this.notify.error(err.error.errors);
                             });
                     } else {
-                        this.config = { panelClass: 'maarch-modal', data: { hasConfidentialityInstances: data['hasConfidentialityInstances'], hasListTemplates: data['hasListTemplates'] } };
+                        this.config = { panelClass: 'maarch-modal', data: { hasListinstances: data['hasListinstances'], hasListTemplates: data['hasListTemplates'] } };
                         this.dialogRef = this.dialog.open(UserAdministrationRedirectModalComponent, this.config);
                         this.dialogRef.afterClosed().subscribe((result: any) => {
                             this.mode = 'delete';

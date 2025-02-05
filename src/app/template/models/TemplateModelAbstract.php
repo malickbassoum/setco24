@@ -129,7 +129,8 @@ abstract class TemplateModelAbstract
                 'template_file_name'       => $args['template_file_name'] ?? null,
                 'subject'                  => $args['subject'] ?? null,
                 'options'                  => $args['options'] ?? null,
-                'signature_positions'      => $args['signature_positions'] ?? '[]'
+                'signature_positions'      => $args['signature_positions'] ?? '[]',
+                'docserver_id'             => $args['docserver_id'] ?? null,
             ]
         ]);
 

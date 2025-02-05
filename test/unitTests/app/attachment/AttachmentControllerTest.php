@@ -658,7 +658,6 @@ class AttachmentControllerTest extends CourrierTestCase
 
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-
         $mailingId = $responseBody->id;
         $this->assertIsInt($mailingId);
 

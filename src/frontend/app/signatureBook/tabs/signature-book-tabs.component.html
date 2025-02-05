@@ -16,6 +16,7 @@
     <button
         *ngFor="let document of documents;let i=index"
         mat-button
+        [disabled]="position === 'right' && loadingDocument"
         class="book-mark-item"
         [title]="document.typeLabel + ' : ' + document.title"
         [class.book-mark-item-to-left]="position === 'left'"

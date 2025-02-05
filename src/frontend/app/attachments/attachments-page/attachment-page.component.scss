@@ -132,3 +132,19 @@
     font-size: 14px;
     color: #666;
 }
+
+.app-tools-information {
+    position: absolute;
+    right: 16px;
+    top: 4px;
+    width:40px;
+    height:40px;
+    z-index: 3;
+}
+
+.app-tools-component {
+    position: fixed;
+    z-index:3;
+    text-align: left;
+    display: contents;
+}

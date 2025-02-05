@@ -118,3 +118,11 @@ $theme: mat.define-light-theme(
 .dndDragging {
   border: 1px dashed var(--maarch-color-default);
 }
+
+.mat-date-range-input-wrapper {
+  flex: 1;
+}
+
+.mat-date-range-input-separator {
+  margin-right: 50px !important;
+}
