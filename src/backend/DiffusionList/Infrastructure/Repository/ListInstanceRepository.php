@@ -81,4 +81,29 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
             'data'  => [$listInstance->getListInstanceId()]
         ]);
     }
+
+    public function getListInstanceByResIdAndType(array $args): array
+    {
+        $data = ListInstanceModel::get([
+            'select'  => ['*'],
+            'where'   => ['res_id = ?', 'difflist_type = ?'],
+            'data'    => [$args['resId'], $args['type']],
+            'orderBy' => ['listinstance_id']
+        ]);
+        $listInstance = [];
+
+        foreach ($data as $datum) {
+            $listInstance[] = (new ListInstance())
+                ->setListInstanceId($datum['listinstance_id'])
+                ->setItemId($datum['item_id'])
+                ->setItemType($datum['item_type'])
+                ->setItemMode($datum['item_mode'])
+                ->setRequestedSignature($datum['requested_signature'])
+                ->setProcessDate($datum['process_date'])
+                ->setSequence($datum['sequence'])
+                ->setResId($data['res_id']);
+        }
+
+        return $listInstance;
+    }
 }

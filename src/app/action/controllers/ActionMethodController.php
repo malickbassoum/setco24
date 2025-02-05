@@ -18,7 +18,11 @@ use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserToCopyActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
@@ -423,11 +427,24 @@ class ActionMethodController
         return true;
     }
 
+    /**
+     * @param  array  $args
+     * @return bool|array
+     * @throws PrivilegeForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     */
     public static function addUserInCopyAction(array $args): bool|array
     {
-        ValidatorModel::notEmpty($args, ['resId', 'usersEntitiesAsCopy']);
+        ValidatorModel::notEmpty($args, ['resId', 'data']);
         ValidatorModel::intVal($args, ['resId']);
-        ValidatorModel::arrayType($args, ['usersEntitiesAsCopy']);
+        ValidatorModel::arrayType($args, ['data']);
+
+        $addUserToCopy = AddUserToCopyActionFactory::create();
+        $addUserToCopy->execute(
+            $args['resId'],
+            $args['data']
+        );
 
         return true;
     }

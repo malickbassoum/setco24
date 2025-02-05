@@ -47,4 +47,9 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
         // TODO: Implement getNextInCircuit() method.
         return $resId;
     }
+
+    public function getListInstanceByResIdAndType(array $args): array
+    {
+        return $args;
+    }
 }

@@ -1,0 +1,85 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief addUserToCopy action class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\DiffusionList\Application\Action;
+
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
+use MaarchCourrier\DiffusionList\Domain\Privilege\AdminUsersPrivilege;
+use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionDetailsPrivilege;
+use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionExceptRecipientDetailsPrivilege;
+use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionExceptRecipientProcessPrivilege;
+use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionProcessPrivilege;
+
+class AddUserToCopyAction
+{
+    public function __construct(
+        private readonly CurrentUserInterface $currentUser,
+        private readonly PrivilegeCheckerInterface $privilegeChecker,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly ListInstanceRepositoryInterface $listInstanceRepository
+    ) {
+    }
+
+    /**
+     * @param  int  $resId
+     * @param  array  $data
+     * @return bool
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws PrivilegeForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function execute(
+        int $resId,
+        array $data
+    ): bool {
+        if (empty($data['usersEntitiesAsCopy'])) {
+            throw new ParameterArrayCanNotBeEmptyProblem('usersEntitiesAsCopy');
+        }
+
+        // Test des droits de modification de la liste de document
+        $currentUser = $this->currentUser->getCurrentUser();
+        $canAddUserInCopy =
+            $this->privilegeChecker->hasPrivilege($currentUser, new AdminUsersPrivilege())
+            || $this->privilegeChecker->hasPrivilege($currentUser, new UpdateDiffusionDetailsPrivilege())
+            || $this->privilegeChecker->hasPrivilege($currentUser, new UpdateDiffusionExceptRecipientDetailsPrivilege())
+            || $this->privilegeChecker->hasPrivilege($currentUser, new UpdateDiffusionExceptRecipientProcessPrivilege())
+            || $this->privilegeChecker->hasPrivilege($currentUser, new UpdateDiffusionProcessPrivilege());
+
+        if (!$canAddUserInCopy) {
+            throw new PrivilegeForbiddenProblem((new UpdateDiffusionProcessPrivilege())->getName());
+        }
+
+        // Test d'existance du document
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+        if (!$mainResource) {
+            throw new ResourceDoesNotExistProblem();
+        }
+
+        // Récupération de la liste de diffusion courante
+        $listInstance = $this->listInstanceRepository->getListInstanceByResIdAndType([
+            'id'   => $resId,
+            'type' => 'entity_id'
+        ]);
+
+        // TODO 4 : Ajouter les utilisateurs à la liste de diffusion (s'ils n'ont pas déjà le rôle en copie)
+
+        return true;
+    }
+}

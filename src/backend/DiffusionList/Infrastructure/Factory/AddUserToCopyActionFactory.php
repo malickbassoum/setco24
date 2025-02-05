@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief AddUserToCopyActionFactory class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\DiffusionList\Infrastructure\Factory;
+
+use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
+use MaarchCourrier\DiffusionList\Application\Action\AddUserToCopyAction;
+use MaarchCourrier\DiffusionList\Infrastructure\Repository\ListInstanceRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+
+class AddUserToCopyActionFactory
+{
+    public static function create(): AddUserToCopyAction
+    {
+        $userRepository = new UserRepository();
+        $templateRepository = new TemplateRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+
+        return new AddUserToCopyAction(
+            new CurrentUserInformations(),
+            new PrivilegeChecker(),
+            $mainResourceRepository,
+            new ListInstanceRepository()
+        );
+    }
+}
