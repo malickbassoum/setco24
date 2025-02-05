@@ -720,10 +720,16 @@ class AutoCompleteController
         }
 
         $users = DatabaseModel::select([
-            'select'   => ['DISTINCT users.id', 'users.firstname', 'users.lastname', 'users.external_id'],
-            'table'    => ['users, usergroup_content'],
-            'where'    => $requestData['where'],
-            'data'     => $requestData['data'],
+            'select' => [
+                'DISTINCT users.id',
+                'users.firstname',
+                'users.lastname',
+                'users.external_id',
+                'users.status'
+            ],
+            'table' => ['users, usergroup_content'],
+            'where' => $requestData['where'],
+            'data' => $requestData['data'],
             'order_by' => ['users.lastname']
         ]);
 
@@ -735,7 +741,8 @@ class AutoCompleteController
                     'type'        => 'user',
                     'id'          => $value['id'],
                     'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
-                    'otherInfo'   => $entity['short_label'] ?? null
+                    'otherInfo'   => $entity['short_label'] ?? null,
+                    'status'      => $value['status']
                 ];
             }
         } else {
@@ -751,7 +758,8 @@ class AutoCompleteController
                         'id'          => $value['id'],
                         'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
                         'otherInfo'   => $entity['short_label'] ?? null,
-                        'externalId'  => $externalId
+                        'externalId'  => $externalId,
+                        'status'      => $value['status']
                     ];
                 }
             }
