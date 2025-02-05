@@ -115,14 +115,12 @@ class AttachmentControllerTest extends CourrierTestCase
         }
 
         if (!empty($this->createdAttachmentId)) {
-            foreach ($this->createdAttachmentId as $attachmentId) {
-                DatabaseModel::delete([
-                    'table' => 'res_attachments',
-                    'where' => ['res_id = ?'],
-                    'data'  => [$attachmentId]
-                ]);
-                AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$attachmentId]]);
-            }
+            DatabaseModel::delete([
+                'table' => 'res_attachments',
+                'where' => ['res_id IN (?)'],
+                'data'  => [$this->createdAttachmentId]
+            ]);
+            AdrModel::deleteAttachmentAdr(['where' => ['res_id IN (?)'], 'data' => [$this->createdAttachmentId]]);
         }
     }
 
@@ -203,6 +201,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(0, $responseBody['template']['signaturePositions'][0]['sequence']);
         $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
+        $this->assertTrue($responseBody['canUpdate']);
     }
 
     /**
@@ -227,6 +226,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertCount(1, $responseBody['attachments']);
         $this->assertNotEmpty($responseBody['attachments'][0]['template']);
         $this->assertCount(2, $responseBody['attachments'][0]['template']['signaturePositions']);
+        $this->assertTrue($responseBody['attachments'][0]['canUpdate']);
     }
 
     /**
@@ -382,6 +382,38 @@ class AttachmentControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
+
+    public function testCheckCanUpdateAttributeIsFalseIfStatusIsSign(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        $this->body['templateId'] = self::$idCreatedTemplate;
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->updateAttachmentStatus($this->createdAttachmentId[0], 'SIGN');
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($responseBody['canUpdate']);
+    }
+
+    private function updateAttachmentStatus(int $id, string $status): void
+    {
+        AttachmentModel::update([
+            'set'   => [
+                'status' => $status,
+            ],
+            'where' => ['res_id = ?'],
+            'data'  => [$id]
+        ]);
+    }
+
     private function createMainResource(): void
     {
         $resController = new ResController();
@@ -452,7 +484,8 @@ class AttachmentControllerTest extends CourrierTestCase
                     "positionX" => 13.8,
                     "positionY" => 64.002828854314
                 ]
-            ]
+            ],
+            'docserver_id' => 'TEMPLATES'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 

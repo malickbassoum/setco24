@@ -11,6 +11,7 @@ namespace MaarchCourrier\Mercure\Infrastructure\Service;
 
 use Configuration\models\ConfigurationModel;
 use DateTime;
+use Exception;
 use IndexingModel\models\IndexingModelModel;
 use MaarchCourrier\Mercure\Domain\Port\MercureServiceInterface;
 use SrcCore\controllers\LogsController;
@@ -23,6 +24,9 @@ use SrcCore\models\CoreConfigModel;
 
 class MercureService implements MercureServiceInterface
 {
+    /**
+     * @throws Exception
+     */
     public function isValidSetup(): bool|array
     {
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
@@ -64,6 +68,9 @@ class MercureService implements MercureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function isEnabled(?int $modelId): bool
     {
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_mercure']);
@@ -83,6 +90,9 @@ class MercureService implements MercureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function processLad(string $encodedResource, string $format): array
     {
         $customId = CoreConfigModel::getCustomId();

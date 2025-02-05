@@ -203,6 +203,16 @@
     /*::ng-deep.mat-form-field-infix {
         padding-top: 5px;
     }*/
+
+    ::ng-deep .mat-datepicker-toggle {
+        button {
+            padding: 5px !important;
+        }
+    }
+
+    ::ng-deep .mat-calendar-body-selected {
+        background-color: var(--maarch-color-primary);
+    }
 }
 
 .input-form-filled {

@@ -73,7 +73,7 @@
             </div>
         </div>
         <div class="bg-head-content" [class.fullContainer]="appService.getViewMode()">
-            <button mat-button class="attach-button" (click)="snav2.toggle()">
+            <button mat-button class="attach-button" (click)="snav2.toggle(); attachmentsListPanelOpened = !attachmentsListPanelOpened;">
                 <i class="fa fa-paperclip"></i> {{'lang.attachments' | translate}} <span class="count-badge" [class.count-badge-empty]="appIndexationAttachmentsList.getCountAttachments() === 0">{{appIndexationAttachmentsList.getCountAttachments()}}</span>
             </button>
         </div>
@@ -81,7 +81,9 @@
             <div class="content">
                 <app-document-viewer
                     [style.display]="this.currentIndexingModel.category !== 'registeredMail' ? 'block' : 'none'"
-                    #appDocumentViewer [editMode]="true" [tmpFilename]="tmpFilename" (triggerEvent)="refreshDatas($event)"
+                    #appDocumentViewer [editMode]="true" [tmpFilename]="tmpFilename"
+                    (triggerEvent)="refreshDatas($event)"
+                    (triggerFullScreen)="attachmentsListPanelOpened ? snav2?.toggle() : snav2?.close()"
                     style="height:100%;width:100%;">
                 </app-document-viewer>
                 <div *ngIf="this.currentIndexingModel.category === 'registeredMail'"

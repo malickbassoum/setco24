@@ -7,11 +7,21 @@ import { Observable } from 'rxjs';
 import { ExportComponent } from '../export/export.component';
 import { SummarySheetComponent } from '../summarySheet/summary-sheet.component';
 import { PrintedFolderModalComponent } from '@appRoot/printedFolder/printed-folder-modal.component';
+import { PrivilegeService } from '@service/privileges.service';
 
 
 export interface StateGroup {
     letter: string;
     names: any[];
+}
+
+export interface ToolsListButtonsInterface {
+    id: string;
+    label: string;
+    icon: string;
+    allowedSources: string[];
+    hasCurrentUserPrivilege: boolean;
+    click: () => void;
 }
 
 @Component({
@@ -27,18 +37,19 @@ export class ToolsListComponent {
     @Input() currentBasketInfo: any;
 
     @Input() selectedRes: any;
-    @Input() totalRes: number;
+    @Input() totalRes: number = null;
 
-    @Input() from: string;
+    @Input() from: string = '';
 
     @Input() notAllowedResources: number[] = [];
 
-    toolsListButtons: any[] = [
+    toolsListButtons: ToolsListButtonsInterface[] = [
         {
             id: 'summarySheets',
             label: this.translate.instant('lang.summarySheets'),
             icon: 'fas fa-scroll',
             allowedSources: ['basket', 'search'],
+            hasCurrentUserPrivilege: true,
             click: () => this.openSummarySheet(),
         },
         {
@@ -46,6 +57,7 @@ export class ToolsListComponent {
             label: this.translate.instant('lang.exportDatas'),
             icon: 'fa fa-file-download',
             allowedSources: ['basket', 'search', 'folder'],
+            hasCurrentUserPrivilege: true,
             click: () => this.openExport()
         },
         {
@@ -53,6 +65,7 @@ export class ToolsListComponent {
             label: this.translate.instant('lang.printedFolder'),
             icon: 'fa fa-print',
             allowedSources: ['basket', 'search'],
+            hasCurrentUserPrivilege: this.privilegesService.hasCurrentUserPrivilege('print_folder_doc'),
             click: () => this.openPrintedFolderPrompt()
         }
     ];
@@ -71,7 +84,8 @@ export class ToolsListComponent {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        public dialog: MatDialog
+        public dialog: MatDialog,
+        private privilegesService: PrivilegeService,
     ) { }
 
     openExport(): void {

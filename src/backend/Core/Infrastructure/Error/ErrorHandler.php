@@ -52,7 +52,6 @@ class ErrorHandler implements ErrorHandlerInterface
             $problem = new InternalServerProblem($exception, $debug);
         }
 
-
         $payload = $problem->jsonSerialize($debug);
 
         return $response

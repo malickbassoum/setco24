@@ -14,7 +14,7 @@ import { TimeLimitPipe } from '../../plugins/timeLimit.pipe';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from '@service/local-storage.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
-import {PluginManagerService} from "@service/plugin-manager.service";
+import { PluginManagerService } from "@service/plugin-manager.service";
 
 @Component({
     templateUrl: 'login.component.html',

@@ -820,6 +820,11 @@ class EmailController
                 $phpmailer->isMail();
             }
 
+            $maarchUrl = CoreConfigModel::getApplicationUrl();
+            if (empty($maarchUrl)) {
+                $phpmailer->Hostname = parse_url($maarchUrl, PHP_URL_HOST);
+            }
+
             $phpmailer->Host = $configuration['host'];
             $phpmailer->Port = $configuration['port'];
             $phpmailer->SMTPAutoTLS = false;

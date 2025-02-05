@@ -76,12 +76,12 @@
                     [datas]="users"
                     [disabled]="users.length === 0"
                     [required]="true"
-                    (afterSelected)="ixbusDatas.userId = selectUser.value"
+                    (afterSelected)="ixbusDatas.userId = selectUser.value; persistDatas()"
                 >
                 </app-plugin-select-search>
             </div>
         </div>
-        <mat-radio-group id="handwrittenSignature" name="handwrittenSignature" [(ngModel)]="ixbusDatas.signatureMode"
+        <mat-radio-group id="handwrittenSignature" name="handwrittenSignature" [(ngModel)]="ixbusDatas.signatureMode" (change)="persistDatas()"
             color="primary">
             <mat-radio-button value="manual" color="primary">
                 {{'lang.handwrittenSignature' | translate}}

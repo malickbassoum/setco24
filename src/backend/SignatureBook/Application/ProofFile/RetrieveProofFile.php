@@ -49,8 +49,8 @@ class RetrieveProofFile
     }
 
     /**
-     * @param  int  $resId
-     * @param  bool  $isAttachment
+     * @param int $resId
+     * @param bool $isAttachment
      * @return array
      * @throws DocumentIsNotSignedProblem
      * @throws ExternalIdNotFoundProblem
@@ -77,10 +77,8 @@ class RetrieveProofFile
             if (!$this->resourceToSignRepository->isAttachementSigned($resId)) {
                 throw new DocumentIsNotSignedProblem();
             }
-        } else {
-            if (!$this->resourceToSignRepository->isResourceSigned($resId)) {
-                throw new DocumentIsNotSignedProblem();
-            }
+        } elseif (!$this->resourceToSignRepository->isResourceSigned($resId)) {
+            throw new DocumentIsNotSignedProblem();
         }
 
         if (!$infosDoc['external_id']) {

@@ -579,20 +579,25 @@ class SignatureBookController
             );
         }
 
-        $signature = UserSignatureModel::getById(
-            ['id' => $body['signatureId'], 'select' => ['user_serial_id', 'signature_path', 'signature_file_name']]
-        );
+        $signature = UserSignatureModel::getById([
+            'id'     => $body['signatureId'],
+            'select' => ['user_serial_id', 'signature_path', 'signature_file_name', 'docserver_id']
+        ]);
+
         if (empty($signature)) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         } elseif ($signature['user_serial_id'] != $GLOBALS['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature out of perimeter']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signature['docserver_id'], 'select' => ['path_template']]
         );
+
         if (empty($docserver['path_template']) || !is_dir($docserver['path_template'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Docserver TEMPLATES does not exist']);
+            return $response->withStatus(400)->withJson(
+                ['errors' => 'Docserver ' . $signature['docserver_id'] . ' does not exist']
+            );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
             '#',
@@ -850,20 +855,25 @@ class SignatureBookController
             );
         }
 
-        $signature = UserSignatureModel::getById(
-            ['id' => $body['signatureId'], 'select' => ['user_serial_id', 'signature_path', 'signature_file_name']]
-        );
+        $signature = UserSignatureModel::getById([
+            'id'     => $body['signatureId'],
+            'select' => ['user_serial_id', 'signature_path', 'signature_file_name', 'docserver_id']
+        ]);
+
         if (empty($signature)) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         } elseif ($signature['user_serial_id'] != $GLOBALS['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature out of perimeter']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signature['docserver_id'], 'select' => ['path_template']]
         );
+
         if (empty($docserver['path_template']) || !is_dir($docserver['path_template'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Docserver TEMPLATES does not exist']);
+            return $response->withStatus(400)->withJson(
+                ['errors' => 'Docserver ' . $signature['docserver_id'] . ' does not exist']
+            );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
             '#',

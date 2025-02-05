@@ -740,6 +740,7 @@ CREATE TABLE templates
   template_comment character varying(255) DEFAULT NULL::character varying,
   template_content text,
   template_type character varying(32) NOT NULL DEFAULT 'HTML'::character varying,
+  docserver_id character varying(255),
   template_path character varying(255),
   template_file_name character varying(255),
   template_style character varying(255),
@@ -963,6 +964,7 @@ CREATE TABLE res_letterbox
   binding boolean,
   template_id INTEGER DEFAULT NULL,
   signature_positions jsonb default '[]',
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT res_letterbox_pkey PRIMARY KEY  (res_id)
 )
 WITH (OIDS=FALSE);
@@ -977,6 +979,7 @@ CREATE TABLE adr_letterbox
   path character varying(255) NOT NULL,
   filename character varying(255) NOT NULL,
   fingerprint character varying(255) DEFAULT NULL,
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT adr_letterbox_pkey PRIMARY KEY (id),
   CONSTRAINT adr_letterbox_unique_key UNIQUE (res_id, type, version)
 )
@@ -1000,6 +1003,7 @@ CREATE TABLE user_signatures
   signature_path character varying(255) DEFAULT NULL::character varying,
   signature_file_name character varying(255) DEFAULT NULL::character varying,
   fingerprint character varying(255) DEFAULT NULL::character varying,
+  docserver_id character varying(255) DEFAULT NULL::character varying,
   CONSTRAINT user_signatures_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);

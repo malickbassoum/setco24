@@ -9,7 +9,7 @@
                 [adminMode]="true"
                 [resId]="resIds.length === 1 ? resIds[0] : null"
                 [injectDatas]="injectDatasParam"
-                (workflowUpdated)="workflowUpdated.emit($event)">
+                (workflowUpdated)="setWorkflow($event); workflowUpdated.emit($event)">
             </app-external-visa-workflow >
             <div *ngIf="appExternalVisaWorkflow.getUserOtpsWorkflow().length > 0"
                 class="alert-message alert-message-danger" role="alert">

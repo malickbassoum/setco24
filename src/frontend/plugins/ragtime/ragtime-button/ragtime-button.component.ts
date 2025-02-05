@@ -12,10 +12,10 @@ export class RagtimeButtonComponent implements OnInit {
 
     @Input() snavRight: MatSidenav;
 
-    pluginUrl: string;
+    pluginUrl: string = '';
 
-    startX: number;
-    startY: number;
+    startX: number = null;
+    startY: number = null;
     isDragging: boolean = false;
 
     constructor(
@@ -23,8 +23,10 @@ export class RagtimeButtonComponent implements OnInit {
         private pluginManagerService: PluginManagerService
     ) { }
 
-    ngOnInit() {
-        this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
+    async ngOnInit() {
+        await this.pluginManagerService.fetchPlugins().then(() => {
+            this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
+        });
     }
 
     onMouseDown(event: MouseEvent): void {
@@ -32,7 +34,7 @@ export class RagtimeButtonComponent implements OnInit {
         this.startY = event.clientY;
         this.isDragging = false;
     }
-    
+
     onMouseUp(event: MouseEvent): void {
         const deltaX = Math.abs(event.clientX - this.startX);
         const deltaY = Math.abs(event.clientY - this.startY);

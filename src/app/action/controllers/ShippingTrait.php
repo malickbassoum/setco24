@@ -26,6 +26,7 @@ use Resource\models\ResourceContactModel;
 use Shipping\controllers\ShippingTemplateController;
 use Shipping\models\ShippingModel;
 use Shipping\models\ShippingTemplateModel;
+use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\CurlModel;
 use SrcCore\controllers\PasswordController;
@@ -69,12 +70,36 @@ trait ShippingTrait
 
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
         if (empty($mailevaConfig)) {
+            LogsController::add([
+                'isTech'    => true,
+                'level'     => 'ERROR',
+                'moduleId'  => 'Maileva',
+                'eventId'   => "createMailevaShippings",
+                'recordId'  => 'Maileva.Config',
+                'eventType' => "Maileva configuration does not exist",
+            ]);
             return ['errors' => ['Maileva configuration does not exist']];
         } elseif (!$mailevaConfig['enabled']) {
+            LogsController::add([
+                'isTech'    => true,
+                'level'     => 'ERROR',
+                'moduleId'  => 'Maileva',
+                'eventId'   => "createMailevaShippings",
+                'recordId'  => 'Maileva.Config',
+                'eventType' => "Maileva configuration is disabled",
+            ]);
             return ['errors' => ['Maileva configuration is disabled']];
         }
         $shippingTemplate = ShippingTemplateModel::getById(['id' => $args['data']['shippingTemplateId']]);
         if (empty($shippingTemplate)) {
+            LogsController::add([
+                'isTech'    => true,
+                'level'     => 'ERROR',
+                'moduleId'  => 'Maileva',
+                'eventId'   => "createMailevaShippings",
+                'recordId'  => 'Maileva.Shipping.Template',
+                'eventType' => "Shipping template does not exist",
+            ]);
             return ['errors' => ['Shipping template does not exist']];
         }
         $shippingTemplate['options'] = json_decode($shippingTemplate['options'], true);
@@ -147,6 +172,7 @@ trait ShippingTrait
             $resourcesList[] = $attachment;
         }
 
+        //For MainDocument
         if (!empty($integrations['inShipping'])) {
             $convertedDocument = AdrModel::getDocuments([
                 'select'  => ['docserver_id', 'path', 'filename', 'fingerprint'],
@@ -230,6 +256,14 @@ trait ShippingTrait
                 (empty($addressEntity[1]) && empty($addressEntity[2])) || empty($addressEntity[6]) ||
                 !preg_match("/^\d{5}\s/", $addressEntity[6])
             ) {
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.User.Address',
+                    'eventType' => "User primary entity address is not filled enough",
+                ]);
                 return ['errors' => ['User primary entity address is not filled enough']];
             }
         }
@@ -251,6 +285,14 @@ trait ShippingTrait
             'body'      => $body
         ]);
         if ($curlAuth['code'] != 200) {
+            LogsController::add([
+                'isTech'    => true,
+                'level'     => 'ERROR',
+                'moduleId'  => 'Maileva',
+                'eventId'   => "createMailevaShippings",
+                'recordId'  => 'Maileva.Authentication',
+                'eventType' => "Maileva authentication failed",
+            ]);
             return ['errors' => ['Maileva authentication failed']];
         }
         $token = $curlAuth['response']['access_token'];
@@ -286,11 +328,27 @@ trait ShippingTrait
                 'body'       => json_encode($body)
             ]);
             if ($createSending['code'] != 201) {
-                $errors[] = "Maileva sending creation failed for attachment {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Maileva sending creation failed for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Maileva sending creation failed for {$resource['type']} $resId";
                 continue;
             }
             if (empty($createSending['response']['id'])) {
-                $errors[] = "Maileva sending id not found for attachment {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Maileva sending id not found for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Maileva sending id not found for {$resource['type']} $resId";
                 continue;
             }
             $sendingId = $createSending['response']['id'];
@@ -319,7 +377,15 @@ trait ShippingTrait
                 ]
             );
             if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
-                $errors[] = "Docserver does not exist for {$resource['type']} {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Docserver does not exist for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Docserver does not exist for {$resource['type']} $resId";
                 continue;
             }
             $pathToDocument = $docserver['path_template'] .
@@ -329,7 +395,15 @@ trait ShippingTrait
                     $convertedDocument['path']
                 ) . $convertedDocument['filename'];
             if (!file_exists($pathToDocument) || !is_file($pathToDocument)) {
-                $errors[] = "Document not found on docserver for {$resource['type']} {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Document not found on docserver for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Document not found on docserver for {$resource['type']} $resId";
                 continue;
             }
 
@@ -340,7 +414,15 @@ trait ShippingTrait
                 ['filePath' => $pathToDocument, 'mode' => $docserverType['fingerprint_mode']]
             );
             if ($convertedDocument['fingerprint'] != $fingerprint) {
-                $errors[] = "Fingerprints do not match for {$resource['type']} {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Fingerprints do not match for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Fingerprints do not match for {$resource['type']} $resId";
                 continue;
             }
 
@@ -358,7 +440,15 @@ trait ShippingTrait
                 ]
             ]);
             if ($createDocument['code'] != 201) {
-                $errors[] = "Maileva document creation failed for resource {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Maileva.Sending.Creation',
+                    'eventType' => "Maileva document creation failed for {$resource['type']} $resId",
+                ]);
+                $errors[] = "Maileva document creation failed for {$resource['type']} $resId";
                 continue;
             }
 
@@ -383,7 +473,23 @@ trait ShippingTrait
                     $createRecipient['code'] != 201 || empty($createRecipient['response']) ||
                     !is_array($createRecipient['response'])
                 ) {
-                    $errors[] = "Maileva recipient creation failed for resource {$resId}";
+                    LogsController::add([
+                        'isTech'    => true,
+                        'level'     => 'ERROR',
+                        'moduleId'  => 'Maileva',
+                        'eventId'   => "createMailevaShippings",
+                        'recordId'  => 'MaarchCourrier.attachment.Send.Maileva.recipient.creation',
+                        'eventType' => "Maileva recipient creation failed for {$resource['type']} $resId",
+                    ]);
+                    LogsController::add([
+                        'isTech'    => true,
+                        'level'     => 'ERROR',
+                        'moduleId'  => 'Maileva',
+                        'eventId'   => "createMailevaShippings",
+                        'recordId'  => 'MaarchCourrier.attachment.Send.Maileva.recipient.creation',
+                        'eventType' => "API response : " . json_encode($createRecipient),
+                    ]);
+                    $errors[] = "Maileva recipient creation failed for {$resource['type']} $resId";
                     continue;
                 }
                 $contact[$key]['recipientId'] = $createRecipient['response']['id'] ?? null;
@@ -408,7 +514,23 @@ trait ShippingTrait
                         ]),
                     ]);
                     if ($createRecipient['code'] != 201) {
-                        $errors[] = "Maileva recipient creation failed for resource {$resId}";
+                        LogsController::add([
+                            'isTech'    => true,
+                            'level'     => 'ERROR',
+                            'moduleId'  => 'Maileva',
+                            'eventId'   => "createMailevaShippings",
+                            'recordId'  => 'MaarchCourrier.mainDocument.Send.Maileva.recipient.creation',
+                            'eventType' => "Maileva recipient creation failed for {$resource['type']} $resId",
+                        ]);
+                        LogsController::add([
+                            'isTech'    => true,
+                            'level'     => 'ERROR',
+                            'moduleId'  => 'Maileva',
+                            'eventId'   => "createMailevaShippings",
+                            'recordId'  => 'MaarchCourrier.mainDocument.Send.Maileva.recipient.creation',
+                            'eventType' => "API response : " . json_encode($createRecipient),
+                        ]);
+                        $errors[] = "Maileva recipient creation failed for {$resource['type']} $resId";
                         continue 2;
                     }
                     $contact['recipientId'] = $createRecipient['response']['id'] ?? null;
@@ -441,7 +563,10 @@ trait ShippingTrait
             }
             if ($body['envelope_windows_type']) {
                 $body['envelope_windows_type'] = 'DOUBLE';
+            } else {
+                $body['envelope_windows_type'] = 'SIMPLE';
             }
+
             $setOptions = CurlModel::exec([
                 'url'        => "{$mailevaConfig['uri']}/{$urlComplement}/sendings/{$sendingId}",
                 'bearerAuth' => ['token' => $token],
@@ -450,7 +575,23 @@ trait ShippingTrait
                 'body'       => json_encode($body),
             ]);
             if ($setOptions['code'] != 200) {
-                $errors[] = "Maileva options modification failed for attachment {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Send.Maileva.options.modification',
+                    'eventType' => "Maileva options modification failed for {$resource['type']} $resId",
+                ]);
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Send.Maileva.options.modification',
+                    'eventType' => "API response : " . json_encode($setOptions),
+                ]);
+                $errors[] = "Maileva options modification failed for {$resource['type']} {$resId}";
                 continue;
             }
 
@@ -461,7 +602,23 @@ trait ShippingTrait
                 'method'     => 'POST'
             ]);
             if ($submit['code'] != 200) {
-                $errors[] = "Maileva submit failed for attachment {$resId}";
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Send.Maileva.submit',
+                    'eventType' => "Maileva submit failed for {$resource['type']} $resId",
+                ]);
+                LogsController::add([
+                    'isTech'    => true,
+                    'level'     => 'ERROR',
+                    'moduleId'  => 'Maileva',
+                    'eventId'   => "createMailevaShippings",
+                    'recordId'  => 'Send.Maileva.submit',
+                    'eventType' => "API response : " . json_encode($setOptions),
+                ]);
+                $errors[] = "Maileva submit failed for {$resource['type']} $resId";
                 continue;
             }
 
