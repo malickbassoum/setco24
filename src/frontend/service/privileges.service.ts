@@ -23,6 +23,7 @@ interface Administration {
     'style': string; // icone used interface
     'unit': 'organisation' | 'classement' | 'production' | 'supervision'; // category of administration
     'hasParams': boolean;
+    'subAdminPath'?: string; // Sub admin privilege path
 }
 
 interface Privilege {
@@ -289,7 +290,8 @@ export class PrivilegeService {
             'route': '/administration/registeredMails',
             'unit': 'supervision',
             'style': 'fas fa-dolly-flatbed',
-            'hasParams': false
+            'hasParams': false,
+            'subAdminPath': 'administration/issuingSites'
         },
         {
             'id': 'admin_search',

@@ -38,6 +38,7 @@ use User\models\UserModel;
 
 // phpcs:disable
 require_once 'modules/export_seda/Controllers/ReceiveMessage.php';
+
 // phpcs:enable
 
 class ReceiveMessageExchangeController
@@ -351,6 +352,7 @@ class ReceiveMessageExchangeController
     /**
      * @param array $aArgs
      * @return array
+     * @throws Exception
      */
     protected static function saveContact(array $aArgs = []): array
     {
@@ -528,6 +530,7 @@ class ReceiveMessageExchangeController
     /**
      * @param array $aArgs
      * @return array|Exception[]|string[]
+     * @throws Exception
      */
     protected function sendAcknowledgement(array $aArgs = []): array
     {
@@ -587,6 +590,7 @@ class ReceiveMessageExchangeController
     /**
      * @param array $aArgs
      * @return void
+     * @throws Exception
      */
     protected function sendReply(array $aArgs = []): void
     {
@@ -708,10 +712,10 @@ class ReceiveMessageExchangeController
     }
 
     /**
-     * @param $str
+     * @param string $str
      * @return void
      */
-    protected function addComment($str): void
+    protected function addComment(string $str): void
     {
         $comment = new stdClass();
         $comment->value = $str;

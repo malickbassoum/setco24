@@ -21,7 +21,7 @@ class LogProcessor
 {
     private array $lineData;
     private bool $isSql;
-    private $extraData;
+    private array $extraData;
 
     /**
      * @param array $lineData

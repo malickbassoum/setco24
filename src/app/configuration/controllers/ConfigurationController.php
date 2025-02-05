@@ -690,6 +690,7 @@ class ConfigurationController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getWatermarkConfiguration(Request $request, Response $response): Response
     {
@@ -707,7 +708,10 @@ class ConfigurationController
         return $response->withJson(['configuration' => $configuration['value']]);
     }
 
-    public function updateWatermarkConfiguration(Request $request, Response $response)
+    /**
+     * @throws Exception
+     */
+    public function updateWatermarkConfiguration(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -764,6 +768,7 @@ class ConfigurationController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getSedaExportConfiguration(Request $request, Response $response): Response
     {
@@ -780,7 +785,10 @@ class ConfigurationController
         return $response->withJson(['configuration' => $configuration]);
     }
 
-    public function updateSedaExportConfiguration(Request $request, Response $response)
+    /**
+     * @throws Exception
+     */
+    public function updateSedaExportConfiguration(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -852,9 +860,7 @@ class ConfigurationController
             if (!Validator::stringType()->notEmpty()->validate($body['token'] ?? null)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body token is empty, not a string']);
             } elseif (
-                !empty($body['userAgent']) && !Validator::stringType()->validate(
-                    $body['userAgent'] ?? null
-                )
+                !empty($body['userAgent']) && !Validator::stringType()->validate($body['userAgent'])
             ) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body userAgent is not a string']);
             } elseif (!Validator::stringType()->notEmpty()->validate($body['urlSAEService'] ?? null)) {
@@ -863,7 +869,7 @@ class ConfigurationController
                 );
             } elseif (
                 !empty($body['certificateSSL']) &&
-                !Validator::stringType()->validate($body['certificateSSL'] ?? null)
+                !Validator::stringType()->validate($body['certificateSSL'])
             ) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body certificateSSL is not a string']);
             }

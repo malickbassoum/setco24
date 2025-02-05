@@ -5,6 +5,7 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
+--DATABASE_BACKUP|res_letterbox|res_attachments|templates
 
 ALTER TABLE res_letterbox DROP COLUMN IF EXISTS template_id;
 ALTER TABLE res_letterbox ADD COLUMN template_id INTEGER DEFAULT NULL;

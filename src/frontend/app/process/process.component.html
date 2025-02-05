@@ -55,7 +55,7 @@
                 </button>
             </div>
             <ng-container *ngIf="currentTool === 'dashboard'">
-                <div
+                <div *ngIf="privilegeService.hasCurrentUserPrivilege('print_folder_doc')"
                     style="display: flex;align-items: center;justify-content: flex-end;margin-top: 10px;margin-bottom: -20px;">
                     <button mat-button color="primary"
                         [title]="'lang.generateAndDownloadPrintedFolder' | translate"

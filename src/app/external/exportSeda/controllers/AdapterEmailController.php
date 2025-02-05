@@ -16,12 +16,17 @@ namespace ExportSeda\controllers;
 
 use Configuration\models\ConfigurationModel;
 use Email\controllers\EmailController;
+use Exception;
 use MessageExchange\models\MessageExchangeModel;
+use stdClass;
 use User\models\UserModel;
 
 class AdapterEmailController
 {
-    public function send($messageObject, string $messageId): array
+    /**
+     * @throws Exception
+     */
+    public function send(stdClass $messageObject, string $messageId): array
     {
         $res['status'] = 0;
         $res['content'] = '';

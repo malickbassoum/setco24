@@ -1314,6 +1314,7 @@
     "redirectBasket": "Rediriger la bannette",
     "redirectBaskets": "Rediriger les bannettes sélectionnées",
     "redirectConfidentialInfo": "Cet utilisateur a des <b>courriers confidentiels</b> associés à ce service.<br/>Il est préférable de les affecter à un autre utilisateur du service.",
+    "redirectListinstances": "Cet utilisateur a des courriers associés à ce service.<br/>Il est préférable de les affecter à un autre utilisateur du service.",
     "redirectModelInfo": "Cet utilisateur est présent dans le <b>modèle de diffusion</b> de l'entité.",
     "redirectTo": "Rediriger vers",
     "redirectUserListDiff": "Changement d'attributaire des modèles de liste de diffusion",

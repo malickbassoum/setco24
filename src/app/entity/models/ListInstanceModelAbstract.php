@@ -256,6 +256,26 @@ abstract class ListInstanceModelAbstract
         ]);
     }
 
+    public static function getOpenedListinstanceForUserAndDestination(array $args): array
+    {
+        ValidatorModel::notEmpty($args, ['entityId', 'userId']);
+        ValidatorModel::stringType($args, ['entityId']);
+        ValidatorModel::intVal($args, ['userId']);
+        ValidatorModel::arrayType($args, ['select']);
+
+        return DatabaseModel::select([
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['listinstance, res_letterbox'],
+            'where'  => [
+                'listinstance.res_id = res_letterbox.res_id',
+                'destination = ?',
+                'item_id = ?',
+                'closing_date is null'
+            ],
+            'data'   => [$args['entityId'], $args['userId']]
+        ]);
+    }
+
     /**
      * @param array $aArgs
      *

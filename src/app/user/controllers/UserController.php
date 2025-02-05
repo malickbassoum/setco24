@@ -1536,7 +1536,7 @@ class UserController
         }
 
         $signatures = UserSignatureModel::get([
-            'select' => ['signature_path', 'signature_file_name'],
+            'select' => ['signature_path', 'signature_file_name', 'docserver_id'],
             'where'  => ['user_serial_id = ?', 'id = ?'],
             'data'   => [$aArgs['id'], $aArgs['signatureId']]
         ]);
@@ -1544,8 +1544,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signatures[0]['docserver_id'], 'select' => ['path_template']]
         );
         if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
             return [];
@@ -1640,6 +1640,7 @@ class UserController
             'signatureLabel'    => $data['label'],
             'signaturePath'     => $storeInfos['destination_dir'],
             'signatureFileName' => $storeInfos['file_destination_name'],
+            'docserver_id'      => $storeInfos['docserver_id']
         ]);
 
         return $response->withJson([
@@ -2190,22 +2191,124 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
+                    $newListItemsTemplate = [];
+                    if ($data['mode'] == 'reaffect') {
+                        $currentListItems = ListTemplateItemModel::get([
+                            'select'  => ['*'],
+                            'where'   => ['list_template_id = ?'],
+                            'data'    => [$templateList['id']],
+                            'orderBy' => ["sequence asc"]
+                        ]);
+
+                        $roles = [];
+                        $sequence = 0;
+                        foreach ($currentListItems as $item) {
+                            if (!array_key_exists($item['item_mode'], $roles)) {
+                                $roles[$item['item_mode']] = [];
+                            }
+
+                            $itemIdToAssign = ($item['item_type'] === 'user' && $item['item_id'] == $aArgs['id'])
+                                ? $data['newUser']['serialId']
+                                : $item['item_id'];
+
+                            if (!in_array($itemIdToAssign, $roles[$item['item_mode']])) {
+                                $roles[$item['item_mode']][] = $itemIdToAssign;
+                                $newListItemsTemplate[] = [
+                                    'list_template_id' => $item['list_template_id'],
+                                    'item_id'          => $itemIdToAssign,
+                                    'item_type'        => $item['item_type'],
+                                    'item_mode'        => $item['item_mode'],
+                                    'sequence'         => $sequence
+                                ];
+                            }
+
+                            $sequence++;
+                        }
+                    }
+
                     ListTemplateItemModel::delete(
                         ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
                     );
+
+                    if (!empty($newListItemsTemplate)) {
+                        foreach ($newListItemsTemplate as $item) {
+                            ListTemplateItemModel::create($item);
+                        }
+                    }
                 }
             }
 
             if ($data['mode'] == 'reaffect') {
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     ['select' => ['listinstance.res_id'], 'entityId' => $aArgs['entityId'], 'userId' => $aArgs['id']]
                 );
                 $resIdsToReplace = array_column($listInstances, 'res_id');
                 if (!empty($resIdsToReplace)) {
+                    //Liste des res_id ayant un conflit pour le rôle copy
+                    $conflitResIds = ListInstanceModel::get([
+                        'select' => ['DISTINCT res_id'],
+                        'where' => [
+                            "res_id IN (?)",
+                            "item_id = ?",
+                            "item_mode = 'cc'",
+                            "process_date IS NULL",
+                            "EXISTS (
+                                SELECT 1 
+                                FROM listinstance li2
+                                WHERE li2.res_id = listinstance.res_id
+                                  AND li2.item_mode = 'cc'
+                                  AND li2.item_id = ?
+                            )"
+                        ],
+
+                        'data' => [$resIdsToReplace, $data['newUser']['serialId'], $aArgs['id']]
+                    ]);
+
+                    $conflitResIds = array_column($conflitResIds, 'res_id');
+
+
+                    if (!empty($conflitResIds)) {
+                        ListInstanceModel::delete([
+                            'where' => [
+                                "res_id IN (?)",
+                                "item_id = ?",
+                                "item_mode = 'cc'",
+                                "process_date IS NULL"
+                            ],
+                            'data' => [$conflitResIds, $data['newUser']['serialId']]
+                        ]);
+                    }
+
                     ListInstanceModel::update([
                         'set'   => ['item_id' => $data['newUser']['serialId']],
                         'where' => ['res_id in (?)', 'item_id = ?', 'process_date is null'],
                         'data'  => [$resIdsToReplace, $aArgs['id']]
+                    ]);
+
+                    //Recalcul des séquences si nécessaire
+                    if (!empty($conflitResIds)) {
+                        foreach ($conflitResIds as $resId) {
+                            $rows = ListInstanceModel::get([
+                                'select' => ['listinstance_id'],
+                                'where'  => ['res_id = ?', 'difflist_type = ?'],
+                                'order'  => ['sequence ASC'],
+                                'data'   => [$resId, 'entity_id']
+                            ]);
+
+                            foreach ($rows as $index => $row) {
+                                ListInstanceModel::update([
+                                    'set'   => ['sequence' => $index],
+                                    'where' => ['listinstance_id = ?'],
+                                    'data'  => [$row['listinstance_id']]
+                                ]);
+                            }
+                        }
+                    }
+
+                    ResModel::update([
+                        'set'   => ['dest_user' => $data['newUser']['serialId']],
+                        'where' => ['res_id in (?)', 'status <> ?'],
+                        'data'  => [$resIdsToReplace, 'DEL']
                     ]);
                 }
             } else {
@@ -2259,7 +2362,7 @@ class UserController
                     }
                 }
 
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     [
                         'select'   => ['listinstance.res_id', 'listinstance.difflist_type'],
                         'entityId' => $aArgs['entityId'],
@@ -2339,9 +2442,14 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Entity does not exist']);
         }
 
-        $listInstances = ListInstanceModel::getWithConfidentiality(
+        /*$listInstances = ListInstanceModel::getWithConfidentiality(
             ['select' => [1], 'entityId' => $args['entityId'], 'userId' => $args['id']]
-        );
+        );*/
+        $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination([
+            'select'   => [1],
+            'entityId' => $args['entityId'],
+            'userId'   => $args['id']
+        ]);
 
         $listTemplates = ListTemplateModel::getWithItems(
             [
@@ -2352,7 +2460,7 @@ class UserController
         );
 
         return $response->withJson(
-            ['hasConfidentialityInstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
+            ['hasListinstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
         );
     }
 
@@ -2469,19 +2577,22 @@ class UserController
                 'templates.template_file_name',
                 'templates.template_path',
                 'templates.template_target',
-                'templates.template_attachment_type'
+                'templates.template_attachment_type',
+                'templates.docserver_id'
             ],
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['templates.template_label']
         ]);
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-        );
         foreach ($templates as $key => $template) {
             $explodeFile = explode('.', $template['template_file_name']);
             $ext = $explodeFile[count($explodeFile) - 1];
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
+
             $exists = is_file(
                 $docserver['path_template'] . str_replace(
                     '#',

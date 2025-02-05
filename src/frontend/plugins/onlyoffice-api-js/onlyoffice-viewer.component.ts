@@ -43,6 +43,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     @Output() triggerCloseEditor = new EventEmitter<string>();
     @Output() triggerModifiedDocument = new EventEmitter<string>();
     @Output() triggerModeModified = new EventEmitter<boolean>();
+    @Output() triggerFullScreen = new EventEmitter<void>();
 
     editorConfig: any;
     docEditor: any;
@@ -396,6 +397,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
             $('iframe[name=\'frameEditor\']').css('z-index', '1');
         }
         this.fullscreenMode = !this.fullscreenMode;
+        this.triggerFullScreen.emit();
     }
 
     isAllowedEditExtension(extension: string) {

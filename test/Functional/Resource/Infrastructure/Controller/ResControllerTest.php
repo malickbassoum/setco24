@@ -244,7 +244,8 @@ class ResControllerTest extends CourrierTestCase
                     "positionX" => 13.8,
                     "positionY" => 64.002828854314
                 ]
-            ]
+            ],
+            'docserver_id'  => 'TEMPLATES'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 

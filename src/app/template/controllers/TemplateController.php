@@ -237,6 +237,7 @@ class TemplateController
 
             $template['template_path'] = $storeResult['destination_dir'];
             $template['template_file_name'] = $storeResult['file_destination_name'];
+            $template['docserver_id'] = $storeResult['docserver_id'];
         }
 
         if (!empty($body['subject'])) {
@@ -397,6 +398,7 @@ class TemplateController
 
             $templateSet['template_path'] = $storeResult['destination_dir'];
             $templateSet['template_file_name'] = $storeResult['file_destination_name'];
+            $templateSet['docserver_id'] = $storeResult['docserver_id'];
         }
 
         TemplateAssociationModel::delete(['where' => ['template_id = ?'], 'data' => [$aArgs['id']]]);
@@ -485,8 +487,8 @@ class TemplateController
             return $response->withStatus(400)->withJson(['errors' => 'Template has no office content']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
         );
         $pathToTemplate = $docserver['path_template'] .
             str_replace('#', DIRECTORY_SEPARATOR, $template['template_path']) . $template['template_file_name'];
@@ -534,7 +536,7 @@ class TemplateController
 
         if ($template['template_type'] == 'OFFICE') {
             $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template', 'docserver_id']]
             );
 
             $pathOnDocserver = DocserverController::createPathOnDocServer(['path' => $docserver['path_template']]);
@@ -559,6 +561,7 @@ class TemplateController
             }
             $template['template_path'] = str_replace($docserver['path_template'], '', $docinfo['destinationDir']);
             $template['template_file_name'] = $docinfo['fileDestinationName'];
+            $template['docserver_id'] = $docserver['docserver_id'];
         }
 
         $template['template_label'] = 'Copie de ' . $template['template_label'];
@@ -651,19 +654,22 @@ class TemplateController
                 'templates.template_label',
                 'templates.template_file_name',
                 'templates.template_path',
-                'templates.template_attachment_type'
+                'templates.template_attachment_type',
+                'templates.docserver_id'
             ],
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['templates.template_label']
         ]);
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-        );
         foreach ($templates as $key => $template) {
             $explodeFile = explode('.', $template['template_file_name']);
             $ext = $explodeFile[count($explodeFile) - 1];
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
+
             $exists = is_file(
                 $docserver['path_template'] . str_replace('#', DIRECTORY_SEPARATOR, $template['template_path']) .
                 $template['template_file_name']

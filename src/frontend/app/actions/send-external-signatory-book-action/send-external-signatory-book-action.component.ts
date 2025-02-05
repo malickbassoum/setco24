@@ -36,7 +36,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     @Output() sidenavStateChanged = new EventEmitter<boolean>();
 
-    visaWorkflowClone: UserWorkflow[];
+    visaWorkflowClone: UserWorkflow[] = [];
 
     loading: boolean = false;
 

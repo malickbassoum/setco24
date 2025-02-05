@@ -8,6 +8,7 @@ import { AuthService } from '@service/auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { tap } from 'rxjs';
+import { Router } from '@angular/router';
 
 /** Custom options the configure the tooltip's default show/hide delays. */
 export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
@@ -37,7 +38,8 @@ export class AppComponent implements AfterViewInit {
         public appService: AppService,
         public headerService: HeaderService,
         public authService: AuthService,
-        public dialog: MatDialog
+        public dialog: MatDialog,
+        public router: Router
     ) {
         this.appService.loadAppCore();
         this.appService.catchEvent().pipe(

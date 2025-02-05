@@ -1,6 +1,6 @@
 <div class="component-content" [class.height-ajust]="!bodyHide" style="position: relative;">
     <div class="loading" *ngIf="loading">
-        <mat-spinner style="margin:auto;opacity: 0.2;" diameter="20"></mat-spinner>
+        <mat-spinner style="margin:auto;"></mat-spinner>
     </div>
     <app-maarch-message *ngIf="msgToDisplay !== ''" [mode]="'danger'" [content]="msgToDisplay"></app-maarch-message>
     <mat-form-field *ngIf="!senderHide">
@@ -198,5 +198,5 @@
         </app-plugin-select-search>
     </div>
     <textarea *ngIf="!bodyHide" style="padding-top: 10px;visibility: hidden;" name="emailSignature" id="emailSignature"
-        [(ngModel)]="emailContent"></textarea>
+        [(ngModel)]="emailContent" [disabled]="loading"></textarea>
 </div>

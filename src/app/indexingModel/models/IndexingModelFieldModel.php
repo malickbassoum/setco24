@@ -14,29 +14,36 @@
 
 namespace IndexingModel\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class IndexingModelFieldModel
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $fields = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_fields'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['indexing_models_fields'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $fields;
     }
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['model_id', 'enabled', 'mandatory', 'identifier', 'unit']);
         ValidatorModel::stringType($args, ['enabled', 'mandatory', 'identifier', 'unit']);
@@ -45,12 +52,12 @@ class IndexingModelFieldModel
         DatabaseModel::insert([
             'table'         => 'indexing_models_fields',
             'columnsValues' => [
-                'model_id'      => $args['model_id'],
-                'identifier'    => $args['identifier'],
-                'mandatory'     => $args['mandatory'],
-                'enabled'       => $args['enabled'],
-                'default_value' => $args['default_value'],
-                'unit'          => $args['unit'],
+                'model_id'       => $args['model_id'],
+                'identifier'     => $args['identifier'],
+                'mandatory'      => $args['mandatory'],
+                'enabled'        => $args['enabled'],
+                'default_value'  => $args['default_value'],
+                'unit'           => $args['unit'],
                 'allowed_values' => $args['allowed_values'],
             ]
         ]);
@@ -58,7 +65,10 @@ class IndexingModelFieldModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);
