@@ -73,6 +73,7 @@ class ActionMethodController
         'closeMailAction'                           => 'closeMailAction',
         'closeMailWithAttachmentsOrNotesAction'     => 'closeMailWithAttachmentsOrNotesAction',
         'redirectAction'                            => 'redirect',
+        'addUserInCopyAction'                       => 'addUserInCopyAction',
         'closeAndIndexAction'                       => 'closeMailAction',
         'updateDepartureDateAction'                 => 'updateDepartureDateAction',
         'enabledBasketPersistenceAction'            => 'enabledBasketPersistenceAction',
@@ -422,6 +423,14 @@ class ActionMethodController
         return true;
     }
 
+    public static function addUserInCopyAction(array $args): bool|array
+    {
+        ValidatorModel::notEmpty($args, ['resId', 'data']);
+        ValidatorModel::intVal($args, ['resId']);
+        ValidatorModel::arrayType($args, ['data']);
+
+        return true;
+    }
     /**
      * @param array $args
      * @return bool

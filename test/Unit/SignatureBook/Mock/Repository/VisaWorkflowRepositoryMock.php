@@ -7,7 +7,7 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\ListInstance\Domain\ListInstance;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 use MaarchCourrier\User\Domain\User;
 

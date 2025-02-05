@@ -2,7 +2,8 @@
 
 namespace MaarchCourrier\Core\Domain\DiffusionList\Port;
 
-use MaarchCourrier\SignatureBook\Domain\Mode;
+
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 
 interface ListInstanceInterface
 {

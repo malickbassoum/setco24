@@ -12,11 +12,11 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
+namespace MaarchCourrier\ListInstance\Infrastructure\Repository;
 
 use Entity\models\ListInstanceModel;
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
-use MaarchCourrier\SignatureBook\Domain\Port\ListInstanceRepositoryInterface;
+use MaarchCourrier\ListInstance\Domain\ListInstance;
+use MaarchCourrier\ListInstance\Domain\Port\ListInstanceRepositoryInterface;
 
 class ListInstanceRepository implements ListInstanceRepositoryInterface
 {

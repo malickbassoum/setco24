@@ -12,10 +12,12 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain;
+namespace MaarchCourrier\Core\Domain\DiffusionList;
 
 enum Mode: string
 {
+    case DEST = 'dest';
+    case COPY = 'cc';
     case VISA = 'visa';
     case SIGN = 'sign';
 }

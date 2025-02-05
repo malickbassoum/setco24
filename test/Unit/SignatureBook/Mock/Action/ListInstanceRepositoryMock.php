@@ -14,8 +14,8 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action;
 
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
-use MaarchCourrier\SignatureBook\Domain\Port\ListInstanceRepositoryInterface;
+use MaarchCourrier\ListInstance\Domain\ListInstance;
+use MaarchCourrier\ListInstance\Domain\Port\ListInstanceRepositoryInterface;
 
 class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
 {

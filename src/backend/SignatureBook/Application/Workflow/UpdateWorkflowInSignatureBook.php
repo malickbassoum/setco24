@@ -27,7 +27,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProble
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CheckWorkflowExistenceInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Workflow\CouldNotUpdateWorkflowInSignatureBookProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
-use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\SignatureMode;
 
 class UpdateWorkflowInSignatureBook implements UpdateWorkflowInSignatureBookInterface

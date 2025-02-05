@@ -12,9 +12,9 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain\Port;
+namespace MaarchCourrier\ListInstance\Domain\Port;
 
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\ListInstance\Domain\ListInstance;
 
 interface ListInstanceRepositoryInterface
 {
