@@ -2915,5 +2915,8 @@
     "noIxbusNature": "Aucune nature de document disponible pour Ixbus",
     "ixbusDuplicatedInstanceConfig": "La configuration de l'instance ixbus est dupliquée",
     "delegatedUsers": "Utilisateurs délégataires",
-    "delegatedUsersDesc": "Déléguer la signature à d'autres utilisateurs"
+    "delegatedUsersDesc": "Déléguer la signature à d'autres utilisateurs",
+    "addUserEntityAsCopy": "Ajouter en copie un utilisateur / une entité à la liste de diffusion",
+    "cannotUpdateDiffusionList": "Vous n'avez pas le privilège pour modifier la liste de diffusion"
+
 }
