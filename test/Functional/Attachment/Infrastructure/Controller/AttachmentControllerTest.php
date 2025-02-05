@@ -114,24 +114,14 @@ class AttachmentControllerTest extends CourrierTestCase
             AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
 
-        /*
         if (!empty($this->createdAttachmentId)) {
-            foreach ($this->createdAttachmentId as $attachmentId) {
-                DatabaseModel::delete([
-                    'table' => 'res_attachments',
-                    'where' => ['res_id = ?'],
-                    'data'  => [$attachmentId]
-                ]);
-                AdrModel::deleteAttachmentAdr(['where' => ['res_id = ?'], 'data' => [$attachmentId]]);
-            }
+            DatabaseModel::delete([
+                'table' => 'res_attachments',
+                'where' => ['res_id IN (?)'],
+                'data'  => [$this->createdAttachmentId]
+            ]);
+            AdrModel::deleteAttachmentAdr(['where' => ['res_id IN (?)'], 'data' => [$this->createdAttachmentId]]);
         }
-        */
-        DatabaseModel::delete([
-            'table' => 'res_attachments',
-            'where' => ['res_id IN (?)'],
-            'data'  => [$this->createdAttachmentId]
-        ]);
-        AdrModel::deleteAttachmentAdr(['where' => ['res_id IN (?)'], 'data' => [$this->createdAttachmentId]]);
     }
 
     /**
@@ -401,7 +391,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $this->body);
         $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-        $this->attachmentId = $responseBody->id;
+        $this->createdAttachmentId[] = $responseBody->id;
 
         $this->updateAttachmentStatus($this->attachmentId, 'SIGN');
 
