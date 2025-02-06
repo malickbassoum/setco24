@@ -158,8 +158,9 @@ class FullTextController
     }
 
     /**
-     * @param string $fileContent
+     * @param  string  $fileContent
      * @return string
+     * @throws Exception
      */
     private static function cleanFileContent(string $fileContent): string
     {

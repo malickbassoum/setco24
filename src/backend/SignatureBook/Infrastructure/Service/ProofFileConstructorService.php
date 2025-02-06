@@ -3,6 +3,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 
 use DOMDocument;
+use DOMException;
 use DOMNode;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\LangService;
@@ -12,6 +13,10 @@ use setasign\Fpdi\Tcpdf\Fpdi;
 
 class ProofFileConstructorService implements ProofFileConstructorServiceInterface
 {
+    /**
+     * @param  array  $docsToZip
+     * @return array|string[]
+     */
     public function createZip(array $docsToZip): array
     {
         $environnement = new Environment();
@@ -34,6 +39,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         }
     }
 
+    /**
+     * @param  array  $array
+     * @param  string  $rootElement
+     * @return string
+     * @throws DOMException
+     */
     public function makeXmlFromArray(array $array, string $rootElement = "root"): string
     {
         $environnement = new Environment();
@@ -53,6 +64,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         return $filename;
     }
 
+    /**
+     * @param  array  $data
+     * @param  DOMNode  $xmlData
+     * @return void
+     * @throws DOMException
+     */
     private function arrayToXml(array $data, DOMNode $xmlData): void
     {
         foreach ($data as $key => $value) {
@@ -68,6 +85,10 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         }
     }
 
+    /**
+     * @param  array  $data
+     * @return string
+     */
     public function makePdfFromArray(array $data): string
     {
         $environnement = new Environment();
@@ -99,6 +120,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         return $filename;
     }
 
+    /**
+     * @param  Fpdi  $pdf
+     * @param  array  $data
+     * @param  array  $dimensions
+     * @return void
+     */
     private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
     {
         $langService = new LangService();
@@ -338,6 +365,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         $pdf->SetY($pdf->GetY() + 10);
     }
 
+    /**
+     * @param  Fpdi  $pdf
+     * @param  array  $data
+     * @param  array  $dimensions
+     * @return void
+     */
     private function addWorkflowInformations(Fpdi $pdf, array $data, array $dimensions): void
     {
         $imagesDirectory = 'src/frontend/assets/';

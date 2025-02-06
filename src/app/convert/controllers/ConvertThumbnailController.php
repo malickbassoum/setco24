@@ -31,8 +31,9 @@ use SrcCore\models\ValidatorModel;
 class ConvertThumbnailController
 {
     /**
-     * @param string $filePath
+     * @param  string  $filePath
      * @return array
+     * @throws Exception
      */
     public static function convertInThumbnail(string $filePath): array
     {
@@ -67,9 +68,10 @@ class ConvertThumbnailController
     }
 
     /**
-     * @param string $fileContent
-     * @param string $extension
+     * @param  string  $fileContent
+     * @param  string  $extension
      * @return array|string[]
+     * @throws Exception
      */
     public static function convertFromFileContent(string $fileContent, string $extension): array
     {

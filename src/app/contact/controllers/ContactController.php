@@ -46,6 +46,7 @@ use User\models\UserModel;
 use Zend_Search_Lucene;
 use Zend_Search_Lucene_Analysis_Analyzer;
 use Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive;
+use Zend_Search_Lucene_Exception;
 use Zend_Search_Lucene_Index_Term;
 
 class ContactController
@@ -517,7 +518,6 @@ class ContactController
             empty($body['externalId']['m2m_annuary_id'])
         ) {
             if (
-                empty($body['company']) ||
                 (empty($body['communicationMeans']['email']) && empty($body['communicationMeans']['url'])) ||
                 empty($body['department'])
             ) {
@@ -959,8 +959,9 @@ class ContactController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return string[]
+     * @throws Exception
      */
     public static function getContactAfnor(array $args): array
     {
@@ -1037,8 +1038,9 @@ class ContactController
     }
 
     /**
-     * @param string $addressStreet
+     * @param  string  $addressStreet
      * @return string
+     * @throws Exception
      */
     public static function getAfnorName(string $addressStreet): string
     {
@@ -1048,8 +1050,9 @@ class ContactController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return string
+     * @throws Exception
      */
     public static function controlLengthNameAfnor(array $args): string
     {
@@ -1070,9 +1073,10 @@ class ContactController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response  $response
      * @return Response
+     * @throws Exception
      */
     public function getAvailableDepartments(Request $request, Response $response): Response
     {
@@ -1667,7 +1671,7 @@ class ContactController
 
             // Check format of fields
             foreach ($contactFields as $frontField => $backField) {
-                if (!empty($contact[$frontField]) && $contact[$frontField] !== false) {
+                if (!empty($contact[$frontField])) {
                     if (str_contains($frontField, 'contactCustomField_')) {
                         $customId = explode('_', $frontField)[1];
                         // Check custom field format
@@ -2140,8 +2144,9 @@ class ContactController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return array|true
+     * @throws Exception
      */
     private static function controlContact(array $args): array|bool
     {
@@ -2537,6 +2542,12 @@ class ContactController
         return $sector[0];
     }
 
+
+    /**
+     * @param  int  $contactId
+     * @return void
+     * @throws Zend_Search_Lucene_Exception
+     */
     private function deleteContactInLadIndex(int $contactId): void
     {
         $customId = CoreConfigModel::getCustomId();

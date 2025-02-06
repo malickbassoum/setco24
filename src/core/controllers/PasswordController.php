@@ -129,7 +129,7 @@ class PasswordController
      *
      * @param   array   $args{dataToEncrypt: string}
      *
-     * @throws  Exception   It can throws an exception
+     * @throws  Exception   It can throw an exception
      */
     public static function encrypt(array $args): string
     {
@@ -148,7 +148,7 @@ class PasswordController
      *
      * @param   array   $args{encryptedData: string}
      *
-     * @throws  Exception   It can throws an exception
+     * @throws  Exception   It can throw an exception
      */
     public static function decrypt(array $args): string
     {
@@ -163,10 +163,12 @@ class PasswordController
     }
 
     /**
+     * @param  array  $args
+     * @return string
+     * @throws Exception
      * @deprecated This function logic will be moved to PasswordController::encrypt() in future major versions.
      * Please use PasswordController::encrypt() instead.
      *
-     * @return string
      */
     public static function newEncrypt(array $args): string
     {
@@ -216,10 +218,12 @@ class PasswordController
     }
 
     /**
+     * @param  array  $args
+     * @return string
+     * @throws Exception
      * @deprecated This function logic will be moved to PasswordController::decrypt() in future major versions.
      * Please use PasswordController::decrypt() instead.
      *
-     * @return string
      */
     public static function newDecrypt(array $args): string
     {

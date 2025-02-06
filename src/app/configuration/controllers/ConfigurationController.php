@@ -360,7 +360,7 @@ class ConfigurationController
                     );
                 }
             }
-        } elseif ($args['privilege'] == 'admin_lad') {
+        } elseif ($args['privilege'] == 'admin_mercure') {
             if (!Validator::notEmpty()->arrayType()->validate($data)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body is empty or not an array']);
             } elseif (!Validator::boolType()->validate($data['enabled'] ?? null)) {
@@ -495,7 +495,7 @@ class ConfigurationController
         ];
 
 
-        $config['annuary']['enabled'] = $xmlConfig['annuaries']['enabled'] == "true" ? true : false;
+        $config['annuary']['enabled'] = $xmlConfig['annuaries']['enabled'] == "true";
         $config['annuary']['organization'] = $xmlConfig['annuaries']['organization'] ?? null;
 
         if (isset($xmlConfig['annuaries']['annuary'])) {
@@ -509,7 +509,7 @@ class ConfigurationController
                     'baseDN'   => (string)$value->baseDN,
                     'login'    => (string)$value->login,
                     'password' => (string)$value->password,
-                    'ssl'      => (string)$value->ssl == "true" ? true : false
+                    'ssl'      => (string)$value->ssl == "true"
                 ];
             }
         } else {

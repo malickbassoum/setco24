@@ -283,8 +283,8 @@ class SummarySheetController
                     $admissionDate = empty($admissionDate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$admissionDate}</b>";
                 }
 
-                $creationdate = TextFormatModel::formatDate($resource['creation_date'], 'd-m-Y');
-                $creationdate = empty($creationdate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$creationdate}</b>";
+                $creationDate = TextFormatModel::formatDate($resource['creation_date'], 'd-m-Y');
+                $creationDate = empty($creationDate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$creationDate}</b>";
 
                 $docDate = null;
                 if (in_array('documentDate', $fieldsIdentifier)) {
@@ -318,7 +318,7 @@ class SummarySheetController
                 $pdf->MultiCell(
                     $widthMultiCell,
                     15,
-                    _CREATED . " : {$creationdate}",
+                    _CREATED . " : {$creationDate}",
                     0,
                     'L',
                     false,
@@ -1679,8 +1679,9 @@ class SummarySheetController
     }
 
     /**
-     * @param array $args
+     * @param  array  $args
      * @return array
+     * @throws Exception
      */
     public static function prepareData(array $args): array
     {

@@ -172,7 +172,7 @@ class PreProcessActionController
                         )['entity_label'];
                     }
                 }
-            } elseif ($mode == 'ENTITY') {
+            } else {
                 $primaryEntity = UserModel::getPrimaryEntityById(
                     ['id' => $GLOBALS['id'], 'select' => ['entities.entity_id']]
                 );
@@ -541,7 +541,7 @@ class PreProcessActionController
                 if ((!empty($emailSender) && is_array($emailSender)) || $currentMode == 'manual') {
                     $emailSenders[] = $emailSender;
                     $sendEmail += $email;
-                } elseif ($emailSender == null && $currentMode != 'manual') {
+                } elseif ($emailSender == null) {
                     $noSendAR['number'] += 1;
                     $noSendAR['list'][] = [
                         'resId'          => $resId,
@@ -650,7 +650,7 @@ class PreProcessActionController
             if (
                 in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
             ) {
-                if (is_array($data['resources']) && count($data['resources']) == 1) {
+                if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([
                         'select' => ['destination'],
                         'resId'  => $data['resources'][0]

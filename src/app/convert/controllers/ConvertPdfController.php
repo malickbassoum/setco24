@@ -480,15 +480,15 @@ class ConvertPdfController
                     'errors' => 'File accepted but can not be converted in pdf'
                 ]);
             }
-            $convertion = ConvertPdfController::convertFromEncodedResource([
+            $conversion = ConvertPdfController::convertFromEncodedResource([
                 'encodedResource' => $body['base64'],
                 'context'         => $body['context'] ?? null,
                 'extension'       => $ext
             ]);
-            if (empty($convertion['errors'])) {
-                return $response->withJson($convertion);
+            if (empty($conversion['errors'])) {
+                return $response->withJson($conversion);
             } else {
-                return $response->withStatus(400)->withJson($convertion);
+                return $response->withStatus(400)->withJson($conversion);
             }
         }
     }
@@ -523,14 +523,14 @@ class ConvertPdfController
         $queryParams = $request->getQueryParams();
         if (!empty($queryParams['convert'])) {
             if (ConvertPdfController::canConvert(['extension' => $extension])) {
-                $convertion = ConvertPdfController::convertFromEncodedResource([
+                $conversion = ConvertPdfController::convertFromEncodedResource([
                     'encodedResource' => $encodedResource,
                     'extension'       => $extension
                 ]);
-                if (!empty($convertion['errors'])) {
-                    $encodedFiles['convertedResourceErrors'] = $convertion['errors'];
+                if (!empty($conversion['errors'])) {
+                    $encodedFiles['convertedResourceErrors'] = $conversion['errors'];
                 } else {
-                    $encodedFiles['encodedConvertedResource'] = $convertion['encodedResource'];
+                    $encodedFiles['encodedConvertedResource'] = $conversion['encodedResource'];
                 }
             }
         }
@@ -558,14 +558,14 @@ class ConvertPdfController
             return $response->withStatus(400)->withJson(['errors' => 'Format can not be converted']);
         }
 
-        $convertion = ConvertPdfController::convertFromEncodedResource([
+        $conversion = ConvertPdfController::convertFromEncodedResource([
             'encodedResource' => $body['encodedFile'],
             'extension'       => $body['format']
         ]);
-        if (!empty($convertion['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $convertion['errors']]);
+        if (!empty($conversion['errors'])) {
+            return $response->withStatus(400)->withJson(['errors' => $conversion['errors']]);
         }
 
-        return $response->withJson($convertion);
+        return $response->withJson($conversion);
     }
 }
