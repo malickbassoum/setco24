@@ -132,7 +132,8 @@ export class AvisWorkflowComponent implements OnInit {
                         title: `${user.idToDisplay} (${user.otherInfo})`,
                         label: user.idToDisplay,
                         entity: user.otherInfo,
-                        type: 'user'
+                        type: 'user',
+                        status: user.status ?? ''
                     }));
                     return data;
                 }),
@@ -419,7 +420,8 @@ export class AvisWorkflowComponent implements OnInit {
                     externalId: !this.functions.empty(item.externalId) ? item.externalId : null,
                     difflist_type: this.mode === 'circuit' ? 'AVIS_CIRCUIT' : 'entity_id',
                     hasPrivilege : true,
-                    isValid : true
+                    isValid : true,
+                    status: item.status ?? ''
                 });
                 this.searchAvisUser.reset();
                 this.searchAvisUserInput.nativeElement.blur();

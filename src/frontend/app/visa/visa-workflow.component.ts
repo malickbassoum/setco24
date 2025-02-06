@@ -177,7 +177,8 @@ export class VisaWorkflowComponent implements OnInit {
                         type: 'user',
                         hasPrivilege: true,
                         isValid: true,
-                        currentRole: 'visa'
+                        currentRole: 'visa',
+                        status: user.status ?? ''
                     }));
                     return data;
                 }),
@@ -488,7 +489,8 @@ export class VisaWorkflowComponent implements OnInit {
                     isValid: item.isValid,
                     currentRole: requestedSignature ? 'sign' : 'visa',
                     signaturePositions: [],
-                    sequence: this.visaWorkflow.items.length
+                    sequence: this.visaWorkflow.items.length,
+                    status: item.status ?? ''
                 });
                 this.setSequenceForWorkflowUsers();
                 this.searchVisaSignUser.reset();

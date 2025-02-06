@@ -74,7 +74,18 @@
                     <mat-list *ngIf="destUser !== null">
                         <mat-list-item>
                             <mat-icon mat-list-icon class="fa fa-2x fa-user" color="primary"></mat-icon>
-                            <h4 mat-line>{{destUser.labelToDisplay}}</h4>
+                            <h4 mat-line style="display: flex; align-items: center;">
+                                <ng-container *ngIf="destUser?.status === 'ABS'">
+                                    <mat-icon
+                                        mat-list-icon
+                                        class="fas fa-circle"
+                                        color="warn"
+                                        style="font-size: 10px; margin-right: -10px; margin-left: -3px; cursor: help"
+                                        [title]="'lang.absUser' | translate">
+                                    </mat-icon>
+                                </ng-container>
+                                {{destUser.labelToDisplay}}
+                            </h4>
                             <p mat-line style="opacity:0.5;">
                                 {{destUser.descriptionToDisplay}} </p>
                         </mat-list-item>
