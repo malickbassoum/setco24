@@ -29,7 +29,7 @@ use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionExceptRecipient
 use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionExceptRecipientProcessPrivilege;
 use MaarchCourrier\DiffusionList\Domain\Privilege\UpdateDiffusionProcessPrivilege;
 
-class AddUserToCopyAction
+class AddUserEntityAsCopyAction
 {
     public function __construct(
         private readonly CurrentUserInterface $currentUser,

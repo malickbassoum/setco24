@@ -15,7 +15,7 @@
 namespace MaarchCourrier\DiffusionList\Infrastructure\Factory;
 
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
-use MaarchCourrier\DiffusionList\Application\Action\AddUserToCopyAction;
+use MaarchCourrier\DiffusionList\Application\Action\AddUserEntityAsCopyAction;
 use MaarchCourrier\DiffusionList\Infrastructure\Repository\ListInstanceRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
@@ -24,13 +24,13 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class AddUserToCopyActionFactory
 {
-    public static function create(): AddUserToCopyAction
+    public static function create(): AddUserEntityAsCopyAction
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
 
-        return new AddUserToCopyAction(
+        return new AddUserEntityAsCopyAction(
             new CurrentUserInformations(),
             new PrivilegeChecker(),
             $mainResourceRepository,

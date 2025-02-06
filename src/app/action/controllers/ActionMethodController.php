@@ -77,7 +77,7 @@ class ActionMethodController
         'closeMailAction'                           => 'closeMailAction',
         'closeMailWithAttachmentsOrNotesAction'     => 'closeMailWithAttachmentsOrNotesAction',
         'redirectAction'                            => 'redirect',
-        'addUserInCopyAction'                       => 'addUserInCopyAction',
+        'addUserEntityAsCopyAction'                 => 'addUserEntityAsCopyAction',
         'closeAndIndexAction'                       => 'closeMailAction',
         'updateDepartureDateAction'                 => 'updateDepartureDateAction',
         'enabledBasketPersistenceAction'            => 'enabledBasketPersistenceAction',
@@ -434,7 +434,7 @@ class ActionMethodController
      * @throws ResourceDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      */
-    public static function addUserInCopyAction(array $args): bool|array
+    public static function addUserEntityAsCopyAction(array $args): bool|array
     {
         ValidatorModel::notEmpty($args, ['resId', 'data']);
         ValidatorModel::intVal($args, ['resId']);
