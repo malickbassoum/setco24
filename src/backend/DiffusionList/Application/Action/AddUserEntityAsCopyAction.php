@@ -21,6 +21,8 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 use MaarchCourrier\DiffusionList\Domain\Privilege\AdminUsersPrivilege;
@@ -35,7 +37,8 @@ class AddUserEntityAsCopyAction
         private readonly CurrentUserInterface $currentUser,
         private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly ListInstanceRepositoryInterface $listInstanceRepository
+        private readonly ListInstanceRepositoryInterface $listInstanceRepository,
+        private readonly UserRepositoryInterface $userRepository
     ) {
     }
 
@@ -46,6 +49,7 @@ class AddUserEntityAsCopyAction
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
+     * @throws UserDoesNotExistProblem
      */
     public function execute(
         int $resId,
@@ -72,6 +76,16 @@ class AddUserEntityAsCopyAction
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
         if (!$mainResource) {
             throw new ResourceDoesNotExistProblem();
+        }
+
+        // Test d'existence des user et entity à ajouter
+        foreach ($data['usersEntitiesAsCopy'] as $userEntity) {
+            if ($userEntity['type'] === "user") {
+                $userToAdd = $this->userRepository->getUserById($userEntity['id']);
+                if (!$userToAdd) {
+                    throw new UserDoesNotExistProblem();
+                }
+            }
         }
 
         // Récupération de la liste de diffusion courante

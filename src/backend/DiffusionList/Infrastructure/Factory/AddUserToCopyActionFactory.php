@@ -34,7 +34,8 @@ class AddUserToCopyActionFactory
             new CurrentUserInformations(),
             new PrivilegeChecker(),
             $mainResourceRepository,
-            new ListInstanceRepository()
+            new ListInstanceRepository(),
+            new UserRepository()
         );
     }
 }

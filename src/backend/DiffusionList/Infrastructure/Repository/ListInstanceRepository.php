@@ -92,10 +92,10 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
             'data'    => [$args['id'], $args['type']],
             'orderBy' => ['listinstance_id']
         ]);
-        $listInstance = [];
+        $listInstances = [];
 
         foreach ($data as $datum) {
-            $listInstance[] = (new ListInstance())
+            $listInstances[] = (new ListInstance())
                 ->setListInstanceId($datum['listinstance_id'])
                 ->setItemId($datum['item_id'])
                 ->setItemType($datum['item_type'])
@@ -106,7 +106,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
                 ->setResId($datum['res_id']);
         }
 
-        return $listInstance;
+        return $listInstances;
     }
 
     /**
