@@ -36,7 +36,7 @@ class EntityRepository implements EntityRepositoryInterface
         $entity = EntityModel::getById([
             'id'     => $id,
             'select' => ['*']
-        ]);;
+        ]);
 
         if (empty($entity)) {
             return null;
