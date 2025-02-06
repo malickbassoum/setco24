@@ -80,12 +80,13 @@ class AddUserEntityAsCopyAction
             'type' => 'entity_id'
         ]);
 
-        // TODO 4 : Ajouter les utilisateurs à la liste de diffusion (s'ils n'ont pas déjà le rôle en copie)
         $newListInstances = [];
         $numSequence = 0;
+
+        // Dans les utilisateurs/entités à ajouter, suppression des éléments déjà présents en copie
         foreach ($listInstance as $instance) {
             $newListInstances[] = $instance;
-            if ($instance->getItemMode() === 'cc') {
+            if ($instance->getItemMode() === Mode::COPY) {
                 $type = $instance->getItemType() == 'user_id' ? 'user' : 'entity';
 
                 $userOrEntityAlreadyIn = ['id' => $instance->getItemId(), 'type' => $type];
@@ -100,6 +101,7 @@ class AddUserEntityAsCopyAction
             $numSequence++;
         }
 
+        // Création de la nouvelle liste de diffusion
         foreach ($data['usersEntitiesAsCopy'] as $userOrEntityToAdd) {
             $type = $userOrEntityToAdd['type'] == 'user' ? 'user_id' : 'entity_id';
 
@@ -114,7 +116,6 @@ class AddUserEntityAsCopyAction
         }
 
         $this->listInstanceRepository->replaceListInstanceByResIdAndType($resId, 'entity_id', $newListInstances);
-        echo print_r($newListInstances, true);
         return true;
     }
 }

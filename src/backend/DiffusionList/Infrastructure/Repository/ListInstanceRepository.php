@@ -15,6 +15,8 @@
 namespace MaarchCourrier\DiffusionList\Infrastructure\Repository;
 
 use Entity\models\ListInstanceModel;
+use Exception;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 
@@ -87,7 +89,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
         $data = ListInstanceModel::get([
             'select'  => ['*'],
             'where'   => ['res_id = ?', 'difflist_type = ?'],
-            'data'    => [$args['resId'], $args['type']],
+            'data'    => [$args['id'], $args['type']],
             'orderBy' => ['listinstance_id']
         ]);
         $listInstance = [];
@@ -97,18 +99,41 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
                 ->setListInstanceId($datum['listinstance_id'])
                 ->setItemId($datum['item_id'])
                 ->setItemType($datum['item_type'])
-                ->setItemMode($datum['item_mode'])
+                ->setItemMode($datum['item_mode'] == 'dest' ? Mode::DEST : Mode::COPY)
                 ->setRequestedSignature($datum['requested_signature'])
                 ->setProcessDate($datum['process_date'])
                 ->setSequence($datum['sequence'])
-                ->setResId($data['res_id']);
+                ->setResId($datum['res_id']);
         }
 
         return $listInstance;
     }
 
+    /**
+     * @param  int  $resId
+     * @param  string  $type
+     * @param  array  $listInstances
+     * @return void
+     * @throws Exception
+     */
     public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void
     {
-        // TODO: Implement replaceListInstanceByResIdAndType() method.
+        ListInstanceModel::delete([
+           'where'   => ['res_id = ?', 'difflist_type = ?'],
+           'data'    => [$resId, $type]
+        ]);
+
+        foreach ($listInstances as $listInstance) {
+            ListInstanceModel::create([
+                'res_id'        => $resId,
+                'sequence'      => $listInstance->getSequence(),
+                'item_id'       => $listInstance->getItemId(),
+                'item_type'     => $listInstance->getItemType(),
+                'item_mode'     => $listInstance->getItemMode()->value,
+                'added_by_user' => $GLOBALS['id'],
+                'viewed'        => 0,
+                'difflist_type' => $type
+            ]);
+        }
     }
 }
