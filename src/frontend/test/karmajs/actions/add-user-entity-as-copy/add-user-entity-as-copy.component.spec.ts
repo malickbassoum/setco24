@@ -214,12 +214,21 @@ describe('AddUserEntityAsCopyActionComponent', () => {
     });
 
     describe('Privilege Checks', () => {
+        beforeEach(() => {
+            spyOn(component.privilegesService, 'hasCurrentUserPrivilege').and.callFake((privilege: string) => {
+                // Mock to return true only for specific privileges to simulate conditional checks
+                return privilege === 'update_diffusion_process' || privilege === 'update_diffusion_details';
+            });
+        });
+
         it('should check process privileges', () => {
             Object.defineProperty(component.router, 'url', {
                 get: () => 'process/users/'
             });
-            spyOn(component.privilegesService, 'hasCurrentUserPrivilege').and.returnValue(true);
-            expect(component.hasPrivilege()).toBeTruthy();
+
+            expect(component.hasPrivilege()).toBeTrue();
+
+            // Ensure that privilege check for 'update_diffusion_process' was made
             expect(component.privilegesService.hasCurrentUserPrivilege)
                 .toHaveBeenCalledWith('update_diffusion_process');
         });
@@ -228,10 +237,24 @@ describe('AddUserEntityAsCopyActionComponent', () => {
             Object.defineProperty(component.router, 'url', {
                 get: () => '/resources'
             });
-            spyOn(component.privilegesService, 'hasCurrentUserPrivilege').and.returnValue(true);
-            expect(component.hasPrivilege()).toBeTruthy();
+
+            expect(component.hasPrivilege()).toBeTrue();
+
+            // Ensure that privilege check for 'update_diffusion_details' was made
             expect(component.privilegesService.hasCurrentUserPrivilege)
                 .toHaveBeenCalledWith('update_diffusion_details');
+        });
+
+        it('should check default privilege case', () => {
+            Object.defineProperty(component.router, 'url', {
+                get: () => '/basketList/users/23/groups/15/baskets/53'
+            });
+
+            expect(component.hasPrivilege()).toBeTrue();
+
+            // Ensure privilege checks for default route
+            expect(component.privilegesService.hasCurrentUserPrivilege)
+                .toHaveBeenCalledWith('admin_users');
         });
     });
 });

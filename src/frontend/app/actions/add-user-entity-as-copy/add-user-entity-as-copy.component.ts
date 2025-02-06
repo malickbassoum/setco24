@@ -114,17 +114,51 @@ export class AddUserEntityAsCopyActionComponent implements OnInit {
         }
     }
 
+    /**
+     * Determines whether the current user has sufficient privileges based on the current route.
+     * The logic is divided into three categories based on specific route patterns.
+     *
+     * @returns {boolean} - True if the user has the necessary privileges; otherwise, false.
+    */
     hasPrivilege(): boolean {
-        if (this.router.url.includes('process/users/')) {
-            return this.privilegesService.hasCurrentUserPrivilege('update_diffusion_process') || this.privilegesService.hasCurrentUserPrivilege('update_diffusion_except_recipient_process');
-        } else if (this.router.url.includes('/resources')) {
-            return this.privilegesService.hasCurrentUserPrivilege('update_diffusion_details') || this.privilegesService.hasCurrentUserPrivilege('update_diffusion_except_recipient_details');
-        } else {
-            return this.privilegesService.hasCurrentUserPrivilege('update_diffusion_except_recipient_process') ||
-                    this.privilegesService.hasCurrentUserPrivilege('update_diffusion_except_recipient_details') ||
-                    this.privilegesService.hasCurrentUserPrivilege('update_diffusion_process') ||
-                    this.privilegesService.hasCurrentUserPrivilege('update_diffusion_details');
+        const { url } = this.router;
+
+        // Privilege keys categorized for better maintainability
+        const adminPrivileges: string[] = ['ALL_PRIVILEGES', 'admin_users'];
+        const processPrivileges: string[] = [
+            'update_diffusion_process',
+            'update_diffusion_except_recipient_process'
+        ];
+        const resourcePrivileges: string[] = [
+            'update_diffusion_details',
+            'update_diffusion_except_recipient_details'
+        ];
+
+        // Check privileges based on route patterns
+        if (url.includes('process/users/')) {
+            return this.hasAnyPrivilege([...adminPrivileges, ...processPrivileges]);
         }
+
+        if (url.includes('/resources')) {
+            return this.hasAnyPrivilege([...adminPrivileges, ...resourcePrivileges]);
+        }
+
+        // Default case: Check for a comprehensive set of privileges
+        return this.hasAnyPrivilege([
+            ...adminPrivileges,
+            ...processPrivileges,
+            ...resourcePrivileges
+        ]);
+    }
+
+    /**
+     * Helper function to check if the current user has at least one of the specified privileges.
+     *
+     * @param privileges - An array of privilege keys to check.
+     * @returns {boolean} - True if the user has any of the privileges; otherwise, false.
+    */
+    private hasAnyPrivilege(privileges: string[]): boolean {
+        return privileges.some(privilege => this.privilegesService.hasCurrentUserPrivilege(privilege));
     }
 }
 
