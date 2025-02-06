@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief addUserToCopy action class
+ * @brief AddUserEntityAsCopy action class
  * @author dev@maarch.org
  */
 
@@ -17,6 +17,8 @@ namespace MaarchCourrier\DiffusionList\Application\Action;
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\DiffusionList\Mode;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
@@ -38,7 +40,8 @@ class AddUserEntityAsCopyAction
         private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly ListInstanceRepositoryInterface $listInstanceRepository,
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly EntityRepositoryInterface $entityRepository
     ) {
     }
 
@@ -46,6 +49,7 @@ class AddUserEntityAsCopyAction
      * @param  int  $resId
      * @param  array  $data
      * @return bool
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -84,6 +88,11 @@ class AddUserEntityAsCopyAction
                 $userToAdd = $this->userRepository->getUserById($userEntity['id']);
                 if (!$userToAdd) {
                     throw new UserDoesNotExistProblem();
+                }
+            } elseif ($userEntity['type'] === "entity") {
+                $entityToAdd = $this->entityRepository->getEntityById($userEntity['id']);
+                if (!$entityToAdd) {
+                    throw new EntityDoesNotExistProblem();
                 }
             }
         }

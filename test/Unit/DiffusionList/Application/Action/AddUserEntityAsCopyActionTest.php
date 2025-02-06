@@ -15,6 +15,7 @@
 namespace DiffusionList\Application\Action;
 
 use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
@@ -22,6 +23,7 @@ use MaarchCourrier\DiffusionList\Application\Action\AddUserEntityAsCopyAction;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\DiffusionList\Mock\ListInstanceRepositoryMock;
+use MaarchCourrier\Tests\Unit\Entity\Mock\EntityRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
@@ -35,6 +37,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private ListInstanceRepositoryMock $listInstanceRepositoryMock;
     private UserRepositoryMock $userRepositoryMock;
+    private EntityRepositoryMock $entityRepositoryMock;
 
     public array $data = [];
     protected function setUp(): void
@@ -44,13 +47,15 @@ class AddUserEntityAsCopyActionTest extends TestCase
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->listInstanceRepositoryMock = new ListInstanceRepositoryMock();
         $this->userRepositoryMock = new UserRepositoryMock();
+        $this->entityRepositoryMock = new EntityRepositoryMock();
 
         $this->addUserEntityAsCopyAction = new AddUserEntityAsCopyAction(
             $currentUserRepositoryMock,
             $this->privilegeCheckerMock,
             $this->mainResourceRepositoryMock,
             $this->listInstanceRepositoryMock,
-            $this->userRepositoryMock
+            $this->userRepositoryMock,
+            $this->entityRepositoryMock
         );
 
         $this->mainResourceRepositoryMock->mainResource =
@@ -92,10 +97,21 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
         $this->privilegeCheckerMock->hasPrivilege = true;
         $this->userRepositoryMock->doesUserExist = true;
+
+        $this->entityRepositoryMock->entityArray = [
+            'id'           => 16,
+            'entity_id'    => 'ENTITY_TEST',
+            'entity_label' => 'Entité test',
+            'short_label'  => 'Entité test',
+            'entity_type'  => 'Direction',
+            'enabled'      => 'true',
+        ];
+        $this->entityRepositoryMock->doesEntityExist = true;
     }
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -111,6 +127,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -125,6 +142,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -139,6 +157,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -168,6 +187,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -197,6 +217,7 @@ class AddUserEntityAsCopyActionTest extends TestCase
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
@@ -235,19 +256,30 @@ class AddUserEntityAsCopyActionTest extends TestCase
         $this->assertSame(3, $this->listInstanceRepositoryMock->listInstances[3]['sequence']);
     }
 
-    /*public function testCannotAddEntityAsCopyIfDoesNotExist(): void
+    /**
+     * @return void
+     * @throws EntityDoesNotExistProblem
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws PrivilegeForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws UserDoesNotExistProblem
+     */
+    public function testCannotAddEntityAsCopyIfDoesNotExist(): void
     {
+        $this->entityRepositoryMock->doesEntityExist = false;
         $this->data = [
             "usersEntitiesAsCopy" => [
-                ["id" => 9999, "type" => "entity"]
+                ["id" => 15, "type" => "entity"]
             ]
         ];
+        $this->expectException(EntityDoesNotExistProblem::class);
         $this->addUserEntityAsCopyAction->execute(1, $this->data);
     }
-    */
+
 
     /**
      * @return void
+     * @throws EntityDoesNotExistProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
