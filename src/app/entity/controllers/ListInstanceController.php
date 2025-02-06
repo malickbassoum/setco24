@@ -138,7 +138,7 @@ class ListInstanceController
 
             $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
-            $listInstances[$key]['status'] = ['status'];
+            $listInstances[$key]['status'] = $user['status'];
             $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'] ?? null;
             $listInstances[$key]['item_type'] = 'user';
 
