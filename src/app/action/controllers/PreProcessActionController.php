@@ -159,7 +159,7 @@ class PreProcessActionController
             if ($mode == 'USERS') {
                 if (!empty($allowedEntities)) {
                     $users = UserEntityModel::getWithUsers([
-                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname'],
+                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname', 'status'],
                         'where'   => ['users_entities.entity_id in (?)', 'status not in (?)'],
                         'data'    => [$allowedEntities, ['DEL', 'ABS', 'SPD']],
                         'orderBy' => ['lastname', 'firstname']

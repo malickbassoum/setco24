@@ -253,6 +253,7 @@ export class DiffusionsListComponent implements OnInit {
                             difflist_type: 'entity_id',
                             process_date: null,
                             process_comment: null,
+                            status: item.status ?? ''
                         };
                         return obj;
                     }));
@@ -502,6 +503,7 @@ export class DiffusionsListComponent implements OnInit {
             difflist_type: 'entity_id',
             process_date: null,
             process_comment: null,
+            status: element.status ?? ''
         };
 
         if (!this.isItemInThisRole(newElemListModel, 'cc')) {

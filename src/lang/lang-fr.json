@@ -2917,6 +2917,6 @@
     "delegatedUsers": "Utilisateurs délégataires",
     "delegatedUsersDesc": "Déléguer la signature à d'autres utilisateurs",
     "addUserEntityAsCopy": "Ajouter en copie un utilisateur / une entité à la liste de diffusion",
-    "cannotUpdateDiffusionList": "Vous n'avez pas le privilège pour modifier la liste de diffusion"
-
+    "cannotUpdateDiffusionList": "Vous n'avez pas le privilège pour modifier la liste de diffusion",
+    "absUser": "Absence activée"
 }
