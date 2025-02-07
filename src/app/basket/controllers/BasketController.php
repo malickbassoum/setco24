@@ -469,8 +469,8 @@ class BasketController
             ];
         } elseif ($body['list_event'] == 'signatureBookAction') {
             $listEventData = [
-                'canUpdateDocuments'    => !empty($body['list_event_data']['canUpdateDocuments']),
-                'actions'               => $body['list_event_data']['actions'] ?? []
+                'canUpdateDocuments' => !empty($body['list_event_data']['canUpdateDocuments']),
+                'actions'            => $body['list_event_data']['actions'] ?? []
             ];
         }
 
@@ -490,7 +490,8 @@ class BasketController
                     'whereClause'       => $groupAction['where_clause'],
                     'usedInBasketlist'  => $groupAction['used_in_basketlist'],
                     'usedInActionPage'  => $groupAction['used_in_action_page'],
-                    'defaultActionList' => $groupAction['default_action_list']
+                    'defaultActionList' => $groupAction['default_action_list'],
+                    'absentUsers'       => $groupAction['absent_users'],
                 ]);
 
                 if (!empty($groupAction['redirects'])) {
@@ -583,7 +584,8 @@ class BasketController
                     'whereClause'       => $groupAction['where_clause'],
                     'usedInBasketlist'  => $groupAction['used_in_basketlist'],
                     'usedInActionPage'  => $groupAction['used_in_action_page'],
-                    'defaultActionList' => $groupAction['default_action_list']
+                    'defaultActionList' => $groupAction['default_action_list'],
+                    'absentUsers'       => $groupAction['absent_users'],
                 ]);
 
                 if (!empty($groupAction['redirects'])) {

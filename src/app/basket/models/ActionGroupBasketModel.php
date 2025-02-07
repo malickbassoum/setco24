@@ -53,7 +53,8 @@ class ActionGroupBasketModel
             'actionId',
             'usedInBasketlist',
             'usedInActionPage',
-            'defaultActionList'
+            'defaultActionList',
+            'absentUsers'
         ]);
         ValidatorModel::stringType($aArgs, [
             'id',
@@ -64,6 +65,7 @@ class ActionGroupBasketModel
             'defaultActionList'
         ]);
         ValidatorModel::intVal($aArgs, ['actionId']);
+        ValidatorModel::boolType($aArgs, ['absentUsers']);
 
         DatabaseModel::insert([
             'table'         => 'actions_groupbaskets',
