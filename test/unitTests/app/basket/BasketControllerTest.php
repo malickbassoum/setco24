@@ -127,7 +127,7 @@ class BasketControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response = $basketController->createGroup($fullRequest, new Response(), ['id' => 'Test']);
+        $response = $basketController->createGroup($fullRequest, new Response(), ['id' => 'TEST-BASKET123']);
 
         $this->assertSame(204, $response->getStatusCode());
 
