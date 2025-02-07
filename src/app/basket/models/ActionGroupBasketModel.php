@@ -53,8 +53,7 @@ class ActionGroupBasketModel
             'actionId',
             'usedInBasketlist',
             'usedInActionPage',
-            'defaultActionList',
-            'absentUsers'
+            'defaultActionList'
         ]);
         ValidatorModel::stringType($aArgs, [
             'id',
