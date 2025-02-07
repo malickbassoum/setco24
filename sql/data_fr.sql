@@ -171,147 +171,147 @@ INSERT INTO actions_categories (action_id, category_id) VALUES (408, 'ged_doc');
 INSERT INTO actions_categories (action_id, category_id) VALUES (408, 'registeredMail');
 
 
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (544, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (528, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (421, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (544, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (528, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (421, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (544, '', 'ENCADREMENT', 'Basket_MyEntities', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (20, '', 'AGENT', 'Basket_Imp', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (529, '', 'AGENT', 'Basket_Imp', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (544, '', 'RESPONSABLE', 'Basket_MyEntities', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (542, '', 'COURRIER', 'Basket_OutlookMails', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (539, '', 'COURRIER', 'Basket_OutlookMails', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (542, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (539, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (19, '', 'RESPONSABLE', 'ValidAnswerBasket', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (541, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (544, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (36, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (414, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (528, '', 'RESPONSABLE', 'Basket_COU', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'AGENT', 'Basket_CouMyEntities', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (546, '', 'AGENT', 'Basket_CouMyEntities', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'AGENT', 'Basket_ParaphSuivi', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'RESPONSABLE', 'Basket_ParaphSuivi', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (36, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (414, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (19, '', 'CABINET', 'SuiviBasket', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (36, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (414, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (542, '', 'CABINET', 'Basket_ValCab', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'CABINET', 'Basket_ValCab', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (541, '', 'CABINET', 'Basket_ValCab', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'RESPONSABLE', 'Basket_ParaphVisaSign', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (544, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (528, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (421, '', 'ENCADREMENT', 'Basket_NewMyEntities', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (544, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (528, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (421, '', 'RESPONSABLE', 'Basket_NewMyEntities', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (544, '', 'ENCADREMENT', 'Basket_MyEntities', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (20, '', 'AGENT', 'Basket_Imp', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (529, '', 'AGENT', 'Basket_Imp', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (544, '', 'RESPONSABLE', 'Basket_MyEntities', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (542, '', 'COURRIER', 'Basket_OutlookMails', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (539, '', 'COURRIER', 'Basket_OutlookMails', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (542, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (539, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (19, '', 'RESPONSABLE', 'ValidAnswerBasket', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (541, '', 'COURRIER', 'Basket_Ret', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (544, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (420, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (36, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (414, '', 'RESPONSABLE', 'Basket_COU', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (528, '', 'RESPONSABLE', 'Basket_COU', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (420, '', 'AGENT', 'Basket_CouMyEntities', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (546, '', 'AGENT', 'Basket_CouMyEntities', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'AGENT', 'Basket_ParaphSuivi', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'RESPONSABLE', 'Basket_ParaphSuivi', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (420, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (36, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (414, '', 'AGENT', 'Basket_ParaphRet', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (420, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (19, '', 'CABINET', 'SuiviBasket', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (36, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (414, '', 'RESPONSABLE', 'Basket_ParaphRet', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (542, '', 'CABINET', 'Basket_ValCab', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'CABINET', 'Basket_ValCab', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (541, '', 'CABINET', 'Basket_ValCab', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'RESPONSABLE', 'Basket_ParaphVisaSign', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND sequence > 0
-)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
+)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (407, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (416, '', 'ELU', 'Basket_Paraf', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND sequence > 0
-)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (37, '', 'AGENT', 'Basket_AvisP_COU', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
+)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (407, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (416, '', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (37, '', 'AGENT', 'Basket_AvisP_COU', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND sequence > 0
-)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (408, 'res_id in (
+)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (407, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (416, '', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (408, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND sequence > 0
-)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (407, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (416, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (20, '', 'RESPONSABLE', 'Basket_Imp', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (529, '', 'RESPONSABLE', 'Basket_Imp', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (420, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (36, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (414, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (528, '', 'AGENT', 'Basket_COU', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (542, '', 'MAIRE', 'Basket_ValMaire', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (421, '', 'MAIRE', 'Basket_ValMaire', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (5, '', 'RESPONSABLE', 'Basket_AvisP_ATT', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (37, '', 'RESPONSABLE', 'Basket_AvisP_COU', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (542, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (539, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (541, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (500, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (502, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (501, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (5, '', 'AGENT', 'Basket_AvisP_ATT', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'AGENT', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'DIRECTEUR', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'CABINET', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'MAIRE', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'RESPONSABLE', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'ENCADREMENT', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (3, '', 'ELU', 'Basket_CopieRecherche', 'Y', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (114, '', 'AGENT', 'Basket_Copie', 'Y', 'N', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (114, '', 'ELU', 'Basket_Copie', 'Y', 'N', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (114, '', 'RESPONSABLE', 'Basket_Copie', 'Y', 'N', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (20, '', 'AGENT', 'Basket_Env', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (529, '', 'AGENT', 'Basket_Env', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (20, '', 'RESPONSABLE', 'Basket_Env', 'N', 'Y', 'Y');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (529, '', 'RESPONSABLE', 'Basket_Env', 'Y', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (410, 'res_id in (
+)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (407, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (416, '', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (20, '', 'RESPONSABLE', 'Basket_Imp', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (529, '', 'RESPONSABLE', 'Basket_Imp', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (420, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (36, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (414, '', 'AGENT', 'Basket_COU', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (528, '', 'AGENT', 'Basket_COU', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (542, '', 'MAIRE', 'Basket_ValMaire', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (421, '', 'MAIRE', 'Basket_ValMaire', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (5, '', 'RESPONSABLE', 'Basket_AvisP_ATT', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (37, '', 'RESPONSABLE', 'Basket_AvisP_COU', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (542, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (539, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (541, '', 'COURRIER', 'Basket_Qualif', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (500, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (502, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (501, '', 'ARCHIVISTE', 'Basket_Archive', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (5, '', 'AGENT', 'Basket_AvisP_ATT', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'AGENT', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'DIRECTEUR', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'CABINET', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'MAIRE', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'RESPONSABLE', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'ENCADREMENT', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (3, '', 'ELU', 'Basket_CopieRecherche', 'Y', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (114, '', 'AGENT', 'Basket_Copie', 'Y', 'N', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (114, '', 'ELU', 'Basket_Copie', 'Y', 'N', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (114, '', 'RESPONSABLE', 'Basket_Copie', 'Y', 'N', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (20, '', 'AGENT', 'Basket_Env', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (529, '', 'AGENT', 'Basket_Env', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (20, '', 'RESPONSABLE', 'Basket_Env', 'N', 'Y', 'Y', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (529, '', 'RESPONSABLE', 'Basket_Env', 'Y', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (410, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND item_mode = ''sign''
-)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (410, 'res_id in (
+)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (410, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND item_mode = ''sign''
-)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (410, 'res_id in (
+)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (410, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND item_mode = ''sign''
-)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (410, 'res_id in (
+)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (410, 'res_id in (
 SELECT res_id
 FROM listinstance
 WHERE difflist_type=''VISA_CIRCUIT''
 AND item_id = @user_id
 AND process_date is null
 AND item_mode = ''sign''
-)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (550, 'res_id in (
+)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (550, 'res_id in (
 SELECT res_id FROM listinstance li
 WHERE res_view_letterbox.res_id = li.res_id
 AND difflist_type = ''VISA_CIRCUIT''
@@ -319,8 +319,8 @@ AND process_date ISNULL
 AND item_mode = ''visa''
 GROUP BY res_id
 HAVING count(res_id) = 1
-)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (550, 'res_id in (
+)', 'ELU', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (550, 'res_id in (
 SELECT res_id FROM listinstance li
 WHERE res_view_letterbox.res_id = li.res_id
 AND difflist_type = ''VISA_CIRCUIT''
@@ -328,8 +328,8 @@ AND process_date ISNULL
 AND item_mode = ''visa''
 GROUP BY res_id
 HAVING count(res_id) = 1
-)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (550, 'res_id in (
+)', 'ENCADREMENT', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (550, 'res_id in (
 SELECT res_id FROM listinstance li
 WHERE res_view_letterbox.res_id = li.res_id
 AND difflist_type = ''VISA_CIRCUIT''
@@ -337,8 +337,8 @@ AND process_date ISNULL
 AND item_mode = ''visa''
 GROUP BY res_id
 HAVING count(res_id) = 1
-)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N');
-INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list) VALUES (550, 'res_id in (
+)', 'MAIRE', 'Basket_Paraf', 'N', 'Y', 'N', false);
+INSERT INTO actions_groupbaskets (id_action, where_clause, group_id, basket_id, used_in_basketlist, used_in_action_page, default_action_list, absent_users) VALUES (550, 'res_id in (
 SELECT res_id FROM listinstance li
 WHERE res_view_letterbox.res_id = li.res_id
 AND difflist_type = ''VISA_CIRCUIT''
@@ -346,7 +346,7 @@ AND process_date ISNULL
 AND item_mode = ''visa''
 GROUP BY res_id
 HAVING count(res_id) = 1
-)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N');
+)', 'RESPONSABLE', 'Basket_Paraf', 'N', 'Y', 'N', false);
 
 INSERT INTO attachment_types (id, type_id, label, visible, email_link, signable, signed_by_default, icon, chrono, version_enabled, new_version_default) VALUES (2, 'response_project', 'Projet de réponse', true, true, true, false, 'R', true, true, true);
 INSERT INTO attachment_types (id, type_id, label, visible, email_link, signable, signed_by_default, icon, chrono, version_enabled, new_version_default) VALUES (3, 'signed_response', 'Réponse signée', false, true, false, true, '', true, true, true);
