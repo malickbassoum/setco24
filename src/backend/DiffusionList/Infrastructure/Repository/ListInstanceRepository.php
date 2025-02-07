@@ -99,7 +99,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
                 ->setListInstanceId($datum['listinstance_id'])
                 ->setItemId($datum['item_id'])
                 ->setItemType($datum['item_type'])
-                ->setItemMode($datum['item_mode'] == 'dest' ? Mode::DEST : Mode::COPY)
+                ->setItemMode(Mode::from($datum['item_mode']))
                 ->setRequestedSignature($datum['requested_signature'])
                 ->setProcessDate($datum['process_date'])
                 ->setSequence($datum['sequence'])

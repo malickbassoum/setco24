@@ -34,7 +34,7 @@ class Entity implements EntityInterface, JsonSerializable
     public static function createFromArray(array $array = []): EntityInterface
     {
         return (new Entity())
-            ->setId($array['id'] ?? 0)
+            ->setId($array['id'] ?? 1)
             ->setEntityId($array['entity_id'])
             ->setEntityLabel($array['entity_label'])
             ->setShortLabel($array['short_label'] ?? null)
