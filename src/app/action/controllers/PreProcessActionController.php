@@ -172,7 +172,7 @@ class PreProcessActionController
                         )['entity_label'];
                     }
                 }
-            } elseif ($mode == 'ENTITY') {
+            } else {
                 $primaryEntity = UserModel::getPrimaryEntityById(
                     ['id' => $GLOBALS['id'], 'select' => ['entities.entity_id']]
                 );
@@ -541,7 +541,7 @@ class PreProcessActionController
                 if ((!empty($emailSender) && is_array($emailSender)) || $currentMode == 'manual') {
                     $emailSenders[] = $emailSender;
                     $sendEmail += $email;
-                } elseif ($emailSender == null && $currentMode != 'manual') {
+                } elseif ($emailSender == null) {
                     $noSendAR['number'] += 1;
                     $noSendAR['list'][] = [
                         'resId'          => $resId,
@@ -650,7 +650,7 @@ class PreProcessActionController
             if (
                 in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
             ) {
-                if (is_array($data['resources']) && count($data['resources']) == 1) {
+                if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([
                         'select' => ['destination'],
                         'resId'  => $data['resources'][0]
@@ -1837,14 +1837,12 @@ class PreProcessActionController
                     }
                 }
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
-                if (!$env->isNewInternalParapheurEnabled()) {
-                    $warningInfo = [
-                        'alt_identifier' => $resource['alt_identifier'],
-                        'res_id'         => $resId,
-                        'reason'         => 'userHasntSigned'
-                    ];
-                    $resourcesInformations['warning'][] = $warningInfo;
-                }
+                $warningInfo = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userHasntSigned'
+                ];
+                $resourcesInformations['warning'][] = $warningInfo;
             } else {
                 $attachments = [];
                 if (!empty($signableAttachmentsTypes)) {
@@ -1871,18 +1869,7 @@ class PreProcessActionController
                     'alt_identifier' => $resource['alt_identifier'],
                     'mailing'        => $mailing
                 ];
-                if ($env->isNewInternalParapheurEnabled()) {
-                    $successInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
-                    if (!$successInfo['hasDigitalSignature']) {
-                        foreach ($attachments as $attachmentInfos) {
-                            $attachment = $attachmentRepository->getAttachmentByResId($attachmentInfos['res_id']);
-                            if ($attachment->getHasDigitalSignature() === true) {
-                                $successInfo['hasDigitalSignature'] = true;
-                            }
-                        }
-                    }
-                }
                 $resourcesInformations['success'][] = $successInfo;
             }
         }

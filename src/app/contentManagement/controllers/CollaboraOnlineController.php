@@ -359,7 +359,7 @@ class CollaboraOnlineController
     /**
      * @throws Exception
      */
-    public static function isAvailable(Request $request, Response $response)
+    public static function isAvailable(Request $request, Response $response): Response
     {
         $configuration = ConfigurationModel::getByPrivilege(
             ['privilege' => 'admin_document_editors', 'select' => ['value']]

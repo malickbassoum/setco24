@@ -14,12 +14,19 @@
 
 namespace Template\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class TemplateAssociationModelAbstract
 {
-    public static function get(array $aArgs = [])
+    /**
+     * @param  array  $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($aArgs, ['limit']);
@@ -36,7 +43,13 @@ abstract class TemplateAssociationModelAbstract
         return $aTemplates;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['entityId', 'templateId']);
         ValidatorModel::stringType($aArgs, ['entityId']);
@@ -53,7 +66,13 @@ abstract class TemplateAssociationModelAbstract
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
@@ -68,7 +87,13 @@ abstract class TemplateAssociationModelAbstract
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['where', 'data']);
         ValidatorModel::arrayType($aArgs, ['where', 'data']);

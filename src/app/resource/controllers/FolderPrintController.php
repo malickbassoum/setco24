@@ -867,8 +867,17 @@ class FolderPrintController
                     unlink($filePathOnTmp);
                 }
 
-                $command = "pdfunite '" . implode("' '", $documentPaths) . "' '" . $filePathOnTmp . "'";
-                exec($command . ' 2>&1', $output, $return);
+                try {
+                    $documentPaths = array_filter($documentPaths, fn($path) => is_string($path));
+
+                    $command = "pdfunite '" . implode("' '", $documentPaths) . "' '" . $filePathOnTmp . "'";
+                    exec($command . ' 2>&1', $output, $return);
+                } catch (Exception $e) {
+                    return $response->withStatus(500)->withJson([
+                        'errors' => '[FolderPrintController] Unexpected error : ' . $e->getMessage()
+                    ]);
+                }
+
 
                 if (!file_exists($filePathOnTmp)) {
                     return $response->withStatus(500)->withJson(['errors' => 'Merge PDF file not created']);
@@ -1158,8 +1167,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1174,8 +1183,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1189,8 +1198,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1203,8 +1212,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1218,8 +1227,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1232,8 +1241,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1247,8 +1256,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1261,8 +1270,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1277,8 +1286,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1291,8 +1300,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1422,8 +1431,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1436,8 +1445,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1451,8 +1460,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1465,8 +1474,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1480,8 +1489,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1494,8 +1503,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1509,8 +1518,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1523,8 +1532,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1538,8 +1547,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1552,8 +1561,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1567,8 +1576,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1581,8 +1590,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1596,8 +1605,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1610,8 +1619,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1625,8 +1634,8 @@ class FolderPrintController
             'L',
             false,
             0,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -1639,8 +1648,8 @@ class FolderPrintController
             'L',
             false,
             1,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true

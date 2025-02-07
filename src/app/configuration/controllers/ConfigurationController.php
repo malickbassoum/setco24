@@ -27,6 +27,7 @@ use IndexingModel\models\IndexingModelModel;
 use MessageExchange\controllers\ReceiveMessageExchangeController;
 use Priority\models\PriorityModel;
 use Respect\Validation\Validator;
+use SimpleXMLElement;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
@@ -139,7 +140,13 @@ class ConfigurationController
             }
             $check = ConfigurationController::checkMailer($data);
             if (!empty($check['errors'])) {
-                return $response->withStatus($check['code'])->withJson(['errors' => $check['errors']]);
+                $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
+                if ($errorCode) {
+                    return $response->withStatus($errorCode)->withJson(['errors' => $check['errors']]);
+                }
+                return $response->withStatus(400)->withJson(
+                    ['errors' => $check['errors'] . " - Unknown error code ({$check['code']})"]
+                );
             }
             $data['charset'] = empty($data['charset']) ? 'utf-8' : $data['charset'];
             unset($data['passwordAlreadyExists']);
@@ -353,7 +360,7 @@ class ConfigurationController
                     );
                 }
             }
-        } elseif ($args['privilege'] == 'admin_lad') {
+        } elseif ($args['privilege'] == 'admin_mercure') {
             if (!Validator::notEmpty()->arrayType()->validate($data)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body is empty or not an array']);
             } elseif (!Validator::boolType()->validate($data['enabled'] ?? null)) {
@@ -488,7 +495,7 @@ class ConfigurationController
         ];
 
 
-        $config['annuary']['enabled'] = $xmlConfig['annuaries']['enabled'] == "true" ? true : false;
+        $config['annuary']['enabled'] = $xmlConfig['annuaries']['enabled'] == "true";
         $config['annuary']['organization'] = $xmlConfig['annuaries']['organization'] ?? null;
 
         if (isset($xmlConfig['annuaries']['annuary'])) {
@@ -502,7 +509,7 @@ class ConfigurationController
                     'baseDN'   => (string)$value->baseDN,
                     'login'    => (string)$value->login,
                     'password' => (string)$value->password,
-                    'ssl'      => (string)$value->ssl == "true" ? true : false
+                    'ssl'      => (string)$value->ssl == "true"
                 ];
             }
         } else {
@@ -673,10 +680,10 @@ class ConfigurationController
     }
 
     /**
-     * @param $simpleXMLElement
+     * @param  SimpleXMLElement|bool  $simpleXMLElement
      * @return false|string
      */
-    public static function formatXml($simpleXMLElement): bool|string
+    public static function formatXml(SimpleXMLElement|bool $simpleXMLElement): bool|string
     {
         $xmlDocument = new DOMDocument('1.0');
         $xmlDocument->preserveWhiteSpace = false;

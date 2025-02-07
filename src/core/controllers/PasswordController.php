@@ -27,12 +27,26 @@ use SrcCore\models\CoreConfigModel;
 
 class PasswordController
 {
-    public function getRules(Request $request, Response $response)
+    /**
+     * @param  Request  $request
+     * @param  Response  $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function getRules(Request $request, Response $response): Response
     {
         return $response->withJson(['rules' => PasswordModel::getRules()]);
     }
 
-    public function updateRules(Request $request, Response $response)
+    /**
+     * @param  Request  $request
+     * @param  Response  $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function updateRules(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_password_rules', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -73,7 +87,13 @@ class PasswordController
         return $response->withJson(['success' => 'success']);
     }
 
-    public static function isPasswordValid(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function isPasswordValid(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['password']);
         ValidatorModel::stringType($aArgs, ['password']);
@@ -109,7 +129,7 @@ class PasswordController
      *
      * @param   array   $args{dataToEncrypt: string}
      *
-     * @throws  Exception   It can throws an exception
+     * @throws  Exception   It can throw an exception
      */
     public static function encrypt(array $args): string
     {
@@ -128,7 +148,7 @@ class PasswordController
      *
      * @param   array   $args{encryptedData: string}
      *
-     * @throws  Exception   It can throws an exception
+     * @throws  Exception   It can throw an exception
      */
     public static function decrypt(array $args): string
     {
@@ -143,10 +163,12 @@ class PasswordController
     }
 
     /**
+     * @param  array  $args
+     * @return string
+     * @throws Exception
      * @deprecated This function logic will be moved to PasswordController::encrypt() in future major versions.
      * Please use PasswordController::encrypt() instead.
      *
-     * @return string
      */
     public static function newEncrypt(array $args): string
     {
@@ -196,10 +218,12 @@ class PasswordController
     }
 
     /**
+     * @param  array  $args
+     * @return string
+     * @throws Exception
      * @deprecated This function logic will be moved to PasswordController::decrypt() in future major versions.
      * Please use PasswordController::decrypt() instead.
      *
-     * @return string
      */
     public static function newDecrypt(array $args): string
     {

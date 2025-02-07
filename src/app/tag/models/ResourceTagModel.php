@@ -14,17 +14,24 @@
 
 namespace Tag\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ResourceTagModel
 {
-    public static function get(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($aArgs, ['limit']);
 
-        $tags = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['resources_tags'],
             'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
@@ -33,11 +40,15 @@ class ResourceTagModel
             'groupBy'   => empty($aArgs['groupBy']) ? [] : $aArgs['groupBy'],
             'limit'     => empty($aArgs['limit']) ? 0 : $aArgs['limit']
         ]);
-
-        return $tags;
     }
 
-    public static function create(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['res_id', 'tag_id']);
         ValidatorModel::intVal($args, ['res_id', 'tag_id']);
@@ -53,7 +64,13 @@ class ResourceTagModel
         return true;
     }
 
-    public static function update(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -68,7 +85,13 @@ class ResourceTagModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

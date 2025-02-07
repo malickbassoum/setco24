@@ -3,6 +3,8 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 
 use DOMDocument;
+use DOMException;
+use DOMNode;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterface;
@@ -11,6 +13,10 @@ use setasign\Fpdi\Tcpdf\Fpdi;
 
 class ProofFileConstructorService implements ProofFileConstructorServiceInterface
 {
+    /**
+     * @param  array  $docsToZip
+     * @return array|string[]
+     */
     public function createZip(array $docsToZip): array
     {
         $environnement = new Environment();
@@ -33,6 +39,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         }
     }
 
+    /**
+     * @param  array  $array
+     * @param  string  $rootElement
+     * @return string
+     * @throws DOMException
+     */
     public function makeXmlFromArray(array $array, string $rootElement = "root"): string
     {
         $environnement = new Environment();
@@ -52,7 +64,13 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         return $filename;
     }
 
-    private function arrayToXml(array $data, $xmlData): void
+    /**
+     * @param  array  $data
+     * @param  DOMNode  $xmlData
+     * @return void
+     * @throws DOMException
+     */
+    private function arrayToXml(array $data, DOMNode $xmlData): void
     {
         foreach ($data as $key => $value) {
             if (is_numeric($key)) {
@@ -67,6 +85,10 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         }
     }
 
+    /**
+     * @param  array  $data
+     * @return string
+     */
     public function makePdfFromArray(array $data): string
     {
         $environnement = new Environment();
@@ -98,6 +120,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         return $filename;
     }
 
+    /**
+     * @param  Fpdi  $pdf
+     * @param  array  $data
+     * @param  array  $dimensions
+     * @return void
+     */
     private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
     {
         $langService = new LangService();
@@ -120,7 +148,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'] + 20,
-            '',
+            null,
             true,
             0,
             true
@@ -135,7 +163,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             2,
             $dimensions['lm'] + 20,
-            '',
+            null,
             true,
             0,
             true
@@ -153,7 +181,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -167,8 +195,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -185,7 +213,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -199,8 +227,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -217,7 +245,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -231,8 +259,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -249,7 +277,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -263,8 +291,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -281,7 +309,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -295,8 +323,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -313,7 +341,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             false,
             0,
             $dimensions['lm'],
-            '',
+            null,
             true,
             0,
             true
@@ -327,8 +355,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
             'L',
             false,
             2,
-            '',
-            '',
+            null,
+            null,
             true,
             0,
             true
@@ -337,6 +365,12 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         $pdf->SetY($pdf->GetY() + 10);
     }
 
+    /**
+     * @param  Fpdi  $pdf
+     * @param  array  $data
+     * @param  array  $dimensions
+     * @return void
+     */
     private function addWorkflowInformations(Fpdi $pdf, array $data, array $dimensions): void
     {
         $imagesDirectory = 'src/frontend/assets/';
@@ -372,7 +406,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'],
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -387,7 +421,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'],
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -408,7 +442,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                 false,
                 0,
                 $dimensions['lm'] + 20,
-                '',
+                null,
                 true,
                 0,
                 true
@@ -422,8 +456,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                 'L',
                 false,
                 2,
-                '',
-                '',
+                null,
+                null,
                 true,
                 0,
                 true
@@ -440,7 +474,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     0,
                     $dimensions['lm'] + 20,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -454,8 +488,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     'L',
                     false,
                     2,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -477,7 +511,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                 false,
                 2,
                 $dimensions['lm'] + 50,
-                '',
+                null,
                 true,
                 0,
                 true
@@ -495,7 +529,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     0,
                     $dimensions['lm'] + 20,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -509,8 +543,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     'L',
                     false,
                     2,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -535,7 +569,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'] + 50,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -552,7 +586,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     0,
                     $dimensions['lm'] + 20,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -566,8 +600,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     'L',
                     false,
                     2,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -589,7 +623,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'] + 50,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -606,7 +640,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     0,
                     $dimensions['lm'] + 20,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -620,8 +654,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     'L',
                     false,
                     2,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -637,7 +671,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     0,
                     $dimensions['lm'] + 20,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -651,8 +685,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     'L',
                     false,
                     2,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -676,7 +710,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'] + 50,
-                    '',
+                    null,
                     true,
                     0,
                     true
@@ -693,7 +727,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
                     false,
                     2,
                     $dimensions['lm'] + 40,
-                    '',
+                    null,
                     true,
                     0,
                     true
