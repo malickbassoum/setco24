@@ -320,6 +320,7 @@ CREATE TABLE actions_groupbaskets
   used_in_basketlist character(1) NOT NULL DEFAULT 'Y'::bpchar,
   used_in_action_page character(1) NOT NULL DEFAULT 'Y'::bpchar,
   default_action_list character(1) NOT NULL DEFAULT 'N'::bpchar,
+  absent_users boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT actions_groupbaskets_pkey PRIMARY KEY (id_action, group_id, basket_id)
 )
 WITH (OIDS=FALSE);
