@@ -267,17 +267,21 @@ export class RedirectActionComponent implements OnInit {
             item_id: user.user_id,
             itemSerialId: user.id,
             labelToDisplay: user.labelToDisplay,
-            descriptionToDisplay: user.descriptionToDisplay
+            descriptionToDisplay: user.descriptionToDisplay,
+            status: user.status ?? ''
         };
 
         if (this.data.resIds.length === 1) {
             this.isDestinationChanging = false;
-            this.http.get('../rest/resources/' + this.data.resIds[0] + '/users/' + user.id + '/isDestinationChanging')
-                .subscribe((data: any) => {
+            this.http.get('../rest/resources/' + this.data.resIds[0] + '/users/' + user.id + '/isDestinationChanging').pipe(
+                tap((data: any) => {
                     this.isDestinationChanging = data.isDestinationChanging;
-                }, (err: any) => {
-                    this.notify.handleErrors(err);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
 
             if (this.keepDestForRedirection && this.currentDiffusionListDestRedirect.length > 0) {
                 let isInCopy = false;
