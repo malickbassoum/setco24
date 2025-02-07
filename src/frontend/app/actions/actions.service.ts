@@ -53,6 +53,7 @@ import { SignatureBookService } from '@appRoot/signatureBook/signature-book.serv
 import { ContinueVisaCircuitActionNewSbComponent } from './visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
 import { MatDialogConfig } from '@angular/material/dialog';
 import { ComponentType } from '@angular/cdk/portal';
+import { AddUserEntityAsCopyActionComponent } from './add-user-entity-as-copy/add-user-entity-as-copy.component';
 
 @Injectable()
 export class ActionsService implements OnDestroy {
@@ -1359,6 +1360,30 @@ export class ActionsService implements OnDestroy {
             disableClose: true,
             data: this.setDatasActionToSend()
         });
+        dialogRef.afterClosed().pipe(
+            tap((resIds: any) => {
+                this.unlockResourceAfterActionModal(resIds);
+            }),
+            filter((resIds: any) => !this.functions.empty(resIds)),
+            tap((resIds: any) => {
+                this.endAction(resIds);
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
+
+    addUserEntityAsCopyAction() {
+        const dialogRef = this.dialog.open(AddUserEntityAsCopyActionComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: this.setDatasActionToSend()
+        });
+
         dialogRef.afterClosed().pipe(
             tap((resIds: any) => {
                 this.unlockResourceAfterActionModal(resIds);
