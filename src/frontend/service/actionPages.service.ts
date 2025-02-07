@@ -6,7 +6,7 @@ interface actionPages {
     'label': string; // title
     'name': string; // name
     'component': string; // action service component
-    'category': 'application' | 'acknowledgementReceipt' | 'externalSignatoryBook' | 'visa' | 'avis' | 'maileva' | 'alfresco' | 'multigest' | 'registeredMail' | 'recordManagement'; // category
+    'category': 'application' | 'acknowledgementReceipt' | 'externalSignatoryBook' | 'visa' | 'avis' | 'maileva' | 'alfresco' | 'multigest' | 'registeredMail' | 'recordManagement' | 'diffusionList'; // category
     'description': string; // description
 }
 
@@ -317,6 +317,14 @@ export class ActionPagesService {
             'component': 'resetRecordManagementAction',
             'category': 'recordManagement',
             'description': this.translate.instant('lang.resetRecordManagement')
+        },
+        {
+            'id': 'addUserEntityAsCopy',
+            'label': this.translate.instant('lang.addUserEntityAsCopy'),
+            'name': 'addUserEntityAsCopy',
+            'component': 'addUserEntityAsCopyAction',
+            'category': 'diffusionList',
+            'description': this.translate.instant('lang.addUserEntityAsCopy')
         }
     ];
 
