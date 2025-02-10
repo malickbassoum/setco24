@@ -50,7 +50,7 @@ export class RedirectActionComponent implements OnInit {
     userRedirectCtrl = new UntypedFormControl();
     filteredUserRedirect: Observable<any[]>;
     isDestinationChanging: boolean = false;
-    filterAbsentUsers: boolean;
+    filterAbsentUsers: boolean = false;
 
     actionKeyword: string = '';
 
@@ -120,7 +120,7 @@ export class RedirectActionComponent implements OnInit {
                     this.injectDatasParam.keepDestForRedirection = data.keepDestForRedirection;
                     this.injectDatasParam.keepCopyForRedirection = data.keepCopyForRedirection;
                     this.injectDatasParam.keepOtherRoleForRedirection = data.keepOtherRoleForRedirection;
-                    this.injectDatasParam.filterAbsentUsers = data.filterAbsentUsers;
+                    this.injectDatasParam.filterAbsentUsers = data.filterAbsentUsers ?? false;
                     resolve(true);
                 }),
                 catchError((err: any) => {

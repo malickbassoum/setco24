@@ -239,7 +239,7 @@ export class ActionAdministrationComponent implements OnInit {
                             this.keepDestForRedirection = this.action.parameters.keepDestForRedirection;
                             this.keepCopyForRedirection = this.action.parameters.keepCopyForRedirection;
                             this.keepOtherRoleForRedirection = this.action.parameters.keepOtherRoleForRedirection;
-                            this.filterAbsentUsers = this.action.parameters.filterAbsentUsers;
+                            this.filterAbsentUsers = this.action.parameters.filterAbsentUsers ?? false;
                         }
                     });
             }
