@@ -349,8 +349,7 @@ class DocserverController
                 'size_limit_number' => $data['size_limit_number'],
                 'path_template'     => $data['path_template'],
                 'is_readonly'       => empty($data['is_readonly']) ? 'N' : 'Y',
-                'is_encrypted'      => $data['is_encrypted'] ?? false ? 'false' : 'true'
-
+                'is_encrypted'      => $data['is_encrypted'] ? 'false' : 'true'
             ],
             'where' => ['id = ?'],
             'data'  => [$aArgs['id']]
@@ -579,11 +578,11 @@ class DocserverController
                 ];
             }
         } else {
-            $destinationDir = $aArgs['pathOnDocserver'] . str_pad(count($aFiles), 4, '0', STR_PAD_LEFT) . '/';
+            $destinationDir = $aArgs['pathOnDocserver'] . str_pad((string)count($aFiles), 4, '0', STR_PAD_LEFT) . '/';
             $aFilesBis = scandir(
                 $aArgs['pathOnDocserver'] . strval(
                     str_pad(
-                        count($aFiles),
+                        (string)count($aFiles),
                         4,
                         '0',
                         STR_PAD_LEFT
@@ -596,7 +595,7 @@ class DocserverController
             $filesNbBis = count($aFilesBis);
             if ($filesNbBis >= 1000) { //If number of files >= 1000 then creates a new subdirectory
                 $zeroNumberPath = $aArgs['pathOnDocserver'] . str_pad(
-                    $filesNb + 1,
+                    (string)($filesNb + 1),
                     4,
                     '0',
                     STR_PAD_LEFT
@@ -631,7 +630,7 @@ class DocserverController
                 return [
                     'destinationDir'      => $destinationDir,
                     'fileDestinationName' => str_pad(
-                        $higher,
+                        (string)$higher,
                         4,
                         '0',
                         STR_PAD_LEFT
@@ -643,7 +642,7 @@ class DocserverController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     public static function copyOnDocServer(array $aArgs): array
