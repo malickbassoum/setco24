@@ -126,13 +126,13 @@ class TextFormatModel
     }
 
     /**
-     * @param string $date
+     * @param string|null $date
      * @param string|null $format
      *
      * @return string
      * @throws Exception
      */
-    public static function formatDate(string $date, ?string $format = null): string
+    public static function formatDate(?string $date, ?string $format = null): string
     {
         if (empty($date)) {
             return '';
