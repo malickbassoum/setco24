@@ -245,9 +245,6 @@ class InstallerController
 
         while (!empty($multiplesPaths)) {
             $pathToTest = implode('/', $multiplesPaths);
-            if (empty($pathToTest)) {
-                $pathToTest = '/';
-            }
             if (is_dir($pathToTest)) {
                 if (!is_readable($pathToTest) || !is_writable($pathToTest)) {
                     return $response->withStatus(400)->withJson(
@@ -516,10 +513,6 @@ class InstallerController
 
             $dsn = "pgsql:host={$body['server']};port={$body['port']};dbname={$body['name']}";
             $db = new PDO($dsn, $body['user'], $body['password'], $options);
-        }
-
-        if (empty($db)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Database instance is empty']);
         }
 
         if (!is_file('sql/structure.sql')) {
