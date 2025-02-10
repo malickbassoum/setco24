@@ -137,9 +137,9 @@ class AuthenticationController
                         if ((string)$value->id === $externalSignatoryBook['id']) {
                             $externalSignatoryBook['integratedWorkflow'] =
                                 filter_var(
-                                    (string)$value->integratedWorkflow,
+                                    (string)($value->integratedWorkflow ?? ''),
                                     FILTER_VALIDATE_BOOLEAN
-                                ) ?? false;
+                                );
                             break;
                         }
                     }
@@ -258,7 +258,7 @@ class AuthenticationController
                     return null;
                 }
                 $jwt['user'] = (array)$jwt['user'];
-                if (!empty($jwt) && !empty($jwt['user']['id'])) {
+                if (!empty($jwt['user']['id'] ?? null)) {
                     $userId = $jwt['user']['id'];
                 }
                 $GLOBALS['token'] = $token;
@@ -278,7 +278,7 @@ class AuthenticationController
 
     /**
      * @param array $args
-     * @return array|true[]
+     * @return array
      * @throws Exception
      */
     public static function isRouteAvailable(array $args): array

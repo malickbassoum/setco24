@@ -108,8 +108,8 @@ class AddSubstituteInSignatoryBook
      * @throws Exception
      */
     public function addSignatorySubstitute(
-        User $ownerSignatory,
-        User $signatorySubstitute
+        UserInterface $ownerSignatory,
+        UserInterface $signatorySubstitute
     ): void {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {

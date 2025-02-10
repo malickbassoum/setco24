@@ -32,9 +32,9 @@ class User implements UserInterface, JsonSerializable
      * Create User from an array
      *
      * @param array $array
-     * @return User
+     * @return UserInterface
      */
-    public static function createFromArray(array $array = []): User
+    public static function createFromArray(array $array = []): UserInterface
     {
         return (new User())
             ->setId($array['id'] ?? 0)

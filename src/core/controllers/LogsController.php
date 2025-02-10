@@ -186,7 +186,7 @@ class LogsController implements LogsInterface
             CoreConfigModel::getCustomId()
         );
 
-        $log['line'] = null;
+        $log['line'] = '';
 
         $logger->pushProcessor(new LogProcessor($log['logData'], !empty($log['isSql'])));
 
