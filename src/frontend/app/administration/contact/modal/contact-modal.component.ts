@@ -53,7 +53,7 @@ export class ContactModalComponent implements OnInit{
                 $('.maarch-modal').css({ 'height': '99vh' });
                 $('.maarch-modal').css({ 'width': '99vw' });
             }
-            if (this.data.resId !== null) {
+            if (this.headerService.getLastLoadedFile() !== null) {
                 this.drawer.toggle();
                 setTimeout(() => {
                     this.loadedDocument = true;

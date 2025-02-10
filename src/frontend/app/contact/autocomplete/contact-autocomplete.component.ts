@@ -46,8 +46,6 @@ export class ContactAutocompleteComponent implements OnInit {
     @Input() inputMode: boolean = false;
     @Input() fromExternalWorkflow: boolean = false;
 
-    @Input() resId: number = null;
-
     @Output() retrieveDocumentEvent = new EventEmitter<string>();
     @Output() afterSelected = new EventEmitter<any>();
     @Output() removeContactEvent = new EventEmitter<any>();
@@ -338,6 +336,7 @@ export class ContactAutocompleteComponent implements OnInit {
     }
 
     openContact(contact: any = null) {
+        this.retrieveDocumentEvent.emit();
         const dialogRef = this.dialog.open(
             ContactModalComponent,
             {
@@ -346,7 +345,6 @@ export class ContactAutocompleteComponent implements OnInit {
                 panelClass: contact === null ? 'maarch-full-height-modal' : 'maarch-modal',
                 disableClose: true,
                 data: {
-                    resId: this.resId,
                     editMode: this.canUpdate,
                     contactId: contact !== null ? contact.id : null,
                     contactType: contact !== null ? contact.type : null }

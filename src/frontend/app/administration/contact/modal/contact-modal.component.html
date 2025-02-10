@@ -14,11 +14,11 @@
                 <app-contact-detail *ngIf="mode === 'read'" [contact]="contact"></app-contact-detail>
             </mat-sidenav-content>
             <mat-sidenav #drawer position='end' mode="side" style="overflow-x:hidden;width: 50%;" autoFocus="false">
-                <app-document-viewer *ngIf="loadedDocument && data.resId !== null"
+                <app-document-viewer *ngIf="loadedDocument"
                     #appDocumentViewer
                     class="documentViewer"
                     [editMode]="false"
-                    [resId]="data.resId">
+                    [base64]="headerService.getLastLoadedFile()">
                 </app-document-viewer>
             </mat-sidenav>
         </mat-sidenav-container>
