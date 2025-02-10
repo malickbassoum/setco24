@@ -66,8 +66,6 @@ class ActionGroupBasketModel
         ValidatorModel::intVal($aArgs, ['actionId']);
         ValidatorModel::boolType($aArgs, ['absentUsers']);
 
-        $absentUsers = !isset($aArgs['absentUsers']) || !$aArgs['absentUsers'] ? 'false' : 'true';
-
         DatabaseModel::insert([
             'table'         => 'actions_groupbaskets',
             'columnsValues' => [
@@ -78,7 +76,6 @@ class ActionGroupBasketModel
                 'used_in_basketlist'  => $aArgs['usedInBasketlist'],
                 'used_in_action_page' => $aArgs['usedInActionPage'],
                 'default_action_list' => $aArgs['defaultActionList'],
-                'absent_users'        => $absentUsers
             ]
         ]);
 

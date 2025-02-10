@@ -113,7 +113,6 @@ class BasketControllerTest extends CourrierTestCase
                     'used_in_basketlist'  => false,
                     'used_in_action_page' => true,
                     'default_action_list' => true,
-                    'absent_users'        => false,
                     'checked'             => true,
                     'redirects'           => [
                         [
@@ -235,7 +234,6 @@ class BasketControllerTest extends CourrierTestCase
                     'used_in_basketlist'  => true,
                     'used_in_action_page' => true,
                     'default_action_list' => true,
-                    'absent_users'        => false,
                     'checked'             => true,
                     'redirects'           => [
                         [
@@ -251,7 +249,6 @@ class BasketControllerTest extends CourrierTestCase
                     'used_in_basketlist'  => false,
                     'used_in_action_page' => true,
                     'default_action_list' => false,
-                    'absent_users'        => false,
                     'checked'             => true,
                     'redirects'           => [
                         [
