@@ -204,6 +204,7 @@
                                 <ng-container *ngIf="['senders','recipients'].indexOf(field.identifier) > -1">
                                     <app-contact-autocomplete #appContactAutocomplete [id]="field.identifier"
                                         [controlAutocomplete]="arrFormControl[field.identifier]" style="width:100%;"
+                                        [resId]="resId"
                                         (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
                                         (afterContactSelected)="selectedContact($event, field.identifier)" (removeContactEvent)="checkRemovedItem($event)">
                                     </app-contact-autocomplete>
@@ -224,6 +225,7 @@
                                 <ng-container *ngIf="field.type === 'contact'">
                                     <app-contact-autocomplete [id]="field.identifier"
                                         [controlAutocomplete]="arrFormControl[field.identifier]" style="width:100%;"
+                                        [resId]="resId"
                                         (retrieveDocumentEvent)="retrieveDocumentEvent.emit()">
                                     </app-contact-autocomplete>
                                 </ng-container>
@@ -238,6 +240,7 @@
                                 <ng-container *ngIf="field.identifier === 'registeredMail_recipient'">
                                     <app-contact-autocomplete *ngIf="mode === 'indexation'"
                                         [exclusion]="'?noUsers=true&noEntities=true&noContactsGroups=true'"
+                                        [resId]="resId"
                                         [id]="field.identifier" [singleMode]="true"
                                         [controlAutocomplete]="arrFormControl[field.identifier]" style="width:100%;"
                                         (retrieveDocumentEvent)="retrieveDocumentEvent.emit()">

@@ -480,10 +480,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     getBase64Document(buffer: ArrayBuffer) {
-        const TYPED_ARRAY = new Uint8Array(buffer);
-        const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
-
-        return btoa(STRING_CHAR);
+        try {
+            // Create a copy of the buffer to prevent detachment issues
+            const bufferCopy = buffer.slice(0);
+            const TYPED_ARRAY = new Uint8Array(bufferCopy);
+            const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
+            return btoa(STRING_CHAR);
+        } catch (error) {
+            console.error('Buffer conversion error:', error);
+            throw new Error('Failed to convert buffer to base64');
+        }
     }
 
     base64ToArrayBuffer(base64: string) {
