@@ -21,7 +21,7 @@ use SimpleXMLElement;
 
 class CoreConfigModel
 {
-    protected static $customId;
+    protected static ?string $customId;
 
     /**
      * @return mixed|string
@@ -244,7 +244,7 @@ class CoreConfigModel
 
         if (empty($encryptKeyPath)) {
             $encryptKey = CoreConfigModel::getOldEncryptKey();
-        } elseif (!empty($encryptKeyPath) && is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
+        } elseif (is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
             $encryptKey = file_get_contents($encryptKeyPath);
             $encryptKey = trim($encryptKey);
         } else {
@@ -436,7 +436,7 @@ class CoreConfigModel
      */
     public static function uniqueId(): string
     {
-        $parts = explode('.', microtime(true));
+        $parts = explode('.', (string)microtime(true));
         $sec = $parts[0];
         if (!isset($parts[1])) {
             $msec = 0;
@@ -445,8 +445,8 @@ class CoreConfigModel
         }
 
         $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)$msec, 10, 16), 4, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
 
         return $uniqueId;
     }
