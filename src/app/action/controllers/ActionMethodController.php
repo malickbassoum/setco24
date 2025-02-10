@@ -409,7 +409,7 @@ class ActionMethodController
                 [
                     'resId'         => $args['resId'],
                     'listInstances' => $listInstances,
-                    'destination'   => $args['data']['destination']
+                    'destination'   => $args['data']['destination'] ?? null
                 ]
             ],
             'userId'    => $GLOBALS['id'],

@@ -159,13 +159,10 @@ class PreProcessActionController
             if ($mode == 'USERS') {
                 if (!empty($allowedEntities)) {
                     $excludedStatus = ['DEL', 'SPD'];
-                    // Le body est vide ici, voir pourquoi
-                    $body = $request->getParsedBody();
-                    if (!empty($body) && !$body['filterAbsentUsers']) {
-                        echo "here";
+                    $parameters = json_decode($action['parameters'], true);
+                    if (!$parameters['filterAbsentUsers']) { 
                         $excludedStatus[] = 'ABS';
                     }
-                    // var_dump($excludedStatus);
 
                     $users = UserEntityModel::getWithUsers([
                         'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname', 'status'],
