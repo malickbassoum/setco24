@@ -130,6 +130,7 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'search is empty']);
         }
 
+        $excludedUsers = [];
         if (!empty($data['exludeAlreadyConnected'])) {
             $usersAlreadyConnected = UserModel::get([
                 'select' => ['external_id->>\'maarchParapheur\' as external_id'],
