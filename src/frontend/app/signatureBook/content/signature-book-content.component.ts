@@ -136,7 +136,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 fileName: this.documentData.title,
                 content: this.documentContent,
             }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence))
-            ,this.documentData.versions);
+            ,this.documentData.versions, this.documentData.resId);
         } else {
             this.initPlugin();
         }
@@ -169,6 +169,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
+            resId: this.documentData.resId,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction,
             documentLoaded: this.documentLoaded,
