@@ -27,7 +27,6 @@ use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
-use Resource\Infrastructure\RetrieveResourceFactory;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
