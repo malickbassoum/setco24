@@ -1717,12 +1717,12 @@ class PreProcessActionController
 
         foreach ($body['resources'] as $resId) {
             $mainResource = null;
+            $currentUserSequence = null;
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $mainResourceSignaturePositions = $mainResource->getSignaturePositions();
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
-                $currentUserSequence = null;
 
                 foreach ($activeVisaWorkflow as $visaStep) {
                     $user = $userRepository->getUserById($visaStep->getItemId());
@@ -1800,6 +1800,11 @@ class PreProcessActionController
                         'reason'         => 'userCannotPerformAction'
                     ];
                 } else {
+                    if ($currentUserSequence === null) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'The current user sequence in unknown'
+                        ]);
+                    }
                     $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
                     $objetSequence = $mainResource->getSignaturePositionBySequence($currentUserSequence->getSequence());
 
