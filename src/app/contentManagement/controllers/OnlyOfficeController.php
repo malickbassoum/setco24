@@ -22,6 +22,7 @@ use Exception;
 use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -328,7 +329,27 @@ class OnlyOfficeController
                 return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
             }
 
-            // TODO : Test du queryparam ici pour récupération de la version non annotée
+            $getUnannotatedVersion = filter_var(
+                $queryParams['unannotatedVersion'] ?? 'false',
+                FILTER_VALIDATE_BOOLEAN
+            );
+            if ($getUnannotatedVersion) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $attachmentRepository = new AttachmentRepository(
+                    new UserRepository(),
+                    $mainResourceRepository,
+                    $templateRepository
+                );
+
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($body['objectId']);
+                if (!empty($notAnnotatedAttachment)) {
+                    $attachment['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                    $attachment['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                    $attachment['filename'] = $notAnnotatedAttachment->getFilename();
+                    $attachment['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                }
+            }
 
             $docserver = DocserverModel::getByDocserverId(
                 ['docserverId' => $attachment['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
