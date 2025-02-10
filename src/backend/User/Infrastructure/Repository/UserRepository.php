@@ -26,10 +26,10 @@ class UserRepository implements UserRepositoryInterface
 {
     /**
      * @param int $userId
-     * @return ?User
+     * @return ?UserInterface
      * @throws Exception
      */
-    public function getUserById(int $userId): ?User
+    public function getUserById(int $userId): ?UserInterface
     {
         if ($userId <= 0) {
             return null;
@@ -57,7 +57,7 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * @return User[]
+     * @return UserInterface[]
      * @throws Exception
      */
     public function getUsersWithoutLink(): array
