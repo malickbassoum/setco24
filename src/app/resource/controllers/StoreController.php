@@ -632,10 +632,6 @@ class StoreController
             $externalId = json_encode($args['externalId']);
         }
 
-        if (isset($args['is_annotated'])) {
-            $isAnnotated = !$args['is_annotated'] ? 'false' : 'true';
-        }
-
         $inSignatureBook = $args['inSignatureBook'] ?? $shouldBeInSignatureBook;
         $preparedData = [
             'res_id'                   => $args['resId'] ?? null,
@@ -660,7 +656,7 @@ class StoreController
                 : null,
             'template_id'              => $args['templateId'] ?? null,
             'signature_positions'      => json_encode($args['signature_positions'] ?? []),
-            'is_annotated'             => $isAnnotated ?? 'false'
+            'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
 
         return $preparedData;
