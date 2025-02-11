@@ -266,7 +266,6 @@ class OnlyOfficeController
                     $body['objectId']
                 );
 
-                echo "[saveMergedFile] notAnnotatedResourceVersion : " . $notAnnotatedResourceVersion . "\n";
                 if (!empty($notAnnotatedResourceVersion)) {
                     $specificVersion = $notAnnotatedResourceVersion;
                 } else {
@@ -344,7 +343,9 @@ class OnlyOfficeController
                     $templateRepository
                 );
 
-                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($body['objectId']);
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                    $body['objectId']
+                );
                 if (!empty($notAnnotatedAttachment)) {
                     $attachment['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
                     $attachment['path'] = $notAnnotatedAttachment->getDocument()->getPath();
