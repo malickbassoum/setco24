@@ -249,9 +249,9 @@ class SignatureBookResource implements SignatureBookResourceInterface, JsonSeria
     }
 
     /**
-     * @return array|null
+     * @return array
      */
-    private function getSignaturePositons(): ?array
+    private function getSignaturePositons(): array
     {
         return $this->resource->getSignaturePositions();
     }
