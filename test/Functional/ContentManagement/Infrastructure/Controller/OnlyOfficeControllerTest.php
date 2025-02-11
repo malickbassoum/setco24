@@ -76,7 +76,7 @@ class OnlyOfficeControllerTest extends CourrierTestCase
      */
     protected function setUp(): void
     {
-        $this->connectAsUser('mmanfred');
+        $this->connectAsUser('bblier');
         $this->connectedUser = $GLOBALS['id'];
         $this->mainResourceId = null;
         $this->createdAttachmentId = [];
