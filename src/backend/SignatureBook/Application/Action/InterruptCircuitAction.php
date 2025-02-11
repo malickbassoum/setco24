@@ -105,11 +105,11 @@ class InterruptCircuitAction
 
         // Mise à jour du document avec annotations
         foreach ($data[$resId] as $document) {
-            if (!empty($document['fileContentWithAnnotations'])  && $document['isAnnotation'] === true) {
+            if (!empty($document['fileContentWithAnnotations'])  && $document['isAnnotated'] === true) {
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
-                    $document['isAnnotation'],
+                    $document['isAnnotated'],
                     (isset($document['isAttachment']) && $document['isAttachment']),
                     false
                 );
