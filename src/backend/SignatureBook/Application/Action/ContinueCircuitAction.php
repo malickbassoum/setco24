@@ -171,7 +171,7 @@ class ContinueCircuitAction
             $applySuccess = [];
 
             $newResId = null;
-            if (!empty($document['fileContentWithAnnotations'])) {
+            if (!empty($document['fileContentWithAnnotations']) && $document['isAnnotated'] === true) {
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
