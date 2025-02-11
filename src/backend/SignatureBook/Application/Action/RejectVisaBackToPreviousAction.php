@@ -19,6 +19,7 @@ use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
@@ -29,6 +30,8 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
@@ -55,14 +58,18 @@ class RejectVisaBackToPreviousAction
      * @param UserInterface $basketOwner
      * @param int $basketId
      * @param int $groupId
-     *
+     * @param array $data
      * @return bool
+     * @throws BasketNotFoundProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws MainResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws BasketNotFoundProblem
      * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function execute(
         int $resId,
@@ -108,10 +115,11 @@ class RejectVisaBackToPreviousAction
 
         // Mise à jour du document avec annotations
         foreach ($data[$resId] as $document) {
-            if (!empty($document['fileContentWithAnnotations'])) {
+            if (!empty($document['fileContentWithAnnotations']) && $document['isAnnotation'] === true) {
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
+                    $document['isAnnotation'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
 
