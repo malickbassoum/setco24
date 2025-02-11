@@ -158,10 +158,16 @@ class PreProcessActionController
 
             if ($mode == 'USERS') {
                 if (!empty($allowedEntities)) {
+                    $excludedStatus = ['DEL', 'SPD'];
+                    $parameters = json_decode($action['parameters'], true);
+                    if (!$parameters['filterAbsentUsers']) {
+                        $excludedStatus[] = 'ABS';
+                    }
+
                     $users = UserEntityModel::getWithUsers([
                         'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname', 'status'],
                         'where'   => ['users_entities.entity_id in (?)', 'status not in (?)'],
-                        'data'    => [$allowedEntities, ['DEL', 'ABS', 'SPD']],
+                        'data'    => [$allowedEntities, $excludedStatus],
                         'orderBy' => ['lastname', 'firstname']
                     ]);
 
@@ -172,7 +178,7 @@ class PreProcessActionController
                         )['entity_label'];
                     }
                 }
-            } elseif ($mode == 'ENTITY') {
+            } else {
                 $primaryEntity = UserModel::getPrimaryEntityById(
                     ['id' => $GLOBALS['id'], 'select' => ['entities.entity_id']]
                 );
@@ -218,6 +224,7 @@ class PreProcessActionController
                 'keepDestForRedirection'      => !empty($parameters['keepDestForRedirection']),
                 'keepCopyForRedirection'      => !empty($parameters['keepCopyForRedirection']),
                 'keepOtherRoleForRedirection' => !empty($parameters['keepOtherRoleForRedirection']),
+                'filterAbsentUsers'           => !empty($parameters['filterAbsentUsers']),
                 'autoRedirectToUser'          => $autoRedirectToUser
             ]
         );

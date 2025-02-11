@@ -42,6 +42,7 @@ export class ActionAdministrationComponent implements OnInit {
     keepDestForRedirection: boolean;
     keepCopyForRedirection: boolean;
     keepOtherRoleForRedirection: boolean;
+    filterAbsentUsers: boolean;
 
     availableFillCustomFields: Array<any> = [];
     fillcustomFieldsFormControl = new UntypedFormControl({ value: '', disabled: false });
@@ -238,6 +239,7 @@ export class ActionAdministrationComponent implements OnInit {
                             this.keepDestForRedirection = this.action.parameters.keepDestForRedirection;
                             this.keepCopyForRedirection = this.action.parameters.keepCopyForRedirection;
                             this.keepOtherRoleForRedirection = this.action.parameters.keepOtherRoleForRedirection;
+                            this.filterAbsentUsers = this.action.parameters.filterAbsentUsers ?? false;
                         }
                     });
             }
@@ -519,6 +521,7 @@ export class ActionAdministrationComponent implements OnInit {
             delete this.action.parameters.keepDestForRedirection;
             delete this.action.parameters.keepCopyForRedirection;
             delete this.action.parameters.keepOtherRoleForRedirection;
+            delete this.action.parameters.filterAbsentUsers;
         }
 
         if (this.creationMode) {
@@ -645,6 +648,10 @@ export class ActionAdministrationComponent implements OnInit {
 
     toogleKeepOther(action: any){
         this.keepOtherRoleForRedirection = action.parameters.keepOtherRoleForRedirection;
+    }
+
+    toogleFilterAbsent(action: any) {
+        this.filterAbsentUsers = action.parameters.filterAbsentUsers;
     }
 
     private handleRequestObservable(obs: Observable<any>, successMessage: string): void {

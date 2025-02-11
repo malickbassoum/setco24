@@ -2918,5 +2918,7 @@
     "delegatedUsersDesc": "Déléguer la signature à d'autres utilisateurs",
     "addUserEntityAsCopy": "Ajouter en copie un utilisateur / une entité à la liste de diffusion",
     "cannotUpdateDiffusionList": "Vous n'avez pas le privilège pour modifier la liste de diffusion",
+    "filterAbsentUsers": "Afficher les utilisateurs déclarés en absence",
+    "filterAbsentUsersDesc": "Permet de rediriger le courrier vers les utilisateurs ayant déclaré une absence dans leur profil",
     "absUser": "Absence activée"
 }
