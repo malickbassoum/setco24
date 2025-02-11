@@ -21,7 +21,7 @@ use SimpleXMLElement;
 
 class CoreConfigModel
 {
-    protected static ?string $customId;
+    protected static ?string $customId = null;
 
     /**
      * @return mixed|string
