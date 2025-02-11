@@ -293,7 +293,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
                 typeLabel: this.documentData.type,
-                createVersion: createVersion
+                createVersion: createVersion,
+                unannotatedVersion: true
             }
         });
         dialogRef.afterClosed().pipe(

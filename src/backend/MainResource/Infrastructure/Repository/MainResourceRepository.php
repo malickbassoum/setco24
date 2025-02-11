@@ -184,4 +184,42 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         return null;
     }
+
+    public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document
+    {
+        $resource = ResModel::getById([
+            'resId' => $resId,
+            'select' => ['filename', 'format', 'fingerprint', 'path', 'docserver_id', 'version']
+        ]);
+
+        if (!empty($resource)) {
+            if ($resource['version'] == $version) {
+                $document = (new Document())
+                    ->setFileName($resource['filename'] ?? '')
+                    ->setFileExtension($resource['format'] ?? '')
+                    ->setFingerprint($resource['fingerprint'] ?? '')
+                    ->setPath($resource['path'] ?? '')
+                    ->setDocserverId($resource['docserver_id'] ?? '');
+            } else {
+                $data = AdrModel::getDocuments([
+                    'select'  => ['filename', 'fingerprint', 'path', 'docserver_id'],
+                    'where'   => ['res_id = ?', 'version = ?', 'type = ?'],
+                    'data'    => [$resId, $version, 'DOC']
+                ]);
+
+                $extension = pathinfo($data[0]['filename'] ?? '', PATHINFO_EXTENSION);
+
+                $document = (new Document())
+                    ->setFileName($data[0]['filename'] ?? '')
+                    ->setFileExtension($extension)
+                    ->setFingerprint($data[0]['fingerprint'] ?? '')
+                    ->setPath($data[0]['path'] ?? '')
+                    ->setDocserverId($data[0]['docserver_id'] ?? '');
+            }
+
+            return $document;
+        }
+
+        return null;
+    }
 }

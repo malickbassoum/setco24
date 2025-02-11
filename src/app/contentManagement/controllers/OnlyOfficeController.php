@@ -22,6 +22,10 @@ use Exception;
 use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -162,6 +166,7 @@ class OnlyOfficeController
     public function saveMergedFile(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+        $queryParams = $request->getQueryParams();
 
         if (!Validator::stringType()->notEmpty()->validate($body['onlyOfficeKey'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body params onlyOfficeKey is empty']);
@@ -249,6 +254,37 @@ class OnlyOfficeController
                 return $response->withStatus(400)->withJson(['errors' => 'Resource has no file']);
             }
 
+            $getUnannotatedVersion = filter_var(
+                $queryParams['unannotatedVersion'] ?? 'false',
+                FILTER_VALIDATE_BOOLEAN
+            );
+
+            if ($getUnannotatedVersion) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                    $body['objectId']
+                );
+
+                if (!empty($notAnnotatedResourceVersion)) {
+                    $specificVersion = $notAnnotatedResourceVersion;
+                } else {
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Not annotated version of document is not found'
+                    ]);
+                }
+
+                $document = $mainResourceRepository->getDocumentByResIdAndVersion(
+                    $body['objectId'],
+                    $specificVersion
+                );
+
+                $resource['docserver_id'] = $document->getDocserverId();
+                $resource['path'] = $document->getPath();
+                $resource['filename'] = $document->getFileName();
+                $resource['fingerprint'] = $document->getFingerprint();
+            }
+
             $docserver = DocserverModel::getByDocserverId(
                 ['docserverId' => $resource['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
             );
@@ -292,6 +328,30 @@ class OnlyOfficeController
                 !ResController::hasRightByResId(['resId' => [$attachment['res_id_master']], 'userId' => $GLOBALS['id']])
             ) {
                 return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
+            }
+
+            $getUnannotatedVersion = filter_var(
+                $queryParams['unannotatedVersion'] ?? 'false',
+                FILTER_VALIDATE_BOOLEAN
+            );
+            if ($getUnannotatedVersion) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $attachmentRepository = new AttachmentRepository(
+                    new UserRepository(),
+                    $mainResourceRepository,
+                    $templateRepository
+                );
+
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                    $body['objectId']
+                );
+                if (!empty($notAnnotatedAttachment)) {
+                    $attachment['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                    $attachment['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                    $attachment['filename'] = $notAnnotatedAttachment->getFilename();
+                    $attachment['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                }
             }
 
             $docserver = DocserverModel::getByDocserverId(
