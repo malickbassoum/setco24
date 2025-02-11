@@ -34,6 +34,9 @@ class StoreSignedResource
     }
 
 
+    /**
+     * @throws StoreResourceProblem
+     */
     public function store(SignedResource $signedResource): int
     {
         if ($signedResource->getResIdMaster() !== null) { //pour les PJ
