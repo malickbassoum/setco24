@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
@@ -30,6 +31,8 @@ use MaarchCourrier\SignatureBook\Domain\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -141,18 +144,25 @@ class InterruptCircuitActionTest extends TestCase
                     "resId"                      => 100,
                     "resIdMaster"                => 100,
                     "isAttachment"               => false,
-                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                    "fileContentWithAnnotations" => "encodedContentAnnotation",
+                    "isAnnotated"                => true,
                 ]
             ]
         ];
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotRefuseIfTheSignatureBookConfigIsNotFound(): void
     {
@@ -171,11 +181,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotInterruptIfNoTokenIsFound(): void
     {
@@ -195,11 +211,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
     {
@@ -220,11 +242,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotInterruptWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
     {
@@ -244,11 +272,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotSignInAMonitoringBasketIfTheConnectedUserNotTheCurrentUserStepInWorkflow(): void
     {
@@ -267,6 +301,17 @@ class InterruptCircuitActionTest extends TestCase
         );
     }
 
+    /**
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws BasketNotFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     */
     public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
     {
         $this->data = [];
@@ -286,12 +331,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function testCanRefuseInParapheurIfExternalIdSetForMainResourceOnly(): void
     {
@@ -312,12 +362,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanRefuseInParapheurIfExternalIdSetForAttachmentOnly(): void
     {
@@ -339,12 +394,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanUnfreezeAttachment(): void
     {
@@ -365,12 +425,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanExecuteActionIfAttachmentsListIsEmpty(): void
     {
