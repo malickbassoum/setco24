@@ -225,6 +225,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        this.headerService.base64 = null;
+
         if (this.downloadActions === undefined) {
             this.downloadActions = [];
         }
@@ -376,6 +378,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                 reader.onload = (value: any) => {
                     this.file.content = this.getBase64Document(value.target.result);
+                    this.headerService.base64 = this.file.content;
                     this.triggerEvent.emit('uploadFile');
                     if (this.file.type !== 'application/pdf') {
                         this.convertDocument(this.file);
@@ -398,6 +401,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             reader.readAsArrayBuffer(fileInput.target.files[0]);
             reader.onload = async (value: any) => {
                 file.content = this.getBase64Document(value.target.result);
+                this.headerService.base64 = file.content;
                 this.triggerEvent.emit('uploadFile');
                 if (file.type !== 'application/pdf') {
                     this.loading = true;
@@ -480,10 +484,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     getBase64Document(buffer: ArrayBuffer) {
-        const TYPED_ARRAY = new Uint8Array(buffer);
-        const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
-
-        return btoa(STRING_CHAR);
+        try {
+            // Create a copy of the buffer to prevent detachment issues
+            const bufferCopy = buffer.slice(0);
+            const TYPED_ARRAY = new Uint8Array(bufferCopy);
+            const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
+            return btoa(STRING_CHAR);
+        } catch (error) {
+            console.error('Buffer conversion error:', error);
+            throw new Error('Failed to convert buffer to base64');
+        }
     }
 
     base64ToArrayBuffer(base64: string) {
@@ -549,6 +559,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         } else {
             this.noConvertedFound = true;
             this.loading = false;
+            this.headerService.base64 = null;
         }
     }
 
@@ -652,6 +663,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         };
         this.docToUploadValue = '';
         this.templateId = null;
+        this.headerService.base64 = null;
         this.triggerEvent.emit('cleanFile');
     }
 
@@ -830,6 +842,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         this.file.src = this.base64ToArrayBuffer(data.encodedDocument);
                         this.loading = false;
                         this.noFile = false;
+                        this.headerService.base64 = data.encodedDocument;
                     }
                 },
                 (err: any) => {
@@ -872,6 +885,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                             this.file.src = this.base64ToArrayBuffer(data.encodedDocument);
                             this.loading = false;
                             this.noFile = false;
+                            this.headerService.base64 = data.encodedDocument;
                         }
                     },
                     (err: any) => {
