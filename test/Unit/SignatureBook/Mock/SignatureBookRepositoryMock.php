@@ -17,8 +17,6 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
-use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
-use Resource\Domain\Resource;
 
 class SignatureBookRepositoryMock implements SignatureBookRepositoryInterface
 {

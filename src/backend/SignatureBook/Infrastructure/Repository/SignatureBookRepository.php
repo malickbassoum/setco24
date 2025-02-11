@@ -13,16 +13,10 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Repository;
 
-use Attachment\models\AttachmentModel;
-use Attachment\models\AttachmentTypeModel;
-use Convert\controllers\ConvertPdfController;
-use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
-use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
-use Resource\Domain\Resource;
 use SignatureBook\controllers\SignatureBookController;
 
 class SignatureBookRepository implements SignatureBookRepositoryInterface
