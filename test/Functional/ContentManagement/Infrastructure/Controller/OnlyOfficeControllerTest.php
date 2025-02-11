@@ -137,6 +137,8 @@ class OnlyOfficeControllerTest extends CourrierTestCase
 
         $response = $onlyofficeController->saveMergedFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
+        echo "[testCanRetrieveLastVersionOfResourceOnResourceModification] " . print_r($responseBody, true) . "\n";
+
         $extension = pathinfo($responseBody->filename, PATHINFO_EXTENSION);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -167,7 +169,7 @@ class OnlyOfficeControllerTest extends CourrierTestCase
 
         $response = $onlyofficeController->saveMergedFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-
+        echo "[testCanRetrieveLastUnannotatedVersionOfResourceOnResourceModification] " . print_r($responseBody, true) . "\n";
         $extension = pathinfo($responseBody->filename, PATHINFO_EXTENSION);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -284,7 +286,10 @@ class OnlyOfficeControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $mainVersionCreation);
         $fullRequest = $fullRequest->withQueryParams($queryParams);
-        $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $response = $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody());
+
+        echo "[createMainResourceAndAnnotatedVersion] " . print_r($responseBody, true) . "\n";
 
         $this->setMainResourceAsAnnotated($this->mainResourceId);
     }

@@ -265,6 +265,8 @@ class OnlyOfficeController
                 $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                     $body['objectId']
                 );
+
+                echo "[saveMergedFile] notAnnotatedResourceVersion : " . $notAnnotatedResourceVersion . "\n";
                 if (!empty($notAnnotatedResourceVersion)) {
                     $specificVersion = $notAnnotatedResourceVersion;
                 } else {
