@@ -336,7 +336,6 @@ export class ContactAutocompleteComponent implements OnInit {
     }
 
     openContact(contact: any = null) {
-        this.retrieveDocumentEvent.emit();
         const dialogRef = this.dialog.open(
             ContactModalComponent,
             {
