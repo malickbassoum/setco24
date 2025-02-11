@@ -5,7 +5,11 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
+--DATABASE_BACKUP|res_attachments
 --DATABASE_BACKUP|res_letterbox
+
+ALTER TABLE res_attachments DROP COLUMN IF EXISTS is_annotated;
+ALTER TABLE res_attachments ADD COLUMN is_annotated boolean DEFAULT FALSE NOT NULL;
 
 ALTER TABLE res_letterbox DROP COLUMN IF EXISTS is_annotated;
 ALTER TABLE res_letterbox ADD COLUMN is_annotated boolean DEFAULT FALSE NOT NULL;
