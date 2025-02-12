@@ -38,7 +38,8 @@ describe('MaarchSbInformationComponent', () => {
         resourceUrn: 'rest/attachment/100/content',
         isAttachment: true,
         externalDocumentId: 0,
-        visaWorkflow: []
+        visaWorkflow: [],
+        isAnnotated: false
     };
 
     beforeEach(async () => {
