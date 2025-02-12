@@ -502,12 +502,12 @@ class ActionController
      */
     public static function replaceFieldsData(array $args): bool
     {
-            ValidatorModel::notEmpty($args, ['resId']);
-            ValidatorModel::intVal($args, ['resId']);
-            ValidatorModel::arrayType($args, ['fillRequiredFields']);
+        ValidatorModel::notEmpty($args, ['resId']);
+        ValidatorModel::intVal($args, ['resId']);
+        ValidatorModel::arrayType($args, ['fillRequiredFields']);
 
-            $set = ['modification_date' => 'CURRENT_TIMESTAMP'];
-            $where = ['res_id = ?'];
+        $set = ['modification_date' => 'CURRENT_TIMESTAMP'];
+        $where = ['res_id = ?'];
 
         if (!empty($args['fillRequiredFields'])) {
             $fillRequiredFields = $args['fillRequiredFields'];
