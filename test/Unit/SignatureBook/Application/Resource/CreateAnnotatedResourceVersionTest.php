@@ -1,6 +1,7 @@
 <?php
 
 namespace SignatureBook\Application\Resource;
+
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
@@ -55,10 +56,9 @@ class CreateAnnotatedResourceVersionTest extends TestCase
         $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
 
         $this->encodedContent = 'encodedContent';
-
     }
 
-    private function makeAttachment(Document $document) : Attachment
+    private function makeAttachment(Document $document): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')
@@ -139,6 +139,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
         $this->createAnnotatedResourceVersion->execute(
             $this->resId,
             $this->encodedContent,
+            true,
             true
         );
     }
@@ -154,6 +155,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
         $result = $this->createAnnotatedResourceVersion->execute(
             $this->resId,
             $this->encodedContent,
+            true,
             true
         );
     }
@@ -169,6 +171,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
         $newResource = $this->createAnnotatedResourceVersion->execute(
             $this->resId,
             $this->encodedContent,
+            true,
             true
         );
 

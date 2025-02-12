@@ -31,9 +31,14 @@ class CreateAnnotatedResourceVersion
     ) {
     }
 
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     */
     public function execute(
         int $resId,
         string $encodedContent,
+        bool $isAnnotated = false,
         bool $isAttachment = false
     ): MainResourceInterface|AttachmentInterface {
         if ($isAttachment) {
@@ -43,7 +48,7 @@ class CreateAnnotatedResourceVersion
             }
             $result = $this->createVersionService->createVersionForAttachment(
                 $attachment,
-                ['encodedFile' => $encodedContent, 'format' => 'pdf']
+                ['encodedFile' => $encodedContent, 'format' => 'pdf', 'isAnnotated' => $isAnnotated]
             );
         } else {
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
