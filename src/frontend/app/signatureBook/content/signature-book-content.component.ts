@@ -55,13 +55,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     constructor(
         public functionsService: FunctionsService,
         public dialog: MatDialog,
+        public signatureBookService: SignatureBookService,
         private http: HttpClient,
         private actionsService: ActionsService,
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
-        private signatureBookService: SignatureBookService
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -98,7 +98,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocument(): Promise<void> {
         this.loading = true;
         this.subscriptionDocument?.unsubscribe();
-
+        console.log(this.signatureBookService);
+        
         if (this.position === 'right' && this.signatureBookService.selectedDocToSign.index !== null) {
             await this.initDocToSign();
         } else if (this.position === 'left' && this.signatureBookService.selectedAttachment.index !== null) {
@@ -293,7 +294,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
                 typeLabel: this.documentData.type,
-                createVersion: createVersion
+                createVersion: createVersion,
+                unannotatedVersion: true
             }
         });
         dialogRef.afterClosed().pipe(
