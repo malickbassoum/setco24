@@ -276,18 +276,18 @@ class LogsController implements LogsInterface
     public static function calculateFileSizeToBytes(string $value): ?int
     {
         $maxFileSize = null;
-        $numpart = substr($value, 0, strlen($value) - 2);
+        $numberPart = substr($value, 0, strlen($value) - 2);
         $suffix = strtoupper(substr($value, -2));
 
         switch ($suffix) {
             case 'KB':
-                $maxFileSize = (int)((int)$numpart * 1024);
+                $maxFileSize = (int)((int)$numberPart * 1024);
                 break;
             case 'MB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024);
+                $maxFileSize = (int)((int)$numberPart * 1024 * 1024);
                 break;
             case 'GB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024 * 1024);
+                $maxFileSize = (int)((int)$numberPart * 1024 * 1024 * 1024);
                 break;
             default:
                 if (is_numeric($value)) {

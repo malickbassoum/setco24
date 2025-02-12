@@ -54,10 +54,7 @@ class CoreConfigModel
             if (!empty($value['path']) && $value['path'] == $path) {
                 self::$customId = $value['id'];
                 return self::$customId;
-            } elseif (
-                $value['uri'] == $_SERVER['HTTP_HOST'] ||
-                ($_SERVER['HTTP_HOST'] == $_SERVER['SERVER_ADDR'] && $value['uri'] == $_SERVER['SERVER_ADDR'])
-            ) {
+            } elseif ($value['uri'] == $_SERVER['HTTP_HOST'] || $value['uri'] == $_SERVER['SERVER_ADDR']) {
                 self::$customId = $value['id'];
                 return self::$customId;
             }
@@ -228,7 +225,7 @@ class CoreConfigModel
         $configPath = CoreConfigModel::getConfigPath();
         $config = json_decode(file_get_contents($configPath), true)['config'];
 
-        return !isset($config['privateKeyPath']) || empty($config['privateKeyPath']);
+        return empty($config['privateKeyPath'] ?? null);
     }
 
     /**

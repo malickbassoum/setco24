@@ -23,7 +23,6 @@ class SignatureBookRepositoryMock implements SignatureBookRepositoryInterface
     public bool $isInSignatureBookBasket = true;
     public bool $canUpdateResourcesInSignatureBook = true;
 
-
     public function canUpdateResourcesInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
     {
         return $this->canUpdateResourcesInSignatureBook;

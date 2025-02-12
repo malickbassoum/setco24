@@ -504,7 +504,7 @@ class InstallerController
             $dsn = "pgsql:host={$body['server']};port={$body['port']};dbname=postgres";
             try {
                 $db = new PDO($dsn, $body['user'], $body['password'], $options);
-            } catch (PDOException $PDOException) {
+            } catch (PDOException) {
                 return $response->withStatus(400)->withJson(['errors' => 'Database connection failed']);
             }
 

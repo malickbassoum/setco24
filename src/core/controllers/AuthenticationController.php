@@ -22,6 +22,7 @@ use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use History\controllers\HistoryController;
+use League\OAuth2\Client\Token\AccessToken;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -792,7 +793,8 @@ class AuthenticationController
     }
 
     /**
-     * @return array|string[]
+     * @return array
+     * @throws Exception
      */
     private static function ssoConnection(): array
     {
@@ -854,11 +856,12 @@ class AuthenticationController
 
         try {
             $token = $provider->getAccessToken('authorization_code', ['code' => $args['code']]);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
 
         try {
+            $token = new AccessToken($token->jsonSerialize());
             $user = $provider->getResourceOwner($token);
 
             $login = $user->getUsername();

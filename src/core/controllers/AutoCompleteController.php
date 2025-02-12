@@ -131,7 +131,7 @@ class AutoCompleteController
         }
 
         $excludedUsers = [];
-        if (!empty($data['exludeAlreadyConnected'])) {
+        if (!empty($data['excludeAlreadyConnected'])) {
             $usersAlreadyConnected = UserModel::get([
                 'select' => ['external_id->>\'maarchParapheur\' as external_id'],
                 'where'  => ['external_id->>\'maarchParapheur\' is not null']
@@ -174,13 +174,13 @@ class AutoCompleteController
                     $errors = $curlResponse['errors'];
                 }
                 if (empty($errors)) {
-                    $errors = 'An error occured. Please check your configuration file.';
+                    $errors = 'An error occurred. Please check your configuration file.';
                 }
                 return $response->withStatus(400)->withJson(['errors' => $errors]);
             }
 
             foreach ($curlResponse['response'] ?? [] as $key => $value) {
-                if (!empty($data['exludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
+                if (!empty($data['excludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
                     unset($curlResponse['response'][$key]);
                     continue;
                 }
@@ -222,7 +222,6 @@ class AutoCompleteController
         }
 
         $fpUsers = [];
-        $excludedEmails = [];
         $alreadyConnectedUsers = UserModel::get([
             'select' => [
                 'external_id->>\'fastParapheur\' as "fastParapheurEmail"',
@@ -809,7 +808,9 @@ class AutoCompleteController
     /**
      * @param Request $request
      * @param Response $response
+     *
      * @return Response
+     * @throws Exception
      */
     public static function getStatuses(Request $request, Response $response): Response
     {
