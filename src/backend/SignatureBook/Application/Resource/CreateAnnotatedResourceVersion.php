@@ -57,7 +57,7 @@ class CreateAnnotatedResourceVersion
             }
             $result = $this->createVersionService->createVersionForResource(
                 $mainResource,
-                ['encodedFile' => $encodedContent, 'format' => 'pdf']
+                ['encodedFile' => $encodedContent, 'format' => 'pdf', 'isAnnotated' => $isAnnotated],
             );
         }
 

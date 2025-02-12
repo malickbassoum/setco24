@@ -327,7 +327,6 @@ class ContinueCircuitAction
                     $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook, [$resourceToUpdate]);
                 }
 
-
                 if ($document['documentId'] !== 0) {
                     $applySuccess = $this->signatureService
                         ->setConfig($signatureBook)

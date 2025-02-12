@@ -83,9 +83,9 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $versions = AdrModel::getDocuments(
             [
-                'select' => ['res_id as "resId"','version as relation'],
-                'where' => ['res_id = ?', 'type = ?'],
-                'data' => [$resId, 'PDF']
+                'select' => ['res_id as "resId"', 'version as relation'],
+                'where'  => ['res_id = ?', 'type = ?'],
+                'data'   => [$resId, 'PDF']
             ]
         );
 
@@ -123,7 +123,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setTemplate($template)
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
             ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
-            ->setVersions($versions);
+            ->setVersions($versions)
+            ->setIsAnnotated($resource['is_annotated']);
     }
 
     /**

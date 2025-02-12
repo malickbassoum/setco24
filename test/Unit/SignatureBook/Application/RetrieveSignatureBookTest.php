@@ -541,19 +541,33 @@ class RetrieveSignatureBookTest extends TestCase
         $this->assertContainsOnlyInstancesOf(SignatureBookResource::class, $signatureBook->getResourcesAttached());
     }
 
-    public function testAttachmentIsAnnotatedCanBeUpdated(): void
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     */
+    public function testIsAnnotatedPropertyIsPropagated(): void
     {
-        $attachments = $this->makeAttachmentList(new Document());
-        $this->attachmentRepositoryMock->attachment = $attachments[0];
+        $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(true);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
 
-        $this->assertFalse($this->attachmentRepositoryMock->attachment->isAnnotated());
+        $this->assertNotEmpty($resourcesAttached);
+        $this->assertTrue($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
+    }
 
-        $updatedAttachment = $this->attachmentRepositoryMock->updateAttachment(
-            $this->attachmentRepositoryMock->attachment,
-            ['isAnnotated' => true]
-        );
+    /**
+     * @throws ResourceDoesNotExistProblem
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     */
+    public function testIsAnnotatedPropertyIsFalse(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(false);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
 
-        $this->assertTrue($updatedAttachment->isAnnotated());
-        $this->assertTrue($this->attachmentRepositoryMock->resourceUpdated);
+        $this->assertNotEmpty($resourcesAttached);
+        $this->assertFalse($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
     }
 }
