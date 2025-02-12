@@ -19,6 +19,7 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use ContentManagement\controllers\MergeController;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Entity\models\EntityModel;
 use Exception;
@@ -330,7 +331,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -500,7 +501,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -528,6 +529,10 @@ class StoreController
         }
         if (!empty($args['templateId'])) {
             $preparedData['template_id'] = $args['templateId'];
+        }
+
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
         }
 
         return $preparedData;
@@ -620,6 +625,7 @@ class StoreController
                 $templateId = null;
             }
         }
+
         $typist = $GLOBALS['id'];
         if (!empty($args['typist']) && is_numeric($args['typist'])) {
             $typist = $args['typist'];
@@ -653,7 +659,8 @@ class StoreController
                 ? $args['signatory_user_serial_id']
                 : null,
             'template_id'              => $args['templateId'] ?? null,
-            'signature_positions'      => json_encode($args['signature_positions'] ?? [])
+            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
 
         return $preparedData;

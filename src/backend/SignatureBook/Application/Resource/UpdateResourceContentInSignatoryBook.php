@@ -33,6 +33,11 @@ class UpdateResourceContentInSignatoryBook
     ) {
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     */
     public function execute(MainResourceInterface|AttachmentInterface $resource, string $encodedContent): void
     {
         $accessToken = $this->currentUser->getCurrentUserToken();

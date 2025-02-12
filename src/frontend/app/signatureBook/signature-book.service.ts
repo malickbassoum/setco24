@@ -96,7 +96,7 @@ export class SignatureBookService {
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
                     // Mapping cloned resources to set stamps
-                    this.docsToSignClone = this.docsToSignClone.concat(resourcesToSign);
+                    this.docsToSignClone = JSON.parse(JSON.stringify(this.docsToSignClone.concat(resourcesToSign)));
 
                     this.currentWorkflowRole = data.currentWorkflowRole;
 
@@ -416,6 +416,15 @@ export class SignatureBookService {
                 const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
                 item.fileContentWithAnnotations = base64.split(',')[1];
             }
+
+            if (this.functions.empty(item?.isAnnotated)) {
+                if (this.functions.empty(item?.fileContentWithAnnotations) || item.hasDigitalSignature) {
+                    item.isAnnotated = false;
+                } else {
+                    item.isAnnotated = this.docsToSign.find((doc: Attachment) => doc.resId === item.resId)?.isAnnotated;
+                }
+            }
+
             formatedData[mainDocResId].push(item);
         }
 

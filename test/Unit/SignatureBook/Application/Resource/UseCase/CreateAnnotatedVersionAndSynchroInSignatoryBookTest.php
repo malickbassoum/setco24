@@ -150,6 +150,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
+            true,
             true
         );
 
@@ -170,6 +171,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
+            false,
             false
         );
 
@@ -190,6 +192,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
         $this->createAnnotatedVersionAndSynchroInSignatoryBook->execute(
             100,
             $this->encodedContent,
+            true,
             true
         );
 

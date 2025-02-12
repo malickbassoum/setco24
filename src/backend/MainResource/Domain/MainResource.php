@@ -39,6 +39,7 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     private DateTimeImmutable $modificationDate;
     private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
+    private bool $isAnnotated = false;
 
     /**
      * @return int
@@ -328,5 +329,16 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
             }
         }
         return [];
+    }
+
+    public function setIsAnnotated(bool $isAnnotated): MainResource
+    {
+        $this->isAnnotated = $isAnnotated;
+        return $this;
+    }
+
+    public function isAnnotated(): bool
+    {
+        return $this->isAnnotated;
     }
 }

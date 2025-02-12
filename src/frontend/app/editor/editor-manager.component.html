@@ -12,6 +12,7 @@
             [hideFullscreenButton]="true"
             [hideCollapseButton]="true"
             [editMode]="true"
+            [unannotatedVersion]="unannotatedVersion"
             (triggerModifiedDocument)="modified = true"
             (triggerCloseEditor)="processError.emit(true)"
     ></app-onlyoffice-viewer>
