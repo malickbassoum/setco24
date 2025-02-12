@@ -26,8 +26,8 @@ use MaarchCourrier\SignatureBook\Application\Action\InterruptCircuitAction;
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
-use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
@@ -46,7 +46,6 @@ use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\CreateVersionServiceMo
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
-use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -154,15 +153,15 @@ class InterruptCircuitActionTest extends TestCase
     /**
      * @return void
      * @throws BasketNotFoundProblem
-     * @throws CannotCreateNewResourceVersionProblem
-     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
      * @throws NoDocumentsInSignatureBookForThisId
-     * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function testCannotRefuseIfTheSignatureBookConfigIsNotFound(): void
     {
@@ -302,15 +301,17 @@ class InterruptCircuitActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
-     * @throws BasketNotFoundProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws SignatureBookNoConfigFoundProblem
-     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
     {
@@ -333,15 +334,15 @@ class InterruptCircuitActionTest extends TestCase
     /**
      * @return void
      * @throws BasketNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      * @throws ConnectedUserCannotPerformActionInBasketProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
      * @throws NoDocumentsInSignatureBookForThisId
-     * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
-     * @throws CannotCreateNewResourceVersionProblem
-     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanRefuseInParapheurIfExternalIdSetForMainResourceOnly(): void
     {

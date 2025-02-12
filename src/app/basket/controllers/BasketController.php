@@ -469,8 +469,8 @@ class BasketController
             ];
         } elseif ($body['list_event'] == 'signatureBookAction') {
             $listEventData = [
-                'canUpdateDocuments'    => !empty($body['list_event_data']['canUpdateDocuments']),
-                'actions'               => $body['list_event_data']['actions'] ?? []
+                'canUpdateDocuments' => !empty($body['list_event_data']['canUpdateDocuments']),
+                'actions'            => $body['list_event_data']['actions'] ?? []
             ];
         }
 

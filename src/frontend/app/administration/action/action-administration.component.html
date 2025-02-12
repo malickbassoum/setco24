@@ -381,6 +381,12 @@
                                                   [checked]="action.parameters.keepOtherRoleForRedirection" (change)="toogleKeepOther(action)">
                                     {{'lang.keepOtherRoleForRedirection' | translate}}</mat-slide-toggle>
                             </div>
+                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'redirect'">
+                                <mat-slide-toggle name="actionFilterAbsentUsers" title="{{'lang.filterAbsentUsersDesc' | translate}}"
+                                                  id="filterAbsentUsers" color="primary" [(ngModel)]="action.parameters.filterAbsentUsers"
+                                                  [checked]="action.parameters.filterAbsentUsers" (change)="toogleFilterAbsent(action)">
+                                    {{'lang.filterAbsentUsers' | translate}}</mat-slide-toggle>
+                            </div>
                             <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'send_to_visa'">
                                 <mat-slide-toggle name="actionLockVisaCircuit" title="{{'lang.actionLockVisaCircuitDesc' | translate}}"
                                                   id="actionLockVisaCircuit" color="primary" [(ngModel)]="action.parameters.lockVisaCircuit"

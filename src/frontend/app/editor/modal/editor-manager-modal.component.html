@@ -11,6 +11,7 @@
             [resId]="data.resId"
             [isAttachment]="data.isAttachment"
             [createVersion]="data.createVersion"
+            [unannotatedVersion]="data?.unannotatedVersion"
             (metaDataLoaded)="title=$event"
             (fileSaved)="closeModal('fileSaved')"
             (processError)="closeModal('')"

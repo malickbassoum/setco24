@@ -23,8 +23,8 @@ use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionP
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
-use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\DataToBeSentToTheParapheurAreEmptyProblem;

@@ -18,7 +18,13 @@ use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
 use DateTime;
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserEntityAsCopyActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
@@ -73,6 +79,7 @@ class ActionMethodController
         'closeMailAction'                           => 'closeMailAction',
         'closeMailWithAttachmentsOrNotesAction'     => 'closeMailWithAttachmentsOrNotesAction',
         'redirectAction'                            => 'redirect',
+        'addUserEntityAsCopyAction'                 => 'addUserEntityAsCopyAction',
         'closeAndIndexAction'                       => 'closeMailAction',
         'updateDepartureDateAction'                 => 'updateDepartureDateAction',
         'enabledBasketPersistenceAction'            => 'enabledBasketPersistenceAction',
@@ -409,7 +416,7 @@ class ActionMethodController
                 [
                     'resId'         => $args['resId'],
                     'listInstances' => $listInstances,
-                    'destination'   => $args['data']['destination']
+                    'destination'   => $args['data']['destination'] ?? null
                 ]
             ],
             'userId'    => $GLOBALS['id'],
@@ -422,6 +429,29 @@ class ActionMethodController
         return true;
     }
 
+    /**
+     * @param  array  $args
+     * @return bool|array
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws PrivilegeForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws EntityDoesNotExistProblem
+     * @throws UserDoesNotExistProblem
+     */
+    public static function addUserEntityAsCopyAction(array $args): bool|array
+    {
+        ValidatorModel::notEmpty($args, ['resId', 'data']);
+        ValidatorModel::intVal($args, ['resId']);
+        ValidatorModel::arrayType($args, ['data']);
+
+        $addUserToCopy = AddUserEntityAsCopyActionFactory::create();
+        $addUserToCopy->execute(
+            $args['resId'],
+            $args['data']
+        );
+
+        return true;
+    }
     /**
      * @param array $args
      * @return bool

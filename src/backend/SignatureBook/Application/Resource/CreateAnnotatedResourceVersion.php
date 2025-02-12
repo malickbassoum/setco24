@@ -48,7 +48,7 @@ class CreateAnnotatedResourceVersion
             }
             $result = $this->createVersionService->createVersionForAttachment(
                 $attachment,
-                ['encodedFile' => $encodedContent, 'format' => 'pdf']
+                ['encodedFile' => $encodedContent, 'format' => 'pdf', 'isAnnotated' => $isAnnotated]
             );
         } else {
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);

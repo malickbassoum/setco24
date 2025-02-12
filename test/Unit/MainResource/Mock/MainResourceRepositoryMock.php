@@ -6,11 +6,13 @@ namespace MaarchCourrier\Tests\Unit\MainResource\Mock;
 
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 
 class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 {
     public ?MainResource $mainResource = null;
+    public ?Document $document = null;
     public bool $isResourceSigned = false;
     public bool $isSignatureBookLinkRemoved = false;
     public bool $doesExistOnView = true;
@@ -58,5 +60,10 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
     {
         return 1;
+    }
+
+    public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document
+    {
+        return $this->document;
     }
 }

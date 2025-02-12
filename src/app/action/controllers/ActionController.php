@@ -164,6 +164,9 @@ class ActionController
             if (!empty($parameters['keepOtherRoleForRedirection'])) {
                 $parameters['keepOtherRoleForRedirection'] = false;
             }
+            if (!empty($parameters['filterAbsentUsers'])) {
+                $parameters['filterAbsentUsers'] = false;
+            }
         }
 
         $id = ActionModel::create([
@@ -419,6 +422,7 @@ class ActionController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function initAction(Request $request, Response $response): Response
     {
@@ -431,6 +435,7 @@ class ActionController
         $obj['action']['parameters']['keepDestForRedirection'] = false;
         $obj['action']['parameters']['keepCopyForRedirection'] = false;
         $obj['action']['parameters']['keepOtherRoleForRedirection'] = false;
+        $obj['action']['parameters']['filterAbsentUsers'] = false;
 
         $obj['action']['actionCategories'] = array_column($obj['categoriesList'], 'id');
 
