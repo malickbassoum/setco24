@@ -307,11 +307,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 if (data === 'fileSaved') {
                     const newVersion: boolean = dialogRef.componentInstance?.editorManager?.createVersion?.default;
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
+                    const format: string = dialogRef.componentInstance?.editorManager?.file.format;
                     this.loading = true;
                     await this.initDocToSign(true).then(async () => {
                         this.loading = true;
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
-                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then(async (resId: number) => {
+                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile, format).then(async (resId: number) => {
                                 this.fetchVersions.emit('fetchVersions');
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);

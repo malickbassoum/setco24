@@ -329,13 +329,14 @@ export class SignatureBookService {
         });
     }
 
-    async createNewVersion(resource: Attachment, encodedFile: string): Promise<number> {
+    async createNewVersion(resource: Attachment, encodedFile: string, format: string): Promise<number> {
         const attachmentData = await this.getAttachment(resource.resId);
         if (!this.functions.empty(attachmentData)) {
             return new Promise((resolve) => {
                 attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
                 attachmentData['encodedFile'] = encodedFile
                 attachmentData['relation'] = attachmentData['relation'] + 1;
+                attachmentData['format'] = format;
                 delete attachmentData['resId'];
                 this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
                     tap((data: { id: number }) => {
