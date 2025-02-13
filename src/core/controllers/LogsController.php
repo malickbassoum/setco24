@@ -109,13 +109,14 @@ class LogsController implements LogsInterface
      */
     public static function getLogConfig(): ?array
     {
-        $logConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-
-        if (empty($logConfig['log'])) {
-            return null;
+        $configPaths = ['config/config.json', 'config/config.json.default'];
+        foreach ($configPaths as $path) {
+            $logConfig = CoreConfigModel::getJsonLoaded(['path' => $path]);
+            if (!empty($logConfig['log'])) {
+                return $logConfig['log'];
+            }
         }
-
-        return $logConfig['log'];
+        return null;
     }
 
     /**
