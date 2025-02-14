@@ -289,6 +289,7 @@ export class DiffusionsListComponent implements OnInit {
                                 difflist_type: item.difflist_type,
                                 process_date: null,
                                 process_comment: null,
+                                status: item.status ?? ''
                             };
                             return obj;
                         });
