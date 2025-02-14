@@ -477,7 +477,8 @@ class ResController extends ResourceControlController
                     'version',
                     'model_id',
                     'custom_fields',
-                    'integrations'
+                    'integrations',
+                    'is_annotated'
                 ]
             ]
         );
@@ -538,24 +539,27 @@ class ResController extends ResourceControlController
             );
         }
 
-        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
-            AdrModel::createDocumentAdr([
-                'resId'       => $args['resId'],
-                'type'        => 'DOC',
-                'docserverId' => $resource['docserver_id'],
-                'path'        => $resource['path'],
-                'filename'    => $resource['filename'],
-                'version'     => $resource['version'],
-                'fingerprint' => $resource['fingerprint']
-            ]);
-        }
-
         if ($onlyDocument) {
             $body = [
                 'encodedFile' => $body['encodedFile'],
                 'format'      => $body['format']
             ];
         }
+
+        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
+            AdrModel::createDocumentAdr([
+                'resId'        => $args['resId'],
+                'type'         => 'DOC',
+                'docserverId'  => $resource['docserver_id'],
+                'path'         => $resource['path'],
+                'filename'     => $resource['filename'],
+                'version'      => $resource['version'],
+                'fingerprint'  => $resource['fingerprint'],
+                'is_annotated' => $resource['is_annotated'] == 'true'
+            ]);
+            $body['isAnnotated'] = false;
+        }
+
         $body['resId'] = $args['resId'];
         $storedResource = StoreController::storeResource($body);
 
