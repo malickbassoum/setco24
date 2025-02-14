@@ -92,7 +92,7 @@ export class AddUserEntityAsCopyActionComponent implements OnInit {
         ).subscribe();
     }
 
-    addElem(element: { serialId: number, type: string, idToDisplay: string, descriptionToDisplay: string } ): void {
+    addElem(element: { serialId: number, type: string, idToDisplay: string, descriptionToDisplay: string, status: string } ): void {
         const userEntityItem: UserEntityAsCopyInterface = this.usersEntitiesAsCopy.find((item: { id: number, type: string } ) => item.id === element.serialId && item.type === element.type);
         if (this.functions.empty(userEntityItem)) {
             this.usersEntitiesAsCopy.push(
@@ -100,7 +100,8 @@ export class AddUserEntityAsCopyActionComponent implements OnInit {
                     id: element.serialId,
                     type: element.type,
                     idToDisplay: element.idToDisplay,
-                    descriptionToDisplay: element.descriptionToDisplay
+                    descriptionToDisplay: element.descriptionToDisplay,
+                    status: element.status
                 }
             );
         }
@@ -166,5 +167,6 @@ export interface UserEntityAsCopyInterface {
     id: number,
     type: string,
     idToDisplay: string,
-    descriptionToDisplay: string
+    descriptionToDisplay: string,
+    status: string
 }

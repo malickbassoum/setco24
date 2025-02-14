@@ -51,9 +51,17 @@
                 <mat-list>
                     <mat-list-item disableRipple class="item-diffusion-list"
                         *ngFor="let diffusion of usersEntitiesAsCopy; let i=index">
-                        <mat-icon mat-list-icon color="primary" class="fa"
+                        <mat-icon mat-list-icon color="primary" class="fa" style="font-size: 13px;"
                             [class.fa-user]="diffusion?.item_type === 'user_id' || diffusion?.type === 'user'"
                             [class.fa-sitemap]="diffusion?.item_type === 'entity_id' || diffusion?.type === 'entity'">
+                        </mat-icon>
+                        <mat-icon *ngIf="diffusion?.status === 'ABS'"
+                            mat-list-icon
+                            class="fas fa-circle"
+                            color="warn"
+                            style="font-size: 10px; cursor: help"
+                            [title]="'lang.absUser' | translate"
+                        >
                         </mat-icon>
                         <div class="item-diffusion">
                             <p mat-line [title]="diffusion.idToDisplay">
