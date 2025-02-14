@@ -315,6 +315,10 @@ class AttachmentController
             ];
         }
 
+        if (!empty($body['encodedFile'])) {
+            $body['isAnnotated'] = false;
+        }
+
         $body['id'] = $args['id'];
         $isStored = StoreController::storeAttachment($body);
         if (empty($isStored) || !empty($isStored['errors'])) {

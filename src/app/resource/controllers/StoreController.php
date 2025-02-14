@@ -712,6 +712,10 @@ class StoreController
             $preparedData['identifier'] = $chrono;
         }
 
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
+        }
+
         return $preparedData;
     }
 
