@@ -1,7 +1,7 @@
 /**
  * Unit tests for AddUserEntityAsCopyActionComponent.
  */
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
@@ -15,6 +15,8 @@ import { PrivilegeService } from '@service/privileges.service';
 import { SharedModule } from '@appRoot/app-common.module';
 import { DatePipe } from '@angular/common';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
+import { ActionsService } from '@appRoot/actions/actions.service';
+import { FiltersListService } from '@service/filtersList.service';
 
 describe('AddUserEntityAsCopyActionComponent', () => {
     let component: AddUserEntityAsCopyActionComponent;
@@ -22,6 +24,7 @@ describe('AddUserEntityAsCopyActionComponent', () => {
     let httpMock: HttpTestingController;
     let notifyService: NotificationService;
     let dialogRefSpy: any;
+    let privilegeSpy: jasmine.Spy;
 
     const mockDialogData = {
         resIds: [100, 101],
@@ -47,6 +50,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
             ],
             declarations: [AddUserEntityAsCopyActionComponent, NoteEditorComponent],
             providers: [
+                FiltersListService,
+                ActionsService,
                 FoldersService,
                 PrivilegeService,
                 DatePipe,
@@ -261,5 +266,64 @@ describe('AddUserEntityAsCopyActionComponent', () => {
             expect(component.privilegesService.hasCurrentUserPrivilege)
                 .toHaveBeenCalledWith('admin_users');
         });
+    });
+
+    describe('Privilege Message Display', () => {
+        beforeEach(() => {
+            component.noteEditor = TestBed.inject(NoteEditorComponent);
+            privilegeSpy = spyOn(component.privilegesService, 'hasCurrentUserPrivilege')
+                .and.returnValue(false);
+        });
+
+        it('should not show error message when user has privileges', fakeAsync(() => {
+            privilegeSpy.and.returnValue(true);
+
+            fixture.detectChanges();
+
+            const req = httpMock.expectOne('../rest/entities');
+            expect(req.request.method).toBe('GET');
+            req.flush([]);
+
+            flush();
+
+            const req2 = httpMock.expectOne('../rest/parameters/noteVisibilityOnAction');
+            expect(req2.request.method).toBe('GET');
+            req2.flush({ parameter: { param_value_int: 1 } });
+
+            fixture.detectChanges();
+
+            const newEntity = {
+                serialId: 1,
+                type: 'user',
+                idToDisplay: 'Barbara BAIN',
+                descriptionToDisplay: 'Pôle jeunesse et sport',
+                status: 'ABS'
+            };
+
+            component.addElem(newEntity);
+
+            fixture.detectChanges();
+            tick(100);
+
+            const abs = fixture.nativeElement.querySelector('mat-icon[name="abs"]');
+            expect(abs).toBeTruthy();
+
+            httpMock.verify();
+
+            const errorMessage = fixture.debugElement.query(By.css('app-maarch-message'));
+            expect(errorMessage).toBeFalsy();
+        }));
+
+        it('should show error message when user has no privileges', fakeAsync(() => {
+            privilegeSpy.and.returnValue(false);
+
+            fixture.detectChanges();
+            tick(100);
+
+            const errorMessage = fixture.debugElement.query(By.css('app-maarch-message'));
+            expect(errorMessage).toBeTruthy();
+
+            httpMock.verify();
+        }));
     });
 });

@@ -59,7 +59,7 @@ export class NoteEditorComponent implements OnInit {
                     }
                 }),
                 catchError((err: any) => {
-                    if (err.error.lang !== 'parameterNotFound') {
+                    if (err?.error?.lang !== 'parameterNotFound') {
                         this.notify.handleSoftErrors(err);
                     }
                     return of(false);
