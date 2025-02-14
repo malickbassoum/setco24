@@ -104,7 +104,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                 serialId: 1,
                 type: 'user',
                 idToDisplay: 'user1',
-                descriptionToDisplay: 'User One'
+                descriptionToDisplay: 'User One',
+                status: 'ABS'
             };
 
             component.addElem(newEntity);
@@ -125,7 +126,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                 serialId: 1,
                 type: 'entity',
                 idToDisplay: 'Pôle social',
-                descriptionToDisplay: 'Pôle social'
+                descriptionToDisplay: 'Pôle social',
+                status: 'OK'
             };
 
             component.addElem(entity);
@@ -138,7 +140,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                 id: 1,
                 type: 'user',
                 idToDisplay: 'user1',
-                descriptionToDisplay: 'User One'
+                descriptionToDisplay: 'User One',
+                status: 'OK'
             }];
 
             component.deleteItem({ id: 1, type: 'user' });
@@ -154,7 +157,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                 id: 1,
                 type: 'user',
                 idToDisplay: 'Barbara BAIN',
-                descriptionToDisplay: 'Pôle jeunesse et sport'
+                descriptionToDisplay: 'Pôle jeunesse et sport',
+                status: 'OK'
             }];
 
             expect(component.isValidAction()).toBeTruthy();
@@ -203,7 +207,8 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                 id: 1,
                 type: 'user',
                 idToDisplay: 'Barbara BAIN',
-                descriptionToDisplay: 'Pôle jeunesse et sport'
+                descriptionToDisplay: 'Pôle jeunesse et sport',
+                status: 'OK'
             }];
             component.loading = false;
             fixture.detectChanges();
