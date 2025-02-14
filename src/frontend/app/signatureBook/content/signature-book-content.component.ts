@@ -131,12 +131,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             await this.loadContent(resId);
         }
 
+        console.log('data', this.documentData)
+
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
                 content: this.documentContent,
             }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence))
-            ,this.documentData.versions, this.documentData.resId);
+            ,this.documentData.versions, this.documentData.resId, this.documentData.isAnnotated);
         } else {
             this.initPlugin();
         }
@@ -170,6 +172,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
             resId: this.documentData.resId,
+            isAnnotated: this.documentData.isAnnotated,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction,
             documentLoaded: this.documentLoaded,
