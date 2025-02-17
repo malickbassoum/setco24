@@ -225,8 +225,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.headerService.base64 = null;
-
         if (this.downloadActions === undefined) {
             this.downloadActions = [];
         }
@@ -281,6 +279,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                     // Envoi à la LAD si fichier temporaire (scan2maarch)
                     this.triggerEvent.emit('launchLad');
+                    this.headerService.base64 = this.file.content;
                     this.noConvertedFound = false;
                     this.loading = false;
                 }),
