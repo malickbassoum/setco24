@@ -15,7 +15,6 @@
 namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
 use DateTimeImmutable;
-use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
