@@ -333,6 +333,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         };
                         this.editMode = true;
                         this.triggerEvent.emit();
+                        this.headerService.base64 = this.file.content;
                         if (data.encodedConvertedResource !== undefined) {
                             this.noConvertedFound = false;
                         } else {
