@@ -16,7 +16,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure;
 
 use Docserver\controllers\DocserverController;
 use Exception;
-use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use Resource\controllers\StoreController;
@@ -40,7 +40,7 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
 
     public function storeAttachement(
         SignedResource $signedResource,
-        Attachment $attachment,
+        AttachmentInterface $attachment,
         bool $storeSignedVersion
     ): int|array {
         $type = $attachment->getType()->getType();

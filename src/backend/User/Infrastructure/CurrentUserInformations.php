@@ -16,13 +16,14 @@ namespace MaarchCourrier\User\Infrastructure;
 
 use Exception;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
 
 class CurrentUserInformations implements CurrentUserInterface
 {
-    public function getCurrentUser(): User
+    public function getCurrentUser(): UserInterface
     {
         return User::createFromArray([
             'id' => $GLOBALS['id']

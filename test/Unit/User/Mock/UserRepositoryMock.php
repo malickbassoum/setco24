@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Group\Domain\Group;
@@ -37,9 +38,9 @@ class UserRepositoryMock implements UserRepositoryInterface
 
     /**
      * @param int $userId
-     * @return User|null
+     * @return UserInterface|null
      */
-    public function getUserById(int $userId): ?User
+    public function getUserById(int $userId): ?UserInterface
     {
         if ($userId <= 0 || !$this->doesUserExist) {
             return null;
@@ -64,7 +65,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     }
 
     /**
-     * @return User[]
+     * @return UserInterface[]
      */
     public function getUsersWithoutLink(): array
     {
@@ -91,7 +92,7 @@ class UserRepositoryMock implements UserRepositoryInterface
 
     /**
      * @param UserInterface $user
-     * @return Group[]
+     * @return GroupInterface[]
      */
     public function getGroupsById(UserInterface $user): array
     {
