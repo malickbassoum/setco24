@@ -55,13 +55,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     constructor(
         public functionsService: FunctionsService,
         public dialog: MatDialog,
+        public signatureBookService: SignatureBookService,
         private http: HttpClient,
         private actionsService: ActionsService,
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
-        private signatureBookService: SignatureBookService
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -98,7 +98,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocument(): Promise<void> {
         this.loading = true;
         this.subscriptionDocument?.unsubscribe();
-
+        
         if (this.position === 'right' && this.signatureBookService.selectedDocToSign.index !== null) {
             await this.initDocToSign();
         } else if (this.position === 'left' && this.signatureBookService.selectedAttachment.index !== null) {
@@ -131,12 +131,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             await this.loadContent(resId);
         }
 
+        console.log('data', this.documentData)
+
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,
                 content: this.documentContent,
             }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence))
-            ,this.documentData.versions, this.documentData.resId);
+            ,this.documentData.versions, this.documentData.resId, this.documentData.isAnnotated);
         } else {
             this.initPlugin();
         }
@@ -170,6 +172,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
             resId: this.documentData.resId,
+            isAnnotated: this.documentData.isAnnotated,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction,
             documentLoaded: this.documentLoaded,
@@ -306,11 +309,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 if (data === 'fileSaved') {
                     const newVersion: boolean = dialogRef.componentInstance?.editorManager?.createVersion?.default;
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
+                    const format: string = dialogRef.componentInstance?.editorManager?.file.format;
                     this.loading = true;
                     await this.initDocToSign(true).then(async () => {
                         this.loading = true;
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
-                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then(async (resId: number) => {
+                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile, format).then(async (resId: number) => {
                                 this.fetchVersions.emit('fetchVersions');
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);

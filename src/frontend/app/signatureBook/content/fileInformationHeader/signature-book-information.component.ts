@@ -19,7 +19,7 @@ export class MaarchSbInformationComponent implements OnInit {
 
     constructor(
         public functionsService: FunctionsService,
-        private localStorage: LocalStorageService
+        public localStorage: LocalStorageService
     ) {
     }
 

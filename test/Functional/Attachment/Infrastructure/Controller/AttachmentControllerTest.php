@@ -376,8 +376,8 @@ class AttachmentControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64',
-            'editMode' => true
+            'mode'               => 'base64',
+            'unannotatedVersion' => true
         ];
         $fullRequest = $request->withQueryParams($aArgs);
 

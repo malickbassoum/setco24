@@ -109,7 +109,7 @@ export class EditorManagerComponent implements OnInit {
 
     async loadResource(): Promise<boolean> {
         return new Promise((resolve) => {
-            const resourceUrl = `../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}/originalContent?mode=base64`;
+            const resourceUrl = `../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}/originalContent?mode=base64&unannotatedVersion=${this.unannotatedVersion}`;
             return this.http.get(resourceUrl).pipe(
                 tap((data: any) => {
                     if (data.extension === 'pdf') {

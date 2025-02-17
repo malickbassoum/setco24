@@ -343,8 +343,8 @@ class ResControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64',
-            'editMode' => true
+            'mode'               => 'base64',
+            'unannotatedVersion' => true
         ];
         $fullRequest = $request->withQueryParams($aArgs);
         $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => 'toto']);
@@ -368,8 +368,8 @@ class ResControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64',
-            'editMode' => true
+            'mode'               => 'base64',
+            'unannotatedVersion' => true
         ];
         $fullRequest = $request->withQueryParams($aArgs);
         $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => self::$idSeqResourceBeforeTest + 100]);
@@ -424,8 +424,8 @@ class ResControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64',
-            'editMode' => true
+            'mode'               => 'base64',
+            'unannotatedVersion' => true
         ];
 
         $fileContent = file_get_contents('test/Functional/samples/test.txt');
