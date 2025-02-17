@@ -281,13 +281,13 @@ class LogsController implements LogsInterface
 
         switch ($suffix) {
             case 'KB':
-                $maxFileSize = (int)((int)$numberPart * 1024);
+                $maxFileSize = (int)$numberPart * 1024;
                 break;
             case 'MB':
-                $maxFileSize = (int)((int)$numberPart * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024;
                 break;
             case 'GB':
-                $maxFileSize = (int)((int)$numberPart * 1024 * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024 * 1024;
                 break;
             default:
                 if (is_numeric($value)) {

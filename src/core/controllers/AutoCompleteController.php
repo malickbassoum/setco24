@@ -543,22 +543,22 @@ class AutoCompleteController
             $autocompleteContacts = array_slice(
                 $autocompleteContacts,
                 0,
-                count($autocompleteContacts) / (int)$divider
+                (int)round(count($autocompleteContacts) / (int)$divider)
             );
             $autocompleteUsers = array_slice(
                 $autocompleteUsers,
                 0,
-                count($autocompleteUsers) / (int)$divider
+                (int)round(count($autocompleteUsers) / (int)$divider)
             );
             $autocompleteEntities = array_slice(
                 $autocompleteEntities,
                 0,
-                count($autocompleteEntities) / (int)$divider
+                (int)round(count($autocompleteEntities) / (int)$divider)
             );
             $autocompleteContactsGroups = array_slice(
                 $autocompleteContactsGroups,
                 0,
-                count($autocompleteContactsGroups) / (int)$divider
+                (int)round(count($autocompleteContactsGroups) / (int)$divider)
             );
         }
         $autocompleteData = array_merge(

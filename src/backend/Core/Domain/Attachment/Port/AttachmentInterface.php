@@ -57,7 +57,7 @@ interface AttachmentInterface
     public function getRelation(): int;
 
     public function getType(): AttachmentType;
-    public function setType(AttachmentType $type): Attachment;
+    public function setType(AttachmentType $type): self;
 
     /**
      * @return string
