@@ -126,12 +126,13 @@ class TextFormatModel
     }
 
     /**
-     * @param $date
-     * @param $format
+     * @param string|null $date
+     * @param string|null $format
+     *
      * @return string
      * @throws Exception
      */
-    public static function formatDate($date, $format = null): string
+    public static function formatDate(?string $date, ?string $format = null): string
     {
         if (empty($date)) {
             return '';
@@ -186,10 +187,10 @@ class TextFormatModel
     }
 
     /**
-     * @param $html
-     * @return array|string|string[]
+     * @param string $html
+     * @return string
      */
-    public static function htmlWasher($html): array|string
+    public static function htmlWasher(string $html): string
     {
         $html = str_replace("<br/>", "\\n", $html);
         $html = str_replace("<br />", "\\n", $html);
@@ -205,9 +206,7 @@ class TextFormatModel
         $html = str_replace("&ucirc;", "\u00fb", $html);
         $html = str_replace("&acute;", "\u0027", $html);
         $html = str_replace("&deg;", "\u00b0", $html);
-        $html = str_replace("&rsquo;", "\u2019", $html);
-
-        return $html;
+        return str_replace("&rsquo;", "\u2019", $html);
     }
 
     /**
@@ -234,21 +233,20 @@ class TextFormatModel
     }
 
     /**
-     * @param $subject
-     * @return array|string|string[]
+     * @param string $subject
+     * @return string
      */
-    public static function snakeToCamel($subject): array|string
+    public static function snakeToCamel(string $subject): string
     {
         $subject = lcfirst(ucwords($subject, '_'));
-        $subject = str_replace('_', '', $subject);
-        return $subject;
+        return str_replace('_', '', $subject);
     }
 
     /**
-     * @param $subject
+     * @param string $subject
      * @return string
      */
-    public static function camelToSnake($subject): string
+    public static function camelToSnake(string $subject): string
     {
         $snakeCaseSubject = '';
         foreach (str_split($subject) as $index => $character) {

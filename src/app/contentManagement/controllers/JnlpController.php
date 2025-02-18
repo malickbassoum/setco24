@@ -151,14 +151,14 @@ class JnlpController
         $tagArg2 = $jnlpDocument->createElement('argument', $body['objectType']); //Type
         $tagArg3 = $jnlpDocument->createElement('argument', base64_encode(json_encode($bodyData)));
         $tagArg4 = $jnlpDocument->createElement('argument', $body['objectId']); //ObjectId
-        $tagArg5 = $jnlpDocument->createElement('argument', 0); //Useless
+        $tagArg5 = $jnlpDocument->createElement('argument', "0"); //Useless
         $tagArg6 = $jnlpDocument->createElement('argument', "maarchCourrierAuth={$cookie}"); //MaarchCookie
         $tagArg7 = $jnlpDocument->createElement('argument', htmlentities($allCookies)); //AllCookies
         $tagArg8 = $jnlpDocument->createElement('argument', $jnlpFileName); //JnlpFileName
         $tagArg9 = $jnlpDocument->createElement('argument', $GLOBALS['id']); //CurrentUser //Useless
         $tagArg10 = $jnlpDocument->createElement('argument', 'false'); //ConvertPdf //Useless
         $tagArg11 = $jnlpDocument->createElement('argument', 'false'); //OnlyConvert //Useless
-        $tagArg12 = $jnlpDocument->createElement('argument', 0); //HashFile //Useless
+        $tagArg12 = $jnlpDocument->createElement('argument', "0"); //HashFile //Useless
         $tagArg13 = $jnlpDocument->createElement('argument', $body['authToken']); //Token authentication
 
 

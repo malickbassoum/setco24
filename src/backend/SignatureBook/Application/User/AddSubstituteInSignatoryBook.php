@@ -25,7 +25,6 @@ use MaarchCourrier\SignatureBook\Domain\Problem\DeleteSubstituteInSignatoryBookP
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatorySubstituteAlreadyExistsProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserExternalIdNotFoundProblem;
-use MaarchCourrier\User\Domain\User;
 
 class AddSubstituteInSignatoryBook
 {
@@ -108,8 +107,8 @@ class AddSubstituteInSignatoryBook
      * @throws Exception
      */
     public function addSignatorySubstitute(
-        User $ownerSignatory,
-        User $signatorySubstitute
+        UserInterface $ownerSignatory,
+        UserInterface $signatorySubstitute
     ): void {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
         if ($signatureBook === null) {

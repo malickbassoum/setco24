@@ -109,13 +109,14 @@ class LogsController implements LogsInterface
      */
     public static function getLogConfig(): ?array
     {
-        $logConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-
-        if (empty($logConfig['log'])) {
-            return null;
+        $configPaths = ['config/config.json', 'config/config.json.default'];
+        foreach ($configPaths as $path) {
+            $logConfig = CoreConfigModel::getJsonLoaded(['path' => $path]);
+            if (!empty($logConfig['log'])) {
+                return $logConfig['log'];
+            }
         }
-
-        return $logConfig['log'];
+        return null;
     }
 
     /**
@@ -186,7 +187,7 @@ class LogsController implements LogsInterface
             CoreConfigModel::getCustomId()
         );
 
-        $log['line'] = null;
+        $log['line'] = '';
 
         $logger->pushProcessor(new LogProcessor($log['logData'], !empty($log['isSql'])));
 
@@ -276,18 +277,18 @@ class LogsController implements LogsInterface
     public static function calculateFileSizeToBytes(string $value): ?int
     {
         $maxFileSize = null;
-        $numpart = substr($value, 0, strlen($value) - 2);
+        $numberPart = substr($value, 0, strlen($value) - 2);
         $suffix = strtoupper(substr($value, -2));
 
         switch ($suffix) {
             case 'KB':
-                $maxFileSize = (int)((int)$numpart * 1024);
+                $maxFileSize = (int)$numberPart * 1024;
                 break;
             case 'MB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024;
                 break;
             case 'GB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024 * 1024;
                 break;
             default:
                 if (is_numeric($value)) {

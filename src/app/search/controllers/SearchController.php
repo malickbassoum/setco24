@@ -316,6 +316,7 @@ class SearchController
      * @param Response $response
      *
      * @return Response
+     * @throws Exception
      */
     public function getConfiguration(Request $request, Response $response): Response
     {
@@ -1020,7 +1021,7 @@ class SearchController
 
             $notesMatch = [];
             foreach ($allNotes as $note) {
-                if ($note['user_id'] == $GLOBALS['id']) {
+                if ($note['user_id'] ?? null == $GLOBALS['id']) {
                     $notesMatch[] = $note['identifier'];
                     continue;
                 }

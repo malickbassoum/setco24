@@ -15,6 +15,7 @@
 namespace MaarchCourrier\User\Infrastructure\Repository;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Group\Domain\Group;
@@ -25,10 +26,10 @@ class UserRepository implements UserRepositoryInterface
 {
     /**
      * @param int $userId
-     * @return ?User
+     * @return ?UserInterface
      * @throws Exception
      */
-    public function getUserById(int $userId): ?User
+    public function getUserById(int $userId): ?UserInterface
     {
         if ($userId <= 0) {
             return null;
@@ -56,7 +57,7 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * @return User[]
+     * @return UserInterface[]
      * @throws Exception
      */
     public function getUsersWithoutLink(): array
@@ -93,7 +94,7 @@ class UserRepository implements UserRepositoryInterface
 
     /**
      * @param UserInterface $user
-     * @return Group[]
+     * @return GroupInterface[]
      * @throws Exception
      */
     public function getGroupsById(UserInterface $user): array

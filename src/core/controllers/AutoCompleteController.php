@@ -131,7 +131,8 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'search is empty']);
         }
 
-        if (!empty($data['exludeAlreadyConnected'])) {
+        $excludedUsers = [];
+        if (!empty($data['excludeAlreadyConnected'])) {
             $usersAlreadyConnected = UserModel::get([
                 'select' => ['external_id->>\'maarchParapheur\' as external_id'],
                 'where'  => ['external_id->>\'maarchParapheur\' is not null']
@@ -174,13 +175,13 @@ class AutoCompleteController
                     $errors = $curlResponse['errors'];
                 }
                 if (empty($errors)) {
-                    $errors = 'An error occured. Please check your configuration file.';
+                    $errors = 'An error occurred. Please check your configuration file.';
                 }
                 return $response->withStatus(400)->withJson(['errors' => $errors]);
             }
 
             foreach ($curlResponse['response'] ?? [] as $key => $value) {
-                if (!empty($data['exludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
+                if (!empty($data['excludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
                     unset($curlResponse['response'][$key]);
                     continue;
                 }
@@ -222,7 +223,6 @@ class AutoCompleteController
         }
 
         $fpUsers = [];
-        $excludedEmails = [];
         $alreadyConnectedUsers = UserModel::get([
             'select' => [
                 'external_id->>\'fastParapheur\' as "fastParapheurEmail"',
@@ -544,22 +544,22 @@ class AutoCompleteController
             $autocompleteContacts = array_slice(
                 $autocompleteContacts,
                 0,
-                round(count($autocompleteContacts) / $divider)
+                (int)round(count($autocompleteContacts) / (int)$divider)
             );
             $autocompleteUsers = array_slice(
                 $autocompleteUsers,
                 0,
-                round(count($autocompleteUsers) / $divider)
+                (int)round(count($autocompleteUsers) / (int)$divider)
             );
             $autocompleteEntities = array_slice(
                 $autocompleteEntities,
                 0,
-                round(count($autocompleteEntities) / $divider)
+                (int)round(count($autocompleteEntities) / (int)$divider)
             );
             $autocompleteContactsGroups = array_slice(
                 $autocompleteContactsGroups,
                 0,
-                round(count($autocompleteContactsGroups) / $divider)
+                (int)round(count($autocompleteContactsGroups) / (int)$divider)
             );
         }
         $autocompleteData = array_merge(
@@ -817,7 +817,9 @@ class AutoCompleteController
     /**
      * @param Request $request
      * @param Response $response
+     *
      * @return Response
+     * @throws Exception
      */
     public static function getStatuses(Request $request, Response $response): Response
     {

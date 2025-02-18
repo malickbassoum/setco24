@@ -22,9 +22,9 @@ use SrcCore\controllers\LogsController;
 
 class DatabasePDO
 {
-    private static $pdo = null;
-    private static $type = null;
-    private static $preparedQueries = [];
+    private static ?PDO $pdo = null;
+    private static ?string $type = null;
+    private static array $preparedQueries = [];
 
     /**
      * @param array $args
@@ -134,12 +134,12 @@ class DatabasePDO
     }
 
     /**
-     * @param $queryString
+     * @param string $queryString
      * @param array $data
      * @return false|mixed|PDOStatement
      * @throws Exception
      */
-    public function query($queryString, array $data = []): mixed
+    public function query(string $queryString, array $data = []): mixed
     {
         LogsController::add([
             'isSql'    => true,

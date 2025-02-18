@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
 use DateTimeImmutable;
+use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -54,6 +55,9 @@ interface AttachmentInterface
      * @return int
      */
     public function getRelation(): int;
+
+    public function getType(): AttachmentType;
+    public function setType(AttachmentType $type): self;
 
     /**
      * @return string

@@ -548,7 +548,7 @@ class PreProcessActionController
                 if ((!empty($emailSender) && is_array($emailSender)) || $currentMode == 'manual') {
                     $emailSenders[] = $emailSender;
                     $sendEmail += $email;
-                } elseif ($emailSender == null && $currentMode != 'manual') {
+                } elseif ($emailSender == null) {
                     $noSendAR['number'] += 1;
                     $noSendAR['list'][] = [
                         'resId'          => $resId,
@@ -657,7 +657,7 @@ class PreProcessActionController
             if (
                 in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
             ) {
-                if (is_array($data['resources']) && count($data['resources']) == 1) {
+                if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([
                         'select' => ['destination'],
                         'resId'  => $data['resources'][0]
@@ -1724,12 +1724,12 @@ class PreProcessActionController
 
         foreach ($body['resources'] as $resId) {
             $mainResource = null;
+            $currentUserSequence = null;
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
                 $mainResourceSignaturePositions = $mainResource->getSignaturePositions();
                 $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
-                $currentUserSequence = null;
 
                 foreach ($activeVisaWorkflow as $visaStep) {
                     $user = $userRepository->getUserById($visaStep->getItemId());
@@ -1807,6 +1807,11 @@ class PreProcessActionController
                         'reason'         => 'userCannotPerformAction'
                     ];
                 } else {
+                    if ($currentUserSequence === null) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'The current user sequence in unknown'
+                        ]);
+                    }
                     $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
                     $objetSequence = $mainResource->getSignaturePositionBySequence($currentUserSequence->getSequence());
 
@@ -1844,14 +1849,12 @@ class PreProcessActionController
                     }
                 }
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
-                if (!$env->isNewInternalParapheurEnabled()) {
-                    $warningInfo = [
-                        'alt_identifier' => $resource['alt_identifier'],
-                        'res_id'         => $resId,
-                        'reason'         => 'userHasntSigned'
-                    ];
-                    $resourcesInformations['warning'][] = $warningInfo;
-                }
+                $warningInfo = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userHasntSigned'
+                ];
+                $resourcesInformations['warning'][] = $warningInfo;
             } else {
                 $attachments = [];
                 if (!empty($signableAttachmentsTypes)) {
@@ -1878,18 +1881,7 @@ class PreProcessActionController
                     'alt_identifier' => $resource['alt_identifier'],
                     'mailing'        => $mailing
                 ];
-                if ($env->isNewInternalParapheurEnabled()) {
-                    $successInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature();
 
-                    if (!$successInfo['hasDigitalSignature']) {
-                        foreach ($attachments as $attachmentInfos) {
-                            $attachment = $attachmentRepository->getAttachmentByResId($attachmentInfos['res_id']);
-                            if ($attachment->getHasDigitalSignature() === true) {
-                                $successInfo['hasDigitalSignature'] = true;
-                            }
-                        }
-                    }
-                }
                 $resourcesInformations['success'][] = $successInfo;
             }
         }

@@ -70,7 +70,7 @@ class SignatorySubstituteController
      * @throws NotSignatorySubstituteProblem
      * @throws Problem
      */
-    public function deleteSignatorySubstitute(Request $request, Response $response, array $args)
+    public function deleteSignatorySubstitute(Request $request, Response $response, array $args): Response
     {
         $body = $request->getParsedBody();
 

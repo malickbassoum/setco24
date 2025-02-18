@@ -108,8 +108,10 @@ class WatermarkController
                 $pdf->SetFont($watermark['font'], '', $watermark['size']);
                 $pdf->SetTextColor($watermark['color'][0], $watermark['color'][1], $watermark['color'][2]);
                 $pdf->SetAlpha($watermark['opacity']);
+                $pdf->StartTransform();
                 $pdf->Rotate($watermark['angle'], $watermark['posX'], $watermark['posY']);
                 $pdf->Text($watermark['posX'], $watermark['posY'], $text);
+                $pdf->StopTransform();
             }
             $fileContent = $pdf->Output('', 'S');
         } catch (Exception $e) {
@@ -226,8 +228,10 @@ class WatermarkController
                 $pdf->SetFont($font[0], '', $font[1]);
                 $pdf->SetTextColor($color[0], $color[1], $color[2]);
                 $pdf->SetAlpha($position[3]);
+                $pdf->StartTransform();
                 $pdf->Rotate($position[2], $position[0], $position[1]);
                 $pdf->Text($position[0], $position[1], $text);
+                $pdf->StopTransform();
             }
             $fileContent = $pdf->Output('', 'S');
         } catch (Exception $e) {

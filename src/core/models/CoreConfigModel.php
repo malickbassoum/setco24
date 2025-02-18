@@ -21,7 +21,7 @@ use SimpleXMLElement;
 
 class CoreConfigModel
 {
-    protected static $customId;
+    protected static ?string $customId = null;
 
     /**
      * @return mixed|string
@@ -54,10 +54,7 @@ class CoreConfigModel
             if (!empty($value['path']) && $value['path'] == $path) {
                 self::$customId = $value['id'];
                 return self::$customId;
-            } elseif (
-                $value['uri'] == $_SERVER['HTTP_HOST'] ||
-                ($_SERVER['HTTP_HOST'] == $_SERVER['SERVER_ADDR'] && $value['uri'] == $_SERVER['SERVER_ADDR'])
-            ) {
+            } elseif ($value['uri'] == $_SERVER['HTTP_HOST'] || $value['uri'] == $_SERVER['SERVER_ADDR']) {
                 self::$customId = $value['id'];
                 return self::$customId;
             }
@@ -228,7 +225,7 @@ class CoreConfigModel
         $configPath = CoreConfigModel::getConfigPath();
         $config = json_decode(file_get_contents($configPath), true)['config'];
 
-        return !isset($config['privateKeyPath']) || empty($config['privateKeyPath']);
+        return empty($config['privateKeyPath'] ?? null);
     }
 
     /**
@@ -244,7 +241,7 @@ class CoreConfigModel
 
         if (empty($encryptKeyPath)) {
             $encryptKey = CoreConfigModel::getOldEncryptKey();
-        } elseif (!empty($encryptKeyPath) && is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
+        } elseif (is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
             $encryptKey = file_get_contents($encryptKeyPath);
             $encryptKey = trim($encryptKey);
         } else {
@@ -436,7 +433,7 @@ class CoreConfigModel
      */
     public static function uniqueId(): string
     {
-        $parts = explode('.', microtime(true));
+        $parts = explode('.', (string)microtime(true));
         $sec = $parts[0];
         if (!isset($parts[1])) {
             $msec = 0;
@@ -445,8 +442,8 @@ class CoreConfigModel
         }
 
         $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)$msec, 10, 16), 4, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
 
         return $uniqueId;
     }

@@ -14,7 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Domain\Port;
 
-use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
 interface StoreSignedResourceServiceInterface
@@ -23,7 +23,7 @@ interface StoreSignedResourceServiceInterface
 
     public function storeAttachement(
         SignedResource $signedResource,
-        Attachment $attachment,
+        AttachmentInterface $attachment,
         bool $storeSignedVersion
     ): int|array;
 }

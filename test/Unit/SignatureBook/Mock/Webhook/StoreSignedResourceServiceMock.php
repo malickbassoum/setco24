@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 
@@ -44,8 +45,11 @@ class StoreSignedResourceServiceMock implements StoreSignedResourceServiceInterf
         ];
     }
 
-    public function storeAttachement(SignedResource $signedResource, Attachment $attachment, bool $storeSignedVersion): int|array
-    {
+    public function storeAttachement(
+        SignedResource $signedResource,
+        AttachmentInterface $attachment,
+        bool $storeSignedVersion
+    ): int|array {
         if ($this->errorStorage) {
             return ['errors' => 'Error on attachment storage'];
         }
