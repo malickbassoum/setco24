@@ -155,22 +155,49 @@
                 </mat-form-field>
             </div>
         </div>
-        <app-plugin-select-search [id]="'indexingModelId'" [label]="'lang.indexingModel' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.indexingModelId"
-            [datas]="indexingModels" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'typeId'" [label]="'lang.typeId' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.typeId"
-            [datas]="doctypes" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'statusId'" [label]="'lang.status' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.statusId"
-            [datas]="statuses" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'attachmentTypeId'" [label]="'lang.attachmentTypeOutlook' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.attachmentTypeId"
-            [datas]="attachmentsTypes" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
+        <div class="formType" style="margin-top: 20px; margin-bottom: 20px;">
+            <div class="formType-title">
+                {{ 'lang.convertedMailDatas' | translate }}
+            </div>
+            <div class="outlookAuth">
+                <app-plugin-select-search [id]="'indexingModelId'" [label]="'lang.indexingModel' | translate" [class]="''"
+                    [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.indexingModelId"
+                    [datas]="indexingModels" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'typeId'" [label]="'lang.typeId' | translate" [class]="''"
+                    [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.typeId"
+                    [datas]="doctypes" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'statusId'" [label]="'lang.status' | translate" [class]="''"
+                    [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.statusId"
+                    [datas]="statuses" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'attachmentTypeId'" [label]="'lang.attachmentTypeOutlook' | translate" [class]="''"
+                    [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.attachmentTypeId"
+                    [datas]="attachmentsTypes" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+
+            </div>
+        </div>
+        <div class="formType" style="margin-top: 20px; margin-bottom: 20px;">
+            <div class="formType-title">
+                {{ 'lang.configurePluginDesc' | translate }}
+            </div>
+            <div class="outlookAuth">
+                <div class="plugins-list">
+                    <span class="manifest-info">{{ 'lang.infoOutlookPlugin' | translate }}</span>
+                    <app-maarch-message style="width: 600px;" *ngIf="!isAppSecure()" mode="danger" [content]="'lang.mustSecureMaarchUrl' | translate"></app-maarch-message>
+                    <div class="download-manifest">
+                        <button mat-raised-button
+                                color="primary"
+                                [title]="'lang.configurePlugin' | translate"
+                                [disabled]="!isAppSecure()"
+                                (click)="openAddinOutlookConfiguration()">{{ 'lang.configurePlugin' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </mat-expansion-panel>
     <mat-expansion-panel>
         <mat-expansion-panel-header>

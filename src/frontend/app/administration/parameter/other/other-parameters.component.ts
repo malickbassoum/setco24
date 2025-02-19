@@ -31,6 +31,10 @@ import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { CheckSaeInterconnectionComponent } from './checkSaeInterconnection/check-sae-interconnection.component';
+import {
+    AddinOutlookConfigurationModalComponent
+} from "@appRoot/profile/other-plugin/configuration/addin-outlook-configuration-modal.component";
+import {AuthService} from "@service/auth.service";
 
 @Component({
     selector: 'app-other-parameters',
@@ -323,6 +327,7 @@ export class OtherParametersComponent implements OnInit {
         private dialog: MatDialog,
         private notify: NotificationService,
         public functions: FunctionsService,
+        private authService: AuthService
     ) { }
 
     async ngOnInit() {
@@ -330,6 +335,7 @@ export class OtherParametersComponent implements OnInit {
         this.getDoctypes();
         this.getIndexingModels();
         this.getAttachmentTypes();
+        this.setMaarchUrl();
         await this.getWatermarkConfiguration();
         await this.getEditorsConfiguration();
         await this.getAddinOutlookConfConfiguration();
@@ -859,5 +865,28 @@ export class OtherParametersComponent implements OnInit {
             return this.editorsConf[editor]['default'].value;
         }
         return false;
+    }
+
+    openAddinOutlookConfiguration() {
+        this.dialog.open(AddinOutlookConfigurationModalComponent, {
+            panelClass: 'maarch-modal',
+            width: '99%',
+        });
+    }
+
+    setMaarchUrl(): void {
+        this.http.get('../rest/authenticationInformations').pipe(
+            tap((data: { maarchUrl: string})=> {
+                this.authService.maarchUrl = data.maarchUrl;
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
+
+    isAppSecure() {
+        return this.authService.maarchUrl.split(':')[0] === 'https';
     }
 }
