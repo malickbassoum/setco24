@@ -2920,5 +2920,6 @@
     "cannotUpdateDiffusionList": "Vous n'avez pas le privilège pour modifier la liste de diffusion",
     "filterAbsentUsers": "Afficher les utilisateurs déclarés en absence",
     "filterAbsentUsersDesc": "Permet de rediriger le courrier vers les utilisateurs ayant déclaré une absence dans leur profil",
-    "absUser": "Absence activée"
+    "absUser": "Absence activée",
+    "canAddAttachments": "Pouvoir ajouter des pièces jointes depuis le parapheur électronique"
 }
