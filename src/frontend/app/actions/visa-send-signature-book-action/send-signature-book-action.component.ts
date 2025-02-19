@@ -395,7 +395,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
             tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
-                this.appVisaWorkflow.setPositionsWorkfow(resource, res);
+                this.appVisaWorkflow.setPositionsWorkflow(resource, res);
                 this.signaturePositions.filter((data: SignaturePositionInterface) => data.resId === resource.resId).forEach((item: SignaturePositionInterface) => {
                     item.isFromTemplate = false;
                 });
@@ -441,7 +441,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         if (this.signaturePositions.length > 0) {
             // Call a function to apply the retrieved signature positions to the workflow
             setTimeout(() => {
-                this.appVisaWorkflow?.setSignaturePositionsRetreivedFromTemplate();
+                this.appVisaWorkflow?.setSignaturePositionsRetrievedFromTemplate();
             }, 100);
         }
     }

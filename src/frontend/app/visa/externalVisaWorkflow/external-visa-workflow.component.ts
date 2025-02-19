@@ -422,7 +422,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
 
-    setPositionsWorkfow(resource: any, positions: any) {
+    setPositionsWorkflow(resource: any, positions: any) {
         this.clearOldPositionsFromResource(resource);
 
         if (positions.signaturePositions !== undefined) {

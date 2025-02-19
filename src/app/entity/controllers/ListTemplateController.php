@@ -875,7 +875,7 @@ class ListTemplateController
         );
         foreach ($listTemplateItems as $key => $value) {
             $user = UserModel::getById(
-                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id']]
+                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id', 'status']]
             );
             $listTemplateItems[$key]['isValid'] = true;
             if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
