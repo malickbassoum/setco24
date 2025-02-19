@@ -38,6 +38,7 @@ class ListTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -807,6 +808,7 @@ class ListTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getAvailableCircuits(Request $request, Response $response): Response
     {
@@ -905,6 +907,7 @@ class ListTemplateController
             }
             if ($circuit['type'] == 'visaCircuit') {
                 $listTemplateItems[$key]['currentRole'] = $value['item_mode'];
+                $listTemplateItems[$key]['status'] = $user ['status'];
             }
             $env = new Environment();
             if ($env->isNewInternalParapheurEnabled()) {
