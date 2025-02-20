@@ -16,6 +16,7 @@ namespace MaarchCourrier\User\Domain;
 
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\UserMode;
 
 class User implements UserInterface, JsonSerializable
 {
@@ -27,6 +28,7 @@ class User implements UserInterface, JsonSerializable
     private string $login;
     private string $phone;
     private array $signatureSubstitutes = [];
+    private UserMode $mode;
 
     /**
      * Create User from an array
@@ -44,7 +46,8 @@ class User implements UserInterface, JsonSerializable
             ->setMail($array['mail'] ?? '')
             ->setLogin($array['login'] ?? '')
             ->setPhone($array['phone'] ?? '')
-            ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true));
+            ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true))
+            ->setMode(UserMode::tryFrom($array['mode']) ?? UserMode::STANDARD);
     }
 
     /**
@@ -192,6 +195,17 @@ class User implements UserInterface, JsonSerializable
         return $this;
     }
 
+    public function getMode(): UserMode
+    {
+        return $this->mode;
+    }
+
+    public function setMode(UserMode $mode): UserInterface
+    {
+        $this->mode = $mode;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -203,7 +217,8 @@ class User implements UserInterface, JsonSerializable
             'mail'                 => $this->getMail(),
             'login'                => $this->getLogin(),
             'phone'                => $this->getPhone(),
-            'signatureSubstitutes' => $this->getSignatureSubstitutes()
+            'signatureSubstitutes' => $this->getSignatureSubstitutes(),
+            'mode'                 => $this->getMode()->value
         ];
     }
 }

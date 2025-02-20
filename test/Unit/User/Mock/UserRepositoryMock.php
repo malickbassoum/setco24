@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\User\Mock;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\User\Domain\User;
 
@@ -36,6 +37,26 @@ class UserRepositoryMock implements UserRepositoryInterface
         'external_id' => '{}'
     ];
 
+    public function getByLogin(string $login): ?UserInterface
+    {
+        if (empty($login) || !$this->doesUserExist) {
+            return null;
+        }
+
+        $this->userArray = [
+            'id'          => 1,
+            'user_id'     => $login,
+            'firstName'   => 'first',
+            'lastName'    => 'last',
+            'mail'        => 'test@test.com',
+            'phone'       => '0712345678',
+            'external_id' => '[]',
+            'mode'        => UserMode::STANDARD->value
+        ];
+
+        return User::createFromArray($this->userArray);
+    }
+
     /**
      * @param int $userId
      * @return UserInterface|null
@@ -54,7 +75,8 @@ class UserRepositoryMock implements UserRepositoryInterface
             'mail'                  => 'test@test.com',
             'phone'                 => '0712345678',
             'external_id'           => '[]',
-            'signature_substitutes' => $this->signatorySubstitutes
+            'signature_substitutes' => $this->signatorySubstitutes,
+            'mode'                  => UserMode::STANDARD->value
         ];
 
         if ($this->doesInternalParapheurExist) {

@@ -12,6 +12,7 @@
  * @author dev@maarch.org
  */
 
+use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
 use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
@@ -52,36 +53,8 @@ $versionUpdateMiddleware = new \VersionUpdate\middlewares\VersionUpdateMiddlewar
 $app->add($versionUpdateMiddleware);
 
 //Authentication
-$app->add(function (\Slim\Psr7\Request $request, \Psr\Http\Server\RequestHandlerInterface $requestHandler) {
-    $response = new \SrcCore\http\Response();
-
-    $routeContext = \Slim\Routing\RouteContext::fromRequest($request);
-    $route = $routeContext->getRoute();
-    $route->getPattern();
-
-    $currentMethod = $route->getMethods()[0];
-    $currentRoute = $route->getPattern();
-
-    if (!in_array($currentMethod . $currentRoute, \SrcCore\controllers\AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)) {
-        if (!\SrcCore\controllers\AuthenticationController::canAccessInstallerWithoutAuthentication(['route' => $currentMethod.$currentRoute])) {
-            $authorizationHeaders = $request->getHeader('Authorization');
-            $userId = \SrcCore\controllers\AuthenticationController::authentication($authorizationHeaders);
-            if (!empty($userId)) {
-                \SrcCore\controllers\CoreController::setGlobals(['userId' => $userId]);
-                if (!empty($currentRoute)) {
-                    $r = \SrcCore\controllers\AuthenticationController::isRouteAvailable(['userId' => $userId, 'currentRoute' => $currentRoute, 'currentMethod' => $currentMethod]);
-                    if (!$r['isRouteAvailable']) {
-                        return $response->withStatus(403)->withJson(['errors' => $r['errors']]);
-                    }
-                }
-            } else {
-                return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
-            }
-        }
-    }
-
-    return $requestHandler->handle($request);
-});
+$authenticationMiddle = new AuthenticationMiddleware();
+$app->add($authenticationMiddle);
 
 // Add Routing Middleware
 $app->addRoutingMiddleware();

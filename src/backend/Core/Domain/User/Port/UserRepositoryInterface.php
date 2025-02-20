@@ -16,10 +16,8 @@ namespace MaarchCourrier\Core\Domain\User\Port;
 
 interface UserRepositoryInterface
 {
-    /**
-     * @param int $userId
-     * @return ?UserInterface
-     */
+    public function getByLogin(string $login): ?UserInterface;
+
     public function getUserById(int $userId): ?UserInterface;
 
     public function getUsersWithoutLink(): array;

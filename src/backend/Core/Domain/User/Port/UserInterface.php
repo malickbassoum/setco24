@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\Core\Domain\User\Port;
 
+use MaarchCourrier\Core\Domain\User\UserMode;
+
 interface UserInterface
 {
     /**
@@ -102,4 +104,8 @@ interface UserInterface
     public function getSignatureSubstitutes(): array;
 
     public function setSignatureSubstitutes(array $signatureSubstitutes): UserInterface;
+
+    public function getMode(): UserMode;
+
+    public function setMode(UserMode $mode): UserInterface;
 }
