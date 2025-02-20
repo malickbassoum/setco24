@@ -18,6 +18,7 @@ use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
 use ContentManagement\controllers\Office365SharepointController;
 use Convert\models\AdrModel;
+use Docserver\controllers\DocserverController;
 use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
@@ -173,10 +174,36 @@ class Office365SharepointControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody->documentId);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotSendDocumentOfSignedResourceVersionOnResourceModification(): void
     {
+        $this->createSignedResource($this->mainResourceId);
+
         $office365controller = new Office365SharepointController();
+
+        $queryParam = [
+            "unannotatedVersion" => true
+        ];
+
+        $body = [
+            "resId"  => $this->mainResourceId,
+            "type"   => "resourceModification",
+            "format" => "docx"
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $body);
+        $fullRequest = $fullRequest->withQueryParams($queryParam);
+
+        $response = $office365controller->sendDocument($fullRequest, new Response(), []);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame("Document was signed : it cannot be edited", $responseBody->errors);
     }
+
     /**
      * @return void
      * @throws Exception
@@ -236,7 +263,29 @@ class Office365SharepointControllerTest extends CourrierTestCase
 
     public function testCannotSendDocumentOfSignedAttachmentVersionOnAttachmentModification(): void
     {
+        $this->createAttachmentAndVersion();
+        $this->setAttachmentAsSigned($this->createdAttachmentId[1]);
+
         $office365controller = new Office365SharepointController();
+
+        $queryParam = [
+            "unannotatedVersion" => true
+        ];
+
+        $body = [
+            "resId"  => $this->createdAttachmentId[1],
+            "type"   => "attachmentModification",
+            "format" => "docx"
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $body);
+        $fullRequest = $fullRequest->withQueryParams($queryParam);
+
+        $response = $office365controller->sendDocument($fullRequest, new Response(), []);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame("Document was signed : it cannot be edited", $responseBody->errors);
     }
 
     /**
@@ -363,6 +412,53 @@ class Office365SharepointControllerTest extends CourrierTestCase
     {
         ResModel::update([
             'set'   => ['is_annotated' => 'true'],
+            'where' => ['res_id = ?'],
+            'data'  => [$resId]
+        ]);
+    }
+
+    /**
+     * @param  int  $resId
+     * @return void
+     * @throws Exception
+     */
+    private function createSignedResource(int $resId): void
+    {
+        $mainResource = ResModel::getById([
+            'resId'  => $resId,
+            'select' => ['version']
+        ]);
+
+        $fileContent = file_get_contents('test/Functional/samples/test.pdf');
+
+        $storeResult = DocserverController::storeResourceOnDocServer([
+            'collId'          => 'letterbox_coll',
+            'docserverTypeId' => 'DOC',
+            'encodedResource' => base64_encode($fileContent),
+            'format'          => 'pdf'
+        ]);
+
+        AdrModel::createDocumentAdr([
+            'resId'       => $resId,
+            'type'        => 'SIGN',
+            'docserverId' => $storeResult['docserver_id'],
+            'path'        => $storeResult['directory'],
+            'filename'    => $storeResult['file_destination_name'],
+            'version'     => $mainResource['version'] + 1,
+            'fingerprint' => $storeResult['fingerPrint']
+        ]);
+
+        ResModel::update([
+            'set'   => ['version' => $mainResource['version'] + 1],
+            'where' => ['res_id = ?'],
+            'data'  => [$resId]
+        ]);
+    }
+
+    private function setAttachmentAsSigned(int $resId): void
+    {
+        AttachmentModel::update([
+            'set'   => ['status' => 'SIGN'],
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
