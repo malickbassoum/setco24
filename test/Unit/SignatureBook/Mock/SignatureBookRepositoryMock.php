@@ -21,7 +21,13 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookRepositoryInterface;
 class SignatureBookRepositoryMock implements SignatureBookRepositoryInterface
 {
     public bool $isInSignatureBookBasket = true;
+    public bool $canAddAttachmentsInSignatureBook = true;
     public bool $canUpdateResourcesInSignatureBook = true;
+
+    public function canAddAttachmentsInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
+    {
+        return $this->canAddAttachmentsInSignatureBook;
+    }
 
     public function canUpdateResourcesInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
     {

@@ -1117,6 +1117,10 @@ class SignatureBookController
                 $where[] = "list_event_data->>'canUpdateDocuments' = ?";
                 $data[] = 'true';
             }
+            if (!empty($args['canAddAttachments'])) {
+                $where[] = "list_event_data->>'canAddAttachments' = ?";
+                $data[] = 'true';
+            }
 
             $baskets = GroupBasketModel::get(['select' => ['basket_id'], 'where' => $where, 'data' => $data]);
             $baskets = array_column($baskets, 'basket_id');
@@ -1143,6 +1147,10 @@ class SignatureBookController
             $data = [$basket['basket_id'], $basket['oldGroupId'], 'signatureBookAction'];
             if (!empty($args['canUpdateDocuments'])) {
                 $where[] = "list_event_data->>'canUpdateDocuments' = ?";
+                $data[] = 'true';
+            }
+            if (!empty($args['canAddAttachments'])) {
+                $where[] = "list_event_data->>'canAddAttachments' = ?";
                 $data[] = 'true';
             }
 

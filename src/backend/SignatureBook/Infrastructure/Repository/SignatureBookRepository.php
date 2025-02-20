@@ -28,11 +28,27 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
      * @return bool
      * @throws Exception
      */
+    public function canAddAttachmentsInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
+    {
+        return SignatureBookController::isResourceInSignatureBook([
+            'resId'             => $mainResource->getResId(),
+            'userId'            => $user->getId(),
+            'canAddAttachments' => true
+        ]);
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param UserInterface $user
+     *
+     * @return bool
+     * @throws Exception
+     */
     public function canUpdateResourcesInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool
     {
         return SignatureBookController::isResourceInSignatureBook([
-            'resId' => $mainResource->getResId(),
-            'userId' => $user->getId(),
+            'resId'              => $mainResource->getResId(),
+            'userId'             => $user->getId(),
             'canUpdateDocuments' => true
         ]);
     }
@@ -47,7 +63,7 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
     public function isMainResourceInSignatureBookBasket(MainResourceInterface $mainResource, UserInterface $user): bool
     {
         return SignatureBookController::isResourceInSignatureBook([
-            'resId' => $mainResource->getResId(),
+            'resId'  => $mainResource->getResId(),
             'userId' => $user->getId()
         ]);
     }
