@@ -131,8 +131,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             await this.loadContent(resId);
         }
 
-        console.log('data', this.documentData)
-
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({
                 fileName: this.documentData.title,

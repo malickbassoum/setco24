@@ -3,7 +3,7 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { filter, tap, catchError, of } from 'rxjs';
+import { filter, tap, catchError, of, map, finalize } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Attachment } from '@models/attachment.model';
@@ -16,6 +16,7 @@ import { UserStampInterface } from '@models/user-stamp.model';
 import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
 import { SignatureBookActionsComponent } from "@appRoot/signatureBook/actions/signature-book-actions.component";
 import { MaarchSbContentComponent } from '@appRoot/signatureBook/content/signature-book-content.component';
+import { mapAttachment } from './signature-book.utils';
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -74,6 +75,52 @@ export class SignatureBookComponent implements OnDestroy {
         this.processActionSubscription = this.actionsService.catchAction().subscribe(() => {
             this.processAfterAction();
         });
+
+        this.actionsService.catchActionWithData().subscribe((res: MessageActionInterface) => {
+            if (res.id === 'attachmentsCreation') {
+                this.loading = true;
+                const signableAttachments = res.data.filter((attachment) => attachment.signable);
+                const nonSignableAttachments = res.data.filter((attachment) => !attachment.signable);
+                return new Promise((resolve) => {
+                    this.http.get(`../rest/signatureBook/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${this.resId}`).pipe(
+                        map((data: any) => {
+                            const signableAttachmentsResId: number[] = signableAttachments.map((attachment: { resId: number }) => attachment.resId)
+                            const nonSignableAttachmentsResId: number[] = nonSignableAttachments.map((attachment: { resId: number }) => attachment.resId)
+
+                            const resourcesToSign: Attachment[] = data?.resourcesToSign.filter((resource: Attachment) =>
+                                signableAttachmentsResId.indexOf(resource.resId) > -1
+                            ).map(mapAttachment) ?? [];
+
+                            const resourcesAttached: Attachment[] = data?.resourcesAttached.filter((resource: Attachment) =>
+                                nonSignableAttachmentsResId.indexOf(resource.resId) > -1
+                            ).map(mapAttachment) ?? [];
+
+                            return { resourcesToSign, resourcesAttached };
+                        }),
+                        tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
+                            data.resourcesToSign.forEach((doc: Attachment) => {
+                                this.signatureBookService.docsToSign.push(doc);
+                            });
+
+                            data.resourcesAttached.forEach((doc: Attachment) => {
+                                this.attachments.push(doc);
+                            });
+
+                            resolve(data);
+                        }),
+                        finalize(() => {
+                            this.loading = false;
+                        }),
+                        catchError((err: any) => {
+                            this.notify.handleSoftErrors(err);
+                            this.loading = false;
+                            resolve(null);
+                            return of(false);
+                        })
+                    ).subscribe();
+                });
+            }
+        });
     }
 
     @HostListener('window:unload', [ '$event' ])
@@ -126,6 +173,7 @@ export class SignatureBookComponent implements OnDestroy {
     async initDocuments(event = null): Promise<void>{
         await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
             this.signatureBookService.canUpdateResources = data.canUpdateResources;
+            this.signatureBookService.canAddAttachments = data.canAddAttachments;
 
             this.signatureBookService.selectedAttachment = new SelectedAttachment();
             this.signatureBookService.selectedDocToSign = new SelectedAttachment();

@@ -21,6 +21,7 @@ import { VisaCircuitActionObjectInterface } from "@models/actions.model";
 })
 export class SignatureBookService {
     canUpdateResources: boolean = false;
+    canAddAttachments: boolean = false;
     toolBarActive: boolean = false;
     resourcesListIds: number[] = [];
     docsToSign: Attachment[] = [];

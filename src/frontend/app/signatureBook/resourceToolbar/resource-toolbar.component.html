@@ -81,10 +81,11 @@
             *ngIf="currentTool === 'attachments'"
             [resId]="resId"
             [target]="'process'"
-            [canAdd]="false"
+            [canAdd]="signatureBookService.canAddAttachments"
             [canDelete]="false"
             [canModify]="false"
             [hideIntegrationActions]="true"
+            [isFromInternalParaph]="true"
             (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
     >
     </app-attachments-list>

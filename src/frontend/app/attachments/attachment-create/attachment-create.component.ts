@@ -13,6 +13,7 @@ import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
+import { ActionsService } from '@appRoot/actions/actions.service';
 
 @Component({
     templateUrl: 'attachment-create.component.html',
@@ -60,6 +61,8 @@ export class AttachmentCreateComponent implements OnInit {
 
     defaultType: any = null;
 
+    attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -70,7 +73,9 @@ export class AttachmentCreateComponent implements OnInit {
         private sortPipe: SortPipe,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        private contactService: ContactService) {
+        private contactService: ContactService,
+        private actionsService: ActionsService
+    ) {
     }
 
     async ngOnInit(): Promise<void> {
@@ -316,6 +321,13 @@ export class AttachmentCreateComponent implements OnInit {
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
 
+                    if (this.attachmentDetails.length > 0) {
+                        this.actionsService.emitActionWithData({
+                            id: 'attachmentsCreation',
+                            data: this.attachmentDetails,
+                        });
+                    }
+
                 } else {
                     this.sendingData = false;
                     this.notify.error(this.translate.instant('lang.mustCompleteAllAttachments'));
@@ -334,6 +346,13 @@ export class AttachmentCreateComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.post('../rest/attachments', attachment).pipe(
                 tap((data: any) => {
+                    if (this.data.isFromInternalParaph) {
+                        this.attachmentDetails.push({
+                            resId: data.id,
+                            type: attachment.type,
+                            signable: this.attachmentsTypes.filter((type: { typeId: string }) => type.typeId === attachment.type)[0].signable
+                        });
+                    }
                     resolve(data.id);
                 }),
                 catchError((err: any) => {
