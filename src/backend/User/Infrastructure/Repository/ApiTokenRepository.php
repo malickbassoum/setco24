@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MaarchCourrier\User\Infrastructure\Repository;
+
+use DateTimeImmutable;
+use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use User\models\UserModel;
+use Firebase\JWT\JWT;
+use SrcCore\models\CoreConfigModel;
+
+class ApiTokenRepository implements ApiTokenRepositoryInterface
+{
+    public function getByUser(UserInterface $user): ?ApiToken
+    {
+        $userData = UserModel::getById(['id' => $user->getId(), 'select' => ['long_time_token']]);
+        if (empty($userData['long_time_token'])) {
+            return null;
+        }
+
+        $tokenData = json_decode($userData['long_time_token'], true);
+        if (empty($tokenData) || empty($tokenData['token']) || empty($tokenData['creation_date']) || empty($tokenData['expiration_date'])) {
+            return null;
+        }
+        
+        $token = new ApiToken();
+        $token->setUser($user)
+            ->setToken($tokenData['token'])
+            ->setCreationDate(new DateTimeImmutable($tokenData['creation_date']))
+            ->setExpirationDate(new DateTimeImmutable($tokenData['expiration_date']));
+
+        if (!empty($tokenData['last_used_date'])) {
+            $token->setLastUsedDate(new DateTimeImmutable($tokenData['last_used_date']));
+        }
+
+        return $token;
+    }
+
+    public function save(ApiToken $token): void
+    {
+        UserModel::update([
+            'set'   => ['long_time_token' => json_encode($token->toArray())],
+            'where' => ['id = ?'],
+            'data'  => [$token->getUser()->getId()]
+        ]);
+    }
+
+    public function delete(ApiToken $token): void
+    {
+        UserModel::update([
+            'set'   => ['long_time_token' => null],
+            'where' => ['id = ?'],
+            'data'  => [$token->getUser()->getId()]
+        ]);
+    }
+
+    public function updateLastUsedDate(ApiToken $token): void
+    {
+        $token->setLastUsedDate(new DateTimeImmutable());
+        $this->save($token);
+    }
+
+
+    public function generateToken(int $userId, DateTimeImmutable $creationDate, DateTimeImmutable $expirationDate): string
+    {
+        $user = UserModel::getById([
+            'id'     => $userId,
+            'select' => ['id', 'firstname', 'lastname', 'status', 'user_id as login']
+        ]);
+
+        if (empty($user)) {
+            throw new \Exception('User not found');
+        }
+
+
+        $token = [
+            'iat'  => $creationDate->getTimestamp(),
+            'exp'  => $expirationDate->getTimestamp(),
+            'sub'  => $user
+        ];
+
+        return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
+    }
+} 

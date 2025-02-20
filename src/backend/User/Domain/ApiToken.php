@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MaarchCourrier\User\Domain;
+
+use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+
+class ApiToken
+{
+    private UserInterface $user;
+    private string $token;
+    private DateTimeImmutable $creationDate;
+    private DateTimeImmutable $expirationDate;
+    private ?DateTimeImmutable $lastUsedDate = null;
+
+    public function getUser(): UserInterface
+    {
+        return $this->user;
+    }
+
+    public function setUser(UserInterface $user): self
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    public function getToken(): string
+    {
+        return $this->token;
+    }
+
+    public function setToken(string $token): self
+    {
+        $this->token = $token;
+        return $this;
+    }
+
+    public function getCreationDate(): DateTimeImmutable
+    {
+        return $this->creationDate;
+    }
+
+    public function setCreationDate(DateTimeImmutable $creationDate): self
+    {
+        $this->creationDate = $creationDate;
+        return $this;
+    }
+
+    public function getExpirationDate(): DateTimeImmutable
+    {
+        return $this->expirationDate;
+    }
+
+    public function setExpirationDate(DateTimeImmutable $expirationDate): self
+    {
+        $this->expirationDate = $expirationDate;
+        return $this;
+    }
+
+    public function getLastUsedDate(): ?DateTimeImmutable
+    {
+        return $this->lastUsedDate;
+    }
+
+    public function setLastUsedDate(?DateTimeImmutable $lastUsedDate): self
+    {
+        $this->lastUsedDate = $lastUsedDate;
+        return $this;
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expirationDate < new DateTimeImmutable();
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'creation_date' => $this->creationDate->format('Y-m-d H:i:s'),
+            'token' => $this->token,
+            'expiration_date' => $this->expirationDate->format('Y-m-d H:i:s'),
+            'last_used_date' => $this->lastUsedDate?->format('Y-m-d H:i:s')
+        ];
+    }
+} 
