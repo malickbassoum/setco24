@@ -228,7 +228,7 @@ class IxbusController
 
             $bodyData['nom'] = str_replace(["\r\n", "\n", "\r"], " ", $value['title']);
 
-            $createdFile = IxBusController::createFolder($config, $bodyData);
+            $createdFile = IxbusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
@@ -237,7 +237,7 @@ class IxbusController
             $fileExtension = strtolower(pathinfo($adrInfo['filename'], PATHINFO_EXTENSION));
             $fileExtensionLength = strlen($fileExtension);
 
-            $addedFile = IxBusController::addFileToFolder(
+            $addedFile = IxbusController::addFileToFolder(
                 $config,
                 [
                     'folderId' => $folderId,
@@ -254,7 +254,7 @@ class IxbusController
             }
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder(
+                $addedFile = IxbusController::addFileToFolder(
                     $config,
                     [
                         'folderId' => $folderId,
@@ -268,7 +268,7 @@ class IxbusController
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder($config, $folderId);
+            $transmittedFolder = IxbusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }
@@ -319,13 +319,13 @@ class IxbusController
                     'maxLength' => 250 - $fileExtensionLength
                 ]) . ".$fileExtension";
 
-            $createdFile = IxBusController::createFolder($config, $bodyData);
+            $createdFile = IxbusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
             $folderId = $createdFile['folderId'];
 
-            $addedFile = IxBusController::addFileToFolder(
+            $addedFile = IxbusController::addFileToFolder(
                 $config,
                 [
                     'folderId' => $folderId,
@@ -343,7 +343,7 @@ class IxbusController
             });
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder(
+                $addedFile = IxbusController::addFileToFolder(
                     $config,
                     [
                         'folderId' => $folderId,
@@ -357,7 +357,7 @@ class IxbusController
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder($config, $folderId);
+            $transmittedFolder = IxbusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }

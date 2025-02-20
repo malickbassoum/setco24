@@ -21,7 +21,6 @@ use SrcCore\models\CoreConfigModel;
  * @brief Mercure Service
  * @author dev@maarch.org
  */
-
 class MercureService implements MercureServiceInterface
 {
     /**
@@ -44,7 +43,7 @@ class MercureService implements MercureServiceInterface
             !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5') ||
             !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5')
         ) {
-            return [ 'errors' => 'Mercure5 exe is not present in the distribution or is not executable'];
+            return ['errors' => 'Mercure5 exe is not present in the distribution or is not executable'];
         }
 
         if (
@@ -248,7 +247,7 @@ class MercureService implements MercureServiceInterface
         return $ladResult;
     }
 
-    private function contains($strToCheck, array $arrTags): bool
+    private function contains(string $strToCheck, array $arrTags): bool
     {
         foreach ($arrTags as $tag) {
             if (stripos($strToCheck, $tag) !== false) {
@@ -258,8 +257,11 @@ class MercureService implements MercureServiceInterface
         return false;
     }
 
-    private function normalizeField($fieldContent, $normalizationRule, $normalizationFormat = null): string
-    {
+    private function normalizeField(
+        string $fieldContent,
+        string $normalizationRule,
+        string $normalizationFormat = null
+    ): string {
         switch ($normalizationRule) {
             case 'DATE':
                 $result = $this->normalizeDate($fieldContent, $normalizationFormat);
@@ -290,7 +292,7 @@ class MercureService implements MercureServiceInterface
     }
 
     /**
-     * @param  string  $dateString
+     * @param string $dateString
      *
      * @return array|false
      */
@@ -303,7 +305,7 @@ class MercureService implements MercureServiceInterface
         preg_match_all($strPattern, $dateString, $matches, PREG_SET_ORDER, 0);
 
         $dateElements = [];
-        if (isset($matches[0][1]) && !empty($matches[0][1])) {
+        if (!empty($matches[0][1])) {
             $dateElements['day'] = $matches[0][1];
             $dateElements['month'] = $matches[0][2];
             $dateElements['year'] = $matches[0][3];

@@ -1040,10 +1040,10 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array
      */
-    public static function getState($aArgs): array
+    public static function getState(array $aArgs): array
     {
         $state['status'] = 'validated';
         $state['workflowInfo'] = [];
@@ -1677,11 +1677,11 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $args
+     * @param array $args
      * @return false|array
      * @throws Exception
      */
-    public static function userExists($args): bool|array
+    public static function userExists(array $args): bool|array
     {
         ValidatorModel::notEmpty($args, ['userId']);
         ValidatorModel::intVal($args, ['userId']);

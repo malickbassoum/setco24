@@ -14,43 +14,53 @@
 
 namespace Note\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class NoteEntityModel
 {
-    public static function get(array $aArgs = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 
         $noteEntities = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['note_entities'],
-            'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
-            'data'      => empty($aArgs['data']) ? [] : $aArgs['data']
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['note_entities'],
+            'where'  => empty($aArgs['where']) ? [] : $aArgs['where'],
+            'data'   => empty($aArgs['data']) ? [] : $aArgs['data']
         ]);
 
         return $noteEntities;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): true
     {
         ValidatorModel::notEmpty($aArgs, ['note_id', 'item_id']);
         ValidatorModel::intVal($aArgs, ['note_id']);
         ValidatorModel::stringType($aArgs, ['item_id']);
 
         DatabaseModel::insert([
-            'table' => 'note_entities',
+            'table'         => 'note_entities',
             'columnsValues' => [
-                'note_id'   => $aArgs['note_id'],
-                'item_id'   => $aArgs['item_id']
+                'note_id' => $aArgs['note_id'],
+                'item_id' => $aArgs['item_id']
             ]
         ]);
 
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): true
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);
@@ -64,7 +74,10 @@ class NoteEntityModel
         return true;
     }
 
-    public static function getWithEntityInfo(array $aArgs = [])
+    /**
+     * @throws Exception
+     */
+    public static function getWithEntityInfo(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 

@@ -8,35 +8,42 @@
  */
 
 /**
-* @brief   Shipping Template Model Abstract
-* @author  dev@maarch.org
-*/
+ * @brief   Shipping Template Model Abstract
+ * @author  dev@maarch.org
+ */
 
 namespace Shipping\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class ShippingTemplateModelAbstract
 {
-    public static function get(array $aArgs = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($aArgs, ['limit']);
 
         $shippings = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['shipping_templates'],
-            'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
-            'data'      => empty($aArgs['data']) ? [] : $aArgs['data'],
-            'order_by'  => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
-            'limit'     => empty($aArgs['limit']) ? 0 : $aArgs['limit']
+            'select'   => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'    => ['shipping_templates'],
+            'where'    => empty($aArgs['where']) ? [] : $aArgs['where'],
+            'data'     => empty($aArgs['data']) ? [] : $aArgs['data'],
+            'order_by' => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
+            'limit'    => empty($aArgs['limit']) ? 0 : $aArgs['limit']
         ]);
 
         return $shippings;
     }
 
-    public static function getById(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::intVal($aArgs, ['id']);
@@ -56,7 +63,10 @@ abstract class ShippingTemplateModelAbstract
         return $shipping[0];
     }
 
-    public static function getByEntities(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getByEntities(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['entities']);
         ValidatorModel::arrayType($aArgs, ['select', 'entities']);
@@ -71,7 +81,10 @@ abstract class ShippingTemplateModelAbstract
         return $shippings;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): int
     {
         ValidatorModel::notEmpty($aArgs, ['label', 'description']);
         ValidatorModel::stringType($aArgs, ['label', 'description', 'options', 'fee', 'entities', 'account']);
@@ -81,36 +94,42 @@ abstract class ShippingTemplateModelAbstract
         DatabaseModel::insert([
             'table'         => 'shipping_templates',
             'columnsValues' => [
-                'id'             => $nextSequenceId,
-                'label'          => $aArgs['label'],
-                'description'    => $aArgs['description'],
-                'options'        => $aArgs['options'],
-                'fee'            => $aArgs['fee'],
-                'entities'       => $aArgs['entities'],
-                'account'        => $aArgs['account']
+                'id'          => $nextSequenceId,
+                'label'       => $aArgs['label'],
+                'description' => $aArgs['description'],
+                'options'     => $aArgs['options'],
+                'fee'         => $aArgs['fee'],
+                'entities'    => $aArgs['entities'],
+                'account'     => $aArgs['account']
             ]
         ]);
 
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): true
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'postSet', 'where', 'data']);
 
         DatabaseModel::update([
-            'table'     => 'shipping_templates',
-            'set'       => $args['set'] ?? null,
-            'postSet'   => $args['postSet'] ?? null,
-            'where'     => $args['where'],
-            'data'      => $args['data']
+            'table'   => 'shipping_templates',
+            'set'     => $args['set'] ?? null,
+            'postSet' => $args['postSet'] ?? null,
+            'where'   => $args['where'],
+            'data'    => $args['data']
         ]);
 
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): true
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::intVal($aArgs, ['id']);
