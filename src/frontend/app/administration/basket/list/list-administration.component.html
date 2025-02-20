@@ -42,7 +42,9 @@
             {{'lang.canUpdateResourcesInSignatureBook' | translate}}</mat-slide-toggle>
     </div>
     <div style="padding: 10px;">
-        <mat-slide-toggle color="primary" [(ngModel)]="selectedProcessTool.canAddAttachments">
+        <mat-slide-toggle signatureBookService.config.isNewInternalParaph
+            color="primary"
+            [(ngModel)]="selectedProcessTool.canAddAttachments">
             {{'lang.canAddAttachments' | translate}}</mat-slide-toggle>
     </div>
     <div *ngIf="!signatureBookService.config.isNewInternalParaph" style="padding: 10px;">
