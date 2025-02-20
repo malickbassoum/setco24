@@ -129,10 +129,10 @@ class IParapheurController
                 ['docserverId' => $adrMainInfo['docserver_id'], 'select' => ['path_template']]
             );
             $annexes['letterbox'][0]['filePath'] = $letterboxPath['path_template'] . str_replace(
-                    '#',
-                    '/',
-                    $adrMainInfo['path']
-                ) . $adrMainInfo['filename'];
+                '#',
+                '/',
+                $adrMainInfo['path']
+            ) . $adrMainInfo['filename'];
         }
 
         $attachments = AttachmentModel::get([

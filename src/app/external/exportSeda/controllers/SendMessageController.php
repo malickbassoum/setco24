@@ -132,13 +132,13 @@ class SendMessageController
                     ->DescriptiveMetadata
                     ->ArchiveUnit[0]
                     ->ArchiveUnit[] = self::getArchiveUnit(
-                    $attachment->type,
-                    $attachment,
-                    null,
-                    $attachment->id,
-                    "res_" . $attachment->id,
-                    null
-                );
+                        $attachment->type,
+                        $attachment,
+                        null,
+                        $attachment->id,
+                        "res_" . $attachment->id,
+                        null
+                    );
             }
         }
 
