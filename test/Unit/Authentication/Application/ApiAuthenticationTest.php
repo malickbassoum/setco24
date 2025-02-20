@@ -48,8 +48,10 @@ class ApiAuthenticationTest extends TestCase
 
     public function testCannotValidBasicAuthenticationWhenUserDoesNotExist(): void
     {
-        $_SERVER['PHP_AUTH_USER'] = 'username';
-        $_SERVER['PHP_AUTH_PW'] = 'password';
+        $this->environment->serverVariables = [
+            'PHP_AUTH_USER' => 'username',
+            'PHP_AUTH_PW'   => 'password'
+        ];
         $this->authenticateServiceSpy->userExist = false;
 
         $user = $this->apiAuthentication->execute();
@@ -60,8 +62,10 @@ class ApiAuthenticationTest extends TestCase
 
     public function testCannotValidBasicAuthenticationWhenUserPasswordDoesNotMatch(): void
     {
-        $_SERVER['PHP_AUTH_USER'] = 'username';
-        $_SERVER['PHP_AUTH_PW'] = 'password';
+        $this->environment->serverVariables = [
+            'PHP_AUTH_USER' => 'username',
+            'PHP_AUTH_PW'   => 'password'
+        ];
         $this->authenticateServiceSpy->passwordVerificationSuccessful = false;
 
         $user = $this->apiAuthentication->execute();
@@ -72,8 +76,10 @@ class ApiAuthenticationTest extends TestCase
 
     public function testCanValidBasicAuthentication(): void
     {
-        $_SERVER['PHP_AUTH_USER'] = 'username';
-        $_SERVER['PHP_AUTH_PW'] = 'password';
+        $this->environment->serverVariables = [
+            'PHP_AUTH_USER' => 'username',
+            'PHP_AUTH_PW'   => 'password'
+        ];
 
         $user = $this->apiAuthentication->execute();
 
