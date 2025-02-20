@@ -25,6 +25,7 @@ use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
+use User\controllers\UserController;
 
 class Office365SharepointControllerTest extends CourrierTestCase
 {
@@ -81,6 +82,8 @@ class Office365SharepointControllerTest extends CourrierTestCase
         $this->connectedUser = $GLOBALS['id'];
         $this->mainResourceId = null;
         $this->createdAttachmentId = [];
+
+        $this->changeCurrentUserEditor('office365sharepoint');
         $this->createMainResourceAndAnnotatedVersion();
     }
 
@@ -90,6 +93,8 @@ class Office365SharepointControllerTest extends CourrierTestCase
      */
     protected function tearDown(): void
     {
+        $this->changeCurrentUserEditor('onlyoffice');
+
         if (!empty($this->mainResourceId)) {
             DatabaseModel::delete([
                 'table' => 'res_letterbox',
@@ -261,6 +266,10 @@ class Office365SharepointControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody->documentId);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCannotSendDocumentOfSignedAttachmentVersionOnAttachmentModification(): void
     {
         $this->createAttachmentAndVersion();
@@ -455,6 +464,11 @@ class Office365SharepointControllerTest extends CourrierTestCase
         ]);
     }
 
+    /**
+     * @param  int  $resId
+     * @return void
+     * @throws Exception
+     */
     private function setAttachmentAsSigned(int $resId): void
     {
         AttachmentModel::update([
@@ -462,5 +476,22 @@ class Office365SharepointControllerTest extends CourrierTestCase
             'where' => ['res_id = ?'],
             'data'  => [$resId]
         ]);
+    }
+
+    /**
+     * @param  string  $editor
+     * @return void
+     * @throws Exception
+     */
+    private function changeCurrentUserEditor(string $editor): void
+    {
+        $userController = new UserController();
+
+        $body = [
+            "documentEdition" => $editor
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $body);
+        $userController->updateCurrentUserPreferences($fullRequest, new Response());
     }
 }
