@@ -46,6 +46,7 @@ export class SignatureBookComponent implements OnDestroy {
     defaultUserStamp: UserStampInterface;
 
     processActionSubscription: Subscription;
+    attachmentsCreationSubscription: Subscription;
 
     canGoToNext: boolean = false;
     canGoToPrevious: boolean = false;
@@ -76,7 +77,7 @@ export class SignatureBookComponent implements OnDestroy {
             this.processAfterAction();
         });
 
-        this.actionsService.catchActionWithData().subscribe((res: MessageActionInterface) => {
+        this.attachmentsCreationSubscription = this.actionsService.catchActionWithData().subscribe((res: MessageActionInterface) => {
             if (res.id === 'attachmentsCreation') {
                 this.loading = true;
                 const signableAttachments = res.data.filter((attachment) => attachment.signable);
@@ -94,6 +95,11 @@ export class SignatureBookComponent implements OnDestroy {
                             const resourcesAttached: Attachment[] = data?.resourcesAttached.filter((resource: Attachment) =>
                                 nonSignableAttachmentsResId.indexOf(resource.resId) > -1
                             ).map(mapAttachment) ?? [];
+
+                            resourcesToSign.forEach((attachment: Attachment) => {
+                                attachment.stamps = [];
+                            }
+                            );
 
                             return { resourcesToSign, resourcesAttached };
                         }),
@@ -168,6 +174,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.signatureBookService.docsToSign = [];
 
         this.subscription?.unsubscribe();
+        this.attachmentsCreationSubscription?.unsubscribe();
     }
 
     async initDocuments(event = null): Promise<void>{
@@ -214,6 +221,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.unlockResource();
         this.signatureBookService.resetSelection();
         this.signatureBookService.docsToSignWithStamps = [];
+        this.attachmentsCreationSubscription?.unsubscribe();
     }
 
     async unlockResource(): Promise<void> {

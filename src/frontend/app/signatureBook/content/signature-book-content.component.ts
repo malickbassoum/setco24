@@ -71,7 +71,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                         if (this.pluginInstance) {
                             const signContent = await this.signatureBookService.getSignatureContent(res.data.contentUrl);
                             const stamps = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId);
-                            const currentUserStamp: SignaturePositionInterface = stamps.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            const currentUserStamp: SignaturePositionInterface = stamps?.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
                             if (!this.functionsService.empty(currentUserStamp)) {
                                 this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
                             } else {
