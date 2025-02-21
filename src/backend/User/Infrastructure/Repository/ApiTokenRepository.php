@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Infrastructure\Repository;
 
 use DateTimeImmutable;
+use Exception;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -22,7 +23,10 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         }
 
         $tokenData = json_decode($userData['long_time_token'], true);
-        if (empty($tokenData) || empty($tokenData['token']) || empty($tokenData['creation_date']) || empty($tokenData['expiration_date'])) {
+        if (
+            empty($tokenData) || empty($tokenData['token']) || empty($tokenData['creation_date']) ||
+            empty($tokenData['expiration_date'])
+        ) {
             return null;
         }
 
@@ -39,6 +43,9 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         return $token;
     }
 
+    /**
+     * @throws Exception
+     */
     public function save(ApiToken $token): void
     {
         UserModel::update([
@@ -48,6 +55,9 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function delete(ApiToken $token): void
     {
         UserModel::update([
@@ -64,22 +74,28 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     }
 
 
-    public function generateToken(int $userId, DateTimeImmutable $creationDate, DateTimeImmutable $expirationDate): string
-    {
+    /**
+     * @throws Exception
+     */
+    public function generateToken(
+        int $userId,
+        DateTimeImmutable $creationDate,
+        DateTimeImmutable $expirationDate
+    ): string {
         $user = UserModel::getById([
             'id'     => $userId,
             'select' => ['id', 'firstname', 'lastname', 'status', 'user_id as login']
         ]);
 
         if (empty($user)) {
-            throw new \Exception('User not found');
+            throw new Exception('User not found');
         }
 
 
         $token = [
-            'iat'  => $creationDate->getTimestamp(),
-            'exp'  => $expirationDate->getTimestamp(),
-            'sub'  => $user
+            'iat' => $creationDate->getTimestamp(),
+            'exp' => $expirationDate->getTimestamp(),
+            'sub' => $user
         ];
 
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');

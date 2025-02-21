@@ -6,7 +6,7 @@ use MaarchCourrier\User\Application\Action\ApiToken\GetApiTokenAction;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
-class getApiTokenActionFactory
+class GetApiTokenActionFactory
 {
     public function getApiTokenAction(): getApiTokenAction
     {

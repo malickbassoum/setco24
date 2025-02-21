@@ -8,7 +8,7 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class UpdateLastUseActionFactory
 {
-    public function UpdateLastUseAction(): UpdateLastUseAction
+    public function updateLastUseAction(): UpdateLastUseAction
     {
         $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
