@@ -570,4 +570,18 @@ class RetrieveSignatureBookTest extends TestCase
         $this->assertNotEmpty($resourcesAttached);
         $this->assertFalse($resourcesAttached[0]->jsonSerialize()['isAnnotated']);
     }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCannotAddAnAttachmentInSignatureBook(): void
+    {
+        $this->signatureBookRepositoryMock->canAddAttachmentsInSignatureBook = false;
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+
+        $this->assertFalse($signatureBook->isCanAddAttachments());
+    }
 }

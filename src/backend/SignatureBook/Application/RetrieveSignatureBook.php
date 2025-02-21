@@ -78,6 +78,9 @@ class RetrieveSignatureBook
             throw new MainResourceDoesNotExistInSignatureBookBasketProblem();
         }
 
+        // TODO: Refactor how we fetch the signature book privileges
+        $canAddAttachments = $this->signatureBookRepository
+            ->canAddAttachmentsInSignatureBook($resource, $currentUser);
         $canUpdateDocuments = $this->signatureBookRepository
             ->canUpdateResourcesInSignatureBook($resource, $currentUser);
 
@@ -140,6 +143,7 @@ class RetrieveSignatureBook
         $signatureBook->setResourcesToSign($resourcesToSign)
             ->setResourcesAttached($resourcesAttached)
             ->setCanSignResources($canSignResources)
+            ->setCanAddAttachments($canAddAttachments)
             ->setCanUpdateResources($canUpdateDocuments)
             ->setHasActiveWorkflow($hasActiveWorkflow)
             ->setIsCurrentWorkflowUser($isCurrentUserWorkflow)

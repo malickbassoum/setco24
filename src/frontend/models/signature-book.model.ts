@@ -95,4 +95,5 @@ export interface SignatureBookDataReturnInterface {
     resourcesToSign: Attachment[],
     resourcesAttached: Attachment[],
     canUpdateResources: boolean;
+    canAddAttachments: boolean;
 }

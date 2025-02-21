@@ -71,7 +71,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                         if (this.pluginInstance) {
                             const signContent = await this.signatureBookService.getSignatureContent(res.data.contentUrl);
                             const stamps = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId);
-                            const currentUserStamp: SignaturePositionInterface = stamps.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            const currentUserStamp: SignaturePositionInterface = stamps?.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
                             if (!this.functionsService.empty(currentUserStamp)) {
                                 this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
                             } else {
@@ -98,7 +98,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocument(): Promise<void> {
         this.loading = true;
         this.subscriptionDocument?.unsubscribe();
-        
+
         if (this.position === 'right' && this.signatureBookService.selectedDocToSign.index !== null) {
             await this.initDocToSign();
         } else if (this.position === 'left' && this.signatureBookService.selectedAttachment.index !== null) {
@@ -130,8 +130,6 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         } else {
             await this.loadContent(resId);
         }
-
-        console.log('data', this.documentData)
 
         if (this.pluginInstance) {
             this.pluginInstance.loadDocument({

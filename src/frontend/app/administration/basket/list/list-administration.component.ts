@@ -272,7 +272,7 @@ export class ListAdministrationComponent implements OnInit {
         canUpdateDocuments: false,
         goToNextDocument: false,
         canGoToNextRes: false,
-        canAddAttachments: true,
+        canAddAttachments: false,
     };
     selectedProcessToolClone: string = null;
 
@@ -327,7 +327,7 @@ export class ListAdministrationComponent implements OnInit {
         } else if (this.currentBasketGroup.list_event === 'signatureBookAction') {
             this.selectedProcessTool.canUpdateDocuments = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.canUpdateDocuments;
             this.selectedProcessTool.goToNextDocument = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.goToNextDocument;
-            this.selectedProcessTool.canAddAttachments = this.currentBasketGroup.list_event_data === null ? true : this.currentBasketGroup.list_event_data.canAddAttachments;
+            this.selectedProcessTool.canAddAttachments = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.canAddAttachments;
 
         }
 

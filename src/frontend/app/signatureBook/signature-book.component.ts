@@ -3,7 +3,7 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { filter, tap, catchError, of } from 'rxjs';
+import { filter, tap, catchError, of, map, finalize } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Attachment } from '@models/attachment.model';
@@ -16,6 +16,8 @@ import { UserStampInterface } from '@models/user-stamp.model';
 import { SelectedAttachment, SignatureBookDataReturnInterface } from "@models/signature-book.model";
 import { SignatureBookActionsComponent } from "@appRoot/signatureBook/actions/signature-book-actions.component";
 import { MaarchSbContentComponent } from '@appRoot/signatureBook/content/signature-book-content.component';
+import { mapAttachment } from './signature-book.utils';
+import { MaarchSbTabsComponent } from './tabs/signature-book-tabs.component';
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -28,6 +30,7 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('resourcesList', { static: false }) resourcesList: ResourcesListComponent;
     @ViewChild('actionsList', { static: false }) actionsList: SignatureBookActionsComponent;
     @ViewChild('signatureBookContent', { static: false }) signatureBookContent: MaarchSbContentComponent;
+    @ViewChild('maarchSbTabsLeft', { static: false }) maarchSbTabsLeft: MaarchSbTabsComponent;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -126,6 +129,7 @@ export class SignatureBookComponent implements OnDestroy {
     async initDocuments(event = null): Promise<void>{
         await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
             this.signatureBookService.canUpdateResources = data.canUpdateResources;
+            this.signatureBookService.canAddAttachments = data.canAddAttachments;
 
             this.signatureBookService.selectedAttachment = new SelectedAttachment();
             this.signatureBookService.selectedDocToSign = new SelectedAttachment();
@@ -222,5 +226,73 @@ export class SignatureBookComponent implements OnDestroy {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    refreshAttachments(attachments: { resId: number, signable: boolean}[]) {
+        this.loading = true;
+        const signableAttachments = attachments.filter((attachment) => attachment.signable);
+        const nonSignableAttachments = attachments.filter((attachment) => !attachment.signable);
+        return new Promise((resolve) => {
+            this.http.get(`../rest/signatureBook/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${this.resId}`).pipe(
+                map((data: any) => {
+                    const signableAttachmentsResId: number[] = signableAttachments.map((attachment: { resId: number }) => attachment.resId)
+                    const nonSignableAttachmentsResId: number[] = nonSignableAttachments.map((attachment: { resId: number }) => attachment.resId)
+
+                    const resourcesToSign: Attachment[] = data?.resourcesToSign.filter((resource: Attachment) =>
+                        signableAttachmentsResId.indexOf(resource.resId) > -1
+                    ).map(mapAttachment) ?? [];
+
+                    const resourcesAttached: Attachment[] = data?.resourcesAttached.filter((resource: Attachment) =>
+                        nonSignableAttachmentsResId.indexOf(resource.resId) > -1
+                    ).map(mapAttachment) ?? [];
+
+                    resourcesToSign.forEach((attachment: Attachment) => {
+                        attachment.stamps = [];
+                    }
+                    );
+
+                    return { resourcesToSign, resourcesAttached };
+                }),
+                tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
+                    const isEmpty: boolean = JSON.parse(JSON.stringify(this.signatureBookService.docsToSign.length === 0));
+                    data.resourcesToSign.forEach((doc: Attachment) => {
+                        if (this.signatureBookService.docsToSign.findIndex((docToSign: Attachment) => docToSign.resId === doc.resId) === -1) {
+                            this.signatureBookService.docsToSign.push(doc);
+                        }
+                    });
+
+                    data.resourcesAttached.forEach((doc: Attachment) => {
+                        if (this.attachments.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
+                            this.attachments.push(doc);
+                        }
+                    });
+
+                    if (isEmpty) {
+                        this.signatureBookService.selectedDocToSign.index = 0;
+                        this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
+                        this.actionsService.emitActionWithData({
+                            id: 'attachmentSelected',
+                            data: {
+                                attachment: this.signatureBookService.docsToSign[0],
+                                position: 'right',
+                                resIndex: 0
+                            },
+                        });
+                    }
+
+                    resolve(data);
+                }),
+                finalize(() => {
+                    this.loading = false;
+                    this.maarchSbTabsLeft.selectedId = null;
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    this.loading = false;
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 }

@@ -54,9 +54,11 @@ export class AttachmentsListComponent implements OnInit {
     @Input() canAdd: boolean = true;
     @Input() hideIntegrationActions: boolean = false;
     @Input() isModal: boolean = false;
+    @Input() isFromInternalParaph = false;
 
     @Output() reloadBadgeAttachments = new EventEmitter<string>();
     @Output() afterActionAttachment = new EventEmitter<string | {id: string, attachments: any[]}>();
+    @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
 
     integrationTargets: any[] = [
         {
@@ -255,12 +257,19 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     createAttachment() {
-        this.dialogRef = this.dialog.open(AttachmentCreateComponent, { disableClose: true, panelClass: 'attachment-modal-container', height: '90vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', data: { resIdMaster: this.resId } });
+        this.dialogRef = this.dialog.open(AttachmentCreateComponent, { disableClose: true, panelClass: 'attachment-modal-container', height: '90vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', data: {
+            resIdMaster: this.resId,
+            isFromInternalParaph: this.isFromInternalParaph
+        } });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'success'),
             tap(() => {
                 this.loadAttachments(this.resId);
+                if (this.isFromInternalParaph) {
+                    const attachments: { resId: number, type: string, signable: boolean }[] = this.dialogRef.componentInstance.attachmentDetails;
+                    this.attachmentsCreationSb.emit(attachments)
+                }
                 this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
             }),
             catchError((err: any) => {
