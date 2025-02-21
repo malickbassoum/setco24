@@ -30,6 +30,9 @@ class CreateApiTokenAction
     ) {
     }
 
+    /**
+     * @throws Exception
+     */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
     {
         $user = $this->userRepository->getUserById($userId);

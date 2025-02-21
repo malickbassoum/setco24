@@ -113,7 +113,6 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
             throw new Exception('User not found');
         }
 
-
         $token = [
             'iat' => $creationDate->getTimestamp(),
             'exp' => $expirationDate->getTimestamp(),

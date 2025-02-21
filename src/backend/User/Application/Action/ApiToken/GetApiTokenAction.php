@@ -29,6 +29,9 @@ class GetApiTokenAction
     ) {
     }
 
+    /**
+     * @throws Exception
+     */
     public function execute(int $userId): ApiToken
     {
         $user = $this->userRepository->getUserById($userId);

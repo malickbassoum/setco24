@@ -21,9 +21,13 @@ use MaarchCourrier\User\Domain\ApiToken;
 interface ApiTokenRepositoryInterface
 {
     public function getByUser(UserInterface $user): ?ApiToken;
+
     public function save(ApiToken $token): void;
+
     public function delete(ApiToken $token): void;
+
     public function updateLastUsedDate(ApiToken $token): void;
+
     public function generateToken(
         int $userId,
         DateTimeImmutable $creationDate,
