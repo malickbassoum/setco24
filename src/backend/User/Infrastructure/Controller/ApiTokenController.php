@@ -15,7 +15,7 @@ namespace MaarchCourrier\User\Infrastructure\Controller;
 
 use DateTimeImmutable;
 use Exception;
-use MaarchCourrier\User\Infrastructure\Factory\getApiTokenActionFactory;
+use MaarchCourrier\User\Infrastructure\Factory\GetApiTokenActionFactory;
 use MaarchCourrier\User\Infrastructure\Factory\RevokeApiTokenActionFactory;
 use MaarchCourrier\User\Infrastructure\Factory\UpdateLastUseActionFactory;
 use Respect\Validation\Validator;

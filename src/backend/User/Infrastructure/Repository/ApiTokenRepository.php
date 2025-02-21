@@ -27,6 +27,13 @@ use SrcCore\models\CoreConfigModel;
 
 class ApiTokenRepository implements ApiTokenRepositoryInterface
 {
+    /**
+     * Retrieves an API token by user.
+     *
+     * @param  UserInterface  $user  The user object
+     * @return ?ApiToken Returns an ApiToken object or null if token not found
+     * @throws Exception
+     */
     public function getByUser(UserInterface $user): ?ApiToken
     {
         $userData = UserModel::getById(['id' => $user->getId(), 'select' => ['long_time_token']]);
