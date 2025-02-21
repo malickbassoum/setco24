@@ -49,4 +49,4 @@ class CreateApiTokenAction
 
         return $token;
     }
-} 
+}

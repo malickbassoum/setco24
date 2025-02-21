@@ -8,12 +8,10 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class RevokeApiTokenActionFactory
 {
-
     public function RevokeApiTokenAction(): RevokeApiTokenAction
     {
         $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
         return new RevokeApiTokenAction($tokenRepository, $userRepository);
     }
-
 }

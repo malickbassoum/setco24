@@ -25,7 +25,6 @@ use MaarchCourrier\User\Infrastructure\Factory\CreateApiTokenFactory;
 
 class ApiTokenController
 {
-
     public function create(Request $request, Response $response, array $args = []): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
@@ -125,4 +124,4 @@ class ApiTokenController
             return $response->withStatus(400)->withJson(['errors' => $e->getMessage()]);
         }
     }
-} 
+}

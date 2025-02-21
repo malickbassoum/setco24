@@ -84,4 +84,4 @@ class ApiToken
             'last_used_date' => $this->lastUsedDate?->format('Y-m-d H:i:s')
         ];
     }
-} 
+}

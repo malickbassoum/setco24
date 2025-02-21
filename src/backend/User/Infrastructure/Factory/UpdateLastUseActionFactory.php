@@ -14,5 +14,4 @@ class UpdateLastUseActionFactory
         $userRepository = new UserRepository();
         return new UpdateLastUseAction($tokenRepository, $userRepository);
     }
-
 }

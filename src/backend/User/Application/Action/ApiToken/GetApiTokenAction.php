@@ -31,4 +31,4 @@ class GetApiTokenAction
 
         return $token;
     }
-} 
+}

@@ -8,12 +8,10 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class getApiTokenActionFactory
 {
-
     public function getApiTokenAction(): getApiTokenAction
     {
         $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
         return new getApiTokenAction($tokenRepository, $userRepository);
     }
-
 }

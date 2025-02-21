@@ -25,7 +25,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         if (empty($tokenData) || empty($tokenData['token']) || empty($tokenData['creation_date']) || empty($tokenData['expiration_date'])) {
             return null;
         }
-        
+
         $token = new ApiToken();
         $token->setUser($user)
             ->setToken($tokenData['token'])
@@ -84,4 +84,4 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
 
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
-} 
+}

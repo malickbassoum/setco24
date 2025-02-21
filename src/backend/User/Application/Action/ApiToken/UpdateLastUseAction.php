@@ -33,4 +33,4 @@ class UpdateLastUseAction
 
         return $token;
     }
-} 
+}

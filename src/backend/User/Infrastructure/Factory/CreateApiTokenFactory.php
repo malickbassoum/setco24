@@ -18,7 +18,8 @@ use MaarchCourrier\User\Application\Action\ApiToken\CreateApiTokenAction;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
-class CreateApiTokenFactory {
+class CreateApiTokenFactory
+{
     public function createTokenAction(): CreateApiTokenAction
     {
         $tokenRepository = new ApiTokenRepository();

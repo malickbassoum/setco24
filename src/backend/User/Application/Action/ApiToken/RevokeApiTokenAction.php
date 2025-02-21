@@ -30,4 +30,4 @@ class RevokeApiTokenAction
 
         $this->apiTokenRepository->delete($token);
     }
-} 
+}
