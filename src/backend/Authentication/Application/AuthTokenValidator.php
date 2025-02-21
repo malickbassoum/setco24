@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\Authentication\Application;
 
-use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use stdClass;
@@ -31,31 +30,16 @@ class AuthTokenValidator
             return null;
         }
 
-        //Legacy user token - logic for tokens generated from :
-        //- AuthenticationController::getJWT
-        //- AuthenticationController::getRefreshJWT
-        //- AuthenticationController::getResetJWT
-        if (
-            !empty($decodedToken->user->id ?? null) &&
-            !isset($decodedToken->iat, $decodedToken->exp, $decodedToken->sub->id)
-        ) {
-            return $this->userRepository->getUserById((int)$decodedToken->user->id);
-        } elseif (
-            !isset($decodedToken->user) &&
-            !empty($decodedToken->iat ?? null) &&
-            !empty($decodedToken->exp ?? null) &&
-            is_int($decodedToken->exp) &&
-            !empty($decodedToken->sub->id ?? null)
-        ) {
-            //For webservice tokens
-            $today = new DateTimeImmutable();
-            $expirationDate = (new DateTimeImmutable())->setTimestamp($decodedToken->exp);
+        $userId = match (true) {
+            // Legacy token: user id exists and sub id is not set.
+            !empty($decodedToken?->user?->id) && !isset($decodedToken?->sub?->id) => (int)$decodedToken->user->id,
 
-            if ($today < $expirationDate) {
-                return $this->userRepository->getUserById((int)$decodedToken->sub->id);
-            }
-        }
+            // Webservice token: sub id exists and user is not set.
+            !empty($decodedToken?->sub?->id) && !isset($decodedToken->user) => (int)$decodedToken->sub->id,
 
-        return null;
+            default => null,
+        };
+
+        return $userId !== null ? $this->userRepository->getUserById($userId) : null;
     }
 }
