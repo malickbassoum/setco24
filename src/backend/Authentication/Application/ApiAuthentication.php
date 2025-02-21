@@ -23,6 +23,7 @@ use MaarchCourrier\Core\Domain\User\UserMode;
 
 class ApiAuthentication
 {
+    private bool $isBasicAuthAllowed;
     private array $serverVariables;
 
     public function __construct(
@@ -31,6 +32,11 @@ class ApiAuthentication
         public readonly AuthenticateServiceInterface $authenticateService,
         public readonly TokenServiceInterface $tokenService
     ) {
+    }
+
+    public function isBasicAuthAllowed(): bool
+    {
+        return $this->isBasicAuthAllowed;
     }
 
     private function canUseBasicAuth(): bool
@@ -52,12 +58,12 @@ class ApiAuthentication
     {
         $user = null;
         $this->serverVariables = $this->environment->getServerVariables();
-        $canBasicAuth = $this->canUseBasicAuth();
+        $this->isBasicAuthAllowed = $this->canUseBasicAuth();
 
         if (
             !empty($this->serverVariables['PHP_AUTH_USER']) &&
             !empty($this->serverVariables['PHP_AUTH_PW']) &&
-            $canBasicAuth
+            $this->isBasicAuthAllowed
         ) {
             if (
                 $this->authenticateService->authentication(

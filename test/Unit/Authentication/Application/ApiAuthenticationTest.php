@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\Authentication\Application;
 
 use MaarchCourrier\Authentication\Application\ApiAuthentication;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\Tests\Unit\Authentication\Mock\AuthenticateServiceSpy;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\TokenServiceMock;
@@ -44,6 +45,21 @@ class ApiAuthenticationTest extends TestCase
             $this->authenticateServiceSpy,
             $this->tokenServiceMock
         );
+    }
+
+    public function testCannotValidBasicAuthenticationWhenBasicAuthNotAllowed(): void
+    {
+        $this->environment->loggingMethod = 'ldap';
+        $this->environment->serverVariables = [
+            'PHP_AUTH_USER' => 'username',
+            'PHP_AUTH_PW'   => 'password'
+        ];
+
+        $user = $this->apiAuthentication->execute();
+
+        $this->assertEmpty($user);
+        $this->assertFalse($this->apiAuthentication->isBasicAuthAllowed());
+        $this->assertFalse($this->userRepositoryMock->userUpdated);
     }
 
     public function testCannotValidBasicAuthenticationWhenUserDoesNotExist(): void
