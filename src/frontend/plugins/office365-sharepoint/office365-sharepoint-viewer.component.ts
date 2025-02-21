@@ -23,6 +23,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     @Input() hideDownloadButton: boolean = false;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -147,7 +148,15 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
 
     sendDocument() {
         return new Promise((resolve) => {
-            this.http.post('../rest/office365', {
+            let queryParam = '';
+            if (
+                this.params.objectType === 'attachmentModification' ||
+                this.params.objectType === 'resourceModification'
+            ) {
+                queryParam = '?unannotatedVersion=' + this.unannotatedVersion;
+            }
+
+            this.http.post('../rest/office365' + queryParam, {
                 resId: this.params.objectId,
                 type: this.params.objectType,
                 format: this.file.format,

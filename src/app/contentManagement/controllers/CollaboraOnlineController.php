@@ -26,6 +26,10 @@ use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -620,6 +624,7 @@ class CollaboraOnlineController
         ValidatorModel::notEmpty($args, ['id', 'type']);
         ValidatorModel::stringType($args, ['type', 'format', 'path']);
         ValidatorModel::intVal($args, ['id']);
+        ValidatorModel::boolType($args, ['getUnannotatedVersion']);
 
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
@@ -696,6 +701,30 @@ class CollaboraOnlineController
             if (!empty($convertedDocument[0])) {
                 return ['code' => 400, 'errors' => 'Document was signed : it cannot be edited'];
             }
+
+            if ($args['getUnannotatedVersion']) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                    $args['id']
+                );
+
+                if (!empty($notAnnotatedResourceVersion)) {
+                    $specificVersion = $notAnnotatedResourceVersion;
+                } else {
+                    return ['code' => 400, 'errors' => 'Not annotated version of document is not found'];
+                }
+
+                $documentObject = $mainResourceRepository->getDocumentByResIdAndVersion(
+                    $args['id'],
+                    $specificVersion
+                );
+
+                $document['docserver_id'] = $documentObject->getDocserverId();
+                $document['path'] = $documentObject->getPath();
+                $document['filename'] = $documentObject->getFileName();
+                $document['fingerprint'] = $documentObject->getFingerprint();
+            }
         } elseif ($args['type'] == 'attachmentModification') {
             $document = AttachmentModel::getById([
                 'select' => [
@@ -722,6 +751,26 @@ class CollaboraOnlineController
 
             if ($document['status'] == 'SIGN') {
                 return ['code' => 400, 'errors' => 'Document was signed : it cannot be edited'];
+            }
+
+            if ($args['getUnannotatedVersion']) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $attachmentRepository = new AttachmentRepository(
+                    new UserRepository(),
+                    $mainResourceRepository,
+                    $templateRepository
+                );
+
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                    $args['id']
+                );
+                if (!empty($notAnnotatedAttachment)) {
+                    $document['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                    $document['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                    $document['filename'] = $notAnnotatedAttachment->getFilename();
+                    $document['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                }
             }
         } elseif ($args['type'] == 'templateModification') {
             if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_templates', 'userId' => $GLOBALS['id']])) {
