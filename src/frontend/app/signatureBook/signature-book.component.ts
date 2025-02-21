@@ -105,11 +105,15 @@ export class SignatureBookComponent implements OnDestroy {
                         }),
                         tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
                             data.resourcesToSign.forEach((doc: Attachment) => {
-                                this.signatureBookService.docsToSign.push(doc);
+                                if (this.signatureBookService.docsToSign.findIndex((docToSign: Attachment) => docToSign.resId === doc.resId) === -1) {
+                                    this.signatureBookService.docsToSign.push(doc);
+                                }
                             });
 
                             data.resourcesAttached.forEach((doc: Attachment) => {
-                                this.attachments.push(doc);
+                                if (this.attachments.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
+                                    this.attachments.push(doc);
+                                }
                             });
 
                             resolve(data);
@@ -221,7 +225,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.unlockResource();
         this.signatureBookService.resetSelection();
         this.signatureBookService.docsToSignWithStamps = [];
-        this.attachmentsCreationSubscription?.unsubscribe();
+        this.attachmentsCreationSubscription.unsubscribe();
     }
 
     async unlockResource(): Promise<void> {
