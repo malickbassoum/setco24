@@ -15,12 +15,14 @@
 
 namespace MaarchCourrier\Tests;
 
+use Exception;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\StreamFactory;
 use Slim\Psr7\Headers;
 use Slim\Psr7\Request;
 use Slim\Psr7\Uri;
 use SrcCore\controllers\AuthenticationController;
+use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
@@ -40,7 +42,7 @@ class CourrierTestCase extends TestCase
         DatabasePDO::reset();
     }
 
-    public function connectAsUser(string $login)
+    public function connectAsUser(string $login): void
     {
         $GLOBALS['login'] = $login;
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
@@ -49,7 +51,7 @@ class CourrierTestCase extends TestCase
         $GLOBALS['token'] = AuthenticationController::getJWT();
     }
 
-    public function changeCustom(string $customId)
+    public function changeCustom(string $customId): void
     {
         $GLOBALS['customId'] = $customId;
     }
@@ -87,10 +89,37 @@ class CourrierTestCase extends TestCase
         return new Request($method, $uri, $h, $cookies, $serverParams, $stream);
     }
 
-    public static function addContentInBody(Request $request, array $body)
+    public static function addContentInBody(Request $request, array $body): Request
     {
         $request = $request->withParsedBody($body);
 
         return $request->withHeader('Content-Type', 'application/json');
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function disableTheNewSignatureBook(): void
+    {
+        $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $GLOBALS['SaveParamNewInternalParaph'] = $config['config']['newInternalParaph'];
+        $config['config']['newInternalParaph'] = false;
+        file_put_contents('config/config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Rollback from {@see disableTheNewSignatureBook()}
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function rollbackTheDisableNewSignatureBook(): void
+    {
+        if (!empty($GLOBALS['SaveParamNewInternalParaph'] ?? null)) {
+            $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+            $config['config']['newInternalParaph'] = $GLOBALS['SaveParamNewInternalParaph'];
+            unset($GLOBALS['SaveParamNewInternalParaph']);
+            file_put_contents('config/config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
     }
 }

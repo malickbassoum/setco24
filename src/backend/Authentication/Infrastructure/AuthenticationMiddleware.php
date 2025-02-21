@@ -53,13 +53,28 @@ class AuthenticationMiddleware implements MiddlewareInterface
     }
 
     /**
-     * @throws Exception
+     * Controls middleware authentication for a given request.
+     *
+     * This method checks if the current route requires authentication. If the route does not require
+     * authentication or the authentication is successful, it returns an empty array.
+     *
+     * If authentication fails or the authenticated user does not have permission to access the route,
+     * the method returns an associative array containing:
+     * - 'code': an HTTP status code (e.g., 401 for authentication failure or 403 for forbidden access),
+     * - 'errors': an error message explaining why access was denied.
+     *
+     * @param ServerRequestInterface $request The incoming request.
+     * @param string $currentHttpMethod The HTTP method of the current request.
+     * @param string $currentRoute The current route being accessed.
+     * @throws Exception If an error occurs during processing.
+     * @return array Returns an empty array if authentication is successful; otherwise, returns an array
+     *               with the HTTP status code and corresponding error message(s).
      */
     public static function middlewareControl(
         ServerRequestInterface $request,
         string $currentHttpMethod,
         string $currentRoute
-    ): ?array {
+    ): array {
         $return = [];
         if (!in_array($currentHttpMethod . $currentRoute, AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)) {
             if (

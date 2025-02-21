@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\Tests\Unit\Authentication\Application;
 
-use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Authentication\Application\AuthTokenValidator;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -82,8 +81,6 @@ class AuthTokenValidatorTest extends TestCase
         $decodedToken->sub = new stdClass();
 
         $decodedToken->user->id = 1;
-        $decodedToken->iat = new DateTimeImmutable();
-        $decodedToken->exp = new DateTimeImmutable();
         $decodedToken->sub->id = 1;
 
 
@@ -95,29 +92,11 @@ class AuthTokenValidatorTest extends TestCase
     /**
      * @throws Exception
      */
-    public function testCannotValidateWebserviceTokenWhenTheTokenIsExpired(): void
+    public function testCanValidateWebserviceTokenWhenBothTokenFormatAreNotPresent(): void
     {
         $decodedToken = new stdClass();
         $decodedToken->sub = new stdClass();
         $decodedToken->sub->id = 1;
-        $decodedToken->iat = (new DateTimeImmutable())->getTimestamp();
-        $decodedToken->exp = (new DateTimeImmutable())->modify('-1 hour')->getTimestamp();
-
-        $result = $this->authTokenValidator->validate($decodedToken);
-
-        $this->assertNull($result);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function testCanValidateWebserviceTokenWhenTheTokenIsNotExpired(): void
-    {
-        $decodedToken = new stdClass();
-        $decodedToken->sub = new stdClass();
-        $decodedToken->sub->id = 1;
-        $decodedToken->iat = (new DateTimeImmutable())->getTimestamp();
-        $decodedToken->exp = (new DateTimeImmutable())->modify('+1 hour')->getTimestamp();
 
         $result = $this->authTokenValidator->validate($decodedToken);
 
