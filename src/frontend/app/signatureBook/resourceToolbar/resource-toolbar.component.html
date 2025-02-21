@@ -87,6 +87,7 @@
             [hideIntegrationActions]="true"
             [isFromInternalParaph]="true"
             (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
+            (attachmentsCreationSb)="attachmentsCreationSb.emit($event)"
     >
     </app-attachments-list>
     <div style="position: sticky;bottom: 0;text-align:right;">

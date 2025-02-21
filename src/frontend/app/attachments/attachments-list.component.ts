@@ -58,6 +58,7 @@ export class AttachmentsListComponent implements OnInit {
 
     @Output() reloadBadgeAttachments = new EventEmitter<string>();
     @Output() afterActionAttachment = new EventEmitter<string | {id: string, attachments: any[]}>();
+    @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
 
     integrationTargets: any[] = [
         {
@@ -265,6 +266,10 @@ export class AttachmentsListComponent implements OnInit {
             filter((data: string) => data === 'success'),
             tap(() => {
                 this.loadAttachments(this.resId);
+                if (this.isFromInternalParaph) {
+                    const attachments: { resId: number, type: string, signable: boolean }[] = this.dialogRef.componentInstance.attachmentDetails;
+                    this.attachmentsCreationSb.emit(attachments)
+                }
                 this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
             }),
             catchError((err: any) => {

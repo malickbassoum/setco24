@@ -30,7 +30,7 @@
             <div class="signatorybook-contents">
                 <div class="signatorybook-content" [class.signatorybook-small-content]="signatureBookService.toolBarActive">
                     <ng-scrollbar class="book-mark" autoHeightDisabled="false">
-                        <app-maarch-sb-tabs *ngIf="!loadingAttachments" position="left" [documents]="attachments"></app-maarch-sb-tabs>
+                        <app-maarch-sb-tabs #maarchSbTabsLeft *ngIf="!loadingAttachments" position="left" [documents]="attachments"></app-maarch-sb-tabs>
                     </ng-scrollbar>
                     <div class="book-content" *ngIf="!loadingAttachments">
                         <app-resource-toolbar
@@ -40,6 +40,7 @@
                                 [basketId]="basketId"
                                 [userId]="userId"
                                 (refreshVisaWorkflow)="onRefreshVisaWorkflow()"
+                                (attachmentsCreationSb)="refreshAttachments($event)"
                         ></app-resource-toolbar>
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"

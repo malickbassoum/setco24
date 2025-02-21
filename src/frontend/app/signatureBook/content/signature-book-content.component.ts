@@ -98,7 +98,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     async initDocument(): Promise<void> {
         this.loading = true;
         this.subscriptionDocument?.unsubscribe();
-        
+
         if (this.position === 'right' && this.signatureBookService.selectedDocToSign.index !== null) {
             await this.initDocToSign();
         } else if (this.position === 'left' && this.signatureBookService.selectedAttachment.index !== null) {

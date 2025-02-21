@@ -13,8 +13,6 @@ import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
-import { ActionsService } from '@appRoot/actions/actions.service';
-
 @Component({
     templateUrl: 'attachment-create.component.html',
     styleUrls: [
@@ -73,8 +71,7 @@ export class AttachmentCreateComponent implements OnInit {
         private sortPipe: SortPipe,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        private contactService: ContactService,
-        private actionsService: ActionsService
+        private contactService: ContactService
     ) {
     }
 
@@ -317,16 +314,20 @@ export class AttachmentCreateComponent implements OnInit {
                         await this.generateMailling(resId);
                     }
 
+                    for (const attachment of this.attachmentDetails.filter((attachment: { signable: boolean }) => !attachment.signable)) {
+                        this.http.put('../rest/attachments/' + attachment.resId + '/inSignatureBook', {}).pipe(
+                            tap(() => {
+                            }),
+                            catchError((err: any) => {
+                                this.notify.handleSoftErrors(err.error.errors);
+                                return of(false);
+                            })
+                        ).subscribe();
+                    }
+
                     this.sendingData = false;
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
-
-                    if (this.attachmentDetails.length > 0) {
-                        this.actionsService.emitActionWithData({
-                            id: 'attachmentsCreation',
-                            data: this.attachmentDetails,
-                        });
-                    }
 
                 } else {
                     this.sendingData = false;
