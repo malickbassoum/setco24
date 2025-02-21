@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Create And Update Group In Signatory Group Factory
+ * @brief Create API Token Factory
  * @author dev@maarch.org
  */
 
