@@ -40,7 +40,7 @@ class NoteEntityModel
     /**
      * @throws Exception
      */
-    public static function create(array $aArgs): true
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['note_id', 'item_id']);
         ValidatorModel::intVal($aArgs, ['note_id']);
@@ -60,7 +60,7 @@ class NoteEntityModel
     /**
      * @throws Exception
      */
-    public static function delete(array $args): true
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

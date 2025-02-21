@@ -110,7 +110,7 @@ abstract class ShippingTemplateModelAbstract
     /**
      * @throws Exception
      */
-    public static function update(array $args): true
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'postSet', 'where', 'data']);
@@ -129,7 +129,7 @@ abstract class ShippingTemplateModelAbstract
     /**
      * @throws Exception
      */
-    public static function delete(array $aArgs): true
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::intVal($aArgs, ['id']);

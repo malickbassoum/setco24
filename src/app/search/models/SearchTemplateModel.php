@@ -68,7 +68,7 @@ class SearchTemplateModel
     /**
      * @throws Exception
      */
-    public static function update(array $aArgs): true
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
@@ -86,7 +86,7 @@ class SearchTemplateModel
     /**
      * @throws Exception
      */
-    public static function delete(array $args): true
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);
