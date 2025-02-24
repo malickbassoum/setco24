@@ -301,8 +301,8 @@ class CollaboraOnlineController
         }
 
         $extension = pathinfo($document['filename'], PATHINFO_EXTENSION);
-        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['wopiKey']}
-        .{$extension}";
+        $wopiKey = $tokenCheckResult['wopiKey'];
+        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$wopiKey}.{$extension}";
         $tmpPath = CoreConfigModel::getTmpPath();
         $pathToDocument = $tmpPath . $filename;
 
