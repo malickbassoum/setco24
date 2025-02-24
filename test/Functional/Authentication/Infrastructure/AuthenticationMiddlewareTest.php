@@ -49,11 +49,15 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
             $response->getBody()->write('Success');
             return $response;
         });
+        $this->slimApp->get('/home', function ($request, $response, $args) {
+            $response->getBody()->write('Success');
+            return $response;
+        });
     }
 
     public function testRouteWithoutAuthReturnsUnauthorized(): void
     {
-        $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/home');
         $response = $this->slimApp->handle($request);
 
         $this->assertEquals(
