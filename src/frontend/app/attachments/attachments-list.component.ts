@@ -124,7 +124,7 @@ export class AttachmentsListComponent implements OnInit {
         this.currentIntegrationTarget = this.isModal ? 'inSignatureBook' : 'all';
         this.route.params.subscribe(async (param: any) => {
             if (this.resId !== null) {
-                this.http.get(`../rest/resources/${this.resId}/attachments`).pipe(
+                this.http.get(`../rest/resources/${this.resId}/attachments` + '?groupId=' + param['groupId'] + '&basketId=' + param['basketId']).pipe(
                     tap((data: any) => {
                         this.mailevaEnabled = data.mailevaEnabled;
                         this.attachments = data.attachments;

@@ -587,10 +587,14 @@ class AttachmentController
             unset($attachments[$key]['format']);
 
             $attachments[$key]['canUpdate'] = AttachmentController::canUpdateAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
             $attachments[$key]['canDelete'] = AttachmentController::canDeleteAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
 
             if (!empty($attachment['template_id'])) {
