@@ -57,18 +57,8 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
 
     public function testRouteWithoutAuthReturnsUnauthorized(): void
     {
-        var_dump('testRouteWithoutAuthReturnsUnauthorized', $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
-
-        $holdAuthUser = $_SERVER['PHP_AUTH_USER'];
-        $holdAuthPass = $_SERVER['PHP_AUTH_PW'];
-        unset($_SERVER['PHP_AUTH_USER']);
-        unset($_SERVER['PHP_AUTH_PW']);
-
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/home');
         $response = $this->slimApp->handle($request);
-
-        $_SERVER['PHP_AUTH_USER'] = $holdAuthUser;
-        $_SERVER['PHP_AUTH_PW'] =$holdAuthPass;
 
         $this->assertEquals(
             401,
@@ -82,16 +72,12 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testRouteWithValidAuthBasicReturnsSuccess(): void
     {
-        $_SERVER['PHP_AUTH_USER'] = 'superadmin';
-        $_SERVER['PHP_AUTH_PW'] = 'superadmin';
-
-        var_dump('testRouteWithValidAuthBasicReturnsSuccess', $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
+        $this->setTmpPhpAuth('superadmin', 'superadmin');
 
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
         $response = $this->slimApp->handle($request);
 
-        unset($_SERVER['PHP_AUTH_USER']);
-        unset($_SERVER['PHP_AUTH_PW']);
+        $this->rollbackTmpPhpAuth('superadmin');
 
         $this->assertEquals(
             200,
@@ -217,6 +203,8 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
                 $_SERVER['PHP_AUTH_USER'] = $_SERVER['HOLD_PHP_AUTH_USER'];
                 $_SERVER['PHP_AUTH_PW'] = $_SERVER['HOLD_PHP_AUTH_PW'];
                 unset($_SERVER['HOLD_PHP_AUTH_USER'], $_SERVER['HOLD_PHP_AUTH_PW']);
+            } else {
+                unset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
             }
         }
     }
