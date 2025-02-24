@@ -112,10 +112,13 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
         $routes = AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION;
 
         foreach ($routes as $methodeAndRoute) {
+            $parts = explode('/', $methodeAndRoute);
+            $currentMethod = array_shift($parts); // removes the first element and returns it
+            $currentRoute = '/' . implode('/', $parts);
             $return[$methodeAndRoute] = [
                 'input' => [
-                    'currentMethod' => explode('/', $methodeAndRoute)[0],
-                    'currentRoute'  => '/' . explode('/', $methodeAndRoute)[1]
+                    'currentMethod' => $currentMethod,
+                    'currentRoute'  => $currentRoute
                 ]
             ];
         }
