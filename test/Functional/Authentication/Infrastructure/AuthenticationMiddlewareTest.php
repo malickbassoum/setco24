@@ -18,14 +18,94 @@ use Exception;
 use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Psr\Http\Message\ServerRequestInterface;
+use Slim\App;
+use Slim\Factory\AppFactory;
+use Slim\Psr7\Factory\ServerRequestFactory;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\http\Response;
+use SrcCore\http\ResponseFactory;
 use SrcCore\models\DatabaseModel;
 use User\controllers\UserController;
 use User\models\UserModel;
 
 class AuthenticationMiddlewareTest extends CourrierTestCase
 {
+    private App $slimApp;
+
+    protected function setUp(): void
+    {
+        // Instantiate your custom response factory and create the Slim app.
+        $responseFactory = new ResponseFactory();
+        $this->slimApp = AppFactory::create($responseFactory);
+
+        // Add your custom AuthenticationMiddleware.
+        $this->slimApp->add(new AuthenticationMiddleware());
+
+        // Add the routing middleware to enable route matching.
+        $this->slimApp->addRoutingMiddleware();
+
+        // Define a simple route that will be protected by the middleware.
+        $this->slimApp->get('/test', function ($request, $response, $args) {
+            $response->getBody()->write('Success');
+            return $response;
+        });
+    }
+
+    public function testRouteWithoutAuthReturnsUnauthorized(): void
+    {
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
+        $response = $this->slimApp->handle($request);
+
+        $this->assertEquals(
+            401,
+            $response->getStatusCode(),
+            'Accessing the protected route without a valid authentication should return 401.'
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testRouteWithValidAuthBasicReturnsSuccess(): void
+    {
+        $_SERVER['PHP_AUTH_USER'] = 'superadmin';
+        $_SERVER['PHP_AUTH_PW'] = 'superadmin';
+
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
+        $response = $this->slimApp->handle($request);
+
+        unset($_SERVER['PHP_AUTH_USER']);
+        unset($_SERVER['PHP_AUTH_PW']);
+
+        $this->assertEquals(
+            200,
+            $response->getStatusCode(),
+            'A valid authentication should allow access to the protected route.'
+        );
+        $body = (string)$response->getBody();
+        $this->assertEquals('Success', $body, 'The route should return the expected response body.');
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testRouteWithValidAuthTokenReturnsSuccess(): void
+    {
+        $adminToken = AuthenticationController::getJWT();
+
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/test')
+            ->withHeader('Authorization', "Bearer $adminToken");
+        $response = $this->slimApp->handle($request);
+
+        $this->assertEquals(
+            200,
+            $response->getStatusCode(),
+            'A valid authentication should allow access to the protected route.'
+        );
+        $body = (string)$response->getBody();
+        $this->assertEquals('Success', $body, 'The route should return the expected response body.');
+    }
+
     public function apiRouteProvider(): array
     {
         $return = [];
