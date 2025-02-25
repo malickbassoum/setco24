@@ -1530,7 +1530,7 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        if (isset($args['basketId']) || $args['basketId'] != 'null' || $args['basketId'] != '') {
+        if (!empty($args['basketId']) && $args['basketId'] != 'null') {
             $errors = ResourceListController::listControl(
                 [
                     'groupId'       => $args['groupId'],
