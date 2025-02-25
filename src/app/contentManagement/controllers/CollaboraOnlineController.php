@@ -94,10 +94,10 @@ class CollaboraOnlineController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) .
             $document['filename'];
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found on docserver']);
@@ -608,9 +608,9 @@ class CollaboraOnlineController
         CoreController::setGlobals(['userId' => $jwt->userId]);
 
         return [
-            'type'   => $jwt->type,
-            'resId'  => $jwt->resId,
-            'format' => $jwt->format,
+            'type'    => $jwt->type,
+            'resId'   => $jwt->resId,
+            'format'  => $jwt->format,
             'data'    => json_decode($jwt->data, true),
             'wopiKey' => $jwt->wopiKey,
         ];
@@ -698,6 +698,7 @@ class CollaboraOnlineController
                 'data'   => [$args['id'], 'SIGN', $document['version']],
                 'limit'  => 1
             ]);
+
             if (!empty($convertedDocument[0])) {
                 return ['code' => 400, 'errors' => 'Document was signed : it cannot be edited'];
             }
@@ -765,6 +766,7 @@ class CollaboraOnlineController
                 $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
                     $args['id']
                 );
+
                 if (!empty($notAnnotatedAttachment)) {
                     $document['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
                     $document['path'] = $notAnnotatedAttachment->getDocument()->getPath();

@@ -28,6 +28,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     @Input() hideCloseEditor: boolean = false;
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -275,8 +276,16 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     }
 
     getConfiguration() {
+        let queryParam = '';
+        if (
+            this.params.objectType === 'attachmentModification' ||
+            this.params.objectType === 'resourceModification'
+        ) {
+            queryParam = '?unannotatedVersion=' + this.unannotatedVersion;
+        }
+
         return new Promise((resolve) => {
-            this.http.post('../rest/collaboraOnline/configuration', {
+            this.http.post('../rest/collaboraOnline/configuration' + queryParam, {
                 resId: this.params.objectId,
                 type: this.params.objectType,
                 format: this.file.format,
