@@ -17,13 +17,15 @@ declare(strict_types=1);
 namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
-use Exception;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
-use MaarchCourrier\Tests\Unit\User\Mock\UserMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Application\Action\ApiToken\CreateApiTokenAction;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
+use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
+use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
+use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
 use PHPUnit\Framework\TestCase;
 
 class CreateApiTokenActionTest extends TestCase
@@ -31,50 +33,43 @@ class CreateApiTokenActionTest extends TestCase
     private ApiTokenRepositoryMock $apiTokenRepository;
     private UserRepositoryMock $userRepository;
     private CreateApiTokenAction $createApiTokenAction;
-    private ApiTokenMock $token;
 
     protected function setUp(): void
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
         $this->createApiTokenAction = new CreateApiTokenAction($this->apiTokenRepository, $this->userRepository);
-        
-        $this->user = new UserMock();
-        $this->token = new ApiTokenMock();
-        
     }
 
-    public function testItShouldThrowExceptionWhenUserNotFound(): void
+    public function testItShouldThrowProblemWhenUserNotFound(): void
     {
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('User not found');
+        $this->expectException(UserDoesNotExistProblem::class);
 
         $this->createApiTokenAction->execute(0, new DateTimeImmutable('+1 day'));
     }
 
-    public function testItShouldThrowExceptionWhenExpirationDateIsInPast(): void
+    public function testItShouldThrowProblemWhenExpirationDateIsInPast(): void
     {
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Expiration date must be in the future');
+        $this->expectException(ExpirationDateMustBeInTheFutureProblem::class);
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('-1 day'));
     }
 
-    public function testItShouldThrowExceptionWhenExpirationDateExceedsOneYear(): void
+    public function testItShouldThrowProblemWhenExpirationDateExceedsOneYear(): void
     {
-        $this->expectException(Exception::class);
+        $this->expectException(TokenExpirationDateExceedProblem::class);
         $this->expectExceptionMessage('Token expiration date cannot exceed 1 year');
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+2 years'));
     }
 
-    public function testItShouldThrowExceptionWhenUserHasValidToken(): void
+    public function testItShouldThrowProblemWhenUserHasValidToken(): void
     {
+        $this->token = new ApiTokenMock();
         $this->token->isExpired = false;
         $this->apiTokenRepository->token = $this->token;
 
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('User already has a valid token');
+        $this->expectException(UserHaveAlreadyTokenProblem::class);
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
     }

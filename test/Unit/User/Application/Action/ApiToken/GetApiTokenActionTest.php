@@ -16,13 +16,13 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 
-use Exception;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
-use MaarchCourrier\Tests\Unit\User\Mock\UserMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\User\Application\Action\ApiToken\GetApiTokenAction;
+use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 
 class GetApiTokenActionTest extends CourrierTestCase
 {
@@ -40,29 +40,26 @@ class GetApiTokenActionTest extends CourrierTestCase
         );
     }
 
-    public function testExecuteThrowsExceptionWhenUserDoesNotExist(): void
+    public function testExecuteThrowsProblemWhenUserDoesNotExist(): void
     {
         $this->userRepository->user = null;
 
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('No token found for this user');
+        $this->expectException(UserDoesNotExistProblem::class);
 
-        $this->getApiTokenAction->execute(1);
+        $this->getApiTokenAction->execute(0);
     }
 
-    public function testExecuteThrowsExceptionWhenUserHasNoToken(): void
+    public function testExecuteThrowsProblemWhenUserHasNoToken(): void
     {
         $this->apiTokenRepository->token = null;
 
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('No token found for this user');
+        $this->expectException(UserTokenNotFoundProblem::class);
 
         $this->getApiTokenAction->execute(1);
     }
 
     public function testExecuteReturnsApiTokenSuccessfully(): void
     {
-        $this->userRepository->user = new UserMock();
         $this->apiTokenRepository->token = new ApiTokenMock();
 
         $result = $this->getApiTokenAction->execute(1);

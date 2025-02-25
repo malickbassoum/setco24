@@ -16,10 +16,11 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\User\Application\Action\ApiToken;
 
-use Exception;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
+use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 
 class GetApiTokenAction
 {
@@ -29,19 +30,21 @@ class GetApiTokenAction
     ) {
     }
 
+
     /**
-     * @throws Exception
+     * @throws UserDoesNotExistProblem
+     * @throws UserTokenNotFoundProblem
      */
     public function execute(int $userId): ApiTokenInterface
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
-            throw new Exception('User not found');
+            throw new UserDoesNotExistProblem($userId);
         }
 
         $token = $this->apiTokenRepository->getByUser($user);
         if ($token === null) {
-            throw new Exception('No token found for this user');
+            throw new UserTokenNotFoundProblem($userId);
         }
 
         return $token;

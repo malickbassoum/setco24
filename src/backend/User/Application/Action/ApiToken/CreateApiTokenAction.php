@@ -17,10 +17,13 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
-use Exception;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
+use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
+use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
 
 class CreateApiTokenAction
 {
@@ -30,28 +33,32 @@ class CreateApiTokenAction
     ) {
     }
 
+
     /**
-     * @throws Exception
+     * @throws UserDoesNotExistProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws UserHaveAlreadyTokenProblem
+     * @throws TokenExpirationDateExceedProblem
      */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
-            throw new Exception('User not found');
+            throw new UserDoesNotExistProblem($userId);
         }
 
         if ($expirationDate < new DateTimeImmutable()) {
-            throw new Exception('Expiration date must be in the future');
+            throw new ExpirationDateMustBeInTheFutureProblem();
         }
 
         $maxDate = new DateTimeImmutable('+1 year');
         if ($expirationDate > $maxDate) {
-            throw new Exception('Token expiration date cannot exceed 1 year');
+            throw new TokenExpirationDateExceedProblem();
         }
 
         $existingToken = $this->apiTokenRepository->getByUser($user);
         if ($existingToken !== null && !$existingToken->isExpired()) {
-            throw new Exception('User already has a valid token');
+            throw new UserHaveAlreadyTokenProblem();
         }
 
         $token = new ApiToken();
