@@ -210,8 +210,16 @@ class AttachmentController
             }
         }
 
-        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment(['attachment' => $attachment]);
-        $attachment['canDelete'] = AttachmentController::canDeleteAttachment(['attachment' => $attachment]);
+        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
+        $attachment['canDelete'] = AttachmentController::canDeleteAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
 
 
         if (!empty($attachment['template_id'])) {
