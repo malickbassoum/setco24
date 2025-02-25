@@ -1530,14 +1530,17 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        if (isset($args['basketId']) || $args['basketId'] != 'null' || $args['basketId'] != '') {
+            $errors = ResourceListController::listControl(
+                [
+                    'groupId'       => $args['groupId'],
+                    'userId'        => $args['userId'],
+                    'basketId'      => $args['basketId'],
+                    'currentUserId' => $GLOBALS['id']
+                ]
+            );
+        }
+
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1548,7 +1551,6 @@ class PreProcessActionController
         }
 
         $templateRepository = new TemplateRepository();
-
 
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
