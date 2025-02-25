@@ -89,11 +89,11 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
         $currentGroupBasket = $this->groupBasketRepository->getGroupBasket($groupId, $basketId);
         if (!empty($currentGroupBasket) && !empty($currentGroupBasket->getListEventData())) {
             $listEventData = $currentGroupBasket->getListEventData();
-            if ($listEventData['canUpdateDocuments']) {
+            if (!empty($listEventData['canUpdateDocuments'])) {
                 $privileges['canUpdateRemoveDocumentInSignatureBook'] = true;
             }
 
-            if ($listEventData['canAddAttachments']) {
+            if (!empty($listEventData['canAddAttachments'])) {
                 $privileges['canAddDocumentInSignatureBook'] = true;
             }
         }
