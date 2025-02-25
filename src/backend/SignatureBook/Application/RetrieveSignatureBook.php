@@ -60,7 +60,7 @@ class RetrieveSignatureBook
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function getSignatureBook(int $resId): SignatureBook
+    public function getSignatureBook(int $resId, int $groupId, int $basketId): SignatureBook
     {
         $resource = $this->mainResourceRepository->getMainResourceByResId($resId);
         if ($resource === null) {
@@ -79,10 +79,10 @@ class RetrieveSignatureBook
         }
 
         // TODO: Refactor how we fetch the signature book privileges
-        $canAddAttachments = $this->signatureBookRepository
-            ->canAddAttachmentsInSignatureBook($resource, $currentUser);
-        $canUpdateDocuments = $this->signatureBookRepository
-            ->canUpdateResourcesInSignatureBook($resource, $currentUser);
+        $basketPrivileges = $this->signatureBookRepository->retrieveSignatureBookPrivileges($groupId, $basketId);
+
+        $canAddAttachments = $basketPrivileges['canAddDocumentInSignatureBook'];
+        $canUpdateDocuments = $basketPrivileges['canUpdateRemoveDocumentInSignatureBook'];
 
         $resourcesToSign = [];
         $resourcesAttached = [];
