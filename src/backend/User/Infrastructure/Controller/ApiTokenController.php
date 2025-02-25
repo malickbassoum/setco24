@@ -44,7 +44,6 @@ class ApiTokenController
         $token = $createApiTokenAction->execute($args['id'], $expirationDate);
 
         return $response->withJson(['token' => $token->toArray()]);
-
     }
 
     public function getToken(Request $request, Response $response, array $args = []): Response
@@ -81,7 +80,6 @@ class ApiTokenController
         $revokeApiTokenAction->execute($args['id']);
 
         return $response->withStatus(204);
-
     }
 
     public function updateLastUse(Request $request, Response $response, array $args = []): Response
@@ -94,6 +92,5 @@ class ApiTokenController
 
         $token = $updateLastUseAction->execute($args['id']);
         return $response->withJson(['token' => $token->toArray()]);
-
     }
 }
