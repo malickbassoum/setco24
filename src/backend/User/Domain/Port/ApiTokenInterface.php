@@ -21,4 +21,5 @@ interface ApiTokenInterface
     public function setLastUsedDate(?DateTimeImmutable $lastUsedDate): ApiTokenInterface;
     public function isExpired(): bool;
     public function toArray(): array;
+
 } 
