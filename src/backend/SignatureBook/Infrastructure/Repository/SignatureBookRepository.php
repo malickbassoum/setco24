@@ -80,7 +80,8 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
      * @return array
      * @throws Exception
      */
-    public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array {
+    public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array
+    {
         $privileges = [
             'canAddDocumentInSignatureBook'          => false,
             'canUpdateRemoveDocumentInSignatureBook' => false

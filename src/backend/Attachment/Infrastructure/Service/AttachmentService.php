@@ -46,7 +46,8 @@ class AttachmentService implements AttachmentServiceInterface
         } elseif (
             $this->privilegeChecker->hasPrivilege($currentUser, new UpdateAttachmentsExceptInVisaWorkflowPrivilege()) ||
             $this->privilegeChecker->hasPrivilege(
-                $currentUser, new UpdateDeleteAttachmentsExceptInVisaWorkflowPrivilege()
+                $currentUser,
+                new UpdateDeleteAttachmentsExceptInVisaWorkflowPrivilege()
             )
         ) {
             $hasActiveWorkflow = $this->visaWorkflowRepository->isWorkflowActiveByMainResource(
@@ -78,7 +79,8 @@ class AttachmentService implements AttachmentServiceInterface
             $canDelete = true;
         } elseif (
             $this->privilegeChecker->hasPrivilege(
-                $currentUser, new UpdateDeleteAttachmentsExceptInVisaWorkflowPrivilege()
+                $currentUser,
+                new UpdateDeleteAttachmentsExceptInVisaWorkflowPrivilege()
             )
         ) {
             $hasActiveWorkflow = $this->visaWorkflowRepository->isWorkflowActiveByMainResource(
