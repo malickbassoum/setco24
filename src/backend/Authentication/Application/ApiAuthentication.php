@@ -60,14 +60,6 @@ class ApiAuthentication
         $this->serverVariables = $this->environment->getServerVariables();
         $this->isBasicAuthAllowed = $this->canUseBasicAuth();
 
-        var_dump(
-            'ApiAuthentication::execute',
-            $this->serverVariables['PHP_AUTH_USER'],
-            $this->serverVariables['PHP_AUTH_PW'],
-            $this->isBasicAuthAllowed,
-            $authorizationHeaders
-        );
-
         if (
             !empty($this->serverVariables['PHP_AUTH_USER']) &&
             !empty($this->serverVariables['PHP_AUTH_PW']) &&

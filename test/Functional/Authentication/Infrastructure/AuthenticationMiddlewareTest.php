@@ -70,10 +70,6 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
             $response->getBody()->write('Success');
             return $response;
         });
-        $this->slimApp->get('/home', function ($request, $response, $args) {
-            $response->getBody()->write('Success');
-            return $response;
-        });
     }
 
     protected function tearDown(): void
@@ -83,9 +79,7 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
 
     public function testRouteWithoutAuthReturnsUnauthorized(): void
     {
-        var_dump('testRouteWithoutAuthReturnsUnauthorized');
-
-        $request = (new ServerRequestFactory())->createServerRequest('GET', '/home');
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
         $response = $this->slimApp->handle($request);
 
         $this->assertEquals(
@@ -100,13 +94,11 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testRouteWithValidAuthBasicReturnsSuccess(): void
     {
-        var_dump('testRouteWithValidAuthBasicReturnsSuccess');
-        $this->setTmpPhpAuth('superadmin', 'superadmin');
+        $_SERVER['PHP_AUTH_USER'] = 'superadmin';
+        $_SERVER['PHP_AUTH_PW'] = 'superadmin';
 
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
         $response = $this->slimApp->handle($request);
-
-        //$this->rollbackTmpPhpAuth('superadmin');
 
         $this->assertEquals(
             200,
@@ -122,7 +114,6 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testRouteWithValidAuthTokenReturnsSuccess(): void
     {
-        var_dump('testRouteWithValidAuthTokenReturnsSuccess');
         $adminToken = AuthenticationController::getJWT();
 
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/test')
@@ -211,36 +202,6 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
         $this->assertEmpty($result, 'Expected an empty array when installer access is allowed.');
     }
 
-    private function setTmpPhpAuth(string $login, string $password): void
-    {
-        if (!empty($login)) {
-            /*
-            if (isset($_SERVER['PHP_AUTH_USER'])) {
-                $_SERVER['HOLD_PHP_AUTH_USER'] = $_SERVER['PHP_AUTH_USER'];
-                $_SERVER['HOLD_PHP_AUTH_PW'] = $_SERVER['PHP_AUTH_PW'];
-            }
-            */
-            $_SERVER['PHP_AUTH_USER'] = $login;
-            $_SERVER['PHP_AUTH_PW'] = $password;
-        }
-    }
-
-    private function rollbackTmpPhpAuth(string $login): void
-    {
-        if (!empty($login)) {
-            if (
-                $login == $_SERVER['PHP_AUTH_USER'] &&
-                isset($_SERVER['PHP_AUTH_USER'], $_SERVER['HOLD_PHP_AUTH_USER'])
-            ) {
-                $_SERVER['PHP_AUTH_USER'] = $_SERVER['HOLD_PHP_AUTH_USER'];
-                $_SERVER['PHP_AUTH_PW'] = $_SERVER['HOLD_PHP_AUTH_PW'];
-                unset($_SERVER['HOLD_PHP_AUTH_USER'], $_SERVER['HOLD_PHP_AUTH_PW']);
-            } else {
-                unset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
-            }
-        }
-    }
-
     /**
      * Test that authentication failure returns a 401 response.
      *
@@ -248,7 +209,8 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testAuthenticationFailure(): void
     {
-        $this->setTmpPhpAuth('testsuperadmin', 'superadmin');
+        $_SERVER['PHP_AUTH_USER'] = 'testsuperadmin';
+        $_SERVER['PHP_AUTH_PW'] = 'superadmin';
 
         $request = $this->createMock(ServerRequestInterface::class);
         $request->method('getHeader')
@@ -256,7 +218,6 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
             ->willReturn(['Bearer token']);
 
         $result = AuthenticationMiddleware::middlewareControl($request, 'GET', '/home');
-        //$this->rollbackTmpPhpAuth('testsuperadmin');
 
         $this->assertEquals(401, $result['code'], 'Expected a 401 error code when authentication fails.');
         $this->assertEquals(
@@ -335,13 +296,11 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
     public function testRouteForbidden(): void
     {
         $testUserId = $this->createTmpRestUser();
-        $this->setTmpPhpAuth('auth_middle', 'my_password_does_not_matter');
+        $_SERVER['PHP_AUTH_USER'] = 'auth_middle';
+        $_SERVER['PHP_AUTH_PW'] = 'my_password_does_not_matter';
 
         $request = $this->createMock(ServerRequestInterface::class);
-
         $result = AuthenticationMiddleware::middlewareControl($request, 'GET', '/home');
-        //$this->rollbackTmpPhpAuth('auth_middle');
-        //$this->connectAsUser('superadmin');
         $this->deleteUser($testUserId);
 
         $this->assertEquals(403, $result['code'], 'Expected a 403 error code for forbidden access.');
@@ -359,7 +318,8 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testSuccessfulBasicAuthentication(): void
     {
-        $this->setTmpPhpAuth('superadmin', 'superadmin');
+        $_SERVER['PHP_AUTH_USER'] = 'superadmin';
+        $_SERVER['PHP_AUTH_PW'] = 'superadmin';
 
         $request = $this->createMock(ServerRequestInterface::class);
         $result = AuthenticationMiddleware::middlewareControl($request, 'GET', '/home');

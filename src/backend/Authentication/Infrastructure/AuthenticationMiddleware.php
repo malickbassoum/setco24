@@ -76,21 +76,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
         string $currentRoute
     ): array {
         $return = [];
-
-        var_dump(
-            'AuthenticationMiddleware::middlewareControl',
-            $currentHttpMethod,
-            $currentRoute,
-            !in_array($currentHttpMethod . $currentRoute, AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)
-        );
-
         if (!in_array($currentHttpMethod . $currentRoute, AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)) {
-            var_dump(
-                'canAccessInstallerWithoutAuthentication ?',
-                !AuthenticationController::canAccessInstallerWithoutAuthentication([
-                    'route' => $currentHttpMethod . $currentRoute
-                ])
-            );
             if (
                 !AuthenticationController::canAccessInstallerWithoutAuthentication([
                     'route' => $currentHttpMethod . $currentRoute
@@ -103,11 +89,6 @@ class AuthenticationMiddleware implements MiddlewareInterface
                     new AuthenticateService(),
                     new TokenService()
                 ))->execute($authorizationHeaders);
-
-                var_dump(
-                    'AuthenticationMiddleware::middlewareControl -> ApiAuthentication -> user',
-                    $user
-                );
 
                 if (!empty($user)) {
                     CoreController::setGlobals(['userId' => $user->getId()]);
