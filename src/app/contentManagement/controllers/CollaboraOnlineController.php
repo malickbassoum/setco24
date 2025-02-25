@@ -416,6 +416,7 @@ class CollaboraOnlineController
         }
 
         $body = $request->getParsedBody();
+
         if (!Validator::notEmpty()->intVal()->validate($body['resId'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resId is empty or not an integer']);
         }
@@ -439,7 +440,8 @@ class CollaboraOnlineController
             'id'     => $body['resId'],
             'type'   => $body['type'],
             'format' => $body['format'],
-            'path'   => $body['path'] ?? ''
+            'path'   => $body['path'] ?? '',
+            'getUnannotatedVersion' => $body['unannotatedVersion']
         ]);
 
         if (!empty($document['errors'])) {

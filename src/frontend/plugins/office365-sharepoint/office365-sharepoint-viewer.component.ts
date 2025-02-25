@@ -148,20 +148,13 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
 
     sendDocument() {
         return new Promise((resolve) => {
-            let queryParam = '';
-            if (
-                this.params.objectType === 'attachmentModification' ||
-                this.params.objectType === 'resourceModification'
-            ) {
-                queryParam = '?unannotatedVersion=' + this.unannotatedVersion;
-            }
-
-            this.http.post('../rest/office365' + queryParam, {
+            this.http.post('../rest/office365', {
                 resId: this.params.objectId,
                 type: this.params.objectType,
                 format: this.file.format,
                 path: this.params.objectPath,
                 data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion,
                 encodedContent: this.params.content
             }).pipe(
                 tap((data: any) => {

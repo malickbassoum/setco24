@@ -276,21 +276,14 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     }
 
     getConfiguration() {
-        let queryParam = '';
-        if (
-            this.params.objectType === 'attachmentModification' ||
-            this.params.objectType === 'resourceModification'
-        ) {
-            queryParam = '?unannotatedVersion=' + this.unannotatedVersion;
-        }
-
         return new Promise((resolve) => {
-            this.http.post('../rest/collaboraOnline/configuration' + queryParam, {
+            this.http.post('../rest/collaboraOnline/configuration', {
                 resId: this.params.objectId,
                 type: this.params.objectType,
                 format: this.file.format,
                 path: this.params.objectPath,
                 data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion,
                 lang: this.translate.instant('lang.langISO')
             }).pipe(
                 tap((data: any) => {
