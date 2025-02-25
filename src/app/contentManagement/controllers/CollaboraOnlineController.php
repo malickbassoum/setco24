@@ -94,10 +94,10 @@ class CollaboraOnlineController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $document['path']
-            ) .
+            '#',
+            DIRECTORY_SEPARATOR,
+            $document['path']
+        ) .
             $document['filename'];
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found on docserver']);
