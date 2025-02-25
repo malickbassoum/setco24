@@ -24,6 +24,8 @@ class EnvironmentMock implements EnvironmentInterface
     public array $pluginsLicense = [
         'MAARCH_PLUGINS_TEST_LICENSE' => 'Hello World!'
     ];
+    public string $loggingMethod = 'standard';
+    public array $serverVariables = [];
 
     public function isDebug(): bool
     {
@@ -51,5 +53,25 @@ class EnvironmentMock implements EnvironmentInterface
     public function getPluginsLicense(): array
     {
         return $this->pluginsLicense;
+    }
+
+    public function getServerVariables(): array
+    {
+        return $this->serverVariables;
+    }
+
+    public function getGlobalVariables(): array
+    {
+        return $GLOBALS;
+    }
+
+    public function setGlobalVariable(string $key, string $value): void
+    {
+        $GLOBALS[$key] = $value;
+    }
+
+    public function getLoggingMethod(): string
+    {
+        return $this->loggingMethod;
     }
 }

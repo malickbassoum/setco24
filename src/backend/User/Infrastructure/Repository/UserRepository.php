@@ -25,6 +25,24 @@ use User\models\UserModel;
 class UserRepository implements UserRepositoryInterface
 {
     /**
+     * @throws Exception
+     */
+    public function getByLogin(string $login): ?UserInterface
+    {
+        if (empty($login)) {
+            return null;
+        }
+
+        $user = UserModel::getByLogin(['select' => ['*'], 'login' => $login]);
+
+        if (empty($user)) {
+            return null;
+        }
+
+        return User::createFromArray($user);
+    }
+
+    /**
      * @param int $userId
      * @return ?UserInterface
      * @throws Exception
@@ -45,7 +63,8 @@ class UserRepository implements UserRepositoryInterface
                 'mail',
                 'phone',
                 'external_id',
-                'signature_substitutes'
+                'signature_substitutes',
+                'mode'
             ]
         ]);
 
