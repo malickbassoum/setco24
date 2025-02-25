@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Attachment\Infrastructure\Service\AttachmentService;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Authorization\Infrastructure\MainResourcePerimeterCheckerService;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
@@ -64,15 +65,26 @@ class RetrieveSignatureBookController
         $groupRepository = new GroupRepository();
         $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
 
+        $currentUserInformations = new CurrentUserInformations();
+        $privilegeChecker = new PrivilegeChecker();
+        $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
+
+        $attachmentService = new AttachmentService(
+            $currentUserInformations,
+            $privilegeChecker,
+            $visaWorkflowRepository
+        );
+
         $retrieve = new RetrieveSignatureBook(
             $mainResourceRepository,
-            new CurrentUserInformations(),
+            $currentUserInformations,
             new MainResourcePerimeterCheckerService(),
             new SignatureBookRepository($groupBasketRepository),
             new ConvertPdfService(),
             new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
-            new PrivilegeChecker(),
-            new VisaWorkflowRepository(new UserRepository())
+            $privilegeChecker,
+            $visaWorkflowRepository,
+            $attachmentService
         );
 
         $signatureBook = $retrieve->getSignatureBook($args['resId'], $args['groupId'], $args['basketId']);

@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Application;
 
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentServiceInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourcePerimeterCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
@@ -32,14 +33,15 @@ use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 class RetrieveSignatureBook
 {
     /**
-     * @param MainResourceRepositoryInterface $mainResourceRepository
-     * @param CurrentUserInterface $currentUser
-     * @param MainResourcePerimeterCheckerInterface $mainResourceAccessControl
-     * @param SignatureBookRepositoryInterface $signatureBookRepository
-     * @param ConvertPdfServiceInterface $convertPdfService
-     * @param AttachmentRepositoryInterface $attachmentRepository
-     * @param PrivilegeCheckerInterface $privilegeChecker
-     * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
+     * @param  MainResourceRepositoryInterface  $mainResourceRepository
+     * @param  CurrentUserInterface  $currentUser
+     * @param  MainResourcePerimeterCheckerInterface  $mainResourceAccessControl
+     * @param  SignatureBookRepositoryInterface  $signatureBookRepository
+     * @param  ConvertPdfServiceInterface  $convertPdfService
+     * @param  AttachmentRepositoryInterface  $attachmentRepository
+     * @param  PrivilegeCheckerInterface  $privilegeChecker
+     * @param  VisaWorkflowRepositoryInterface  $visaWorkflowRepository
+     * @param  AttachmentServiceInterface  $attachmentService
      */
     public function __construct(
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
@@ -50,6 +52,7 @@ class RetrieveSignatureBook
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
+        private readonly AttachmentServiceInterface $attachmentService
     ) {
     }
 
@@ -78,9 +81,7 @@ class RetrieveSignatureBook
             throw new MainResourceDoesNotExistInSignatureBookBasketProblem();
         }
 
-        // TODO: Refactor how we fetch the signature book privileges
         $basketPrivileges = $this->signatureBookRepository->retrieveSignatureBookPrivileges($groupId, $basketId);
-
         $canAddAttachments = $basketPrivileges['canAddDocumentInSignatureBook'];
         $canUpdateDocuments = $basketPrivileges['canUpdateRemoveDocumentInSignatureBook'];
 
@@ -110,21 +111,19 @@ class RetrieveSignatureBook
         foreach ($attachments as $attachment) {
             $isConverted = $this->convertPdfService->canConvert($attachment->getFileFormat());
             $isAnnotated = $attachment->isAnnotated();
+            $canUpdate = $canUpdateDocuments || $this->attachmentService->canUpdateAttachment($attachment);
+            $canDelete = $canUpdateDocuments || $this->attachmentService->canDeleteAttachment($attachment);
+
+            $signatureBookResource = SignatureBookResource::createFromAttachment($attachment)
+                ->setIsConverted($isConverted)
+                ->setIsAnnotated($isAnnotated)
+                ->setCanModify($canUpdate)
+                ->setCanDelete($canDelete);
 
             if ($attachment->isSignable()) {
-                $resourcesToSign[] = (SignatureBookResource::createFromAttachment($attachment))
-                    ->setIsConverted($isConverted)
-                    ->setIsAnnotated($isAnnotated);
+                $resourcesToSign[] = $signatureBookResource;
             } else {
-                $isCreator = $attachment->getTypist()->getId() == $this->currentUser->getCurrentUser()->getId();
-                $canModify = $canUpdateDocuments || $isCreator;
-                $canDelete = $canModify;  //Deletion permission follows the same logic as modification permission.
-
-                $resourcesAttached[] = (SignatureBookResource::createFromAttachment($attachment))
-                    ->setIsConverted($isConverted)
-                    ->setCanModify($canModify)
-                    ->setCanDelete($canDelete)
-                    ->setIsAnnotated($isAnnotated);
+                $resourcesAttached[] = $signatureBookResource;
             }
         }
 

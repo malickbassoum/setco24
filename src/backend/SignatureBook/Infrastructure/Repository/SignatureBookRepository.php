@@ -82,7 +82,7 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
      */
     public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array {
         $privileges = [
-            'canAddDocumentInSignatureBook' => false,
+            'canAddDocumentInSignatureBook'          => false,
             'canUpdateRemoveDocumentInSignatureBook' => false
         ];
         $currentGroupBasket = $this->groupBasketRepository->getGroupBasket($groupId, $basketId);
@@ -92,7 +92,7 @@ class SignatureBookRepository implements SignatureBookRepositoryInterface
                 $privileges['canUpdateRemoveDocumentInSignatureBook'] = true;
             }
 
-            if ($listEventData['canAddDocuments']) {
+            if ($listEventData['canAddAttachments']) {
                 $privileges['canAddDocumentInSignatureBook'] = true;
             }
         }
