@@ -12,6 +12,8 @@
  * @author dev@maarch.org
  */
 
+declare(strict_types=1);
+
 namespace MaarchCourrier\User\Infrastructure\Factory;
 
 use MaarchCourrier\User\Application\Action\ApiToken\GetApiTokenAction;

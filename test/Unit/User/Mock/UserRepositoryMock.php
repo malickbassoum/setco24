@@ -12,6 +12,8 @@
  * @author  dev@maarch.org
  */
 
+declare(strict_types=1);
+
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
@@ -36,6 +38,7 @@ class UserRepositoryMock implements UserRepositoryInterface
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
+    public ?UserInterface $user;
 
     public function getByLogin(string $login): ?UserInterface
     {

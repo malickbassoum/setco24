@@ -18,7 +18,7 @@ namespace MaarchCourrier\User\Application\Action\ApiToken;
 
 use Exception;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 
 class UpdateLastUseAction
@@ -32,7 +32,7 @@ class UpdateLastUseAction
     /**
      * @throws Exception
      */
-    public function execute(int $userId): ApiToken
+    public function execute(int $userId): ApiTokenInterface
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {

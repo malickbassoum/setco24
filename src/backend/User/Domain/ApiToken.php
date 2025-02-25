@@ -18,8 +18,9 @@ namespace MaarchCourrier\User\Domain;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 
-class ApiToken
+class ApiToken implements ApiTokenInterface
 {
     private UserInterface $user;
     private string $token;
@@ -32,7 +33,7 @@ class ApiToken
         return $this->user;
     }
 
-    public function setUser(UserInterface $user): self
+    public function setUser(UserInterface $user): ApiTokenInterface
     {
         $this->user = $user;
         return $this;
@@ -43,7 +44,7 @@ class ApiToken
         return $this->token;
     }
 
-    public function setToken(string $token): self
+    public function setToken(string $token): ApiTokenInterface
     {
         $this->token = $token;
         return $this;
@@ -54,7 +55,7 @@ class ApiToken
         return $this->creationDate;
     }
 
-    public function setCreationDate(DateTimeImmutable $creationDate): self
+    public function setCreationDate(DateTimeImmutable $creationDate): ApiTokenInterface
     {
         $this->creationDate = $creationDate;
         return $this;
@@ -65,7 +66,7 @@ class ApiToken
         return $this->expirationDate;
     }
 
-    public function setExpirationDate(DateTimeImmutable $expirationDate): self
+    public function setExpirationDate(DateTimeImmutable $expirationDate): ApiTokenInterface
     {
         $this->expirationDate = $expirationDate;
         return $this;
@@ -76,7 +77,7 @@ class ApiToken
         return $this->lastUsedDate;
     }
 
-    public function setLastUsedDate(?DateTimeImmutable $lastUsedDate): self
+    public function setLastUsedDate(?DateTimeImmutable $lastUsedDate): ApiTokenInterface
     {
         $this->lastUsedDate = $lastUsedDate;
         return $this;
