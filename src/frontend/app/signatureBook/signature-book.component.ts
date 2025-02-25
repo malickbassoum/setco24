@@ -138,6 +138,8 @@ export class SignatureBookComponent implements OnDestroy {
 
             this.signatureBookService.toolBarActive = data.resourcesAttached.length === 0;
             this.signatureBookService.docsToSign = data.resourcesToSign;
+
+            this.signatureBookService.resourcesAttached = data.resourcesAttached;
             this.attachments = data.resourcesAttached;
 
             if (event === 'fetchVersions' && this.signatureBookContent?.position === 'right') {
@@ -267,6 +269,8 @@ export class SignatureBookComponent implements OnDestroy {
                         }
                     });
 
+                    this.signatureBookService.resourcesAttached = this.attachments;
+
                     if (isEmpty) {
                         this.signatureBookService.selectedDocToSign.index = 0;
                         this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
@@ -294,5 +298,11 @@ export class SignatureBookComponent implements OnDestroy {
                 })
             ).subscribe();
         });
+    }
+
+    deleteAttachedAttachment(resId: number): void {
+        this.loading = true;
+        this.signatureBookService.deleteResourcesAttached(resId);
+        this.loading = false;
     }
 }

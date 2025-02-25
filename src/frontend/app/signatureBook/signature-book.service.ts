@@ -23,10 +23,16 @@ export class SignatureBookService {
     canUpdateResources: boolean = false;
     canAddAttachments: boolean = false;
     toolBarActive: boolean = false;
+
     resourcesListIds: number[] = [];
+
     docsToSign: Attachment[] = [];
     docsToSignClone: Attachment[] = [];
+
+    resourcesAttached: Attachment[] = [];
+
     basketLabel: string = '';
+
     config: SignatureBookConfig = new SignatureBookConfig();
 
     isCurrentResourceSelected: boolean = false;
@@ -435,5 +441,13 @@ export class SignatureBookService {
 
     getDocsToSign(): Attachment[] {
         return this.selectedResources.length === 0 ? this.docsToSign : this.getAllDocsToSign();
+    }
+
+    deleteResourcesAttached(resId: number ): void {
+        const selectedAttachment: Attachment = this.resourcesAttached.find((attachment: Attachment) => attachment.resId === resId);
+        if (!this.functions.empty(selectedAttachment)) {
+            const index: number = this.resourcesAttached.indexOf(selectedAttachment);
+            this.resourcesAttached.splice(index, 1);
+        }
     }
 }

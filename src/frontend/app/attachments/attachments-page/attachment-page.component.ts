@@ -13,8 +13,6 @@ import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
 import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
-import { ActivatedRoute } from '@angular/router';
-
 @Component({
     selector: 'app-attachment-page',
     templateUrl: 'attachment-page.component.html',
@@ -53,6 +51,9 @@ export class AttachmentPageComponent implements OnInit {
 
     newVersionWithTemplate: boolean = false;
 
+    groupId: number = null;
+    basketId: number = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -64,8 +65,7 @@ export class AttachmentPageComponent implements OnInit {
         public privilegeService: PrivilegeService,
         public functions: FunctionsService,
         private notify: NotificationService,
-        private sortPipe: SortPipe,
-        private route: ActivatedRoute
+        private sortPipe: SortPipe
     ) {
     }
 
@@ -106,7 +106,11 @@ export class AttachmentPageComponent implements OnInit {
 
     loadAttachment() {
         return new Promise((resolve) => {
-            this.http.get(`../rest/attachments/${this.data.resId}`).pipe(
+            let queryParams: string = '';
+            if (this.data.isFromInternalParaph) {
+                queryParams = `groupId=${this.data.groupId}&basketId=${this.data.basketId}`;
+            }
+            this.http.get(`../rest/attachments/${this.data.resId}?${queryParams}`).pipe(
                 tap((data: any) => {
                     let contact: any = null;
                     const isAttachmentUpdateAllowed = data.canUpdate;
