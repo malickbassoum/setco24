@@ -28,6 +28,9 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -625,6 +628,18 @@ class AttachmentController
 
         $canUpdate = $GLOBALS['id'] == $attachment['typist'];
 
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
+
         $attachmentPrivilege = '';
 
         if (
@@ -697,6 +712,18 @@ class AttachmentController
         $attachment = $args['attachment'];
 
         $canDelete = $GLOBALS['id'] == $attachment['typist'];
+
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
 
         $attachmentPrivilege = '';
 
