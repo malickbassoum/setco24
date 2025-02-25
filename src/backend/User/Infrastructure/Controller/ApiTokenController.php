@@ -40,14 +40,11 @@ class ApiTokenController
 
         $createApiTokenAction = (new CreateApiTokenFactory())->createTokenAction();
 
-        try {
-            $expirationDate = new DateTimeImmutable($body['expirationDate']);
-            $token = $createApiTokenAction->execute($args['id'], $expirationDate);
+        $expirationDate = new DateTimeImmutable($body['expirationDate']);
+        $token = $createApiTokenAction->execute($args['id'], $expirationDate);
 
-            return $response->withJson(['token' => $token->toArray()]);
-        } catch (Exception $e) {
-            return $response->withStatus(400)->withJson(['errors' => $e->getMessage()]);
-        }
+        return $response->withJson(['token' => $token->toArray()]);
+
     }
 
     public function getToken(Request $request, Response $response, array $args = []): Response
@@ -58,19 +55,9 @@ class ApiTokenController
 
         $getApiTokenAction = (new GetApiTokenActionFactory())->getApiTokenAction();
 
-        try {
             $token = $getApiTokenAction->execute($args['id']);
 
             return $response->withJson(['token' => $token->toArray()]);
-        } catch (Exception $e) {
-            if ($e->getMessage() === 'User not found') {
-                return $response->withStatus(404)->withJson(['errors' => $e->getMessage()]);
-            }
-            if ($e->getMessage() === 'No token found for this user') {
-                return $response->withStatus(404)->withJson(['errors' => $e->getMessage()]);
-            }
-            return $response->withStatus(400)->withJson(['errors' => $e->getMessage()]);
-        }
     }
 
     /**
@@ -91,16 +78,10 @@ class ApiTokenController
 
         $revokeApiTokenAction = (new RevokeApiTokenActionFactory())->revokeApiTokenAction();
 
-        try {
-            $revokeApiTokenAction->execute($args['id']);
+        $revokeApiTokenAction->execute($args['id']);
 
-            return $response->withStatus(204);
-        } catch (Exception $e) {
-            if ($e->getMessage() === 'User not found') {
-                return $response->withStatus(404)->withJson(['errors' => $e->getMessage()]);
-            }
-            return $response->withStatus(400)->withJson(['errors' => $e->getMessage()]);
-        }
+        return $response->withStatus(204);
+
     }
 
     public function updateLastUse(Request $request, Response $response, array $args = []): Response
@@ -111,18 +92,8 @@ class ApiTokenController
 
         $updateLastUseAction = (new UpdateLastUseActionFactory())->updateLastUseAction();
 
-        try {
-            $token = $updateLastUseAction->execute($args['id']);
+        $token = $updateLastUseAction->execute($args['id']);
+        return $response->withJson(['token' => $token->toArray()]);
 
-            return $response->withJson(['token' => $token->toArray()]);
-        } catch (Exception $e) {
-            if ($e->getMessage() === 'User not found') {
-                return $response->withStatus(404)->withJson(['errors' => $e->getMessage()]);
-            }
-            if ($e->getMessage() === 'No token found for this user') {
-                return $response->withStatus(404)->withJson(['errors' => $e->getMessage()]);
-            }
-            return $response->withStatus(400)->withJson(['errors' => $e->getMessage()]);
-        }
     }
 }
