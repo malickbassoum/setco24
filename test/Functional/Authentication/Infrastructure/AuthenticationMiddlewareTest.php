@@ -57,6 +57,8 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
 
     public function testRouteWithoutAuthReturnsUnauthorized(): void
     {
+        var_dump('testRouteWithoutAuthReturnsUnauthorized');
+
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/home');
         $response = $this->slimApp->handle($request);
 
@@ -72,6 +74,7 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testRouteWithValidAuthBasicReturnsSuccess(): void
     {
+        var_dump('testRouteWithValidAuthBasicReturnsSuccess');
         $this->setTmpPhpAuth('superadmin', 'superadmin');
 
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/test');
@@ -93,6 +96,7 @@ class AuthenticationMiddlewareTest extends CourrierTestCase
      */
     public function testRouteWithValidAuthTokenReturnsSuccess(): void
     {
+        var_dump('testRouteWithValidAuthTokenReturnsSuccess');
         $adminToken = AuthenticationController::getJWT();
 
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/test')
