@@ -18,7 +18,6 @@ namespace MaarchCourrier\User\Domain\Port;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 
 interface ApiTokenRepositoryInterface
 {
