@@ -239,6 +239,7 @@ CREATE TABLE users
   feature_tour jsonb NOT NULL DEFAULT '[]',
   absence jsonb,
   signature_substitutes jsonb DEFAULT '[]',
+  long_time_token jsonb DEFAULT '[]',
   CONSTRAINT users_pkey PRIMARY KEY (user_id),
   CONSTRAINT users_id_key UNIQUE (id)
 )

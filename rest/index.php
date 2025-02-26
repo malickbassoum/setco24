@@ -18,6 +18,7 @@ use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThum
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use MaarchCourrier\User\Infrastructure\Controller\ApiTokenController;
 use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
 use SrcCore\controllers\LogsController;
 use Template\controllers\TemplateController;
@@ -629,6 +630,12 @@ $app->put('/users/{id}/absence', \User\controllers\UserController::class . ':set
 $app->get('/users/{id}/visaSignatures', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveUserStampsController::class . ':getUserSignatureStamps');
 $app->put('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':addSignatorySubstitute');
 $app->delete('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':deleteSignatorySubstitute');
+$app->post('/users/{id}/tokens', ApiTokenController::class . ':create');
+$app->delete('/users/{id}/tokens', ApiTokenController::class . ':revoke');
+$app->get('/users/{id}/tokens', ApiTokenController::class . ':getToken');
+$app->put('/users/{id}/tokens/lastUse', ApiTokenController::class . ':updateLastUse');
+
+
 
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');

@@ -12,6 +12,8 @@
  * @author  dev@maarch.org
  */
 
+declare(strict_types=1);
+
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
@@ -36,6 +38,9 @@ class UserRepositoryMock implements UserRepositoryInterface
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
+    public ?UserInterface $user;
+
+    public UserMode $userMode = UserMode::STANDARD;
 
     public function getByLogin(string $login): ?UserInterface
     {
@@ -76,8 +81,9 @@ class UserRepositoryMock implements UserRepositoryInterface
             'phone'                 => '0712345678',
             'external_id'           => '[]',
             'signature_substitutes' => $this->signatorySubstitutes,
-            'mode'                  => UserMode::STANDARD->value
+            'mode'                  => $this->userMode->value
         ];
+
 
         if ($this->doesInternalParapheurExist) {
             $this->userArray['external_id'] = '{"internalParapheur": 1}';
