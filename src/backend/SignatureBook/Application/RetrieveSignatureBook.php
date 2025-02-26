@@ -111,8 +111,10 @@ class RetrieveSignatureBook
         foreach ($attachments as $attachment) {
             $isConverted = $this->convertPdfService->canConvert($attachment->getFileFormat());
             $isAnnotated = $attachment->isAnnotated();
-            $canUpdate = $canUpdateDocuments || $this->attachmentPrivilegeCheckerService->canUpdateAttachment($attachment);
-            $canDelete = $canUpdateDocuments || $this->attachmentPrivilegeCheckerService->canDeleteAttachment($attachment);
+            $canUpdate = $canUpdateDocuments ||
+                $this->attachmentPrivilegeCheckerService->canUpdateAttachment($attachment);
+            $canDelete = $canUpdateDocuments ||
+                $this->attachmentPrivilegeCheckerService->canDeleteAttachment($attachment);
 
             $signatureBookResource = SignatureBookResource::createFromAttachment($attachment)
                 ->setIsConverted($isConverted)
