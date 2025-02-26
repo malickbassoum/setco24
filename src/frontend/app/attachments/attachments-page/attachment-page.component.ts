@@ -54,6 +54,8 @@ export class AttachmentPageComponent implements OnInit {
     groupId: number = null;
     basketId: number = null;
 
+    resId: number = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -226,6 +228,7 @@ export class AttachmentPageComponent implements OnInit {
             filter(() => !this.functions.empty(this.attachment.encodedFile.value)),
             exhaustMap(() => this.http.post(`../rest/attachments?withTemplate=${this.newVersionWithTemplate}`, this.getAttachmentValues(true, mode))),
             tap(async (data: any) => {
+                this.resId = data.id;
                 if (this.sendMassMode && mode === 'mailing') {
                     await this.generateMailling(data.id);
                     this.notify.success(this.translate.instant('lang.attachmentGenerated'));
