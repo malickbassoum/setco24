@@ -104,6 +104,11 @@ class ApiAuthentication
 
         if ($user != null) {
             $this->userRepository->updateUser($user, ['reset_token' => null]);
+
+            $userApiToken = $this->apiTokenRepository->getByUser($user);
+            if ($userApiToken != null) {
+                $this->apiTokenRepository->updateLastUsedDate($userApiToken);
+            }
         }
 
         return $user;
