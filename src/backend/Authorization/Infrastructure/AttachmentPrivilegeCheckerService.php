@@ -1,30 +1,18 @@
 <?php
 
-/**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
- * This file is part of Maarch software.
- *
- */
-
-/**
- * @brief Attachment Service class
- * @author dev@maarch.org
- */
-
-namespace MaarchCourrier\Attachment\Infrastructure\Service;
+namespace MaarchCourrier\Authorization\Infrastructure;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentServiceInterface;
 use MaarchCourrier\Core\Domain\Attachment\Privilege\UpdateAttachmentsExceptInVisaWorkflowPrivilege;
 use MaarchCourrier\Core\Domain\Attachment\Privilege\UpdateAttachmentsPrivilege;
 use MaarchCourrier\Core\Domain\Attachment\Privilege\UpdateDeleteAttachmentsExceptInVisaWorkflowPrivilege;
 use MaarchCourrier\Core\Domain\Attachment\Privilege\UpdateDeleteAttachmentsPrivilege;
+use MaarchCourrier\Core\Domain\Authorization\Port\AttachmentPrivilegeCheckerServiceInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
 
-class AttachmentService implements AttachmentServiceInterface
+class AttachmentPrivilegeCheckerService implements AttachmentPrivilegeCheckerServiceInterface
 {
     public function __construct(
         private readonly CurrentUserInterface $currentUser,

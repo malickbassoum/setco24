@@ -16,7 +16,7 @@ namespace MaarchCourrier\SignatureBook\Application;
 
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentServiceInterface;
+use MaarchCourrier\Core\Domain\Authorization\Port\AttachmentPrivilegeCheckerServiceInterface;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourcePerimeterCheckerInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
@@ -41,7 +41,7 @@ class RetrieveSignatureBook
      * @param  AttachmentRepositoryInterface  $attachmentRepository
      * @param  PrivilegeCheckerInterface  $privilegeChecker
      * @param  VisaWorkflowRepositoryInterface  $visaWorkflowRepository
-     * @param  AttachmentServiceInterface  $attachmentService
+     * @param  AttachmentPrivilegeCheckerServiceInterface  $attachmentPrivilegeCheckerService
      */
     public function __construct(
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
@@ -52,7 +52,7 @@ class RetrieveSignatureBook
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly PrivilegeCheckerInterface $privilegeChecker,
         private readonly VisaWorkflowRepositoryInterface $visaWorkflowRepository,
-        private readonly AttachmentServiceInterface $attachmentService
+        private readonly AttachmentPrivilegeCheckerServiceInterface $attachmentPrivilegeCheckerService
     ) {
     }
 
@@ -111,8 +111,8 @@ class RetrieveSignatureBook
         foreach ($attachments as $attachment) {
             $isConverted = $this->convertPdfService->canConvert($attachment->getFileFormat());
             $isAnnotated = $attachment->isAnnotated();
-            $canUpdate = $canUpdateDocuments || $this->attachmentService->canUpdateAttachment($attachment);
-            $canDelete = $canUpdateDocuments || $this->attachmentService->canDeleteAttachment($attachment);
+            $canUpdate = $canUpdateDocuments || $this->attachmentPrivilegeCheckerService->canUpdateAttachment($attachment);
+            $canDelete = $canUpdateDocuments || $this->attachmentPrivilegeCheckerService->canDeleteAttachment($attachment);
 
             $signatureBookResource = SignatureBookResource::createFromAttachment($attachment)
                 ->setIsConverted($isConverted)

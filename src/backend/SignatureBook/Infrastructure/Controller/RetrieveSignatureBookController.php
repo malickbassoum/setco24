@@ -16,8 +16,8 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
-use MaarchCourrier\Attachment\Infrastructure\Service\AttachmentService;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
+use MaarchCourrier\Authorization\Infrastructure\AttachmentPrivilegeCheckerService;
 use MaarchCourrier\Authorization\Infrastructure\MainResourcePerimeterCheckerService;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
@@ -69,7 +69,7 @@ class RetrieveSignatureBookController
         $privilegeChecker = new PrivilegeChecker();
         $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
 
-        $attachmentService = new AttachmentService(
+        $attachmentService = new AttachmentPrivilegeCheckerService(
             $currentUserInformations,
             $privilegeChecker,
             $visaWorkflowRepository

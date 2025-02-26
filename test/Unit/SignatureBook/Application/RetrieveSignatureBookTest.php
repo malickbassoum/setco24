@@ -26,7 +26,7 @@ use MaarchCourrier\SignatureBook\Application\RetrieveSignatureBook;
 use MaarchCourrier\SignatureBook\Domain\Problem\MainResourceDoesNotExistInSignatureBookBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
-use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentServiceMock;
+use MaarchCourrier\Tests\Unit\Authorization\Mock\AttachmentPrivilegeCheckerServiceMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\MainResourcePerimeterCheckerServiceMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\DocumentConversion\Mock\ConvertPdfServiceMock;
@@ -48,7 +48,7 @@ class RetrieveSignatureBookTest extends TestCase
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private PrivilegeCheckerMock $privilegeCheckerMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
-    private AttachmentServiceMock $attachmentServiceMock;
+    private AttachmentPrivilegeCheckerServiceMock $attachmentServiceMock;
     private User $user;
 
     protected function setUp(): void
@@ -63,7 +63,7 @@ class RetrieveSignatureBookTest extends TestCase
         $this->privilegeCheckerMock = new PrivilegeCheckerMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
 
-        $this->attachmentServiceMock = new AttachmentServiceMock();
+        $this->attachmentServiceMock = new AttachmentPrivilegeCheckerServiceMock();
 
         $this->user = new User();
         $this->user->setId(1);

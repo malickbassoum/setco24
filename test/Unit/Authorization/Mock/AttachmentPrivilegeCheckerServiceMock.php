@@ -1,11 +1,11 @@
 <?php
 
-namespace MaarchCourrier\Tests\Unit\Attachment\Mock;
+namespace MaarchCourrier\Tests\Unit\Authorization\Mock;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentServiceInterface;
+use MaarchCourrier\Core\Domain\Authorization\Port\AttachmentPrivilegeCheckerServiceInterface;
 
-class AttachmentServiceMock implements AttachmentServiceInterface
+class AttachmentPrivilegeCheckerServiceMock implements AttachmentPrivilegeCheckerServiceInterface
 {
     public bool $canUpdateAttachment = false;
     public bool $canDeleteAttachment = false;
