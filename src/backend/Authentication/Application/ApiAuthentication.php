@@ -45,19 +45,16 @@ class ApiAuthentication
     {
         if (!empty($this->serverVariables['PHP_AUTH_USER']) && !empty($this->serverVariables['PHP_AUTH_PW'])) {
             $user = $this->userRepository->getByLogin($this->serverVariables['PHP_AUTH_USER']);
-            $userApiToken = $this->apiTokenRepository->getByUser($user);
 
-            if (
-                (
-                    $user !== null && $user->getMode() != UserMode::REST &&
-                    $this->environment->getLoggingMethod() != 'standard'
-                ) ||
-                (
-                    $user !== null && $user->getMode() == UserMode::REST &&
-                    $userApiToken !== null && !empty($userApiToken->getToken())
-                )
-            ) {
-                return false;
+            if ($user !== null) {
+                $userApiToken = $this->apiTokenRepository->getByUser($user);
+
+                if (
+                    ($user->getMode() != UserMode::REST && $this->environment->getLoggingMethod() != 'standard') ||
+                    ($user->getMode() == UserMode::REST && $userApiToken !== null && !empty($userApiToken->getToken()))
+                ) {
+                    return false;
+                }
             }
         }
 

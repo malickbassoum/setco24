@@ -84,8 +84,6 @@ class AuthenticationMiddleware implements MiddlewareInterface
                     'route' => $currentHttpMethod . $currentRoute
                 ])
             ) {
-                $logConfig = LogsController::getLogConfig();
-
                 $authorizationHeaders = $request->getHeader('Authorization');
                 $user = (new ApiAuthentication(
                     new Environment(),
