@@ -27,7 +27,6 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Routing\RouteContext;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
-use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
 
 class AuthenticationMiddleware implements MiddlewareInterface
