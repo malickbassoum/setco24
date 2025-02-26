@@ -22,6 +22,7 @@ use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\TokenServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
+use MaarchCourrier\User\Domain\ApiToken;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -68,7 +69,9 @@ class ApiAuthenticationTest extends TestCase
 
     public function testCannotValidBasicAuthenticationWhenWebServiceUserAsAnApiToken(): void
     {
-        $this->environment->loggingMethod = 'ldap';
+        $this->userRepositoryMock->userMode = UserMode::REST;
+        $this->apiTokenRepositoryMock->token = (new ApiToken())
+            ->setToken('my token here');
         $this->environment->serverVariables = [
             'PHP_AUTH_USER' => 'username',
             'PHP_AUTH_PW'   => 'password'

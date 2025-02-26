@@ -18,9 +18,9 @@ declare(strict_types=1);
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
-use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 
 class ApiTokenRepositoryMock implements ApiTokenRepositoryInterface
 {

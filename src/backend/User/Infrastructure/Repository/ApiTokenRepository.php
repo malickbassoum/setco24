@@ -18,13 +18,13 @@ namespace MaarchCourrier\User\Infrastructure\Repository;
 
 use DateTimeImmutable;
 use Exception;
+use Firebase\JWT\JWT;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
-use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use User\models\UserModel;
-use Firebase\JWT\JWT;
 use SrcCore\models\CoreConfigModel;
+use User\models\UserModel;
 
 class ApiTokenRepository implements ApiTokenRepositoryInterface
 {

@@ -29,7 +29,6 @@ use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
 use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
-use SrcCore\models\CoreConfigModel;
 
 class AuthenticationMiddleware implements MiddlewareInterface
 {

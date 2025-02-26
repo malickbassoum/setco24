@@ -17,10 +17,10 @@ namespace MaarchCourrier\Authentication\Application;
 use MaarchCourrier\Authentication\Domain\AuthenticateServiceInterface;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\TokenServiceInterface;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\UserMode;
-use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 
 class ApiAuthentication
 {
@@ -48,9 +48,14 @@ class ApiAuthentication
             $userApiToken = $this->apiTokenRepository->getByUser($user);
 
             if (
-                ($user !== null && $user->getMode() != UserMode::REST) ||
-                ($user !== null && $user->getMode() == UserMode::REST && $userApiToken !== null &&
-                    !empty($userApiToken->getToken()))
+                (
+                    $user !== null && $user->getMode() != UserMode::REST &&
+                    $this->environment->getLoggingMethod() != 'standard'
+                ) ||
+                (
+                    $user !== null && $user->getMode() == UserMode::REST &&
+                    $userApiToken !== null && !empty($userApiToken->getToken())
+                )
             ) {
                 return false;
             }
