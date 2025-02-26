@@ -31,7 +31,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     /**
      * Retrieves an API token by user.
      *
-     * @param  UserInterface  $user  The user object
+     * @param UserInterface $user The user object
      * @return ?ApiToken Returns an ApiToken object or null if token not found
      * @throws Exception
      */

@@ -91,10 +91,10 @@ class ApiToken implements ApiTokenInterface
     public function toArray(): array
     {
         return [
-            'creation_date' => $this->creationDate->format('Y-m-d H:i:s'),
-            'token' => $this->token,
+            'creation_date'   => $this->creationDate->format('Y-m-d H:i:s'),
+            'token'           => $this->token,
             'expiration_date' => $this->expirationDate->format('Y-m-d H:i:s'),
-            'last_used_date' => $this->lastUsedDate?->format('Y-m-d H:i:s')
+            'last_used_date'  => $this->lastUsedDate?->format('Y-m-d H:i:s')
         ];
     }
 }

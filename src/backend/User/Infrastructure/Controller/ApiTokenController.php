@@ -17,6 +17,11 @@ namespace MaarchCourrier\User\Infrastructure\Controller;
 
 use DateTimeImmutable;
 use Exception;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
+use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
+use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
+use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 use MaarchCourrier\User\Infrastructure\Factory\GetApiTokenActionFactory;
 use MaarchCourrier\User\Infrastructure\Factory\RevokeApiTokenActionFactory;
 use MaarchCourrier\User\Infrastructure\Factory\UpdateLastUseActionFactory;
@@ -27,6 +32,12 @@ use MaarchCourrier\User\Infrastructure\Factory\CreateApiTokenFactory;
 
 class ApiTokenController
 {
+    /**
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws TokenExpirationDateExceedProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserHaveAlreadyTokenProblem
+     */
     public function create(Request $request, Response $response, array $args = []): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
@@ -46,6 +57,10 @@ class ApiTokenController
         return $response->withJson(['token' => $token->toArray()]);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserTokenNotFoundProblem
+     */
     public function getToken(Request $request, Response $response, array $args = []): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
@@ -54,9 +69,9 @@ class ApiTokenController
 
         $getApiTokenAction = (new GetApiTokenActionFactory())->getApiTokenAction();
 
-            $token = $getApiTokenAction->execute((int)$args['id']);
+        $token = $getApiTokenAction->execute((int)$args['id']);
 
-            return $response->withJson(['token' => $token->toArray()]);
+        return $response->withJson(['token' => $token->toArray()]);
     }
 
     /**
@@ -82,6 +97,10 @@ class ApiTokenController
         return $response->withStatus(204);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserTokenNotFoundProblem
+     */
     public function updateLastUse(Request $request, Response $response, array $args = []): Response
     {
         if (!Validator::intVal()->validate($args['id'])) {
@@ -91,6 +110,7 @@ class ApiTokenController
         $updateLastUseAction = (new UpdateLastUseActionFactory())->updateLastUseAction();
 
         $token = $updateLastUseAction->execute((int)$args['id']);
+
         return $response->withJson(['token' => $token->toArray()]);
     }
 }

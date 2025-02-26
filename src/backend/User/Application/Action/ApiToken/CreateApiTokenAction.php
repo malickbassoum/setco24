@@ -33,7 +33,6 @@ class CreateApiTokenAction
     ) {
     }
 
-
     /**
      * @throws UserDoesNotExistProblem
      * @throws ExpirationDateMustBeInTheFutureProblem
