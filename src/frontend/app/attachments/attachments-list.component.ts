@@ -60,6 +60,7 @@ export class AttachmentsListComponent implements OnInit {
     @Output() afterActionAttachment = new EventEmitter<string | {id: string, attachments: any[]}>();
     @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
     @Output() attachmentsDeletionSb = new EventEmitter<number>();
+    @Output() attachmentsModificationSb = new EventEmitter<{ resId: number, isDocModified: boolean }>();
 
     integrationTargets: any[] = [
         {
@@ -272,6 +273,10 @@ export class AttachmentsListComponent implements OnInit {
             filter((data: string) => data === 'success'),
             tap(() => {
                 this.loadAttachments(this.resId);
+                if (this.isFromInternalParaph) {
+                    const isDocModified: boolean = this.dialogRef.componentInstance.appAttachmentViewer.isDocModified;
+                    this.attachmentsModificationSb.emit({ resId: attachment.resId, isDocModified: isDocModified });
+                }
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);

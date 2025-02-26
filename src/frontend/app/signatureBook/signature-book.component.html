@@ -42,6 +42,7 @@
                                 (refreshVisaWorkflow)="onRefreshVisaWorkflow()"
                                 (attachmentsCreationSb)="refreshAttachments($event)"
                                 (attachmentsDeletionSb)="deleteResource($event)"
+                                (attachmentsModificationSb)="handleAttachmentModification($event)"
                         ></app-resource-toolbar>
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"

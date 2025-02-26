@@ -276,16 +276,13 @@ export class SignatureBookComponent implements OnDestroy {
 
             // Add new non-signable documents if they are not already present
             resourcesAttached.forEach((doc: Attachment) => {
-                if (this.attachments.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
-                    this.attachments.push(doc);
+                if (this.signatureBookService.resourcesAttached.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
+                    this.signatureBookService.resourcesAttached.push(doc);
                 }
             });
 
-            // Update the service's list of attached resources
-            this.signatureBookService.resourcesAttached = this.attachments;
-
             // If `docsToSign` was empty before, select the first document and emit an event
-            if (isEmpty) {
+            if (isEmpty && resourcesToSign.length === 1) {
                 this.signatureBookService.selectedDocToSign.index = 0;
                 this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
                 this.actionsService.emitActionWithData({
@@ -344,5 +341,100 @@ export class SignatureBookComponent implements OnDestroy {
 
         this.loading = false;
     }
+
+    /**
+     * Handles attachment modification based on the updated resource lists.
+     * It moves attachments between `docsToSign` and `attachments` if necessary or updates their details.
+     *
+     * @param resId - The ID of the modified attachment.
+     */
+    async handleAttachmentModification(data: { resId: number, isDocModified: boolean }) {
+        this.loading = true;
+
+        // Fetch updated lists of attachments
+        const updatedResources: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] } =
+        await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
+
+        if (!this.functions.empty(updatedResources)) {
+            // Extract the updated lists
+            const { resourcesToSign, resourcesAttached } = updatedResources;
+
+            // Find if the attachment exists in the updated lists
+            const foundInResourcesToSign = resourcesToSign.find(resource => resource.resId === data.resId);
+            const foundInResourcesAttached = resourcesAttached.find(resource => resource.resId === data.resId);
+
+            // Check if the attachment exists in the current lists
+            const indexInDocsToSign = this.signatureBookService.docsToSign.findIndex((attachment: Attachment) => attachment.resId === data.resId);
+            const indexInAttachments = this.signatureBookService.resourcesAttached.findIndex((attachment: Attachment) => attachment.resId === data.resId);
+
+            // Case 1: Moving from `resourcesAttached` to `docsToSign`
+            if (indexInAttachments !== -1 && foundInResourcesToSign) {
+                const isEmpty: boolean = JSON.parse(JSON.stringify(this.signatureBookService.docsToSign.length === 0));
+                this.signatureBookService.deleteResource(data.resId);
+                const selectedAttachment: Attachment[] = [resourcesToSign.find((attachment: Attachment) => attachment.resId === data.resId)].map(mapAttachment);
+                this.signatureBookService.docsToSign.push(selectedAttachment[0]);
+                // If `docsToSign` was empty before, select the first document and emit an event
+                if (isEmpty && this.signatureBookService.docsToSign.length === 1) {
+                    this.signatureBookService.selectedDocToSign.index = 0;
+                    this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
+                    this.actionsService.emitActionWithData({
+                        id: 'attachmentSelected',
+                        data: {
+                            attachment: this.signatureBookService.docsToSign[0],
+                            position: 'right',
+                            resIndex: 0
+                        },
+                    });
+                }
+            }
+
+            // Case 2: Moving from `docsToSign` to `resourcesAttached`
+            else if (indexInDocsToSign !== -1 && foundInResourcesAttached) {
+                this.deleteResource(data.resId);
+                const selectedAttachment: Attachment[] = [resourcesAttached.find((attachment: Attachment) => attachment.resId === data.resId)].map(mapAttachment);
+                this.signatureBookService.resourcesAttached.push(selectedAttachment[0]);
+            }
+
+            // Case 3: Update existing attachment in `docsToSign`
+            else if (indexInDocsToSign !== -1 && foundInResourcesToSign) {
+                this.signatureBookContent.loading = true;
+                const selectedAttachment: Attachment = mapAttachment(foundInResourcesToSign);
+                this.signatureBookService.docsToSign[indexInDocsToSign] = selectedAttachment;
+                
+                if (this.signatureBookService.selectedDocToSign.attachment.resId === data.resId) {
+                    this.signatureBookService.selectedDocToSign.attachment = selectedAttachment;
+                    this.signatureBookContent.documentData = selectedAttachment;
+                }
+
+                if (data.isDocModified) {
+                    this.signatureBookService.docsToSign[indexInDocsToSign].fileContentWithAnnotations = null;
+                    if (this.signatureBookService.selectedDocToSign.attachment.resId === data.resId) {
+                        this.actionsService.emitActionWithData({
+                            id: 'attachmentSelected',
+                            data: {
+                                attachment: this.signatureBookService.docsToSign[0],
+                                position: 'right',
+                                resIndex: 0
+                            },
+                        });
+                    }
+                }
+
+                this.signatureBookContent.loading = false;
+
+                this.signatureBookService.docsToSign[indexInDocsToSign].stamps = this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === data.resId)?.stamps;
+
+                console.log(this.signatureBookService.docsToSignWithStamps)
+            }
+
+            // Case 4: Update existing attachment in `resourcesAttached`
+            else if (indexInAttachments !== -1 && foundInResourcesAttached) {
+                this.attachments[indexInAttachments] = mapAttachment(foundInResourcesAttached);
+            }
+        }
+
+        this.loading = false;
+    }
+
 
 }

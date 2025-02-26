@@ -259,8 +259,6 @@ export class AttachmentPageComponent implements OnInit {
                 } else {
                     this.notify.success(this.translate.instant('lang.attachmentUpdated'));
                 }
-                console.log('attachment', this.getAttachmentValues(false, mode));
-                
                 this.dialogRef.close('success');
             }),
             finalize(() => this.sendingData = false),

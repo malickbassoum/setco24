@@ -188,7 +188,11 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 this.signatureBookService.docsToSign[index].isAnnotated = data.isAnnotated;
                 this.documentData.isAnnotated = data.isAnnotated;
                 this.documentData.stamps = data.stamps;
-                this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                if (this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId) !== undefined) {
+                    this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId).stamps = data.stamps;
+                } else {
+                    this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                }
 
                 // Filter the docsToSignWithStamps array to remove duplicate entries based on resId
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.filter((resource: Attachment, index: number, self: Attachment[]) =>
