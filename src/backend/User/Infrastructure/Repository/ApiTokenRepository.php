@@ -19,6 +19,7 @@ namespace MaarchCourrier\User\Infrastructure\Repository;
 use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use User\models\UserModel;
@@ -65,7 +66,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     /**
      * @throws Exception
      */
-    public function save(ApiToken $token): void
+    public function save(ApiTokenInterface $token): void
     {
         UserModel::update([
             'set'   => ['long_time_token' => json_encode($token->toArray())],
@@ -77,7 +78,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     /**
      * @throws Exception
      */
-    public function delete(ApiToken $token): void
+    public function delete(ApiTokenInterface $token): void
     {
         UserModel::update([
             'set'   => ['long_time_token' => null],
@@ -89,7 +90,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     /**
      * @throws Exception
      */
-    public function updateLastUsedDate(ApiToken $token): void
+    public function updateLastUsedDate(ApiTokenInterface $token): void
     {
         $token->setLastUsedDate(new DateTimeImmutable());
         $this->save($token);

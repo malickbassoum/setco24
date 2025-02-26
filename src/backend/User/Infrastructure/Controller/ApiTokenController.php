@@ -41,7 +41,7 @@ class ApiTokenController
         $createApiTokenAction = (new CreateApiTokenFactory())->createTokenAction();
 
         $expirationDate = new DateTimeImmutable($body['expirationDate']);
-        $token = $createApiTokenAction->execute($args['id'], $expirationDate);
+        $token = $createApiTokenAction->execute((int)$args['id'], $expirationDate);
 
         return $response->withJson(['token' => $token->toArray()]);
     }
@@ -54,7 +54,7 @@ class ApiTokenController
 
         $getApiTokenAction = (new GetApiTokenActionFactory())->getApiTokenAction();
 
-            $token = $getApiTokenAction->execute($args['id']);
+            $token = $getApiTokenAction->execute((int)$args['id']);
 
             return $response->withJson(['token' => $token->toArray()]);
     }
@@ -77,7 +77,7 @@ class ApiTokenController
 
         $revokeApiTokenAction = (new RevokeApiTokenActionFactory())->revokeApiTokenAction();
 
-        $revokeApiTokenAction->execute($args['id']);
+        $revokeApiTokenAction->execute((int)$args['id']);
 
         return $response->withStatus(204);
     }
@@ -90,7 +90,7 @@ class ApiTokenController
 
         $updateLastUseAction = (new UpdateLastUseActionFactory())->updateLastUseAction();
 
-        $token = $updateLastUseAction->execute($args['id']);
+        $token = $updateLastUseAction->execute((int)$args['id']);
         return $response->withJson(['token' => $token->toArray()]);
     }
 }
