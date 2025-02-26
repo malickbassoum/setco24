@@ -41,7 +41,7 @@
                                 [userId]="userId"
                                 (refreshVisaWorkflow)="onRefreshVisaWorkflow()"
                                 (attachmentsCreationSb)="refreshAttachments($event)"
-                                (attachmentsDeletionSb)="deleteAttachedAttachment($event)"
+                                (attachmentsDeletionSb)="deleteResource($event)"
                         ></app-resource-toolbar>
                         <app-maarch-sb-content *ngIf="!signatureBookService.toolBarActive"
                             position="left"
@@ -78,7 +78,10 @@
                         </mat-drawer-container>
                     </div>
                     <ng-scrollbar class="book-mark" autoHeightDisabled="false">
-                        <app-maarch-sb-tabs *ngIf="!loadingDocsToSign" position="right" [documents]="signatureBookService.docsToSign"></app-maarch-sb-tabs>
+                        <app-maarch-sb-tabs *ngIf="!loadingDocsToSign" #maarchSbTabsRight
+                            position="right"
+                            [documents]="signatureBookService.docsToSign">
+                        </app-maarch-sb-tabs>
                     </ng-scrollbar>
                 </div>
             </div>

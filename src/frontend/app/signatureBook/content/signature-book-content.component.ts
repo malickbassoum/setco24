@@ -13,7 +13,7 @@ import { SignatureBookService } from "@appRoot/signatureBook/signature-book.serv
 import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
-import { StampInterface } from '@models/signature-book.model';
+import { SelectedAttachment, StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
 
@@ -378,5 +378,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 index: this.signatureBookService.docsToSign.indexOf(selectedResource)
             }
         }
+    }
+
+    destroyPlugin(): void {
+        this.pluginManagerService.destroyPlugin(this.myPlugin);
+        this.pluginInstance = null;
+        this.documentData = null;
+        this.signatureBookService.selectedDocToSign = new SelectedAttachment();
     }
 }

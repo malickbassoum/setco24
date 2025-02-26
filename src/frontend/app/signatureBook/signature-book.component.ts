@@ -3,7 +3,7 @@ import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { filter, tap, catchError, of, map, finalize } from 'rxjs';
+import { filter, tap, catchError, of } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Attachment } from '@models/attachment.model';
@@ -31,6 +31,7 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('actionsList', { static: false }) actionsList: SignatureBookActionsComponent;
     @ViewChild('signatureBookContent', { static: false }) signatureBookContent: MaarchSbContentComponent;
     @ViewChild('maarchSbTabsLeft', { static: false }) maarchSbTabsLeft: MaarchSbTabsComponent;
+    @ViewChild('maarchSbTabsRight', { static: false }) maarchSbTabsRight: MaarchSbTabsComponent;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -230,79 +231,118 @@ export class SignatureBookComponent implements OnDestroy {
         ).subscribe();
     }
 
-    refreshAttachments(attachments: { resId: number, signable: boolean}[]) {
+    /**
+     * Refreshes the attachments by loading the latest data and updating the `resourcesToSign` and `resourcesAttached` lists.
+     * It ensures that new attachments are added while maintaining the integrity of existing ones.
+     * If no documents were previously available, it selects the first one.
+     *
+     * @param attachments - The list of attachments to be refreshed, containing their resource IDs and signable status.
+     */
+    async refreshAttachments(attachments: { resId: number, signable: boolean }[]) {
         this.loading = true;
-        const signableAttachments = attachments.filter((attachment) => attachment.signable);
-        const nonSignableAttachments = attachments.filter((attachment) => !attachment.signable);
-        return new Promise((resolve) => {
-            this.http.get(`../rest/signatureBook/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/resources/${this.resId}`).pipe(
-                map((data: any) => {
-                    const signableAttachmentsResId: number[] = signableAttachments.map((attachment: { resId: number }) => attachment.resId)
-                    const nonSignableAttachmentsResId: number[] = nonSignableAttachments.map((attachment: { resId: number }) => attachment.resId)
 
-                    const resourcesToSign: Attachment[] = data?.resourcesToSign.filter((resource: Attachment) =>
-                        signableAttachmentsResId.indexOf(resource.resId) > -1
-                    ).map(mapAttachment) ?? [];
+        // Load the latest attachments from the service
+        const loadedAttachments: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] } =
+        await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
 
-                    const resourcesAttached: Attachment[] = data?.resourcesAttached.filter((resource: Attachment) =>
-                        nonSignableAttachmentsResId.indexOf(resource.resId) > -1
-                    ).map(mapAttachment) ?? [];
+        if (!this.functions.empty(loadedAttachments)) {
+            // Separate attachments into signable and non-signable groups
+            const signableAttachments = attachments.filter((attachment) => attachment.signable);
+            const nonSignableAttachments = attachments.filter((attachment) => !attachment.signable);
 
-                    resourcesToSign.forEach((attachment: Attachment) => {
-                        attachment.stamps = [];
-                    }
-                    );
+            // Extract resource IDs for signable and non-signable attachments
+            const signableAttachmentsResId: number[] = signableAttachments.map((attachment) => attachment.resId);
+            const nonSignableAttachmentsResId: number[] = nonSignableAttachments.map((attachment) => attachment.resId);
 
-                    return { resourcesToSign, resourcesAttached };
-                }),
-                tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
-                    const isEmpty: boolean = JSON.parse(JSON.stringify(this.signatureBookService.docsToSign.length === 0));
-                    data.resourcesToSign.forEach((doc: Attachment) => {
-                        if (this.signatureBookService.docsToSign.findIndex((docToSign: Attachment) => docToSign.resId === doc.resId) === -1) {
-                            this.signatureBookService.docsToSign.push(doc);
-                        }
-                    });
+            // Filter and map signable attachments
+            const resourcesToSign: Attachment[] = loadedAttachments?.resourcesToSign
+                .filter((resource: Attachment) => signableAttachmentsResId.indexOf(resource.resId) > -1)
+                .map(mapAttachment) ?? [];
 
-                    data.resourcesAttached.forEach((doc: Attachment) => {
-                        if (this.attachments.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
-                            this.attachments.push(doc);
-                        }
-                    });
+            // Filter and map non-signable attachments
+            const resourcesAttached: Attachment[] = loadedAttachments?.resourcesAttached
+                .filter((resource: Attachment) => nonSignableAttachmentsResId.indexOf(resource.resId) > -1)
+                .map(mapAttachment) ?? [];
 
-                    this.signatureBookService.resourcesAttached = this.attachments;
+            // Check if `docsToSign` was empty before adding new documents
+            const isEmpty: boolean = JSON.parse(JSON.stringify(this.signatureBookService.docsToSign.length === 0));
 
-                    if (isEmpty) {
-                        this.signatureBookService.selectedDocToSign.index = 0;
-                        this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
-                        this.actionsService.emitActionWithData({
-                            id: 'attachmentSelected',
-                            data: {
-                                attachment: this.signatureBookService.docsToSign[0],
-                                position: 'right',
-                                resIndex: 0
-                            },
-                        });
-                    }
+            // Add new signable documents if they are not already present
+            resourcesToSign.forEach((doc: Attachment) => {
+                if (this.signatureBookService.docsToSign.findIndex((docToSign: Attachment) => docToSign.resId === doc.resId) === -1) {
+                    this.signatureBookService.docsToSign.push(doc);
+                }
+            });
 
-                    resolve(data);
-                }),
-                finalize(() => {
-                    this.loading = false;
-                    this.maarchSbTabsLeft.selectedId = null;
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    this.loading = false;
-                    resolve(null);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
+            // Add new non-signable documents if they are not already present
+            resourcesAttached.forEach((doc: Attachment) => {
+                if (this.attachments.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
+                    this.attachments.push(doc);
+                }
+            });
 
-    deleteAttachedAttachment(resId: number): void {
-        this.loading = true;
-        this.signatureBookService.deleteResourcesAttached(resId);
+            // Update the service's list of attached resources
+            this.signatureBookService.resourcesAttached = this.attachments;
+
+            // If `docsToSign` was empty before, select the first document and emit an event
+            if (isEmpty) {
+                this.signatureBookService.selectedDocToSign.index = 0;
+                this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
+                this.actionsService.emitActionWithData({
+                    id: 'attachmentSelected',
+                    data: {
+                        attachment: this.signatureBookService.docsToSign[0],
+                        position: 'right',
+                        resIndex: 0
+                    },
+                });
+            }
+
+            // Reset the selected tab on the left panel
+            this.maarchSbTabsLeft.selectedId = null;
+        }
+
         this.loading = false;
     }
+
+    /**
+     * Deletes a resource and updates the signature book accordingly.
+     * If the deleted resource was the last document to sign, the plugin is destroyed.
+     * Otherwise, the first remaining document is selected.
+     *
+     * @param resId - The ID of the resource to be deleted.
+     */
+    deleteResource(resId: number): void {
+        this.loading = true;
+
+        // Attempt to delete the resource and check if it was removed from `docsToSign`
+        const resourceToSignDeleted: boolean = this.signatureBookService.deleteResource(resId);
+
+        if (resourceToSignDeleted) {
+            // If there are no more documents left to sign, destroy the plugin
+            if (this.signatureBookService.docsToSign.length === 0) {
+                this.signatureBookContent.destroyPlugin();
+            } else {
+                // Select the first remaining document
+                this.signatureBookService.selectedDocToSign.index = 0;
+                this.signatureBookService.selectedDocToSign.attachment = this.signatureBookService.docsToSign[0];
+
+                // Update the selected tab
+                this.maarchSbTabsRight.selectedId = this.signatureBookService.selectedDocToSign.index;
+
+                // Emit an event to notify that a new attachment has been selected
+                this.actionsService.emitActionWithData({
+                    id: 'attachmentSelected',
+                    data: {
+                        attachment: this.signatureBookService.docsToSign[0],
+                        position: 'right',
+                        resIndex: 0
+                    },
+                });
+            }
+        }
+
+        this.loading = false;
+    }
+
 }
