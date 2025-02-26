@@ -26,6 +26,7 @@ use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
 use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
+use MaarchCourrier\User\Domain\Problem\UserIsNotInRestModeProblem;
 use PHPUnit\Framework\TestCase;
 
 class CreateApiTokenActionTest extends TestCase
@@ -43,6 +44,7 @@ class CreateApiTokenActionTest extends TestCase
 
     public function testItShouldThrowProblemWhenUserNotFound(): void
     {
+        $this->userRepository->
         $this->expectException(UserDoesNotExistProblem::class);
 
         $this->createApiTokenAction->execute(0, new DateTimeImmutable('+1 day'));
@@ -50,6 +52,10 @@ class CreateApiTokenActionTest extends TestCase
 
     public function testItShouldThrowProblemWhenExpirationDateIsInPast(): void
     {
+//        $userArray =  $this->userRepository->userArray;
+//        $userArray[0]['mode'] = 'rest';
+//        $this->userRepository->userArray = $userArray;
+        $
         $this->expectException(ExpirationDateMustBeInTheFutureProblem::class);
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('-1 day'));
@@ -70,6 +76,15 @@ class CreateApiTokenActionTest extends TestCase
         $this->apiTokenRepository->token = $this->token;
 
         $this->expectException(UserHaveAlreadyTokenProblem::class);
+
+        $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
+    }
+
+    public function testItShouldThrowProblemWhenUserIsNotInRestMode(): void
+    {
+
+        $this->expectException(UserIsNotInRestModeProblem::class);
+        $this->expectExceptionMessage('User is not in rest mode');
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
     }

@@ -81,7 +81,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     public function delete(ApiTokenInterface $token): void
     {
         UserModel::update([
-            'set'   => ['long_time_token' => null],
+            'set'   => ['long_time_token' => '[]'],
             'where' => ['id = ?'],
             'data'  => [$token->getUser()->getId()]
         ]);

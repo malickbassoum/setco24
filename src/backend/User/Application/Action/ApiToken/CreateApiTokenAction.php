@@ -19,11 +19,13 @@ namespace MaarchCourrier\User\Application\Action\ApiToken;
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
 use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
+use MaarchCourrier\User\Domain\Problem\UserIsNotInRestModeProblem;
 
 class CreateApiTokenAction
 {
@@ -38,12 +40,17 @@ class CreateApiTokenAction
      * @throws ExpirationDateMustBeInTheFutureProblem
      * @throws UserHaveAlreadyTokenProblem
      * @throws TokenExpirationDateExceedProblem
+     * @throws UserIsNotInRestModeProblem
      */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
             throw new UserDoesNotExistProblem($userId);
+        }
+
+        if ($user->getMode() != UserMode::REST) {
+            throw new UserIsNotInRestModeProblem($userId);
         }
 
         if ($expirationDate < new DateTimeImmutable()) {
