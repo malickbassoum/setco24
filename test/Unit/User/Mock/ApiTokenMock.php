@@ -102,10 +102,10 @@ class ApiTokenMock implements ApiTokenInterface
     public function toArray(): array
     {
         return [
-            'token' => $this->token,
-            'creationDate' => $this->creationDate->format('Y-m-d H:i:s'),
+            'token'          => $this->token,
+            'creationDate'   => $this->creationDate->format('Y-m-d H:i:s'),
             'expirationDate' => $this->expirationDate->format('Y-m-d H:i:s'),
-            'lastUsedDate' => $this->lastUsedDate?->format('Y-m-d H:i:s'),
+            'lastUsedDate'   => $this->lastUsedDate?->format('Y-m-d H:i:s'),
         ];
     }
 }

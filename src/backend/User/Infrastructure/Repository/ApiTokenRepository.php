@@ -96,7 +96,6 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         $this->save($token);
     }
 
-
     /**
      * @throws Exception
      */

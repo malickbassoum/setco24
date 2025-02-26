@@ -21,6 +21,7 @@ use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
 use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
+use MaarchCourrier\User\Domain\Problem\UserIsNotInRestModeProblem;
 use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 use MaarchCourrier\User\Infrastructure\Factory\GetApiTokenActionFactory;
 use MaarchCourrier\User\Infrastructure\Factory\RevokeApiTokenActionFactory;
@@ -37,6 +38,7 @@ class ApiTokenController
      * @throws TokenExpirationDateExceedProblem
      * @throws UserDoesNotExistProblem
      * @throws UserHaveAlreadyTokenProblem
+     * @throws UserIsNotInRestModeProblem
      */
     public function create(Request $request, Response $response, array $args = []): Response
     {

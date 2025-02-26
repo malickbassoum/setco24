@@ -49,6 +49,12 @@ class CreateApiTokenActionTest extends TestCase
         $this->userRepository->userMode = UserMode::REST;
     }
 
+    /**
+     * @throws UserIsNotInRestModeProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws UserHaveAlreadyTokenProblem
+     * @throws TokenExpirationDateExceedProblem
+     */
     public function testItShouldThrowProblemWhenUserNotFound(): void
     {
         $this->userRepository->user = null;
@@ -57,6 +63,12 @@ class CreateApiTokenActionTest extends TestCase
         $this->createApiTokenAction->execute(0, new DateTimeImmutable('+1 day'));
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotInRestModeProblem
+     * @throws UserHaveAlreadyTokenProblem
+     * @throws TokenExpirationDateExceedProblem
+     */
     public function testItShouldThrowProblemWhenExpirationDateIsInPast(): void
     {
         $this->expectException(ExpirationDateMustBeInTheFutureProblem::class);
@@ -64,6 +76,12 @@ class CreateApiTokenActionTest extends TestCase
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('-1 day'));
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotInRestModeProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws UserHaveAlreadyTokenProblem
+     */
     public function testItShouldThrowProblemWhenExpirationDateExceedsOneYear(): void
     {
         $this->expectException(TokenExpirationDateExceedProblem::class);
@@ -72,6 +90,12 @@ class CreateApiTokenActionTest extends TestCase
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+2 years'));
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotInRestModeProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws TokenExpirationDateExceedProblem
+     */
     public function testItShouldThrowProblemWhenUserHasValidToken(): void
     {
         $this->token->isExpired = false;
@@ -82,6 +106,12 @@ class CreateApiTokenActionTest extends TestCase
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws UserHaveAlreadyTokenProblem
+     * @throws TokenExpirationDateExceedProblem
+     */
     public function testItShouldThrowProblemWhenUserIsNotInRestMode(): void
     {
         $this->userRepository->userMode = UserMode::STANDARD;
@@ -90,6 +120,13 @@ class CreateApiTokenActionTest extends TestCase
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserIsNotInRestModeProblem
+     * @throws ExpirationDateMustBeInTheFutureProblem
+     * @throws UserHaveAlreadyTokenProblem
+     * @throws TokenExpirationDateExceedProblem
+     */
     public function testItShouldCreateApiTokenSuccessfully(): void
     {
         $userId = 1;
@@ -100,4 +137,4 @@ class CreateApiTokenActionTest extends TestCase
         $this->assertEquals('generated_token', $token->getToken());
         $this->assertEquals($expirationDate, $token->getExpirationDate());
     }
-} 
+}
