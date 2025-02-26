@@ -56,7 +56,7 @@ class UserRepositoryMock implements UserRepositoryInterface
             'mail'        => 'test@test.com',
             'phone'       => '0712345678',
             'external_id' => '[]',
-            'mode'        => UserMode::STANDARD->value
+            'mode'        => $this->userMode->value
         ];
 
         return User::createFromArray($this->userArray);

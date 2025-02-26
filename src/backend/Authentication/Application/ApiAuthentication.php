@@ -17,6 +17,7 @@ namespace MaarchCourrier\Authentication\Application;
 use MaarchCourrier\Authentication\Domain\AuthenticateServiceInterface;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\TokenServiceInterface;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\UserMode;
@@ -30,7 +31,8 @@ class ApiAuthentication
         public readonly EnvironmentInterface $environment,
         public readonly UserRepositoryInterface $userRepository,
         public readonly AuthenticateServiceInterface $authenticateService,
-        public readonly TokenServiceInterface $tokenService
+        public readonly TokenServiceInterface $tokenService,
+        public readonly ApiTokenRepositoryInterface $apiTokenRepository
     ) {
     }
 
@@ -41,13 +43,18 @@ class ApiAuthentication
 
     private function canUseBasicAuth(): bool
     {
-        if (
-            $this->environment->getLoggingMethod() != 'standard' &&
-            !empty($this->serverVariables['PHP_AUTH_USER']) && !empty($this->serverVariables['PHP_AUTH_PW'])
-        ) {
+        if (!empty($this->serverVariables['PHP_AUTH_USER']) && !empty($this->serverVariables['PHP_AUTH_PW'])) {
             $user = $this->userRepository->getByLogin($this->serverVariables['PHP_AUTH_USER']);
-            if ($user !== null && $user->getMode() != UserMode::REST) {
-                return false;
+
+            if ($user !== null) {
+                $userApiToken = $this->apiTokenRepository->getByUser($user);
+
+                if (
+                    ($user->getMode() != UserMode::REST && $this->environment->getLoggingMethod() != 'standard') ||
+                    ($user->getMode() == UserMode::REST && $userApiToken !== null && !empty($userApiToken->getToken()))
+                ) {
+                    return false;
+                }
             }
         }
 
@@ -94,6 +101,11 @@ class ApiAuthentication
 
         if ($user != null) {
             $this->userRepository->updateUser($user, ['reset_token' => null]);
+
+            $userApiToken = $this->apiTokenRepository->getByUser($user);
+            if ($userApiToken != null) {
+                $this->apiTokenRepository->updateLastUsedDate($userApiToken);
+            }
         }
 
         return $user;

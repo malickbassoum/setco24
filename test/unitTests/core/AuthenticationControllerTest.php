@@ -18,6 +18,7 @@ use MaarchCourrier\Authentication\Infrastructure\AuthenticateService;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\TokenService;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\PasswordController;
@@ -42,7 +43,8 @@ class AuthenticationControllerTest extends CourrierTestCase
             new Environment(),
             new UserRepository(),
             new AuthenticateService(),
-            new TokenService()
+            new TokenService(),
+            new ApiTokenRepository()
         ))->execute();
 
         $this->assertNotEmpty($user);

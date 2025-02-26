@@ -17,10 +17,10 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\UserMode;
-use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;

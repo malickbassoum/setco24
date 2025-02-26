@@ -47,7 +47,7 @@ class User implements UserInterface, JsonSerializable
             ->setLogin($array['login'] ?? '')
             ->setPhone($array['phone'] ?? '')
             ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true))
-            ->setMode(UserMode::tryFrom($array['mode']) ?? UserMode::STANDARD);
+            ->setMode(UserMode::tryFrom($array['mode'] ?? null) ?? UserMode::STANDARD);
     }
 
     /**

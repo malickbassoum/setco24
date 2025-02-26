@@ -18,6 +18,7 @@ use Exception;
 use MaarchCourrier\Authentication\Application\ApiAuthentication;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\TokenService;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -46,7 +47,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
 
         $control = AuthenticationMiddleware::middlewareControl($request, $currentMethod, $currentRoute);
         if (!empty($control)) {
-            return $response->withStatus($control['code'])->withJson($control['errors']);
+            return $response->withStatus($control['code'])->withJson(['errors' => $control['errors']]);
         }
 
         return $handler->handle($request);
@@ -87,7 +88,8 @@ class AuthenticationMiddleware implements MiddlewareInterface
                     new Environment(),
                     new UserRepository(),
                     new AuthenticateService(),
-                    new TokenService()
+                    new TokenService(),
+                    new ApiTokenRepository()
                 ))->execute($authorizationHeaders);
 
                 if (!empty($user)) {
