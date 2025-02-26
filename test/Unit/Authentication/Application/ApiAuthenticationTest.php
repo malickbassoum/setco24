@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\Tests\Unit\Authentication\Mock\AuthenticateServiceSpy;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\TokenServiceMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -30,6 +31,7 @@ class ApiAuthenticationTest extends TestCase
     public UserRepositoryMock $userRepositoryMock;
     public AuthenticateServiceSpy $authenticateServiceSpy;
     public TokenServiceMock $tokenServiceMock;
+    public ApiTokenRepositoryMock $apiTokenRepositoryMock;
     public ApiAuthentication $apiAuthentication;
 
     protected function setUp(): void
@@ -38,16 +40,33 @@ class ApiAuthenticationTest extends TestCase
         $this->userRepositoryMock = new UserRepositoryMock();
         $this->authenticateServiceSpy = new AuthenticateServiceSpy();
         $this->tokenServiceMock = new TokenServiceMock();
+        $this->apiTokenRepositoryMock = new ApiTokenRepositoryMock();
 
         $this->apiAuthentication = new ApiAuthentication(
             $this->environment,
             $this->userRepositoryMock,
             $this->authenticateServiceSpy,
-            $this->tokenServiceMock
+            $this->tokenServiceMock,
+            $this->apiTokenRepositoryMock
         );
     }
 
     public function testCannotValidBasicAuthenticationWhenBasicAuthNotAllowed(): void
+    {
+        $this->environment->loggingMethod = 'ldap';
+        $this->environment->serverVariables = [
+            'PHP_AUTH_USER' => 'username',
+            'PHP_AUTH_PW'   => 'password'
+        ];
+
+        $user = $this->apiAuthentication->execute();
+
+        $this->assertEmpty($user);
+        $this->assertFalse($this->apiAuthentication->isBasicAuthAllowed());
+        $this->assertFalse($this->userRepositoryMock->userUpdated);
+    }
+
+    public function testCannotValidBasicAuthenticationWhenWebServiceUserAsAnApiToken(): void
     {
         $this->environment->loggingMethod = 'ldap';
         $this->environment->serverVariables = [

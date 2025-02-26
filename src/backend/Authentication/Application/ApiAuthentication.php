@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\TokenServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\UserMode;
+use MaarchCourrier\User\Domain\Port\ApiTokenRepositoryInterface;
 
 class ApiAuthentication
 {
@@ -30,7 +31,8 @@ class ApiAuthentication
         public readonly EnvironmentInterface $environment,
         public readonly UserRepositoryInterface $userRepository,
         public readonly AuthenticateServiceInterface $authenticateService,
-        public readonly TokenServiceInterface $tokenService
+        public readonly TokenServiceInterface $tokenService,
+        public readonly ApiTokenRepositoryInterface $apiTokenRepository
     ) {
     }
 
@@ -41,12 +43,15 @@ class ApiAuthentication
 
     private function canUseBasicAuth(): bool
     {
-        if (
-            $this->environment->getLoggingMethod() != 'standard' &&
-            !empty($this->serverVariables['PHP_AUTH_USER']) && !empty($this->serverVariables['PHP_AUTH_PW'])
-        ) {
+        if (!empty($this->serverVariables['PHP_AUTH_USER']) && !empty($this->serverVariables['PHP_AUTH_PW'])) {
             $user = $this->userRepository->getByLogin($this->serverVariables['PHP_AUTH_USER']);
-            if ($user !== null && $user->getMode() != UserMode::REST) {
+            $userApiToken = $this->apiTokenRepository->getByUser($user);
+
+            if (
+                ($user !== null && $user->getMode() != UserMode::REST) ||
+                ($user !== null && $user->getMode() == UserMode::REST && $userApiToken !== null &&
+                    !empty($userApiToken->getToken()))
+            ) {
                 return false;
             }
         }

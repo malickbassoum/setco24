@@ -18,6 +18,7 @@ use Exception;
 use MaarchCourrier\Authentication\Application\ApiAuthentication;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\TokenService;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -26,7 +27,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Routing\RouteContext;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
+use SrcCore\models\CoreConfigModel;
 
 class AuthenticationMiddleware implements MiddlewareInterface
 {
@@ -82,12 +85,15 @@ class AuthenticationMiddleware implements MiddlewareInterface
                     'route' => $currentHttpMethod . $currentRoute
                 ])
             ) {
+                $logConfig = LogsController::getLogConfig();
+
                 $authorizationHeaders = $request->getHeader('Authorization');
                 $user = (new ApiAuthentication(
                     new Environment(),
                     new UserRepository(),
                     new AuthenticateService(),
-                    new TokenService()
+                    new TokenService(),
+                    new ApiTokenRepository()
                 ))->execute($authorizationHeaders);
 
                 if (!empty($user)) {
