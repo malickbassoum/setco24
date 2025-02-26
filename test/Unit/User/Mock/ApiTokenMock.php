@@ -22,11 +22,13 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 class ApiTokenMock implements ApiTokenInterface
 {
-    private UserInterface $user;
-    private string $token = 'fake-token';
-    private DateTimeImmutable $creationDate;
-    private DateTimeImmutable $expirationDate;
-    private ?DateTimeImmutable $lastUsedDate = null;
+    public UserInterface $user;
+    public string $token = 'fake-token';
+    public DateTimeImmutable $creationDate;
+    public DateTimeImmutable $expirationDate;
+    public ?DateTimeImmutable $lastUsedDate = null;
+    public bool $isExpired = false;
+
 
     public function __construct()
     {
@@ -91,7 +93,10 @@ class ApiTokenMock implements ApiTokenInterface
 
     public function isExpired(): bool
     {
-        return $this->expirationDate < new DateTimeImmutable();
+        if ($this->isExpired) {
+            return true;
+        }
+        return false;
     }
 
     public function toArray(): array

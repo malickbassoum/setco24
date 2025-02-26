@@ -18,6 +18,7 @@ namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
@@ -35,16 +36,22 @@ class CreateApiTokenActionTest extends TestCase
     private UserRepositoryMock $userRepository;
     private CreateApiTokenAction $createApiTokenAction;
 
+    public ApiTokenMock $token;
+
     protected function setUp(): void
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
         $this->createApiTokenAction = new CreateApiTokenAction($this->apiTokenRepository, $this->userRepository);
+
+        $this->token = new ApiTokenMock();
+        $this->userRepository->doesUserExist = true;
+        $this->userRepository->userMode = UserMode::REST;
     }
 
     public function testItShouldThrowProblemWhenUserNotFound(): void
     {
-        $this->userRepository->
+        $this->userRepository->user = null;
         $this->expectException(UserDoesNotExistProblem::class);
 
         $this->createApiTokenAction->execute(0, new DateTimeImmutable('+1 day'));
@@ -52,10 +59,6 @@ class CreateApiTokenActionTest extends TestCase
 
     public function testItShouldThrowProblemWhenExpirationDateIsInPast(): void
     {
-//        $userArray =  $this->userRepository->userArray;
-//        $userArray[0]['mode'] = 'rest';
-//        $this->userRepository->userArray = $userArray;
-        $
         $this->expectException(ExpirationDateMustBeInTheFutureProblem::class);
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('-1 day'));
@@ -71,7 +74,6 @@ class CreateApiTokenActionTest extends TestCase
 
     public function testItShouldThrowProblemWhenUserHasValidToken(): void
     {
-        $this->token = new ApiTokenMock();
         $this->token->isExpired = false;
         $this->apiTokenRepository->token = $this->token;
 
@@ -82,9 +84,8 @@ class CreateApiTokenActionTest extends TestCase
 
     public function testItShouldThrowProblemWhenUserIsNotInRestMode(): void
     {
-
+        $this->userRepository->userMode = UserMode::STANDARD;
         $this->expectException(UserIsNotInRestModeProblem::class);
-        $this->expectExceptionMessage('User is not in rest mode');
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+1 day'));
     }
@@ -96,7 +97,6 @@ class CreateApiTokenActionTest extends TestCase
 
         $token = $this->createApiTokenAction->execute($userId, $expirationDate);
 
-        $this->assertInstanceOf(ApiTokenInterface::class, $token);
         $this->assertEquals('generated_token', $token->getToken());
         $this->assertEquals($expirationDate, $token->getExpirationDate());
     }

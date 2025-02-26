@@ -40,6 +40,8 @@ class UserRepositoryMock implements UserRepositoryInterface
     ];
     public ?UserInterface $user;
 
+    public UserMode $userMode = UserMode::STANDARD;
+
     public function getByLogin(string $login): ?UserInterface
     {
         if (empty($login) || !$this->doesUserExist) {
@@ -79,8 +81,9 @@ class UserRepositoryMock implements UserRepositoryInterface
             'phone'                 => '0712345678',
             'external_id'           => '[]',
             'signature_substitutes' => $this->signatorySubstitutes,
-            'mode'                  => UserMode::STANDARD->value
+            'mode'                  => $this->userMode->value
         ];
+
 
         if ($this->doesInternalParapheurExist) {
             $this->userArray['external_id'] = '{"internalParapheur": 1}';
