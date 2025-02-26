@@ -49,7 +49,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
 
         $control = AuthenticationMiddleware::middlewareControl($request, $currentMethod, $currentRoute);
         if (!empty($control)) {
-            return $response->withStatus($control['code'])->withJson($control['errors']);
+            return $response->withStatus($control['code'])->withJson(['errors' => $control['errors']]);
         }
 
         return $handler->handle($request);
