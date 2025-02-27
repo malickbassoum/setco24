@@ -28,6 +28,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     @Input() hideCloseEditor: boolean = false;
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -282,6 +283,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 format: this.file.format,
                 path: this.params.objectPath,
                 data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion,
                 lang: this.translate.instant('lang.langISO')
             }).pipe(
                 tap((data: any) => {

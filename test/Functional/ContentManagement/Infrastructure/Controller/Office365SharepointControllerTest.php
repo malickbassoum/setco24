@@ -43,8 +43,11 @@ class Office365SharepointControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
+        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(
+                ['sequenceId' => 'res_attachment_res_id_seq']
+            ) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']
+            ) - 1;
     }
 
     /**
@@ -60,13 +63,16 @@ class Office365SharepointControllerTest extends CourrierTestCase
         }
 
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
-            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+            DatabaseModel::updateSequence(
+                ['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1, 'isCalled' => false]);
         }
 
         if (self::$idSeqListinstanceBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
@@ -376,7 +382,7 @@ class Office365SharepointControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return void
      * @throws Exception
      */
@@ -390,7 +396,7 @@ class Office365SharepointControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return void
      * @throws Exception
      */
@@ -404,7 +410,7 @@ class Office365SharepointControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return void
      * @throws Exception
      */
@@ -442,7 +448,7 @@ class Office365SharepointControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return void
      * @throws Exception
      */
@@ -456,7 +462,7 @@ class Office365SharepointControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  string  $editor
+     * @param string $editor
      * @return void
      * @throws Exception
      */
