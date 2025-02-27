@@ -77,6 +77,7 @@ class IParapheurController
             'data'   => [$aArgs['resIdMaster'], 'sign']
         ])[0];
 
+        $user = null;
         if (!empty($signatory['item_id'])) {
             $user = UserModel::getById(['id' => $signatory['item_id'], 'select' => ['user_id']]);
         }
@@ -280,6 +281,8 @@ class IParapheurController
         }
 
         $b64Attachment = base64_encode(file_get_contents($attachmentFilePath));
+
+        $annexesXmlPostString = '';
 
         if (!empty($aArgs['annexes']['letterbox'][0]['filePath'])) {
             $annexLetterboxMimeType = mime_content_type($aArgs['annexes']['letterbox'][0]['filePath']);
@@ -559,7 +562,7 @@ class IParapheurController
                </soapenv:Body>
             </soapenv:Envelope>';
 
-        $curlReturn = $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
+        $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
 
         if (!empty($curlReturn['error'])) {
             return ['error' => $curlReturn['error']];

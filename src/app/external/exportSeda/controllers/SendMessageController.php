@@ -201,11 +201,13 @@ class SendMessageController
         return $messageObject;
     }
 
-    private static function getBinaryDataObject(string $filePath, $id): stdClass
+    private static function getBinaryDataObject(string $filePath, mixed $id): stdClass
     {
         $binaryDataObject = new stdClass();
 
         $pathInfo = pathinfo($filePath);
+        $filename = '';
+
         if ($filePath) {
             $filename = $pathInfo["basename"];
         }

@@ -740,6 +740,7 @@ class MaarchParapheurController
         }
 
         $workflowInfos = [];
+        $historyInfos = '';
         foreach ($workflow as $value) {
             if (!empty($value['externalInformations'])) {
                 $userInfos['firstname'] = $value['externalInformations']['firstname'];
@@ -1076,7 +1077,12 @@ class MaarchParapheurController
             }
         }
 
-        $state['mode'] = $step['mode'];
+        if (isset($step)) {
+            $state['mode'] = $step['mode'];
+        } else {
+            $state['mode'] = null;
+        }
+
         return $state;
     }
 
@@ -1095,6 +1101,10 @@ class MaarchParapheurController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+
+        $userId = null;
+        $password = null;
+        $url = null;
 
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1166,6 +1176,10 @@ class MaarchParapheurController
                 "login"     => $body['login'],
                 "email"     => $userInfo['mail']
             ];
+
+            $userId = null;
+            $password = null;
+            $url = null;
 
             foreach ($loadedXml->signatoryBook as $value) {
                 if ($value->id == "maarchParapheur") {
@@ -1239,6 +1253,10 @@ class MaarchParapheurController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+
+        $userId = null;
+        $password = null;
+        $url = null;
 
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1484,6 +1502,10 @@ class MaarchParapheurController
                     "signatures"          => $signatures,
                     "externalApplication" => 'maarchCourrier'
                 ];
+
+                $userId = null;
+                $password = null;
+                $url = null;
 
                 foreach ($loadedXml->signatoryBook as $value) {
                     if ($value->id == "maarchParapheur") {
