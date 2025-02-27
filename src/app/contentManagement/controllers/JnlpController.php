@@ -43,6 +43,8 @@ class JnlpController
     {
         $body = $request->getParsedBody();
 
+        $unannotatedVersion = $body['unannotatedVersion'] ?? false;
+
         $coreUrl = str_replace('rest/', '', UrlController::getCoreUrl());
         $tmpPath = CoreConfigModel::getTmpPath();
         $jnlpUniqueId = CoreConfigModel::uniqueId();
@@ -139,7 +141,6 @@ class JnlpController
         $newAttribute->value = $jarPath . '/modules/content_management/dist/lib/commons-logging-1.2.jar';
         $tagJar7->appendChild($newAttribute);
 
-
         $tagApplication = $jnlpDocument->createElement('application-desc');
         $newAttribute = $jnlpDocument->createAttribute('main-class');
         $newAttribute->value = 'com.maarch.MaarchCM';
@@ -160,7 +161,6 @@ class JnlpController
         $tagArg11 = $jnlpDocument->createElement('argument', 'false'); //OnlyConvert //Useless
         $tagArg12 = $jnlpDocument->createElement('argument', "0"); //HashFile //Useless
         $tagArg13 = $jnlpDocument->createElement('argument', $body['authToken']); //Token authentication
-
 
         $tagJnlp->appendChild($tagInformation);
         $tagInformation->appendChild($tagTitle);
