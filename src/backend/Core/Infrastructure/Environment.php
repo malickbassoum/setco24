@@ -66,4 +66,40 @@ class Environment implements EnvironmentInterface
         // Avoid duplicates
         return $envArray + $serverArray;
     }
+
+    public function getServerVariables(): array
+    {
+        return $_SERVER;
+    }
+
+    public function getGlobalVariables(): array
+    {
+        return $GLOBALS;
+    }
+
+    public function setGlobalVariable(string $key, string $value): void
+    {
+        $GLOBALS[$key] = $value;
+    }
+
+    /**
+     * @return string Return the logging method id from the login_method.xml. If not found or all methods are disabled,
+     *     return 'standard'
+     * @throws Exception
+     */
+    public function getLoggingMethod(): string
+    {
+        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'config/login_method.xml']);
+
+        $loggingMethodId = 'standard';
+        if (!empty($loadedXml)) {
+            foreach ($loadedXml->METHOD as $value) {
+                if ((string)$value->ENABLED == 'true') {
+                    $loggingMethodId = (string)$value->ID;
+                }
+            }
+        }
+
+        return $loggingMethodId;
+    }
 }

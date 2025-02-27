@@ -166,7 +166,6 @@ class OnlyOfficeController
     public function saveMergedFile(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
-        $queryParams = $request->getQueryParams();
 
         if (!Validator::stringType()->notEmpty()->validate($body['onlyOfficeKey'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body params onlyOfficeKey is empty']);
@@ -255,7 +254,7 @@ class OnlyOfficeController
             }
 
             $getUnannotatedVersion = filter_var(
-                $queryParams['unannotatedVersion'] ?? 'false',
+                $body['unannotatedVersion'] ?? 'false',
                 FILTER_VALIDATE_BOOLEAN
             );
 
@@ -331,7 +330,7 @@ class OnlyOfficeController
             }
 
             $getUnannotatedVersion = filter_var(
-                $queryParams['unannotatedVersion'] ?? 'false',
+                $body['unannotatedVersion'] ?? 'false',
                 FILTER_VALIDATE_BOOLEAN
             );
             if ($getUnannotatedVersion) {

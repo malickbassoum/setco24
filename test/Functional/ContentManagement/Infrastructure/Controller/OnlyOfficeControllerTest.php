@@ -156,15 +156,11 @@ class OnlyOfficeControllerTest extends CourrierTestCase
             "objectId"      => $this->mainResourceId,
             "objectType"    => "resourceModification",
             "format"        => "docx",
-            "onlyOfficeKey" => "J4Shu"
-        ];
-
-        $queryParam = [
+            "onlyOfficeKey" => "J4Shu",
             "unannotatedVersion" => true
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
-        $fullRequest = $fullRequest->withQueryParams($queryParam);
 
         $response = $onlyofficeController->saveMergedFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
@@ -215,15 +211,12 @@ class OnlyOfficeControllerTest extends CourrierTestCase
             "objectId"      => $this->createdAttachmentId[1],
             "objectType"    => "attachmentModification",
             "format"        => "docx",
-            "onlyOfficeKey" => "J4Shu"
-        ];
-
-        $queryParam = [
+            "onlyOfficeKey" => "J4Shu",
             "unannotatedVersion" => true
         ];
 
+
         $fullRequest = $this->createRequestWithBody('POST', $body);
-        $fullRequest = $fullRequest->withQueryParams($queryParam);
 
         $response = $onlyofficeController->saveMergedFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
@@ -285,7 +278,7 @@ class OnlyOfficeControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('PUT', $mainVersionCreation);
         $fullRequest = $fullRequest->withQueryParams($queryParams);
         $response = $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
-        $responseBody = json_decode((string)$response->getBody());
+        json_decode((string)$response->getBody());
 
         $this->setMainResourceAsAnnotated($this->mainResourceId);
     }
