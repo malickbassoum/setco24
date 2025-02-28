@@ -38,4 +38,12 @@ class SignatureBookRepositoryMock implements SignatureBookRepositoryInterface
     {
         return $this->isInSignatureBookBasket;
     }
+
+    public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array
+    {
+        return [
+            'canAddDocumentInSignatureBook'          => $this->canAddAttachmentsInSignatureBook,
+            'canUpdateRemoveDocumentInSignatureBook' => $this->canUpdateResourcesInSignatureBook
+        ];
+    }
 }

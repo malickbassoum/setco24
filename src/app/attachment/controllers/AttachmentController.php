@@ -28,6 +28,9 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -207,8 +210,16 @@ class AttachmentController
             }
         }
 
-        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment(['attachment' => $attachment]);
-        $attachment['canDelete'] = AttachmentController::canDeleteAttachment(['attachment' => $attachment]);
+        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
+        $attachment['canDelete'] = AttachmentController::canDeleteAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
 
 
         if (!empty($attachment['template_id'])) {
@@ -587,10 +598,14 @@ class AttachmentController
             unset($attachments[$key]['format']);
 
             $attachments[$key]['canUpdate'] = AttachmentController::canUpdateAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
             $attachments[$key]['canDelete'] = AttachmentController::canDeleteAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
 
             if (!empty($attachment['template_id'])) {
@@ -620,6 +635,18 @@ class AttachmentController
         $attachment = $args['attachment'];
 
         $canUpdate = $GLOBALS['id'] == $attachment['typist'];
+
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
 
         $attachmentPrivilege = '';
 
@@ -693,6 +720,18 @@ class AttachmentController
         $attachment = $args['attachment'];
 
         $canDelete = $GLOBALS['id'] == $attachment['typist'];
+
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
 
         $attachmentPrivilege = '';
 

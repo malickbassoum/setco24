@@ -82,12 +82,12 @@
             [resId]="resId"
             [target]="'process'"
             [canAdd]="signatureBookService.canAddAttachments"
-            [canDelete]="false"
-            [canModify]="false"
             [hideIntegrationActions]="true"
             [isFromInternalParaph]="true"
             (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
             (attachmentsCreationSb)="attachmentsCreationSb.emit($event)"
+            (attachmentsDeletionSb)="attachmentsDeletionSb.emit($event)"
+            (attachmentsModificationSb)="attachmentsModificationSb.emit($event)"
     >
     </app-attachments-list>
     <div style="position: sticky;bottom: 0;text-align:right;">

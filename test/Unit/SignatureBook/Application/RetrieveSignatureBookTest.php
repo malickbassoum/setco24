@@ -26,6 +26,7 @@ use MaarchCourrier\SignatureBook\Application\RetrieveSignatureBook;
 use MaarchCourrier\SignatureBook\Domain\Problem\MainResourceDoesNotExistInSignatureBookBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\Authorization\Mock\AttachmentPrivilegeCheckerServiceMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\MainResourcePerimeterCheckerServiceMock;
 use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\DocumentConversion\Mock\ConvertPdfServiceMock;
@@ -47,7 +48,7 @@ class RetrieveSignatureBookTest extends TestCase
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private PrivilegeCheckerMock $privilegeCheckerMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
-
+    private AttachmentPrivilegeCheckerServiceMock $attachmentServiceMock;
     private User $user;
 
     protected function setUp(): void
@@ -62,12 +63,15 @@ class RetrieveSignatureBookTest extends TestCase
         $this->privilegeCheckerMock = new PrivilegeCheckerMock();
         $this->visaWorkflowRepositoryMock = new VisaWorkflowRepositoryMock();
 
+        $this->attachmentServiceMock = new AttachmentPrivilegeCheckerServiceMock();
+
         $this->user = new User();
         $this->user->setId(1);
         $document = (new Document())
             ->setFileName('the-file.pdf')
             ->setFileExtension('pdf');
         $integration = (new Integration())->setInSignatureBook(false);
+
         $this->mainResourceRepositoryMock->mainResource = (new MainResource())
             ->setResId(42)
             ->setSubject('Courrier Test')
@@ -88,7 +92,8 @@ class RetrieveSignatureBookTest extends TestCase
             $this->convertPdfServiceMock,
             $this->attachmentRepositoryMock,
             $this->privilegeCheckerMock,
-            $this->visaWorkflowRepositoryMock
+            $this->visaWorkflowRepositoryMock,
+            $this->attachmentServiceMock
         );
     }
 
@@ -140,7 +145,7 @@ class RetrieveSignatureBookTest extends TestCase
     {
         $this->mainResourceRepositoryMock->mainResource = null;
         $this->expectExceptionObject(new ResourceDoesNotExistProblem());
-        $this->retrieveSignatureBook->getSignatureBook(100);
+        $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
     }
 
     /**
@@ -153,7 +158,7 @@ class RetrieveSignatureBookTest extends TestCase
     {
         $this->mainResourceAccessControlServiceMock->doesUserHasRight = false;
         $this->expectExceptionObject(new MainResourceOutOfPerimeterProblem());
-        $this->retrieveSignatureBook->getSignatureBook(100);
+        $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
     }
 
     /**
@@ -166,7 +171,7 @@ class RetrieveSignatureBookTest extends TestCase
     {
         $this->signatureBookRepositoryMock->isInSignatureBookBasket = false;
         $this->expectExceptionObject(new MainResourceDoesNotExistInSignatureBookBasketProblem());
-        $this->retrieveSignatureBook->getSignatureBook(100);
+        $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
     }
 
     /**
@@ -177,7 +182,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCanUpdateDocumentsInSignatureBookBasketWhenBasketParamIsEnable(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $this->assertTrue($signatureBook->isCanUpdateResources());
     }
 
@@ -190,7 +195,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testCannotUpdateDocumentsInSignatureBookBasketWhenBasketParamIsDisable()
     {
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $this->assertFalse($signatureBook->isCanUpdateResources());
     }
 
@@ -205,7 +210,7 @@ class RetrieveSignatureBookTest extends TestCase
         $integration = (new Integration())->setInSignatureBook(true);
         $this->mainResourceRepositoryMock->mainResource->setIntegration($integration);
 
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesToSign());
         $this->assertSame('main_document', $signatureBook->getResourcesToSign()[0]->getType());
@@ -219,7 +224,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testGetMainResourceInResourcesAttachedWhenNotIntegratedInSignatoryBook(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $this->assertSame('main_document', $resourcesAttached[0]->getType());
     }
@@ -232,7 +237,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCanModifyMainResourceWhenNotIntegratedInSignatoryBookAndSignatureBookParamIsEnable(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $lastResourceAttached = end($resourcesAttached);
 
@@ -252,9 +257,9 @@ class RetrieveSignatureBookTest extends TestCase
         $this->currentUserInformationsMock->userId = 1;
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
 
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
-        $lastResourceAttached = end($resourcesAttached);
+        $lastResourceAttached = $resourcesAttached[0];
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
         $this->assertTrue($lastResourceAttached->isCanModify());
@@ -270,9 +275,9 @@ class RetrieveSignatureBookTest extends TestCase
     ): void
     {
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
-        $lastResourceAttached = end($resourcesAttached);
+        $lastResourceAttached = $resourcesAttached[0];
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
         $this->assertFalse($lastResourceAttached->isCanModify());
@@ -286,7 +291,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCannotDeleteMainResourceInSignatureBook(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
@@ -301,7 +306,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCanGetASignableAttachmentInSignatureBookFromMainResource(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesToSign());
         $this->assertSame('response_project', $signatureBook->getResourcesToSign()[0]->getType());
@@ -315,7 +320,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCanGetANonSignableAttachmentInSignatureBookFromMainResource(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
         $this->assertSame('simple_attachment', $signatureBook->getResourcesAttached()[1]->getType());
@@ -329,7 +334,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testIsMainDocumentConvertedInSignatureBook(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
         $this->assertTrue($signatureBook->getResourcesAttached()[0]->isConverted());
@@ -343,7 +348,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testIsASignableAttachmentDocumentConvertedInSignatureBook(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesToSign());
         $this->assertTrue($signatureBook->getResourcesToSign()[0]->isConverted());
@@ -357,7 +362,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testIsANonSignableAttachmentDocumentConvertedInSignatureBook(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
         $this->assertTrue($signatureBook->getResourcesAttached()[1]->isConverted());
@@ -371,7 +376,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testCanModifyANonSignableAttachmentWhenSignatureBookParamIsEnable(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $lastResourceAttached = end($resourcesAttached);
 
@@ -385,31 +390,32 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCanModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreator(): void
+    public function testCanModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreatorAndGroupCanUpdate(): void
+    {
+        $this->currentUserInformationsMock->userId = 1;
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+        $this->attachmentServiceMock->canUpdateAttachment = true;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertTrue($lastResourceAttached->isCanModify());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCannotModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreatorAndGroupCanNotUpdate(): void
     {
         $this->currentUserInformationsMock->userId = 1;
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
 
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
-        $resourcesAttached = $signatureBook->getResourcesAttached();
-        $lastResourceAttached = end($resourcesAttached);
-
-        $this->assertNotEmpty($signatureBook->getResourcesAttached());
-        $this->assertTrue($lastResourceAttached->isCanModify());
-    }
-
-    /**
-     * @return void
-     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
-     * @throws MainResourceOutOfPerimeterProblem
-     * @throws ResourceDoesNotExistProblem
-     */
-    public function testCannotModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
-    ): void
-    {
-        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
-
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $lastResourceAttached = end($resourcesAttached);
 
@@ -423,9 +429,46 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
+    public function testCannotModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(): void
+    {
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertFalse($lastResourceAttached->isCanModify());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCanModifyANonSignableAttachmentWhenSignatureBookParamDisabledAndGroupCanModify(): void
+    {
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+        $this->attachmentServiceMock->canUpdateAttachment = true;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertTrue($lastResourceAttached->isCanModify());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCanDeleteANonSignableAttachmentWhenSignatureBookParamIsEnable(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $lastResourceAttached = end($resourcesAttached);
 
@@ -439,31 +482,32 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
-    public function testCanDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreator(): void
+    public function testCanDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreatorAndGroupCanDelete(): void
+    {
+        $this->currentUserInformationsMock->userId = 1;
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+        $this->attachmentServiceMock->canDeleteAttachment = true;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertTrue($lastResourceAttached->isCanDelete());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCannotDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsDocCreatorAndGroupCannotDelete(): void
     {
         $this->currentUserInformationsMock->userId = 1;
         $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
 
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
-        $resourcesAttached = $signatureBook->getResourcesAttached();
-        $lastResourceAttached = end($resourcesAttached);
-
-        $this->assertNotEmpty($signatureBook->getResourcesAttached());
-        $this->assertTrue($lastResourceAttached->isCanDelete());
-    }
-
-    /**
-     * @return void
-     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
-     * @throws MainResourceOutOfPerimeterProblem
-     * @throws ResourceDoesNotExistProblem
-     */
-    public function testCannotDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
-    ): void
-    {
-        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
-
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
         $lastResourceAttached = end($resourcesAttached);
 
@@ -477,10 +521,48 @@ class RetrieveSignatureBookTest extends TestCase
      * @throws MainResourceOutOfPerimeterProblem
      * @throws ResourceDoesNotExistProblem
      */
+    public function testCannotDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndCurrentUserIsNotDocCreator(
+    ): void
+    {
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertFalse($lastResourceAttached->isCanDelete());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCanDeleteANonSignableAttachmentWhenSignatureBookParamDisabledAndGroupCanDelete(): void
+    {
+        $this->signatureBookRepositoryMock->canUpdateResourcesInSignatureBook = false;
+        $this->attachmentServiceMock->canDeleteAttachment = true;
+
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
+        $resourcesAttached = $signatureBook->getResourcesAttached();
+        $lastResourceAttached = end($resourcesAttached);
+
+        $this->assertNotEmpty($signatureBook->getResourcesAttached());
+        $this->assertTrue($lastResourceAttached->isCanDelete());
+    }
+
+    /**
+     * @return void
+     * @throws MainResourceDoesNotExistInSignatureBookBasketProblem
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testDoesSignatureBookResourceHasAnActiveWorkflow(): void
     {
         $this->visaWorkflowRepositoryMock->isActiveWorkflow = true;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $this->assertTrue($signatureBook->isHasActiveWorkflow());
     }
 
@@ -493,7 +575,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testIsCurrentUserTheSameInWorkflowStep(): void
     {
         $this->currentUserInformationsMock->userId = 1;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $this->assertTrue($signatureBook->isCurrentWorkflowUser());
     }
 
@@ -506,7 +588,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testIsCurrentUserHasSignDocumentPrivilege(): void
     {
         $this->privilegeCheckerMock->hasPrivilege = true;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $this->assertTrue($signatureBook->isCanSignResources());
     }
 
@@ -520,7 +602,7 @@ class RetrieveSignatureBookTest extends TestCase
     {
         $this->attachmentRepositoryMock->attachmentsInSignatureBook = [];
 
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertEmpty($signatureBook->getResourcesToSign());
         $this->assertNotEmpty($signatureBook->getResourcesAttached());
@@ -534,7 +616,7 @@ class RetrieveSignatureBookTest extends TestCase
      */
     public function testGetSignatureBookWhenNoProblemOccurred(): void
     {
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertContainsOnlyInstancesOf(SignatureBookResource::class, $signatureBook->getResourcesToSign());
 
@@ -549,7 +631,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testIsAnnotatedPropertyIsPropagated(): void
     {
         $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(true);
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
 
         $this->assertNotEmpty($resourcesAttached);
@@ -564,7 +646,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testIsAnnotatedPropertyIsFalse(): void
     {
         $this->mainResourceRepositoryMock->mainResource->setIsAnnotated(false);
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
         $resourcesAttached = $signatureBook->getResourcesAttached();
 
         $this->assertNotEmpty($resourcesAttached);
@@ -580,7 +662,7 @@ class RetrieveSignatureBookTest extends TestCase
     public function testCannotAddAnAttachmentInSignatureBook(): void
     {
         $this->signatureBookRepositoryMock->canAddAttachmentsInSignatureBook = false;
-        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100);
+        $signatureBook = $this->retrieveSignatureBook->getSignatureBook(100, 10, 10);
 
         $this->assertFalse($signatureBook->isCanAddAttachments());
     }

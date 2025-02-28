@@ -59,6 +59,8 @@ export class AttachmentsListComponent implements OnInit {
     @Output() reloadBadgeAttachments = new EventEmitter<string>();
     @Output() afterActionAttachment = new EventEmitter<string | {id: string, attachments: any[]}>();
     @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
+    @Output() attachmentsDeletionSb = new EventEmitter<number>();
+    @Output() attachmentsModificationSb = new EventEmitter<{ resId: number, isDocModified: boolean, isNewVersion: boolean, newResId: number }>();
 
     integrationTargets: any[] = [
         {
@@ -98,9 +100,10 @@ export class AttachmentsListComponent implements OnInit {
 
     dialogRef: MatDialogRef<any>;
 
-    groupId: any = null;
-
     downloadingProof: boolean = false;
+
+    basketId: number = null;
+    groupId: number = null;
 
     constructor(
         public translate: TranslateService,
@@ -124,7 +127,15 @@ export class AttachmentsListComponent implements OnInit {
         this.currentIntegrationTarget = this.isModal ? 'inSignatureBook' : 'all';
         this.route.params.subscribe(async (param: any) => {
             if (this.resId !== null) {
-                this.http.get(`../rest/resources/${this.resId}/attachments`).pipe(
+                let queryParams: string = '';
+
+                if (this.isFromInternalParaph) {
+                    this.groupId = param['groupId'];
+                    this.basketId = param['basketId'];
+                    queryParams = `groupId=${this.groupId}&basketId=${this.basketId}`;
+                }
+
+                this.http.get(`../rest/resources/${this.resId}/attachments?${queryParams}`).pipe(
                     tap((data: any) => {
                         this.mailevaEnabled = data.mailevaEnabled;
                         this.attachments = data.attachments;
@@ -142,7 +153,7 @@ export class AttachmentsListComponent implements OnInit {
                             }
                             element.thumbnailUrl = '../rest/attachments/' + element.resId + '/thumbnail';
                         });
-                        this.groupId = param['groupSerialId'];
+                        this.groupId = param['groupSerialId'] ?? param['groupId'];
                         this.attachmentsClone = JSON.parse(JSON.stringify(this.attachments));
                         this.attachments = this.isModal ? this.attachmentsClone.filter((attachment: any) => attachment.inSignatureBook && attachment.status === 'A_TRA') : this.attachmentsClone;
                         if (this.isModal) {
@@ -242,12 +253,37 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     showAttachment(attachment: any) {
-        this.dialogRef = this.dialog.open(AttachmentPageComponent, { height: '99vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', panelClass: 'attachment-modal-container', disableClose: true, data: { resId: attachment.resId, editMode : (attachment.canUpdate && this.canModify) } });
+        this.dialogRef = this.dialog.open(AttachmentPageComponent, {
+            height: '99vh',
+            width: this.appService.getViewMode() ? '99vw' : '90vw',
+            maxWidth: this.appService.getViewMode() ? '99vw' : '90vw',
+            panelClass: 'attachment-modal-container',
+            disableClose: true,
+            data:
+            {
+                resId: attachment.resId,
+                editMode : (attachment.canUpdate && this.canModify),
+                isFromInternalParaph: this.isFromInternalParaph,
+                groupId: this.groupId,
+                basketId: this.basketId
+            }
+        });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'success'),
             tap(() => {
                 this.loadAttachments(this.resId);
+                if (this.isFromInternalParaph) {
+                    const isDocModified: boolean = this.dialogRef.componentInstance.appAttachmentViewer.isDocModified;
+                    const isNewVersion: boolean = this.dialogRef.componentInstance.newVersion;
+                    const originalId: number = this.dialogRef.componentInstance.resId
+                    this.attachmentsModificationSb.emit({
+                        resId: attachment.resId,
+                        isDocModified: isDocModified,
+                        isNewVersion: isNewVersion,
+                        newResId: originalId
+                    });
+                }
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -288,6 +324,9 @@ export class AttachmentsListComponent implements OnInit {
                 this.loadAttachments(this.resId);
                 this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
                 this.notify.success(this.translate.instant('lang.attachmentDeleted'));
+                if (this.isFromInternalParaph) {
+                    this.attachmentsDeletionSb.emit(attachment.resId);
+                }
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);

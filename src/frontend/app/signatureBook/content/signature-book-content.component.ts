@@ -13,7 +13,7 @@ import { SignatureBookService } from "@appRoot/signatureBook/signature-book.serv
 import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
-import { StampInterface } from '@models/signature-book.model';
+import { SelectedAttachment, StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
 
@@ -188,7 +188,11 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 this.signatureBookService.docsToSign[index].isAnnotated = data.isAnnotated;
                 this.documentData.isAnnotated = data.isAnnotated;
                 this.documentData.stamps = data.stamps;
-                this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                if (this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId) !== undefined) {
+                    this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId).stamps = data.stamps;
+                } else {
+                    this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                }
 
                 // Filter the docsToSignWithStamps array to remove duplicate entries based on resId
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.filter((resource: Attachment, index: number, self: Attachment[]) =>
@@ -378,5 +382,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 index: this.signatureBookService.docsToSign.indexOf(selectedResource)
             }
         }
+    }
+
+    destroyPlugin(): void {
+        this.pluginManagerService.destroyPlugin(this.myPlugin);
+        this.pluginInstance = null;
+        this.documentData = null;
+        this.signatureBookService.selectedDocToSign = new SelectedAttachment();
     }
 }

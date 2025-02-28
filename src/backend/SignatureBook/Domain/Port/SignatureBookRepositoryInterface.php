@@ -42,4 +42,6 @@ interface SignatureBookRepositoryInterface
      * @return bool
      */
     public function isMainResourceInSignatureBookBasket(MainResourceInterface $mainResource, UserInterface $user): bool;
+
+    public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array;
 }
