@@ -738,13 +738,10 @@ class AuthenticationController
             return ['errors' => 'Sso configuration missing : no login mapping'];
         }
 
-        if (in_array(strtoupper($mapping['login']), ['REMOTE_USER', 'PHP_AUTH_USER'])) {
-            $login = $_SERVER[strtoupper($mapping['login'])] ?? null;
-        } elseif (!empty($_SERVER['HTTP_' . strtoupper($mapping['login'])])) {
+        if (!empty($_SERVER['HTTP_' . strtoupper($mapping['login'])])) {
             $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])];
         } else {
-            $serverUpperKeys = array_change_key_case($_SERVER, CASE_UPPER);
-            $login = $serverUpperKeys[strtoupper($mapping['login'])] ?? null;
+            $login = $_SERVER[$mapping['login']] ?? null;
         }
 
         if (empty($login)) {
