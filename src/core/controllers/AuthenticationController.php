@@ -740,9 +740,13 @@ class AuthenticationController
 
         if (in_array(strtoupper($mapping['login']), ['REMOTE_USER', 'PHP_AUTH_USER'])) {
             $login = $_SERVER[strtoupper($mapping['login'])] ?? null;
+        } elseif (!empty($_SERVER['HTTP_' . strtoupper($mapping['login'])])) {
+            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])];
         } else {
-            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])] ?? null;
+            $serverUpperKeys = array_change_key_case($_SERVER, CASE_UPPER);
+            $login = $serverUpperKeys[strtoupper($mapping['login'])] ?? null;
         }
+
         if (empty($login)) {
             $headers = [];
             $apacheHeaders = apache_request_headers();
