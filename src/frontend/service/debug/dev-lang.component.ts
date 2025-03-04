@@ -94,6 +94,7 @@ export class DevLangComponent implements OnInit {
     }
 
     generateMissingLang(ignoreToTranslate = false): void {
+        this.loading = true;
         const newLang = {};
         let mergedLang = this.allLang[this.currentLang];
         const regex = /__TO_TRANSLATE$/g;
@@ -118,8 +119,10 @@ export class DevLangComponent implements OnInit {
                 this.dialogRef.close(this.data.countMissingLang);
                 this.notify.success(this.translate.instant('lang.langVarSuccessfullyGenerated'));
             }),
+            finalize(() => this.loading = false),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
+                this.loading = false;
                 return of(false);
             })
         ).subscribe();
