@@ -2922,5 +2922,9 @@
     "absUser": "Absence activée",
     "canAddAttachments": "Pouvoir ajouter des pièces jointes depuis le parapheur électronique",
     "convertedMailDatas": "Informations du courrier importé depuis la boite mail",
-    "configurePluginDesc": "Téléchargement du manifeste et configuration du module"
+    "configurePluginDesc": "Téléchargement du manifeste et configuration du module",
+    "attachedDocument": "Document attaché",
+    "attachedFiles": "Pièce(s) jointe(s) attachée(s)",
+    "attachedNotes": "Note(s) attachée(s)",
+    "awaitingReception": "En attente de réception"
 }
