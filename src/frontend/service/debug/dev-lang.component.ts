@@ -38,7 +38,7 @@ export class DevLangComponent implements OnInit {
      *   }
      * }
      */
-    allLang: Record<string, Record<string, string>>;
+    allLang: Record<string, Record<string, string>> = {};
 
     missingLang: MissingLang = {};
 
