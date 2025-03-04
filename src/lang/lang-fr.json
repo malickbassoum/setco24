@@ -2922,5 +2922,10 @@
     "absUser": "Absence activée",
     "canAddAttachments": "Pouvoir ajouter des pièces jointes depuis le parapheur électronique",
     "convertedMailDatas": "Informations du courrier importé depuis la boite mail",
-    "configurePluginDesc": "Téléchargement du manifeste et configuration du module"
+    "configurePluginDesc": "Téléchargement du manifeste et configuration du module",
+    "languageVerification": "Vérification des variables de langues",
+    "generateLanVariables": "Générer les variables de langue",
+    "generateLanVariablesIgnoreTranslate": "Générer les variables de langue (IGNORER __TO_TRANSLATE)",
+    "missingLangVariables": "Variables de langues manquantes",
+    "langVarSuccessfullyGenerated": "Variable(s) de langue générée(s) avec succès"
 }

@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { StepAction } from '../types';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NotificationService } from '@service/notification/notification.service';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import { ScanPipe } from 'ngx-pipes';
 import { debounceTime, filter, tap, catchError, startWith } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
