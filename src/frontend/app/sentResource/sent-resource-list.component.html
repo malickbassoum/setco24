@@ -31,7 +31,7 @@
                         {{'lang.draft' | translate}}
                     </span>
                     <span *ngIf="row.sendDate === null && row.status === 'SENT'" style="flex:1;color:orange">
-                        En attente de réception
+                        {{ 'lang.awaitingReception' | translate}}
                     </span>
                     <span *ngIf="row.status === 'WAITING'" style="flex:1;color:orange;font-weight: bold;">
                         {{'lang.emailSendInProgressShort' | translate}}
@@ -51,9 +51,9 @@
                         <span class="type">
                             <span class="badge" [style.background]="row.typeColor" [title]="'lang.' + row.type | translate">{{'lang.' + row.type | translate}}</span>
                             <div class="attach">
-                                <i *ngIf="row.hasMainDoc" class="fas fa-file" title="Document attaché"></i>
-                                <i *ngIf="row.hasAttach" class="fas fa-paperclip" title="Pièce(s) jointe(s) attachée(s)"></i>
-                                <i *ngIf="row.hasNote" class="fas fa-pen-square" title="Note(s) attachée(s)"></i>
+                                <i *ngIf="row.hasMainDoc" class="fas fa-file" [title]="'lang.attachedDocument' | translate"></i>
+                                <i *ngIf="row.hasAttach" class="fas fa-paperclip" [title]="'lang.attachedFiles' | translate"></i>
+                                <i *ngIf="row.hasNote" class="fas fa-pen-square" [title]="'lang.attachedNotes' | translate"></i>
                             </div>
                         </span>
                     </div>
