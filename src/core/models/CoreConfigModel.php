@@ -119,9 +119,11 @@ class CoreConfigModel
      */
     public static function getLanguage(): mixed
     {
-        $availableLanguages = ['fr'];
+        $availableLanguages = ['fr', 'en'];
 
-        $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $configPath = CoreConfigModel::getConfigPath();
+
+        $file = CoreConfigModel::getJsonLoaded(['path' => $configPath]);
 
         if (!empty($file['config']['lang'])) {
             $lang = $file['config']['lang'];
