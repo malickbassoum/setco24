@@ -82,6 +82,7 @@ class RetrieveResource
         $creatorId = $document->getTypist();
 
         $document = $this->getConvertedResourcePdfById($resId);
+
         $docserverAndFilePath = $this->retrieveResourceDocserverAndFilePath->getDocserverAndFilePath($document);
 
         $fingerPrint = $this->resourceFile->getFingerPrint(
@@ -102,8 +103,7 @@ class RetrieveResource
             $docserverAndFilePath->getDocserver()->getIsEncrypted()
         );
 
-        $extension = pathinfo($docserverAndFilePath->getFilePath(), PATHINFO_EXTENSION);
-        if ($watermark && $extension === 'pdf') {
+        if ($watermark) {
             $fileContent = $this->resourceFile->getWatermark($resId, $fileContentWithNoWatermark);
             if (empty($fileContent)) {
                 $fileContent = $fileContentWithNoWatermark;
