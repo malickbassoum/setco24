@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LatinisePipe } from 'ngx-pipes';
 import { HeaderService } from './header.service';
 import { DatePipe } from '@angular/common';
-import { environment } from '../environments/environment';
+import { environment } from '@environments/environment';
 
 @Injectable({
     providedIn: 'root',
