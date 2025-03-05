@@ -8,6 +8,7 @@
 <mat-menu #menu="matMenu" [class]="'devToolListMenu'">
   <button mat-menu-item
     (click)="openLangTool()"
+    [title]="'lang.missingLangVariables' | translate"
     [disabled]="countMissingLang === 0"
   >
     <mat-icon color="primary" class="fas fa-language" style="height: auto;"></mat-icon>
