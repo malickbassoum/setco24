@@ -20,4 +20,7 @@ enum Mode: string
     case COPY = 'cc';
     case VISA = 'visa';
     case SIGN = 'sign';
+    case AVIS = 'avis';
+    case AVIS_CC = 'avis_copy';
+    case AVIS_INFO = 'avis_info';
 }
