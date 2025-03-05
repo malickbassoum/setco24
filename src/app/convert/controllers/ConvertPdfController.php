@@ -196,13 +196,15 @@ class ConvertPdfController
         copy($pathToDocument, $tmpPath . $fileNameOnTmp . '.' . strtolower($docInfo["extension"]));
 
         if (strtolower($docInfo["extension"]) != 'pdf') {
-            $convertedFile = ConvertPdfController::convertInPdf([
+            ConvertPdfController::convertInPdf([
                 'fullFilename' => $tmpPath . $fileNameOnTmp . '.' . $docInfo["extension"]
             ]);
 
             if (!file_exists($tmpPath . $fileNameOnTmp . '.pdf')) {
                 return [
-                    'errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])
+                    'docserver_id' => $resource['docserver_id'],
+                    'path'         => $resource['path'],
+                    'filename'     => $resource['filename']
                 ];
             }
         }
