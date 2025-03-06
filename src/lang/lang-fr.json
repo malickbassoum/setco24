@@ -2935,6 +2935,5 @@
     "attachedNotes": "Note(s) attachée(s)",
     "awaitingReception": "En attente de réception",
     "standardAuth": "Standard",
-    "microsoftoAuth": "Microsoft (OAuth)",
-    "authType": "Type d'authentification"
+    "microsoftoAuth": "Microsoft (OAuth)"
 }
