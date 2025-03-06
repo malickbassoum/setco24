@@ -141,15 +141,15 @@ class ConfigurationController
                 );
             }
 
-            if ($data['auth'] && empty($data['password']) && $data['type'] != 'oauth') {
+            if ($data['auth'] && empty($data['password']) && $data['type'] != 'microsoftOauth') {
                 $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
                 $configuration['value'] = json_decode($configuration['value'], true);
                 if (!empty($configuration['value']['password'])) {
                     $data['password'] = $configuration['value']['password'];
                 }
-            } elseif ($data['auth'] && !empty($data['password']) && $data['type'] != 'oauth') {
+            } elseif ($data['auth'] && !empty($data['password']) && $data['type'] != 'microsoftOauth') {
                 $data['password'] = PasswordController::encrypt(['dataToEncrypt' => $data['password']]);
-            } elseif ($data['auth'] && isset($data['type']) && $data['type'] == 'oauth') {
+            } elseif ($data['auth'] && isset($data['type']) && $data['type'] == 'microsoftOauth') {
                 $data['tenantId'] = PasswordController::encrypt(['dataToEncrypt' => $data['tenantId']]);
                 $data['clientId'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]);
                 $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
@@ -456,7 +456,7 @@ class ConfigurationController
                 $check = $check && Validator::stringType()->notEmpty()->validate($args['password']);
             }
             $check = $check && Validator::stringType()->validate($args['secure']);
-        } elseif ($args['type'] == 'oauth') {
+        } elseif ($args['type'] == 'microsoftOauth') {
             $check = Validator::stringType()->notEmpty()->validate($args['tenantId']);
             $check = $check && Validator::notEmpty()->intVal()->validate($args['clientId']);
             $check = $check && Validator::notEmpty()->intVal()->validate($args['clientSecret']);
