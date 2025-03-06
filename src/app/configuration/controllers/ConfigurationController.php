@@ -459,8 +459,8 @@ class ConfigurationController
         } elseif ($args['type'] == 'microsoftOAuth') {
             $check = Validator::stringType()->notEmpty()->validate($args['tenantId']);
             $check = $check && Validator::stringType()->notEmpty()->validate($args['from']);
-            $check = $check && Validator::notEmpty()->intVal()->validate($args['clientId']);
-            $check = $check && Validator::notEmpty()->intVal()->validate($args['clientSecret']);
+            $check = $check && Validator::stringType()->notEmpty()->validate($args['clientId']);
+            $check = $check && Validator::stringType()->notEmpty()->validate($args['clientSecret']);
             $check = $check && Validator::boolType()->validate($args['auth']);
         }
 
