@@ -887,14 +887,14 @@ class FolderPrintController
                     $command = "pdfunite '" . implode("' '", $documentPaths) . "' '" . $filePathOnTmp . "'";
                     exec($command . ' 2>&1', $output, $return);
 
-                    if ($return != 0) {
+                    /*if ($return != 0) {
                         return $response->withStatus(500)->withJson(
                             [
                                 'errors' => 'Error pdfunite on : ' . $resource['altIdentifier'] . "<br/>" .
                                     implode("\n", $output)
                             ]
                         );
-                    }
+                    }*/
                 } catch (Exception $e) {
                     return $response->withStatus(500)->withJson([
                         'errors' => '[FolderPrintController] Unexpected error : ' . $e->getMessage()
