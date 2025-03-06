@@ -6,8 +6,7 @@ import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
 import { NgForm } from '@angular/forms';
 import { CheckMailServerModalComponent } from './checkMailServer/check-mail-server-modal.component';
-import {catchError, tap} from 'rxjs/operators';
-import { FunctionsService } from '@service/functions.service';
+import { catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
@@ -111,11 +110,10 @@ export class SendmailAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
-        private headerService: HeaderService,
         public appService: AppService,
         public dialog: MatDialog,
-        private functionsService: FunctionsService,
+        private notify: NotificationService,
+        private headerService: HeaderService,
         private viewContainerRef: ViewContainerRef
     ) { }
 
