@@ -129,16 +129,8 @@ class ConfigurationController
         $data = $request->getParsedBody();
 
         if ($args['privilege'] == 'admin_email_server') {
-            if ($data['auth'] && empty($data['password'])) {
-                $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
-                $configuration['value'] = json_decode($configuration['value'], true);
-                if (!empty($configuration['value']['password'])) {
-                    $data['password'] = $configuration['value']['password'];
-                }
-            } elseif ($data['auth'] && !empty($data['password'])) {
-                $data['password'] = PasswordController::encrypt(['dataToEncrypt' => $data['password']]);
-            }
             $check = ConfigurationController::checkMailer($data);
+
             if (!empty($check['errors'])) {
                 $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
                 if ($errorCode) {
@@ -148,6 +140,21 @@ class ConfigurationController
                     ['errors' => $check['errors'] . " - Unknown error code ({$check['code']})"]
                 );
             }
+
+            if ($data['auth'] && empty($data['password']) && $data['type'] != 'oauth') {
+                $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
+                $configuration['value'] = json_decode($configuration['value'], true);
+                if (!empty($configuration['value']['password'])) {
+                    $data['password'] = $configuration['value']['password'];
+                }
+            } elseif ($data['auth'] && !empty($data['password']) && $data['type'] != 'oauth') {
+                $data['password'] = PasswordController::encrypt(['dataToEncrypt' => $data['password']]);
+            } elseif ($data['auth'] && isset($data['type']) && $data['type'] == 'oauth') {
+                $data['tenantId'] = PasswordController::encrypt(['dataToEncrypt' => $data['tenantId']]);
+                $data['clientId'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]);
+                $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
+            }
+
             $data['charset'] = empty($data['charset']) ? 'utf-8' : $data['charset'];
             unset($data['passwordAlreadyExists']);
         } elseif ($args['privilege'] == 'admin_search') {
@@ -438,6 +445,8 @@ class ConfigurationController
             return ['errors' => 'Configuration from is missing or not well formatted', 'code' => 400];
         }
 
+        $check = true;
+
         if (in_array($args['type'], ['smtp', 'mail'])) {
             $check = Validator::stringType()->notEmpty()->validate($args['host']);
             $check = $check && Validator::notEmpty()->intVal()->validate($args['port']);
@@ -447,9 +456,15 @@ class ConfigurationController
                 $check = $check && Validator::stringType()->notEmpty()->validate($args['password']);
             }
             $check = $check && Validator::stringType()->validate($args['secure']);
-            if (!$check) {
-                return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
-            }
+        } elseif ($args['type'] == 'oauth') {
+            $check = Validator::stringType()->notEmpty()->validate($args['tenantId']);
+            $check = $check && Validator::notEmpty()->intVal()->validate($args['clientId']);
+            $check = $check && Validator::notEmpty()->intVal()->validate($args['clientSecret']);
+            $check = $check && Validator::boolType()->validate($args['auth']);
+        }
+
+        if (!$check) {
+            return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
         }
 
         return ['success' => 'success'];
