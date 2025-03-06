@@ -871,10 +871,11 @@ class FolderPrintController
                 $filePathOnTmp = str_replace('//', '/', $filePathOnTmp);
 
                 foreach ($documentPaths as $key => $documentPath) {
-                    $documentPaths[$key] = str_replace('//', '/', TextFormatModel::formatFilename([
+                    $documentPaths[$key] = TextFormatModel::formatFilename([
                         'filename'  => $documentPath,
                         'maxLength' => 100
-                    ]));
+                    ]);
+                    $documentPaths[$key] = str_replace('//', '/', $documentPath);
                 }
 
                 if (file_exists($filePathOnTmp)) {
@@ -887,14 +888,14 @@ class FolderPrintController
                     $command = "pdfunite '" . implode("' '", $documentPaths) . "' '" . $filePathOnTmp . "'";
                     exec($command . ' 2>&1', $output, $return);
 
-                    /*if ($return != 0) {
+                    if ($return != 0) {
                         return $response->withStatus(500)->withJson(
                             [
                                 'errors' => 'Error pdfunite on : ' . $resource['altIdentifier'] . "<br/>" .
                                     implode("\n", $output)
                             ]
                         );
-                    }*/
+                    }
                 } catch (Exception $e) {
                     return $response->withStatus(500)->withJson([
                         'errors' => '[FolderPrintController] Unexpected error : ' . $e->getMessage()
