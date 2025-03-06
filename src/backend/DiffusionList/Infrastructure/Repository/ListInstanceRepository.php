@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\DiffusionList\Infrastructure\Repository;
 
+use DateTime;
 use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\Core\Domain\DiffusionList\Mode;
@@ -84,6 +85,11 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
         ]);
     }
 
+    /**
+     * @param  array  $args
+     * @return array
+     * @throws Exception
+     */
     public function getListInstanceByResIdAndType(array $args): array
     {
         $data = ListInstanceModel::get([
@@ -95,13 +101,14 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
         $listInstances = [];
 
         foreach ($data as $datum) {
+            $processDate = (empty($datum['process_date'])) ? null : new DateTime($datum['process_date']);
             $listInstances[] = (new ListInstance())
                 ->setListInstanceId($datum['listinstance_id'])
                 ->setItemId($datum['item_id'])
                 ->setItemType($datum['item_type'])
                 ->setItemMode(Mode::from($datum['item_mode']))
                 ->setRequestedSignature($datum['requested_signature'])
-                ->setProcessDate($datum['process_date'])
+                ->setProcessDate($processDate)
                 ->setSequence($datum['sequence'])
                 ->setResId($datum['res_id']);
         }
