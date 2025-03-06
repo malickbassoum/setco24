@@ -29,9 +29,11 @@
                                 <div class="form-group">
                                     <div class="col-md-12" style="margin-bottom: 20px;">
                                         <mat-form-field>
-                                            <mat-select #smtpType name="smtpType"
-                                                        placeholder="{{'lang.configurationType' | translate}}" [(ngModel)]="sendmail.type"
-                                                        required>
+                                            <mat-select
+                                                #smtpType
+                                                name="smtpType"
+                                                placeholder="{{'lang.configurationType' | translate}}" [(ngModel)]="sendmail.type"
+                                                required>
                                                 <mat-option *ngFor="let type of smtpTypeList" [value]="type.id">
                                                     {{type.label}}
                                                 </mat-option>
@@ -43,9 +45,11 @@
                                      [style.opacity]="['smtp', 'mail', 'microsoftOAuth'].indexOf(sendmail.type) > -1 ? '1' : '0.5'">
                                     <div class="col-md-2">
                                         <mat-form-field>
-                                            <mat-select name="SMTPSecure" placeholder="{{'lang.smtpAuth' | translate}}"
-                                                        [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
-                                                        [(ngModel)]="sendmail.secure">
+                                            <mat-select
+                                                name="SMTPSecure"
+                                                [placeholder]="'lang.smtpAuth' | translate"
+                                                [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
+                                                [(ngModel)]="sendmail.secure">
                                                 <mat-option *ngFor="let security of smtpSecList" [value]="security.id">
                                                     {{security.label}}
                                                 </mat-option>
@@ -54,25 +58,35 @@
                                     </div>
                                     <div class="col-md-9">
                                         <mat-form-field>
-                                            <input matInput name="host"
-                                                   [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
-                                                   [(ngModel)]="sendmail.host" placeholder="{{'lang.host' | translate}}" required>
+                                            <input
+                                                matInput
+                                                name="host"
+                                                [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
+                                                [(ngModel)]="sendmail.host" placeholder="{{'lang.host' | translate}}" required>
                                         </mat-form-field>
                                     </div>
                                     <div class="col-md-1">
                                         <mat-form-field>
-                                            <input name="port" type="number" matInput [(ngModel)]="sendmail.port"
-                                                   [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
-                                                   placeholder="{{'lang.port' | translate}}" required>
+                                            <input
+                                                name="port"
+                                                type="number"
+                                                matInput
+                                                [(ngModel)]="sendmail.port"
+                                                [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
+                                                placeholder="{{'lang.port' | translate}}" required>
                                         </mat-form-field>
                                     </div>
                                 </div>
-                                <div class="form-group"
+                                <div
+                                    class="form-group"
                                     [style.opacity]="['smtp', 'mail', 'microsoftOAuth'].indexOf(sendmail.type) > -1 ? '1' : '0.5'">
                                     <div class="col-md-4" style="margin-bottom: 10px;">
-                                        <mat-slide-toggle color="primary" name="SMTPAuth" [(ngModel)]="sendmail.auth"
+                                        <mat-slide-toggle color="primary" name="SMTPAuth"
+                                            [(ngModel)]="sendmail.auth"
                                             [disabled]="['smtp', 'mail', 'microsoftOAuth'].indexOf(sendmail.type) === -1"
-                                            (change)="cleanAuthInfo()">{{'lang.enableAuth' | translate}}</mat-slide-toggle>
+                                            (change)="cleanAuthInfo()">
+                                            {{'lang.enableAuth' | translate}}
+                                        </mat-slide-toggle>
                                     </div>
                                     <div *ngIf="sendmail.type !== 'microsoftOAuth'" class="col-md-8" style="margin-bottom: 10px;">
                                         <mat-slide-toggle color="primary" name="canUseIt"
@@ -173,8 +187,8 @@
                                         {{'lang.testAndValidate' | translate}}
                                     </button>
                                     <button mat-raised-button type="button" color="default"
-                                         [disabled]="checkModif() || savingConfig"
-                                         (click)="cancelModification()">{{'lang.cancel' | translate}}
+                                        [disabled]="checkModif() || savingConfig"
+                                        (click)="cancelModification()">{{'lang.cancel' | translate}}
                                     </button>
                                 </div>
                             </form>
