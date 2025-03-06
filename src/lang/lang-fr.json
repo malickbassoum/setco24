@@ -2930,6 +2930,5 @@
     "langVarSuccessfullyGenerated": "Variable(s) de langue générée(s) avec succès",
     "openTranslation": "Accéder à la traduction de la variable de langue",
     "standardAuth": "Standard",
-    "microsoftoAuth": "Microsoft (OAuth)",
-    "authType": "Type d'authentification"
+    "microsoftoAuth": "Microsoft (OAuth)"
 }

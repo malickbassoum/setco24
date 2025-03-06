@@ -6,7 +6,7 @@ import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
 import { NgForm } from '@angular/forms';
 import { CheckMailServerModalComponent } from './checkMailServer/check-mail-server-modal.component';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
@@ -129,9 +129,8 @@ export class SendmailAdministrationComponent implements OnInit {
                 this.recipientTest = this.headerService.user.mail;
                 this.sendmail = data.configuration.value;
                 this.sendmailClone = JSON.parse(JSON.stringify(this.sendmail));
-
-                this.loading = false;
             }),
+            finalize(() => this.loading = false),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
                 this.loading = false;
