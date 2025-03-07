@@ -38,7 +38,6 @@ describe('SendmailAdministrationComponent', () => {
     let dialogSpy: { open: jasmine.Spy };
     let translateService: TranslateService;
 
-
     const mockConfig: SendMailConfigInterface = {
         type: 'smtp',
         host: 'smtp.example.com',
