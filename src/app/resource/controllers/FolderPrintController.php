@@ -863,11 +863,11 @@ class FolderPrintController
                 }
 
                 $filePathOnTmp = trim(
-                    $tmpDir . TextFormatModel::formatFilename([
+                        $tmpDir . TextFormatModel::formatFilename([
                             'filename'  => $resource['altIdentifier'] . '_' . $resource['subject'],
                             'maxLength' => 100
                         ])
-                ) . '.pdf';
+                    ) . '.pdf';
                 $filePathOnTmp = str_replace('//', '/', $filePathOnTmp);
 
                 foreach ($documentPaths as $key => $documentPath) {
@@ -889,18 +889,18 @@ class FolderPrintController
                     exec($command . ' 2>&1', $output, $return);
 
                     if ($return != 0) {
-                        if (str_contains(implode("\n", $output), "encrypted")) {
-                            $errorMessage = "Le dossier d'impression contient des documents protégés: " .
-                                $resource['altIdentifier'];
-                            return $response->withStatus(500)->withJson(['errors' => $errorMessage]);
+                        if (str_contains(implode("\n", $output), "Could not merge encrypted files")) {
+                            $protectedFiles = [];
+                            foreach ($documentPaths as $path) {
+                                if (FolderPrintController::isProtected($path)) {
+                                    $protectedFiles[] = basename($path);
+                                }
+                            }
+                            $errorMessage = _ERROR_ENCRYPTED_FILE . implode(", ", $protectedFiles);
                         } else {
-                            return $response->withStatus(500)->withJson(
-                                [
-                                    'errors' => 'Error pdfunite on : ' . $resource['altIdentifier'] . "<br/>" .
-                                        implode("\n", $output)
-                                ]
-                            );
+                            $errorMessage = 'Error pdfunite : ' . implode("\n", $output);
                         }
+                        return $response->withStatus(500)->withJson(['errors' => $errorMessage]);
                     }
                 } catch (Exception $e) {
                     return $response->withStatus(500)->withJson([
@@ -1024,10 +1024,10 @@ class FolderPrintController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) . $document['filename'];
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) . $document['filename'];
 
         if (!file_exists($pathToDocument)) {
             return ['errors' => 'Document not found on docserver', 'code' => 404];
@@ -1080,9 +1080,9 @@ class FolderPrintController
 
             $date = explode('-', date('d-m-Y', strtotime($note['creation_date'])));
             $date = $date[0] . '/' . $date[1] . '/' . $date[2] . ' ' . date(
-                'H:i',
-                strtotime($note['creation_date'])
-            );
+                    'H:i',
+                    strtotime($note['creation_date'])
+                );
 
             $notes[] = ['user' => $userName, 'note' => $noteText, 'date' => $date];
         }
@@ -1887,4 +1887,28 @@ class FolderPrintController
 
         return $filePathOnTmp;
     }
+
+    public static function isProtected(string $filePath): bool
+    {
+        if (!file_exists($filePath)) {
+            return false;
+        }
+
+        // Lire les premiers octets du fichier pour vérifier la présence d'encryption
+        $handle = fopen($filePath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        $content = fread($handle, filesize($filePath));
+        fclose($handle);
+
+        // Vérifie la présence de marqueurs d'encryption dans le PDF
+        return (
+            str_contains($content, '/Encrypt') ||
+            str_contains($content, '/Encryption') ||
+            str_contains($content, '/EFF')
+        );
+    }
+
 }
