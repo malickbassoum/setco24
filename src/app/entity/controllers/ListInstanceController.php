@@ -152,6 +152,9 @@ class ListInstanceController
                     ['id' => $listInstances[$key]['delegate']]
                 );
                 $listInstances[$key]['delegatedBy'] = $itemLabel;
+
+                $userDelegated = UserModel::getById(['id' => $listInstances[$key]['delegate'], 'select' => ['status']]);
+                $listInstances[$key]['status'] = $userDelegated['status'];
             }
 
             $listInstances[$key]['hasPrivilege'] = true;
