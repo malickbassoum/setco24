@@ -863,11 +863,11 @@ class FolderPrintController
                 }
 
                 $filePathOnTmp = trim(
-                        $tmpDir . TextFormatModel::formatFilename([
+                    $tmpDir . TextFormatModel::formatFilename([
                             'filename'  => $resource['altIdentifier'] . '_' . $resource['subject'],
                             'maxLength' => 100
                         ])
-                    ) . '.pdf';
+                ) . '.pdf';
                 $filePathOnTmp = str_replace('//', '/', $filePathOnTmp);
 
                 foreach ($documentPaths as $key => $documentPath) {
@@ -1024,10 +1024,10 @@ class FolderPrintController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $document['path']
-            ) . $document['filename'];
+            '#',
+            DIRECTORY_SEPARATOR,
+            $document['path']
+        ) . $document['filename'];
 
         if (!file_exists($pathToDocument)) {
             return ['errors' => 'Document not found on docserver', 'code' => 404];
@@ -1080,9 +1080,9 @@ class FolderPrintController
 
             $date = explode('-', date('d-m-Y', strtotime($note['creation_date'])));
             $date = $date[0] . '/' . $date[1] . '/' . $date[2] . ' ' . date(
-                    'H:i',
-                    strtotime($note['creation_date'])
-                );
+                'H:i',
+                strtotime($note['creation_date'])
+            );
 
             $notes[] = ['user' => $userName, 'note' => $noteText, 'date' => $date];
         }
@@ -1910,5 +1910,4 @@ class FolderPrintController
             str_contains($content, '/EFF')
         );
     }
-
 }
