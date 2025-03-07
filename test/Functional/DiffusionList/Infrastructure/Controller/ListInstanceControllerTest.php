@@ -7,11 +7,13 @@ use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
+use User\models\UserModel;
 
 class ListInstanceControllerTest extends CourrierTestCase
 {
@@ -587,6 +589,90 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[0]['item_id']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetVisaCircuitWithUserDelegationAndUserAbs(): void
+    {
+        $listinstanceController = new ListInstanceController();
+
+        $this->initializeVisaCircuit();
+
+        $originalStatutUser = $this->getUserStatus(17);
+        $this->setUserStatus(17, 'ABS');
+        $this->processVisaStep(0,10);
+
+        $request = $this->createRequest('GET');
+        $response = $listinstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(2, $responseBody['circuit']);
+        $this->assertSame(10, $responseBody['circuit'][0]['delegate']);
+        $this->assertSame(0, $responseBody['circuit'][0]['sequence']);
+        $this->assertNotEmpty($responseBody['circuit'][0]['process_date']);
+        $this->assertSame(17, $responseBody['circuit'][0]['item_id']);
+        $this->assertTrue($responseBody['circuit'][0]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][0]['status']);
+
+        $this->assertNull($responseBody['circuit'][1]['delegate']);
+        $this->assertSame(1, $responseBody['circuit'][1]['sequence']);
+        $this->assertEmpty($responseBody['circuit'][1]['process_date']);
+        $this->assertSame(10, $responseBody['circuit'][1]['item_id']);
+        $this->assertTrue($responseBody['circuit'][1]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][1]['status']);
+
+        $this->setUserStatus(17, $originalStatutUser);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetVisaCircuitWithoutUserDelegationAndUserAbs(): void
+    {
+        $listinstanceController = new ListInstanceController();
+
+        $this->initializeVisaCircuit();
+        $originalStatutUser = $this->getUserStatus(17);
+        $this->setUserStatus(17, 'ABS');
+
+        $this->processVisaStep(0);
+
+        $request = $this->createRequest('GET');
+        $response = $listinstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(2, $responseBody['circuit']);
+
+        $this->assertNull($responseBody['circuit'][0]['delegate']);
+        $this->assertSame(0, $responseBody['circuit'][0]['sequence']);
+        $this->assertNotEmpty($responseBody['circuit'][0]['process_date']);
+        $this->assertSame(17, $responseBody['circuit'][0]['item_id']);
+        $this->assertTrue($responseBody['circuit'][0]['requested_signature']);
+        $this->assertSame('ABS', $responseBody['circuit'][0]['status']);
+
+        $this->assertNull($responseBody['circuit'][1]['delegate']);
+        $this->assertSame(1, $responseBody['circuit'][1]['sequence']);
+        $this->assertEmpty($responseBody['circuit'][1]['process_date']);
+        $this->assertSame(10, $responseBody['circuit'][1]['item_id']);
+        $this->assertTrue($responseBody['circuit'][1]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][1]['status']);
+
+        $this->setUserStatus(17, $originalStatutUser);
+    }
+
     private function createResourceForCurrentUser(): void
     {
         $resController = new ResController();
@@ -721,5 +807,54 @@ class ListInstanceControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
         $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+    }
+
+    /**
+     * @param  int  $userId
+     * @return string
+     * @throws Exception
+     */
+    private function getUserStatus(int $userId): string {
+        $user = UserModel::getById(['id' => $userId, 'select' => ['status']]);
+
+        return $user['status'];
+    }
+
+    /**
+     * @param  int  $userId
+     * @param  string  $status
+     * @return void
+     * @throws Exception
+     */
+    private function setUserStatus(int $userId, string $status): void
+    {
+        UserModel::updateStatus(['id' => $userId, 'status' => $status]);
+    }
+
+    /**
+     * @param  int  $numSequence
+     * @param $delegatedUserId
+     * @return void
+     * @throws Exception
+     */
+    private function processVisaStep(int $numSequence, $delegatedUserId = null): void {
+        $currentVisaCircuit = $this->getVisaCircuit();
+        foreach ($currentVisaCircuit as $stepVisa) {
+            if ($stepVisa['sequence'] === $numSequence) {
+
+                $set = ['process_date' => 'CURRENT_TIMESTAMP'];
+                if (!empty($delegatedUserId)) {
+                    $set['delegate'] = $delegatedUserId;
+                }
+
+                ListInstanceModel::update([
+                    'set'   => $set,
+                    'where' => ['listinstance_id = ?'],
+                    'data'  => [$stepVisa['listinstance_id']]
+                ]);
+
+                break;
+            }
+        }
     }
 }
