@@ -237,6 +237,7 @@ test-karma:
     - npm config set legacy-peer-deps true && npm ci
     - npm run karma:test-ci
     - chmod +x src/frontend/test/karmajs/coverage.sh
+    - ls -l coverage/maarch-courrier/
     - ./src/frontend/test/karmajs/coverage.sh
   artifacts:
     reports:

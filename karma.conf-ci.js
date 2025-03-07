@@ -69,7 +69,7 @@ module.exports = function (config) {
                 flags: ['--no-sandbox']
             }
         },
-        singleRun: false,
+        singleRun: true,
         restartOnFileChange: true,
         browserNoActivityTimeout: 60000,
         browserDisconnectTimeout: 60000
