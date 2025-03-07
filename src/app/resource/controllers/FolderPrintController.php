@@ -32,6 +32,7 @@ use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelFieldModel;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
+use Resource\Infrastructure\ResourceData;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
 use setasign\Fpdi\Tcpdf\Fpdi;
@@ -891,9 +892,14 @@ class FolderPrintController
                     if ($return != 0) {
                         if (str_contains(implode("\n", $output), "Could not merge encrypted files")) {
                             $protectedFiles = [];
+                            $resourceData = new ResourceData();
+
                             foreach ($documentPaths as $path) {
                                 if (FolderPrintController::isProtected($path)) {
-                                    $protectedFiles[] = basename($path);
+                                    $altIdentifier = $resourceData->getAltIdentifierByFilename(basename($path));
+                                    if (!empty($altIdentifier)) {
+                                        $protectedFiles[] = $altIdentifier;
+                                    }
                                 }
                             }
                             $errorMessage = _ERROR_ENCRYPTED_FILE . implode(", ", $protectedFiles);

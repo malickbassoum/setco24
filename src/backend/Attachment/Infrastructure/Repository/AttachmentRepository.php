@@ -352,7 +352,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     {
         $attachmentTypes = $this->getAttachmentTypes();
 
-
         $data = AttachmentModel::getById([
             'id'     => $resId,
             'select' => ['*']
