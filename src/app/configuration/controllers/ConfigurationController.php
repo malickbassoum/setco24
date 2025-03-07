@@ -71,7 +71,17 @@ class ConfigurationController
 
         $configuration['value'] = json_decode($configuration['value'], true);
         if ($args['privilege'] == 'admin_email_server') {
-            if (!empty($configuration['value']['password'])) {
+            if ($configuration['value']['type'] == 'microsoftOAuth') {
+                $configuration['value']['tenantId'] = !empty(
+                    $configuration['value']['tenantId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['tenantId']]) : '';
+                $configuration['value']['clientId'] = !empty(
+                    $configuration['value']['clientId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+                $configuration['value']['clientSecret'] = !empty(
+                    $configuration['value']['clientSecret'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
+            } elseif (!empty($configuration['value']['password'])) {
                 $configuration['value']['password'] = '';
                 $configuration['value']['passwordAlreadyExists'] = true;
             } else {
