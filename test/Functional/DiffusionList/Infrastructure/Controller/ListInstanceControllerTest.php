@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief ListInstance Controller Test
+ * @author dev@maarch.org
+ */
+
 namespace DiffusionList\Infrastructure\Controller;
 
 use Attachment\controllers\AttachmentController;
@@ -7,11 +19,13 @@ use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
+use User\models\UserModel;
 
 class ListInstanceControllerTest extends CourrierTestCase
 {
@@ -24,6 +38,10 @@ class ListInstanceControllerTest extends CourrierTestCase
     private static int $idSeqAttachmentBeforeTest = 0;
     private static int $idSeqListinstanceBeforeTest = 0;
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
@@ -31,6 +49,10 @@ class ListInstanceControllerTest extends CourrierTestCase
         self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function tearDownAfterClass(): void
     {
         if (self::$idSeqResourceBeforeTest !== 0) {
@@ -52,6 +74,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
@@ -62,6 +87,10 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->body = [];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
@@ -93,6 +122,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * Test creating a Visa Circuit with positions on the main resource.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testCreateVisaCircuitWithPositionsOnMainResource(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -165,6 +200,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(10, $visaCircuit[1]['item_id']);
     }
 
+    /**
+     * Test creating a Visa Circuit with positions on attachment only.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testCreateVisaCircuitWithPositionsOnAttachmentOnly(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -242,6 +283,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(10, $visaCircuit[1]['item_id']);
     }
 
+    /**
+     * Test synchronization of signature positions for a resource on Visa Circuit change order.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForResourceOnVisaCircuitChangeOrder(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -299,6 +346,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[1]['item_id']);
     }
 
+    /**
+     * Test synchronization of signature positions for a specific resource on Visa Circuit user addition.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForResourceOnVisaCircuitUserAddition(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -366,6 +419,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(10, $visaCircuit[2]['item_id']);
     }
 
+    /**
+     * This method tests the synchronization of signature positions for a resource on user deletion from Visa circuit
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForResourceOnVisaCircuitUserDeletion(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -408,6 +467,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[0]['item_id']);
     }
 
+    /**
+     * Test synchronization of signature positions for attachment on Visa Circuit change order.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitChangeOrder(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -469,6 +534,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[1]['item_id']);
     }
 
+    /**
+     * Test synchronization of signature positions for attachment on Visa Circuit User Addition.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitUserAddition(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -540,6 +611,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(10, $visaCircuit[2]['item_id']);
     }
 
+
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testSynchroSignaturePositionsForAttachmentOnVisaCircuitUserDeletion(): void
     {
         $listinstanceController = new ListInstanceController();
@@ -587,6 +663,96 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(17, $visaCircuit[0]['item_id']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetVisaCircuitWithUserDelegationAndUserAbs(): void
+    {
+        $listinstanceController = new ListInstanceController();
+
+        $this->initializeVisaCircuit();
+
+        $originalStatutUser = $this->getUserStatus(17);
+        $this->setUserStatus(17, 'ABS');
+        $this->processVisaStep(0,10);
+
+        $request = $this->createRequest('GET');
+        $response = $listinstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(2, $responseBody['circuit']);
+        $this->assertSame(10, $responseBody['circuit'][0]['delegate']);
+        $this->assertSame(0, $responseBody['circuit'][0]['sequence']);
+        $this->assertNotEmpty($responseBody['circuit'][0]['process_date']);
+        $this->assertSame(17, $responseBody['circuit'][0]['item_id']);
+        $this->assertTrue($responseBody['circuit'][0]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][0]['status']);
+
+        $this->assertNull($responseBody['circuit'][1]['delegate']);
+        $this->assertSame(1, $responseBody['circuit'][1]['sequence']);
+        $this->assertEmpty($responseBody['circuit'][1]['process_date']);
+        $this->assertSame(10, $responseBody['circuit'][1]['item_id']);
+        $this->assertTrue($responseBody['circuit'][1]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][1]['status']);
+
+        $this->setUserStatus(17, $originalStatutUser);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetVisaCircuitWithoutUserDelegationAndUserAbs(): void
+    {
+        $listinstanceController = new ListInstanceController();
+
+        $this->initializeVisaCircuit();
+        $originalStatutUser = $this->getUserStatus(17);
+        $this->setUserStatus(17, 'ABS');
+
+        $this->processVisaStep(0);
+
+        $request = $this->createRequest('GET');
+        $response = $listinstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(2, $responseBody['circuit']);
+
+        $this->assertNull($responseBody['circuit'][0]['delegate']);
+        $this->assertSame(0, $responseBody['circuit'][0]['sequence']);
+        $this->assertNotEmpty($responseBody['circuit'][0]['process_date']);
+        $this->assertSame(17, $responseBody['circuit'][0]['item_id']);
+        $this->assertTrue($responseBody['circuit'][0]['requested_signature']);
+        $this->assertSame('ABS', $responseBody['circuit'][0]['status']);
+
+        $this->assertNull($responseBody['circuit'][1]['delegate']);
+        $this->assertSame(1, $responseBody['circuit'][1]['sequence']);
+        $this->assertEmpty($responseBody['circuit'][1]['process_date']);
+        $this->assertSame(10, $responseBody['circuit'][1]['item_id']);
+        $this->assertTrue($responseBody['circuit'][1]['requested_signature']);
+        $this->assertSame('OK', $responseBody['circuit'][1]['status']);
+
+        $this->setUserStatus(17, $originalStatutUser);
+    }
+
+    /**
+     * Creates a new resource for the current user
+     *
+     * @return void
+     * @throws Exception
+     */
     private function createResourceForCurrentUser(): void
     {
         $resController = new ResController();
@@ -622,6 +788,13 @@ class ListInstanceControllerTest extends CourrierTestCase
 
         $this->mainResourceId = $responseBody->resId;
     }
+
+    /**
+     * Creates an attachment using file content from 'test/Functional/samples/test.txt'
+     *
+     * @return void
+     * @throws Exception
+     */
     private function createAttachment(): void
     {
         $fileContent = file_get_contents('test/Functional/samples/test.txt');
@@ -648,6 +821,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->attachmentId = $responseBody->id;
     }
 
+    /**
+     * Retrieves the signature positions for the main resource from the database.
+     *
+     * @return array The signature positions as an associative array.
+     * @throws Exception
+     */
     private function getPositionsSignatureForMainResource(): array
     {
         return json_decode(
@@ -656,6 +835,12 @@ class ListInstanceControllerTest extends CourrierTestCase
         );
     }
 
+    /**
+     * Retrieves the signature positions for the attachment from the database.
+     *
+     * @return array The signature positions as an associative array.
+     * @throws Exception
+     */
     private function getPositionsSignatureForAttachment(): array
     {
         return json_decode(
@@ -664,11 +849,23 @@ class ListInstanceControllerTest extends CourrierTestCase
         );
     }
 
+    /**
+     * Retrieves the visa circuit for the main resource from the database.
+     *
+     * @return array The visa circuit as an associative array.
+     * @throws Exception
+     */
     private function getVisaCircuit(): array
     {
         return ListInstanceModel::getVisaCircuitByResId(['id' => $this->mainResourceId]);
     }
 
+    /**
+     * Initializes the visa circuit with the specified positions.
+     *
+     * @param  bool  $positionsForAttachment  Whether to initialize positions for attachment or not.
+     * @throws Exception
+     */
     private function initializeVisaCircuit($positionsForAttachment = false): void
     {
         $listinstanceController = new ListInstanceController();
@@ -721,5 +918,57 @@ class ListInstanceControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
         $listinstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
+    }
+
+    /**
+     * Retrieves the status of a specific user from the database.
+     *
+     * @param  int  $userId  The ID of the user whose status is to be retrieved.
+     * @return string The status of the user.
+     * @throws Exception
+     */
+    private function getUserStatus(int $userId): string {
+        $user = UserModel::getById(['id' => $userId, 'select' => ['status']]);
+
+        return $user['status'];
+    }
+
+    /**
+     * Updates the status of a user in the database.
+     *
+     * @param  int  $userId  The ID of the user whose status needs to be updated.
+     * @param  string  $status  The new status to set for the user.
+     * @throws Exception
+     */
+    private function setUserStatus(int $userId, string $status): void
+    {
+        UserModel::updateStatus(['id' => $userId, 'status' => $status]);
+    }
+
+    /**
+     * @param  int  $numSequence
+     * @param $delegatedUserId
+     * @return void
+     * @throws Exception
+     */
+    private function processVisaStep(int $numSequence, $delegatedUserId = null): void {
+        $currentVisaCircuit = $this->getVisaCircuit();
+        foreach ($currentVisaCircuit as $stepVisa) {
+            if ($stepVisa['sequence'] === $numSequence) {
+
+                $set = ['process_date' => 'CURRENT_TIMESTAMP'];
+                if (!empty($delegatedUserId)) {
+                    $set['delegate'] = $delegatedUserId;
+                }
+
+                ListInstanceModel::update([
+                    'set'   => $set,
+                    'where' => ['listinstance_id = ?'],
+                    'data'  => [$stepVisa['listinstance_id']]
+                ]);
+
+                break;
+            }
+        }
     }
 }
