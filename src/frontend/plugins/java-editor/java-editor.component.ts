@@ -20,6 +20,7 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
     @Input() params: JavaEditorOptionsInterface;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerCloseEditor = new EventEmitter<boolean>();
     @Output() triggerModifiedDocument = new EventEmitter<string>();
@@ -46,7 +47,13 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
 
     initJNLP() {
         this.loading = true;
-        this.http.post('../rest/jnlp', this.params).pipe(
+
+        const body = {
+            ...this.params,
+            unannotatedVersion: this.unannotatedVersion
+        };
+
+        this.http.post('../rest/jnlp', body).pipe(
             tap((data: any) => {
                 this.editInProgress = true;
                 window.location.href = '../rest/jnlp/' + data.generatedJnlp;

@@ -123,6 +123,7 @@ class OnlyOfficeController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getToken(Request $request, Response $response): Response
     {
@@ -452,6 +453,7 @@ class OnlyOfficeController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getEncodedFileFromUrl(Request $request, Response $response): Response
     {
