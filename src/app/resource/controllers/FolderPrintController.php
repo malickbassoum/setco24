@@ -889,12 +889,18 @@ class FolderPrintController
                     exec($command . ' 2>&1', $output, $return);
 
                     if ($return != 0) {
-                        return $response->withStatus(500)->withJson(
-                            [
-                                'errors' => 'Error pdfunite on : ' . $resource['altIdentifier'] . "<br/>" .
-                                    implode("\n", $output)
-                            ]
-                        );
+                        if (str_contains(implode("\n", $output), "encrypted")) {
+                            $errorMessage = "Le dossier d'impression contient des documents protégés: " .
+                                $resource['altIdentifier'];
+                            return $response->withStatus(500)->withJson(['errors' => $errorMessage]);
+                        } else {
+                            return $response->withStatus(500)->withJson(
+                                [
+                                    'errors' => 'Error pdfunite on : ' . $resource['altIdentifier'] . "<br/>" .
+                                        implode("\n", $output)
+                                ]
+                            );
+                        }
                     }
                 } catch (Exception $e) {
                     return $response->withStatus(500)->withJson([
