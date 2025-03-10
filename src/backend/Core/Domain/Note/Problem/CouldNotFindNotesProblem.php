@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Note\Domain\Problem;
+namespace MaarchCourrier\Core\Domain\Note\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
