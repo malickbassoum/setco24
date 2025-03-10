@@ -2935,5 +2935,6 @@
     "attachedNotes": "Note(s) attachée(s)",
     "awaitingReception": "En attente de réception",
     "standardAuth": "Standard",
-    "microsoftoAuth": "Microsoft (OAuth)"
+    "microsoftoAuth": "Microsoft (OAuth)",
+    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable"
 }
