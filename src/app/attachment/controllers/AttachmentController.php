@@ -1170,8 +1170,9 @@ class AttachmentController
         $document = ConvertPdfController::getConvertedPdfById(
             ['resId' => $attachment['res_id'], 'collId' => 'attachments_coll']
         );
+
         if (!empty($document['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Conversion error : ' . $document['errors']]);
+            return $response->withStatus(400)->withJson(['errors' => $document['errors']]);
         } elseif ($document['docserver_id'] == $attachment['docserver_id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Document can not be converted']);
         }

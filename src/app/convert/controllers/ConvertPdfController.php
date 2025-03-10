@@ -202,7 +202,7 @@ class ConvertPdfController
 
             if (!file_exists($tmpPath . $fileNameOnTmp . '.pdf')) {
                 return [
-                    'errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])
+                    'errors' => 'Conversion failed : ' . implode(" ", $convertedFile['output'])
                 ];
             }
         }

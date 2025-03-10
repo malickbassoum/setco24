@@ -850,7 +850,11 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 (err: any) => {
                     if (err.error.errors === 'Document has no file') {
                         this.noFile = true;
-                    } else if (err.error.errors === 'Converted Document not found' || err.error.errors === 'Document can not be converted') {
+                    } else if (
+                        err.error.errors === 'Converted Document not found' ||
+                        err.error.errors === 'Document can not be converted' ||
+                        err.error.errors.startsWith('Conversion failed')
+                    ) {
                         this.file.contentMode = 'route';
                         this.file.content = `../rest/attachments/${resId}/originalContent?mode=base64`;
                         this.noConvertedFound = true;
@@ -891,8 +895,18 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         }
                     },
                     (err: any) => {
-                        this.notify.error(err.error.errors);
-                        this.noFile = true;
+                        if (
+                            err.error.errors === 'Converted Document not found' ||
+                            err.error.errors === 'Document can not be converted' ||
+                            err.error.errors.startsWith('Conversion failed')
+                        ) {
+                            this.file.contentMode = 'route';
+                            this.file.content = `../rest/resources/${resId}/originalContent?mode=base64`;
+                            this.noConvertedFound = true;
+                        } else {
+                            this.notify.error(err.error.errors);
+                            this.noFile = true;
+                        }
                         this.loading = false;
                         return of(false);
                     }
