@@ -1,11 +1,11 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 namespace MaarchCourrier\Tests\app\resource;
 
@@ -13,6 +13,7 @@ use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Attachment\controllers\AttachmentController;
 use Docserver\controllers\DocserverController;
 use Email\controllers\EmailController;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Note\controllers\NoteController;
 use Resource\controllers\FolderPrintController;
@@ -22,12 +23,15 @@ use User\models\UserModel;
 
 class FolderPrintControllerTest extends CourrierTestCase
 {
-    private static $noteId = null;
-    private static $attachmentId = null;
-    private static $attachmentIdLinked = null;
-    private static $emailId = null;
-    private static $acknowledgementReceiptId = null;
+    private static ?int $noteId = null;
+    private static ?int $attachmentId = null;
+    private static ?int $attachmentIdLinked = null;
+    private static ?int $emailId = null;
+    private static ?int $acknowledgementReceiptId = null;
 
+    /**
+     * @throws Exception
+     */
     public function testGenerateFile()
     {
         $GLOBALS['login'] = 'bbain';
@@ -38,13 +42,13 @@ class FolderPrintControllerTest extends CourrierTestCase
         $noteController = new NoteController();
 
         $body = [
-            'value'     => "Test d'ajout d'une note par php unit",
-            'entities'  => ['COU', 'CAB'],
-            'resId'     => $GLOBALS['resources'][0]
+            'value'    => "Test d'ajout d'une note par php unit",
+            'entities' => ['COU', 'CAB'],
+            'resId'    => $GLOBALS['resources'][0]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $noteController->create($fullRequest, new Response());
+        $response = $noteController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
         self::$noteId = $responseBody->noteId;
@@ -69,7 +73,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
         self::$attachmentId = $responseBody->id;
         $this->assertIsInt(self::$attachmentId);
@@ -87,49 +91,57 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['id']);
         self::$attachmentIdLinked = $responseBody['id'];
 
         // CREATE EMAIL
         self::$emailId = EmailController::createEmail([
-            'userId'    => $GLOBALS['id'],
-            'data'      => [
-                'sender'        => ['email' => 'yourEmail@domain.com'],
-                'recipients'    => ['dev@maarch.org'],
-                'object'        => 'TU Folder Print Email',
-                'body'          => 'TU Folder Print Email' . '<a href="#">'._CLICK_HERE.'</a>',
-                'document'      => ['id' => $GLOBALS['resources'][0], 'isLinked' => true, 'original' => true],
-                'isHtml'        => true,
-                'status'        => 'WAITING'
+            'userId' => $GLOBALS['id'],
+            'data'   => [
+                'sender'     => ['email' => 'yourEmail@domain.com'],
+                'recipients' => ['dev@maarch.org'],
+                'object'     => 'TU Folder Print Email',
+                'body'       => 'TU Folder Print Email' . '<a href="#">' . _CLICK_HERE . '</a>',
+                'document'   => ['id' => $GLOBALS['resources'][0], 'isLinked' => true, 'original' => true],
+                'isHtml'     => true,
+                'status'     => 'WAITING'
             ]
         ]);
 
         // CREATE ACKNOWLEDGEMENT RECEIPT
         $storeResult = DocserverController::storeResourceOnDocServer([
-            'collId'            => 'letterbox_coll',
-            'docserverTypeId'   => 'ACKNOWLEDGEMENT_RECEIPTS',
-            'encodedResource'   => $encodedFile,
-            'format'            => 'txt'
+            'collId'          => 'letterbox_coll',
+            'docserverTypeId' => 'ACKNOWLEDGEMENT_RECEIPTS',
+            'encodedResource' => $encodedFile,
+            'format'          => 'txt'
         ]);
 
         $this->assertEmpty($storeResult['errors']);
 
         self::$acknowledgementReceiptId = AcknowledgementReceiptModel::create([
-            'resId'             => $GLOBALS['resources'][0],
-            'type'              => 'simple',
-            'format'            => 'html',
-            'userId'            => $GLOBALS['id'],
-            'contactId'         => 1,
-            'docserverId'       => 'ACKNOWLEDGEMENT_RECEIPTS',
-            'path'              => $storeResult['directory'],
-            'filename'          => $storeResult['file_destination_name'],
-            'fingerprint'       => $storeResult['fingerPrint']
+            'resId'       => $GLOBALS['resources'][0],
+            'type'        => 'simple',
+            'format'      => 'html',
+            'userId'      => $GLOBALS['id'],
+            'contactId'   => 1,
+            'docserverId' => 'ACKNOWLEDGEMENT_RECEIPTS',
+            'path'        => $storeResult['directory'],
+            'filename'    => $storeResult['file_destination_name'],
+            'fingerprint' => $storeResult['fingerPrint']
         ]);
 
         //  CREATE LINK
-        ResModel::update(['set' => ['linked_resources' => json_encode([$GLOBALS['resources'][1], $GLOBALS['resources'][1] * 1000])], 'where' => ['res_id = ?'], 'data' => [$GLOBALS['resources'][0]]]);
+        ResModel::update(
+            [
+                'set'   => [
+                    'linked_resources' => json_encode([$GLOBALS['resources'][1], $GLOBALS['resources'][1] * 1000])
+                ],
+                'where' => ['res_id = ?'],
+                'data'  => [$GLOBALS['resources'][0]]
+            ]
+        );
 
         // GENERATE FOLDER PRINT
 
@@ -137,12 +149,12 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         // Errors
         $body = [
-            "resources" => [ ]
+            "resources" => []
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body resources is empty', $responseBody['errors']);
@@ -157,7 +169,8 @@ class FolderPrintControllerTest extends CourrierTestCase
                     "acknowledgementReceipts" => [],
                     "emails"                  => [],
                     "linkedResources"         => [$GLOBALS['resources'][1]],
-                ], [
+                ],
+                [
                     "resId"                   => $GLOBALS['resources'][0] * 1000,
                     "document"                => true,
                     "attachments"             => [self::$attachmentId],
@@ -171,7 +184,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -190,7 +203,7 @@ class FolderPrintControllerTest extends CourrierTestCase
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('No document to merge', $responseBody['errors']);
@@ -217,7 +230,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment id is not an integer', $responseBody['errors']);
@@ -243,7 +256,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment(s) not found', $responseBody['errors']);
@@ -269,7 +282,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment not linked to resource', $responseBody['errors']);
@@ -296,7 +309,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Note id is not an integer', $responseBody['errors']);
@@ -322,7 +335,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Note(s) not found', $responseBody['errors']);
@@ -343,7 +356,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Note not linked to resource', $responseBody['errors']);
@@ -365,7 +378,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('LinkedResources out of perimeter', $responseBody['errors']);
@@ -386,7 +399,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('LinkedResources resId is not linked to resource', $responseBody['errors']);
@@ -407,7 +420,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('LinkedResources out of perimeter', $responseBody['errors']);
@@ -432,7 +445,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('LinkedResources Document does not exist', $responseBody['errors']);
@@ -445,13 +458,13 @@ class FolderPrintControllerTest extends CourrierTestCase
         $body = [
             "resources" => [
                 [
-                    "resId"                   => $GLOBALS['resources'][0],
-                    "document"                => true,
-                    "attachments"             => [],
-                    "notes"                   => [],
-                    "acknowledgementReceipts" => [],
-                    "emails"                  => [],
-                    "linkedResources" => [],
+                    "resId"                      => $GLOBALS['resources'][0],
+                    "document"                   => true,
+                    "attachments"                => [],
+                    "notes"                      => [],
+                    "acknowledgementReceipts"    => [],
+                    "emails"                     => [],
+                    "linkedResources"            => [],
                     "linkedResourcesAttachments" => ['wrong format'],
                 ]
             ]
@@ -459,7 +472,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('LinkedResources attachment id is not an integer', $responseBody['errors']);
@@ -467,13 +480,13 @@ class FolderPrintControllerTest extends CourrierTestCase
         $body = [
             "resources" => [
                 [
-                    "resId"                   => $GLOBALS['resources'][0],
-                    "document"                => true,
-                    "attachments"             => [],
-                    "notes"                   => [],
-                    "acknowledgementReceipts" => [],
-                    "emails"                  => [],
-                    "linkedResources" => [],
+                    "resId"                      => $GLOBALS['resources'][0],
+                    "document"                   => true,
+                    "attachments"                => [],
+                    "notes"                      => [],
+                    "acknowledgementReceipts"    => [],
+                    "emails"                     => [],
+                    "linkedResources"            => [],
                     "linkedResourcesAttachments" => [self::$attachmentId * 1000],
                 ]
             ]
@@ -481,7 +494,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('LinkedResources attachments not found', $responseBody['errors']);
@@ -503,7 +516,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Acknowledgement Receipt id is not an integer', $responseBody['errors']);
@@ -515,7 +528,10 @@ class FolderPrintControllerTest extends CourrierTestCase
                     "document"                => false,
                     "attachments"             => [],
                     "notes"                   => [],
-                    "acknowledgementReceipts" => [self::$acknowledgementReceiptId, self::$acknowledgementReceiptId * 1000],
+                    "acknowledgementReceipts" => [
+                        self::$acknowledgementReceiptId,
+                        self::$acknowledgementReceiptId * 1000
+                    ],
                     "emails"                  => [],
                     "linkedResources"         => []
                 ]
@@ -524,7 +540,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Acknowledgement Receipt(s) not found', $responseBody['errors']);
@@ -545,7 +561,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Acknowledgement Receipt not linked to resource', $responseBody['errors']);
@@ -567,7 +583,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Email id is not an integer', $responseBody['errors']);
@@ -588,7 +604,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Email(s) not found', $responseBody['errors']);
@@ -609,14 +625,14 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Email not linked to resource', $responseBody['errors']);
 
         // Success
         $body = [
-            "resources" => [
+            "resources"     => [
                 [
                     "resId"                      => $GLOBALS['resources'][0],
                     "document"                   => true,
@@ -628,33 +644,33 @@ class FolderPrintControllerTest extends CourrierTestCase
                     "linkedResourcesAttachments" => 'ALL',
                 ]
             ],
-            "summarySheet" => [
+            "summarySheet"  => [
                 [
-                    "unit" => "qrcode",
+                    "unit"  => "qrcode",
                     "label" => ""
                 ],
                 [
-                    "unit" => "primaryInformations",
+                    "unit"  => "primaryInformations",
                     "label" => "Informations primaires"
                 ],
                 [
-                    "unit" => "senderRecipientInformations",
+                    "unit"  => "senderRecipientInformations",
                     "label" => "Informations de traitement"
                 ],
                 [
-                    "unit" => "secondaryInformations",
+                    "unit"  => "secondaryInformations",
                     "label" => "Informations secondaires"
                 ],
                 [
-                    "unit" => "diffusionList",
+                    "unit"  => "diffusionList",
                     "label" => "Liste de diffusion"
                 ],
                 [
-                    "unit" => "opinionWorkflow",
+                    "unit"  => "opinionWorkflow",
                     "label" => "Liste d'avis"
                 ],
                 [
-                    "unit" => "visaWorkflow",
+                    "unit"  => "visaWorkflow",
                     "label" => "Circuit de visa"
                 ]
             ],
@@ -663,7 +679,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
 
         $headers = $response->getHeaders();
@@ -674,41 +690,43 @@ class FolderPrintControllerTest extends CourrierTestCase
         $folderPrintController = new FolderPrintController();
 
         $body = [
-            "resources" => [[
-                "resId"                   => $GLOBALS['resources'][0],
-                "document"                => true,
-                "attachments"             => true,
-                "notes"                   => true,
-                "acknowledgementReceipts" => true,
-                "emails"                  => true,
-            ]],
-            "summarySheet" => [
+            "resources"     => [
                 [
-                    "unit" => "qrcode",
+                    "resId"                   => $GLOBALS['resources'][0],
+                    "document"                => true,
+                    "attachments"             => true,
+                    "notes"                   => true,
+                    "acknowledgementReceipts" => true,
+                    "emails"                  => true,
+                ]
+            ],
+            "summarySheet"  => [
+                [
+                    "unit"  => "qrcode",
                     "label" => ""
                 ],
                 [
-                    "unit" => "primaryInformations",
+                    "unit"  => "primaryInformations",
                     "label" => "Informations primaires"
                 ],
                 [
-                    "unit" => "senderRecipientInformations",
+                    "unit"  => "senderRecipientInformations",
                     "label" => "Informations de traitement"
                 ],
                 [
-                    "unit" => "secondaryInformations",
+                    "unit"  => "secondaryInformations",
                     "label" => "Informations secondaires"
                 ],
                 [
-                    "unit" => "diffusionList",
+                    "unit"  => "diffusionList",
                     "label" => "Liste de diffusion"
                 ],
                 [
-                    "unit" => "opinionWorkflow",
+                    "unit"  => "opinionWorkflow",
                     "label" => "Liste d'avis"
                 ],
                 [
-                    "unit" => "visaWorkflow",
+                    "unit"  => "visaWorkflow",
                     "label" => "Circuit de visa"
                 ]
             ],
@@ -717,7 +735,7 @@ class FolderPrintControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $folderPrintController->generateFile($fullRequest, new Response());
+        $response = $folderPrintController->generateFile($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
 
         $headers = $response->getHeaders();
@@ -727,17 +745,17 @@ class FolderPrintControllerTest extends CourrierTestCase
         $request = $this->createRequest('DELETE');
 
         $noteController = new NoteController();
-        $response         = $noteController->delete($request, new Response(), ['id' => self::$noteId]);
+        $response = $noteController->delete($request, new Response(), ['id' => self::$noteId]);
 
         $this->assertSame(204, $response->getStatusCode());
 
         // DELETE ATTACHMENT
         $request = $this->createRequest('DELETE');
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId]);
         $this->assertSame(204, $response->getStatusCode());
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentIdLinked]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentIdLinked]);
         $this->assertSame(204, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
