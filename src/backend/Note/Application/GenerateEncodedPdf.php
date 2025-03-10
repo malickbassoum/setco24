@@ -14,11 +14,11 @@
 
 namespace MaarchCourrier\Note\Application;
 
+use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
+use MaarchCourrier\Core\Domain\Note\Problem\CouldNotGeneratePdfOfNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Note\Domain\Port\GeneratePdfNotesServiceInterface;
 use MaarchCourrier\Note\Domain\Port\NoteRepositoryInterface;
-use MaarchCourrier\Note\Domain\Problem\CouldNotFindNotesProblem;
-use MaarchCourrier\Note\Domain\Problem\CouldNotGeneratePdfOfNotesProblem;
 
 class GenerateEncodedPdf
 {
