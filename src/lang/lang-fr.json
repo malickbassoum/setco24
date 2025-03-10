@@ -2931,5 +2931,6 @@
     "openTranslation": "Accéder à la traduction de la variable de langue",
     "documentVersions": "Les versions du document",
     "standardAuth": "Standard",
-    "microsoftoAuth": "Microsoft (OAuth)"
+    "microsoftoAuth": "Microsoft (OAuth)",
+    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable"
 }
