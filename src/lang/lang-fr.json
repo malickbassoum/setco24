@@ -2930,5 +2930,6 @@
     "langVarSuccessfullyGenerated": "Variable(s) de langue générée(s) avec succès",
     "openTranslation": "Accéder à la traduction de la variable de langue",
     "standardAuth": "Standard",
-    "microsoftoAuth": "Microsoft (OAuth)"
+    "microsoftoAuth": "Microsoft (OAuth)",
+    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable"
 }
