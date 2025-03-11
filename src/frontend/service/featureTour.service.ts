@@ -137,7 +137,7 @@ export class FeatureTourService {
                 },
                 error => {
                     /* handle error*/
-                    console.error('Error in turn:', error);
+                    console.error('Error in tour:', error);
                 },
                 () => {
                     if (this.currentTour === null) {
