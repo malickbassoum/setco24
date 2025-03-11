@@ -388,4 +388,29 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         return $this->mapAttachment($attachmentData, $attachmentTypes);
     }
+
+    /**
+     * Get the sign attachment from the table res_attachments
+     *
+     * @param int $originId
+     *
+     * @return AttachmentInterface|null
+     * @throws Exception
+     */
+    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface
+    {
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $data = AttachmentModel::get([
+            'select' => ['res_id'],
+            'where'  => ['origin = ?', 'status not in (?)', 'attachment_type = ?'],
+            'data'   => ["$originId,res_attachments", ['OBS', 'DEL', 'TMP', 'FRZ'], 'signed_response']
+        ]);
+
+        if (empty($data)) {
+            return null;
+        }
+
+        return $this->mapAttachment($data, $attachmentTypes);
+    }
 }
