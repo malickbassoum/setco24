@@ -29,4 +29,15 @@ class ConvertPdfServiceMock implements ConvertPdfServiceInterface
     {
         return $this->isConvertable;
     }
+
+    public function getAttachmentPdfById(int $id): array
+    {
+        return [
+            'id'           => $id,
+            'docserver_id' => 'DOCSERVER_OF_CONVERTED_DOCS',
+            'path'         => 'DOCSERVER_PATH_OF_CONVERTED_DOCS',
+            'filename'     => 'CONVERTED_FILE_NAME',
+            'fingerprint'  => 'CONVERTED_FILE_FINGERPRINT'
+        ];
+    }
 }
