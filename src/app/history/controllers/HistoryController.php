@@ -257,10 +257,18 @@ class HistoryController
         if (!empty($queryParam['adminMode'])) {
             $select[] = 'remote_ip';
         }
+        $where = ['user_id = ?'];
+        $data = [$aArgs['userSerialId']];
+
+        if (!empty($queryParams['startDate'])) {
+            $where[] = 'event_date > ?';
+            $data[] = $queryParams['startDate'];
+        }
+
         $aHistories = HistoryModel::get([
             'select'  => $select,
-            'where'   => ['user_id = ?'],
-            'data'    => [$aArgs['userSerialId']],
+            'where'   => $where,
+            'data'    => $data,
             'orderBy' => ['event_date DESC'],
             'limit'   => 500
         ]);

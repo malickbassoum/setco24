@@ -26,6 +26,10 @@ export class ProfileHistoryComponent implements OnInit {
     dataSource: any;
     histories: any;
 
+    currentYear: number = new Date().getFullYear();
+    currentMonth: number = new Date().getMonth() + 1;
+    minDate: Date = new Date();
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -45,6 +49,7 @@ export class ProfileHistoryComponent implements OnInit {
         if (!this.userId) {
             this.userId = this.headerService.user.id;
         }
+
         let addAdminMode = '';
         if (this.adminMode) {
             addAdminMode = '?adminMode=true';
@@ -57,6 +62,10 @@ export class ProfileHistoryComponent implements OnInit {
                 this.dataSource.sortingDataAccessor = this.functions.listSortingDataAccessor;
                 this.dataSource.paginator = this.paginatorHistory;
                 this.dataSource.sort = this.sortHistory;
+                if (this.adminMode) {
+                    this.minDate = new Date(this.currentYear + '-' + this.currentMonth + '-01');
+                    this.filterStartDate();
+                }
             }, (err) => {
                 this.notify.error(err.error.errors);
             });
@@ -66,5 +75,14 @@ export class ProfileHistoryComponent implements OnInit {
         filterValue = filterValue.trim(); // Remove whitespace
         filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
         this.dataSource.filter = filterValue;
+    }
+
+    filterStartDate() {
+        this.dataSource.filterPredicate = (data: any, filter: string) => {
+            const startDate = new Date(this.minDate);
+            const eventDate = new Date(data.event_date);
+            return eventDate >= startDate;
+        };
+        this.dataSource.filter = this.minDate;
     }
 }
