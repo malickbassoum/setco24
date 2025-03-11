@@ -102,7 +102,7 @@ interface PastellApiInterface
     /**
      * @param PastellConfig $config
      * @param string $idFolder
-     * @return object|array
+     * @return object
      */
     public function getXmlDetail(PastellConfig $config, string $idFolder): object;
 

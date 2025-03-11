@@ -101,7 +101,6 @@ class ParseIParapheurLog
      */
     public function handleValidate(int $res, string $idFolder, bool $signed): array
     {
-
         $file = $this->pastellApi->downloadFile($this->config, $idFolder);
         if (!empty($file['error'])) {
             return ['error' => $file['error']];
