@@ -37,7 +37,6 @@ use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
-use History\models\HistoryModel;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Group\Domain\Group;
