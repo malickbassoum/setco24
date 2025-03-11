@@ -60,4 +60,13 @@ interface AttachmentRepositoryInterface
     public function removeSignatureBookLink(AttachmentInterface $attachment): void;
 
     public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface;
+
+    /**
+     * Get the sign attachment from the table res_attachments
+     *
+     * @param int $originId
+     *
+     * @return AttachmentInterface|null
+     */
+    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface;
 }
