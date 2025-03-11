@@ -21,4 +21,5 @@ interface FileSystemServiceInterface
     public function doesFolderExist(string $folderPath): bool;
     public function doesFileExist(string $filePath): bool;
     public function getFileContent(string $filePath): false|string;
+    public function getFingerPrint(string $filePath, string $mode = ''): string;
 }

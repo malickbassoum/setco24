@@ -48,4 +48,13 @@ class FileSystemService implements FileSystemServiceInterface
     {
         return file_get_contents($filePath);
     }
+
+    public function getFingerPrint(string $filePath, string $mode = ''): string
+    {
+        if (empty($mode) || $mode == 'NONE') {
+            $mode = 'sha512';
+        }
+
+        return hash_file(strtolower($mode), $filePath);
+    }
 }
