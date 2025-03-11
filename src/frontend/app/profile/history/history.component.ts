@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from '@service/notification/notification.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -15,6 +15,9 @@ import { MatSort } from '@angular/material/sort';
 })
 
 export class ProfileHistoryComponent implements OnInit {
+    @Input() userId: number = null;
+    @Input() adminMode: boolean = false;
+
     @ViewChild('paginatorHistory', { static: false }) paginatorHistory: MatPaginator;
     @ViewChild('tableHistorySort', { static: false }) sortHistory: MatSort;
 
@@ -29,15 +32,25 @@ export class ProfileHistoryComponent implements OnInit {
         private notify: NotificationService,
         private functions: FunctionsService,
         public headerService: HeaderService,
-
     ) {}
 
     ngOnInit(): void {
+        if (this.adminMode) {
+            this.displayedColumns.push('remote_ip');
+        }
         this.getHistories();
     }
 
     getHistories() {
-        this.http.get('../rest/history/users/' + this.headerService.user.id)
+        if (!this.userId) {
+            this.userId = this.headerService.user.id;
+        }
+        let addAdminMode = '';
+        if (this.adminMode) {
+            addAdminMode = '?adminMode=true';
+        }
+
+        this.http.get('../rest/history/users/' + this.userId + addAdminMode)
             .subscribe((data: any) => {
                 this.histories = data.histories;
                 this.dataSource = new MatTableDataSource(this.histories);
