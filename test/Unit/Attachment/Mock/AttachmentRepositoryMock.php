@@ -38,6 +38,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
         return $this->attachmentsInSignatureBookWithAnInternalParapheur;
     }
 
+    public function getAttachmentById(int $id): ?AttachmentInterface
+    {
+        if ($this->attachmentNotExists) {
+            return null;
+        }
+        return $this->attachment;
+    }
+
     public function getAttachmentByResId(int $resId): ?AttachmentInterface
     {
         if ($this->attachmentNotExists) {
@@ -95,6 +103,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     }
 
     public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface
+    {
+        if ($this->attachmentNotExists) {
+            return null;
+        }
+        return $this->attachment;
+    }
+
+    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface
     {
         if ($this->attachmentNotExists) {
             return null;
