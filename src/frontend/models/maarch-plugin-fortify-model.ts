@@ -7,7 +7,7 @@ import { SignatureBookConfigInterface } from "./signature-book.model";
 export interface MaarchPluginFortifyInterface {
     functions: FunctionsService;
     notification: NotificationService;
-    translate: TranslateService;
+    translate: { service: TranslateService, currentLang: string };
     pluginUrl: string;
     additionalInfo: {
         resources: Attachment[];

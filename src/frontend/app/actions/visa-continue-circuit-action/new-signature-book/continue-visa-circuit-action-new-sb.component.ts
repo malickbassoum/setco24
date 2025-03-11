@@ -307,7 +307,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
             notification: this.notify,
-            translate: this.translate,
+            translate: { service: this.translate, currentLang: this.authService.lang } ,
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
                 resources: this.data.resource.docsToSign,
