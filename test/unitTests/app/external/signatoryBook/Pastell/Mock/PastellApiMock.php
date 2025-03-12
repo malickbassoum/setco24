@@ -192,7 +192,7 @@ class PastellApiMock implements PastellApiInterface
     }
 
     /**
-     * @param PastellConfig|null $config
+     * @param PastellConfig $config
      * @param string $idFolder
      * @return bool
      */

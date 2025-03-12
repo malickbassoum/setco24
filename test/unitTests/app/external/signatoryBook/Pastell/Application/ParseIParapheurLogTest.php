@@ -81,6 +81,7 @@ class ParseIParapheurLogTest extends TestCase
         $this->pastellApiMock->journalXml->LogDossier->LogDossier[0]->status = 'toto';
         $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->status = $state;
         $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->nom = 'tata';
+        $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->annotation = 'annotation';
         $this->pastellApiMock->journalXml->MessageRetour->codeRetour = 'OK';
         $resId = 42;
         $idFolder = 'djqfdh';
@@ -92,7 +93,8 @@ class ParseIParapheurLogTest extends TestCase
                 'status'      => 'validated',
                 'format'      => 'pdf',
                 'encodedFile' => 'toto',
-                'signatory'   => 'tata'
+                'signatory'   => 'tata',
+                'notes'       => ['content' => 'tata : annotation'],
             ],
             $result
         );
@@ -149,8 +151,12 @@ class ParseIParapheurLogTest extends TestCase
         ];
         $this->pastellApiMock->journalXml->LogDossier->LogDossier[0]->status = 'view';
         $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->status = $state;
-        $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->nom = new SimpleXMLElement('<nom>Bruce Wayne - XELIANS</nom>');
-        $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->annotation = new SimpleXMLElement('<annotation>Je refuse</annotation>');
+        $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->nom = new SimpleXMLElement(
+            '<nom>Bruce Wayne - XELIANS</nom>'
+        );
+        $this->pastellApiMock->journalXml->LogDossier->LogDossier[1]->annotation = new SimpleXMLElement(
+            '<annotation>Je refuse</annotation>'
+        );
         $this->pastellApiMock->journalXml->MessageRetour->codeRetour = 'OK';
         $resId = 42;
         $idFolder = 'djqfdh';

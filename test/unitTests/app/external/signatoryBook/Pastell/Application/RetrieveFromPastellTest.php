@@ -197,7 +197,7 @@ class RetrieveFromPastellTest extends TestCase
             [
                 12  => [
                     'res_id'      => 12,
-                    'external_id' =>'bloblo',
+                    'external_id' => 'bloblo',
                     'status'      => 'waiting',
                 ],
                 42  => [
@@ -414,7 +414,9 @@ class RetrieveFromPastellTest extends TestCase
             [
                 'success' => [],
                 'error'   => [42 => 'An error occurred !']
-            ], $result);
+            ],
+            $result
+        );
 
         $this->assertTrue($this->pastellHistoryRepositorySpy->historyAdded);
     }
