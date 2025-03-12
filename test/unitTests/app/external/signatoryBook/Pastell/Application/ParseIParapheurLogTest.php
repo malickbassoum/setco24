@@ -94,7 +94,7 @@ class ParseIParapheurLogTest extends TestCase
                 'format'      => 'pdf',
                 'encodedFile' => 'toto',
                 'signatory'   => 'tata',
-                'notes'       => ['content' => 'tata : annotation'],
+                'notes'       => [['content' => 'tata : annotation']],
             ],
             $result
         );
@@ -133,7 +133,8 @@ class ParseIParapheurLogTest extends TestCase
             [
                 'status'    => 'refused',
                 'content'   => 'Nom : annotation',
-                'signatory' => 'Nom'
+                'signatory' => 'Nom',
+                'notes'     => [['content' => 'Nom : annotation']],
             ],
             $result
         );
@@ -167,7 +168,8 @@ class ParseIParapheurLogTest extends TestCase
             [
                 'status'    => 'refused',
                 'content'   => 'Bruce Wayne - XELIANS : Je refuse',
-                'signatory' => 'Bruce Wayne - XELIANS'
+                'signatory' => 'Bruce Wayne - XELIANS',
+                'notes'     => [['content' => 'Bruce Wayne - XELIANS : Je refuse']]
             ],
             $result
         );
