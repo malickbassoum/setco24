@@ -69,11 +69,15 @@ class ParseIParapheurLog
             $status = $historyLog->status;
             if ($status == $this->pastellStates->getSignState()) {
                 $return = $this->handleValidate($resId, $idFolder, true);
-                $return['signatory'] = $historyLog->nom ?? '';
+                $return['signatory'] = (string)$historyLog->nom ?? '';
+                $annotation = (string)$historyLog->annotation ?? '';
+                $return['notes'] = [['content' => $return['signatory'] . ' : ' . $annotation]];
                 break;
             } elseif ($status == $this->pastellStates->getVisaState()) {
                 $return = $this->handleValidate($resId, $idFolder, false);
-                $return['signatory'] = $historyLog->nom ?? '';
+                $return['signatory'] = (string)$historyLog->nom ?? '';
+                $annotation = (string)$historyLog->annotation ?? '';
+                $return['notes'] = [['content' => $return['signatory'] . ' : ' . $annotation]];
                 break;
             } elseif (
                 $status == $this->pastellStates->getRefusedSign() ||
@@ -82,7 +86,8 @@ class ParseIParapheurLog
                 $nom = (string)$historyLog->nom ?? '';
                 $annotation = (string)$historyLog->annotation ?? '';
                 $return = $this->handleRefused($nom, $annotation);
-                $return['signatory'] = (string)$historyLog->nom ?? '';
+                $return['signatory'] = $nom;
+                $return['notes'] = [['content' => $return['content']]];
                 break;
             }
         }

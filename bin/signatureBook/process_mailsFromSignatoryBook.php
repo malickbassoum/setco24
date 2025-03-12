@@ -319,12 +319,14 @@ if (!empty($idsToRetrieve['resLetterbox'])) {
             $retrievedLetterboxMails['error']['resLetterbox'] = $retrievedLetterboxMailsFromPastell['error'];
         }
     }
+
     $retrievedMails['resLetterbox'] = $retrievedLetterboxMails['resLetterbox'] ?? [];
     if (empty($retrievedMails['error'])) {
         $retrievedMails['error'] = [];
     } elseif (!is_array($retrievedMails['error'])) {
         $retrievedMails['error'] = [$retrievedMails['error']];
     }
+
     if (!empty($retrievedLetterboxMails['error'])) {
         if (is_array($retrievedLetterboxMails['error'])) {
             $retrievedMails['error'] = array_merge($retrievedMails['error'], $retrievedLetterboxMails['error']);
@@ -332,6 +334,7 @@ if (!empty($idsToRetrieve['resLetterbox'])) {
             $retrievedMails['error'][] = $retrievedLetterboxMails['error'];
         }
     }
+
     $retrievedMails['error'] = !empty($retrievedMails['error']) ? json_encode(
         $retrievedMails['error'],
         JSON_PRETTY_PRINT
@@ -387,6 +390,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             Bt_writeLog(['level' => 'INFO', 'message' => "Attachment log of attachment created : {$return['id']}"]);
         }
     }
+
     $additionalHistoryInfo = '';
     if (!empty($value['workflowInfo'])) {
         $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
@@ -420,6 +424,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             } else {
                 continue;
             }
+
             AttachmentModel::update([
                 'set'     => ['status' => 'SIGN', 'in_signature_book' => 'false'],
                 'postSet' => ['external_id' => "external_id - 'signatureBookId'"],
@@ -472,6 +477,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                     $hashedOriginalFile = md5(base64_encode(file_get_contents($pathToPdf)));
                 }
             }
+
             if ($hashedOriginalFile != md5($value['encodedFile'])) {
                 $return = Bt_createAttachment([
                     'resIdMaster'     => $value['res_id_master'],
@@ -498,12 +504,14 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             'where' => ['res_id = ?', 'difflist_type = ?'],
             'data'  => [$value['res_id_master'], 'VISA_CIRCUIT']
         ]);
+
         AttachmentModel::update([
             'set'     => ['status' => 'A_TRA'],
             'postSet' => ['external_id' => "external_id - 'signatureBookId'"],
             'where'   => ['res_id = ?'],
             'data'    => [$resId]
         ]);
+
         ResModel::update([
             'set'   => ['status' => $refusedStatus],
             'where' => ['res_id = ?'],
@@ -514,6 +522,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
         $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
             ' a été refusée dans le parapheur externe' . $additionalHistoryInfo;
     }
+
     if (in_array($value['status'], ['validated', 'refused'])) {
         Bt_createNote(['notes' => $value['notes'] ?? null, 'resId' => $value['res_id_master']]);
         Bt_history([
@@ -573,6 +582,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             } else {
                 $typeToDelete = ['NOTE'];
             }
+
             DatabaseModel::delete([
                 'table' => 'adr_letterbox',
                 'where' => ['res_id = ?', 'type in (?)', 'version = ?'],
@@ -600,6 +610,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                 );
                 continue;
             }
+
             DatabaseModel::insert([
                 'table'         => 'adr_letterbox',
                 'columnsValues' => [
@@ -633,6 +644,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
         if (!empty($value['workflowInfo'])) {
             $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
         }
+
         if (in_array($value['status'], ['validatedNote', 'validated'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document validated']);
             $status = $validatedStatus;
@@ -656,6 +668,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             $history = 'Le document ' . $historyIdentifier . ' a été refusé dans le parapheur externe' .
                 $additionalHistoryInfo;
         }
+
         Bt_history([
             'table_name' => 'res_letterbox',
             'record_id'  => $resId,
@@ -663,6 +676,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'event_type' => 'ACTION#1',
             'event_id'   => '1'
         ]);
+
         Bt_createNote(['notes' => $value['notes'] ?? null, 'resId' => $resId]);
         ResModel::update([
             'set'     => ['status' => $status],
