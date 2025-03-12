@@ -820,9 +820,9 @@ class EmailController
                 $phpmailer->isMail();
             }
 
-            $maarchUrl = CoreConfigModel::getApplicationUrl();
-            if (empty($maarchUrl)) {
-                $phpmailer->Hostname = parse_url($maarchUrl, PHP_URL_HOST);
+            $hostname = EmailController::getHostname();
+            if (!empty($hostname)) {
+                $phpmailer->Hostname = $hostname;
             }
 
             $phpmailer->Host = $configuration['host'];
@@ -1204,5 +1204,24 @@ class EmailController
         }
 
         return ['success' => 'success'];
+    }
+
+    /**
+     * @return string|null
+     * @throws Exception
+     */
+    public static function getHostname(): ?string
+    {
+        $maarchUrl = CoreConfigModel::getApplicationUrl();
+        if (!empty($maarchUrl)) {
+            return parse_url($maarchUrl, PHP_URL_HOST);
+        }
+
+        $fileConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        if (!empty($fileConfig['config']['externalSmtpHostname'])) {
+            return $fileConfig['config']['externalSmtpHostname'];
+        }
+
+        return null;
     }
 }

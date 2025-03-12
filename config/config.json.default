@@ -8,6 +8,7 @@
         "maarchDirectory" : "/var/www/html/MaarchCourrier/",
         "customID" : "",
         "maarchUrl" : "https://demo.maarchcourrier.com/",
+        "externalSmtpHostname" : "",
         "lockAdvancedPrivileges" : true,
         "privateKeyPath": "/var/www/html/MaarchCourrier/config/mc_secret.key",
         "plugins": [],

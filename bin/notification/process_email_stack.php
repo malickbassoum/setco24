@@ -1,6 +1,7 @@
 <?php
 
 use Configuration\models\ConfigurationModel;
+use Email\controllers\EmailController;
 use History\controllers\HistoryController;
 use History\models\BatchHistoryModel;
 use Notification\models\NotificationsEmailsModel;
@@ -100,6 +101,11 @@ foreach ($emails as $key => $email) {
             $phpmailer->isSMTP();
         } elseif ($configuration['type'] == 'mail') {
             $phpmailer->isMail();
+        }
+
+        $hostname = EmailController::getHostname();
+        if (!empty($hostname)) {
+            $phpmailer->Hostname = $hostname;
         }
 
         $phpmailer->Host = $configuration['host'];
