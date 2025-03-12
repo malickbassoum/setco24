@@ -23,10 +23,10 @@ class PastellApiMock implements PastellApiInterface
     public array $folder = ['idFolder' => 'hfqvhv'];
     public array $iParapheurSousType = ['courrier', 'réponse au citoyen'];
     public array $documentDetails = [
-        'info'            => [],
-        'data'            => [],
+        'info' => [],
+        'data' => [],
         'actionPossibles' => ['verif-iparapheur'],
-        'lastAction'      => []
+        'lastAction' => []
     ];
     public array $mainFile = [];
     public array $dataFolder = [
@@ -208,8 +208,12 @@ class PastellApiMock implements PastellApiInterface
      * @param int $nbAttachments
      * @return array
      */
-    public function uploadAttachmentFile(PastellConfig $config, string $idFolder, string $filePath, int $nbAttachments): array
-    {
+    public function uploadAttachmentFile(
+        PastellConfig $config,
+        string $idFolder,
+        string $filePath,
+        int $nbAttachments
+    ): array {
         if (empty($this->uploadAnnexError)) {
             $this->uploadedAnnexes[] = ['nb' => $nbAttachments, 'filePath' => $filePath];
         }
