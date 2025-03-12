@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Email\Domain\Port;
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 interface EmailServiceAdapterInterface
 {
@@ -24,9 +25,11 @@ interface EmailServiceAdapterInterface
      * @param ConfigurationInterface $config Configuration in 'value' with the necessary details such as:
      *      - For PHPMailer: host, port, auth, etc.
      *      - For Microsoft Graph: tenantId, clientId, clientSecret, etc.
+     * @param UserInterface $sendByUser User who sent the email
+     *
      * @return void
      */
-    public function initialize(ConfigurationInterface $config): void;
+    public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void;
 
     /**
      * Sets the email sender details.
