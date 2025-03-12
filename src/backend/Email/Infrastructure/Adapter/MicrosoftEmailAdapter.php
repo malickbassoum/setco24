@@ -16,7 +16,9 @@ namespace MaarchCourrier\Email\Infrastructure\Adapter;
 
 use Exception;
 use GuzzleHttp\Psr7\Utils;
+use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\Email\Domain\Port\EmailServiceAdapterInterface;
 use Microsoft\Graph\Generated\Models\BodyType;
@@ -28,8 +30,11 @@ use Microsoft\Graph\Generated\Models\Recipient;
 use Microsoft\Graph\Generated\Users\Item\SendMail\SendMailPostRequestBody;
 use Microsoft\Graph\GraphServiceClient;
 use Microsoft\Kiota\Authentication\Oauth\ClientCredentialContext;
+use Psr\Log\LoggerInterface;
 use ReflectionException;
+use SrcCore\controllers\PasswordController;
 use SrcCore\models\TextFormatModel;
+use Throwable;
 
 class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
 {
@@ -37,21 +42,30 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
     private Message $message;
     private string $sendFrom;
 
-    public function __construct(private readonly FileSystemServiceInterface $fileSystemService)
-    {
+    public function __construct(
+        private readonly FileSystemServiceInterface $fileSystemService,
+        private readonly LoggerInterface $logger
+    ) {
         $this->message = new Message();
     }
 
     /**
      * Initializes the email service using the given configuration.
+     *
+     * @param ConfigurationInterface $config Configuration in 'value' with the necessary details such as:
+     *       - For PHPMailer: host, port, auth, etc.
+     * @param UserInterface $sendByUser User who sent the email
+     *
+     * @throws Exception
      */
-    public function initialize(ConfigurationInterface $config): void
+    public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void
     {
+        var_dump($config->getValue()['from']);
         $this->sendFrom = $config->getValue()['from'];
         $tokenRequestContext = new ClientCredentialContext(
-            $config->getValue()['tenantId'],
-            $config->getValue()['clientId'],
-            $config->getValue()['clientSecret']
+            PasswordController::decrypt(['encryptedData' => $config->getValue()['tenantId']]),
+            PasswordController::decrypt(['encryptedData' => $config->getValue()['clientId']]),
+            PasswordController::decrypt(['encryptedData' => $config->getValue()['clientSecret']])
         );
         $this->graphClient = new GraphServiceClient($tokenRequestContext, ['https://graph.microsoft.com/.default']);
     }
@@ -81,11 +95,13 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
 
     public function setReplyToEmail(string $email): void
     {
-        $emailAddress = new EmailAddress();
-        $emailAddress->setAddress($email);
-        $replyTo = new Recipient();
-        $replyTo->setEmailAddress($emailAddress);
-        $this->message->setReplyTo([$replyTo]);
+        if (!empty($email)) {
+            $emailAddress = new EmailAddress();
+            $emailAddress->setAddress($email);
+            $replyTo = new Recipient();
+            $replyTo->setEmailAddress($emailAddress);
+            $this->message->setReplyTo([$replyTo]);
+        }
     }
 
     /**
@@ -164,7 +180,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
             $fileAttachment = new FileAttachment();
 
             if (!empty($attachment['path'] ?? null)) {
-                $fileAttachment->setName(basename($attachment['path']));
+                $fileAttachment->setName($attachment['filename'] ?? basename($attachment['path']));
                 $fileAttachment->setContentType(mime_content_type($attachment['path']));
                 $fileContent = file_get_contents($attachment['path']);
                 $stream = Utils::streamFor(base64_encode($fileContent));
@@ -183,15 +199,43 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
         return $formattedAttachments;
     }
 
+    /**
+     * @return bool
+     * @throws Exception
+     */
     public function send(): bool
     {
         try {
             $requestBody = new SendMailPostRequestBody();
             $requestBody->setMessage($this->message);
             $requestBody->setSaveToSentItems(true);
-            $this->graphClient->users()->byUserId($this->sendFrom)->sendMail()->post($requestBody);
-            return true;
-        } catch (Exception) {
+            return $this->graphClient->users()->byUserId($this->sendFrom)->sendMail()->post($requestBody)->then(
+                function (): bool {
+                    $this->logger->info("MicrosoftEmailAdapter - send: Email sent successfully");
+                    return true;
+                },
+                function (Throwable $th): bool {
+                    $msg = "MicrosoftEmailAdapter - sendEmail : " . ($th->getMessage() ?: 'Unknown error');
+                    $this->logger->error($msg, $th->getTrace());
+                    HistoryController::add([
+                        'tableName' => 'emails',
+                        'recordId'  => 'email',
+                        'eventType' => 'ERROR',
+                        'eventId'   => 'MicrosoftEmailAdapter - send - onRejected',
+                        'info'      => $msg
+                    ]);
+                    return false;
+                }
+            )->wait();
+        } catch (Throwable $th) {
+            HistoryController::add([
+                'tableName' => 'emails',
+                'recordId'  => 'email',
+                'eventType' => 'ERROR',
+                'eventId'   => 'MicrosoftEmailAdapter - send',
+                'info'      => $th->getMessage()
+            ]);
+            $this->logger->error("MicrosoftEmailAdapter - send - Throwable: {$th->getMessage()}", $th->getTrace());
             return false;
         }
     }

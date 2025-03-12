@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Email\Infrastructure;
 
 use Exception;
+use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
@@ -23,8 +24,11 @@ use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Infrastructure\Adapter\MicrosoftEmailAdapter;
 use MaarchCourrier\Email\Infrastructure\Adapter\PhpMailerServiceAdapter;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
+use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveOriginalMainResourceFileFactory;
 use MaarchCourrier\MessageExchange\Infrastructure\Service\MessageExchangeFileService;
 use MaarchCourrier\Note\Infrastructure\Factory\GenerateEncodedPdfFactory;
+use Psr\Log\LoggerInterface;
 
 class SendEmailFactory
 {
@@ -32,7 +36,7 @@ class SendEmailFactory
      * @throws EmailServerConfigurationNotFoundProblem
      * @throws Exception
      */
-    public static function create(): SendEmail
+    public static function create(LoggerInterface $logger): SendEmail
     {
         $configRepository = new ConfigurationRepository();
         $config = $configRepository->getByPrivilege(new AdminEmailServerPrivilege());
@@ -47,16 +51,22 @@ class SendEmailFactory
 
         if ($config->getValue()['type'] == 'microsoftOAuth') {
             $sendEmail = new SendEmail(
-                new MicrosoftEmailAdapter(new FileSystemService()),
+                new MicrosoftEmailAdapter(new FileSystemService(), $logger),
                 $entityRepository,
                 $messageExchangeFileService,
+                new RetrieveOriginalMainResourceFileFactory(),
+                new RetrieveMainResourceFileFactory(),
+                new AttachmentFileRetrieverFactory(),
                 $generateEncodedPdfFactory
             );
         } else {
             $sendEmail = new SendEmail(
-                new PhpMailerServiceAdapter(),
+                new PhpMailerServiceAdapter($logger),
                 $entityRepository,
                 $messageExchangeFileService,
+                new RetrieveOriginalMainResourceFileFactory(),
+                new RetrieveMainResourceFileFactory(),
+                new AttachmentFileRetrieverFactory(),
                 $generateEncodedPdfFactory
             );
         }
