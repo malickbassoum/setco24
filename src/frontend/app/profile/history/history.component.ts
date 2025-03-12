@@ -7,6 +7,7 @@ import { HeaderService } from '@service/header.service';
 import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
 import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { MatSort } from '@angular/material/sort';
+import { catchError, of, tap } from 'rxjs';
 
 @Component({
     selector: 'app-profile-history',
@@ -21,42 +22,37 @@ export class ProfileHistoryComponent implements OnInit {
     @ViewChild('paginatorHistory', { static: false }) paginatorHistory: MatPaginator;
     @ViewChild('tableHistorySort', { static: false }) sortHistory: MatSort;
 
-    displayedColumns = ['event_date', 'record_id', 'info'];
+    displayedColumns: string[] = ['event_date', 'record_id', 'info'];
 
-    dataSource: any;
-    histories: any;
+    dataSource: MatTableDataSource<unknown> = new MatTableDataSource<unknown>();
+    histories: { event_date: string, record_id: string, info: string, remote_ip?: string }[] = [];
 
     currentYear: number = new Date().getFullYear();
     currentMonth: number = new Date().getMonth() + 1;
     minDate: Date = new Date();
+    maxDate: Date = new Date();
 
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
-        private functions: FunctionsService,
         public headerService: HeaderService,
+        private notify: NotificationService,
+        private functions: FunctionsService
     ) {}
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         if (this.adminMode) {
             this.displayedColumns.push('remote_ip');
         }
         this.getHistories();
     }
 
-    getHistories() {
-        if (!this.userId) {
-            this.userId = this.headerService.user.id;
-        }
+    getHistories(): void {
+        this.userId = this.functions.empty(this.userId) ? this.headerService.user.id : this.userId;
+        const queryParam: string = this.adminMode ? 'adminMode=true' : '';
 
-        let addAdminMode = '';
-        if (this.adminMode) {
-            addAdminMode = '?adminMode=true';
-        }
-
-        this.http.get('../rest/history/users/' + this.userId + addAdminMode)
-            .subscribe((data: any) => {
+        this.http.get(`../rest/history/users/${this.userId}?${queryParam}`).pipe(
+            tap((data: any) => {
                 this.histories = data.histories;
                 this.dataSource = new MatTableDataSource(this.histories);
                 this.dataSource.sortingDataAccessor = this.functions.listSortingDataAccessor;
@@ -64,25 +60,40 @@ export class ProfileHistoryComponent implements OnInit {
                 this.dataSource.sort = this.sortHistory;
                 if (this.adminMode) {
                     this.minDate = new Date(this.currentYear + '-' + this.currentMonth + '-01');
+                    this.maxDate = new Date(); // Today
                     this.filterStartDate();
                 }
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+
     }
 
-    applyFilter(filterValue: string) {
+    applyFilter(filterValue: string): void {
         filterValue = filterValue.trim(); // Remove whitespace
         filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
         this.dataSource.filter = filterValue;
     }
 
-    filterStartDate() {
-        this.dataSource.filterPredicate = (data: any, filter: string) => {
-            const startDate = new Date(this.minDate);
+    filterStartDate(): void {
+        this.dataSource.filterPredicate = (data: any) => {
             const eventDate = new Date(data.event_date);
-            return eventDate >= startDate;
+            const maxDate = new Date(this.maxDate);
+
+            // If admin mode is enabled, apply both minDate and maxDate constraints
+            if (this.adminMode) {
+                const minDate = new Date(this.minDate);
+                return eventDate >= minDate && eventDate <= maxDate;
+            }
+
+            // Otherwise, only ensure the event does not exceed maxDate
+            return eventDate <= maxDate;
         };
-        this.dataSource.filter = this.minDate;
+
+        // Update the filter to trigger re-evaluation
+        this.dataSource.filter = this.maxDate.toISOString();
     }
 }
