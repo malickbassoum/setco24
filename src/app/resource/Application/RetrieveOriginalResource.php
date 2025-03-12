@@ -85,7 +85,7 @@ class RetrieveOriginalResource
                 $signedDocument->setSubject($document->getSubject());
                 $document = $signedDocument;
             }
-        } elseif ($specificVersion) {
+        } elseif ($specificVersion != null) {
             $versionDocument = $this->resourceRepository->getResourceVersion($resId, 'DOC', $specificVersion);
             if ($versionDocument != null) {
                 $tmpSubject = $document->getSubject();

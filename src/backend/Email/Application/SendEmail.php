@@ -14,16 +14,31 @@
 
 namespace MaarchCourrier\Email\Application;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveOriginalMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MessageExchange\Port\MessageExchangeFileServiceInterface;
 use MaarchCourrier\Core\Domain\Note\Port\GenerateEncodedPdfFactoryInterface;
 use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
 use MaarchCourrier\Core\Domain\Note\Problem\CouldNotGeneratePdfOfNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\Email\Domain\Port\EmailInterface;
 use MaarchCourrier\Email\Domain\Port\EmailServiceAdapterInterface;
+use Resource\Domain\Exceptions\ConvertedResultException;
+use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
+use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
+use Resource\Domain\Exceptions\ResourceHasNoFileException;
+use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 
 class SendEmail
 {
@@ -33,6 +48,9 @@ class SendEmail
         private readonly EmailServiceAdapterInterface $emailService,
         private readonly EntityRepositoryInterface $entityRepository,
         private readonly MessageExchangeFileServiceInterface $exchangeFileService,
+        private readonly RetrieveOriginalMainResourceFileFactoryInterface $retrieveOriginalMainResourceFileFactory,
+        private readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
+        private readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
         private readonly GenerateEncodedPdfFactoryInterface $generateEncodedPdfFactory
     ) {
     }
@@ -122,11 +140,23 @@ class SendEmail
      * @param EmailInterface $email
      *
      * @return array An array of attachments where each item contains:
-     *        - 'path': Encoded file content.
-     *        - 'name': File name.
-     * @throws ParameterArrayCanNotBeEmptyProblem
+     *         - 'path': Encoded file content.
+     *         - 'name': File name.
      * @throws CouldNotFindNotesProblem
      * @throws CouldNotGeneratePdfOfNotesProblem
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocServerTypeDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ConvertedResultException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
      */
     private function prepareAttachments(EmailInterface $email): array
     {
@@ -134,17 +164,31 @@ class SendEmail
         if (!empty($email->getMessageExchangeId())) {
             $file = $this->exchangeFileService->getFileNameAndContentById($email->getMessageExchangeId());
             $attachments[] = ['fileContent' => $file['fileContent'], 'filename' => $file['filename']];
-        } elseif (!empty($email->getDocuments()['document'] ?? null)) {
-
-            if (!empty($email->getDocuments()['document']['isLinked'] ?? null)) {
-                // TODO:
+        } elseif (!empty($email->getDocuments())) {
+            if (!empty($email->getDocuments()['isLinked'] ?? null)) {
+                if (!empty($email->getDocuments()['original'] ?? false)) {
+                    $factory = $this->retrieveOriginalMainResourceFileFactory::create();
+                    $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id']);
+                } else {
+                    $factory = $this->retrieveMainResourceFileFactory::create();
+                    $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id'], false);
+                }
+                $name = "{$mainResourceFileInfo->getFormatFilename()}.{$mainResourceFileInfo->getOriginalFormat()}";
+                $attachments[] = [
+                    'fileContent' => $mainResourceFileInfo->getFileContent(),
+                    'filename'    => $name
+                ];
             }
-            if (!empty($email->getDocuments()['document']['attachments'] ?? null)) {
-                // TODO:
+            if (!empty($email->getDocuments()['attachments'] ?? null)) {
+                foreach ($email->getDocuments()['attachments'] as $attachment) {
+                    $factory = $this->attachmentFileRetrieverFactory::create();
+                    $attachmentFileInfo = $factory->getById($attachment['id'], $attachment['original']);
+                    $attachments[] = $attachmentFileInfo;
+                }
             }
-            if (!empty($email->getDocuments()['document']['notes'] ?? null)) {
+            if (!empty($email->getDocuments()['notes'] ?? null)) {
                 $factory = $this->generateEncodedPdfFactory::create();
-                $pdfFileContent = $factory->getByIds($email->getDocuments()['document']['notes']);
+                $pdfFileContent = $factory->getByIds($email->getDocuments()['notes']);
                 $attachments[] = ['fileContent' => $pdfFileContent, 'filename' => 'notes.pdf'];
             }
         }
@@ -160,22 +204,34 @@ class SendEmail
     /**
      * @param EmailInterface $email
      *
-     * @return void
+     * @return bool
+     * @throws ConvertedResultException
      * @throws CouldNotFindNotesProblem
      * @throws CouldNotGeneratePdfOfNotesProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocServerTypeDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
      * @throws EmailServerConfigurationNotFoundProblem
+     * @throws FileNotFoundInDocServerProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
      */
-    public function execute(EmailInterface $email): void
+    public function execute(EmailInterface $email): bool
     {
         if ($this->emailServerConfig == null) {
             throw new EmailServerConfigurationNotFoundProblem();
         }
         $email = $this->filterEmailHierarchy($email);
 
-        $this->emailService->initialize($this->emailServerConfig);
+        $this->emailService->initialize($this->emailServerConfig, $email->getUser());
         $this->setSenderEmail($email);
-        $this->emailService->setReplyToEmail($email->getSender()['replyto'] ?? null);
+        $this->emailService->setReplyToEmail($email->getSender()['replyTo'] ?? '');
         $this->emailService->setRecipients(
             $email->getRecipients(),
             $email->getCc(),
@@ -184,6 +240,6 @@ class SendEmail
         $this->emailService->setSubject($email->getObject());
         $this->emailService->setBody($email->getBody(), $email->isHtml());
         $this->emailService->addAttachments($this->prepareAttachments($email));
-        $this->emailService->send();
+        return $this->emailService->send();
     }
 }

@@ -40,6 +40,7 @@ class DocServerRepository implements DocServerRepositoryInterface
         if (empty($docServer[0])) {
             return null;
         }
+        $docServer = $docServer[0];
 
         return (new DocServer())
             ->setId($docServer['id'])

@@ -28,6 +28,14 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use History\models\HistoryModel;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
+use MaarchCourrier\Email\Domain\Email;
+use MaarchCourrier\Email\Domain\EmailStatus;
+use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
+use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
+use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\controllers\NoteController;
 use Note\models\NoteEntityModel;
@@ -39,6 +47,7 @@ use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\controllers\PasswordController;
@@ -124,20 +133,54 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
-                $isSent = EmailController::sendEmail(['emailId' => $id, 'userId' => $args['userId']]);
-                if (!empty($isSent['success'])) {
-                    EmailModel::update([
-                        'set'   => ['status' => 'SENT', 'send_date' => 'CURRENT_TIMESTAMP'],
-                        'where' => ['id = ?'],
-                        'data'  => [$id]
+
+                $email = (new Email())
+                    ->setId($id)
+                    ->setUser((new User())->setId($args['userId']))
+                    ->setSender($args['data']['sender'])
+                    ->setRecipients($args['data']['recipients'])
+                    ->setCc($args['data']['cc'] ?? [])
+                    ->setCci($args['data']['cci'] ?? [])
+                    ->setObject($args['data']['object'])
+                    ->setBody($args['data']['body'])
+                    ->setDocuments($args['data']['document'] ?? [])
+                    ->setIsHtml($args['data']['isHtml'])
+                    ->setStatus(EmailStatus::from($args['data']['status']))
+                    ->setMessageExchangeId($args['data']['messageExchangeId'] ?? null);
+
+                $logConfig = LogsController::getLogConfig();
+                $logTypeInfo = LogsController::getLogType('logTechnique');
+                $logger = LogsController::initMonologLogger(
+                    $logConfig,
+                    $logTypeInfo,
+                    false,
+                    CoreConfigModel::getCustomId()
+                );
+
+                $sendEmail = SendEmailFactory::create($logger);
+                $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
+
+                $sendEmail->setEmailServerConfig($serverEmailConfig);
+                $didEmailSent = $sendEmail->execute($email);
+
+                $emailRepository = new EmailRepository(new UserRepository());
+                $status = $didEmailSent ? 'SENT' : 'ERROR';
+                $emailRepository->updateEmail($email, ['status' => $status, 'send_date' => 'CURRENT_TIMESTAMP']);
+
+                if (!$didEmailSent) {
+                    $history = HistoryModel::get([
+                        'select'  => ['info'],
+                        'where'   => ['user_id = ?', 'event_id = ?', 'event_type = ?'],
+                        'data'    => [$email->getUser()->getId(), 'sendEmail', 'ERROR'],
+                        'orderBy' => ['event_date DESC'],
+                        'limit'   => 1
                     ]);
-                } else {
-                    EmailModel::update([
-                        'set'   => ['status' => 'ERROR', 'send_date' => 'CURRENT_TIMESTAMP'],
-                        'where' => ['id = ?'],
-                        'data'  => [$id]
-                    ]);
+
+                    $infoError = "PhpMailerServiceAdapter - Could not send email : {$history[0]['info']}";
+                    $logger->error($infoError);
+                    $isSent = ['errors' => $infoError];
                 }
+
                 if (
                     PrivilegeController::hasPrivilege([
                         'privilegeId' => 'admin_email_server',
@@ -146,7 +189,7 @@ class EmailController
                 ) {
                     $online = !empty($isSent['success']) ? 'true' : 'false';
                     ConfigurationModel::update([
-                        'postSet' => ['value' => "jsonb_set(value, '{online}', '{$online}')"],
+                        'postSet' => ['value' => "jsonb_set(value, '{online}', '$online')"],
                         'where'   => ['privilege = ?'],
                         'data'    => ['admin_email_server']
                     ]);
@@ -159,10 +202,11 @@ class EmailController
                 $encryptKey = CoreConfigModel::getEncryptKey();
                 $options = empty($args['options']) ? '' : serialize($args['options']);
                 $command = "php src/app/email/scripts/sendEmail.php ";
-                $command .= "{$customId} {$id} {$args['userId']} '{$encryptKey}' '{$options}' > /dev/null &";
+                $command .= "$customId $id {$args['userId']} '$encryptKey' '$options' > /dev/null &";
+                var_dump($command);
                 exec($command);
             }
-            if (!empty($isSent)) {
+            if (!empty($isSent['success'])) {
                 $info = _EMAIL_ADDED;
 
                 if (!empty($configuration['useSMTPAuth'])) {

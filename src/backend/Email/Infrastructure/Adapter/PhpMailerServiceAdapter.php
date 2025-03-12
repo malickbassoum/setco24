@@ -16,59 +16,88 @@ namespace MaarchCourrier\Email\Infrastructure\Adapter;
 
 use DOMDocument;
 use Exception;
+use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Email\Domain\Port\EmailServiceAdapterInterface;
 use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
+use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\TextFormatModel;
 
 class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
 {
-    private PHPMailer $mailer;
+    private PHPMailer $phpMailer;
+    private UserInterface $sendByUser;
 
-    public function __construct()
+    public function __construct(private readonly LoggerInterface $logger)
     {
-        $this->mailer = new PHPMailer();
+        $this->phpMailer = new PHPMailer();
     }
 
     /**
+     * Initializes the email service using the given configuration.
+     *
+     * @param ConfigurationInterface $config Configuration in 'value' with the necessary details such as:
+     *       - For PHPMailer: host, port, auth, etc.
+     *       - For Microsoft Graph: tenantId, clientId, clientSecret, etc.
+     * @param UserInterface $sendByUser User who sent the email
+     *
      * @throws Exception
      */
-    public function initialize(ConfigurationInterface $config): void
+    public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void
     {
+        $this->sendByUser = $sendByUser;
+
         if (in_array($config->getValue()['type'], ['smtp', 'mail'])) {
             if ($config->getValue()['type'] == 'smtp') {
-                $this->mailer->isSMTP();
+                $this->phpMailer->isSMTP();
             } elseif ($config->getValue()['type'] == 'mail') {
-                $this->mailer->isMail();
+                $this->phpMailer->isMail();
             }
 
             $maarchUrl = CoreConfigModel::getApplicationUrl();
-            if (empty($maarchUrl)) {
-                $this->mailer->Hostname = parse_url($maarchUrl, PHP_URL_HOST);
+            if (!empty($maarchUrl)) {
+                $this->phpMailer->Hostname = parse_url($maarchUrl, PHP_URL_HOST);
             }
 
-            $this->mailer->Host = $config->getValue()['host'];
-            $this->mailer->Port = $config->getValue()['port'];
-            $this->mailer->SMTPAutoTLS = false;
+            $this->phpMailer->Host = $config->getValue()['host'];
+            $this->phpMailer->Port = $config->getValue()['port'];
+            $this->phpMailer->SMTPAutoTLS = false;
             if (!empty($config->getValue()['secure'])) {
-                $this->mailer->SMTPSecure = $config->getValue()['secure'];
+                $this->phpMailer->SMTPSecure = $config->getValue()['secure'];
             }
-            $this->mailer->SMTPAuth = $config->getValue()['auth'];
+            $this->phpMailer->SMTPAuth = $config->getValue()['auth'];
             if ($config->getValue()['auth']) {
-                $this->mailer->Username = $config->getValue()['user'];
+                $this->phpMailer->Username = $config->getValue()['user'];
                 if (!empty($config->getValue()['password'])) {
-                    $this->mailer->Password = PasswordController::decrypt(['encryptedData' => $config->getValue()['password']]);
+                    $this->phpMailer->Password = PasswordController::decrypt(['encryptedData' => $config->getValue()['password']]);
                 }
             }
         } elseif ($config->getValue()['type'] == 'sendmail') {
-            $this->mailer->isSendmail();
+            $this->phpMailer->isSendmail();
         } elseif ($config->getValue()['type'] == 'qmail') {
-            $this->mailer->isQmail();
+            $this->phpMailer->isQmail();
         }
 
-        $this->mailer->CharSet = $config->getValue()['charset'];
+        $this->phpMailer->CharSet = $config->getValue()['charset'];
+
+        $this->phpMailer->Timeout = 30;
+        $this->phpMailer->SMTPDebug = SMTP::DEBUG_CLIENT;
+        $this->phpMailer->Debugoutput = function ($str) {
+            if (str_contains($str, 'SMTP ERROR')) {
+                $this->logger->error("PhpMailerServiceAdapter - SMTP Error : $str");
+                HistoryController::add([
+                    'tableName' => 'emails',
+                    'recordId'  => 'email',
+                    'eventType' => 'ERROR',
+                    'eventId'   => 'PhpMailerServiceAdapter - sendEmail',
+                    'info'      => $str
+                ]);
+            }
+        };
     }
 
     /**
@@ -82,7 +111,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     public function setReplyToEmail(string $email): void
     {
         if (!empty($email)) {
-            $this->mailer->addReplyTo($email);
+            $this->phpMailer->addReplyTo($email);
         }
     }
 
@@ -96,7 +125,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
             $setFrom = TextFormatModel::normalize(['string' => $name]);
             $setFrom = ucwords($setFrom);
         }
-        $this->mailer->setFrom($email, $setFrom);
+        $this->phpMailer->setFrom($email, $setFrom);
     }
 
     /**
@@ -105,19 +134,19 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     public function setRecipients(array $to, array $cc = [], array $bcc = []): void
     {
         foreach ($to as $recipient) {
-            $this->mailer->addAddress($recipient);
+            $this->phpMailer->addAddress($recipient);
         }
         foreach ($cc as $recipient) {
-            $this->mailer->addCC($recipient);
+            $this->phpMailer->addCC($recipient);
         }
         foreach ($bcc as $recipient) {
-            $this->mailer->addBCC($recipient);
+            $this->phpMailer->addBCC($recipient);
         }
     }
 
     public function setSubject(string $subject): void
     {
-        $this->mailer->Subject = $subject;
+        $this->phpMailer->Subject = $subject;
     }
 
     public function setBody(string $body, bool $isHtml = true): void
@@ -134,7 +163,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
                 if (preg_match('/^data:image\/(\w+);base64,/', $originalSrc)) {
                     $encodedImage = substr($originalSrc, strpos($originalSrc, ',') + 1);
                     $imageFormat = substr($originalSrc, 11, strpos($originalSrc, ';') - 11);
-                    $this->mailer->addStringEmbeddedImage(
+                    $this->phpMailer->addStringEmbeddedImage(
                         base64_decode($encodedImage),
                         "embeded$key",
                         "embeded$key.$imageFormat"
@@ -144,10 +173,10 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
             }
         }
         if (empty($body)) {
-            $this->mailer->AllowEmpty = true;
+            $this->phpMailer->AllowEmpty = true;
         }
-        $this->mailer->isHTML($isHtml);
-        $this->mailer->Body = $body;
+        $this->phpMailer->isHTML($isHtml);
+        $this->phpMailer->Body = $body;
     }
 
     /**
@@ -157,9 +186,12 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     {
         foreach ($attachments as $attachment) {
             if (!empty($attachment['fileContent'] ?? null) && !empty($attachment['filename'] ?? null)) {
-                $this->mailer->addStringAttachment(base64_encode($attachment['fileContent']), $attachment['filename']);
+                $this->phpMailer->addStringAttachment(base64_encode($attachment['fileContent']), $attachment['filename']);
             } elseif (!empty($attachment['path'] ?? null)) {
-                $this->mailer->addAttachment($attachment['path'], $attachment['filename'] ?? '');
+                $this->phpMailer->addAttachment(
+                    $attachment['path'],
+                    $attachment['filename'] ?? basename($attachment['path'])
+                );
             }
         }
     }
@@ -169,6 +201,25 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
      */
     public function send(): bool
     {
-        return $this->mailer->send();
+        try {
+            if ($this->phpMailer->send()) {
+                $this->logger->info("PhpMailerServiceAdapter - send - onRejected: Email sent successfully");
+                return true;
+            } else {
+                $msg = "PhpMailerServiceAdapter - did not send: " . $this->phpMailer->ErrorInfo;
+                $this->logger->error($msg);
+                HistoryController::add([
+                    'tableName' => 'emails',
+                    'recordId'  => 'email',
+                    'eventType' => 'ERROR',
+                    'eventId'   => 'PhpMailerServiceAdapter - send',
+                    'info'      => $msg
+                ]);
+                return false;
+            }
+        } catch (Exception $e) {
+            $this->logger->error("PhpMailerServiceAdapter - send - exception: {$e->getMessage()}", $e->getTrace());
+            return false;
+        }
     }
 }
