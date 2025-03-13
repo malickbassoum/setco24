@@ -139,18 +139,6 @@ class ConfigurationController
         $data = $request->getParsedBody();
 
         if ($args['privilege'] == 'admin_email_server') {
-            $check = ConfigurationController::checkMailer($data);
-
-            if (!empty($check['errors'])) {
-                $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
-                if ($errorCode) {
-                    return $response->withStatus($errorCode)->withJson(['errors' => $check['errors']]);
-                }
-                return $response->withStatus(400)->withJson(
-                    ['errors' => $check['errors'] . " - Unknown error code ({$check['code']})"]
-                );
-            }
-
             if ($data['auth'] && empty($data['password']) && $data['type'] != 'microsoftOAuth') {
                 $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
                 $configuration['value'] = json_decode($configuration['value'], true);
@@ -165,6 +153,17 @@ class ConfigurationController
                 $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
             }
 
+            $check = ConfigurationController::checkMailer($data);
+
+            if (!empty($check['errors'])) {
+                $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
+                if ($errorCode) {
+                    return $response->withStatus($errorCode)->withJson(['errors' => $check['errors']]);
+                }
+                return $response->withStatus(400)->withJson(
+                    ['errors' => $check['errors'] . " - Unknown error code ({$check['code']})"]
+                );
+            }
             $data['charset'] = empty($data['charset']) ? 'utf-8' : $data['charset'];
             unset($data['passwordAlreadyExists']);
         } elseif ($args['privilege'] == 'admin_search') {
