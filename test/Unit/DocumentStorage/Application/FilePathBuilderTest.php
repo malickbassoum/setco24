@@ -33,12 +33,10 @@ class FilePathBuilderTest extends TestCase
 
     protected function setUp(): void
     {
-        $docServerTypeRepositoryMock = new DocServerTypeRepositoryMock();
-        $this->docServerRepositoryMock = new DocServerRepositoryMock($docServerTypeRepositoryMock);
+        $this->docServerRepositoryMock = new DocServerRepositoryMock(new DocServerTypeRepositoryMock());
         $this->fileSystemServiceMock = new FileSystemServiceMock();
         $this->filePathBuilder = new FilePathBuilder(
             $this->docServerRepositoryMock,
-            $docServerTypeRepositoryMock,
             $this->fileSystemServiceMock
         );
 
