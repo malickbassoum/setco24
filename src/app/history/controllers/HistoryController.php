@@ -270,7 +270,7 @@ class HistoryController
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['event_date DESC'],
-            'limit'   => 500
+            'limit'   => empty($queryParam['adminMode']) ? 500 : null
         ]);
 
         return $response->withJson(['histories' => $aHistories]);
