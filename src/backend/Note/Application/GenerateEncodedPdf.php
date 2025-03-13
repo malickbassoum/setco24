@@ -34,7 +34,6 @@ class GenerateEncodedPdf
      * @return string Encoded string
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws CouldNotFindNotesProblem
-     * @throws CouldNotGeneratePdfOfNotesProblem
      */
     public function getByIds(array $noteIds): string
     {
@@ -47,11 +46,6 @@ class GenerateEncodedPdf
             throw new CouldNotFindNotesProblem($noteIds);
         }
 
-        $fileContent = $this->generatePdfNotesService->getEncodedPdf($notes);
-        if (empty($fileContent)) {
-            throw new CouldNotGeneratePdfOfNotesProblem();
-        }
-
-        return $fileContent;
+        return $this->generatePdfNotesService->getEncodedPdf($notes);
     }
 }

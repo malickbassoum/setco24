@@ -21,7 +21,7 @@ interface GeneratePdfNotesServiceInterface
     /**
      * @param NoteInterface[] $notes
      *
-     * @return ?string Encoded string
+     * @return string Encoded string
      */
-    public function getEncodedPdf(array $notes): ?string;
+    public function getEncodedPdf(array $notes): string;
 }
