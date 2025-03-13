@@ -202,7 +202,6 @@ class EmailController
                 $options = empty($args['options']) ? '' : serialize($args['options']);
                 $command = "php src/app/email/scripts/sendEmail.php ";
                 $command .= "$customId $id {$args['userId']} '$encryptKey' '$options' > /dev/null &";
-                var_dump($command);
                 exec($command);
             }
             if (!empty($isSent['success'])) {
