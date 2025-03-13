@@ -90,7 +90,6 @@ class AttachmentFileRetrieverTest extends TestCase
         $this->fileSystemService = new FileSystemServiceMock();
         $this->filePathBuilder = new FilePathBuilder(
             $this->docServerRepository,
-            $this->docServerTypeRepository,
             $this->fileSystemService
         );
         $this->attachmentFileRetriever = new AttachmentFileRetriever(
