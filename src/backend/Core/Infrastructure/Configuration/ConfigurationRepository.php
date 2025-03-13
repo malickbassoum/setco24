@@ -23,7 +23,6 @@ use SrcCore\models\DatabaseModel;
 
 class ConfigurationRepository implements ConfigurationRepositoryInterface
 {
-
     /**
      * @throws Exception
      */

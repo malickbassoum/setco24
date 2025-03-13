@@ -89,7 +89,6 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
         $sender = new Recipient();
         $sender->setEmailAddress($emailAddress);
         $this->message->setFrom($sender);
-
     }
 
     public function setReplyToEmail(string $email): void

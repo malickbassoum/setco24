@@ -50,7 +50,9 @@ class AttachmentFileRetriever
 
         if (!$isOriginal) {
             if ($attachment->getStatus() === 'SIGN') {
-                $signedAttachment = $this->attachmentRepository->getTheSignAttachmentByOriginId($attachment->getResId());
+                $signedAttachment = $this->attachmentRepository->getTheSignAttachmentByOriginId(
+                    $attachment->getResId()
+                );
                 if ($signedAttachment !== null) {
                     $attachment = $signedAttachment;
                 }
