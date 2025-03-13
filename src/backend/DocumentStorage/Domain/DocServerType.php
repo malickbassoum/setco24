@@ -18,7 +18,7 @@ class DocServerType
 {
     private string $docserverTypeId;
     private ?string $docserverTypeLabel = null;
-    private string $enabled = 'Y';
+    private bool $enabled = true;
     private ?string $fingerprintMode = null;
 
     public function getDocserverTypeId(): string
@@ -45,12 +45,12 @@ class DocServerType
 
     public function isEnabled(): bool
     {
-        return $this->enabled === 'Y';
+        return $this->enabled;
     }
 
     public function setEnabled(bool $enabled): self
     {
-        $this->enabled = $enabled ? 'Y' : 'N';
+        $this->enabled = $enabled;
         return $this;
     }
 

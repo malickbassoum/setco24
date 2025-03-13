@@ -37,7 +37,6 @@ class FilePathBuilder
      *
      * @return string
      * @throws DocServerDoesNotExistProblem
-     * @throws DocServerTypeDoesNotExistProblem
      * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
      * @throws FileNotFoundInDocServerProblem
      */
@@ -55,14 +54,9 @@ class FilePathBuilder
             throw new FileNotFoundInDocServerProblem();
         }
 
-        $docServerType = $this->docServerTypeRepository->getById($docServer->getDocserverTypeId());
-        if ($docServerType == null) {
-            throw new DocServerTypeDoesNotExistProblem($docServer->getDocserverTypeId());
-        }
-
         if (
             $document->getFingerprint() !=
-            $this->fileSystemService->getFingerPrint($filePath, $docServerType->getFingerprintMode())
+            $this->fileSystemService->getFingerPrint($filePath, $docServer->getDocserverType()->getFingerprintMode())
         ) {
             throw new DocumentFingerPrintDoesNotMatchInDocServerProblem();
         }

@@ -43,7 +43,7 @@ class DocServerTypeRepository implements DocServerTypeRepositoryInterface
         return (new DocServerType())
             ->setDocserverTypeId($type[0]['docserver_type_id'])
             ->setDocserverTypeLabel($type[0]['docserver_type_label'] ?? null)
-            ->setEnabled($type[0]['enabled'])
+            ->setEnabled($type[0]['enabled'] == 'Y')
             ->setFingerprintMode($type[0]['fingerprint_mode'] ?? null);
     }
 }
