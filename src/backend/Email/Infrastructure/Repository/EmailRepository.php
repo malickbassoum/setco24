@@ -65,12 +65,12 @@ class EmailRepository implements EmailRepositoryInterface
             ->setCci(json_decode($email[0]['cci'], true))
             ->setObject($email[0]['object'])
             ->setBody($email[0]['body'] ?? '')
-            ->setDocuments(json_decode($email[0]['document'], true))
+            ->setDocuments(json_decode($email[0]['document'] ?? '[]', true))
             ->setIsHtml($email[0]['is_html'])
             ->setStatus(EmailStatus::from($email[0]['status']))
             ->setMessageExchangeId($email[0]['message_exchange_id'])
-            ->setCreationDate(new DateTimeImmutable($email[0]['creation_date']))
-            ->setSendDate(new DateTimeImmutable($email[0]['send_date']));
+            ->setCreationDate(new DateTimeImmutable($email[0]['creation_date'] ?? ''))
+            ->setSendDate(new DateTimeImmutable($email[0]['send_date'] ?? ''));
     }
 
     /**
