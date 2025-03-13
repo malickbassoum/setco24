@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Email\Application;
 
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
@@ -22,12 +23,10 @@ use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveOriginalMainResourceFil
 use MaarchCourrier\Core\Domain\MessageExchange\Port\MessageExchangeFileServiceInterface;
 use MaarchCourrier\Core\Domain\Note\Port\GenerateEncodedPdfFactoryInterface;
 use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
-use MaarchCourrier\Core\Domain\Note\Problem\CouldNotGeneratePdfOfNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
-use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\Email\Domain\Port\EmailInterface;
@@ -143,11 +142,9 @@ class SendEmail
      *         - 'path': Encoded file content.
      *         - 'name': File name.
      * @throws CouldNotFindNotesProblem
-     * @throws CouldNotGeneratePdfOfNotesProblem
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws ParameterMustBeGreaterThanZeroException
      * @throws DocServerDoesNotExistProblem
-     * @throws DocServerTypeDoesNotExistProblem
      * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
      * @throws FileNotFoundInDocServerProblem
      * @throws ConvertedResultException
@@ -157,6 +154,7 @@ class SendEmail
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
+     * @throws AttachmentNotFoundProblem
      */
     private function prepareAttachments(EmailInterface $email): array
     {
@@ -207,9 +205,7 @@ class SendEmail
      * @return bool
      * @throws ConvertedResultException
      * @throws CouldNotFindNotesProblem
-     * @throws CouldNotGeneratePdfOfNotesProblem
      * @throws DocServerDoesNotExistProblem
-     * @throws DocServerTypeDoesNotExistProblem
      * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
      * @throws EmailServerConfigurationNotFoundProblem
      * @throws FileNotFoundInDocServerProblem
@@ -221,6 +217,7 @@ class SendEmail
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
+     * @throws AttachmentNotFoundProblem
      */
     public function execute(EmailInterface $email): bool
     {
