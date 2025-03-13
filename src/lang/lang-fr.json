@@ -2804,7 +2804,7 @@
     "mercureDesc3": "Mercure analyse uniquement des documents au format PDF. Si le document n'a pas été OCRisé (ie. le texte n'a pas été extrait), Mercure va le faire pour vous. Il va ensuite s'efforcer de reconnaître <b>l'objet, la date, rattacher le courrier à un contact existant</b>, et inscrire le tout dans le formulaire d'enregistrement.",
     "mercureDesc4": "Plus besoin de saisie donc, et cela fonctionne pour les documents scannés comme pour les documents numériques, directement dans la page d'<b>indexation/qualification</b> grâce à l'intégration native de Mercure dans Maarch Courrier !",
     "howMercureWorks": "Comment fonctionne-t-il ?",
-    "mercureContactInfo": "Pour plus d'information, consulter notre <b><a target=\"_blank\" href=\"https:/\/docs.maarch.org\">documentation</a></b> ou nous <b><a href=\"https:/\/maarch.com/contact\" target=\"_blank\">contacter</a></b>",
+    "mercureContactInfo": "Pour plus d'information, consulter notre <b><a target=\"_blank\" href=\"https:/\/docs.maarch.org\">documentation</a></b> ou nous <b><a href=\"https:/\/maarch.com/nous-contacter\" target=\"_blank\">contacter</a></b>",
     "mercureLadProcessingDocument": "Analyse du document par <b>MERCURE - LAD</b>",
     "mercureLadProcessingError": "Erreur d'analyse LAD - Contactez votre administrateur",
     "isWarningPackage": "Le paramètre <b>display_errors</b> n'est pas activé. Les erreurs liées à la configuration de PHP ne seront plus remontés.",
