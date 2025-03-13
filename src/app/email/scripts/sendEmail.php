@@ -15,23 +15,17 @@
 namespace Email\scripts;
 
 // phpcs:disable
-require '/var/www/html/courrier-24/vendor/autoload.php';
+require 'vendor/autoload.php';
 // phpcs:enable
 
 use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
-use Email\controllers\EmailController;
-use Email\models\EmailModel;
 use Exception;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
-use MaarchCourrier\Email\Domain\Email;
-use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
-use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\LogsController;
-use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
