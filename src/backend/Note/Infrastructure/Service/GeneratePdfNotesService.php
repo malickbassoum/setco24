@@ -24,14 +24,10 @@ class GeneratePdfNotesService implements GeneratePdfNotesServiceInterface
     /**
      * @param NoteInterface[] $notes
      *
-     * @return ?string Encoded string
+     * @return string Encoded string
      */
-    public function getEncodedPdf(array $notes): ?string
+    public function getEncodedPdf(array $notes): string
     {
-        if (empty($notes)) {
-            return null;
-        }
-
         $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
         if (file_exists($libPath)) {
             require_once($libPath);
