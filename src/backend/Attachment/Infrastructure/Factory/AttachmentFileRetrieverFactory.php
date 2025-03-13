@@ -32,7 +32,6 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $docServerTypeRepository = new DocServerTypeRepository();
 
         return new AttachmentFileRetriever(
             new AttachmentRepository(
@@ -42,8 +41,7 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
             ),
             new ConvertPdfService(),
             new FilePathBuilder(
-                new DocServerRepository($docServerTypeRepository),
-                $docServerTypeRepository,
+                new DocServerRepository(new DocServerTypeRepository()),
                 new FileSystemService()
             )
         );
