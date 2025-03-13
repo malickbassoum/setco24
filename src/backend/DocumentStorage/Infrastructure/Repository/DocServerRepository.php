@@ -18,14 +18,21 @@ use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\DocumentStorage\Domain\DocServer;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
+use MaarchCourrier\DocumentStorage\Domain\Port\DocServerTypeRepositoryInterface;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;
 use SrcCore\models\DatabaseModel;
 
 class DocServerRepository implements DocServerRepositoryInterface
 {
+    public function __construct(private readonly DocServerTypeRepositoryInterface $docServerTypeRepository)
+    {
+    }
+
     /**
      * @param string $docServerId
      *
      * @return DocServer|null
+     * @throws DocServerTypeDoesNotExistProblem
      * @throws Exception
      */
     public function getByStorageZoneId(string $docServerId): ?DocServer
@@ -42,10 +49,15 @@ class DocServerRepository implements DocServerRepositoryInterface
         }
         $docServer = $docServer[0];
 
+        $docServerType = $this->docServerTypeRepository->getById($docServer['docserver_type_id']);
+        if ($docServerType == null) {
+            throw new DocServerTypeDoesNotExistProblem($docServer['docserver_type_id']);
+        }
+
         return (new DocServer())
             ->setId($docServer['id'])
             ->setDocserverId($docServer['docserver_id'])
-            ->setDocserverTypeId($docServer['docserver_type_id'])
+            ->setDocserverType($docServerType)
             ->setDeviceLabel($docServer['device_label'] ?? null)
             ->setIsReadonly($docServer['is_readonly'])
             ->setSizeLimitNumber($docServer['size_limit_number'])
