@@ -18,6 +18,7 @@ use MaarchCourrier\Attachment\Application\AttachmentFileRetriever;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\DocumentConversion\Infrastructure\Service\ConvertPdfService;
+use MaarchCourrier\DocumentStorage\Application\FilePathBuilder;
 use MaarchCourrier\DocumentStorage\Infrastructure\Repository\DocServerRepository;
 use MaarchCourrier\DocumentStorage\Infrastructure\Repository\DocServerTypeRepository;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
@@ -31,6 +32,7 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
+        $docServerTypeRepository = new DocServerTypeRepository();
 
         return new AttachmentFileRetriever(
             new AttachmentRepository(
@@ -39,9 +41,11 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
                 $templateRepository
             ),
             new ConvertPdfService(),
-            new DocServerRepository(),
-            new DocServerTypeRepository(),
-            new FileSystemService()
+            new FilePathBuilder(
+                new DocServerRepository($docServerTypeRepository),
+                $docServerTypeRepository,
+                new FileSystemService()
+            )
         );
     }
 }
