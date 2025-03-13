@@ -14,14 +14,11 @@
 
 namespace MaarchCourrier\Attachment\Application;
 
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\DocumentConversion\Domain\Port\ConvertPdfServiceInterface;
 use MaarchCourrier\DocumentStorage\Application\FilePathBuilder;
-use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
-use MaarchCourrier\DocumentStorage\Domain\Port\DocServerTypeRepositoryInterface;
-use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
-use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 
@@ -30,9 +27,7 @@ class AttachmentFileRetriever
     public function __construct(
         private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly ConvertPdfServiceInterface $convertPdfService,
-        private readonly DocServerRepositoryInterface $docServerRepository,
-        private readonly DocServerTypeRepositoryInterface $docServerTypeRepository,
-        private readonly FileSystemServiceInterface $fileSystemService
+        private readonly FilePathBuilder $filePathBuilder
     ) {
     }
 
@@ -41,14 +36,17 @@ class AttachmentFileRetriever
      * @param bool $isOriginal
      *
      * @return array
+     * @throws AttachmentNotFoundProblem
      * @throws DocServerDoesNotExistProblem
-     * @throws FileNotFoundInDocServerProblem
-     * @throws DocServerTypeDoesNotExistProblem
      * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
      */
     public function getById(int $id, bool $isOriginal = true): array
     {
         $attachment = $this->attachmentRepository->getAttachmentByResId($id);
+        if ($attachment === null) {
+            throw new AttachmentNotFoundProblem($id);
+        }
 
         if (!$isOriginal) {
             if ($attachment->getStatus() === 'SIGN') {
@@ -71,9 +69,7 @@ class AttachmentFileRetriever
             }
         }
 
-        $attachmentFilePath = (
-            new FilePathBuilder($this->docServerRepository, $this->docServerTypeRepository, $this->fileSystemService)
-        )->build($attachment->getDocument());
+        $attachmentFilePath = $this->filePathBuilder->build($attachment->getDocument());
 
         $fileName = (empty($attachment->getTitle()) ? 'document' : $attachment->getTitle()) .
             ".{$attachment->getDocument()->getFileExtension()}";
