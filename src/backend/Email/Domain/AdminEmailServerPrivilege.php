@@ -18,7 +18,6 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 
 class AdminEmailServerPrivilege implements PrivilegeInterface
 {
-
     public function getName(): string
     {
         return 'admin_email_server';

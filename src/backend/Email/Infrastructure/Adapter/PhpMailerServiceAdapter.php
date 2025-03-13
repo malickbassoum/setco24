@@ -73,7 +73,9 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
             if ($config->getValue()['auth']) {
                 $this->phpMailer->Username = $config->getValue()['user'];
                 if (!empty($config->getValue()['password'])) {
-                    $this->phpMailer->Password = PasswordController::decrypt(['encryptedData' => $config->getValue()['password']]);
+                    $this->phpMailer->Password = PasswordController::decrypt([
+                        'encryptedData' => $config->getValue()['password']
+                    ]);
                 }
             }
         } elseif ($config->getValue()['type'] == 'sendmail') {
@@ -186,7 +188,10 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     {
         foreach ($attachments as $attachment) {
             if (!empty($attachment['fileContent'] ?? null) && !empty($attachment['filename'] ?? null)) {
-                $this->phpMailer->addStringAttachment(base64_encode($attachment['fileContent']), $attachment['filename']);
+                $this->phpMailer->addStringAttachment(
+                    base64_encode($attachment['fileContent']),
+                    $attachment['filename']
+                );
             } elseif (!empty($attachment['path'] ?? null)) {
                 $this->phpMailer->addAttachment(
                     $attachment['path'],
