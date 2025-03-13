@@ -133,7 +133,6 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
-
                 $email = (new Email())
                     ->setId($id)
                     ->setUser((new User())->setId($args['userId']))
