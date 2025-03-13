@@ -27,14 +27,11 @@ class AttachmentFileRetrieverFactoryMock implements AttachmentFileRetrieverFacto
 {
     public static function create(): AttachmentFileRetriever
     {
-        $docServerTypeRepository = new DocServerTypeRepositoryMock();
-
         return new AttachmentFileRetriever(
             new AttachmentRepositoryMock(),
             new ConvertPdfServiceMock(),
             new FilePathBuilder(
-                new DocServerRepositoryMock($docServerTypeRepository),
-                $docServerTypeRepository,
+                new DocServerRepositoryMock(new DocServerTypeRepositoryMock()),
                 new FileSystemServiceMock()
             )
         );

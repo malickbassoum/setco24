@@ -16,10 +16,8 @@ namespace MaarchCourrier\DocumentStorage\Application;
 
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
-use MaarchCourrier\DocumentStorage\Domain\Port\DocServerTypeRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
-use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 
@@ -27,7 +25,6 @@ class FilePathBuilder
 {
     public function __construct(
         private readonly DocServerRepositoryInterface $docServerRepository,
-        private readonly DocServerTypeRepositoryInterface $docServerTypeRepository,
         private readonly FileSystemServiceInterface $fileSystemService
     ) {
     }
