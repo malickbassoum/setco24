@@ -20,7 +20,7 @@ class DocServer
 {
     private int $id;
     private string $docserverId;
-    private string $docserverTypeId;
+    private DocServerType $docserverType;
     private ?string $deviceLabel = null;
     private string $isReadonly;
     private int $sizeLimitNumber;
@@ -52,14 +52,14 @@ class DocServer
         return $this;
     }
 
-    public function getDocserverTypeId(): string
+    public function getDocserverType(): DocServerType
     {
-        return $this->docserverTypeId;
+        return $this->docserverType;
     }
 
-    public function setDocserverTypeId(string $docserverTypeId): self
+    public function setDocserverType(DocServerType $docserverType): self
     {
-        $this->docserverTypeId = $docserverTypeId;
+        $this->docserverType = $docserverType;
         return $this;
     }
 
