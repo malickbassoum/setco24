@@ -60,7 +60,6 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
      */
     public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void
     {
-        var_dump($config->getValue()['from']);
         $this->sendFrom = $config->getValue()['from'];
         $tokenRequestContext = new ClientCredentialContext(
             PasswordController::decrypt(['encryptedData' => $config->getValue()['tenantId']]),
