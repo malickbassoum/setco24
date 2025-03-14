@@ -542,4 +542,5 @@ define('_EXTERNAL_USER', "Utilisateur externe");
 define('_ERROR_ATTACHMENT_FILE_MISSING', "Le fichier joint est manquant");
 define('_ERROR_ATTACHMENT_WRONG_BASE64', "Erreur d'encodage du fichier joint");
 define('_ERROR_CONTACT_UNKNOW', "Contact inconnu");
+define('_ERROR_ENCRYPTED_FILE', 'Le dossier d\'impression contient des documents protégés: ');
 define('_EMPTY', "est vide");

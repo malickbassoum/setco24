@@ -19,6 +19,7 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use ContentManagement\controllers\MergeController;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Entity\models\EntityModel;
 use Exception;
@@ -27,6 +28,7 @@ use IndexingModel\models\IndexingModelModel;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
+use Resource\models\ResourceContactModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
@@ -329,7 +331,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -499,7 +501,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -529,6 +531,10 @@ class StoreController
             $preparedData['template_id'] = $args['templateId'];
         }
 
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
+        }
+
         return $preparedData;
     }
 
@@ -542,6 +548,32 @@ class StoreController
     {
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+
+        $resContactsOrUsers = ResourceContactModel::get([
+            'select'  => ['item_id', 'type'],
+            'where'   => ['res_id = ?', 'type in (?)', 'mode in (?)'],
+            'data'    => [$args['resIdMaster'], ['contact', 'user'], ['sender', 'recipient']],
+            'orderBy' => ['id ASC']
+        ]);
+        if (
+            !empty($resContactsOrUsers) &&
+            empty($args['recipientId'] ?? null) &&
+            empty($args['recipientType'] ?? null)
+        ) {
+            if (count($resContactsOrUsers) == 1) {
+                $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
+                $args['recipientType'] = $resContactsOrUsers[0]['type'];
+                $args['status'] = 'A_TRA';
+            } else {
+                $contacts = array_filter($resContactsOrUsers, function ($contact) {
+                    return $contact['type'] == 'contact';
+                });
+                if (count($contacts) >= 2) {
+                    $args['status'] = 'SEND_MASS';
+                }
+            }
+        }
+
         if ($attachmentsTypes[$args['type']]['chrono'] && empty($args['chrono'])) {
             $resource = ResModel::getById(['select' => ['destination', 'type_id'], 'resId' => $args['resIdMaster']]);
             $args['chrono'] = ChronoModel::getChrono(
@@ -593,6 +625,7 @@ class StoreController
                 $templateId = null;
             }
         }
+
         $typist = $GLOBALS['id'];
         if (!empty($args['typist']) && is_numeric($args['typist'])) {
             $typist = $args['typist'];
@@ -626,7 +659,8 @@ class StoreController
                 ? $args['signatory_user_serial_id']
                 : null,
             'template_id'              => $args['templateId'] ?? null,
-            'signature_positions'      => json_encode($args['signature_positions'] ?? [])
+            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
 
         return $preparedData;
@@ -676,6 +710,10 @@ class StoreController
 
         if (!empty($chrono)) {
             $preparedData['identifier'] = $chrono;
+        }
+
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
         }
 
         return $preparedData;

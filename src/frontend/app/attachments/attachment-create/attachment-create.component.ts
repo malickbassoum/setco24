@@ -13,7 +13,6 @@ import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
-
 @Component({
     templateUrl: 'attachment-create.component.html',
     styleUrls: [
@@ -60,6 +59,8 @@ export class AttachmentCreateComponent implements OnInit {
 
     defaultType: any = null;
 
+    attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -70,7 +71,8 @@ export class AttachmentCreateComponent implements OnInit {
         private sortPipe: SortPipe,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        private contactService: ContactService) {
+        private contactService: ContactService
+    ) {
     }
 
     async ngOnInit(): Promise<void> {
@@ -312,6 +314,17 @@ export class AttachmentCreateComponent implements OnInit {
                         await this.generateMailling(resId);
                     }
 
+                    for (const attachment of this.attachmentDetails.filter((attachment: { signable: boolean }) => !attachment.signable)) {
+                        this.http.put('../rest/attachments/' + attachment.resId + '/inSignatureBook', {}).pipe(
+                            tap(() => {
+                            }),
+                            catchError((err: any) => {
+                                this.notify.handleSoftErrors(err.error.errors);
+                                return of(false);
+                            })
+                        ).subscribe();
+                    }
+
                     this.sendingData = false;
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
@@ -334,6 +347,13 @@ export class AttachmentCreateComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.post('../rest/attachments', attachment).pipe(
                 tap((data: any) => {
+                    if (this.data.isFromInternalParaph) {
+                        this.attachmentDetails.push({
+                            resId: data.id,
+                            type: attachment.type,
+                            signable: this.attachmentsTypes.filter((type: { typeId: string }) => type.typeId === attachment.type)[0].signable
+                        });
+                    }
                     resolve(data.id);
                 }),
                 catchError((err: any) => {

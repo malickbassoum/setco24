@@ -30,6 +30,9 @@ export class ResourceToolbarComponent implements OnInit {
     @ViewChild('appNotesList', { static: false }) appNotesList: NotesListComponent;
 
     @Output() refreshVisaWorkflow = new EventEmitter<void>();
+    @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
+    @Output() attachmentsDeletionSb = new EventEmitter<number>();
+    @Output() attachmentsModificationSb = new EventEmitter<number>();
 
     @Input() resId: number;
     @Input() userId: number;

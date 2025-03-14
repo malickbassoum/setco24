@@ -12,11 +12,13 @@
  * @author dev@maarch.org
  */
 
+use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
 use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use MaarchCourrier\User\Infrastructure\Controller\ApiTokenController;
 use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
 use SrcCore\controllers\LogsController;
 use Template\controllers\TemplateController;
@@ -52,36 +54,8 @@ $versionUpdateMiddleware = new \VersionUpdate\middlewares\VersionUpdateMiddlewar
 $app->add($versionUpdateMiddleware);
 
 //Authentication
-$app->add(function (\Slim\Psr7\Request $request, \Psr\Http\Server\RequestHandlerInterface $requestHandler) {
-    $response = new \SrcCore\http\Response();
-
-    $routeContext = \Slim\Routing\RouteContext::fromRequest($request);
-    $route = $routeContext->getRoute();
-    $route->getPattern();
-
-    $currentMethod = $route->getMethods()[0];
-    $currentRoute = $route->getPattern();
-
-    if (!in_array($currentMethod . $currentRoute, \SrcCore\controllers\AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)) {
-        if (!\SrcCore\controllers\AuthenticationController::canAccessInstallerWithoutAuthentication(['route' => $currentMethod.$currentRoute])) {
-            $authorizationHeaders = $request->getHeader('Authorization');
-            $userId = \SrcCore\controllers\AuthenticationController::authentication($authorizationHeaders);
-            if (!empty($userId)) {
-                \SrcCore\controllers\CoreController::setGlobals(['userId' => $userId]);
-                if (!empty($currentRoute)) {
-                    $r = \SrcCore\controllers\AuthenticationController::isRouteAvailable(['userId' => $userId, 'currentRoute' => $currentRoute, 'currentMethod' => $currentMethod]);
-                    if (!$r['isRouteAvailable']) {
-                        return $response->withStatus(403)->withJson(['errors' => $r['errors']]);
-                    }
-                }
-            } else {
-                return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
-            }
-        }
-    }
-
-    return $requestHandler->handle($request);
-});
+$authenticationMiddle = new AuthenticationMiddleware();
+$app->add($authenticationMiddle);
 
 // Add Routing Middleware
 $app->addRoutingMiddleware();
@@ -656,6 +630,12 @@ $app->put('/users/{id}/absence', \User\controllers\UserController::class . ':set
 $app->get('/users/{id}/visaSignatures', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveUserStampsController::class . ':getUserSignatureStamps');
 $app->put('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':addSignatorySubstitute');
 $app->delete('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':deleteSignatorySubstitute');
+$app->post('/users/{id}/tokens', ApiTokenController::class . ':create');
+$app->delete('/users/{id}/tokens', ApiTokenController::class . ':revoke');
+$app->get('/users/{id}/tokens', ApiTokenController::class . ':getToken');
+$app->put('/users/{id}/tokens/lastUse', ApiTokenController::class . ':updateLastUse');
+
+
 
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');

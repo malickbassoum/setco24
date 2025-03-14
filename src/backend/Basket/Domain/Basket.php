@@ -20,6 +20,7 @@ class Basket implements BasketInterface
 {
     private int $id;
     private string $clause = '';
+    private string $basketId = '';
 
     public function getId(): int
     {
@@ -40,6 +41,17 @@ class Basket implements BasketInterface
     public function setClause(string $clause): BasketInterface
     {
         $this->clause = $clause;
+        return $this;
+    }
+
+    public function getBasketId(): string
+    {
+        return $this->basketId;
+    }
+
+    public function setBasketId(string $basketId): BasketInterface
+    {
+        $this->basketId = $basketId;
         return $this;
     }
 }

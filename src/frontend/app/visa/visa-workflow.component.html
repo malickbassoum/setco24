@@ -76,14 +76,14 @@
         <mat-list-item disableRipple *ngFor="let diffusion of visaWorkflow.items;let i=index" cdkDrag
             class="columns workflow" [cdkDragDisabled]="!canManageUser(diffusion, i)"
             [class.notDraggable]="!canManageUser(diffusion, i) || lockVisaCircuit" [class.notEditable]="!adminMode"
-            [class.processed]="diffusion.process_date != null && (!stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))"
-            [class.interrupt]="diffusion.process_date != null && (stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) || stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))">
+            [class.processed]="!functions.empty(diffusion.process_date) && (!stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))"
+            [class.interrupt]="!functions.empty(diffusion.process_date) && (stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) || stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))">
             <mat-icon *ngIf="getCurrentVisaUserIndex() === i && (!adminMode || target === 'signatureBook' || target === 'action')"
                 class="fa fa-chevron-right fa-2x" mat-list-icon color="accent">
             </mat-icon>
             <mat-icon class="fa fa-2x" [class.avatar]="!functions.empty(diffusion.picture)"
                 [class.fa-user]="functions.empty(diffusion.picture) && (diffusion.isValid || (diffusion.process_date === null && diffusion.delegatedBy === null))"
-                [class.fa-user-friends]="diffusion.process_date != null && diffusion.delegatedBy !== null"
+                [class.fa-user-friends]="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null"
                 [class.fa-user-slash]="!diffusion.isValid"
                 [title]="!diffusion.isValid ? ('lang.userNotValid' | translate) : ''" mat-list-icon color="primary"
                 [class.invalid]="!diffusion.hasPrivilege || !diffusion.isValid"
@@ -92,22 +92,31 @@
                 <i *ngIf="!functions.empty(diffusion.process_comment)" class="far fa-comment-dots commentBubble"
                     [matTooltip]="diffusion.process_comment"></i>
             </mat-icon>
-            <ng-container *ngIf="(!adminMode || diffusion.process_date != null) && diffusion.isValid">
+            <ng-container *ngIf="(!adminMode || !functions.empty(diffusion.process_date)) && diffusion.isValid">
                 <mat-icon mat-list-icon class="fa-2x fa"
                     [title]="diffusion.process_comment !== null ? diffusion.process_comment : ''"
-                    [class.fa-hourglass]="diffusion.process_date == null"
-                    [class.fa-thumbs-up]="diffusion.process_date != null && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
-                    [class.fa-hand-paper]="diffusion.process_date != null && stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
-                    [class.fa-times]="diffusion.process_date != null && stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
-                    [class.valid]="diffusion.process_date != null && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
-                    [class.invalid]="diffusion.process_date != null && (stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) || stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))"
+                    [class.fa-hourglass]="functions.empty(diffusion.process_date)"
+                    [class.fa-thumbs-up]="!functions.empty(diffusion.process_date) && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
+                    [class.fa-hand-paper]="!functions.empty(diffusion.process_date) && stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
+                    [class.fa-times]="!functions.empty(diffusion.process_date) && stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
+                    [class.valid]="!functions.empty(diffusion.process_date) && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate)"
+                    [class.invalid]="!functions.empty(diffusion.process_date) && (stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate) || stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate))"
                     style="opacity:0.5;"></mat-icon>
             </ng-container>
             <div mat-line class="workflowLine">
                 <div class="workflowLineContainer">
                     <div class="workflowLineLabel" [title]="diffusion.labelToDisplay" [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid">
+                        <ng-container *ngIf="diffusion?.status === 'ABS'">
+                            <mat-icon
+                                mat-list-icon
+                                class="fas fa-circle"
+                                color="warn"
+                                style="font-size: 10px; margin-right: -15px; cursor: help"
+                                [title]="'lang.absUser' | translate">
+                            </mat-icon> &nbsp;
+                        </ng-container>
                         {{diffusion.labelToDisplay}}
-                        <ng-container *ngIf="diffusion.process_date != null && diffusion.delegatedBy !== null">
+                        <ng-container *ngIf="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null">
                             <mat-icon mat-list-icon class="fas fa-exclamation-circle"
                                 [title]="('lang.insteadOf' | translate) + ' ' + diffusion.delegatedBy"
                                 style="opacity:0.5;font-size: 125%;height: 15px;color: red;cursor: help;"></mat-icon>
@@ -121,15 +130,15 @@
                         *ngIf="(showComment && ((adminMode && functions.empty(diffusion.process_date)) || (getCurrentVisaUserIndex() === i && !functions.empty(diffusion.process_comment)))) && diffusion.hasPrivilege && diffusion.isValid || target === 'action'">
                         <mat-form-field>
                             <input matInput class="comment" maxlength="255"
-                                [disabled]="!adminMode || diffusion.process_date != null || (target === 'signatureBook' && getCurrentVisaUserIndex() === i)"
+                                [disabled]="!adminMode || !functions.empty(diffusion.process_date) || (target === 'signatureBook' && getCurrentVisaUserIndex() === i)"
                                 [placeholder]="'lang.visaNote' | translate" [(ngModel)]="diffusion.process_comment" title="{{!functions.empty(diffusion.process_comment) ? diffusion.process_comment : null}}">
                         </mat-form-field>
                     </div>
-                    <div *ngIf="diffusion.process_date != null && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate) && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
+                    <div *ngIf="!functions.empty(diffusion.process_date) && !stringIncludes(diffusion.process_comment, 'lang.visaWorkflowInterrupted' | translate) && !stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
                         class="workflowLineProcessDate" title='{{diffusion.process_date | fullDate}}' color="accent">
                         {{((functions.empty(diffusion.process_date) && diffusion.requested_signature) || diffusion.signatory) ? ('lang.signedUserDate' | translate) : ('lang.approvedUserDate' | translate)}} {{diffusion.process_date
                                                 | timeAgo : 'full'}}</div>
-                    <div *ngIf="diffusion.process_date != null && stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
+                    <div *ngIf="!functions.empty(diffusion.process_date) && stringIncludes(diffusion.process_comment, 'lang.hasInterruptedWorkflow' | translate)"
                         class="workflowLineProcessDate" title='{{diffusion.process_date | fullDate}}' color="warn">
                         {{'lang.interrupted' | translate}} {{diffusion.process_date | timeAgo : 'full'}}</div>
                 </div>

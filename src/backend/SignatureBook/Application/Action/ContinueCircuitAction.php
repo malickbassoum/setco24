@@ -26,7 +26,7 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
-use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\VisaWorkflowRepositoryInterface;
@@ -54,6 +54,7 @@ class ContinueCircuitAction
      * @param VisaWorkflowRepositoryInterface $visaWorkflowRepository
      * @param UpdateWorkflowInSignatureBookInterface $updateWorkflowInSignatureBook
      * @param SignatureBookActionPermissionChecker $signatureBookActionPermissionChecker
+     * @param CreateAnnotatedVersionAndSynchroInSignatoryBook $createAnnotatedVersionAndSynchroInSignBook
      */
     public function __construct(
         private readonly CurrentUserInterface $currentUser,
@@ -170,10 +171,11 @@ class ContinueCircuitAction
             $applySuccess = [];
 
             $newResId = null;
-            if (!empty($document['fileContentWithAnnotations'])) {
+            if (!empty($document['fileContentWithAnnotations']) && $document['isAnnotated'] === true) {
                 $resultCreateAndSynchro = $this->createAnnotatedVersionAndSynchroInSignBook->execute(
                     $document['resId'],
                     $document['fileContentWithAnnotations'],
+                    $document['isAnnotated'],
                     (isset($document['isAttachment']) && $document['isAttachment'])
                 );
 
@@ -324,7 +326,6 @@ class ContinueCircuitAction
                     // send the update workflow
                     $this->updateWorkflowInSignatureBook->update($listInstancesForSignatureBook, [$resourceToUpdate]);
                 }
-
 
                 if ($document['documentId'] !== 0) {
                     $applySuccess = $this->signatureService

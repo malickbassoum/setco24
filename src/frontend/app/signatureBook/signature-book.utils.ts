@@ -26,7 +26,8 @@ export function mapAttachment(data: any): Attachment {
         fileInformation: data.creationDate ? mapFileInfo({ creationDate: data.creationDate, user: data.creator, version: data.version, format: data.originalFormat }) : null,
         signaturePositions: data.signaturePositions ?? [],
         annotations: data.annotations ?? null,
-        versions:  sortVersionsByRelation(data.versions ?? [])
+        versions:  sortVersionsByRelation(data.versions ?? []),
+        isAnnotated: data.isAnnotated ?? false
     });
 }
 
@@ -72,6 +73,7 @@ export async function mapVisaCircuitActionDataToSend(data: VisaCircuitActionObje
             isAttachment: resource.isAttachment,
             documentId: resource.externalDocumentId,
             fileContentWithAnnotations: resource.fileContentWithAnnotations,
+            isAnnotated: resource.isAnnotated
         }));
         data[resId] = mapData;
     });

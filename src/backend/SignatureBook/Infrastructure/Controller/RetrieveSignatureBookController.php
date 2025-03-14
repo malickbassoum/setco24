@@ -17,11 +17,15 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
+use MaarchCourrier\Authorization\Infrastructure\AttachmentPrivilegeCheckerService;
 use MaarchCourrier\Authorization\Infrastructure\MainResourcePerimeterCheckerService;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
+use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DocumentConversion\Infrastructure\Service\ConvertPdfService;
+use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\RetrieveSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\SignatureBookRepository;
@@ -57,18 +61,33 @@ class RetrieveSignatureBookController
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
 
-        $retrieve = new RetrieveSignatureBook(
-            $mainResourceRepository,
-            new CurrentUserInformations(),
-            new MainResourcePerimeterCheckerService(),
-            new SignatureBookRepository(),
-            new ConvertPdfService(),
-            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
-            new PrivilegeChecker(),
-            new VisaWorkflowRepository(new UserRepository())
+        $basketRepository = new BasketRepository();
+        $groupRepository = new GroupRepository();
+        $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+        $currentUserInformations = new CurrentUserInformations();
+        $privilegeChecker = new PrivilegeChecker();
+        $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
+
+        $attachmentService = new AttachmentPrivilegeCheckerService(
+            $currentUserInformations,
+            $privilegeChecker,
+            $visaWorkflowRepository
         );
 
-        $signatureBook = $retrieve->getSignatureBook($args['resId']);
+        $retrieve = new RetrieveSignatureBook(
+            $mainResourceRepository,
+            $currentUserInformations,
+            new MainResourcePerimeterCheckerService(),
+            new SignatureBookRepository($groupBasketRepository),
+            new ConvertPdfService(),
+            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
+            $privilegeChecker,
+            $visaWorkflowRepository,
+            $attachmentService
+        );
+
+        $signatureBook = $retrieve->getSignatureBook($args['resId'], $args['groupId'], $args['basketId']);
         return $response->withJson($signatureBook);
     }
 }

@@ -55,6 +55,7 @@ class Office365SharepointController
         $configuration = $configuration['office365sharepoint'];
 
         $body = $request->getParsedBody();
+
         if (!Validator::notEmpty()->intVal()->validate($body['resId'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resId is empty or not an integer']);
         }
@@ -72,10 +73,11 @@ class Office365SharepointController
         }
         if (empty($body['encodedContent'])) {
             $document = CollaboraOnlineController::getDocument([
-                'id'     => $body['resId'],
-                'type'   => $body['type'],
-                'format' => $body['format'],
-                'path'   => $body['path'] ?? null
+                'id'                    => $body['resId'],
+                'type'                  => $body['type'],
+                'format'                => $body['format'],
+                'path'                  => $body['path'] ?? null,
+                'getUnannotatedVersion' => $body['unannotatedVersion'] ?? false,
             ]);
 
             if (!empty($document['errors'])) {

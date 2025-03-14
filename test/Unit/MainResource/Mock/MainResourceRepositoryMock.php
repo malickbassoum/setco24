@@ -6,31 +6,64 @@ namespace MaarchCourrier\Tests\Unit\MainResource\Mock;
 
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 
 class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 {
     public ?MainResource $mainResource = null;
+    public ?Document $document = null;
     public bool $isResourceSigned = false;
     public bool $isSignatureBookLinkRemoved = false;
     public bool $doesExistOnView = true;
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @param  string  $basketClause
+     * @return bool
+     */
     public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool {
         return $this->doesExistOnView;
     }
 
+    /**
+     * @param  int  $resId
+     * @return MainResourceInterface|null
+     */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
         return $this->mainResource;
     }
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @return bool
+     */
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool
     {
         return $this->isResourceSigned;
     }
 
+    /**
+     * @param  MainResourceInterface  $mainResource
+     * @return void
+     */
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void
     {
         $this->isSignatureBookLinkRemoved = true;
+    }
+
+    /**
+     * @param  int  $resId
+     * @return int|null
+     */
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int
+    {
+        return 1;
+    }
+
+    public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document
+    {
+        return $this->document;
     }
 }

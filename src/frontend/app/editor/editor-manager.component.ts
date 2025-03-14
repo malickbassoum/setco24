@@ -31,6 +31,7 @@ export class EditorManagerComponent implements OnInit {
     @Input() resId: number;
     @Input() isAttachment: boolean = false;
     @Input() createVersion: { enabled: boolean, default: boolean } = null;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() metaDataLoaded: EventEmitter<string> = new EventEmitter<string>();
     @Output() fileSaved: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -108,7 +109,7 @@ export class EditorManagerComponent implements OnInit {
 
     async loadResource(): Promise<boolean> {
         return new Promise((resolve) => {
-            const resourceUrl = `../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}/originalContent?mode=base64`;
+            const resourceUrl = `../rest/${this.isAttachment ? 'attachments' : 'resources'}/${this.resId}/originalContent?mode=base64&unannotatedVersion=${this.unannotatedVersion}`;
             return this.http.get(resourceUrl).pipe(
                 tap((data: any) => {
                     if (data.extension === 'pdf') {

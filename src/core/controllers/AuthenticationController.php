@@ -207,77 +207,6 @@ class AuthenticationController
     }
 
     /**
-     * @param array $authorizationHeaders
-     * @return mixed|null
-     * @throws Exception
-     */
-    public static function authentication(array $authorizationHeaders = []): mixed
-    {
-        $userId = null;
-
-        $canBasicAuth = true;
-        $loginMethod = CoreConfigModel::getLoggingMethod();
-        if ($loginMethod['id'] != 'standard' && !empty($_SERVER['PHP_AUTH_USER']) && !empty($_SERVER['PHP_AUTH_PW'])) {
-            $rawUser = UserModel::getByLogin(['select' => ['mode'], 'login' => $_SERVER['PHP_AUTH_USER']]);
-            if (!empty($rawUser) && $rawUser['mode'] != 'rest') {
-                $canBasicAuth = false;
-            }
-        }
-
-        if (
-            !empty($_SERVER['PHP_AUTH_USER'])
-            && !empty($_SERVER['PHP_AUTH_PW'])
-            && $canBasicAuth
-        ) {
-            if (
-                AuthenticationModel::authentication(
-                    [
-                        'login'    => $_SERVER['PHP_AUTH_USER'],
-                        'password' => $_SERVER['PHP_AUTH_PW']
-                    ]
-                )
-            ) {
-                $user = UserModel::getByLogin(['select' => ['id', 'mode'], 'login' => $_SERVER['PHP_AUTH_USER']]);
-                $userId = $user['id'];
-            }
-        } elseif (!empty($authorizationHeaders)) {
-            $token = null;
-            foreach ($authorizationHeaders as $authorizationHeader) {
-                if (str_starts_with($authorizationHeader, 'Bearer')) {
-                    $token = str_replace('Bearer ', '', $authorizationHeader);
-                }
-            }
-
-            $headers = new stdClass();
-            $headers->headers = ['HS256'];
-            $encryptKey = CoreConfigModel::getEncryptKey();
-            $key = new Key($encryptKey, 'HS256');
-            if (!empty($token)) {
-                try {
-                    $jwt = (array)JWT::decode($token, $key, $headers);
-                } catch (Exception) {
-                    return null;
-                }
-                $jwt['user'] = (array)$jwt['user'];
-                if (!empty($jwt['user']['id'] ?? null)) {
-                    $userId = $jwt['user']['id'];
-                }
-                $GLOBALS['token'] = $token;
-            }
-        }
-
-        if (!empty($userId)) {
-            UserModel::update([
-                'set'   => ['reset_token' => null],
-                'where' => ['id = ?'],
-                'data'  => [$userId]
-            ]);
-        }
-
-        return $userId;
-    }
-
-    /**
      * @param array $args
      * @return array
      * @throws Exception
@@ -809,11 +738,12 @@ class AuthenticationController
             return ['errors' => 'Sso configuration missing : no login mapping'];
         }
 
-        if (in_array(strtoupper($mapping['login']), ['REMOTE_USER', 'PHP_AUTH_USER'])) {
-            $login = $_SERVER[strtoupper($mapping['login'])] ?? null;
+        if (!empty($_SERVER['HTTP_' . strtoupper($mapping['login'])])) {
+            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])];
         } else {
-            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])] ?? null;
+            $login = $_SERVER[$mapping['login']] ?? null;
         }
+
         if (empty($login)) {
             $headers = [];
             $apacheHeaders = apache_request_headers();

@@ -158,10 +158,16 @@ class PreProcessActionController
 
             if ($mode == 'USERS') {
                 if (!empty($allowedEntities)) {
+                    $excludedStatus = ['DEL', 'SPD'];
+                    $parameters = json_decode($action['parameters'], true);
+                    if (!$parameters['filterAbsentUsers']) {
+                        $excludedStatus[] = 'ABS';
+                    }
+
                     $users = UserEntityModel::getWithUsers([
-                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname'],
+                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname', 'status'],
                         'where'   => ['users_entities.entity_id in (?)', 'status not in (?)'],
-                        'data'    => [$allowedEntities, ['DEL', 'ABS', 'SPD']],
+                        'data'    => [$allowedEntities, $excludedStatus],
                         'orderBy' => ['lastname', 'firstname']
                     ]);
 
@@ -218,6 +224,7 @@ class PreProcessActionController
                 'keepDestForRedirection'      => !empty($parameters['keepDestForRedirection']),
                 'keepCopyForRedirection'      => !empty($parameters['keepCopyForRedirection']),
                 'keepOtherRoleForRedirection' => !empty($parameters['keepOtherRoleForRedirection']),
+                'filterAbsentUsers'           => !empty($parameters['filterAbsentUsers']),
                 'autoRedirectToUser'          => $autoRedirectToUser
             ]
         );
@@ -1523,14 +1530,17 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        if (!empty($args['basketId']) && $args['basketId'] != 'null') {
+            $errors = ResourceListController::listControl(
+                [
+                    'groupId'       => $args['groupId'],
+                    'userId'        => $args['userId'],
+                    'basketId'      => $args['basketId'],
+                    'currentUserId' => $GLOBALS['id']
+                ]
+            );
+        }
+
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1541,7 +1551,6 @@ class PreProcessActionController
         }
 
         $templateRepository = new TemplateRepository();
-
 
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);

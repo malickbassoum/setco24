@@ -38,6 +38,7 @@ class ListTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -465,6 +466,7 @@ class ListTemplateController
                         $listTemplateItems[$itemKey]['isValid'] = false;
                     }
 
+                    $listTemplateItems[$itemKey]['status'] = $user['status'];
                     $listTemplateItems[$itemKey]['labelToDisplay'] = "{$user['firstname']} {$user['lastname']}";
                     if (empty($queryParams['maarchParapheur']) && empty($queryParams['fastParapheur'])) {
                         $listTemplateItems[$itemKey]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(
@@ -806,6 +808,7 @@ class ListTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getAvailableCircuits(Request $request, Response $response): Response
     {
@@ -874,7 +877,7 @@ class ListTemplateController
         );
         foreach ($listTemplateItems as $key => $value) {
             $user = UserModel::getById(
-                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id']]
+                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id', 'status']]
             );
             $listTemplateItems[$key]['isValid'] = true;
             if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
@@ -904,6 +907,7 @@ class ListTemplateController
             }
             if ($circuit['type'] == 'visaCircuit') {
                 $listTemplateItems[$key]['currentRole'] = $value['item_mode'];
+                $listTemplateItems[$key]['status'] = $user ['status'];
             }
             $env = new Environment();
             if ($env->isNewInternalParapheurEnabled()) {

@@ -37,9 +37,11 @@ use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Mercure\Application\LaunchLadProcess;
 use MaarchCourrier\Mercure\Infrastructure\Service\MercureService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -475,7 +477,8 @@ class ResController extends ResourceControlController
                     'version',
                     'model_id',
                     'custom_fields',
-                    'integrations'
+                    'integrations',
+                    'is_annotated'
                 ]
             ]
         );
@@ -536,24 +539,27 @@ class ResController extends ResourceControlController
             );
         }
 
-        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
-            AdrModel::createDocumentAdr([
-                'resId'       => $args['resId'],
-                'type'        => 'DOC',
-                'docserverId' => $resource['docserver_id'],
-                'path'        => $resource['path'],
-                'filename'    => $resource['filename'],
-                'version'     => $resource['version'],
-                'fingerprint' => $resource['fingerprint']
-            ]);
-        }
-
         if ($onlyDocument) {
             $body = [
                 'encodedFile' => $body['encodedFile'],
                 'format'      => $body['format']
             ];
         }
+
+        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
+            AdrModel::createDocumentAdr([
+                'resId'        => $args['resId'],
+                'type'         => 'DOC',
+                'docserverId'  => $resource['docserver_id'],
+                'path'         => $resource['path'],
+                'filename'     => $resource['filename'],
+                'version'      => $resource['version'],
+                'fingerprint'  => $resource['fingerprint'],
+                'is_annotated' => $resource['is_annotated'] == 'true'
+            ]);
+            $body['isAnnotated'] = false;
+        }
+
         $body['resId'] = $args['resId'];
         $storedResource = StoreController::storeResource($body);
 
@@ -971,10 +977,32 @@ class ResController extends ResourceControlController
             }
         }
 
+        $specificVersion = null;
+        $unannotatedVersion = filter_var($data['unannotatedVersion'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($unannotatedVersion) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
+        }
+
         $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
 
         try {
-            $originalMainFile = $retrieveResourceFactory->getResourceFile($args['resId'], $signedVersion);
+            $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                $args['resId'],
+                $signedVersion,
+                $specificVersion
+            );
         } catch (Throwable $th) {
             return $response->withStatus(
                 $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()

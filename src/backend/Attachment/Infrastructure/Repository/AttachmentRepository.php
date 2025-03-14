@@ -242,6 +242,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $document = (new Document())
             ->setFileName($data['filename'])
             ->setFileExtension($data['format'])
+            ->setPath($data['path'])
+            ->setDocserverId($data['docserver_id'])
             ->setFingerprint($data['fingerprint']);
 
         $checkExternalDocumentId = json_decode($data['external_id'], true);
@@ -277,7 +279,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setTemplate($template)
             ->setSignaturePositions(json_decode($data['signature_positions'], true) ?? [])
             ->setHasDigitalSignature($hasDigitalSignature)
-            ->setVersions($versions);
+            ->setVersions($versions)
+            ->setIsAnnotated($data['is_annotated']);
     }
 
     /**
@@ -338,5 +341,50 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                     break;
             }
         }
+    }
+
+    /**
+     * @param  int  $resId
+     * @return AttachmentInterface|null
+     * @throws Exception
+     */
+    public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface
+    {
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $data = AttachmentModel::getById([
+            'id'     => $resId,
+            'select' => ['*']
+        ]);
+
+        if (empty($data)) {
+            return null;
+        }
+
+        if (empty($data['origin_id'])) {
+            return $this->mapAttachment($data, $attachmentTypes);
+        }
+
+        $data = AttachmentModel::get([
+            'select'  => ['*'],
+            'where'   => ['res_id = ? OR origin_id = ?'],
+            'data'    => [$data['origin_id'], $data['origin_id']],
+            'orderBy' => ['relation DESC']
+        ]);
+
+        $attachmentData = [];
+
+        foreach ($data as $attachment) {
+            if (!$attachment['is_annotated']) {
+                $attachmentData = $attachment;
+                break;
+            }
+        }
+
+        if (empty($attachmentData)) {
+            return null;
+        }
+
+        return $this->mapAttachment($attachmentData, $attachmentTypes);
     }
 }

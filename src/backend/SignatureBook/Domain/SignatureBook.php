@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Domain;
 
 use JsonSerializable;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 
 class SignatureBook implements JsonSerializable
 {
@@ -27,6 +28,7 @@ class SignatureBook implements JsonSerializable
      */
     private array $resourcesAttached = [];
     private bool $canSignResources = false;
+    private bool $canAddAttachments = false;
     private bool $canUpdateResources = false;
     private bool $hasActiveWorkflow = false;
     private bool $isCurrentWorkflowUser = false;
@@ -113,6 +115,25 @@ class SignatureBook implements JsonSerializable
     /**
      * @return bool
      */
+    public function isCanAddAttachments(): bool
+    {
+        return $this->canAddAttachments;
+    }
+
+    /**
+     * @param bool $canAddAttachments
+     *
+     * @return SignatureBook
+     */
+    public function setCanAddAttachments(bool $canAddAttachments): self
+    {
+        $this->canAddAttachments = $canAddAttachments;
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
     public function isCanUpdateResources(): bool
     {
         return $this->canUpdateResources;
@@ -184,6 +205,7 @@ class SignatureBook implements JsonSerializable
             'resourcesToSign'       => $this->getResourcesToSign(),
             'resourcesAttached'     => $this->getResourcesAttached(),
             'canSignResources'      => $this->isCanSignResources(),
+            'canAddAttachments'     => $this->isCanAddAttachments(),
             'canUpdateResources'    => $this->isCanUpdateResources(),
             'hasActiveWorkflow'     => $this->isHasActiveWorkflow(),
             'isCurrentWorkflowUser' => $this->isCurrentWorkflowUser(),

@@ -76,7 +76,7 @@ export class MaarchParaphComponent implements OnInit {
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
             tap((res: any) => {
-                this.appExternalVisaWorkflow.setPositionsWorkfow(resource, res);
+                this.appExternalVisaWorkflow.setPositionsWorkflow(resource, res);
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {

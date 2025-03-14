@@ -12,9 +12,9 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain\Port;
+namespace MaarchCourrier\DiffusionList\Domain\Port;
 
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
 
 interface ListInstanceRepositoryInterface
 {
@@ -29,4 +29,6 @@ interface ListInstanceRepositoryInterface
      */
     public function getListInstanceCircuit(array $args): array;
     public function updateListInstance(ListInstance $listInstance, array $set): void;
+    public function getListInstanceByResIdAndType(array $args): array;
+    public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void;
 }

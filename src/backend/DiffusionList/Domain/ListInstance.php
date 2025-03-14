@@ -12,10 +12,11 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain;
+namespace MaarchCourrier\DiffusionList\Domain;
 
 use Exception;
 use JsonSerializable;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 
 class ListInstance implements ListInstanceInterface, JsonSerializable

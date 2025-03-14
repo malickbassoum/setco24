@@ -23,6 +23,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     @Input() hideDownloadButton: boolean = false;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -153,6 +154,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
                 format: this.file.format,
                 path: this.params.objectPath,
                 data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion,
                 encodedContent: this.params.content
             }).pipe(
                 tap((data: any) => {

@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Core\Domain\MainResource\Port;
 
+use MaarchCourrier\DocumentStorage\Domain\Document;
+
 interface MainResourceRepositoryInterface
 {
     public function doesExistOnView(MainResourceInterface $mainResource, string $basketClause): bool;
@@ -25,4 +27,7 @@ interface MainResourceRepositoryInterface
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
 
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void;
+
+    public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int;
+    public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document;
 }

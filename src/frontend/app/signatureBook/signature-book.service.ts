@@ -21,11 +21,18 @@ import { VisaCircuitActionObjectInterface } from "@models/actions.model";
 })
 export class SignatureBookService {
     canUpdateResources: boolean = false;
+    canAddAttachments: boolean = false;
     toolBarActive: boolean = false;
+
     resourcesListIds: number[] = [];
+
     docsToSign: Attachment[] = [];
     docsToSignClone: Attachment[] = [];
+
+    resourcesAttached: Attachment[] = [];
+
     basketLabel: string = '';
+
     config: SignatureBookConfig = new SignatureBookConfig();
 
     isCurrentResourceSelected: boolean = false;
@@ -96,7 +103,7 @@ export class SignatureBookService {
                     const resourcesAttached: Attachment[] = data?.resourcesAttached?.map((attachment: any) => mapAttachment(attachment)) ?? [];
 
                     // Mapping cloned resources to set stamps
-                    this.docsToSignClone = this.docsToSignClone.concat(resourcesToSign);
+                    this.docsToSignClone = JSON.parse(JSON.stringify(this.docsToSignClone.concat(resourcesToSign)));
 
                     this.currentWorkflowRole = data.currentWorkflowRole;
 
@@ -329,13 +336,14 @@ export class SignatureBookService {
         });
     }
 
-    async createNewVersion(resource: Attachment, encodedFile: string): Promise<number> {
+    async createNewVersion(resource: Attachment, encodedFile: string, format: string): Promise<number> {
         const attachmentData = await this.getAttachment(resource.resId);
         if (!this.functions.empty(attachmentData)) {
             return new Promise((resolve) => {
                 attachmentData['originId'] = attachmentData['originId'] !== null ? attachmentData['originId'] : attachmentData['resId'];
                 attachmentData['encodedFile'] = encodedFile
                 attachmentData['relation'] = attachmentData['relation'] + 1;
+                attachmentData['format'] = format;
                 delete attachmentData['resId'];
                 this.http.post('../rest/attachments?withTemplate=true', attachmentData).pipe(
                     tap((data: { id: number }) => {
@@ -416,6 +424,15 @@ export class SignatureBookService {
                 const base64: string = await this.functions.blobToBase64(item.fileContentWithAnnotations)
                 item.fileContentWithAnnotations = base64.split(',')[1];
             }
+
+            if (this.functions.empty(item?.isAnnotated)) {
+                if (this.functions.empty(item?.fileContentWithAnnotations) || item.hasDigitalSignature) {
+                    item.isAnnotated = false;
+                } else {
+                    item.isAnnotated = this.docsToSign.find((doc: Attachment) => doc.resId === item.resId)?.isAnnotated;
+                }
+            }
+
             formatedData[mainDocResId].push(item);
         }
 
@@ -424,5 +441,45 @@ export class SignatureBookService {
 
     getDocsToSign(): Attachment[] {
         return this.selectedResources.length === 0 ? this.docsToSign : this.getAllDocsToSign();
+    }
+
+    loadAttachments(userId: number, groupId: number, basketId: number, resId: number): Promise<{ resourcesToSign: Attachment[], resourcesAttached: Attachment[]}> {
+        return new Promise((resolve) => {
+            this.http.get(`../rest/signatureBook/users/${userId}/groups/${groupId}/baskets/${basketId}/resources/${resId}`).pipe(
+                tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
+                    resolve(data);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
+
+        })
+    }
+
+    /**
+     * Deletes a resource from either `resourcesAttached` or `resourcesToSign` if it exists.
+     * @param resId - The ID of the resource to be deleted.
+     */
+    deleteResource(resId: number): boolean {
+        this.removeFromArray(this.resourcesAttached, resId);
+        return this.removeFromArray(this.docsToSign, resId);
+    }
+
+    /**
+     * Removes an attachment from the given array if it exists.
+     * @param array - The array from which the resource should be removed.
+     * @param resId - The ID of the resource to be deleted.
+     * @returns {boolean} - `true` if the resource was removed, otherwise `false`.
+     */
+    private removeFromArray(array: Attachment[], resId: number): boolean {
+        const index = array.findIndex((attachment: Attachment) => attachment.resId === resId);
+        if (index !== -1) {
+            array.splice(index, 1);
+            return true;
+        }
+        return false;
     }
 }

@@ -13,7 +13,7 @@ import { SignatureBookService } from "@appRoot/signatureBook/signature-book.serv
 import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
 import { filter } from "rxjs/operators";
-import { StampInterface } from '@models/signature-book.model';
+import { SelectedAttachment, StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
 
@@ -55,13 +55,13 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
     constructor(
         public functionsService: FunctionsService,
         public dialog: MatDialog,
+        public signatureBookService: SignatureBookService,
         private http: HttpClient,
         private actionsService: ActionsService,
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
-        private signatureBookService: SignatureBookService
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -71,7 +71,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                         if (this.pluginInstance) {
                             const signContent = await this.signatureBookService.getSignatureContent(res.data.contentUrl);
                             const stamps = this.signatureBookService.docsToSignClone.find((doc: AttachmentInterface) => doc.resId === this.signatureBookService.selectedDocToSign.attachment.resId);
-                            const currentUserStamp: SignaturePositionInterface = stamps.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
+                            const currentUserStamp: SignaturePositionInterface = stamps?.signaturePositions.find((stamp: SignaturePositionInterface) => stamp.sequence === this.signatureBookService.currentUserIndex);
                             if (!this.functionsService.empty(currentUserStamp)) {
                                 this.pluginInstance.addStamp(signContent, currentUserStamp.positionX, currentUserStamp.positionY, currentUserStamp.page);
                             } else {
@@ -136,7 +136,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 fileName: this.documentData.title,
                 content: this.documentContent,
             }, stamps.filter((stamp: StampInterface) => this.functionsService.empty(stamp.sequence))
-            ,this.documentData.versions);
+            ,this.documentData.versions, this.documentData.resId, this.documentData.isAnnotated);
         } else {
             this.initPlugin();
         }
@@ -169,6 +169,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             currentLang: this.translateService.instant('lang.language'),
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
+            resId: this.documentData.resId,
+            isAnnotated: this.documentData.isAnnotated,
             documentChangeEnd: this.documentChangeEnd,
             editDocumentAction: this.editDocumentAction,
             documentLoaded: this.documentLoaded,
@@ -176,15 +178,21 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         };
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
-            tap(async (data: { stamps: StampInterface[], fileContent: Blob }) => {
+            tap(async (data: { stamps: StampInterface[], fileContent: Blob, isAnnotated: boolean }) => {
                 const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                 this.signatureBookService.docsToSign[index].stamps = data.stamps;
                 if (!this.functionsService.empty(data.fileContent)) {
                     this.signatureBookService.docsToSign[index].fileContentWithAnnotations = data.fileContent;
                 }
 
+                this.signatureBookService.docsToSign[index].isAnnotated = data.isAnnotated;
+                this.documentData.isAnnotated = data.isAnnotated;
                 this.documentData.stamps = data.stamps;
-                this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                if (this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId) !== undefined) {
+                    this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId).stamps = data.stamps;
+                } else {
+                    this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.concat([this.documentData]);
+                }
 
                 // Filter the docsToSignWithStamps array to remove duplicate entries based on resId
                 this.signatureBookService.docsToSignWithStamps = this.signatureBookService.docsToSignWithStamps.filter((resource: Attachment, index: number, self: Attachment[]) =>
@@ -293,7 +301,8 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
                 typeLabel: this.documentData.type,
-                createVersion: createVersion
+                createVersion: createVersion,
+                unannotatedVersion: true
             }
         });
         dialogRef.afterClosed().pipe(
@@ -302,11 +311,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 if (data === 'fileSaved') {
                     const newVersion: boolean = dialogRef.componentInstance?.editorManager?.createVersion?.default;
                     const encodedFile: string = dialogRef.componentInstance?.editorManager?.encodedFile ?? '';
+                    const format: string = dialogRef.componentInstance?.editorManager?.file.format;
                     this.loading = true;
                     await this.initDocToSign(true).then(async () => {
                         this.loading = true;
                         if (newVersion && this.documentData.isAttachment && !this.functionsService.empty(encodedFile)) {
-                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile).then(async (resId: number) => {
+                            await this.signatureBookService.createNewVersion(this.documentData, encodedFile, format).then(async (resId: number) => {
                                 this.fetchVersions.emit('fetchVersions');
                                 this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === this.documentData.resId).resId = resId;
                                 this.documentData = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === resId);
@@ -372,5 +382,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 index: this.signatureBookService.docsToSign.indexOf(selectedResource)
             }
         }
+    }
+
+    destroyPlugin(): void {
+        this.pluginManagerService.destroyPlugin(this.myPlugin);
+        this.pluginInstance = null;
+        this.documentData = null;
+        this.signatureBookService.selectedDocToSign = new SelectedAttachment();
     }
 }

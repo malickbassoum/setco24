@@ -35,6 +35,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
     /**
      * @param int $resId
      * @param string $encodedContent
+     * @param bool $isAnnotated
      * @param bool $isAttachment
      * @param bool $synchroActivated
      * @return array
@@ -47,11 +48,17 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBook
     public function execute(
         int $resId,
         string $encodedContent,
+        bool $isAnnotated = false,
         bool $isAttachment = false,
         bool $synchroActivated = true
     ): array {
         $isUpdatedResource = false;
-        $resource = $this->createAnnotatedResourceVersion->execute($resId, $encodedContent, $isAttachment);
+        $resource = $this->createAnnotatedResourceVersion->execute(
+            $resId,
+            $encodedContent,
+            $isAnnotated,
+            $isAttachment
+        );
         if (
             $synchroActivated &&
             (($resource instanceof MainResourceInterface && !empty($resource->getExternalDocumentId())) ||

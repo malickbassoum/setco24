@@ -17,6 +17,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -26,6 +27,9 @@ use SrcCore\models\CoreConfigModel;
 
 class CreateVersionService implements CreateVersionServiceInterface
 {
+    /**
+     * @throws Exception
+     */
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
@@ -38,13 +42,14 @@ class CreateVersionService implements CreateVersionServiceInterface
 
         if (!empty($mainResource->getFilename())) {
             AdrModel::createDocumentAdr([
-                'resId'       => $mainResource->getResId(),
-                'type'        => 'DOC',
-                'docserverId' => $mainResource->getDocument()->getDocserverId(),
-                'path'        => $mainResource->getDocument()->getPath(),
-                'filename'    => $mainResource->getFilename(),
-                'version'     => $mainResource->getVersion(),
-                'fingerprint' => $mainResource->getFingerprint()
+                'resId'        => $mainResource->getResId(),
+                'type'         => 'DOC',
+                'docserverId'  => $mainResource->getDocument()->getDocserverId(),
+                'path'         => $mainResource->getDocument()->getPath(),
+                'filename'     => $mainResource->getFilename(),
+                'version'      => $mainResource->getVersion(),
+                'fingerprint'  => $mainResource->getFingerprint(),
+                'is_annotated' => $mainResource->isAnnotated()
             ]);
         }
 
@@ -61,6 +66,12 @@ class CreateVersionService implements CreateVersionServiceInterface
             'collId'      => 'letterbox_coll',
             'version'     => $mainResource->getVersion() + 1
         ]);
+
+        if ((isset($infos['isAnnotated']) && $infos['isAnnotated'] === true)) {
+            $mainResource->setIsAnnotated(true);
+        } else {
+            $mainResource->setIsAnnotated(false);
+        }
 
         $customId = CoreConfigModel::getCustomId();
         $customId = empty($customId) ? 'null' : $customId;
@@ -81,6 +92,9 @@ class CreateVersionService implements CreateVersionServiceInterface
         return ['success' => true];
     }
 
+    /**
+     * @throws Exception
+     */
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
@@ -92,6 +106,12 @@ class CreateVersionService implements CreateVersionServiceInterface
         }
 
         $originId = $attachment->getOriginId() ?? $attachment->getResId();
+
+        if ((isset($infos['isAnnotated']) && $infos['isAnnotated'] === true)) {
+            $attachment->setIsAnnotated(true);
+        } else {
+            $attachment->setIsAnnotated(false);
+        }
 
         $data = [
             'title'               => $attachment->getTitle(),
@@ -107,7 +127,8 @@ class CreateVersionService implements CreateVersionServiceInterface
             'recipientType'       => $attachment->getRecipientType(),
             'inSignatureBook'     => true,
             'signature_positions' => $attachment->getSignaturePositions(),
-            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null
+            'templateId'          => (!empty($attachment->getTemplate())) ? $attachment->getTemplate()->getId() : null,
+            'is_annotated'        => $attachment->isAnnotated(),
         ];
 
         $id = StoreController::storeAttachment($data);

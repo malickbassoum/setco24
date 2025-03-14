@@ -1,0 +1,146 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief ListInstanceRepository class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\DiffusionList\Infrastructure\Repository;
+
+use DateTime;
+use Entity\models\ListInstanceModel;
+use Exception;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
+use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
+
+class ListInstanceRepository implements ListInstanceRepositoryInterface
+{
+    /**
+     * @inheritDoc
+     */
+    public function getNextInCircuit(int $resId): ListInstance
+    {
+        $data = ListInstanceModel::get([
+            'select'  => ['listinstance_id', 'item_id', 'item_mode'],
+            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
+            'data'    => [$resId, 'VISA_CIRCUIT'],
+            'orderBy' => ['listinstance_id'],
+            'limit'   => 1
+        ]);
+        $listInstance = [];
+
+        foreach ($data as $datum) {
+            $listInstance = (new ListInstance())
+                ->setListInstanceId($datum['listinstance_id'])
+                ->setItemId($datum['item_id'])
+                ->setItemMode($datum['item_mode']);
+        }
+
+        return $listInstance;
+    }
+
+    /**
+     * @param array $args
+     * @return ListInstance[]
+     */
+    public function getListInstanceCircuit(array $args): array
+    {
+        $data = ListInstanceModel::get([
+            'select'  => ['requested_signature', 'item_id', 'listinstance_id'],
+            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
+            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
+            'orderBy' => ['listinstance_id']
+        ]);
+        $listInstance = [];
+
+        foreach ($data as $datum) {
+            $listInstance[] = (new ListInstance())
+                    ->setListInstanceId($datum['listinstance_id'])
+                    ->setItemId($datum['item_id'])
+                    ->setRequestedSignature($datum['requested_signature']);
+        }
+
+        return $listInstance;
+    }
+
+    /**
+     * @param array $set
+     * @param ListInstance $listInstance
+     * @return void
+     */
+    public function updateListInstance(ListInstance $listInstance, array $set): void
+    {
+        ListInstanceModel::update([
+            'set'   => $set,
+            'where' => ['listinstance_id = ?'],
+            'data'  => [$listInstance->getListInstanceId()]
+        ]);
+    }
+
+    /**
+     * @param  array  $args
+     * @return array
+     * @throws Exception
+     */
+    public function getListInstanceByResIdAndType(array $args): array
+    {
+        $data = ListInstanceModel::get([
+            'select'  => ['*'],
+            'where'   => ['res_id = ?', 'difflist_type = ?'],
+            'data'    => [$args['id'], $args['type']],
+            'orderBy' => ['listinstance_id']
+        ]);
+        $listInstances = [];
+
+        foreach ($data as $datum) {
+            $processDate = (empty($datum['process_date'])) ? null : new DateTime($datum['process_date']);
+            $listInstances[] = (new ListInstance())
+                ->setListInstanceId($datum['listinstance_id'])
+                ->setItemId($datum['item_id'])
+                ->setItemType($datum['item_type'])
+                ->setItemMode(Mode::from($datum['item_mode']))
+                ->setRequestedSignature($datum['requested_signature'])
+                ->setProcessDate($processDate)
+                ->setSequence($datum['sequence'])
+                ->setResId($datum['res_id']);
+        }
+
+        return $listInstances;
+    }
+
+    /**
+     * @param  int  $resId
+     * @param  string  $type
+     * @param  array  $listInstances
+     * @return void
+     * @throws Exception
+     */
+    public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void
+    {
+        ListInstanceModel::delete([
+           'where'   => ['res_id = ?', 'difflist_type = ?'],
+           'data'    => [$resId, $type]
+        ]);
+
+        foreach ($listInstances as $listInstance) {
+            ListInstanceModel::create([
+                'res_id'        => $resId,
+                'sequence'      => $listInstance->getSequence(),
+                'item_id'       => $listInstance->getItemId(),
+                'item_type'     => $listInstance->getItemType(),
+                'item_mode'     => $listInstance->getItemMode()->value,
+                'added_by_user' => $GLOBALS['id'],
+                'viewed'        => 0,
+                'difflist_type' => $type
+            ]);
+        }
+    }
+}

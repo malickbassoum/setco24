@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Action;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
@@ -25,11 +26,13 @@ use MaarchCourrier\SignatureBook\Application\Action\RejectVisaBackToPreviousActi
 use MaarchCourrier\SignatureBook\Application\Resource\CreateAnnotatedResourceVersion;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
 use MaarchCourrier\SignatureBook\Application\Resource\UseCase\CreateAnnotatedVersionAndSynchroInSignatoryBook;
-use MaarchCourrier\SignatureBook\Domain\ListInstance;
-use MaarchCourrier\SignatureBook\Domain\Mode;
+use MaarchCourrier\DiffusionList\Domain\ListInstance;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 use MaarchCourrier\SignatureBook\Domain\Problem\Action\ConnectedUserCannotPerformActionInBasketProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoDocumentsInSignatureBookForThisId;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -138,18 +141,25 @@ class RejectVisaBackToPreviousActionTest extends TestCase
                     "resId"                      => 100,
                     "resIdMaster"                => 100,
                     "isAttachment"               => false,
-                    "fileContentWithAnnotations" => "encodedContentAnnotation"
+                    "fileContentWithAnnotations" => "encodedContentAnnotation",
+                    "isAnnotated"                => true,
                 ]
             ]
         ];
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
      */
     public function testCannotRevertVisaWorkflowIfTheSignatureBookConfigIsNotFound(): void
     {
@@ -167,11 +177,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotRejectVisaIfNoTokenIsFound(): void
     {
@@ -189,11 +205,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotExecuteActionIfMainResourceDoesNotExist(): void
     {
@@ -213,11 +235,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotRejectVisaWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
     {
@@ -236,11 +264,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotSignInAMonitoringBasketIfTheConnectedUserNotTheCurrentUserStepInWorkflow(): void
     {
@@ -258,6 +292,19 @@ class RejectVisaBackToPreviousActionTest extends TestCase
         );
     }
 
+    /**
+     * @return void
+     * @throws BasketNotFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws GroupDoesNotExistProblem
+     * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testCannotExecuteActionIfThereIsNotDocumentInDataForSelectedResId(): void
     {
         $this->data = [];
@@ -276,12 +323,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanRevertVisaWorkflowInParapheurIfExternalIdSetForMainResourceOnly(): void
     {
@@ -301,12 +353,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanRevertVisaWorkInParapheurIfExternalIdSetForAttachmentOnly(): void
     {
@@ -327,12 +384,17 @@ class RejectVisaBackToPreviousActionTest extends TestCase
     }
 
     /**
-     * @throws CurrentTokenIsNotFoundProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @return void
      * @throws BasketNotFoundProblem
-     * @throws SignatureBookNoConfigFoundProblem
+     * @throws CannotCreateNewResourceVersionProblem
+     * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws ConnectedUserCannotPerformActionInBasketProblem
+     * @throws CurrentTokenIsNotFoundProblem
      * @throws GroupDoesNotExistProblem
      * @throws MainResourceDoesNotExistProblem
+     * @throws NoDocumentsInSignatureBookForThisId
+     * @throws ResourceDoesNotExistProblem
+     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCanExecuteActionIfAttachmentsListIsEmpty(): void
     {

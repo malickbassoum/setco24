@@ -177,7 +177,8 @@ export class VisaWorkflowComponent implements OnInit {
                         type: 'user',
                         hasPrivilege: true,
                         isValid: true,
-                        currentRole: 'visa'
+                        currentRole: 'visa',
+                        status: user.status ?? ''
                     }));
                     return data;
                 }),
@@ -488,7 +489,8 @@ export class VisaWorkflowComponent implements OnInit {
                     isValid: item.isValid,
                     currentRole: requestedSignature ? 'sign' : 'visa',
                     signaturePositions: [],
-                    sequence: this.visaWorkflow.items.length
+                    sequence: this.visaWorkflow.items.length,
+                    status: item.status ?? ''
                 });
                 this.setSequenceForWorkflowUsers();
                 this.searchVisaSignUser.reset();
@@ -721,7 +723,7 @@ export class VisaWorkflowComponent implements OnInit {
         return !this.loading && (!this.visaNumberCorrect || !this.signNumberCorrect || !this.atLeastOneSign || (!this.lastOneIsSign && this.lastOneMustBeSignatory));
     }
 
-    setPositionsWorkfow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[] }): void {
+    setPositionsWorkflow(resource: ResourceInterface, positions: { signaturePositions: SignaturePositionInterface[] }): void {
         this.clearOldPositionsFromResource(resource);
 
         if (!this.functions.empty(positions.signaturePositions)) {
@@ -761,7 +763,7 @@ export class VisaWorkflowComponent implements OnInit {
             // If all signature positions come from the template
             if (this.signaturePositions.every((data: SignaturePositionInterface) => data.isFromTemplate)) {
                 // Apply the positions retrieved from the template
-                this.setSignaturePositionsRetreivedFromTemplate();
+                this.setSignaturePositionsRetrievedFromTemplate();
             }
             // If some signature positions come from the template and others are manually adjusted
             else if (this.signaturePositions.some((data: SignaturePositionInterface) => data.isFromTemplate)) {
@@ -833,7 +835,7 @@ export class VisaWorkflowComponent implements OnInit {
         return documents;
     }
 
-    setSignaturePositionsRetreivedFromTemplate(): void {
+    setSignaturePositionsRetrievedFromTemplate(): void {
         // Filter users who are signatories (either currentRole or role is 'sign')
         this.visaWorkflow.items
             .filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date))

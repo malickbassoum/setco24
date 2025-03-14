@@ -38,6 +38,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
     @Input() loading: boolean = false;
+    @Input() unannotatedVersion: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -258,7 +259,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
 
     getMergedFileTemplate() {
         return new Promise((resolve) => {
-            this.http.post(`../${this.params.docUrl}`, { objectId: this.params.objectId, objectType: this.params.objectType, format: this.file.format, onlyOfficeKey: this.key, data: this.params.dataToMerge }).pipe(
+            this.http.post(`../${this.params.docUrl}`, { objectId: this.params.objectId, objectType: this.params.objectType, format: this.file.format, onlyOfficeKey: this.key, data: this.params.dataToMerge, unannotatedVersion: this.unannotatedVersion}).pipe(
                 tap((data: any) => {
                     this.tmpFilename = data.filename;
 
