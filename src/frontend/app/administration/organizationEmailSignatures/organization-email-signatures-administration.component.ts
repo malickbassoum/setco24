@@ -16,7 +16,7 @@ export class OrganizationEmailSignaturesAdministrationComponent implements OnIni
 
     loading: boolean = false;
 
-    docUrl: string = this.functionsService.getDocBaseUrl() + '/guaf/guaf_organization_email_signatures/home.html';
+    docUrl: string = this.functionsService.getDocBaseUrl() + '/guaf/guaf_organization_mail_signatures/home.html';
 
     constructor(
         public translate: TranslateService,
