@@ -16,7 +16,6 @@ namespace MaarchCourrier\Tests\Unit\DocumentStorage\Mock;
 
 use DateTimeImmutable;
 use MaarchCourrier\DocumentStorage\Domain\DocServer;
-use MaarchCourrier\DocumentStorage\Domain\DocServerType;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerTypeRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerTypeDoesNotExistProblem;

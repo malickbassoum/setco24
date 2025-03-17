@@ -15,8 +15,6 @@
 namespace MaarchCourrier\Tests\Unit\Email\Application;
 
 use DateTimeImmutable;
-use MaarchCourrier\Attachment\Domain\Attachment;
-use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Configuration\Configuration;
@@ -29,7 +27,6 @@ use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
-use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -38,8 +35,6 @@ use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Domain\Port\EmailInterface;
-use MaarchCourrier\MainResource\Domain\Integration;
-use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Email\EmailServiceAdapterFake;
 use MaarchCourrier\Tests\Unit\Entity\Mock\EntityRepositoryMock;
