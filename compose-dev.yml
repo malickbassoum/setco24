@@ -52,10 +52,9 @@ services:
     extra_hosts:
       - "onlyoffice.courrier.local:172.17.0.1"
       - "parapheur.courrier.local:172.17.0.1"
-      - "courrier.local:172.17.0.1"
 
   plugin-fortify:
-    image: local/courrier-plugin-fortify:test
+    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:main
     restart: unless-stopped
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
@@ -68,7 +67,7 @@ services:
       - traefik
 
   plugin-pdftron:
-    image: local/courrier-plugin-pdftron:test
+    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:main
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
     labels:
@@ -83,7 +82,7 @@ services:
     image: onlyoffice/documentserver:8.1
     restart: unless-stopped
     ports:
-      - "8089:80"
+      - 8089:80
     environment:
       ALLOWED_ORIGIN: "https://courrier.local"
       VIRTUAL_HOST: "onlyoffice.courrier.local"
