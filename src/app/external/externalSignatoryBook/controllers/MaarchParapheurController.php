@@ -571,8 +571,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . ($response['response']['errors']
-                                ?? $response['errors'])
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
@@ -684,8 +684,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . ($response['response']['errors']
-                                ?? $response['errors'])
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
