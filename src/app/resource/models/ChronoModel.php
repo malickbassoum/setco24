@@ -106,7 +106,7 @@ class ChronoModel
      * @codeCoverageIgnore
      * @throws Exception
      */
-    public static function getChronoEntity($entityId): string
+    public static function getChronoEntity(string $entityId): string
     {
         $chronoIdName = "chrono_{$entityId}_" . date('Y');
         $chronoSeqName = $chronoIdName . "_seq";

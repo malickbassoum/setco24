@@ -1,58 +1,68 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Export Template Model
-* @author dev@maarch.org
-*/
+ * @brief Export Template Model
+ * @author dev@maarch.org
+ */
 
 namespace Resource\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ExportTemplateModel
 {
-    public static function get(array $aArgs = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($aArgs, ['limit']);
 
         $aTemplates = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['exports_templates'],
-            'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
-            'data'      => empty($aArgs['data']) ? [] : $aArgs['data'],
-            'order_by'  => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
-            'limit'     => empty($aArgs['limit']) ? 0 : $aArgs['limit']
+            'select'   => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'    => ['exports_templates'],
+            'where'    => empty($aArgs['where']) ? [] : $aArgs['where'],
+            'data'     => empty($aArgs['data']) ? [] : $aArgs['data'],
+            'order_by' => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
+            'limit'    => empty($aArgs['limit']) ? 0 : $aArgs['limit']
         ]);
 
         return $aTemplates;
     }
 
-    public static function getByUserId(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getByUserId(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['userId']);
         ValidatorModel::intVal($aArgs, ['userId']);
         ValidatorModel::arrayType($aArgs, ['select']);
 
         $exportTemplates = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['exports_templates'],
-            'where'     => ['user_id = ?'],
-            'data'      => [$aArgs['userId']]
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['exports_templates'],
+            'where'  => ['user_id = ?'],
+            'data'   => [$aArgs['userId']]
         ]);
 
         return $exportTemplates;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['userId', 'format', 'data']);
         ValidatorModel::stringType($aArgs, ['format', 'delimiter', 'data']);
@@ -71,7 +81,10 @@ class ExportTemplateModel
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
