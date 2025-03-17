@@ -137,7 +137,9 @@ export class SignatureBookComponent implements OnDestroy {
 
             this.signatureBookService.getCurrentUserIndex(this.resId);
 
-            this.signatureBookService.toolBarActive = data.resourcesAttached.length === 0;
+            if (!this.signatureBookService.toolBarActive) {
+                this.signatureBookService.toolBarActive = data.resourcesAttached.length === 0;
+            }
             this.signatureBookService.docsToSign = data.resourcesToSign;
 
             this.signatureBookService.resourcesAttached = data.resourcesAttached;
