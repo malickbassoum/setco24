@@ -179,15 +179,22 @@ class SendEmail
             }
             if (!empty($email->getDocuments()['attachments'] ?? null)) {
                 foreach ($email->getDocuments()['attachments'] as $attachment) {
-                    $factory = $this->attachmentFileRetrieverFactory::create();
-                    $attachmentFileInfo = $factory->getById($attachment['id'], $attachment['original']);
-                    $attachments[] = $attachmentFileInfo;
+                    if (isset($attachment['id']) && isset($attachment['original'])) {
+                        $factory = $this->attachmentFileRetrieverFactory::create();
+                        $attachmentFileInfo = $factory->getById($attachment['id'], $attachment['original']);
+                        $attachments[] = $attachmentFileInfo;
+                    }
                 }
             }
             if (!empty($email->getDocuments()['notes'] ?? null)) {
                 $factory = $this->generateEncodedPdfFactory::create();
                 $pdfFileContent = $factory->getByIds($email->getDocuments()['notes']);
                 $attachments[] = ['fileContent' => $pdfFileContent, 'filename' => 'notes.pdf'];
+            }
+            if (!empty($email->getDocuments()['filePaths'] ?? null)) {
+                foreach ($email->getDocuments()['filePaths'] as $path) {
+                    $attachments[] = ['path' => $path];
+                }
             }
         }
         return $attachments;

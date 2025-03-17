@@ -1,17 +1,18 @@
 <?php
 
-use Configuration\models\ConfigurationModel;
-use History\controllers\HistoryController;
 use History\models\BatchHistoryModel;
-use Notification\models\NotificationsEmailsModel;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
+use MaarchCourrier\Email\Domain\Email;
+use MaarchCourrier\Email\Domain\EmailStatus;
+use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
+use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEmailRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Parameter\models\ParameterModel;
-use PHPMailer\PHPMailer\PHPMailer;
 use SrcCore\controllers\LogsController;
-use SrcCore\controllers\PasswordController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\controllers\UserController;
-use User\models\UserModel;
 
 $options = getopt("c:n:", ["config:", "notif:"]);
 
@@ -71,8 +72,9 @@ UserController::setAbsences();
 
 //=========================================================================================================================================
 //FIRST STEP
-$emails = NotificationsEmailsModel::get(['select' => ['*'], 'where' => ['exec_date is NULL']]);
-$totalEmailsToProcess = count($emails);
+$notificationEmailRepository = new NotificationEmailRepository();
+$notificationEmails = $notificationEmailRepository->getUnExecutedEmails();
+$totalEmailsToProcess = count($notificationEmails);
 if ($totalEmailsToProcess === 0) {
     writeLog(['message' => "No notifications to send", 'level' => 'INFO']);
     unlink($GLOBALS['lckFile']);
@@ -84,120 +86,62 @@ writeLog(['message' => "{$totalEmailsToProcess} notification(s) to send", 'level
 
 //=========================================================================================================================================
 //SECOND STEP
-$configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_email_server', 'select' => ['value']]);
-$configuration = json_decode($configuration['value'], true);
-foreach ($emails as $key => $email) {
-    if (empty($configuration)) {
-        writeLog(['message' => "Configuration admin_email_server is missing", 'level' => 'INFO', 'history' => true]);
-        unlink($GLOBALS['lckFile']);
-        exit();
-    }
+try {
+    $logConfig = LogsController::getLogConfig();
+    $logTypeInfo = LogsController::getLogType('logTechnique');
+    $logger = LogsController::initMonologLogger(
+        $logConfig,
+        $logTypeInfo,
+        false,
+        $GLOBALS['customId']
+    );
 
-    $phpmailer = new PHPMailer();
-    $phpmailer->setFrom($configuration['from'], $configuration['from']);
-    if (in_array($configuration['type'], ['smtp', 'mail'])) {
-        if ($configuration['type'] == 'smtp') {
-            $phpmailer->isSMTP();
-        } elseif ($configuration['type'] == 'mail') {
-            $phpmailer->isMail();
+    $adminUser = (new UserRepository())->getSuperAdmin();
+    $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
+    $sendEmail = SendEmailFactory::create($logger);
+    $sendEmail->setEmailServerConfig($serverEmailConfig);
+
+    foreach ($notificationEmails as $notificationEmail) {
+        //prepare body
+        $body = str_replace('#and#', '&', $notificationEmail->getBody());
+        $body = str_replace("\''", "'", $body);
+        $body = str_replace("\'", "'", $body);
+        $body = str_replace("''", "'", $body);
+
+        //prepare any attachments
+        /**
+         * Ex: 'path/file.pdf,path/file.docx'
+         */
+        $attachments = explode(',', $notificationEmail->getAttachments() ?? '');
+
+        $tmpEmailObj = (new Email())
+            ->setUser($adminUser)
+            ->setStatus(EmailStatus::EXPRESS)
+            ->setCreationDate(new DateTimeImmutable())
+            ->setRecipients([$notificationEmail['recipient']])
+            ->setObject($notificationEmail->getSubject())
+            ->setIsHtml($notificationEmail->isBodyHtml())
+            ->setBody($body)
+            ->setDocuments(['filePaths' => $attachments]);
+
+        $didEmailSent = $sendEmail->execute($tmpEmailObj);
+
+        if ($didEmailSent) {
+            writeLog(['message' => "Notification sent", 'level' => 'INFO']);
+            $statusResult = 'SENT';
+        } else {
+            writeLog(['message' => "Could not send Notification", 'level' => 'ERROR', 'history' => true]);
+
+            $emailsInError++;
+            $statusResult = 'FAILED';
         }
 
-        $phpmailer->Host = $configuration['host'];
-        $phpmailer->Port = $configuration['port'];
-        $phpmailer->SMTPAutoTLS = false;
-        if (!empty($configuration['secure'])) {
-            $phpmailer->SMTPSecure = $configuration['secure'];
-        }
-        $phpmailer->SMTPAuth = $configuration['auth'];
-        if ($configuration['auth']) {
-            $phpmailer->Username = $configuration['user'];
-            if (!empty($configuration['password'])) {
-                $phpmailer->Password = PasswordController::decrypt(['encryptedData' => $configuration['password']]);
-            }
-        }
-    } elseif ($configuration['type'] == 'sendmail') {
-        $phpmailer->isSendmail();
-    } elseif ($configuration['type'] == 'qmail') {
-        $phpmailer->isQmail();
+        $notificationEmailRepository->setExecutionDate($notificationEmail, $statusResult);
     }
-
-    $phpmailer->CharSet = $configuration['charset'];
-
-    $phpmailer->addAddress($email['recipient']);
-
-    $phpmailer->isHTML(true);
-
-    $email['html_body'] = str_replace('#and#', '&', $email['html_body']);
-    $email['html_body'] = str_replace("\''", "'", $email['html_body']);
-    $email['html_body'] = str_replace("\'", "'", $email['html_body']);
-    $email['html_body'] = str_replace("''", "'", $email['html_body']);
-
-    $dom = new DOMDocument();
-    $internalErrors = libxml_use_internal_errors(true);
-    $dom->loadHTML($email['html_body'], LIBXML_NOWARNING);
-    libxml_use_internal_errors($internalErrors);
-    $images = $dom->getElementsByTagName('img');
-
-    foreach ($images as $imageKey => $image) {
-        $originalSrc = $image->getAttribute('src');
-        if (preg_match('/^data:image\/(\w+);base64,/', $originalSrc)) {
-            $encodedImage = substr($originalSrc, strpos($originalSrc, ',') + 1);
-            $imageFormat = substr($originalSrc, 11, strpos($originalSrc, ';') - 11);
-            $phpmailer->addStringEmbeddedImage(base64_decode($encodedImage), "embeded{$key}", "embeded{$key}.{$imageFormat}");
-            $email['html_body'] = str_replace($originalSrc, "cid:embeded{$key}", $email['html_body']);
-        }
-    }
-
-    $phpmailer->Subject = $email['subject'];
-    $phpmailer->Body = $email['html_body'];
-    if (empty($email['html_body'])) {
-        $phpmailer->AllowEmpty = true;
-    }
-
-    if (!empty($email['attachments'])) {
-        $attachments = explode(',', $email['attachments']);
-        foreach ($attachments as $num => $attachment) {
-            if (is_file($attachment)) {
-                $ext = strrchr($attachment, '.');
-                $name = str_pad(($num + 1), 4, '0', STR_PAD_LEFT) . $ext;
-                $phpmailer->addStringAttachment(file_get_contents($attachment), $name);
-            }
-        }
-    }
-
-    $phpmailer->Timeout = 30;
-    $phpmailer->SMTPDebug = 1;
-    $phpmailer->Debugoutput = function ($str) {
-        if (strpos($str, 'SMTP ERROR') !== false) {
-            $user = UserModel::get(['select' => ['id'], 'orderBy' => ["user_id='superadmin' desc"], 'limit' => 1]);
-            HistoryController::add([
-                'tableName' => 'emails',
-                'recordId'  => 'email',
-                'eventType' => 'ERROR',
-                'eventId'   => 'sendEmail',
-                'userId'    => $user[0]['id'],
-                'info'      => $str
-            ]);
-        }
-    };
-
-    $isSent = $phpmailer->send();
-    if ($isSent) {
-        writeLog(['message' => "Notification sent", 'level' => 'INFO']);
-        $result = 'SENT';
-    } else {
-        writeLog(['message' => "SENDING EMAIL ERROR ! ({$phpmailer->ErrorInfo})", 'level' => 'ERROR', 'history' => true]);
-
-        $emailsInError++;
-        $errTxt = ' (Last Error : ' . $phpmailer->ErrorInfo . ')';
-        $result = 'FAILED';
-    }
-
-    NotificationsEmailsModel::update([
-        'set'   => ['exec_date' => 'CURRENT_TIMESTAMP', 'exec_result' => $result],
-        'where' => ['email_stack_sid = ?'],
-        'data'  => [$email['email_stack_sid']]
-    ]);
+} catch (Exception $e) {
+    writeLog(['message' => "Step 2: {$e->getMessage()}", 'level' => 'ERROR']);
+    unlink($GLOBALS['lckFile']);
+    exit();
 }
 
 $emailsSent = $totalEmailsToProcess - $emailsInError;

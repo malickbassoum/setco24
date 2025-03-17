@@ -165,4 +165,14 @@ class UserRepository implements UserRepositoryInterface
             ]
         );
     }
+
+    /**
+     * @return UserInterface
+     * @throws Exception
+     */
+    public function getSuperAdmin(): UserInterface
+    {
+        $user = UserModel::getByLogin(['select' => ['*'], 'login' => 'superadmin']);
+        return User::createFromArray($user);
+    }
 }
