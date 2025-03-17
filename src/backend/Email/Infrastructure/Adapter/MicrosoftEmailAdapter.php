@@ -41,6 +41,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
     private GraphServiceClient $graphClient;
     private Message $message;
     private string $sendFrom;
+    private UserInterface $sendByUser;
 
     public function __construct(
         private readonly FileSystemServiceInterface $fileSystemService,
@@ -60,6 +61,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
      */
     public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void
     {
+        $this->sendByUser = $sendByUser;
         $this->sendFrom = $config->getValue()['from'];
         $tokenRequestContext = new ClientCredentialContext(
             PasswordController::decrypt(['encryptedData' => $config->getValue()['tenantId']]),
@@ -220,6 +222,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
                         'recordId'  => 'email',
                         'eventType' => 'ERROR',
                         'eventId'   => 'MicrosoftEmailAdapter - send - onRejected',
+                        'userId'    => $this->sendByUser->getId(),
                         'info'      => $msg
                     ]);
                     return false;
@@ -231,6 +234,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
                 'recordId'  => 'email',
                 'eventType' => 'ERROR',
                 'eventId'   => 'MicrosoftEmailAdapter - send',
+                'userId'    => $this->sendByUser->getId(),
                 'info'      => $th->getMessage()
             ]);
             $this->logger->error("MicrosoftEmailAdapter - send - Throwable: {$th->getMessage()}", $th->getTrace());
