@@ -26,7 +26,7 @@ foreach (array_keys($options) as $key) {
         $txt .= $key . '=' . $options[$key] . ',';
     }
 }
-printf("{$txt}\n");
+printf("$txt\n");
 
 if (!isset($options['config']) || !is_string($options['config']) || !is_file($options['config'])) {
     printf("Configuration file is not set or does not exist\n");

@@ -63,10 +63,14 @@ class NotificationEmailRepository implements NotificationEmailRepositoryInterfac
      */
     public function setExecutionDate(NotificationEmailInterface $email, ?string $status = null): void
     {
+        $set = ['exec_date' => 'CURRENT_TIMESTAMP'];
+        if (!empty($status)) {
+            $set['exec_result'] = $status;
+        }
         DatabaseModel::update([
             'table'   => 'notif_email_stack',
-            'set'     => ['exec_date' => 'CURRENT_TIMESTAMP', 'exec_result' => $status],
-            'where'   => ['email_stack_sid'],
+            'set'     => $set,
+            'where'   => ['email_stack_sid = ?'],
             'data'    => [$email->getId()],
         ]);
     }
