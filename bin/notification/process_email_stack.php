@@ -126,7 +126,7 @@ try {
             ->setUser($adminUser)
             ->setStatus(EmailStatus::EXPRESS)
             ->setCreationDate(new DateTimeImmutable())
-            ->setRecipients([$notificationEmail['recipient']])
+            ->setRecipients([$notificationEmail->getRecipient()])
             ->setObject($notificationEmail->getSubject())
             ->setIsHtml($notificationEmail->isBodyHtml())
             ->setBody($body)
