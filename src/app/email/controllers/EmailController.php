@@ -14,14 +14,11 @@
 
 namespace Email\controllers;
 
-use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Configuration\models\ConfigurationModel;
 use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
-use Docserver\models\DocserverTypeModel;
-use DOMDocument;
 use Email\models\EmailModel;
 use Entity\models\EntityModel;
 use Exception;
@@ -36,11 +33,8 @@ use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
 use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use MessageExchange\models\MessageExchangeModel;
-use Note\controllers\NoteController;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
-use PHPMailer\PHPMailer\PHPMailer;
 use Resource\controllers\ResController;
 use Resource\controllers\ResourceListController;
 use Resource\controllers\StoreController;
@@ -50,8 +44,6 @@ use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
-use SrcCore\controllers\PasswordController;
-use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
 use User\models\UserModel;
 
