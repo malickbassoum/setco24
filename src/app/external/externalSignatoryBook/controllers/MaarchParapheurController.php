@@ -103,6 +103,8 @@ class MaarchParapheurController
     public static function sendDatas(array $aArgs): array
     {
         $attachmentToFreeze = [];
+        $encodedMainZipFile = '';
+        $workflow = [];
 
         $mainResource = ResModel::getOnView([
             'select' => [
@@ -475,7 +477,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if (
                             !$step['mainDocument'] && ($step['resId'] == $resId ||
@@ -570,8 +571,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' . ($response['response']['errors']
+                                ?? $response['errors'])
                         ];
                     }
 
@@ -597,7 +598,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if ($step['resId'] == $aArgs['resIdMaster'] && $step['mainDocument']) {
                             $signaturePositions = null;
@@ -684,8 +684,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' . ($response['response']['errors']
+                                ?? $response['errors'])
                         ];
                     }
 
@@ -761,6 +761,8 @@ class MaarchParapheurController
                 $userInfos['firstname'] = $curlResponse['response']['user']['firstname'];
                 $userInfos['lastname'] = $curlResponse['response']['user']['lastname'];
             }
+
+            $mode = '';
             if ($value['mode'] == 'note') {
                 $mode = _NOTE_USER;
             } elseif ($value['mode'] == 'visa') {
