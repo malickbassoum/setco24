@@ -251,12 +251,26 @@ class HistoryController
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
+        $queryParam = $request->getQueryParams();
+
+        $select = ['info', 'record_id', 'event_date'];
+        if (!empty($queryParam['adminMode'])) {
+            $select[] = 'remote_ip';
+        }
+        $where = ['user_id = ?'];
+        $data = [$aArgs['userSerialId']];
+
+        if (!empty($queryParams['startDate'])) {
+            $where[] = 'event_date > ?';
+            $data[] = $queryParams['startDate'];
+        }
+
         $aHistories = HistoryModel::get([
-            'select'  => ['info', 'record_id', 'event_date'],
-            'where'   => ['user_id = ?'],
-            'data'    => [$aArgs['userSerialId']],
+            'select'  => $select,
+            'where'   => $where,
+            'data'    => $data,
             'orderBy' => ['event_date DESC'],
-            'limit'   => 500
+            'limit'   => empty($queryParam['adminMode']) ? 500 : null
         ]);
 
         return $response->withJson(['histories' => $aHistories]);
