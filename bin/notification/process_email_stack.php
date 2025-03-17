@@ -28,8 +28,8 @@ foreach (array_keys($options) as $key) {
 }
 printf("{$txt}\n");
 
-if (!is_file($options['config'])) {
-    printf("Configuration file does not exist\n");
+if (!isset($options['config']) || !is_string($options['config']) || !is_file($options['config'])) {
+    printf("Configuration file is not set or does not exist\n");
     exit();
 }
 
@@ -44,45 +44,53 @@ chdir($file['config']['maarchDirectory']);
 
 require 'vendor/autoload.php';
 
+try {
+    DatabasePDO::reset();
+    new DatabasePDO(['customId' => $customID]);
 
-DatabasePDO::reset();
-new DatabasePDO(['customId' => $customID]);
+    $GLOBALS['lckFile'] = "{$file['config']['maarchDirectory']}/bin/notification/{$customID}process_email_stack.lck";
 
-$GLOBALS['lckFile'] = "{$file['config']['maarchDirectory']}/bin/notification/{$customID}process_email_stack.lck";
+    $lockFile = @fopen($GLOBALS['lckFile'], 'x');
+    if (!$lockFile) {
+        writeLog(['message' => "An instance of process_email_stack is already in progress", 'level' => 'INFO']);
+        exit();
+    }
+    fwrite($lockFile, '1');
+    fclose($lockFile);
 
-$lockFile = @fopen($GLOBALS['lckFile'], 'x');
-if (!$lockFile) {
-    writeLog(['message' => "An instance of process_email_stack is already in progress", 'level' => 'INFO']);
+    setBatchNumber();
+
+    $language = CoreConfigModel::getLanguage();
+
+    if (file_exists("custom/$customID/src/core/lang/lang-$language.php")) {
+        require_once("custom/$customID/src/core/lang/lang-$language.php");
+    }
+    require_once("src/core/lang/lang-$language.php");
+
+    UserController::setAbsences();
+} catch (Exception $e) {
+    writeLog(['message' => "Initialize: {$e->getMessage()}", 'level' => 'ERROR']);
     exit();
 }
-fwrite($lockFile, '1');
-fclose($lockFile);
-
-
-setBatchNumber();
-
-$language = CoreConfigModel::getLanguage();
-
-if (file_exists("custom/{$customID}/src/core/lang/lang-{$language}.php")) {
-    require_once("custom/{$customID}/src/core/lang/lang-{$language}.php");
-}
-require_once("src/core/lang/lang-{$language}.php");
-
-UserController::setAbsences();
 
 //=========================================================================================================================================
 //FIRST STEP
-$notificationEmailRepository = new NotificationEmailRepository();
-$notificationEmails = $notificationEmailRepository->getUnExecutedEmails();
-$totalEmailsToProcess = count($notificationEmails);
-if ($totalEmailsToProcess === 0) {
-    writeLog(['message' => "No notifications to send", 'level' => 'INFO']);
+try {
+    $notificationEmailRepository = new NotificationEmailRepository();
+    $notificationEmails = $notificationEmailRepository->getUnExecutedEmails();
+    $totalEmailsToProcess = count($notificationEmails);
+    if ($totalEmailsToProcess === 0) {
+        writeLog(['message' => "No notifications to send", 'level' => 'INFO', 'history' => true]);
+        unlink($GLOBALS['lckFile']);
+        exit();
+    }
+    $emailsInError = 0;
+    writeLog(['message' => "$totalEmailsToProcess notification(s) to send", 'level' => 'INFO']);
+} catch (Exception $e) {
+    writeLog(['message' => "First step: {$e->getMessage()}", 'level' => 'ERROR']);
     unlink($GLOBALS['lckFile']);
     exit();
 }
-$emailsInError = 0;
-writeLog(['message' => "{$totalEmailsToProcess} notification(s) to send", 'level' => 'INFO']);
-
 
 //=========================================================================================================================================
 //SECOND STEP
@@ -139,26 +147,35 @@ try {
         $notificationEmailRepository->setExecutionDate($notificationEmail, $statusResult);
     }
 } catch (Exception $e) {
-    writeLog(['message' => "Step 2: {$e->getMessage()}", 'level' => 'ERROR']);
+    writeLog(['message' => "Second step: {$e->getMessage()}", 'level' => 'ERROR']);
     unlink($GLOBALS['lckFile']);
     exit();
 }
 
-$emailsSent = $totalEmailsToProcess - $emailsInError;
-if (!empty($emailsInError)) {
-    writeLog(['message' => "{$emailsInError}/{$totalEmailsToProcess} notification(s) in error", 'level' => 'ERROR', 'history' => true]);
-}
-writeLog(['message' => "{$emailsSent} notification(s) sent, end of process", 'level' => 'INFO']);
+try {
+    $emailsSent = $totalEmailsToProcess - $emailsInError;
+    if (!empty($emailsInError)) {
+        writeLog([
+            'message' => "$emailsInError/$totalEmailsToProcess notification(s) in error",
+            'level'   => 'ERROR',
+            'history' => true
+        ]);
+    }
+    writeLog(['message' => "$emailsSent notification(s) sent, end of process", 'level' => 'INFO']);
 
-unlink($GLOBALS['lckFile']);
-updateBatchNumber();
+    unlink($GLOBALS['lckFile']);
+    updateBatchNumber();
+} catch (Exception $e) {
+    writeLog(['message' => "Third step: {$e->getMessage()}", 'level' => 'ERROR']);
+    unlink($GLOBALS['lckFile']);
+    exit();
+}
 
 
 /**
  * @param array $options
- * @return void
  */
-function controlOptions(array &$options)
+function controlOptions(array &$options): void
 {
     if (empty($options['c']) && empty($options['config'])) {
         printf("Configuration file missing\n");
@@ -169,7 +186,10 @@ function controlOptions(array &$options)
     }
 }
 
-function setBatchNumber()
+/**
+ * @throws Exception
+ */
+function setBatchNumber(): void
 {
     $parameter = ParameterModel::getById(['select' => ['param_value_int'], 'id' => "process_email_stack_id"]);
     if (!empty($parameter)) {
@@ -180,7 +200,10 @@ function setBatchNumber()
     }
 }
 
-function updateBatchNumber()
+/**
+ * @throws Exception
+ */
+function updateBatchNumber(): void
 {
     ParameterModel::update(['id' => 'process_email_stack_id', 'param_value_int' => $GLOBALS['wb']]);
 }
@@ -190,7 +213,7 @@ function updateBatchNumber()
  * @return void
  * @throws Exception
  */
-function writeLog(array $args)
+function writeLog(array $args): void
 {
     LogsController::add([
         'isTech'    => true,
