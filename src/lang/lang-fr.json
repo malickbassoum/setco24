@@ -2928,5 +2928,6 @@
     "generateLanVariablesIgnoreTranslate": "Générer les variables de langue (sans celles marquées __TO_TRANSLATE)",
     "missingLangVariables": "Variables de langues manquantes",
     "langVarSuccessfullyGenerated": "Variable(s) de langue générée(s) avec succès",
-    "openTranslation": "Accéder à la traduction de la variable de langue"
+    "openTranslation": "Accéder à la traduction de la variable de langue",
+    "documentVersions": "Les versions du document"
 }
