@@ -98,6 +98,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { ScrollableDirective } from '@directives/scrollable.directive';
 
+import { ProfileHistoryComponent } from "@appRoot/profile/history/history.component";
+
 
 @NgModule({
     imports: [
@@ -172,7 +174,8 @@ import { ScrollableDirective } from '@directives/scrollable.directive';
         MailEditorComponent,
         SelectWithFilterComponent,
         FilterComponent,
-        ScrollableDirective
+        ScrollableDirective,
+        ProfileHistoryComponent
     ],
     exports: [
         CommonModule,
@@ -236,7 +239,8 @@ import { ScrollableDirective } from '@directives/scrollable.directive';
         FilterComponent,
         TranslateModule,
         NgScrollbarModule,
-        ScrollableDirective
+        ScrollableDirective,
+        ProfileHistoryComponent
     ],
     providers: []
 })

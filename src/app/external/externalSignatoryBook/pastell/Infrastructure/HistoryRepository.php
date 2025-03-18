@@ -13,6 +13,7 @@
 
 namespace ExternalSignatoryBook\pastell\Infrastructure;
 
+use Exception;
 use ExternalSignatoryBook\pastell\Domain\HistoryRepositoryInterface;
 use History\controllers\HistoryController;
 
@@ -22,6 +23,7 @@ class HistoryRepository implements HistoryRepositoryInterface
      * @param int $id
      * @param string $message
      * @return void
+     * @throws Exception
      */
     public function addLogInHistory(int $id, string $message): void
     {

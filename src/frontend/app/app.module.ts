@@ -327,7 +327,6 @@ export class MyHammerConfig extends HammerGestureConfig {
         MyBasketsComponent,
         MySignatureMailComponent,
         MySignatureBookComponent,
-        ProfileHistoryComponent,
         ProfileOtherPluginComponent,
         AddinOutlookConfigurationModalComponent,
         CreateExternalUserComponent,

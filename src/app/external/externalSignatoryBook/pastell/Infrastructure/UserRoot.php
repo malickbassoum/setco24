@@ -13,6 +13,7 @@
 
 namespace ExternalSignatoryBook\pastell\Infrastructure;
 
+use Exception;
 use ExternalSignatoryBook\pastell\Domain\UserRootInterface;
 use User\models\UserModel;
 
@@ -20,6 +21,7 @@ class UserRoot implements UserRootInterface
 {
     /**
      * @return int
+     * @throws Exception
      */
     public function getUserRootId(): int
     {
