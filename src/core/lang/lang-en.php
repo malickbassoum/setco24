@@ -125,11 +125,13 @@ define('_NO_KEYWORD', 'No keyword');
 define('_INDEXING', 'Indexing');
 define(
     '_KEYWORD_REDIRECT_DESC',
-    'Allows to define the available options in the action from the basket, in particular the entities and / or the users available for redirection'
+    'Allows to define the available options in the action from the basket, in particular the entities and / or
+     the users available for redirection'
 );
 define(
     '_KEYWORD_INDEXING_DESC',
-    'Allows to define the available options in the action from the basket, in particular the available destination entities and the potentials statuses for a recording / update of a mail.'
+    'Allows to define the available options in the action from the basket, in particular the available destination 
+    entities and the potentials statuses for a recording / update of a mail.'
 );
 define('_SIMPLE_MAIL', 'Simple mail');
 define('_EMAIL', 'Email');
@@ -233,7 +235,8 @@ define("_TAG_DEFAULT", "Tag");
 define("_PRIVATE_TAGS", "Associate Tag to the user's entity (Direction level)");
 define(
     "_PRIVATE_TAGS_DESC",
-    "User will only see Tag restricted to user's direction (adding / updating will automatically associate the word to user's direction)."
+    "User will only see Tag restricted to user's direction 
+    (adding / updating will automatically associate the word to user's direction)."
 );
 define('_REDIRECTION', 'Redirection');
 define('_NOT_INCOMING_CATEGORY', 'Not incoming category');
@@ -349,22 +352,26 @@ define("_PRIORITY_DELAY_ALREADY_SET", "This time limit is already set to another
 define("_NOTIFICATIONS_FORGOT_PASSWORD_SUBJECT", "[Maarch Courrier] Reset password request");
 define(
     "_NOTIFICATIONS_FORGOT_PASSWORD_BODY",
-    "Hello,<br/><br/>You requested to reset the password for your Maarch Courrier account.<br/><br/>To change your password, please click on the link below :<br/>"
+    "Hello,<br/><br/>You requested to reset the password for your Maarch Courrier account.<br/><br/>
+To change your password, please click on the link below :<br/>"
 );
 define(
     "_NOTIFICATIONS_FORGOT_PASSWORD_FOOTER",
-    "<br/><br/>If you did not perform this request, you can safely ignore this email.<br/><br/>Please contact your administrator if you have any questions."
+    "<br/><br/>If you did not perform this request, you can safely ignore this email.<br/><br/>
+Please contact your administrator if you have any questions."
 );
 define("_PASSWORD_REINIT_SENT", "Password reset sent");
 define("_PASSWORD_REINIT", "Password reset");
 define("_NOTIFICATIONS_USER_CREATION_SUBJECT", "[Maarch Courrier] Activate your user account");
 define(
     "_NOTIFICATIONS_USER_CREATION_BODY",
-    "Welcome,<br/><br/>You have now an account to Maarch Courrier.<br/><br/>To log in and set your password, please click on the link below :<br/><br/>"
+    "Welcome,<br/><br/>You have now an account to Maarch Courrier.<br/><br/>
+To log in and set your password, please click on the link below :<br/><br/>"
 );
 define(
     "_NOTIFICATIONS_USER_CREATION_FOOTER",
-    "<br/><br/>This message was sent automatically as a result of an administrator action.<br/>Please do not answer.<br/><br/>If you have any questions, please contact your software administrator"
+    "<br/><br/>This message was sent automatically as a result of an administrator action.<br/>
+Please do not answer.<br/><br/>If you have any questions, please contact your software administrator"
 );
 define("_CLICK_HERE", "Click-here to set your password");
 define("_YOUR_ID", "<b>Your ID:</b>");
@@ -374,7 +381,8 @@ define("_M2M_LDAP_ADD_FAILED", "Problem while adding contact to M2M annuary");
 define("_NO_M2M_ANNUARY_AVAILABLE", "No M2M annuary available");
 define(
     "_CANNOT_SYNCHRONIZE_M2M_ANNUARY",
-    "Contact cannot be added in M2M annuary because one of these field is empty : Company, communication means, department"
+    "Contact cannot be added in M2M annuary because one of these field is empty :
+     Company, communication means, department"
 );
 define("_DATE_LOCALE", "en_US.utf8");
 define("_USER_PREFERENCE_UPDATED", "User preferences updated");
