@@ -2804,7 +2804,7 @@
     "mercureDesc3": "Mercure analyzes only PDF format documents. If the document has not been OCRed (i.e. the text has not been extracted), Mercure will do it for you. It will then try to recognize <b>the subject, the date, link the mail to an existing contact</b>, and enter everything in the registration form.",
     "mercureDesc4": "No more input needed, and this works for scanned documents as well as digital documents, directly in the <b>indexing/qualification</b> page thanks to Mercure's native integration in Maarch Courrier!",
     "howMercureWorks": "How does it work?",
-    "mercureContactInfo": "For more information, consult our <b><a target=\"_blank\" href=\"https:/\/docs.maarch.org\">documentation</a></b> or <b><a href=\"https:/\/maarch.com/contact\" target=\"_blank\">contact us</a></b>",
+    "mercureContactInfo": "For more information, consult our <b><a target=\"_blank\" href=\"https://docs.maarch.org\">documentation</a></b> or <b><a href=\"https://maarch.com/contact\" target=\"_blank\">contact us</a></b>",
     "mercureLadProcessingDocument": "Document analysis by <b>MERCURE - ADR</b>",
     "mercureLadProcessingError": "ADR analysis error - Contact your administrator",
     "isWarningPackage": "The <b>display_errors</b> parameter is not enabled. Errors related to PHP configuration will no longer be reported.",
@@ -2898,7 +2898,7 @@
     "AddSubstituteInSignatoryBookFailed": "User delegation could not be performed in the internal signature book",
     "DeleteSubstituteInSignatoryBookFailed": "User delegation could not be removed in the internal signature book",
     "adminFolders": "Folders",
-"adminFoldersDesc": "Administration of folder results list display",
+    "adminFoldersDesc": "Administration of folder results list display",
     "folderAdministration": "Folder administration",
     "addSignUser": "Add a signatory",
     "templateHasNoOfficeContent": "Your document template {{label}} has no Office content",
@@ -2922,5 +2922,12 @@
     "absUser": "Absence enabled",
     "canAddAttachments": "Ability to add attachments from the electronic signature book",
     "convertedMailDatas": "Information about mail imported from mailbox",
-    "configurePluginDesc": "Download the manifest and configure the module"
+    "configurePluginDesc": "Download the manifest and configure the module",
+    "languageVerification": "Checking language variables",
+    "generateLanVariables": "Generate all language variables",
+    "generateLanVariablesIgnoreTranslate": "Generate language variables (without those marked __TO_TRANSLATE)",
+    "missingLangVariables": "Missing language variables",
+    "langVarSuccessfullyGenerated": "Language variable(s) generated successfully",
+    "openTranslation": "Access the translation of the language variable",
+    "documentVersions": "Document versions"
 }

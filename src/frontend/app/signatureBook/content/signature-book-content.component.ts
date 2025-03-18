@@ -16,7 +16,7 @@ import { filter } from "rxjs/operators";
 import { SelectedAttachment, StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
-import {AuthService} from "@service/auth.service";
+import { AuthService } from "@service/auth.service";
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -168,7 +168,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             },
             userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
             userId: `${userId.toString()}-${this.signatureBookService.currentUserIndex}`,
-            currentLang: this.authService.lang,
+            translate: { service: this.translateService.getTranslation(this.authService.lang), currentLang: this.authService.lang },
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
             resId: this.documentData.resId,
