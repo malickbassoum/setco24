@@ -103,7 +103,8 @@ class ConvertPdfController
                 $command = "timeout 30 unoconv -f pdf " . escapeshellarg($aArgs['fullFilename']);
             } else {
                 //The soffice command is LibreOffice, trust.
-                $command = "soffice --headless --convert-to pdf --outdir $tmpPath " . escapeshellarg($aArgs['fullFilename']);
+                $command = "soffice --headless --convert-to pdf --outdir $tmpPath " .
+                    escapeshellarg($aArgs['fullFilename']);
             }
 
             exec('export HOME=' . $tmpPath . ' && ' . $command . ' 2>&1', $output, $return);
