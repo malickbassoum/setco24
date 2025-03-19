@@ -45,6 +45,6 @@ class GenerateEncodedPdf
             throw new CouldNotFindNotesProblem($noteIds);
         }
 
-        return $this->generatePdfNotesService->getEncodedPdf($notes);
+        return $this->generatePdfNotesService->getPdfFileContent($notes);
     }
 }

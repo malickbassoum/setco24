@@ -24,9 +24,9 @@ class GeneratePdfNotesService implements GeneratePdfNotesServiceInterface
     /**
      * @param NoteInterface[] $notes
      *
-     * @return string Encoded string
+     * @return string Pdf file content string
      */
-    public function getEncodedPdf(array $notes): string
+    public function getPdfFileContent(array $notes): string
     {
         $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
         if (file_exists($libPath)) {
@@ -44,8 +44,6 @@ class GeneratePdfNotesService implements GeneratePdfNotesServiceInterface
             $pdf->MultiCell(0, 20, $note->getNoteText(), 1, 'L');
             $pdf->SetY($pdf->GetY() + 40);
         }
-        $fileContent = $pdf->Output('', 'S');
-
-        return base64_encode($fileContent);
+        return $pdf->Output('', 'S');
     }
 }

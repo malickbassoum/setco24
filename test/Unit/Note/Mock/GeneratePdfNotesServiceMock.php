@@ -21,7 +21,7 @@ class GeneratePdfNotesServiceMock implements GeneratePdfNotesServiceInterface
     /**
      * @inheritDoc
      */
-    public function getEncodedPdf(array $notes): string
+    public function getPdfFileContent(array $notes): string
     {
         return base64_encode('encodedPdf');
     }
