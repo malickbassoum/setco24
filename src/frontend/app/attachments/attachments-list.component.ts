@@ -389,7 +389,7 @@ export class AttachmentsListComponent implements OnInit {
                 });
             }
         });
-        const attachmentsWithValidStatus: any[] = this.attachmentsClone.filter((attachment: any) => attachment.status === 'A_TRA');
+        const attachmentsWithValidStatus: any[] = this.attachmentsClone.filter((attachment: any) => (attachment.status === 'A_TRA' || attachment.status === 'SEND_MASS'));
         const filterAttachTypesClone: any[] = JSON.parse(JSON.stringify(this.filterAttachTypes));
         this.currentIntegrationTarget = target;
         this.currentFilter = '';

@@ -798,7 +798,7 @@ export class IndexingFormComponent implements OnInit {
                                 'addressNumber': data.addressNumber,
                                 'addressStreet': data.addressStreet,
                                 'addressTown': data.addressTown,
-                                'company': '',
+                                'company': data.company,
                                 'fillingRate': data.fillingRate
                             };
 

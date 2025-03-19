@@ -687,7 +687,7 @@ export class PrivilegeService {
         priv = priv.concat(this.administrations.map(elem => elem.id));
         priv = priv.concat(this.menus.map(elem => elem.id));
 
-        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode).indexOf(elem) === -1);
+        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode, true).indexOf(elem) === -1);
 
         return priv;
     }
@@ -859,7 +859,7 @@ export class PrivilegeService {
         return privileges.filter((privilegeId) => this.getExcludePrivilege(true,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
-    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string) {
+    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string, initAllPrivileges: boolean = false) {
         let excludePriv = [];
 
         if (!getLockedPrivilege) {
@@ -868,7 +868,7 @@ export class PrivilegeService {
         if (authMode !== 'standard') {
             excludePriv.push('admin_password_rules');
         }
-        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime')) {
+        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime') && !initAllPrivileges) {
             excludePriv.push('ragtime_plugin');
         }
         return excludePriv;

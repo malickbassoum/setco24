@@ -13,6 +13,7 @@ use Attachment\controllers\AttachmentController;
 use Basket\models\BasketModel;
 use Convert\models\AdrModel;
 use Entity\models\ListInstanceModel;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -23,14 +24,17 @@ use User\models\UserModel;
 
 class SignatureBookControllerTest extends CourrierTestCase
 {
-    private static $resId = null;
-    private static $attachmentIdIncoming = null;
-    private static $attachmentId = null;
-    private static $attachmentId2 = null;
-    private static $signedAttachmentId = null;
-    private static $signatureIdPetit = null;
-    private static $signatureIdRenaud = null;
+    private static ?int $resId = null;
+    private static ?int $attachmentIdIncoming = null;
+    private static ?int $attachmentId = null;
+    private static ?int $attachmentId2 = null;
+    private static ?int $signedAttachmentId = null;
+    private static ?int $signatureIdPetit = null;
+    private static ?int $signatureIdRenaud = null;
 
+    /**
+     * @throws Exception
+     */
     public function testInit()
     {
         $resController = new ResController();
@@ -66,12 +70,12 @@ class SignatureBookControllerTest extends CourrierTestCase
                     'mode' => 'dest'
                 ]
             ],
-            'integrations' => json_encode(['inSignatureBook' => true, 'inShipping' => true])
+            'integrations'     => json_encode(['inSignatureBook' => true, 'inShipping' => true])
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
 
-        $response     = $resController->create($fullRequest, new Response());
+        $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['resId']);
         self::$resId = $responseBody['resId'];
@@ -97,7 +101,7 @@ class SignatureBookControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
         self::$attachmentId = $responseBody->id;
         $this->assertIsInt(self::$attachmentId);
@@ -107,17 +111,20 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
 
         ListInstanceModel::create([
-            'res_id'          => self::$resId,
-            'sequence'        => 0,
-            'item_id'         => $userInfo['id'],
-            'item_type'       => 'user_id',
-            'item_mode'       => 'sign',
-            'added_by_user'   => $GLOBALS['id'],
-            'viewed'          => 0,
-            'difflist_type'   => 'VISA_CIRCUIT'
+            'res_id'        => self::$resId,
+            'sequence'      => 0,
+            'item_id'       => $userInfo['id'],
+            'item_type'     => 'user_id',
+            'item_mode'     => 'sign',
+            'added_by_user' => $GLOBALS['id'],
+            'viewed'        => 0,
+            'difflist_type' => 'VISA_CIRCUIT'
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetSignatureBook()
     {
         $signatureBookController = new SignatureBookController();
@@ -130,7 +137,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->getSignatureBook($request, new Response(), ['resId' => $GLOBALS['resources'][0] * 1000]);
+        $response = $signatureBookController->getSignatureBook(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0] * 1000]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -139,7 +150,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->getSignatureBook($request, new Response(), ['resId' => $GLOBALS['resources'][0] * 1000]);
+        $response = $signatureBookController->getSignatureBook(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0] * 1000]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('No Document Found', $responseBody['errors']);
@@ -151,7 +166,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         // Success
         $myBasket = BasketModel::getByBasketId(['basketId' => 'MyBasket', 'select' => ['id']]);
 
-        $response = $signatureBookController->getSignatureBook($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getSignatureBook(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -162,10 +181,19 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         $this->assertSame($GLOBALS['resources'][0], $responseBody['documents'][0]['res_id']);
         $this->assertEmpty($responseBody['documents'][0]['alt_id']);
-        $this->assertSame('1 Breaking News : 12345 Superman is alive - PHP unit', $responseBody['documents'][0]['title']);
+        $this->assertSame(
+            '1 Breaking News : 12345 Superman is alive - PHP unit',
+            $responseBody['documents'][0]['title']
+        );
         $this->assertSame('incoming', $responseBody['documents'][0]['category_id']);
-        $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/content', $responseBody['documents'][0]['viewerLink']);
-        $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail', $responseBody['documents'][0]['thumbnailLink']);
+        $this->assertSame(
+            '../rest/resources/' . $GLOBALS['resources'][0] . '/content',
+            $responseBody['documents'][0]['viewerLink']
+        );
+        $this->assertSame(
+            '../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail',
+            $responseBody['documents'][0]['thumbnailLink']
+        );
         $this->assertSame(false, $responseBody['documents'][0]['inSignatureBook']);
 
         $this->assertIsArray($responseBody['resList']);
@@ -189,6 +217,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetIncomingMailAndAttachmentsById()
     {
         $signatureBookController = new SignatureBookController();
@@ -201,7 +232,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->getIncomingMailAndAttachmentsById($request, new Response(), ['resId' => $GLOBALS['resources'][0] * 1000]);
+        $response = $signatureBookController->getIncomingMailAndAttachmentsById(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0] * 1000]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -209,7 +244,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         // Success
         $myBasket = BasketModel::getByBasketId(['basketId' => 'MyBasket', 'select' => ['id']]);
 
-        $response = $signatureBookController->getIncomingMailAndAttachmentsById($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getIncomingMailAndAttachmentsById(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -218,7 +257,10 @@ class SignatureBookControllerTest extends CourrierTestCase
         $this->assertSame('1 Breaking News : 12345 Superman is alive - PHP unit', $responseBody[0]['title']);
         $this->assertSame('incoming', $responseBody[0]['category_id']);
         $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/content', $responseBody[0]['viewerLink']);
-        $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail', $responseBody[0]['thumbnailLink']);
+        $this->assertSame(
+            '../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail',
+            $responseBody[0]['thumbnailLink']
+        );
         $this->assertSame(false, $responseBody[0]['inSignatureBook']);
 
         $attachmentController = new AttachmentController();
@@ -240,14 +282,18 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['id']);
         self::$attachmentIdIncoming = $responseBody['id'];
 
         $request = $this->createRequest('GET');
 
-        $response = $signatureBookController->getIncomingMailAndAttachmentsById($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getIncomingMailAndAttachmentsById(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -256,21 +302,33 @@ class SignatureBookControllerTest extends CourrierTestCase
         $this->assertSame('1 Breaking News : 12345 Superman is alive - PHP unit', $responseBody[0]['title']);
         $this->assertSame('incoming', $responseBody[0]['category_id']);
         $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/content', $responseBody[0]['viewerLink']);
-        $this->assertSame('../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail', $responseBody[0]['thumbnailLink']);
+        $this->assertSame(
+            '../rest/resources/' . $GLOBALS['resources'][0] . '/thumbnail',
+            $responseBody[0]['thumbnailLink']
+        );
         $this->assertSame(false, $responseBody[0]['inSignatureBook']);
 
         $this->assertSame(self::$attachmentIdIncoming, $responseBody[1]['res_id']);
         $this->assertSame('Superman Certificate of aliveness', $responseBody[1]['title']);
         $this->assertSame('txt', $responseBody[1]['format']);
         $this->assertSame(true, $responseBody[1]['isConverted']);
-        $this->assertSame('../rest/attachments/' . self::$attachmentIdIncoming . '/content', $responseBody[1]['viewerLink']);
-        $this->assertSame('../rest/attachments/' . self::$attachmentIdIncoming . '/thumbnail', $responseBody[1]['thumbnailLink']);
+        $this->assertSame(
+            '../rest/attachments/' . self::$attachmentIdIncoming . '/content',
+            $responseBody[1]['viewerLink']
+        );
+        $this->assertSame(
+            '../rest/attachments/' . self::$attachmentIdIncoming . '/thumbnail',
+            $responseBody[1]['thumbnailLink']
+        );
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetResources()
     {
         $signatureBookController = new SignatureBookController();
@@ -284,19 +342,40 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->getResources($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'groupId' => 1000, 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getResources(
+            $request,
+            new Response(),
+            [
+                'resId'    => $GLOBALS['resources'][0],
+                'groupId'  => 1000,
+                'basketId' => $myBasket['id'],
+                'userId'   => $GLOBALS['id']
+            ]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Group or basket does not exist', $responseBody['errors']);
 
         // Success
-        $response = $signatureBookController->getResources($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'groupId' => 2, 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getResources(
+            $request,
+            new Response(),
+            [
+                'resId'    => $GLOBALS['resources'][0],
+                'groupId'  => 2,
+                'basketId' => $myBasket['id'],
+                'userId'   => $GLOBALS['id']
+            ]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame($GLOBALS['resources'][2], $responseBody['resources'][0]['res_id']);
         $this->assertEmpty($responseBody['resources'][0]['alt_id']);
-        $this->assertSame('3 Breaking News : 12345 Superman is alive - PHP unit', $responseBody['resources'][0]['subject']);
+        $this->assertSame(
+            '3 Breaking News : 12345 Superman is alive - PHP unit',
+            $responseBody['resources'][0]['subject']
+        );
         $this->assertNotEmpty($responseBody['resources'][0]['creation_date']);
         $this->assertEmpty($responseBody['resources'][0]['process_limit_date']);
         $this->assertSame(false, $responseBody['resources'][0]['allSigned']);
@@ -305,7 +384,10 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         $this->assertSame($GLOBALS['resources'][1], $responseBody['resources'][1]['res_id']);
         $this->assertEmpty($responseBody['resources'][1]['alt_id']);
-        $this->assertSame('2 Breaking News : 12345 Superman is alive - PHP unit', $responseBody['resources'][1]['subject']);
+        $this->assertSame(
+            '2 Breaking News : 12345 Superman is alive - PHP unit',
+            $responseBody['resources'][1]['subject']
+        );
         $this->assertNotEmpty($responseBody['resources'][1]['creation_date']);
         $this->assertEmpty($responseBody['resources'][1]['process_limit_date']);
         $this->assertSame(false, $responseBody['resources'][1]['allSigned']);
@@ -314,7 +396,10 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         $this->assertSame($GLOBALS['resources'][0], $responseBody['resources'][2]['res_id']);
         $this->assertEmpty($responseBody['resources'][2]['alt_id']);
-        $this->assertSame('1 Breaking News : 12345 Superman is alive - PHP unit', $responseBody['resources'][2]['subject']);
+        $this->assertSame(
+            '1 Breaking News : 12345 Superman is alive - PHP unit',
+            $responseBody['resources'][2]['subject']
+        );
         $this->assertNotEmpty($responseBody['resources'][2]['creation_date']);
         $this->assertEmpty($responseBody['resources'][2]['process_limit_date']);
         $this->assertSame(false, $responseBody['resources'][2]['allSigned']);
@@ -326,6 +411,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetAttachmentsById()
     {
         $signatureBookController = new SignatureBookController();
@@ -338,7 +426,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->getAttachmentsById($request, new Response(), ['resId' => $GLOBALS['resources'][0] * 1000]);
+        $response = $signatureBookController->getAttachmentsById(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0] * 1000]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -365,14 +457,18 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['id']);
         self::$attachmentId2 = $responseBody['id'];
 
         $request = $this->createRequest('GET');
 
-        $response = $signatureBookController->getAttachmentsById($request, new Response(), ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]);
+        $response = $signatureBookController->getAttachmentsById(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0], 'basketId' => $myBasket['id'], 'userId' => $GLOBALS['id']]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -411,6 +507,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testSignResource()
     {
         $signatureBookController = new SignatureBookController();
@@ -428,7 +527,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Route resId is not an integer', $responseBody['errors']);
 
-        $response = $signatureBookController->signResource($request, new Response(), ['resId' => $GLOBALS['resources'][0]]);
+        $response = $signatureBookController->signResource(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0]]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of signatory book', $responseBody['errors']);
@@ -438,14 +541,14 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
 
         ListInstanceModel::create([
-            'res_id'          => $GLOBALS['resources'][0],
-            'sequence'        => 0,
-            'item_id'         => $userInfo['id'],
-            'item_type'       => 'user_id',
-            'item_mode'       => 'sign',
-            'added_by_user'   => $GLOBALS['id'],
-            'viewed'          => 0,
-            'difflist_type'   => 'VISA_CIRCUIT'
+            'res_id'        => $GLOBALS['resources'][0],
+            'sequence'      => 0,
+            'item_id'       => $userInfo['id'],
+            'item_type'     => 'user_id',
+            'item_mode'     => 'sign',
+            'added_by_user' => $GLOBALS['id'],
+            'viewed'        => 0,
+            'difflist_type' => 'VISA_CIRCUIT'
         ]);
 
         $integrations = ['inSignatureBook' => true, 'inShipping' => false];
@@ -455,7 +558,11 @@ class SignatureBookControllerTest extends CourrierTestCase
             'data'  => [$GLOBALS['resources'][0]]
         ]);
 
-        $response = $signatureBookController->signResource($request, new Response(), ['resId' => $GLOBALS['resources'][0]]);
+        $response = $signatureBookController->signResource(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0]]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body signatureId is empty or not an integer', $responseBody['errors']);
@@ -465,7 +572,11 @@ class SignatureBookControllerTest extends CourrierTestCase
             'signatureId' => 10000
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
-        $response = $signatureBookController->signResource($fullRequest, new Response(), ['resId' => $GLOBALS['resources'][0]]);
+        $response = $signatureBookController->signResource(
+            $fullRequest,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0]]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Signature does not exist', $responseBody['errors']);
@@ -499,7 +610,11 @@ class SignatureBookControllerTest extends CourrierTestCase
             'signatureId' => self::$signatureIdPetit
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
-        $response = $signatureBookController->signResource($fullRequest, new Response(), ['resId' => $GLOBALS['resources'][0]]);
+        $response = $signatureBookController->signResource(
+            $fullRequest,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0]]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Signature out of perimeter', $responseBody['errors']);
@@ -519,14 +634,15 @@ class SignatureBookControllerTest extends CourrierTestCase
         self::$signatureIdRenaud = $responseBody['signatures'][0]['id'];
 
         AdrModel::createDocumentAdr([
-            'resId'         => self::$resId,
-            'type'          => 'SIGN',
-            'docserverId'   => 'docserver_id',
-            'path'          => 'directory',
-            'filename'      => 'file_destination_name',
-            'version'       => 2,
-            'fingerprint'   => '1'
+            'resId'       => self::$resId,
+            'type'        => 'SIGN',
+            'docserverId' => 'docserver_id',
+            'path'        => 'directory',
+            'filename'    => 'file_destination_name',
+            'version'     => 2,
+            'fingerprint' => '1'
         ]);
+
         $body = [
             'signatureId' => self::$signatureIdRenaud
         ];
@@ -538,13 +654,10 @@ class SignatureBookControllerTest extends CourrierTestCase
 
         AdrModel::deleteDocumentAdr([
             'where' => ['res_id = ?', 'type = ?'],
-            'data' => [self::$resId, 'SIGN']
+            'data'  => [self::$resId, 'SIGN']
         ]);
 
         // Success
-        $body = [
-            'signatureId' => self::$signatureIdRenaud
-        ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
         $response = $signatureBookController->signResource($fullRequest, new Response(), ['resId' => self::$resId]);
         $this->assertSame(204, $response->getStatusCode());
@@ -554,6 +667,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUnSignResource()
     {
         $signatureBookController = new SignatureBookController();
@@ -571,7 +687,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Route resId is not an integer', $responseBody['errors']);
 
-        $response = $signatureBookController->unsignResource($request, new Response(), ['resId' => $GLOBALS['resources'][0] * 1000]);
+        $response = $signatureBookController->unsignResource(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0] * 1000]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -580,7 +700,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->unsignResource($request, new Response(), ['resId' => $GLOBALS['resources'][0]]);
+        $response = $signatureBookController->unsignResource(
+            $request,
+            new Response(),
+            ['resId' => $GLOBALS['resources'][0]]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Privilege forbidden', $responseBody['errors']);
@@ -598,6 +722,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testSignAttachment()
     {
         $signatureBookController = new SignatureBookController();
@@ -615,12 +742,20 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Route id is not an integer', $responseBody['errors']);
 
-        $response = $signatureBookController->signAttachment($request, new Response(), ['id' => self::$attachmentId * 1000]);
+        $response = $signatureBookController->signAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$attachmentId * 1000]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment out of perimeter', $responseBody['errors']);
 
-        $response = $signatureBookController->signAttachment($request, new Response(), ['id' => self::$attachmentIdIncoming]);
+        $response = $signatureBookController->signAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$attachmentIdIncoming]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of signatory book', $responseBody['errors']);
@@ -629,7 +764,7 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $signatureBookController->signAttachment($request, new Response(), ['id' =>self::$attachmentId]);
+        $response = $signatureBookController->signAttachment($request, new Response(), ['id' => self::$attachmentId]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body signatureId is empty or not an integer', $responseBody['errors']);
@@ -638,7 +773,8 @@ class SignatureBookControllerTest extends CourrierTestCase
             'signatureId' => 10000
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
-        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' =>self::$attachmentId]);
+        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' => self::$attachmentId]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Signature does not exist', $responseBody['errors']);
@@ -647,7 +783,8 @@ class SignatureBookControllerTest extends CourrierTestCase
             'signatureId' => self::$signatureIdPetit
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
-        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' =>self::$attachmentId]);
+        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' => self::$attachmentId]
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Signature out of perimeter', $responseBody['errors']);
@@ -657,7 +794,8 @@ class SignatureBookControllerTest extends CourrierTestCase
             'signatureId' => self::$signatureIdRenaud
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
-        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' => self::$attachmentId]);
+        $response = $signatureBookController->signAttachment($fullRequest, new Response(), ['id' => self::$attachmentId]
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['id']);
@@ -671,7 +809,10 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsArray($responseBody);
 
-        $this->assertSame('Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.', $responseBody['title']);
+        $this->assertSame(
+            'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            $responseBody['title']
+        );
         $this->assertSame('response_project', $responseBody['type']);
         $this->assertSame('SIGN', $responseBody['status']);
         $this->assertSame(1, $responseBody['relation']);
@@ -680,7 +821,10 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsArray($responseBody);
 
-        $this->assertSame('Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.', $responseBody['title']);
+        $this->assertSame(
+            'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            $responseBody['title']
+        );
         $this->assertSame('signed_response', $responseBody['type']);
         $this->assertSame('TRA', $responseBody['status']);
         $this->assertSame(1, $responseBody['relation']);
@@ -707,6 +851,9 @@ class SignatureBookControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUnSignAttachment()
     {
         $signatureBookController = new SignatureBookController();
@@ -724,7 +871,11 @@ class SignatureBookControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Route id is not an integer', $responseBody['errors']);
 
-        $response = $signatureBookController->unsignAttachment($request, new Response(), ['id' => self::$attachmentId * 1000]);
+        $response = $signatureBookController->unsignAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$attachmentId * 1000]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
         $this->assertSame(403, $response->getStatusCode());
@@ -752,6 +903,10 @@ class SignatureBookControllerTest extends CourrierTestCase
     }
 
     // TODO change to tearDownAfterClass
+
+    /**
+     * @throws Exception
+     */
     public function testClean()
     {
         $request = $this->createRequest('DELETE');
@@ -762,19 +917,19 @@ class SignatureBookControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId]);
         $this->assertSame(204, $response->getStatusCode());
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId2]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentId2]);
         $this->assertSame(204, $response->getStatusCode());
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentIdIncoming]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$attachmentIdIncoming]);
         $this->assertSame(204, $response->getStatusCode());
 
         // Delete resource
         ResModel::delete([
             'where' => ['res_id = ?'],
-            'data' => [self::$resId]
+            'data'  => [self::$resId]
         ]);
 
         $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);

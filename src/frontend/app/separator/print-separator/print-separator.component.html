@@ -50,7 +50,7 @@
                 </div>
                 <div class="col-md-12 text-center" style="bottom:0px;padding-top: 10px;position: absolute;height:10%;width:100%;">
                     <button mat-raised-button color="primary" (click)="generateSeparators()"
-                        [disabled]="loading || (separator.target == 'entities' && separator.entities.length == 0)">{{'lang.generateAndDownload' | translate}}</button>
+                        [disabled]="loading || (separator.target === 'entities' && separator.entities.length === 0)">{{'lang.generateAndDownload' | translate}}</button>
                 </div>
                 <div class="table-head">
                 </div>
@@ -58,7 +58,7 @@
         </div>
     </mat-sidenav-content>
     <mat-sidenav #snav2 [fixedInViewport]="appService.getViewMode()" position='end'
-        [opened]="appService.getViewMode() || docBuffer == null ? false : true" [mode]="appService.getViewMode() ? 'over' : 'side'"
+        [opened]="appService.getViewMode() || docBuffer === null ? false : true" [mode]="appService.getViewMode() ? 'over' : 'side'"
         class="panel-right" style="overflow-x:hidden;" [ngStyle]="{'width': appService.getViewMode() ? '80%' : '30%'}"
         autoFocus="false">
         <div class="example-loading-shade" *ngIf="loading">

@@ -32,6 +32,7 @@ use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelFieldModel;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
+use Resource\Infrastructure\ResourceData;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
 use setasign\Fpdi\Tcpdf\Fpdi;
@@ -106,6 +107,7 @@ class FolderPrintController
         $withSeparators = !empty($body['withSeparator']);
 
         $unitsSummarySheet = [];
+
         if (!empty($body['summarySheet'])) {
             $unitsSummarySheet = $body['summarySheet'];
         } elseif (count($body['resources']) > 1) {
@@ -117,6 +119,7 @@ class FolderPrintController
         if (!ResController::hasRightByResId(['resId' => $resIds, 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
+
         foreach ($body['resources'] as $resource) {
             // Array containing all paths to the pdf files to merge for this resource
             $documentPaths = [];
@@ -149,6 +152,7 @@ class FolderPrintController
                     ],
                     'resId'  => $resource['resId']
                 ]);
+
                 if (empty($document)) {
                     return $response->withStatus(400)->withJson(['errors' => 'Document does not exist']);
                 }
@@ -290,6 +294,7 @@ class FolderPrintController
                         $path = FolderPrintController::getDocumentFilePath(
                             ['document' => $attachment, 'collId' => 'attachments_coll']
                         );
+
                         if (!empty($path['errors'])) {
                             LogsController::add([
                                 'isTech'    => true,
@@ -359,6 +364,7 @@ class FolderPrintController
                                     ]
                             ]
                         );
+
                         if (!empty($noteEntities)) {
                             foreach ($noteEntities as $noteEntity) {
                                 $attachment['entities_restriction'][] =
@@ -575,6 +581,7 @@ class FolderPrintController
             }
 
             $linkedAttachmentsPath = [];
+
             if (!empty($resource['linkedResourcesAttachments'])) {
                 if (is_array($resource['linkedResourcesAttachments'])) {
                     foreach ($resource['linkedResourcesAttachments'] as $attachment) {
@@ -734,9 +741,11 @@ class FolderPrintController
                 $controlResource = ResModel::getById(['resId' => $resource['resId'], 'select' => ['linked_resources']]);
                 $controlResource['linked_resources'] =
                     json_decode($controlResource['linked_resources'], true);
+
                 if (!is_array($resource['linkedResources'])) {
                     $resource['linkedResources'] = $controlResource['linked_resources'];
                 }
+
                 if (
                     !empty($resource['linkedResources']) &&
                     !ResController::hasRightByResId(
@@ -748,6 +757,7 @@ class FolderPrintController
                 ) {
                     return $response->withStatus(403)->withJson(['errors' => 'LinkedResources out of perimeter']);
                 }
+
                 foreach ($resource['linkedResources'] as $linkedResource) {
                     if (!Validator::intVal()->validate($linkedResource)) {
                         return $response->withStatus(400)->withJson(
@@ -756,6 +766,7 @@ class FolderPrintController
                             ]
                         );
                     }
+
                     if (!in_array($linkedResource, $controlResource['linked_resources'])) {
                         return $response->withStatus(400)->withJson(
                             [
@@ -777,6 +788,7 @@ class FolderPrintController
                             ],
                         'resId'  => $linkedResource
                     ]);
+
                     if (empty($document)) {
                         return $response->withStatus(400)->withJson(
                             [
@@ -804,6 +816,7 @@ class FolderPrintController
                             'collId'   => 'letterbox_coll'
                         ]
                     );
+
                     if (!empty($path['errors'])) {
                         LogsController::add([
                             'isTech'    => true,
@@ -847,8 +860,9 @@ class FolderPrintController
                         'resId'  => $resource['resId']
                     ]);
                     $resource['altIdentifier'] = $document['alt_identifier'] ?? 'MAARCH';
-                    $resource['subject']       = $document['subject'] ?? $resource['resId'];
+                    $resource['subject'] = $document['subject'] ?? $resource['resId'];
                 }
+
                 $filePathOnTmp = trim(
                     $tmpDir . TextFormatModel::formatFilename([
                             'filename'  => $resource['altIdentifier'] . '_' . $resource['subject'],
@@ -856,6 +870,7 @@ class FolderPrintController
                         ])
                 ) . '.pdf';
                 $filePathOnTmp = str_replace('//', '/', $filePathOnTmp);
+
                 foreach ($documentPaths as $key => $documentPath) {
                     $documentPaths[$key] = TextFormatModel::formatFilename([
                         'filename'  => $documentPath,
@@ -863,6 +878,7 @@ class FolderPrintController
                     ]);
                     $documentPaths[$key] = str_replace('//', '/', $documentPath);
                 }
+
                 if (file_exists($filePathOnTmp)) {
                     unlink($filePathOnTmp);
                 }
@@ -872,12 +888,31 @@ class FolderPrintController
 
                     $command = "pdfunite '" . implode("' '", $documentPaths) . "' '" . $filePathOnTmp . "'";
                     exec($command . ' 2>&1', $output, $return);
+
+                    if ($return != 0) {
+                        if (str_contains(implode("\n", $output), "Could not merge encrypted files")) {
+                            $protectedFiles = [];
+                            $resourceData = new ResourceData();
+
+                            foreach ($documentPaths as $path) {
+                                if (FolderPrintController::isProtected($path)) {
+                                    $altIdentifier = $resourceData->getAltIdentifierByFilename(basename($path));
+                                    if (!empty($altIdentifier)) {
+                                        $protectedFiles[] = $altIdentifier;
+                                    }
+                                }
+                            }
+                            $errorMessage = _ERROR_ENCRYPTED_FILE . implode(", ", $protectedFiles);
+                        } else {
+                            $errorMessage = 'Error pdfunite : ' . implode("\n", $output);
+                        }
+                        return $response->withStatus(500)->withJson(['errors' => $errorMessage]);
+                    }
                 } catch (Exception $e) {
                     return $response->withStatus(500)->withJson([
                         'errors' => '[FolderPrintController] Unexpected error : ' . $e->getMessage()
                     ]);
                 }
-
 
                 if (!file_exists($filePathOnTmp)) {
                     return $response->withStatus(500)->withJson(['errors' => 'Merge PDF file not created']);
@@ -900,9 +935,11 @@ class FolderPrintController
                 $folderPrintPaths[] = $filePathOnTmp;
             }
         }
+
         if (count($folderPrintPaths) == 0) {
             return $response->withStatus(400)->withJson(['errors' => 'No document to merge']);
         }
+
         if (count($folderPrintPaths) == 1) {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
 
@@ -924,9 +961,11 @@ class FolderPrintController
         if ($zip->open($filePathOnTmp, ZipArchive::CREATE) !== true) {
             return $response->withStatus(500)->withJson(['errors' => 'Merged ZIP file not created']);
         }
+
         foreach ($folderPrintPaths as $folderPrintPath) {
             $zip->addFile($folderPrintPath, basename($folderPrintPath));
         }
+
         $zip->close();
 
         if (!file_exists($filePathOnTmp)) {
@@ -969,6 +1008,7 @@ class FolderPrintController
                     'collId' => $args['collId']
                 ]
             );
+
             if (!empty($document['errors'])) {
                 return ['errors' => 'Conversion error : ' . $document['errors'], 'code' => 400];
             }
@@ -984,6 +1024,7 @@ class FolderPrintController
             'docserverId' => $document['docserver_id'],
             'select'      => ['path_template', 'docserver_type_id']
         ]);
+
         if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
             return ['errors' => 'Docserver does not exist', 'code' => 400];
         }
@@ -1005,12 +1046,14 @@ class FolderPrintController
                 'select' => ['fingerprint_mode']
             ]
         );
+
         $fingerprint = StoreController::getFingerPrint(
             [
                 'filePath' => $pathToDocument,
                 'mode'     => $docserverType['fingerprint_mode']
             ]
         );
+
         if ($document['fingerprint'] != $fingerprint) {
             return ['errors' => 'Fingerprints do not match', 'code' => 400];
         }
@@ -1054,6 +1097,7 @@ class FolderPrintController
         if (file_exists($libPath)) {
             require_once($libPath);
         }
+
         $pdf = new Fpdi('P', 'pt');
         $pdf->setPrintHeader(false);
         $pdf->AddPage();
@@ -1120,6 +1164,7 @@ class FolderPrintController
             ],
             'id'     => $acknowledgementReceipt['contact_id']
         ]);
+
         if ($acknowledgementReceipt['format'] == 'html') {
             $displayContact = $contact['firstname'] . ' ' . $contact['lastname'] . ' (' . $contact['email'] . ')';
         } else {
@@ -1145,6 +1190,7 @@ class FolderPrintController
         if (file_exists($libPath)) {
             require_once($libPath);
         }
+
         $pdf = new Fpdi('P', 'pt');
         $pdf->setPrintHeader(false);
         $pdf->AddPage();
@@ -1337,9 +1383,11 @@ class FolderPrintController
         $contentHtml = file_get_contents($args['pathHtml']);
 
         $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
+
         if (file_exists($libPath)) {
             require_once($libPath);
         }
+
         $pdf = new Fpdi('P', 'pt');
         $pdf->setPrintHeader(false);
         $pdf->AddPage();
@@ -1407,6 +1455,7 @@ class FolderPrintController
         if (file_exists($libPath)) {
             require_once($libPath);
         }
+
         $pdf = new Fpdi('P', 'pt');
         $pdf->setPrintHeader(false);
         $pdf->AddPage();
@@ -1655,7 +1704,6 @@ class FolderPrintController
             true
         );
 
-
         $tmpDir = CoreConfigModel::getTmpPath();
         $filePathOnTmp = $tmpDir . 'attachment_' . $attachment['res_id'] . '_SEPARATOR_' . $GLOBALS['id'] . '.pdf';
         $pdf->Output($filePathOnTmp, 'F');
@@ -1811,6 +1859,7 @@ class FolderPrintController
         if (!empty($resource['type_id'])) {
             $doctype = DoctypeModel::getById(['select' => ['description'], 'id' => $resource['type_id']]);
         }
+
         $resource['type_label'] = $doctype['description'] ?? '';
 
         $data = SummarySheetController::prepareData(['units' => $units, 'resourcesIds' => [$resId]]);
@@ -1826,6 +1875,7 @@ class FolderPrintController
         if (file_exists($libPath)) {
             require_once($libPath);
         }
+
         $pdf = new Fpdi('P', 'pt');
         $pdf->setPrintHeader(false);
 
@@ -1842,5 +1892,28 @@ class FolderPrintController
         $pdf->Output($filePathOnTmp, 'F');
 
         return $filePathOnTmp;
+    }
+
+    public static function isProtected(string $filePath): bool
+    {
+        if (!file_exists($filePath)) {
+            return false;
+        }
+
+        // Lire les premiers octets du fichier pour vérifier la présence d'encryption
+        $handle = fopen($filePath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        $content = fread($handle, filesize($filePath));
+        fclose($handle);
+
+        // Vérifie la présence de marqueurs d'encryption dans le PDF
+        return (
+            str_contains($content, '/Encrypt') ||
+            str_contains($content, '/Encryption') ||
+            str_contains($content, '/EFF')
+        );
     }
 }

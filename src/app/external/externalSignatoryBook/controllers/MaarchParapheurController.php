@@ -103,6 +103,8 @@ class MaarchParapheurController
     public static function sendDatas(array $aArgs): array
     {
         $attachmentToFreeze = [];
+        $encodedMainZipFile = '';
+        $workflow = [];
 
         $mainResource = ResModel::getOnView([
             'select' => [
@@ -475,7 +477,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if (
                             !$step['mainDocument'] && ($step['resId'] == $resId ||
@@ -570,8 +571,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
@@ -597,7 +598,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if ($step['resId'] == $aArgs['resIdMaster'] && $step['mainDocument']) {
                             $signaturePositions = null;
@@ -684,8 +684,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
@@ -740,6 +740,7 @@ class MaarchParapheurController
         }
 
         $workflowInfos = [];
+        $historyInfos = '';
         foreach ($workflow as $value) {
             if (!empty($value['externalInformations'])) {
                 $userInfos['firstname'] = $value['externalInformations']['firstname'];
@@ -760,6 +761,8 @@ class MaarchParapheurController
                 $userInfos['firstname'] = $curlResponse['response']['user']['firstname'];
                 $userInfos['lastname'] = $curlResponse['response']['user']['lastname'];
             }
+
+            $mode = '';
             if ($value['mode'] == 'note') {
                 $mode = _NOTE_USER;
             } elseif ($value['mode'] == 'visa') {
@@ -1040,10 +1043,10 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array
      */
-    public static function getState($aArgs): array
+    public static function getState(array $aArgs): array
     {
         $state['status'] = 'validated';
         $state['workflowInfo'] = [];
@@ -1076,7 +1079,12 @@ class MaarchParapheurController
             }
         }
 
-        $state['mode'] = $step['mode'];
+        if (isset($step)) {
+            $state['mode'] = $step['mode'];
+        } else {
+            $state['mode'] = null;
+        }
+
         return $state;
     }
 
@@ -1095,6 +1103,10 @@ class MaarchParapheurController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+
+        $userId = null;
+        $password = null;
+        $url = null;
 
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1166,6 +1178,10 @@ class MaarchParapheurController
                 "login"     => $body['login'],
                 "email"     => $userInfo['mail']
             ];
+
+            $userId = null;
+            $password = null;
+            $url = null;
 
             foreach ($loadedXml->signatoryBook as $value) {
                 if ($value->id == "maarchParapheur") {
@@ -1239,6 +1255,10 @@ class MaarchParapheurController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+
+        $userId = null;
+        $password = null;
+        $url = null;
 
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1485,6 +1505,10 @@ class MaarchParapheurController
                     "externalApplication" => 'maarchCourrier'
                 ];
 
+                $userId = null;
+                $password = null;
+                $url = null;
+
                 foreach ($loadedXml->signatoryBook as $value) {
                     if ($value->id == "maarchParapheur") {
                         $url = $value->url;
@@ -1677,11 +1701,11 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $args
+     * @param array $args
      * @return false|array
      * @throws Exception
      */
-    public static function userExists($args): bool|array
+    public static function userExists(array $args): bool|array
     {
         ValidatorModel::notEmpty($args, ['userId']);
         ValidatorModel::intVal($args, ['userId']);

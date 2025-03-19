@@ -1,10 +1,10 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ */
 
 /**
  * @brief Registered Number Range Model
@@ -13,12 +13,16 @@
 
 namespace RegisteredMail\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class RegisteredNumberRangeModel
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select']);
 
@@ -32,7 +36,10 @@ class RegisteredNumberRangeModel
         ]);
     }
 
-    public static function getById(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
@@ -52,7 +59,10 @@ class RegisteredNumberRangeModel
         return $range[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['type', 'rangeStart', 'rangeEnd', 'status']);
         ValidatorModel::stringType($args, ['type', 'status']);
@@ -77,7 +87,10 @@ class RegisteredNumberRangeModel
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -92,7 +105,10 @@ class RegisteredNumberRangeModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

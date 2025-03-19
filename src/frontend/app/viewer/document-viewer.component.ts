@@ -225,8 +225,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.headerService.base64 = null;
-
         if (this.downloadActions === undefined) {
             this.downloadActions = [];
         }

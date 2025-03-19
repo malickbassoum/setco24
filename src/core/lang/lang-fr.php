@@ -18,8 +18,8 @@ define('_ACTION_UPDATED', 'Action modifiée');
 define('_ADD_NOTIFICATIONS', 'Notification créée');
 define('_ALREADY_EXISTS', 'existe déjà');
 define('_AVIS_USER', 'Pour avis');
-define('_AVIS_USER_COPY', 'En copie (avis)');
-define('_AVIS_USER_INFO', 'Pour information (avis)');
+define('_AVIS_USER_COPY', 'En copie (avis)'); //unused
+define('_AVIS_USER_INFO', 'Pour information (avis)'); //unused
 define('_AVIS_NOTE_PREFIX', '[avis]');
 define('_BASKET_CREATION', 'Création bannette');
 define('_BASKET_GROUP_CREATION', 'Groupe ajouté pour bannette');
@@ -32,14 +32,14 @@ define('_BASKET_REDIRECTION_SUPPRESSION', 'Suppression redirection bannette');
 define('_REDIRECTED_TO', 'Redirigée à');
 define('_ASSIGNED_BY', 'Assignée par');
 define('_BASKETS_SORT_MODIFICATION', 'Modification ordre bannettes');
-define('_BY_DEFAULT', 'par défaut');
+define('_BY_DEFAULT', 'par défaut'); //unused
 define('_CONTACTS_GROUP_ADDED', 'Groupe de contacts ajouté');
 define('_CONTACTS_GROUP_UPDATED', 'Groupe de contacts modifié');
 define('_CONTACTS_GROUP_DELETED', 'Groupe de contacts supprimé');
 define('_CONTACTS_GROUP_LIST_ADDED', 'Ajout de contacts dans le groupe');
 define('_CONTACTS_GROUP_LIST_DELETED', 'Suppression de contacts dans le groupe');
 define('_DELETE_NOTIFICATIONS', 'Notification supprimée');
-define('_DEST_USER', 'Destinataire');
+define('_DEST_USER', 'Destinataire'); //unused
 define('_DOCSERVER_ADDED', 'Zone de stockage ajoutée');
 define('_DOCSERVER_UPDATED', 'Zone de stockage modifiée');
 define('_DOCSERVER_DELETED', 'Zone de stockage supprimée');
@@ -64,7 +64,7 @@ define('_ENTITY_MODIFICATION', 'Modification entité');
 define('_ENTITY_SUPPRESSION', 'Suppression entité');
 define('_ENTITY_ID_ALREADY_EXISTS', 'Cette entité existe déjà');
 define('_ID', 'Identifiant');
-define('_ID_TO_DISPLAY', 'chrono_number');
+define('_ID_TO_DISPLAY', 'chrono_number'); //unused
 define('_INVALID_CLAUSE', 'Clause non valide');
 define('_INVALID_REQUEST', 'Requête non valide');
 define('_LIST_TEMPLATE_CREATION', 'Création liste de diffusion');
@@ -542,3 +542,5 @@ define('_EXTERNAL_USER', "Utilisateur externe");
 define('_ERROR_ATTACHMENT_FILE_MISSING', "Le fichier joint est manquant");
 define('_ERROR_ATTACHMENT_WRONG_BASE64', "Erreur d'encodage du fichier joint");
 define('_ERROR_CONTACT_UNKNOW', "Contact inconnu");
+define('_ERROR_ENCRYPTED_FILE', 'Le dossier d\'impression contient des documents protégés: ');
+define('_EMPTY', "est vide");
