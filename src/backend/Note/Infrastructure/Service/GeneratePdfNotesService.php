@@ -41,7 +41,7 @@ class GeneratePdfNotesService implements GeneratePdfNotesServiceInterface
             $date = $date->format('d-m-Y H:i');
 
             $pdf->Cell(0, 20, "{$note->getCreator()->getFullName()} : $date", 1, 2, 'C');
-            $pdf->MultiCell(0, 20, $note['note_text'], 1, 'L');
+            $pdf->MultiCell(0, 20, $note->getNoteText(), 1, 'L');
             $pdf->SetY($pdf->GetY() + 40);
         }
         $fileContent = $pdf->Output('', 'S');
