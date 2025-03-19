@@ -77,7 +77,7 @@ class LadController
             return $response->withStatus(200)->withJson(['message' => 'Mercure LAD is not enabled']);
         }
 
-        if ($configuration['mwsLadPriority']) {
+        if (!empty($configuration['mwsLadPriority'])) {
             if (!Validator::notEmpty()->validate($body['filename'])) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body filename is empty']);
             }

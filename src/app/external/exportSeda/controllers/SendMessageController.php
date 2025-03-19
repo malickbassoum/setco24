@@ -42,7 +42,7 @@ class SendMessageController
     }
 
 
-    public static function generateMessageFile($aArgs = [], $isForSeda = false): string
+    public static function generateMessageFile(array $aArgs = [], bool $isForSeda = false): string
     {
         $messageObject = $aArgs['messageObject'];
         $type = $aArgs['type'];
@@ -74,7 +74,7 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    public static function generateSedaFile($aArgs = []): array
+    public static function generateSedaFile(array $aArgs = []): array
     {
         $tmpPath = CoreConfigModel::getTmpPath();
 
@@ -153,7 +153,7 @@ class SendMessageController
         return $arrayReturn;
     }
 
-    private static function generateZip($seda2Message, $tmpPath): string
+    private static function generateZip(stdClass $seda2Message, string $tmpPath): string
     {
         $zip = new ZipArchive();
         $filename = $tmpPath . $seda2Message->MessageIdentifier->value . ".zip";
@@ -178,7 +178,7 @@ class SendMessageController
         return $filename;
     }
 
-    private static function initMessage($messageObject)
+    private static function initMessage(stdClass $messageObject): stdClass
     {
         $date = new DateTime();
         $messageObject->Date = $date->format(DateTime::ATOM);
@@ -201,11 +201,13 @@ class SendMessageController
         return $messageObject;
     }
 
-    private static function getBinaryDataObject($filePath, $id): stdClass
+    private static function getBinaryDataObject(string $filePath, mixed $id): stdClass
     {
         $binaryDataObject = new stdClass();
 
         $pathInfo = pathinfo($filePath);
+        $filename = '';
+
         if ($filePath) {
             $filename = $pathInfo["basename"];
         }

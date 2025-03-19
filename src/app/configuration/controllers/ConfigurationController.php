@@ -363,13 +363,13 @@ class ConfigurationController
         } elseif ($args['privilege'] == 'admin_mercure') {
             if (!Validator::notEmpty()->arrayType()->validate($data)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body is empty or not an array']);
-            } elseif (!Validator::boolType()->validate($data['enabled'] ?? null)) {
+            } elseif (!Validator::boolType()->validate($data['enabledLad'] ?? null)) {
                 return $response->withStatus(400)->withJson(
-                    ['errors' => "Body enabled is not set or not a boolean"]
+                    ['errors' => "Body enabledLad is not set or not a boolean"]
                 );
             }
             $data = [
-                'enabled' => $data['enabled'],
+                'enabledLad' => $data['enabledLad'],
             ];
         } elseif ($args['privilege'] == 'admin_folders') {
             if (!Validator::notEmpty()->arrayType()->validate($data['listDisplay'])) {
