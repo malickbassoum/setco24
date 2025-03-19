@@ -166,7 +166,7 @@ export class SendmailAdministrationComponent implements OnInit {
         return (JSON.stringify(this.sendmailClone) === JSON.stringify(this.sendmail));
     }
 
-    cleanAuthInfo(): void {
+    cleanAuthInfo() {
         this.sendmail.passwordAlreadyExists = false;
 
         this.sendmail.user = '';

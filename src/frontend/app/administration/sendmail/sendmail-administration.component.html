@@ -56,13 +56,20 @@
                                             </mat-select>
                                         </mat-form-field>
                                     </div>
-                                    <div class="col-md-9">
+                                    <div class="col-md-5">
                                         <mat-form-field>
                                             <input
                                                 matInput
                                                 name="host"
                                                 [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
                                                 [(ngModel)]="sendmail.host" placeholder="{{'lang.host' | translate}}" required>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <mat-form-field>
+                                            <input matInput name="externalSmtpHostname"
+                                                   [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
+                                                   [(ngModel)]="sendmail.externalSmtpHostname" placeholder="{{'lang.externalSmtpHostname' | translate}}">
                                         </mat-form-field>
                                     </div>
                                     <div class="col-md-1">

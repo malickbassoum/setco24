@@ -672,6 +672,7 @@
     "exportDatas": "Exporter les données",
     "export_seda": "Export seda",
     "externalComponents": "Composants externes",
+    "externalSmtpHostname": "Relai SMTP (Smarthost)",
     "externalVisaWorkflow": "Circuit de visa Maarch Parapheur",
     "fastParapheurUserAlreadyLinked": "Cet email Fast Parapheur est déjà lié à un utilisateur Maarch Courrier",
     "maarchParapheurWorkflow": "Circuit de visa Maarch Parapheur",
