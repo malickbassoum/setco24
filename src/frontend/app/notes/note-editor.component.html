@@ -23,7 +23,7 @@
             matTooltipPosition="left" (click)="selectTemplate(template)">
             <span>{{template.template_label}}</span>
         </button>
-        <button mat-menu-item *ngIf="templatesNote.length == 0" disabled>
+        <button mat-menu-item *ngIf="templatesNote.length === 0" disabled>
             <span>{{'lang.noTemplate' | translate}}</span>
         </button>
     </mat-menu>
@@ -47,11 +47,11 @@
     </mat-menu>
 
     <button *ngIf="addMode" color="primary" matSuffix mat-icon-button title="{{'lang.add' | translate}}" (click)="addNote()"
-        [disabled]="content.trim() == '' || loading">
+        [disabled]="content.trim() === '' || loading">
         <mat-icon fontSet="far" fontIcon="fa-paper-plane fa-2x"></mat-icon>
     </button>
     <button *ngIf="upMode" color="primary" matSuffix mat-icon-button title="{{'lang.validate' | translate}}" (click)="updateNote()"
-        [disabled]="content.trim() == '' || loading">
+        [disabled]="content.trim() === '' || loading">
         <mat-icon fontSet="far" fontIcon="fa-paper-plane fa-2x"></mat-icon>
     </button>
 </mat-form-field>

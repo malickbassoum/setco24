@@ -37,7 +37,7 @@ class CoreControllerTest extends CourrierTestCase
 
     public function testGetLanguage()
     {
-        $availableLanguages = ['fr'];
+        $availableLanguages = ['fr', 'en'];
 
         foreach ($availableLanguages as $value) {
             $this->assertFileExists("src/core/lang/lang-{$value}.php");
@@ -46,8 +46,9 @@ class CoreControllerTest extends CourrierTestCase
         $language = CoreConfigModel::getLanguage();
         $this->assertNotEmpty($language);
         require_once("src/core/lang/lang-{$language}.php");
-        
-        $this->assertFileDoesNotExist("src/core/lang/lang-en.php");
+
+        $this->assertFileExists("src/core/lang/lang-fr.php");
+        $this->assertFileExists("src/core/lang/lang-en.php");
         $this->assertFileDoesNotExist("src/core/lang/lang-nl.php");
         $this->assertFileDoesNotExist("src/core/lang/lang-zh.php");
     }

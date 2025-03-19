@@ -25,51 +25,51 @@
         <mat-list-item disableRipple *ngFor="let diffusion of visaWorkflow.items;let i=index" cdkDrag
             class="columns workflow" [cdkDragDisabled]="!canManageUser()"
             [class.notDraggable]="!canManageUser()" [class.notEditable]="!adminMode"
-            [class.processed]="diffusion.process_date != null && diffusion.status === 'VAL'"
-            [class.interrupt]="(diffusion.process_date != null && diffusion.status !== 'VAL') || diffusion.status === 'END'">
+            [class.processed]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
+            [class.interrupt]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL') || diffusion.status === 'END'">
             <mat-icon *ngIf="(getCurrentVisaUserIndex() === i && !adminMode) && diffusion.status !== 'END'"
                 class="fa fa-chevron-right fa-2x" mat-list-icon color="accent">
             </mat-icon>
             <mat-icon class="fa fa-2x" [class.avatar]="!functions.empty(diffusion.picture)"
                 [class.fa-user]="functions.empty(diffusion.picture) && (diffusion.isValid || (diffusion.process_date === null && diffusion.delegatedBy === null))"
-                [class.fa-user-friends]="diffusion.process_date != null && diffusion.delegatedBy !== null"
+                [class.fa-user-friends]="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null"
                 [class.fa-user-slash]="!diffusion.isValid"
                 [title]="!diffusion.isValid ? ('lang.userNotValid' | translate) : ''" mat-list-icon color="primary"
                 [class.invalid]="!diffusion.hasPrivilege || !diffusion.isValid"
                 [style.background-image]="!functions.empty(diffusion.picture) ? 'url('+diffusion.picture+')' : ''"
                 style="position: relative;">
             </mat-icon>
-            <ng-container *ngIf="(!adminMode || diffusion.process_date != null) && diffusion.isValid">
+            <ng-container *ngIf="(!adminMode || !functions.empty(diffusion.process_date)) && diffusion.isValid">
                 <mat-icon mat-list-icon class="fa-2x fa"
                     [title]="'lang.' + (diffusion.status | lowercase) + 'Status' | translate"
-                    [class.fa-hourglass]="diffusion.process_date == null && diffusion.status !== 'END'"
-                    [class.fa-thumbs-up]="diffusion.process_date != null && diffusion.status === 'VAL'"
-                    [class.fa-thumbs-down]="diffusion.process_date != null && diffusion.status === 'REF'"
-                    [class.fa-hand-paper]="diffusion.process_date != null && diffusion.status === 'STOP'"
+                    [class.fa-hourglass]="functions.empty(diffusion.process_date) && diffusion.status !== 'END'"
+                    [class.fa-thumbs-up]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
+                    [class.fa-thumbs-down]="!functions.empty(diffusion.process_date) && diffusion.status === 'REF'"
+                    [class.fa-hand-paper]="!functions.empty(diffusion.process_date) && diffusion.status === 'STOP'"
                     [class.fa-times]="diffusion.status === 'END'"
-                    [class.valid]="diffusion.process_date != null && diffusion.status === 'VAL'"
-                    [class.invalid]="(diffusion.process_date != null && diffusion.status !== 'VAL') || diffusion.status === 'END'"
+                    [class.valid]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
+                    [class.invalid]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL') || diffusion.status === 'END'"
                     style="opacity:0.5;"></mat-icon>
             </ng-container>
             <div mat-line class="workflowLine">
                 <div class="workflowLineContainer">
                     <div class="workflowLineLabel" style="white-space: initial" [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid" [title]="diffusion.labelToDisplay">
                         {{diffusion.labelToDisplay}}
-                        <ng-container *ngIf="diffusion.process_date != null && diffusion.delegatedBy !== null">
+                        <ng-container *ngIf="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null">
                             <mat-icon mat-list-icon class="fas fa-exclamation-circle"
                                 [title]="('lang.insteadOf' | translate) + ' ' + diffusion.delegatedBy"
                                 style="opacity:0.5;font-size: 125%;height: 15px;color: red;cursor: help;"></mat-icon>
                         </ng-container>
                     </div>
-                    <div *ngIf="diffusion.process_date != null && diffusion.status === 'VAL'"
+                    <div *ngIf="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
                         class="workflowLineProcessDate" title='{{diffusion.process_date | fullDate}}' color="accent">
                         {{diffusion.requested_signature ? ('lang.signedUserDate' | translate) : ('lang.approvedUserDate' | translate)}} {{diffusion.process_date | timeAgo : 'full'}}
                     </div>
-                    <div *ngIf="diffusion.process_date != null && diffusion.status !== 'VAL'"
+                    <div *ngIf="!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL'"
                         class="workflowLineProcessDate" title='{{diffusion.process_date | fullDate}}' color="warn">
                         {{ diffusion.status === 'STOP' ? ('lang.interrupted' | translate) : ('lang.refused' | translate) }} {{diffusion.process_date | timeAgo : 'full'}}
                     </div>
-                    <div *ngIf="diffusion.process_date == null && this.getLastVisaUser()?.status === 'REF'"
+                    <div *ngIf="functions.empty(diffusion.process_date) && this.getLastVisaUser()?.status === 'REF'"
                         class="workflowLineProcessDate" title='{{this.getLastVisaUser()?.process_date | fullDate}}' color="warn">
                         {{ 'lang.interrupted' | translate }} {{ this.getLastVisaUser()?.process_date | timeAgo : 'full' }}
                     </div>

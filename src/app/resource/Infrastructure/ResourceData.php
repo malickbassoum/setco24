@@ -14,9 +14,11 @@
 
 namespace Resource\Infrastructure;
 
+use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
+use Exception;
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceRepositoryInterface;
 use Resource\controllers\ResController;
 use Resource\Domain\Docserver;
@@ -201,5 +203,64 @@ class ResourceData implements ResourceRepositoryInterface
     public function hasRightByResId(int $resId, int $userId): bool
     {
         return ResController::hasRightByResId(['resId' => [$resId], 'userId' => $userId]);
+    }
+
+    /**
+     * @param  string  $filename  Filename to search for in main resources and attachments
+     *
+     * @return  string|null Alt identifier associated with the filename, or null if not found
+     * @throws Exception
+     */
+    public function getAltIdentifierByFilename(string $filename): ?string
+    {
+        // Test for resource
+        $resource = ResModel::get([
+            'select' => ['alt_identifier'],
+            'where'  => ['filename = ?'],
+            'data'   => [$filename]
+        ]);
+
+        if (!empty($resource[0]['alt_identifier'])) {
+            return $resource[0]['alt_identifier'];
+        }
+
+        $adrResource = AdrModel::getDocuments([
+            'select' => ['res_id'],
+            'where'  => ['filename = ?'],
+            'data'   => [$filename]
+        ]);
+
+        if (!empty($adrResource[0]['res_id'])) {
+            $resource = ResModel::getById([
+                'resId'  => $adrResource[0]['res_id'],
+                'select' => ['alt_identifier']
+            ]);
+            return $resource['alt_identifier'];
+        }
+
+        // Test for attachment
+        $attachment = AttachmentModel::get([
+            'select' => ['identifier'],
+            'where'  => ['filename = ?'],
+            'data'   => [$filename]
+        ]);
+        if (!empty($attachment[0]['identifier'])) {
+            return $attachment[0]['identifier'];
+        }
+
+        $adrAttachment = AdrModel::getAttachments([
+            'select' => ['res_id'],
+            'where'  => ['filename = ?'],
+            'data'   => [$filename]
+        ]);
+        if (!empty($adrAttachment[0]['res_id'])) {
+            $attachment = AttachmentModel::getById([
+                'id'     => $adrAttachment[0]['res_id'],
+                'select' => ['identifier']
+            ]);
+            return $attachment['identifier'];
+        }
+
+        return null;
     }
 }

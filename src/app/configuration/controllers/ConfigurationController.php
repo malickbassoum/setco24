@@ -379,13 +379,13 @@ class ConfigurationController
         } elseif ($args['privilege'] == 'admin_mercure') {
             if (!Validator::notEmpty()->arrayType()->validate($data)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body is empty or not an array']);
-            } elseif (!Validator::boolType()->validate($data['enabled'] ?? null)) {
+            } elseif (!Validator::boolType()->validate($data['enabledLad'] ?? null)) {
                 return $response->withStatus(400)->withJson(
-                    ['errors' => "Body enabled is not set or not a boolean"]
+                    ['errors' => "Body enabledLad is not set or not a boolean"]
                 );
             }
             $data = [
-                'enabled' => $data['enabled'],
+                'enabledLad' => $data['enabledLad'],
             ];
         } elseif ($args['privilege'] == 'admin_folders') {
             if (!Validator::notEmpty()->arrayType()->validate($data['listDisplay'])) {
@@ -466,11 +466,13 @@ class ConfigurationController
             }
             $check = $check && Validator::stringType()->validate($args['secure']);
         } elseif ($args['type'] == 'microsoftOAuth') {
-            $check = Validator::stringType()->notEmpty()->validate($args['tenantId']);
+            $check = Validator::boolType()->validate($args['auth']);
             $check = $check && Validator::stringType()->notEmpty()->validate($args['from']);
-            $check = $check && Validator::stringType()->notEmpty()->validate($args['clientId']);
-            $check = $check && Validator::stringType()->notEmpty()->validate($args['clientSecret']);
-            $check = $check && Validator::boolType()->validate($args['auth']);
+            if ($args['auth']) {
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['tenantId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientSecret']);
+            }
         }
 
         if (!$check) {

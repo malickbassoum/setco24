@@ -1007,4 +1007,24 @@ class EmailController
 
         return ['success' => 'success'];
     }
+
+    /**
+     * @return string|null
+     * @throws Exception
+     */
+    public static function getHostname(): ?string
+    {
+        $hostname = null;
+        $maarchUrl = CoreConfigModel::getApplicationUrl();
+        if (!empty($maarchUrl)) {
+            $hostname = parse_url($maarchUrl, PHP_URL_HOST);
+        }
+
+        $fileConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        if (!empty($fileConfig['config']['externalSmtpHostname'])) {
+            $hostname = $fileConfig['config']['externalSmtpHostname'];
+        }
+
+        return $hostname;
+    }
 }
