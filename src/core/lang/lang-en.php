@@ -514,8 +514,6 @@ define(
 );
 define('_DB_UPDATED_WITH_FILE', 'Database updated with the file');
 define('_APP_UPDATED_TO_TAG', 'Application updated to tag');
-define('_SHIPPING_ATTACH_DEPOSIT_PROOF', 'Maileva deposit proof');
-define('_SHIPPING_ATTACH_ACKNOWLEDGEMENT_OF_RECEIPT', 'Maileva acknowledgement');
 define('_OK_', "Active");
 define('_SPD_', "Suspended");
 define('_ABS_', "Absent");

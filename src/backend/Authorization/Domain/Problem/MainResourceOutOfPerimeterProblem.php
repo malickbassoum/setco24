@@ -20,6 +20,6 @@ class MainResourceOutOfPerimeterProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Document out of perimeter", 403);
+        parent::__construct(_DOCUMENT_OUT_PERIMETER, 403);
     }
 }
