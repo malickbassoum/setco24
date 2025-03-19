@@ -21,17 +21,17 @@
         </div>
         <mat-sidenav-container *ngIf="shippings.length > 0" autosize style="height:100%;">
             <mat-sidenav-content style="background: white;">
+                <div style="margin-left: 15px;">
+                    {{'lang.makeActionOn' | translate}}
+                    <b *ngIf="data.resIds.length === 0" color="primary"
+                        class="highlight">{{'lang.currentIndexingMail' | translate}}</b>
+                    <b *ngIf="data.resIds.length === 1" color="primary"
+                        class="highlight">{{data.resource.chrono}}</b>
+                    <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{data.resIds.length}}
+                        {{'lang.elements' | translate}}</b> ?
+                </div>
                 <div class="row" style="margin: 0;">
-                    <div class="col-md-12">
-                        {{'lang.makeActionOn' | translate}}
-                        <b *ngIf="data.resIds.length === 0" color="primary"
-                            class="highlight">{{'lang.currentIndexingMail' | translate}}</b>
-                        <b *ngIf="data.resIds.length === 1" color="primary"
-                            class="highlight">{{data.resource.chrono}}</b>
-                        <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{data.resIds.length}}
-                            {{'lang.elements' | translate}}</b> ?
-                    </div>
-                    <div *ngIf="data.resIds.length > 0" style="padding:10px;display: flex;flex-direction: column;">
+                    <div *ngIf="data.resIds.length === 1" class="checkbox-integration">
                         <mat-checkbox color="primary" *ngFor="let inteKey of integrationsInfo | keyvalue"
                             (click)="toggleIntegration(inteKey.key)"
                             [checked]="data.resource.integrations[inteKey.key]">{{'lang.' + inteKey.key + '_doc' | translate}}
@@ -48,27 +48,22 @@
                         </mat-form-field>
                     </div>
                     <div class="col-md-12" *ngIf="attachList.length > 0">
-                        <div>
-                            <div class="alert-message alert-message-info mailList" role="alert">
-                                <b>{{attachList.length}}</b> {{'lang.shippingReadyToSend' | translate}}
-                            </div>
-                        </div>
+                        <app-maarch-message [mode]="'info'" role="alert" [content]="'<b>' + attachList.length + '</b> ' + ('lang.shippingReadyToSend' | translate)">
+                        </app-maarch-message>
                     </div>
-                    <div class="col-md-12" *ngIf="mailsNotSend.length > 0">
-                        <div>
-                            <div class="alert-message alert-message-danger mailList" role="alert">
-                                <p>
-                                    <b>{{mailsNotSend.length}}</b> {{'lang.shippingNotEligible' | translate}} :
-                                </p>
-                                <ul>
-                                    <li *ngFor="let mail of mailsNotSend">
-                                        <b>{{mail.chrono}}</b> : {{'lang.' + mail.reason | translate}}
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                    <div class="col-md-12 mailsNotSend" *ngIf="mailsNotSend.length > 0">
+                        <app-maarch-message [mode]="'danger'" role="alert">
+                            <p>
+                                <b>{{ mailsNotSend.length }}</b> {{ 'lang.shippingNotEligible' | translate }} :
+                            </p>
+                            <ul>
+                                <li *ngFor="let mail of mailsNotSend">
+                                    <b>{{ mail.chrono}}</b> : {{ 'lang.' + mail.reason | translate }}
+                                </li>
+                            </ul>
+                        </app-maarch-message>
                     </div>
-                    <div *ngIf="currentShipping !== null" class="col-md-12">
+                    <div *ngIf="currentShipping !== null" class="col-md-12" style="margin-left: -10px;">
                         <div class="formType" style="flex-direction: column;">
                             <div class="formType-title">
                                 {{'lang.pricesInformations' | translate}}
@@ -114,11 +109,11 @@
                         </div>
                     </div>
                     <div class="col-md-12" *ngIf="currentShipping !== null">
-                        <div>
-                            <div class="alert-message alert-message-info mailList" role="alert">
-                                {{'lang.shippingDepositProofInformations' | translate}}
-                            </div>
-                        </div>
+                        <app-maarch-message
+                            role="alert"
+                            [mode]="'info'"
+                            [content]="'lang.shippingDepositProofInformations' | translate">
+                        </app-maarch-message>
                     </div>
                     <div class="col-md-12">
                         <app-note-editor #noteEditor [resIds]="data.resIds"></app-note-editor>
@@ -132,20 +127,26 @@
                     </div>
                 </div>
             </mat-sidenav-content>
-            <mat-sidenav mode="side" fixedTopGap="56" position='end' [opened]="attachList.length > 0"
-                style="width: 50%;">
-                <div class="pjList">
-                    <img *ngFor="let attach of attachList" title="{{attach.chrono}} : {{attach.title}}"
-                        [src]="'../rest/' + (attach.type === 'attachment' ? 'attachments' : 'resources') + '/' + attach.res_id + '/thumbnail' | secureUrl | async" />
-                </div>
-            </mat-sidenav>
         </mat-sidenav-container>
     </div>
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
-        <button mat-raised-button mat-button color="primary"
+        <button
+            mat-raised-button
+            mat-button
+            color="primary"
+            id="validate"
             [disabled]="loading || !isValid()"
-            (click)="onSubmit()">{{'lang.validate' | translate}}</button>
-        <button mat-raised-button mat-button [disabled]="loading" [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+            (click)="onSubmit()">
+            {{'lang.validate' | translate}}
+        </button>
+        <button
+            mat-raised-button
+            mat-button
+            id="cancel"
+            [disabled]="loading"
+            [mat-dialog-close]="">
+            {{'lang.cancel' | translate}}
+        </button>
     </div>
 </div>

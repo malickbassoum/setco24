@@ -17,9 +17,8 @@ export class SendShippingActionComponent implements OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
 
-    loading: boolean = false;
-
-    shippings: any[] = [{
+    shippings: ShippingConfigInterface[] = [{
+        id: null,
         label: '',
         description: '',
         options: {
@@ -33,21 +32,27 @@ export class SendShippingActionComponent implements OnInit {
         },
     }];
 
-    currentShipping: any = null;
+    currentShipping: ShippingConfigInterface = null;
 
     entitiesList: string[] = [];
-    attachList: any[] = [];
+    attachList: AttachListInterface[] = [];
 
-    mailsNotSend: any[] = [];
+    mailsNotSend: {
+        resId: number,
+        chrono: string,
+        reason: string
+    }[] = [];
 
-    integrationsInfo: any = {
+    integrationsInfo: { inShipping: { icon: string } } = {
         inShipping: {
             icon: 'fas fa-shipping-fast'
         }
     };
-    fatalError: any = '';
-    invalidEntityAddress: boolean = false;
 
+    fatalError: { reason: string } = null;
+
+    loading: boolean = false;
+    invalidEntityAddress: boolean = false;
     canGoToNextRes: boolean = false;
     showToggle: boolean = false;
     inLocalStorage: boolean = false;
@@ -62,15 +67,15 @@ export class SendShippingActionComponent implements OnInit {
         private sessionStorage: SessionStorageService
     ) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         this.loading = true;
         this.showToggle = this.data.additionalInfo.showToggle;
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
-        this.checkShipping();
+        await this.checkShipping();
     }
 
-    onSubmit() {
+    onSubmit(): void {
         this.loading = true;
         if (this.data.resIds.length > 0) {
             this.sessionStorage.checkSessionStorage(this.inLocalStorage, this.canGoToNextRes, this.data);
@@ -78,33 +83,40 @@ export class SendShippingActionComponent implements OnInit {
         }
     }
 
-    checkShipping() {
-        this.http.post(`../rest/resourcesList/users/${this.data.userId}/groups/${this.data.groupId}/baskets/${this.data.basketId}/actions/${this.data.action.id}/checkShippings`, { resources: this.data.resIds }).pipe(
-            tap((data: any) => {
-                if (!this.functions.empty(data.fatalError)) {
-                    this.fatalError = data;
-                    this.shippings = [];
-                } else {
-                    this.shippings = data.shippingTemplates;
-                    this.mailsNotSend = data.canNotSend;
-                    this.entitiesList = data.entities;
-                    this.attachList = data.resources;
-                    this.invalidEntityAddress = data.invalidEntityAddress;
-                }
-            }),
-            finalize(() => this.loading = false),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                this.dialogRef.close();
-                return of(false);
-            })
-        ).subscribe();
+    checkShipping(): Promise<boolean> {
+        this.loading = true;
+        return new Promise((resolve) => {
+            this.http.post(`../rest/resourcesList/users/${this.data.userId}/groups/${this.data.groupId}/baskets/${this.data.basketId}/actions/${this.data.action.id}/checkShippings`, { resources: this.data.resIds }).pipe(
+                tap((data: any) => {
+                    if (!this.functions.empty(data.fatalError)) {
+                        this.fatalError = data;
+                        this.shippings = [];
+                    } else {
+                        this.shippings = data.shippingTemplates;
+                        this.mailsNotSend = data.canNotSend;
+                        this.entitiesList = data.entities;
+                        this.attachList = data.resources;
+                        this.invalidEntityAddress = data.invalidEntityAddress;
+                    }
+                }),
+                finalize(() => {
+                    this.loading = false;
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    this.dialogRef.close();
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        })
     }
 
-    executeAction() {
-        let realResSelected: string[] = this.attachList.filter(attach => attach.type === 'attachment').map((e: any) => e.res_id_master);
+    executeAction(): void {
+        let realResSelected: number[] = this.attachList.filter((attach: AttachListInterface) => attach.type === 'attachment').map((e: AttachListInterface) => e.res_id_master);
 
-        realResSelected = realResSelected.concat(this.attachList.filter(attach => attach.type === 'mail').map((e: any) => e.res_id));
+        realResSelected = realResSelected.concat(this.attachList.filter((attach: AttachListInterface) => attach.type === 'mail').map((e: AttachListInterface) => e.res_id));
 
         this.http.put(this.data.processActionRoute, { resources: realResSelected, data: { shippingTemplateId: this.currentShipping.id }, note: this.noteEditor.getNote() }).pipe(
             tap((data: any) => {
@@ -122,12 +134,12 @@ export class SendShippingActionComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleIntegration(integrationId: string) {
+    toggleIntegration(integrationId: string): void {
         this.http.put('../rest/resourcesList/integrations', { resources: this.data.resIds, integrations: { [integrationId]: !this.data.resource.integrations[integrationId] } }).pipe(
-            tap(() => {
+            tap(async () => {
                 this.data.resource.integrations[integrationId] = !this.data.resource.integrations[integrationId];
                 this.currentShipping = null;
-                this.checkShipping();
+                await this.checkShipping();
             }),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
@@ -136,11 +148,40 @@ export class SendShippingActionComponent implements OnInit {
         ).subscribe();
     }
 
-    isValid() {
-        if (['digital_registered_mail', 'digital_registered_mail'].indexOf(this.currentShipping?.options?.sendMode) > -1) {
-            return this.currentShipping !== null && this.attachList.length > 0  && this.attachList.length > this.mailsNotSend.length && !this.invalidEntityAddress;
-        } else {
-            return this.currentShipping !== null && this.attachList.length > 0 && this.attachList.length > this.mailsNotSend.length;
+    isValid(): boolean {
+        if (this.functions.empty(this.currentShipping)) {
+            return false;
         }
+
+        const isValidAttachList: boolean = this.attachList.length > 0 && this.attachList.length > this.mailsNotSend.length;
+        const sendMode: string = this.currentShipping?.options?.sendMode ?? '';
+        const requiresValidAddress: boolean = ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(sendMode) > -1;
+
+        return requiresValidAddress ? isValidAttachList && !this.invalidEntityAddress : isValidAttachList;
     }
+}
+
+export interface ShippingConfigInterface {
+    id: number,
+    label: string;
+    description: string;
+    options: {
+        shapingOptions: string[];
+        sendMode: string;
+    };
+    fee: number;
+    account: {
+        id: string;
+        password: string;
+    };
+}
+
+export interface AttachListInterface {
+    res_id: number;
+    res_id_master: number;
+    chrono: string;
+    title: string;
+    type: string;
+    docserver_id: string;
+    integrations: object;
 }
