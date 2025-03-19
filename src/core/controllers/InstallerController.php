@@ -51,6 +51,10 @@ class InstallerController
         $output = explode(':', $output[0]);
         $unoconv = !empty($output[1]);
 
+        exec('whereis libreoffice', $output, $return);
+        $output = explode(':', $output[0]);
+        $libreoffice = !empty($output[1]);
+
         exec('whereis wkhtmltopdf', $outputWk, $returnWk);
         $outputWk = explode(':', $outputWk[0]);
         $wkhtmlToPdf = !empty($outputWk[1]);
@@ -84,6 +88,7 @@ class InstallerController
             'phpVersion'      => $phpVersion,
             'phpVersionValid' => $phpVersionValid,
             'unoconv'         => $unoconv,
+            'libreoffice'     => $libreoffice,
             'wkhtmlToPdf'     => $wkhtmlToPdf,
             'netcatOrNmap'    => $netcatOrNmap,
             'pdoPgsql'        => $pdoPgsql,

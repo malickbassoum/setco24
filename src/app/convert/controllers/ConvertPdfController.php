@@ -21,6 +21,7 @@ use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
@@ -96,7 +97,14 @@ class ConvertPdfController
             }
 
             ConvertPdfController::addBom($aArgs['fullFilename']);
-            $command = "timeout 30 unoconv -f pdf " . escapeshellarg($aArgs['fullFilename']);
+            $isLegacyConversionEnable = (new Environment())->isLegacyConversionEnabled();
+
+            if ($isLegacyConversionEnable) {
+                $command = "timeout 30 unoconv -f pdf " . escapeshellarg($aArgs['fullFilename']);
+            } else {
+                //The soffice command is LibreOffice, trust.
+                $command = "soffice --headless --convert-to pdf " . escapeshellarg($aArgs['fullFilename']);
+            }
 
             exec('export HOME=' . $tmpPath . ' && ' . $command . ' 2>&1', $output, $return);
         }
