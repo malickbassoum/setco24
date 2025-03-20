@@ -3,6 +3,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from './header.service';
 import { FunctionsService } from './functions.service';
 import { PluginManagerService } from "@service/plugin-manager.service";
+import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, lastValueFrom, map, of } from 'rxjs';
 
 interface Menu {
     'id': string; // identifier
@@ -676,10 +678,11 @@ export class PrivilegeService {
         public translate: TranslateService,
         public headerService: HeaderService,
         public functions: FunctionsService,
-        private pluginManagerService: PluginManagerService
+        private pluginManagerService: PluginManagerService,
+        public http: HttpClient
     ) { }
 
-    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard') {
+    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard', groups: any[]): Promise<any[]> {
 
         let priv: any[] = [];
 
@@ -687,9 +690,9 @@ export class PrivilegeService {
         priv = priv.concat(this.administrations.map(elem => elem.id));
         priv = priv.concat(this.menus.map(elem => elem.id));
 
-        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode).indexOf(elem) === -1);
+        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode, true).indexOf(elem) === -1);
 
-        return priv;
+        return this.getxEcludePrivilegePlugin(priv, groups).then(privileges => privileges);
     }
 
     getAdminMenu(ids: string[] = null) {
@@ -822,7 +825,7 @@ export class PrivilegeService {
                 'groups': indexingGroups
             };
             this.shortcuts.push(indexingShortcut);
-        }
+        }        
     }
 
     getAdministrations(ids: string[] = null): Array<Administration> {
@@ -859,7 +862,7 @@ export class PrivilegeService {
         return privileges.filter((privilegeId) => this.getExcludePrivilege(true,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
-    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string) {
+    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string, initAllPrivileges: boolean = false) {
         let excludePriv = [];
 
         if (!getLockedPrivilege) {
@@ -868,11 +871,40 @@ export class PrivilegeService {
         if (authMode !== 'standard') {
             excludePriv.push('admin_password_rules');
         }
-        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime')) {
+        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime') && !initAllPrivileges) {
             excludePriv.push('ragtime_plugin');
         }
         return excludePriv;
     }
+
+    private async getxEcludePrivilegePlugin(priv: any[], groups: any[]): Promise<any[]> {
+        return new Promise(resolve => {
+            (async () => { 
+                const idGroups = groups.map(group => group.id);
+                console.debug('idGroups', idGroups);
+
+                const requestsPrivileges = idGroups.map(id =>
+                    this.http.get(`../rest/groups/${id}/details`).pipe(
+                        map((data: any) => data.group?.privileges ?? []),
+                        catchError(() => of([]))
+                    )
+                );
+
+                if (idGroups.length > 0) {
+                    const results: any[] = await lastValueFrom(forkJoin(requestsPrivileges));
+                    const privilegesGroups = [...new Set(results.reduce((acc, val) => acc.concat(val), []))];
+    
+                    if (!privilegesGroups.includes('ragtime_plugin')) {
+                        priv = priv.filter(item => item !== 'ragtime_plugin');
+                    }
+                } else {
+                    // No group No plugin
+                    priv = priv.filter(item => item !== 'ragtime_plugin');
+                }
+                resolve(priv);
+            })();
+        });
+    }    
 
     private getActivePrivileges(): Privilege[] {
         return this.privileges.filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1);
