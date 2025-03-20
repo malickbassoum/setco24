@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Group;
 
-use MaarchCourrier\SignatureBook\Application\Group\GetUsersFromGroup;
 use MaarchCourrier\SignatureBook\Application\Group\GetUsersFromGroupInSignatoryBook;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurGroupService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
@@ -22,7 +21,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 class GetUsersFromGroupFactory
 {
     /**
-     * @return GetUsersFromGroup
+     * @return GetUsersFromGroupInSignatoryBook
      */
     public function create(): GetUsersFromGroupInSignatoryBook
     {
@@ -31,4 +30,4 @@ class GetUsersFromGroupFactory
             new SignatureServiceJsonConfigLoader(),
         );
     }
-} 
+}

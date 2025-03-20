@@ -9,6 +9,7 @@ use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterfa
 use MaarchCourrier\SignatureBook\Domain\Problem\GroupExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\UserInfoRetrievalFailedProblem;
+
 class GetUsersFromGroupInSignatoryBook
 {
     /**
@@ -39,9 +40,9 @@ class GetUsersFromGroupInSignatoryBook
         if (empty($groupExternalId['internalParapheur'])) {
             throw new GroupExternalIdNotFoundProblem();
         }
-        
+
         $this->signatureBookGroupService->setConfig($signatureBook);
-        
+
         $users = $this->signatureBookGroupService->getUsersFromGroup($group);
         if ($users === false) {
             throw new UserInfoRetrievalFailedProblem();
@@ -49,4 +50,4 @@ class GetUsersFromGroupInSignatoryBook
 
         return $users;
     }
-} 
+}
