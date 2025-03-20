@@ -30,4 +30,4 @@ class GetUsersFromGroupFactory
             new SignatureServiceJsonConfigLoader(),
         );
     }
-}
+}   
