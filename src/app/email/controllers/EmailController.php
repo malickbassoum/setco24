@@ -167,7 +167,7 @@ class EmailController
                         'limit'   => 1
                     ]);
 
-                    $infoError = "PhpMailerServiceAdapter - Could not send email : {$history[0]['info']}";
+                    $infoError = "Could not send email : {$history[0]['info']}";
                     $logger->error($infoError);
                     $isSent = ['errors' => $infoError];
                 }

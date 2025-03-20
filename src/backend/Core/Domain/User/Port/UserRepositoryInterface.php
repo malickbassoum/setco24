@@ -29,4 +29,6 @@ interface UserRepositoryInterface
     public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void;
 
     public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void;
+
+    public function getSuperAdmin(): UserInterface;
 }

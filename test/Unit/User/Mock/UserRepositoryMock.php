@@ -153,4 +153,19 @@ class UserRepositoryMock implements UserRepositoryInterface
     {
         $this->signatorySubstituteRemoved = true;
     }
+
+    public function getSuperAdmin(): UserInterface
+    {
+        return User::createFromArray([
+            'id'                    => 1,
+            'user_id'               => 'superadmin',
+            'firstName'             => 'Super',
+            'lastName'              => 'Admin',
+            'mail'                  => 'test@test.com',
+            'phone'                 => '0712345678',
+            'external_id'           => '[]',
+            'signature_substitutes' => '[]',
+            'mode'                  => UserMode::INVISIBLE_ROOT
+        ]);
+    }
 }
