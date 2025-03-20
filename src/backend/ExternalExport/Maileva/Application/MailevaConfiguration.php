@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Fetch Maileva Configuration class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\ExternalExport\Maileva\Application;
+
+use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
+use MaarchCourrier\ExternalExport\Maileva\Domain\MailevaPrivilege;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
+
+class MailevaConfiguration
+{
+    public function __construct(
+        public ConfigurationRepositoryInterface $configurationRepository,
+    ) {
+    }
+
+    /**
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaIsDisabledProblem
+     */
+    public function fetch(): array
+    {
+        $mailevaConfig = ['enabled' => false];
+
+        $configuration = $this->configurationRepository->getByPrivilege(new MailevaPrivilege());
+
+        if ($configuration == null) {
+            throw new MailevaConfigNotFoundProblem();
+        }
+
+        $configuration = $configuration->getValue();
+
+        if (!$configuration['enabled']) {
+            throw new MailevaIsDisabledProblem();
+        }
+
+        $mailevaConfig['enabled'] = $configuration['enabled'];
+        $mailevaConfig['connectionUri'] = rtrim($configuration['authUri'], '/');
+        $mailevaConfig['uri'] = rtrim($configuration['uri'], '/');
+
+        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.maileva.com') {
+            $mailevaConfig['clientId'] = 'MAARCH';
+            $mailevaConfig['clientSecret'] = '2GjUnmwE7e6U9WKovvAOUPA3WCJ1DaGi';
+        }
+        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.sandbox.maileva.net') {
+            $mailevaConfig['clientId'] = 'MAARCH-sandbox';
+            $mailevaConfig['clientSecret'] = 'mWHPb3KDMvgHtuDJYCMgadxzi9i2PzDh';
+        }
+
+        return $mailevaConfig;
+    }
+}

@@ -2930,5 +2930,6 @@
     "langVarSuccessfullyGenerated": "Language variable(s) generated successfully",
     "openTranslation": "Access the translation of the language variable",
     "documentVersions": "Document versions",
-    "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved"
+    "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved",
+    "missingMailevaTemplate": "Maileva sending model not found"
 }

@@ -69,4 +69,11 @@ interface AttachmentRepositoryInterface
      * @return AttachmentInterface|null
      */
     public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface;
+
+    /**
+     * @param MainResourceInterface $mainResource
+     *
+     * @return AttachmentInterface[]
+     */
+    public function getAttachmentsForMaileva(MainResourceInterface $mainResource): array;
 }

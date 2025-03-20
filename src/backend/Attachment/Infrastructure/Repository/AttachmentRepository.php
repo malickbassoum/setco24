@@ -412,4 +412,27 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         return $this->mapAttachment($data, $attachmentTypes);
     }
+
+    /**
+     * @throws Exception
+     *
+     * @return AttachmentInterface[]
+     */
+    public function getAttachmentsForMaileva(MainResourceInterface $mainResource): array
+    {
+        $attachments = [];
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $data = AttachmentModel::get([
+            'select' => ['*'],
+            'where'  => ['res_id_master = ?', 'in_send_attach = ?', 'status not in (?)', 'attachment_type not in (?)'],
+            'data'   => [$mainResource->getResId(), true, ['OBS', 'DEL', 'TMP', 'FRZ'], ['signed_response']]
+        ]);
+
+        foreach ($data as $attachment) {
+            $attachments[] = $this->mapAttachment($attachment, $attachmentTypes, $mainResource);
+        }
+
+        return $attachments;
+    }
 }

@@ -21,6 +21,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
      * @var AttachmentInterface[]
      */
     public array $attachmentsInSignatureBook = [];
+    public array $attachmentsInMaileva = [];
     /**
      * @var AttachmentInterface[]
      */
@@ -154,5 +155,10 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
             return null;
         }
         return $this->attachment;
+    }
+
+    public function getAttachmentsForMaileva(MainResourceInterface $mainResource): array
+    {
+        return $this->attachmentsInMaileva;
     }
 }

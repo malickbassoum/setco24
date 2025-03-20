@@ -2937,5 +2937,6 @@
     "standardAuth": "Standard",
     "microsoftoAuth": "Microsoft (OAuth)",
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
-    "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées"
+    "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées",
+    "missingMailevaTemplate": "Le modèle d'envoi Maileva n'existe pas"
 }

@@ -182,6 +182,14 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     }
 
     /**
+     * @return bool
+     */
+    public function isInMaileva(): bool
+    {
+        return $this->integration->isInMaileva();
+    }
+
+    /**
      * @return int|null
      */
     public function getExternalDocumentId(): ?int
