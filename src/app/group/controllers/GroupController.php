@@ -260,7 +260,7 @@ class GroupController
         }
         $env = new Environment();
         $externalId = json_decode($group['external_id'], true);
-      
+
         if ($env->isNewInternalParapheurEnabled()) {
             $groupToDelete = (new Group())
                 ->setExternalId($externalId);
@@ -275,7 +275,9 @@ class GroupController
                 if (!empty($users)) {
                     foreach ($users as $user) {
                         if ($user['email'] === $config['signatureBook']['userIdParapheurWS']) {
-                            return $response->withStatus(400)->withJson(['errors' => 'Cannot delete group containing webservice maarch parapheur user']);
+                            return $response->withStatus(400)->withJson([
+                                'errors' => 'Cannot delete group containing webservice maarch parapheur user'
+                            ]);
                         }
                     }
                 }
