@@ -67,9 +67,12 @@
                                     </div>
                                     <div class="col-md-4">
                                         <mat-form-field>
-                                            <input matInput name="smarthost"
-                                                   [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
-                                                   [(ngModel)]="sendmail.smarthost" placeholder="{{'lang.smarthost' | translate}}">
+                                            <input
+                                                matInput
+                                                name="smarthost"
+                                                [disabled]="['smtp', 'mail'].indexOf(sendmail.type) === -1"
+                                                [(ngModel)]="sendmail.smarthost"
+                                                [placeholder]="'lang.smarthost' | translate">
                                         </mat-form-field>
                                     </div>
                                     <div class="col-md-1">
