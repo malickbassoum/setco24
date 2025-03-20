@@ -27,6 +27,7 @@ export class SendmailAdministrationComponent implements OnInit {
     sendmail: SendMailConfigInterface = {
         type: 'smtp',
         host: '',
+        smarthost: '',
         auth: true,
         user: '',
         password: '',
@@ -80,6 +81,7 @@ export class SendmailAdministrationComponent implements OnInit {
     sendmailClone: SendMailConfigInterface = {
         type: 'smtp',
         host: '',
+        smarthost: '',
         auth: false,
         user: '',
         password: '',
@@ -197,6 +199,7 @@ export class SendmailAdministrationComponent implements OnInit {
             delete this.sendmail.user;
             delete this.sendmail.charset;
             delete this.sendmail.host;
+            delete this.sendmail.smarthost;
             delete this.sendmail.port;
             delete this.sendmail.secure;
             delete this.sendmail.password;
@@ -210,6 +213,7 @@ export class SendmailAdministrationComponent implements OnInit {
 export interface SendMailConfigInterface {
     type: string;
     host: string;
+    smarthost: string;
     auth: boolean;
     user: string;
     password?: string;
