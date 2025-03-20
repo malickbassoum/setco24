@@ -30,4 +30,12 @@ class ConvertPdfService implements ConvertPdfServiceInterface
     {
         return ConvertPdfController::canConvert(['extension' => $extension]);
     }
+
+    /**
+     * @throws Exception
+     */
+    public function getAttachmentPdfById(int $id): array
+    {
+        return ConvertPdfController::getConvertedPdfById(['resId' => $id, 'collId' => 'attachments_coll']);
+    }
 }

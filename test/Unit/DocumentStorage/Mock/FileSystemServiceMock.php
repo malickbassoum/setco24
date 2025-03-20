@@ -23,6 +23,7 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     public bool $doesFolderExist = true;
     public bool $doesFileExist = true;
     public bool $isFileContentSuccessful = true;
+    public string $fingerPrint = '';
 
 
     public function getFileMimeTypeByContent(string $fileContent): false|string
@@ -46,5 +47,10 @@ class FileSystemServiceMock implements FileSystemServiceInterface
             return "something in a file";
         }
         return false;
+    }
+
+    public function getFingerPrint(string $filePath, string $mode = ''): string
+    {
+        return $this->fingerPrint;
     }
 }
