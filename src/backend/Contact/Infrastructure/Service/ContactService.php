@@ -18,7 +18,6 @@ use Contact\controllers\ContactController;
 use Exception;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
-use MaarchCourrier\Core\Domain\Contact\Problem\PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 class ContactService implements ContactServiceInterface
