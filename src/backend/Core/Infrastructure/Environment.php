@@ -102,4 +102,11 @@ class Environment implements EnvironmentInterface
 
         return $loggingMethodId;
     }
+
+    public function isLegacyConversionEnabled(): bool
+    {
+        $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $config = $file['config'];
+        return $config['isLegacyConversionEnabled'] ?? true;
+    }
 }
