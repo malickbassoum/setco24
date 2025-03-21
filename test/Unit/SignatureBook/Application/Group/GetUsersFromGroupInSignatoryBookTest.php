@@ -28,6 +28,8 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
             $this->maarchParapheurGroupServiceMock,
             $this->signatureServiceConfigLoaderMock,
         );
+
+        $this->maarchParapheurGroupServiceMock->getUsersInGroupCalledError = false;
     }
 
     public function testExecuteThrowsProblemWhenSignatureBookConfigNotFound(): void
@@ -53,6 +55,8 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
 
     public function testExecuteThrowsProblemWhenUserInfoRetrievalFailed(): void
     {
+        $this->maarchParapheurGroupServiceMock->getUsersInGroupCalledError = true;
+
         $group = (new Group())
             ->setLabel(self::TEST_LABEL)
             ->setExternalId([self::INTERNAL_PARAPHEUR_KEY => self::INTERNAL_PARAPHEUR_ID]);
@@ -65,6 +69,11 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
 
     public function testExecuteReturnsUsersListWhenGroupHasValidExternalId(): void
     {
+        $this->maarchParapheurGroupServiceMock->usersInGroup = [
+            ['user_id' => 'bbain', 'email' => 'barbara.bain@maarch.com'],
+            ['user_id' => 'cchaplin', 'email' => 'charlie.chaplin@maarch.com']
+        ];
+
         $group = (new Group())
             ->setLabel(self::TEST_LABEL)
             ->setExternalId([self::INTERNAL_PARAPHEUR_KEY => self::INTERNAL_PARAPHEUR_ID]);
@@ -75,9 +84,9 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
         ];
 
         $this->maarchParapheurGroupServiceMock->usersFromGroup = $expectedUsers;
-        
+
         $result = $this->getUsersFromGroupInSignatoryBook->execute($group);
-        
+
         $this->assertEquals($expectedUsers, $result);
     }
 }

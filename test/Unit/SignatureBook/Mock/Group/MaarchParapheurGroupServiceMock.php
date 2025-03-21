@@ -32,6 +32,15 @@ class MaarchParapheurGroupServiceMock implements SignatureBookGroupServiceInterf
     public bool|array $privilegesGroupUpdated = false;
     public bool $isPrivilegeRetrieveFailed = false;
     public bool $checked = false;
+    public array $usersInGroup = [
+        [
+            'id'        => 12,
+            'email'     => 'test@test.com',
+            'firstname' => 'TEST',
+            'lastname'  => 'TEST',
+        ]
+    ];
+    public bool $getUsersInGroupCalledError = true;
 
     /**
      * @param GroupInterface $group
@@ -92,5 +101,14 @@ class MaarchParapheurGroupServiceMock implements SignatureBookGroupServiceInterf
     {
         $this->groupUpdatePrivilegeCalled = true;
         return $this->privilegesGroupUpdated;
+    }
+
+    public function getUsersFromGroup(GroupInterface $group): array|false
+    {
+        if ($this->getUsersInGroupCalledError) {
+            return false;
+        }
+
+        return $this->usersInGroup;
     }
 }

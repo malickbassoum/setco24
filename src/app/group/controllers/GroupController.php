@@ -276,7 +276,7 @@ class GroupController
                     foreach ($users as $user) {
                         if ($user['email'] === $config['signatureBook']['userIdParapheurWS']) {
                             return $response->withStatus(400)->withJson([
-                                'errors' => 'Cannot delete group containing webservice maarch parapheur user'
+                                'errors' => _ERROR_DELETION_GROUP_MP_WEBSERVICE
                             ]);
                         }
                     }
