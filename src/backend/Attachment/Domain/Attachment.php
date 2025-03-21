@@ -18,6 +18,7 @@ namespace MaarchCourrier\Attachment\Domain;
 
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
@@ -36,8 +37,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private Document $document;
     private ?int $externalDocumentId = null;
     private array $externalState = [];
-    private ?int $recipientId;
-    private ?string $recipientType;
+    private ContactInterface|UserInterface|null $recipient = null;
     private string $status;
     private ?int $originId;
     private int $version = 1;
@@ -269,22 +269,15 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
-    public function getRecipientId(): ?int
+    public function setRecipient(ContactInterface|UserInterface|null $recipient): self
     {
-        return $this->recipientId;
+        $this->recipient = $recipient;
+        return $this;
     }
 
-    /**
-     * @param  ?int $recipientId
-     * @return $this
-     */
-    public function setRecipientId(?int $recipientId): Attachment
+    public function getRecipient(): ContactInterface|UserInterface|null
     {
-        $this->recipientId = $recipientId;
-        return $this;
+        return $this->recipient;
     }
 
     /**
@@ -292,17 +285,13 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
      */
     public function getRecipientType(): ?string
     {
-        return $this->recipientType;
-    }
-
-    /**
-     * @param  ?string $recipientType
-     * @return $this
-     */
-    public function setRecipientType(?string $recipientType): Attachment
-    {
-        $this->recipientType = $recipientType;
-        return $this;
+        if ($this->recipient instanceof ContactInterface) {
+            return 'contact';
+        } elseif ($this->recipient instanceof UserInterface) {
+            return 'user';
+        } else {
+            return null;
+        }
     }
 
     /**

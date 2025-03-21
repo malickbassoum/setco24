@@ -38,7 +38,6 @@ class SendToMaileva
         public readonly LoggerInterface $logger,
         public readonly MailevaConfiguration $mailevaConfiguration,
         public readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
-        private readonly ContactRepositoryInterface $contactRepository,
         public readonly MainResourceRepositoryInterface $mainResourceRepository,
         public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
         public readonly AttachmentRepositoryInterface $attachmentRepository
@@ -102,7 +101,7 @@ class SendToMaileva
 
                 if (!empty($attachments)) {
                     foreach ($attachments as $attachment) {
-                        if (empty($attachment->getRecipientId()) || $attachment->getRecipientType() !== 'contact') {
+                        if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
                             $this->logger->warning('Attachment recipient is not assigned or not a contact');
                             $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
                             continue;

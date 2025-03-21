@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
@@ -38,7 +39,8 @@ class UpdateWorkflowInSignatureBookFactory
             new AttachmentRepository(
                 $userRepository,
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             )
         );
     }

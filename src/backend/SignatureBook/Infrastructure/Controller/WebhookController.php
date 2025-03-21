@@ -17,6 +17,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Webhook\RetrieveSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
@@ -88,7 +89,8 @@ class WebhookController
         $attachmentRepository = new AttachmentRepository(
             $userRepository,
             $mainResourceRepository,
-            $templateRepository
+            $templateRepository,
+            new ContactRepository()
         );
 
         $visaWorkflowRepository = new VisaWorkflowRepository($userRepository);

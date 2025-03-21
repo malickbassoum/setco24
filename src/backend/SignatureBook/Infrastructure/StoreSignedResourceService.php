@@ -63,7 +63,8 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
             'chrono'                   => $attachment->getChrono(),
             'type'                     => $type,
             'originId'                 => $originId,
-            'recipientId'              => $attachment->getRecipientId(),
+            'recipientId'              => !empty($attachment->getRecipient()) ?
+                $attachment->getRecipient()->getId() : null,
             'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,
             'signatory_user_serial_id' => $signedResource->getUserSerialId(),

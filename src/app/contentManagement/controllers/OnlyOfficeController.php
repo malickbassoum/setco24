@@ -23,6 +23,7 @@ use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -340,7 +341,8 @@ class OnlyOfficeController
                 $attachmentRepository = new AttachmentRepository(
                     new UserRepository(),
                     $mainResourceRepository,
-                    $templateRepository
+                    $templateRepository,
+                    new ContactRepository()
                 );
 
                 $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(

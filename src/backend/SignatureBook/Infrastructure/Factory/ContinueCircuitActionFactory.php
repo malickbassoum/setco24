@@ -19,6 +19,7 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
@@ -52,19 +53,21 @@ class ContinueCircuitActionFactory
         $templateRepository = new TemplateRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
         $visaWorkflowRepository = new VisaWorkflowRepository($userRepository);
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository,
+            new ContactRepository()
+        );
+
         $updateWorkflowInSignatureBook = new UpdateWorkflowInSignatureBook(
             $signatureServiceConfigLoader,
             new SignatureBookWorkflowService(),
             $userRepository,
             $mainResourceRepository,
-            new AttachmentRepository(
-                $userRepository,
-                $mainResourceRepository,
-                $templateRepository
-            )
+            $attachmentRepository
         );
 
-        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
         $createVersionService = new CreateVersionService();
 
         $createVersionResource = new CreateAnnotatedResourceVersion(

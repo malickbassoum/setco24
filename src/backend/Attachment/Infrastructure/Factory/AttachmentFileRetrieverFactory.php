@@ -16,6 +16,7 @@ namespace MaarchCourrier\Attachment\Infrastructure\Factory;
 
 use MaarchCourrier\Attachment\Application\AttachmentFileRetriever;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\DocumentConversion\Infrastructure\Service\ConvertPdfService;
 use MaarchCourrier\DocumentStorage\Application\FilePathBuilder;
@@ -37,7 +38,8 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
             new AttachmentRepository(
                 $userRepository,
                 new MainResourceRepository($userRepository, $templateRepository),
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             ),
             new ConvertPdfService(),
             new FilePathBuilder(

@@ -16,6 +16,7 @@ namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
 use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -101,10 +102,9 @@ interface AttachmentInterface
 
     public function setExternalState(array $externalState): self;
 
-    /**
-     * @return int|null
-     */
-    public function getRecipientId(): ?int;
+    public function setRecipient(ContactInterface|UserInterface|null $recipient): self;
+
+    public function getRecipient(): ContactInterface|UserInterface|null;
 
     /**
      * @return string|null

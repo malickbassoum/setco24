@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
@@ -51,7 +52,12 @@ class RetrieveProofFileController
             new SignatureServiceJsonConfigLoader(),
             new VisaWorkflowRepository(new UserRepository()),
             $mainResourceRepository,
-            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
+            new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            ),
             new UserRepository(),
             new ProofFileConstructorService()
         );

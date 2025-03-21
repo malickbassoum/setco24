@@ -24,6 +24,7 @@ use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
@@ -36,11 +37,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
      * @param UserRepositoryInterface $userRepository
      * @param MainResourceRepositoryInterface $mainResourceRepository
      * @param TemplateRepositoryInterface $templateRepository
+     * @param ContactRepositoryInterface $contactRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly TemplateRepositoryInterface $templateRepository
+        private readonly TemplateRepositoryInterface $templateRepository,
+        private readonly ContactRepositoryInterface $contactRepository
     ) {
     }
 
@@ -258,6 +261,16 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         $hasDigitalSignature = json_decode($data['external_state'], true)['hasDigitalSignature'] ?? false;
 
+        $recipient = null;
+        if ($data['recipient_id'] != null) {
+            if ($data['recipient_id'] == 'user') {
+                $recipient = $this->userRepository->getUserById($data['recipient_id']);
+            } elseif ($data['recipient_id'] == 'contact') {
+                $recipient = $this->contactRepository->getById($data['recipient_id']);
+            }
+        }
+
+
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)
@@ -269,8 +282,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
             ->setExternalState(json_decode($data['external_state'], true))
-            ->setRecipientId($data['recipient_id'])
-            ->setRecipientType($data['recipient_type'])
+            ->setRecipient($recipient)
             ->setStatus($data['status'])
             ->setOriginId($data['origin_id'])
             ->setVersion($data['relation'])

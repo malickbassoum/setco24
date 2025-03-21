@@ -896,7 +896,8 @@ class ListInstanceController
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
             $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
 
