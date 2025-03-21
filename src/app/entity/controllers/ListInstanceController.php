@@ -23,6 +23,7 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;

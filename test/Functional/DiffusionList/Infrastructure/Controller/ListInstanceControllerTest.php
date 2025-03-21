@@ -45,8 +45,11 @@ class ListInstanceControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
+        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(
+                ['sequenceId' => 'res_attachment_res_id_seq']
+            ) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']
+            ) - 1;
     }
 
     /**
@@ -62,13 +65,16 @@ class ListInstanceControllerTest extends CourrierTestCase
         }
 
         if (self::$idSeqAttachmentBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+            DatabaseModel::updateSequence(
+                ['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1, 'isCalled' => false]);
         }
 
         if (self::$idSeqListinstanceBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
@@ -76,6 +82,7 @@ class ListInstanceControllerTest extends CourrierTestCase
 
     /**
      * @return void
+     * @throws Exception
      */
     protected function setUp(): void
     {
@@ -675,7 +682,7 @@ class ListInstanceControllerTest extends CourrierTestCase
 
         $originalStatutUser = $this->getUserStatus(17);
         $this->setUserStatus(17, 'ABS');
-        $this->processVisaStep(0,10);
+        $this->processVisaStep(0, 10);
 
         $request = $this->createRequest('GET');
         $response = $listinstanceController->getVisaCircuitByResId(
@@ -830,7 +837,8 @@ class ListInstanceControllerTest extends CourrierTestCase
     private function getPositionsSignatureForMainResource(): array
     {
         return json_decode(
-            ResModel::getById(['resId' => $this->mainResourceId, 'select' => ['signature_positions']])['signature_positions'],
+            ResModel::getById(['resId' => $this->mainResourceId, 'select' => ['signature_positions']]
+            )['signature_positions'],
             true
         );
     }
@@ -844,7 +852,8 @@ class ListInstanceControllerTest extends CourrierTestCase
     private function getPositionsSignatureForAttachment(): array
     {
         return json_decode(
-            AttachmentModel::getById(['id' => $this->attachmentId, 'select' => ['signature_positions']])['signature_positions'],
+            AttachmentModel::getById(['id' => $this->attachmentId, 'select' => ['signature_positions']]
+            )['signature_positions'],
             true
         );
     }
@@ -863,7 +872,7 @@ class ListInstanceControllerTest extends CourrierTestCase
     /**
      * Initializes the visa circuit with the specified positions.
      *
-     * @param  bool  $positionsForAttachment  Whether to initialize positions for attachment or not.
+     * @param bool $positionsForAttachment Whether to initialize positions for attachment or not.
      * @throws Exception
      */
     private function initializeVisaCircuit($positionsForAttachment = false): void
@@ -888,7 +897,7 @@ class ListInstanceControllerTest extends CourrierTestCase
                                     'page'         => 1,
                                     'positionX'    => 13.5,
                                     'positionY'    => 65.77086280056577,
-                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId: $this->mainResourceId,
+                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId : $this->mainResourceId,
                                     'sequence'     => 0
                                 ]
                             ]
@@ -906,7 +915,7 @@ class ListInstanceControllerTest extends CourrierTestCase
                                     'page'         => 1,
                                     'positionX'    => 55.1,
                                     'positionY'    => 75.60113154172561,
-                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId: $this->mainResourceId,
+                                    'resId'        => ($positionsForAttachment) ? $this->attachmentId : $this->mainResourceId,
                                     'sequence'     => 1
                                 ]
                             ]
@@ -923,11 +932,12 @@ class ListInstanceControllerTest extends CourrierTestCase
     /**
      * Retrieves the status of a specific user from the database.
      *
-     * @param  int  $userId  The ID of the user whose status is to be retrieved.
+     * @param int $userId The ID of the user whose status is to be retrieved.
      * @return string The status of the user.
      * @throws Exception
      */
-    private function getUserStatus(int $userId): string {
+    private function getUserStatus(int $userId): string
+    {
         $user = UserModel::getById(['id' => $userId, 'select' => ['status']]);
 
         return $user['status'];
@@ -936,8 +946,8 @@ class ListInstanceControllerTest extends CourrierTestCase
     /**
      * Updates the status of a user in the database.
      *
-     * @param  int  $userId  The ID of the user whose status needs to be updated.
-     * @param  string  $status  The new status to set for the user.
+     * @param int $userId The ID of the user whose status needs to be updated.
+     * @param string $status The new status to set for the user.
      * @throws Exception
      */
     private function setUserStatus(int $userId, string $status): void
@@ -946,16 +956,16 @@ class ListInstanceControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $numSequence
+     * @param int $numSequence
      * @param $delegatedUserId
      * @return void
      * @throws Exception
      */
-    private function processVisaStep(int $numSequence, $delegatedUserId = null): void {
+    private function processVisaStep(int $numSequence, $delegatedUserId = null): void
+    {
         $currentVisaCircuit = $this->getVisaCircuit();
         foreach ($currentVisaCircuit as $stepVisa) {
             if ($stepVisa['sequence'] === $numSequence) {
-
                 $set = ['process_date' => 'CURRENT_TIMESTAMP'];
                 if (!empty($delegatedUserId)) {
                     $set['delegate'] = $delegatedUserId;
