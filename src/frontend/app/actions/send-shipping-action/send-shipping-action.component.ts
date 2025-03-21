@@ -249,6 +249,12 @@ export class SendShippingActionComponent implements OnInit {
 
     }
 
+    /**
+     * Get the number of digital packages in the attachList.
+     * Each key in the attachList represents a contactId with associated attachments.
+     *
+     * @returns {number} The number of digital packages.
+     */
     getDigitalPackageLength(): number {
         return Object.keys(this.attachList).length;
     }
