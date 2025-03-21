@@ -33,7 +33,6 @@ class ListInstanceControllerTest extends CourrierTestCase
     private array $body = [];
     private ?int $mainResourceId = null;
     private ?int $attachmentId = null;
-
     private static int $idSeqResourceBeforeTest = 0;
     private static int $idSeqAttachmentBeforeTest = 0;
     private static int $idSeqListinstanceBeforeTest = 0;

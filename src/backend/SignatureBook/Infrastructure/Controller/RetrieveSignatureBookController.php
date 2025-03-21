@@ -22,6 +22,7 @@ use MaarchCourrier\Authorization\Infrastructure\MainResourcePerimeterCheckerServ
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DocumentConversion\Infrastructure\Service\ConvertPdfService;
@@ -60,6 +61,7 @@ class RetrieveSignatureBookController
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $contactRepository = new ContactRepository();
 
         $basketRepository = new BasketRepository();
         $groupRepository = new GroupRepository();
@@ -81,7 +83,7 @@ class RetrieveSignatureBookController
             new MainResourcePerimeterCheckerService(),
             new SignatureBookRepository($groupBasketRepository),
             new ConvertPdfService(),
-            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
+            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository, $contactRepository),
             $privilegeChecker,
             $visaWorkflowRepository,
             $attachmentService

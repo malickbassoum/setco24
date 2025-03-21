@@ -551,4 +551,5 @@ const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été tr
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
 const _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_ = "Impossible de récupérer le token d'authentification depuis Maileva";
-const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = "L'adresse de l'entité primaire de l'utilisateur n'est pas suffisamment renseignée";
+const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = "L'adresse de l'entité primaire de l'utilisateur n'est pas 
+suffisamment renseignée";

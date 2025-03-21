@@ -19,6 +19,7 @@ use Attachment\models\AttachmentModel;
 use Convert\models\AdrModel;
 use Entity\controllers\ListInstanceController;
 use Entity\models\ListInstanceModel;
+use Exception;
 use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
@@ -34,17 +35,24 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     private ?int $mainResourceId;
     private ?array $attachmentIds = [];
 
+    /**
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 99]);
         DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1]);
     }
+
     protected function setUp(): void
     {
         $this->connectAsUser('mmanfred');
         $this->connectedUser = $GLOBALS['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     protected function tearDown(): void
     {
         if (!empty($this->mainResourceId)) {
@@ -70,6 +78,9 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private function createMainResource(string $encodedFileContent): void
     {
         $body = [
@@ -99,18 +110,21 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->mainResourceId = (int)$responseBody->resId;
     }
 
+    /**
+     * @throws Exception
+     */
     private function createAttachments(int $resIdMaster, string $encodedFileContent): void
     {
         //Signable and in signature book
         $body = [
-            'title'         => 'Breaking News : Superman is alive - PHP unit',
-            'type'          => 'response_project',
-            'chrono'        => 'MAARCH/2024A/24',
-            'resIdMaster'   => $resIdMaster,
-            'encodedFile'   => $encodedFileContent,
-            'format'        => 'txt',
-            'typist'        => $this->connectedUser,
-            'inSignatureBook'  => true
+            'title'           => 'Breaking News : Superman is alive - PHP unit',
+            'type'            => 'response_project',
+            'chrono'          => 'MAARCH/2024A/24',
+            'resIdMaster'     => $resIdMaster,
+            'encodedFile'     => $encodedFileContent,
+            'format'          => 'txt',
+            'typist'          => $this->connectedUser,
+            'inSignatureBook' => true
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
@@ -143,23 +157,26 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->attachmentIds[] = $responseBody->id;
     }
 
+    /**
+     * @throws Exception
+     */
     private function createVisaCircuitForMainResource(int $resId): void
     {
         $body = [
             "resources" => [
                 [
-                    "resId" => $resId,
+                    "resId"         => $resId,
                     "listInstances" => [
                         [
-                            "item_id"               => $this->connectedUser,
-                            "item_type"             => "user",
-                            "externalId"            => null,
-                            "difflist_type"         => "VISA_CIRCUIT",
-                            "signatory"             => false,
-                            "requested_signature"   => true,
-                            "hasPrivilege"          => true,
-                            "isValid"               => true,
-                            "currentRole"           => "sign"
+                            "item_id"             => $this->connectedUser,
+                            "item_type"           => "user",
+                            "externalId"          => null,
+                            "difflist_type"       => "VISA_CIRCUIT",
+                            "signatory"           => false,
+                            "requested_signature" => true,
+                            "hasPrivilege"        => true,
+                            "isValid"             => true,
+                            "currentRole"         => "sign"
                         ]
                     ]
                 ]
@@ -171,6 +188,9 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $listInstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
     }
 
+    /**
+     * @throws Exception
+     */
     private function sendMainResourceToInternalSignatureBook(int $mainResourceId): void
     {
         ResModel::update([
@@ -183,6 +203,7 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
     /**
      * @throws ResourceDoesNotExistProblem
      * @throws MainResourceOutOfPerimeterProblem
+     * @throws Exception
      */
     public function testGetSignatureBookResourcesWhenNoErrorsOccurred(): void
     {
@@ -204,10 +225,10 @@ class RetrieveSignatureBookControllerTest extends CourrierTestCase
         $this->sendMainResourceToInternalSignatureBook($mainResourceId);
 
         $args = [
-            'userId'    => $this->connectedUser,
-            'groupId'   => 4,
-            'basketId'  => 16,
-            'resId'     => $mainResourceId
+            'userId'   => $this->connectedUser,
+            'groupId'  => 4,
+            'basketId' => 16,
+            'resId'    => $mainResourceId
         ];
         $fullRequest = $this->createRequestWithBody('GET', $args);
 
