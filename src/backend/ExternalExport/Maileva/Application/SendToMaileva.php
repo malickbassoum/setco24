@@ -17,7 +17,6 @@ namespace MaarchCourrier\ExternalExport\Maileva\Application;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
@@ -31,7 +30,7 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem
 use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaCouldNotFetchAuthTokenProblem;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaCouldNotGetAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaTemplateNotFoundProblem;
 use Psr\Log\LoggerInterface;
@@ -72,7 +71,7 @@ class SendToMaileva
      * @throws MailevaConfigNotFoundProblem
      * @throws ResourceFailedToGetDocumentFromDocserverException
      * @throws ResourceFingerPrintDoesNotMatchException
-     * @throws MailevaCouldNotFetchAuthTokenProblem
+     * @throws MailevaCouldNotGetAuthTokenProblem
      */
     public function send(int $shippingTemplateId, array $data): void
     {
@@ -86,9 +85,9 @@ class SendToMaileva
 
         $this->mailevaApiService->setConfig($config);
 
-        $result = $this->mailevaApiService->fetchAuthToken();
+        $result = $this->mailevaApiService->getAuthToken();
         if (!empty($result['error'])) {
-            throw new MailevaCouldNotFetchAuthTokenProblem($result['error']);
+            throw new MailevaCouldNotGetAuthTokenProblem($result['error']);
         }
 
         //get entity address from current user
@@ -109,16 +108,16 @@ class SendToMaileva
 
                 if ($isRegisteredMail) {
                     $body = [
-                        'name' => $sendingName,
+                        'name'                       => $sendingName,
                         'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
                             'digital_registered_mail_with_AR',
-                        "sender_address_line_1" => $addressEntity[1] ?? null,
-                        "sender_address_line_2" => $addressEntity[2] ?? null,
-                        "sender_address_line_3" => $addressEntity[3] ?? null,
-                        "sender_address_line_4" => $addressEntity[4] ?? null,
-                        "sender_address_line_5" => $addressEntity[5] ?? null,
-                        "sender_address_line_6" => $addressEntity[6] ?? null,
-                        "sender_country_code" => "FR"
+                        "sender_address_line_1"      => $addressEntity[1] ?? null,
+                        "sender_address_line_2"      => $addressEntity[2] ?? null,
+                        "sender_address_line_3"      => $addressEntity[3] ?? null,
+                        "sender_address_line_4"      => $addressEntity[4] ?? null,
+                        "sender_address_line_5"      => $addressEntity[5] ?? null,
+                        "sender_address_line_6"      => $addressEntity[6] ?? null,
+                        "sender_country_code"        => "FR"
                     ];
                 } else {
                     $body = [

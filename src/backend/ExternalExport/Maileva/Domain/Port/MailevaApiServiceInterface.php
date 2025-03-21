@@ -18,7 +18,7 @@ interface MailevaApiServiceInterface
 {
     public function setConfig(array $mailevaConfig): void;
 
-    public function fetchAuthToken(): array|bool;
+    public function getAuthToken(): array|bool;
 
     public function createSending(array $body): array;
 

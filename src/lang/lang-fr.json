@@ -2939,6 +2939,6 @@
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
     "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées",
     "missingMailevaTemplate": "Le modèle d'envoi Maileva n'existe pas",
-    "couldNotFetchAuthToken": "Impossible de récupérer le token d'authentication depuis Maileva",
+    "couldNotGetAuthToken": "Impossible de récupérer le token d'authentification depuis Maileva",
     "userPrimaryEntityAddressNotFilledEnough": "L'adresse de l'entité primaire de l'utilisateur n'est pas suffisamment renseignée"
 }

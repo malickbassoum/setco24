@@ -46,7 +46,7 @@ class MailevaApiService implements MailevaApiServiceInterface
     /**
      * @throws Exception
      */
-    public function fetchAuthToken(): array|bool
+    public function getAuthToken(): array|bool
     {
         $data = [
             'grant_type' => 'password',
