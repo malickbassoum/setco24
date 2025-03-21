@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Maileva\Infrastructure\Service;
 
+use Exception;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaApiServiceInterface;
 use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
@@ -42,6 +43,9 @@ class MailevaApiService implements MailevaApiServiceInterface
         $this->clientSecret = $mailevaConfig['clientSecret'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function fetchAuthToken(): array|bool
     {
         $data = [
@@ -53,11 +57,11 @@ class MailevaApiService implements MailevaApiServiceInterface
         $body = http_build_query($data);
 
         $curlAuth = CurlModel::exec([
-            'url'       => "$this->connectionUri/auth/realms/services/protocol/openid-connect/token",
+            'url' => "$this->connectionUri/auth/realms/services/protocol/openid-connect/token",
             'basicAuth' => ['user' => $this->clientId, 'password' => $this->clientSecret],
-            'headers'   => ['Content-Type: application/x-www-form-urlencoded'],
-            'method'    => 'POST',
-            'body'      => $body
+            'headers' => ['Content-Type: application/x-www-form-urlencoded'],
+            'method' => 'POST',
+            'body' => $body
         ]);
 
         if ($curlAuth['code'] != 200) {

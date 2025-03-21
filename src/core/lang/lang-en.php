@@ -542,3 +542,4 @@ const _MAILEVA_CONFIG_NOT_FOUND_ = 'Maileva configuration does not exist';
 const _DISABLED_MAILEVA_CONFIG_ = 'Maileva configuration is disabled';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Maileva template not found";
 const _COULD_NOT_FETCH_AUTH_TOKEN_FROM_MAILEVA_ = 'Could not fetch auth token from Maileva';
+const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = 'User primary entity address is not filled enough';

@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Core\Domain\Contact\Port;
 
+use MaarchCourrier\Core\Domain\Contact\Problem\PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 interface ContactServiceInterface

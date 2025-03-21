@@ -2932,5 +2932,6 @@
     "documentVersions": "Document versions",
     "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved",
     "missingMailevaTemplate": "Maileva sending model not found",
-    "couldNotFetchAuthToken": "Could not fetch auth token from Maileva"
+    "couldNotFetchAuthToken": "Could not fetch auth token from Maileva",
+    "userPrimaryEntityAddressNotFilledEnough": "User primary entity address is not filled enough"
 }
