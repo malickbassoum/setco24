@@ -1388,10 +1388,36 @@ class PreProcessActionController
             }
         }
 
+        $resourcesByContact = [];
+
+        foreach ($resources as $resource) {
+            if ($resource['type'] === 'attachment') {
+                $contactId = $resource['recipient_id'];
+            } else {
+                $resourceContacts = ResourceContactModel::get([
+                    'where' => ['res_id = ?', 'mode = ?', 'type = ?'],
+                    'data'  => [$resource['res_id'], 'recipient', 'contact']
+                ]);
+
+                if (!empty($resourceContacts[0])) {
+                    $contactId = $resourceContacts[0]['item_id'];
+                } else {
+                    continue;
+                }
+            }
+
+            if (!empty($contactId)) {
+                if (!isset($resourcesByContact[$contactId])) {
+                    $resourcesByContact[$contactId] = [];
+                }
+                $resourcesByContact[$contactId][] = $resource['res_id'];
+            }
+        }
+
         return $response->withJson([
             'shippingTemplates'    => $aTemplates,
             'entities'             => $entitiesInfos,
-            'resources'            => $resources,
+            'resources'            => $resourcesByContact,
             'canNotSend'           => $canNotSend,
             'invalidEntityAddress' => $invalidEntityAddress
         ]);
