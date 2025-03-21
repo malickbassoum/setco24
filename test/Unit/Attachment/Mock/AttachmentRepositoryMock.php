@@ -59,20 +59,24 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                 ->setTitle('Demande de document')
                 ->setChrono('MAARCH/2024/1')
                 ->setStatus('A_TRA')
-                ->setMainResource((new MainResource())
-                    ->setResId(100)
-                    ->setSubject('Courrier Test')
-                    ->setTypist($user)
-                    ->setChrono('MAARCH/2024/100')
-                    ->setDocument((new Document())
-                        ->setDocserverId('docserver-id')
-                        ->setFileName('the-file.pdf')
-                        ->setPath('file-path/')
-                        ->setFileExtension('pdf')
-                        ->setFingerprint('123azertyuiop'))
-                    ->setIntegration((new Integration())->setInSignatureBook(false))
-                    ->setCreationDate(new DateTimeImmutable())
-                    ->setModificationDate(new DateTimeImmutable()))
+                ->setMainResource(
+                    (new MainResource())
+                        ->setResId(100)
+                        ->setSubject('Courrier Test')
+                        ->setTypist($user)
+                        ->setChrono('MAARCH/2024/100')
+                        ->setDocument(
+                            (new Document())
+                                ->setDocserverId('docserver-id')
+                                ->setFileName('the-file.pdf')
+                                ->setPath('file-path/')
+                                ->setFileExtension('pdf')
+                                ->setFingerprint('123azertyuiop')
+                        )
+                        ->setIntegration((new Integration())->setInSignatureBook(false))
+                        ->setCreationDate(new DateTimeImmutable())
+                        ->setModificationDate(new DateTimeImmutable())
+                )
                 ->setTypist($user)
                 ->setRelation(1)
                 ->setType(
@@ -81,12 +85,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
                         ->setLabel('Projet de réponse')
                         ->setSignable(true)
                 )
-                ->setDocument((new Document())
-                    ->setDocserverId('docserver-id')
-                    ->setFileName('the-file.pdf')
-                    ->setPath('file-path/')
-                    ->setFileExtension('pdf')
-                    ->setFingerprint('123azertyuiop'))
+                ->setDocument(
+                    (new Document())
+                        ->setDocserverId('docserver-id')
+                        ->setFileName('the-file.pdf')
+                        ->setPath('file-path/')
+                        ->setFileExtension('pdf')
+                        ->setFingerprint('123azertyuiop')
+                )
                 ->setCreationDate(new DateTimeImmutable())
                 ->setModificationDate(new DateTimeImmutable());
         }
@@ -149,7 +155,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
         return $this->attachment;
     }
 
-    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface
+    public function getSignAttachmentByOriginId(int $originId): ?AttachmentInterface
     {
         if ($this->attachmentNotExists) {
             return null;

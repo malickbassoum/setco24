@@ -25,7 +25,6 @@ class MailevaTemplateRepository implements MailevaTemplateRepositoryInterface
 {
     /**
      * @param int $id
-     *
      * @return MailevaTemplateInterface|null
      * @throws Exception
      */
@@ -53,6 +52,5 @@ class MailevaTemplateRepository implements MailevaTemplateRepositoryInterface
             ->setAccount(json_decode($shipping['account'] ?? '[]', true))
             ->setSubscriptions(json_decode($shipping['subscriptions'] ?? '[]', true))
             ->setTokenMinLat(new DateTimeImmutable($shipping['token_min_lat']));
-
     }
 }

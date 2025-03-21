@@ -18,9 +18,19 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateRepositoryInterface;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaTemplateNotFoundProblem;
 use Psr\Log\LoggerInterface;
+use Resource\Domain\Exceptions\ConvertedResultException;
+use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
+use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
+use Resource\Domain\Exceptions\ResourceHasNoFileException;
+use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 
 class SendToMaileva
 {
@@ -35,19 +45,42 @@ class SendToMaileva
     ) {
     }
 
+    /**
+     * @throws MailevaIsDisabledProblem
+     * @throws ConvertedResultException
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function send(int $shippingTemplateId, array $data): void
     {
-        $config = $this->mailevaConfiguration->fetch();
+        $config = $this->mailevaConfiguration->getMailevaConfiguration();
         $template = $this->mailevaTemplateRepository->getById($shippingTemplateId);
         if ($template === null) {
             throw new MailevaTemplateNotFoundProblem();
         }
 
         $documents = $this->prepareDocumentsToSend($data);
-
-
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws ResourceDoesNotExistProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     private function prepareDocumentsToSend(array $resourcesPerContact): array
     {
         $documents = [];
@@ -61,7 +94,7 @@ class SendToMaileva
 
                 $attachments = $this->attachmentRepository->getAttachmentsForMaileva($mainResource);
 
-                if ($mainResource->isInMaileva()) {
+                if ($mainResource->isInMailevaShipping()) {
                     $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
                         ->getResourceFile($resource, false);
                     $documents[$contact][] = $resourceFileInfo->getFileContent();
@@ -76,7 +109,7 @@ class SendToMaileva
                         }
 
                         //#region TODO : Only set User or Contact to attachment recipient
-                        
+
                         //#endregion
                     }
                 }

@@ -18,7 +18,6 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 
 class MailevaPrivilege implements PrivilegeInterface
 {
-
     public function getName(): string
     {
         return 'admin_shippings';

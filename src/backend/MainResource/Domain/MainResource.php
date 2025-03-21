@@ -184,9 +184,9 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     /**
      * @return bool
      */
-    public function isInMaileva(): bool
+    public function isInMailevaShipping(): bool
     {
-        return $this->integration->isInMaileva();
+        return $this->integration->isInMailevaShipping();
     }
 
     /**

@@ -344,7 +344,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return AttachmentInterface|null
      * @throws Exception
      */
@@ -396,7 +396,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
      * @return AttachmentInterface|null
      * @throws Exception
      */
-    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface
+    public function getSignAttachmentByOriginId(int $originId): ?AttachmentInterface
     {
         $attachmentTypes = $this->getAttachmentTypes();
 
@@ -414,9 +414,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     }
 
     /**
+     * @return AttachmentInterface[]
      * @throws Exception
      *
-     * @return AttachmentInterface[]
      */
     public function getAttachmentsForMaileva(MainResourceInterface $mainResource): array
     {

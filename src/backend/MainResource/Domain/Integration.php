@@ -19,7 +19,7 @@ namespace MaarchCourrier\MainResource\Domain;
 class Integration
 {
     private ?bool $inSignatureBook;
-    private bool $inMaileva;
+    private bool $inMailevaShipping;
 
     public function createFromArray(array $values): Integration
     {
@@ -38,14 +38,14 @@ class Integration
         return $this;
     }
 
-    public function isInMaileva(): bool
+    public function isInMailevaShipping(): bool
     {
-        return $this->inMaileva;
+        return $this->inMailevaShipping;
     }
 
-    public function setInMaileva(bool $inMaileva): Integration
+    public function setInMailevaShipping(bool $inMailevaShipping): Integration
     {
-        $this->inMaileva = $inMaileva;
+        $this->inMailevaShipping = $inMailevaShipping;
         return $this;
     }
 }

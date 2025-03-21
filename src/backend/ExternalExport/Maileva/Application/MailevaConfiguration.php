@@ -30,7 +30,7 @@ class MailevaConfiguration
      * @throws MailevaConfigNotFoundProblem
      * @throws MailevaIsDisabledProblem
      */
-    public function fetch(): array
+    public function getMailevaConfiguration(): array
     {
         $mailevaConfig = ['enabled' => false];
 

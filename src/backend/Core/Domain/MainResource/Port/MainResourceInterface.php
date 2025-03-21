@@ -67,7 +67,7 @@ interface MainResourceInterface
      */
     public function isInSignatureBook(): ?bool;
 
-    public function isInMaileva(): bool;
+    public function isInMailevaShipping(): bool;
 
     /**
      * @return int|null

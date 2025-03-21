@@ -547,6 +547,6 @@ define('_EMPTY', "est vide");
 
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
 un utilisateur webservice Maarch Parapheur";
-const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'est pas";
+const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
-const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modele de Maileva n'existe pas";
+const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
