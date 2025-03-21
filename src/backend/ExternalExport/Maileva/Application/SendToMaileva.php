@@ -14,13 +14,20 @@
 
 namespace MaarchCourrier\ExternalExport\Maileva\Application;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaCouldNotFetchAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaTemplateNotFoundProblem;
 use Psr\Log\LoggerInterface;
@@ -40,7 +47,11 @@ class SendToMaileva
         public readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
         public readonly MainResourceRepositoryInterface $mainResourceRepository,
         public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
-        public readonly AttachmentRepositoryInterface $attachmentRepository
+        public readonly AttachmentRepositoryInterface $attachmentRepository,
+        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
+        public readonly ContactServiceInterface $contactService,
+        public readonly FileSystemServiceInterface $fileSystemService,
+        public readonly MailevaApiServiceInterface $mailevaApiService,
     ) {
     }
 
@@ -67,6 +78,55 @@ class SendToMaileva
         }
 
         $documents = $this->prepareDocumentsToSend($data);
+
+        $this->mailevaApiService->setConfig($config);
+
+        $result = $this->mailevaApiService->fetchAuthToken();
+        if(!empty($result['error'])) {
+            throw new MailevaCouldNotFetchAuthTokenProblem($result['error']);
+        }
+
+        //get entity address from current user
+        $isRegisteredMail = false;
+        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+            $isRegisteredMail = true;
+
+        }
+
+        foreach ($documents as $contact => $document) {
+            //MainDocument
+            if (isset($document['resource']) && $document['resource'] instanceof MainResourceInterface) {
+                $sendingName = mb_strimwidth($document['resource']->getChrono() . ' - ' .
+                    $document['resource']->getSubject(), 0, 255);
+
+                if ($isRegisteredMail) {
+                    $body = [
+                        'name'                       => $sendingName,
+                        'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
+                            'digital_registered_mail_with_AR',
+                        "sender_address_line_1"      => $addressEntity[1] ?? null,
+                        "sender_address_line_2"      => $addressEntity[2] ?? null,
+                        "sender_address_line_3"      => $addressEntity[3] ?? null,
+                        "sender_address_line_4"      => $addressEntity[4] ?? null,
+                        "sender_address_line_5"      => $addressEntity[5] ?? null,
+                        "sender_address_line_6"      => $addressEntity[6] ?? null,
+                        "sender_country_code"        => "FR"
+                    ];
+                } else {
+                    $body = [
+                        'name' => $sendingName
+                    ];
+                }
+
+                $createSending = $this->mailevaApiService->createSending($body);
+
+
+            } else {
+                // Attachments
+            }
+
+        }
+
     }
 
     /**
@@ -96,20 +156,25 @@ class SendToMaileva
                 if ($mainResource->isInMailevaShipping()) {
                     $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
                         ->getResourceFile($resource, false);
-                    $documents[$contact][] = $resourceFileInfo->getFileContent();
+                    $documents[$contact]['resource'] = $mainResource;
+                    $documents[$contact]['resource']['fileContent'] = $resourceFileInfo->getFileContent();
                 }
 
                 if (!empty($attachments)) {
-                    foreach ($attachments as $attachment) {
+                    foreach ($attachments as $key => $attachment) {
                         if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
                             $this->logger->warning('Attachment recipient is not assigned or not a contact');
                             $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
                             continue;
                         }
 
-                        //#region TODO : Only set User or Contact to attachment recipient
+                        $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
+                        $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
 
-                        //#endregion
+                        $documents[$contact]['attachments'][$key] = $attachment;
+                        $documents[
+                            $attachment->getRecipient()->getId()
+                        ]['attachments'][$key]['fileContent'] = $this->fileSystemService->getFileContent($fileInfo['path']);
                     }
                 }
             }
@@ -117,4 +182,28 @@ class SendToMaileva
 
         return $documents;
     }
+
+    /*
+    private function something(ContactInterface $contact): void
+    {
+        if (
+            empty($contact->getAddressCountry()) &&
+            strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
+        ) {
+            $this->logger->warning('Contact country is not France');
+            $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
+            continue;
+        }
+
+        $afnorAddress = $this->contactService->getAfnor($contact);
+        if (
+            (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
+            !preg_match("/^\d{5}\s/", $afnorAddress[6])
+        ) {
+            $this->logger->warning('Contact is not fill enough for attachment');
+            $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
+            continue;
+        }
+    }
+    */
 }

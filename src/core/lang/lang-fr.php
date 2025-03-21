@@ -550,3 +550,4 @@ un utilisateur webservice Maarch Parapheur";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
+const _COULD_NOT_FETCH_AUTH_TOKEN_FROM_MAILEVA_ = "Impossible de récupérer le token d'authentication depuis Maileva";
