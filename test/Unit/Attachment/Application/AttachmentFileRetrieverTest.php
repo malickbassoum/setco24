@@ -25,6 +25,9 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\DocServerTypeRepositoryInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
@@ -106,6 +109,12 @@ class AttachmentFileRetrieverTest extends TestCase
         $this->attachmentFileRetriever->getById(1);
     }
 
+    /**
+     * @throws FileNotFoundInDocServerProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws AttachmentNotFoundProblem
+     */
     public function testRetrieveOriginalAttachmentFile(): void
     {
         $expectedFilename = ($this->attachmentRepository->attachment->getTitle() ?? 'document') . '.pdf';
@@ -119,6 +128,12 @@ class AttachmentFileRetrieverTest extends TestCase
         $this->assertEquals('DOCSERVER_FOLDER_PATH/file-path/the-file.pdf', $fileInfo['path']);
     }
 
+    /**
+     * @throws FileNotFoundInDocServerProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws AttachmentNotFoundProblem
+     */
     public function testRetrieveTheSignAttachmentFile(): void
     {
         $expectedFilename = ($this->attachmentRepository->attachment->getTitle() ?? 'document') . '.pdf';
