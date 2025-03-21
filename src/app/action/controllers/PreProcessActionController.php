@@ -1417,7 +1417,7 @@ class PreProcessActionController
         return $response->withJson([
             'shippingTemplates'    => $aTemplates,
             'entities'             => $entitiesInfos,
-            'resources'            => $resources,
+            'resources'            => $resourcesByContact,
             'canNotSend'           => $canNotSend,
             'invalidEntityAddress' => $invalidEntityAddress
         ]);
