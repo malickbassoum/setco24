@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Contact\Infrastructure\Repository;
 
+use Exception;
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactRepositoryInterface;
@@ -21,6 +22,9 @@ use SrcCore\models\DatabaseModel;
 
 class ContactRepository implements ContactRepositoryInterface
 {
+    /**
+     * @throws Exception
+     */
     public function getById(int $id): ?ContactInterface
     {
         $contact = DatabaseModel::select([

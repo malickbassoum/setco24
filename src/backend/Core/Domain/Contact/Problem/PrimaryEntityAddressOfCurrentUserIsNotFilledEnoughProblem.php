@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Maileva Config Not Found class
+ * @brief Primary Entity Address Of Current User Is Not Filled Enough class
  * @author dev@maarch.org
  */
 
