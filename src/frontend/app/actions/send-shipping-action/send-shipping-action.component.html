@@ -47,8 +47,8 @@
                             </mat-select>
                         </mat-form-field>
                     </div>
-                    <div class="col-md-12" *ngIf="attachList.length > 0">
-                        <app-maarch-message [mode]="'info'" role="alert" [content]="'<b>' + attachList.length + '</b> ' + ('lang.shippingReadyToSend' | translate)">
+                    <div class="col-md-12" *ngIf="getDigitalPackageLength() > 0">
+                        <app-maarch-message [mode]="'info'" role="alert" [content]="'<b>' + getDigitalPackageLength() + '</b> ' + ('lang.shippingReadyToSend' | translate)">
                         </app-maarch-message>
                     </div>
                     <div class="col-md-12 mailsNotSend" *ngIf="mailsNotSend.length > 0">

@@ -17,7 +17,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { Observable, of, throwError } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { AttachListInterface, SendShippingActionComponent } from '@appRoot/actions/send-shipping-action/send-shipping-action.component';
+import { SendShippingActionComponent } from '@appRoot/actions/send-shipping-action/send-shipping-action.component';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import * as langFrJson from '@langs/lang-fr.json';
 class FakeLoader implements TranslateLoader {
@@ -103,14 +103,7 @@ describe('SendShippingActionComponent', () => {
      * @property {string} shippingTemplates[].account.password - Account password.
      * @property {resId: number, chrono: string, reason: string[]} canNotSend - Array of entities that cannot be sent.
      * @property {string[]} entities - Array of entities.
-     * @property {Object[]} resources - Array of resources.
-     * @property {number} resources[].res_id - Resource ID.
-     * @property {number} resources[].res_id_master - Master resource ID.
-     * @property {string} resources[].chrono - Chronological identifier.
-     * @property {string} resources[].title - Title of the resource.
-     * @property {string} resources[].type - Type of the resource.
-     * @property {string} resources[].docserver_id - Document server ID.
-     * @property {Object} resources[].integrations - Integrations associated with the resource.
+     * @property {[contactId: number]: AttachListProperties[]} resources - Array of resources.
      * @property {boolean} invalidEntityAddress - Flag indicating if the entity address is invalid.
      */
     const mockShippingResponse = {
@@ -132,17 +125,19 @@ describe('SendShippingActionComponent', () => {
         ],
         canNotSend: [],
         entities: ['PJS'],
-        resources: [
-            {
-                res_id: 1234,
-                res_id_master: 1234,
-                chrono: 'MAARCH/2023A/1',
-                title: 'Test Document',
-                type: 'mail',
-                docserver_id: 'docserver_1',
-                integrations: {}
-            }
-        ],
+        resources: {
+            90: [
+                {
+                    res_id: 1234,
+                    res_id_master: 1234,
+                    chrono: 'MAARCH/2023A/1',
+                    title: 'Test Document',
+                    type: 'mail',
+                    docserver_id: 'docserver_1',
+                    integrations: {}
+                }
+            ]
+        },
         invalidEntityAddress: false
     };
 
@@ -273,9 +268,17 @@ describe('SendShippingActionComponent', () => {
                 getNote: () => ({ content: 'Test note', entities: ['ALL'] })
             } as NoteEditorComponent;
             component.currentShipping = { ...component.currentShipping, id: 1 } as any;
-            component.attachList = [
-                { res_id: 529, res_id_master: null, type: 'mail' }
-            ] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
 
             spyOn(component.http, 'put').and.returnValue(of({ success: true }));
 
@@ -284,7 +287,7 @@ describe('SendShippingActionComponent', () => {
             expect(component.http.put).toHaveBeenCalledWith(
                 mockDialogData.processActionRoute,
                 {
-                    resources: [529],
+                    resources: { 90: [529] },
                     data: { shippingTemplateId: 1 },
                     note: { content: 'Test note', entities: ['ALL'] }
                 }
@@ -329,7 +332,17 @@ describe('SendShippingActionComponent', () => {
             component.currentShipping = {
                 options: { sendMode: 'economic' }
             } as any;
-            component.attachList = [{ res_id: 123 }] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
             component.mailsNotSend = [];
 
             expect(component.isValid()).toBeTrue();
@@ -339,7 +352,17 @@ describe('SendShippingActionComponent', () => {
             component.currentShipping = {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
-            component.attachList = [{ res_id: 123 }] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
             component.mailsNotSend = [];
             component.invalidEntityAddress = false;
 
@@ -350,7 +373,17 @@ describe('SendShippingActionComponent', () => {
             component.currentShipping = {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
-            component.attachList = [{ res_id: 123 }] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
             component.mailsNotSend = [];
             component.invalidEntityAddress = true;
 
@@ -361,7 +394,17 @@ describe('SendShippingActionComponent', () => {
             component.currentShipping = {
                 options: { sendMode: 'economic' }
             } as any;
-            component.attachList = [{ res_id: 123 }] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
             component.mailsNotSend = [{ resId: 123, chrono: 'MAARCH/2023A/1', reason: 'documentNotFoundOnDocserver' }];
 
             expect(component.isValid()).toBeFalse();
@@ -369,7 +412,17 @@ describe('SendShippingActionComponent', () => {
 
         it('should invalidate form when no shipping is selected', () => {
             component.currentShipping = null;
-            component.attachList = [{ res_id: 123 }] as any[];
+            component.attachList = {
+                90: [{
+                    res_id: 529,
+                    res_id_master: null,
+                    type: 'mail',
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Courrier de test',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }]
+            }
             component.mailsNotSend = [];
 
             expect(component.isValid()).toBeFalse();
@@ -543,7 +596,19 @@ describe('SendShippingActionComponent', () => {
             spyOn(component, 'isValid').and.returnValue(true);
 
             component.currentShipping = mockShippingResponse.shippingTemplates[0];
-            component.attachList = [{ res_id: 100, type: 'attachment' }] as AttachListInterface[];
+            component.attachList = {
+                91: [
+                    {
+                        res_id: 100,
+                        type: 'attachment',
+                        res_id_master: 200,
+                        chrono: 'MAARCH/2025A/24',
+                        title: 'Pièce jointe de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }
+                ]
+            }
             component.mailsNotSend = [];
             component.loading = false;
             component.shippings = mockShippingResponse.shippingTemplates;
