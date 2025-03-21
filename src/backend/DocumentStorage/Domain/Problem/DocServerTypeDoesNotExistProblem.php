@@ -21,7 +21,7 @@ class DocServerTypeDoesNotExistProblem extends Problem
     public function __construct(string $docServerTypeId)
     {
         parent::__construct(
-            "Doc server type '$docServerTypeId' does not exist",
+            _DOCSERVER_TYPE_DOESNT_EXIST_ERROR . " : '$docServerTypeId'",
             400,
             ['docServerTypeId' => $docServerTypeId]
         );

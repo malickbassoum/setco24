@@ -54,7 +54,6 @@ define('_DOCTYPE_SECONDLEVEL_ADDED', 'Sous-chemise ajoutée');
 define('_DOCTYPE_SECONDLEVEL_DELETED', 'Sous-chemise supprimée');
 define('_DOCTYPE_SECONDLEVEL_UPDATED', 'Sous-chemise modifiée');
 define('_DOCUMENT_NOT_FOUND', 'Document introuvable');
-define('_DOCUMENT_OUT_PERIMETER', 'Courrier en dehors du périmètre');
 define('_EMAIL_ADDED', 'Courriel ajouté');
 define('_EMAIL_REMOVED', 'Courriel supprimé');
 define('_EMAIL_UPDATED', 'Courriel mis à jour');
@@ -548,6 +547,20 @@ define('_EMPTY', "est vide");
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
 un utilisateur webservice Maarch Parapheur";
 const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";
+const _ATTACHMENT_NOT_FOUND = "Pièce jointe non trouvée";
+const _DOCUMENT_OUT_PERIMETER = "Courrier en dehors du périmètre";
+const _PRIVILEGE_FORBIDDEN = "Privilège interdit";
+const _CONVERT_ENCODED_CONTENT_ERROR = "Erreur de conversion depuis le contenu encodé";
+const _COULD_NOT_CONVERT_ERROR = "Erreur de conversion";
+const _FILE_NOT_FOUND_DOCSERVER_ERROR = "Fichier non trouvé dans la zone de stockage";
+const _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR = "L'empreinte du document ne correspond pas" .
+    " à celle de la zone de stockage";
+const _DOCSERVER_TYPE_DOESNT_EXIST_ERROR = "Le type de zone de stockage n'existe pas";
+const _DOCSERVER_DOESNT_EXIST_ERROR = "La zone de stockage n'existe pas";
+const _COULD_NOT_GET_MIMETYPE_FILE_ERROR = "Erreur lors de la récupération du type mime depuis le contenu du fichier";
+const _SIGNATORY_BOOK_CONFIG_MISSING_ERROR = "La configuration du parapheur électronique est manquante ou vide";
+const _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR = "Erreur lors de la récupération de la configuration du parapheur " .
+    "externe pour l'identifiant";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";

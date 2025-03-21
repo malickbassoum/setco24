@@ -20,7 +20,7 @@ class ConvertOnePageFromFileContentProblem extends Problem
     public function __construct(string $fileExtensionFrom, string $fileExtensionTo, string $detail)
     {
         parent::__construct(
-            "Could not convert $fileExtensionFrom to $fileExtensionTo : $detail",
+            _COULD_NOT_CONVERT_ERROR . " $fileExtensionFrom to $fileExtensionTo : $detail",
             400,
             [
                 'fileExtensionFrom' => $fileExtensionFrom,
