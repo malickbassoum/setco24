@@ -536,4 +536,5 @@ define('_EXTERNAL_USER', "External user");
 define('_ERROR_ATTACHMENT_FILE_MISSING', "Attachment file is missing");
 define('_ERROR_ATTACHMENT_WRONG_BASE64', "Error encoding the attached file.");
 define('_ERROR_CONTACT_UNKNOW', "Contact unknown");
-define('_ERROR_DELETION_GROUP_MP_WEBSERVICE', "Cannot delete group containing webservice maarch parapheur user");
+
+const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Cannot delete group containing webservice maarch parapheur user";
