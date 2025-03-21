@@ -32,6 +32,9 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
         $this->maarchParapheurGroupServiceMock->getUsersInGroupCalledError = false;
     }
 
+    /**
+     * @throws GroupExternalIdNotFoundProblem
+     */
     public function testExecuteThrowsProblemWhenSignatureBookConfigNotFound(): void
     {
         $this->signatureServiceConfigLoaderMock->signatureServiceConfigLoader = null;
@@ -43,6 +46,9 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
         $this->getUsersFromGroupInSignatoryBook->execute($group);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function testExecuteThrowsProblemWhenGroupExternalIdNotFound(): void
     {
         $group = (new Group())
@@ -53,6 +59,10 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
         $this->getUsersFromGroupInSignatoryBook->execute($group);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws GroupExternalIdNotFoundProblem
+     */
     public function testExecuteThrowsProblemWhenUserInfoRetrievalFailed(): void
     {
         $this->maarchParapheurGroupServiceMock->getUsersInGroupCalledError = true;
@@ -67,6 +77,10 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
         $this->getUsersFromGroupInSignatoryBook->execute($group);
     }
 
+    /**
+     * @throws SignatureBookNoConfigFoundProblem
+     * @throws GroupExternalIdNotFoundProblem
+     */
     public function testExecuteReturnsUsersListWhenGroupHasValidExternalId(): void
     {
         $this->maarchParapheurGroupServiceMock->usersInGroup = [
