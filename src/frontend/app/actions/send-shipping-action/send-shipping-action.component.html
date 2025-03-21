@@ -1,19 +1,22 @@
 <div class="mat-dialog-content-container">
-    <h1 mat-dialog-title>{{data.action.label}}</h1>
-    <div mat-dialog-content [class.fullWidth]="shippings.length > 0" [class.fullHeight]="shippings.length > 0">
+    <h1 mat-dialog-title>{{ data.action.label }}</h1>
+    <div
+        mat-dialog-content
+        [class.fullWidth]="shippings.length > 0"
+        [class.fullHeight]="shippings.length > 0">
         <div *ngIf="loading" class="loading" style="display:flex;height:100%;">
             <mat-spinner style="margin:auto;"></mat-spinner>
         </div>
         <div *ngIf="!functions.empty(fatalError)" class="alert-message alert-message-danger mailList" role="alert">
-            {{'lang.' + fatalError.reason | translate}}
+            {{ 'lang.' + fatalError.reason | translate }}
         </div>
         <div *ngIf="functions.empty(fatalError) && shippings.length === 0"
             class="alert-message alert-message-danger mailList" role="alert">
-            {{'lang.noShippingTemplate' | translate}} :<br />
+            {{ 'lang.noShippingTemplate' | translate }} :<br />
             <div class="mailList">
                 <ul>
                     <li *ngFor="let entity of entitiesList">
-                        {{entity}}
+                        {{ entity }}
                     </li>
                 </ul>
             </div>
@@ -22,13 +25,13 @@
         <mat-sidenav-container *ngIf="shippings.length > 0" autosize style="height:100%;">
             <mat-sidenav-content style="background: white;">
                 <div style="margin-left: 15px;">
-                    {{'lang.makeActionOn' | translate}}
+                    {{ 'lang.makeActionOn' | translate }}
                     <b *ngIf="data.resIds.length === 0" color="primary"
-                        class="highlight">{{'lang.currentIndexingMail' | translate}}</b>
+                        class="highlight">{{ 'lang.currentIndexingMail' | translate }}</b>
                     <b *ngIf="data.resIds.length === 1" color="primary"
-                        class="highlight">{{data.resource.chrono}}</b>
-                    <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{data.resIds.length}}
-                        {{'lang.elements' | translate}}</b> ?
+                        class="highlight">{{ data.resource.chrono }}</b>
+                    <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{ data.resIds.length }}
+                        {{ 'lang.elements' | translate }}</b> ?
                 </div>
                 <div class="row" style="margin: 0;">
                     <div *ngIf="data.resIds.length === 1" class="checkbox-integration">
@@ -39,10 +42,13 @@
                     </div>
                     <div class="col-md-12" style="padding-top: 10px;">
                         <mat-form-field>
-                            <mat-label>{{'lang.shippings' | translate}}</mat-label>
-                            <mat-select name="currentShipping" [(ngModel)]="currentShipping" required>
+                            <mat-label>{{ 'lang.shippings' | translate }}</mat-label>
+                            <mat-select
+                                required
+                                name="currentShipping"
+                                [(ngModel)]="currentShipping" >
                                 <mat-option *ngFor="let shipping of shippings" [value]="shipping">
-                                    {{shipping.label}}
+                                    {{ shipping.label }}
                                 </mat-option>
                             </mat-select>
                         </mat-form-field>
@@ -66,34 +72,42 @@
                     <div *ngIf="currentShipping !== null" class="col-md-12" style="margin-left: -10px;">
                         <div class="formType" style="flex-direction: column;">
                             <div class="formType-title">
-                                {{'lang.pricesInformations' | translate}}
+                                {{ 'lang.pricesInformations' | translate }}
                             </div>
                             <div class="priceContent">
                                 <div class="priceInfo">
                                     <div class="col-md-6">
                                         <p>
-                                            {{'lang.sendMode' | translate}} :
+                                            {{ 'lang.sendMode' | translate }} :
                                         </p>
                                         <ul>
                                             <li>
-                                                {{'lang.maileva_' + currentShipping.options.sendMode | translate}}
+                                                {{ 'lang.maileva_' + currentShipping.options.sendMode | translate }}
                                             </li>
                                         </ul>
                                     </div>
                                     <div class="col-md-6">
                                         <p>
-                                            {{'lang.shapingOptions' | translate}} :
+                                            {{ 'lang.shapingOptions' | translate }} :
                                         </p>
                                         <ul>
                                             <li *ngFor="let option of currentShipping.options.shapingOptions">
-                                                {{'lang.maileva_' + option | translate}}
+                                                {{ 'lang.maileva_' + option | translate }}
                                             </li>
                                         </ul>
                                     </div>
                                 </div>
                                 <mat-form-field appearance="outline">
-                                    <input matInput [(ngModel)]="currentShipping.fee" required name="totalPrice"
-                                        id="totalPrice" title="{{'lang.totalPrice' | translate}}" type="number" disabled>
+                                    <input
+                                        matInput
+                                        required
+                                        disabled
+                                        name="totalPrice"
+                                        id="totalPrice"
+                                        type="number"
+                                        [(ngModel)]="currentShipping.fee"
+                                        [title]="'lang.totalPrice' | translate"
+                                    >
                                     <span matSuffix>&nbsp;€</span>
                                 </mat-form-field>
                             </div>
@@ -103,7 +117,7 @@
                         <div>
                             <div class="alert-message alert-message-danger mailList" role="alert" style="max-width: 530px">
                                 <p>
-                                    {{'lang.shippingInvalidEntityAddress' | translate}}
+                                    {{ 'lang.shippingInvalidEntityAddress' | translate }}
                                 </p>
                             </div>
                         </div>
@@ -119,9 +133,14 @@
                         <app-note-editor #noteEditor [resIds]="data.resIds"></app-note-editor>
                     </div>
                     <div *ngIf="showToggle" class="col-md-12" style="margin: 10px 0px 10px 0px;">
-                        <mat-slide-toggle name="history" color="primary" style="margin-bottom: 15px;"
-                            [title]="'lang.canGoToNextResDesc' | translate" [(ngModel)]="canGoToNextRes" [checked]="canGoToNextRes">
-                            {{'lang.canGoToNextRes' | translate}}
+                        <mat-slide-toggle
+                            name="history"
+                            color="primary"
+                            style="margin-bottom: 15px;"
+                            [title]="'lang.canGoToNextResDesc' | translate"
+                            [(ngModel)]="canGoToNextRes"
+                            [checked]="canGoToNextRes">
+                            {{ 'lang.canGoToNextRes' | translate }}
                         </mat-slide-toggle>
                         <mat-divider></mat-divider>
                     </div>
@@ -138,7 +157,7 @@
             id="validate"
             [disabled]="loading || !isValid()"
             (click)="onSubmit()">
-            {{'lang.validate' | translate}}
+            {{ 'lang.validate' | translate }}
         </button>
         <button
             mat-raised-button
@@ -146,7 +165,7 @@
             id="cancel"
             [disabled]="loading"
             [mat-dialog-close]="">
-            {{'lang.cancel' | translate}}
+            {{ 'lang.cancel' | translate }}
         </button>
     </div>
 </div>
