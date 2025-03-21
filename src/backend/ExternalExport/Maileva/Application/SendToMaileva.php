@@ -59,19 +59,23 @@ class SendToMaileva
     }
 
     /**
-     * @throws MailevaIsDisabledProblem
+     * @throws AttachmentNotFoundProblem
      * @throws ConvertedResultException
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceDoesNotExistProblem
      * @throws ResourceFailedToGetDocumentFromDocserverException
      * @throws ResourceFingerPrintDoesNotMatchException
-     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
      */
     public function send(int $shippingTemplateId, array $data): void
     {
