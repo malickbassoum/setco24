@@ -4,7 +4,7 @@ use Configuration\models\ConfigurationModel;
 use Respect\Validation\Validator;
 use SrcCore\models\CoreConfigModel;
 
-chdir('../..');
+chdir('..');
 
 require 'vendor/autoload.php';
 
