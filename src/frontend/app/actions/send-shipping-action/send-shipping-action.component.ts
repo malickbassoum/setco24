@@ -35,7 +35,62 @@ export class SendShippingActionComponent implements OnInit {
     currentShipping: ShippingConfigInterface = null;
 
     entitiesList: string[] = [];
-    attachList: AttachListInterface[] = [];
+
+    /**
+     * Ex :
+     * {
+        1: [
+            {
+                res_id: 100,
+                chrono: 'MAARCH/2025A/24',
+                title: 'PV',
+                type: 'mail',
+                docserver_id: 'FASTHD_MAN',
+                integrations: { inShipping: true }
+            },
+            {
+                res_id: 200,
+                res_id_master: 100,
+                chrono: 'MAARCH/2025A/25',
+                title: 'Document 1',
+                type: 'attachment',
+                docserver_id: 'FASTHD_DOC1',
+                integrations: { inShipping: false }
+            }
+        ],
+        2: [
+            {
+                res_id: 201,
+                res_id_master: 101,
+                chrono: 'MAARCH/2025A/27',
+                title: 'Document 2',
+                type: 'attachment',
+                docserver_id: 'FASTHD_ATTACH3',
+                integrations: { inShipping: true }
+            },
+            {
+                res_id: 202,
+                res_id_master: 101,
+                chrono: 'MAARCH/2025A/29',
+                title: 'Document 3',
+                type: 'attachment',
+                docserver_id: 'FASTHD_ATTACH3',
+                integrations: { inShipping: true }
+            },
+        ],
+        3: [
+            {
+                res_id: 102,
+                chrono: 'MAARCH/2025A/30',
+                title: 'Courrier de test',
+                type: 'mail',
+                docserver_id: 'FASTHD_MAN',
+                integrations: { inShipping: true }
+            }
+        ]
+    };
+    */
+    attachList: AttachListInterface = {};
 
     mailsNotSend: {
         resId: number,
@@ -114,11 +169,18 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     executeAction(): void {
-        let realResSelected: number[] = this.attachList.filter((attach: AttachListInterface) => attach.type === 'attachment').map((e: AttachListInterface) => e.res_id_master);
+        // Get the res_id and res_id_master values grouped by contactId
+        const resIdsGroupedByContactId = this.getResIdsAndGroupByContactId();
 
-        realResSelected = realResSelected.concat(this.attachList.filter((attach: AttachListInterface) => attach.type === 'mail').map((e: AttachListInterface) => e.res_id));
+        // Flatten the grouped resources (all res_id and res_id_master values) into a single array
+        const realResSelected: number[] = Object.values(resIdsGroupedByContactId)
+            .reduce((resIds: number[], resIdsMaster: number[]) => [...resIds, ...resIdsMaster], []);  // Flatten all contactId groups into one array
 
-        this.http.put(this.data.processActionRoute, { resources: realResSelected, data: { shippingTemplateId: this.currentShipping.id }, note: this.noteEditor.getNote() }).pipe(
+        this.http.put(this.data.processActionRoute, {
+            resources: resIdsGroupedByContactId,
+            data: { shippingTemplateId: this.currentShipping.id },
+            note: this.noteEditor.getNote()
+        }).pipe(
             tap((data: any) => {
                 if (data && data.errors != null) {
                     this.notify.error(data.errors);
@@ -153,11 +215,42 @@ export class SendShippingActionComponent implements OnInit {
             return false;
         }
 
-        const isValidAttachList: boolean = this.attachList.length > 0 && this.attachList.length > this.mailsNotSend.length;
+        // Calculate total documents in attachList object
+        const totalAttachments = Object.values(this.attachList).reduce((sum, contactAttachments) => sum + contactAttachments.length, 0);
+
+        const isValidAttachList: boolean = totalAttachments > 0 && totalAttachments > this.mailsNotSend.length;
         const sendMode: string = this.currentShipping?.options?.sendMode ?? '';
         const requiresValidAddress: boolean = ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(sendMode) > -1;
 
         return requiresValidAddress ? isValidAttachList && !this.invalidEntityAddress : isValidAttachList;
+    }
+
+    getResIdsAndGroupByContactId(): { [contactId: number]: number[] } {
+        // Initialize the resources object to group by contactId
+        const realResSelected: { [contactId: number]: number[] } = {};
+
+        // Loop through each contactId and their associated data
+        Object.entries(this.attachList).forEach(([contactId, data]: [string, AttachListProperties[]]) => {
+            // Extract the 'res_id_master' for 'attachment' type
+            const resIdMasters = data
+                .filter((attach: { type: string }) => attach.type === 'attachment')
+                .map((e: AttachListProperties) => e.res_id_master);  // Only take res_id_master for attachment
+
+            // Extract the 'res_id' for 'mail' type
+            const resIds = data
+                .filter((attach: { type: string }) => attach.type === 'mail')
+                .map((e: { res_id: number }) => e.res_id);  // Only take res_id for mail
+
+            // Combine both 'res_id_master' and 'res_id' into the resources object for this contactId
+            realResSelected[Number(contactId)] = [...resIdMasters, ...resIds];
+        });
+
+        return realResSelected;
+
+    }
+
+    getDigitalPackageLength(): number {
+        return Object.keys(this.attachList).length;
     }
 }
 
@@ -177,8 +270,12 @@ export interface ShippingConfigInterface {
 }
 
 export interface AttachListInterface {
+    [contactId: number]: AttachListProperties[];
+}
+
+export interface AttachListProperties {
     res_id: number;
-    res_id_master: number;
+    res_id_master?: number;
     chrono: string;
     title: string;
     type: string;
