@@ -1450,7 +1450,7 @@
     "shippingDeleted": "Maileva sending model deleted",
     "shippingModification": "Maileva sending model modification",
     "shippingNotEligible": "Ineligible mail(s)",
-    "shippingReadyToSend": "digital package(s) ready to send",
+    "shippingReadyToSend": "document(s) ready to send",
     "shippingUnavailable": "<b>Warning!</b> Maileva is not activated. Please check your configuration in <b>Administration</b> > <b>Maileva postal sending models</b>",
     "shippingDepositProofInformations": "Deposit proofs will be available in the Maileva client area",
     "shippingInvalidEntityAddress": "Your primary entity address is incomplete for a \"registered\" mail",
