@@ -11,6 +11,7 @@ class UserInfoRetrievalFailedProblem extends Exception
         parent::__construct(
             'Failed to retrieve user info',
             500,
+            lang: 'signatoryBookUserInfoRetrievalFailed',
         );
     }
 }
