@@ -2937,5 +2937,5 @@
     "standardAuth": "Standard",
     "microsoftoAuth": "Microsoft (OAuth)",
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
-    "parapheurUserInfoRetrievalFailed": "Les informations de l'utilisateur parapheur n'ont pas pu être récupérés"
+    "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées"
 }
