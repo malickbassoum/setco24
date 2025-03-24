@@ -1393,24 +1393,31 @@ class PreProcessActionController
         foreach ($resources as $resource) {
             if ($resource['type'] === 'attachment') {
                 $contactId = $resource['recipient_id'];
+
+                if (!empty($contactId)) {
+                    if (!isset($resourcesByContact[$contactId])) {
+                        $resourcesByContact[$contactId] = [];
+                    }
+                    $resourcesByContact[$contactId][] = $resource;
+                }
             } else {
                 $resourceContacts = ResourceContactModel::get([
                     'where' => ['res_id = ?', 'mode = ?', 'type = ?'],
                     'data'  => [$resource['res_id'], 'recipient', 'contact']
                 ]);
 
-                if (!empty($resourceContacts[0])) {
-                    $contactId = $resourceContacts[0]['item_id'];
-                } else {
-                    continue;
-                }
-            }
+                if (!empty($resourceContacts)) {
+                    foreach ($resourceContacts as $resourceContact) {
+                        $contactId = $resourceContact['item_id'];
 
-            if (!empty($contactId)) {
-                if (!isset($resourcesByContact[$contactId])) {
-                    $resourcesByContact[$contactId] = [];
+                        if (!empty($contactId)) {
+                            if (!isset($resourcesByContact[$contactId])) {
+                                $resourcesByContact[$contactId] = [];
+                            }
+                            $resourcesByContact[$contactId][] = $resource;
+                        }
+                    }
                 }
-                $resourcesByContact[$contactId][] = $resource;
             }
         }
 
