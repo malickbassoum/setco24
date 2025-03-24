@@ -169,15 +169,24 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     executeAction(): void {
-        // Get the res_id and res_id_master values grouped by contactId
-        const resIdsGroupedByContactId = this.getResIdsAndGroupByContactId();
+        /**
+         * Flattens the values of the `attachList` object into a single array.
+         * @constant
+         * @type {AttachListProperties[]}
+         */
+        const attachListValues: AttachListProperties[] = Object.values(this.attachList).reduce((acc, val) => acc.concat(val), []);
 
-        // Flatten the grouped resources (all res_id and res_id_master values) into a single array
-        const realResSelected: number[] = Object.values(resIdsGroupedByContactId)
-            .reduce((resIds: number[], resIdsMaster: number[]) => [...resIds, ...resIdsMaster], []);  // Flatten all contactId groups into one array
+        let realResSelected: number[] = attachListValues
+            .filter((attach: AttachListProperties) => attach.type === 'attachment' && attach.res_id_master)
+            .map((e: AttachListProperties) => e.res_id_master);
+
+        realResSelected = [
+            ...realResSelected,
+            ...attachListValues.filter((attach: AttachListProperties) => attach.type === 'mail').map((e: AttachListProperties) => e.res_id)
+        ];
 
         this.http.put(this.data.processActionRoute, {
-            resources: resIdsGroupedByContactId,
+            resources: realResSelected,
             data: { shippingTemplateId: this.currentShipping.id },
             note: this.noteEditor.getNote()
         }).pipe(
@@ -191,6 +200,7 @@ export class SendShippingActionComponent implements OnInit {
             finalize(() => this.loading = false),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
+                this.loading = false;
                 return of(false);
             })
         ).subscribe();
@@ -223,30 +233,6 @@ export class SendShippingActionComponent implements OnInit {
         const requiresValidAddress: boolean = ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(sendMode) > -1;
 
         return requiresValidAddress ? isValidAttachList && !this.invalidEntityAddress : isValidAttachList;
-    }
-
-    getResIdsAndGroupByContactId(): { [contactId: number]: number[] } {
-        // Initialize the resources object to group by contactId
-        const realResSelected: { [contactId: number]: number[] } = {};
-
-        // Loop through each contactId and their associated data
-        Object.entries(this.attachList).forEach(([contactId, data]: [string, AttachListProperties[]]) => {
-            // Extract the 'res_id_master' for 'attachment' type
-            const resIdMasters = data
-                .filter((attach: { type: string }) => attach.type === 'attachment')
-                .map((e: AttachListProperties) => e.res_id_master);  // Only take res_id_master for attachment
-
-            // Extract the 'res_id' for 'mail' type
-            const resIds = data
-                .filter((attach: { type: string }) => attach.type === 'mail')
-                .map((e: { res_id: number }) => e.res_id);  // Only take res_id for mail
-
-            // Combine both 'res_id_master' and 'res_id' into the resources object for this contactId
-            realResSelected[Number(contactId)] = [...resIdMasters, ...resIds];
-        });
-
-        return realResSelected;
-
     }
 
     /**

@@ -287,7 +287,7 @@ describe('SendShippingActionComponent', () => {
             expect(component.http.put).toHaveBeenCalledWith(
                 mockDialogData.processActionRoute,
                 {
-                    resources: { 90: [529] },
+                    resources: [529],
                     data: { shippingTemplateId: 1 },
                     note: { content: 'Test note', entities: ['ALL'] }
                 }
