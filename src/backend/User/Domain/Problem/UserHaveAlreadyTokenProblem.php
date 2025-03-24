@@ -21,7 +21,7 @@ class UserHaveAlreadyTokenProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "User already has a valid token",
+            _TOKEN_ALREADY_EXIST_ERROR,
             400
         );
     }

@@ -561,6 +561,14 @@ const _COULD_NOT_GET_MIMETYPE_FILE_ERROR = "Erreur lors de la récupération du 
 const _SIGNATORY_BOOK_CONFIG_MISSING_ERROR = "La configuration du parapheur électronique est manquante ou vide";
 const _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR = "Erreur lors de la récupération de la configuration du parapheur " .
     "externe pour l'identifiant";
+const _MAIN_RESOURCE_DOESNT_EXIST_ERROR = "Le document principal n'exite pas";
+const _EXPIRATION_DATE_IN_FUTURE_ERROR = "La date d'expiration doit être postérieure à la date du jour";
+const _CURRENT_USER_AND_SIGNATORY_DIFFERENTS_ERROR = "L'utilisateur courant et le signataire paramétré sont différents";
+const _IS_NOT_SUBSTITUTE_OF_ERROR = " n'est pas un signataire délégataire de ";
+const _TOKEN_DURATION_TOO_LONG_ERROR = "La durée d'expiration du token ne peut dépasser un an";
+const _TOKEN_ALREADY_EXIST_ERROR = "L'utilisateur a déjà un token valide";
+const _USER_NOT_REST_ERROR = "L'utilisateur n'est pas un utilisateur webservice";
+const _USER_TOKEN_NOT_FOUND_ERROR = "Le token de l'utilisateur n'a pas été trouvé";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
