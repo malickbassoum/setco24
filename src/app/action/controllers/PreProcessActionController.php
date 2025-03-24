@@ -1410,7 +1410,7 @@ class PreProcessActionController
                 if (!isset($resourcesByContact[$contactId])) {
                     $resourcesByContact[$contactId] = [];
                 }
-                $resourcesByContact[$contactId][] = $resource['res_id'];
+                $resourcesByContact[$contactId][] = $resource;
             }
         }
 
