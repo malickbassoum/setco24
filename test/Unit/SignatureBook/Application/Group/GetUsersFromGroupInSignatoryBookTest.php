@@ -95,7 +95,7 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
      */
     public function testExecuteReturnsUsersListWhenGroupHasValidExternalId(): void
     {
-        $this->maarchParapheurGroupServiceMock->usersInGroup = [
+        $this->maarchParapheurGroupServiceMock->usersFromGroup = [
             ['user_id' => 'bbain', 'email' => 'barbara.bain@maarch.com'],
             ['user_id' => 'cchaplin', 'email' => 'charlie.chaplin@maarch.com']
         ];
@@ -109,7 +109,7 @@ class GetUsersFromGroupInSignatoryBookTest extends TestCase
             ['user_id' => 'cchaplin', 'email' => 'charlie.chaplin@maarch.com']
         ];
 
-        $this->maarchParapheurGroupServiceMock->usersFromGroup = $expectedUsers;
+        $this->maarchParapheurGroupServiceMock->getUsersInGroupCalledError = false;
 
         $result = $this->getUsersFromGroupInSignatoryBook->execute($group);
 
