@@ -85,7 +85,7 @@ class CreateApiTokenActionTest extends TestCase
     public function testItShouldThrowProblemWhenExpirationDateExceedsOneYear(): void
     {
         $this->expectException(TokenExpirationDateExceedProblem::class);
-        $this->expectExceptionMessage('Token expiration date cannot exceed 1 year');
+        $this->expectExceptionMessage(_TOKEN_DURATION_TOO_LONG_ERROR);
 
         $this->createApiTokenAction->execute(1, new DateTimeImmutable('+2 years'));
     }
