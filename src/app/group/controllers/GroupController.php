@@ -270,8 +270,7 @@ class GroupController
             if (!empty($config['signatureBook']['userIdParapheurWS']) && !empty($externalId['internalParapheur'])) {
                 $getUsersFromGroupFactory = new GetUsersFromGroupFactory();
                 $getUsersFromGroup = $getUsersFromGroupFactory->create();
-                $group = (new Group())->setExternalId($externalId);
-                $users = $getUsersFromGroup->execute($group);
+                $users = $getUsersFromGroup->execute($groupToDelete);
                 if (!empty($users)) {
                     foreach ($users as $user) {
                         if ($user['email'] === $config['signatureBook']['userIdParapheurWS']) {

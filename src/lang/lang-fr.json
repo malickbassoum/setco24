@@ -2936,5 +2936,6 @@
     "awaitingReception": "En attente de réception",
     "standardAuth": "Standard",
     "microsoftoAuth": "Microsoft (OAuth)",
-    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable"
+    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
+    "parapheurUserInfoRetrievalFailed": "Les informations de l'utilisateur parapheur n'ont pas pu être récupérés"
 }
