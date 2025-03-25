@@ -51,6 +51,6 @@ class MailevaTemplateRepository implements MailevaTemplateRepositoryInterface
             ->setEntities(json_decode($shipping['entities'] ?? '[]', true))
             ->setAccount(json_decode($shipping['account'] ?? '[]', true))
             ->setSubscriptions(json_decode($shipping['subscriptions'] ?? '[]', true))
-            ->setTokenMinLat(new DateTimeImmutable($shipping['token_min_lat']));
+            ->setTokenMinLat(new DateTimeImmutable($shipping['token_min_lat'] ?? 'now'));
     }
 }

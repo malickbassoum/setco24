@@ -16,12 +16,16 @@ namespace MaarchCourrier\ExternalExport\Maileva\Application;
 
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
@@ -49,6 +53,7 @@ class SendToMaileva
         public readonly MailevaConfiguration $mailevaConfiguration,
         public readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
         public readonly MainResourceRepositoryInterface $mainResourceRepository,
+        public readonly ResourceContactsRepositoryInterface $resourceContactsRepository,
         public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
         public readonly AttachmentRepositoryInterface $attachmentRepository,
         public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
@@ -134,6 +139,8 @@ class SendToMaileva
                 // Attachments
             }
         }
+
+        exit(1);
     }
 
     /**
@@ -151,60 +158,85 @@ class SendToMaileva
      * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
      * @throws FileNotFoundInDocServerProblem
      */
-    private function prepareDocumentsToSend(array $resourcesPerContact): array
+    private function prepareDocumentsToSend(array $mainResourceIds): array
     {
         $documents = [];
 
-        foreach ($resourcesPerContact as $contact => $resources) {
-            foreach ($resources as $resource) {
-                $mainResource = $this->mainResourceRepository->getMainResourceByResId($resource);
-                if ($mainResource === null) {
-                    throw new ResourceDoesNotExistProblem();
-                }
+        foreach ($mainResourceIds as $mainResourceId) {
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($mainResourceId);
+            if ($mainResource === null) {
+                throw new ResourceDoesNotExistProblem();
+            }
 
-                $attachments = $this->attachmentRepository->getAttachmentsForMaileva($mainResource);
+            if ($mainResource->isInMailevaShipping()) {
+                $resourceContacts = $this->resourceContactsRepository->getRecipientContactsFromMainResource(
+                    $mainResource
+                );
 
-                if ($mainResource->isInMailevaShipping()) {
-                    $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
-                        ->getResourceFile($resource, false);
-                    $documents[$contact]['resource'] = $mainResource;
-                    $documents[$contact]['resource']['fileContent'] = $resourceFileInfo->getFileContent();
-                }
+                $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
+                    ->getResourceFile($mainResource->getResId(), false);
 
-                if (!empty($attachments)) {
-                    foreach ($attachments as $key => $attachment) {
-                        if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
-                            $this->logger->warning('Attachment recipient is not assigned or not a contact');
-                            $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
-                            continue;
-                        }
-
-                        $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
-                        $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
-
-                        $documents[$contact]['attachments'][$key] = $attachment;
-                        $documents[$attachment->getRecipient()->getId(
-                        )]['attachments'][$key]['fileContent'] = $this->fileSystemService->getFileContent(
-                            $fileInfo['path']
+                foreach ($resourceContacts as $resourceContact) {
+                    if ($resourceContact->getType() === ResourceContactType::CONTACT) {
+                        $afnorAddress = $this->formatAfnorAddressForAString(
+                            $resourceContact->getItem(),
+                            $mainResource
                         );
+
+                        if ($afnorAddress != null) {
+                            $documents[$afnorAddress][] = [
+                                'resource'    => $mainResource,
+                                'fileContent' => $resourceFileInfo->getFileContent()
+                            ];
+                        }
                     }
                 }
+            }
+
+            $attachments = $this->attachmentRepository->getAttachmentsForMaileva($mainResource);
+
+            foreach ($attachments as $attachment) {
+                if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
+                    $this->logger->warning('Attachment recipient is not assigned or not a contact');
+                    $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
+                    continue;
+                }
+
+                $afnorAddress = $this->formatAfnorAddressForAString(
+                    $attachment->getRecipient(),
+                    $mainResource
+                );
+                if ($afnorAddress == null) {
+                    continue;
+                }
+
+                $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
+                $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
+                $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
+                $documents[$afnorAddress][] = [
+                    'resource' => $attachment,
+                    'fileContent' => $fileContent
+                ];
             }
         }
 
         return $documents;
     }
 
-    /*
-    private function something(ContactInterface $contact): void
-    {
+    private function formatAfnorAddressForAString(
+        ContactInterface $contact,
+        MainResourceInterface|AttachmentInterface $resource,
+    ): ?string {
+        $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
+        $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
+
         if (
             empty($contact->getAddressCountry()) &&
             strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
         ) {
             $this->logger->warning('Contact country is not France');
-            $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
-            continue;
+            $this->logger->warning("$resourceType $chrono wont be send, skip. ");
+            return null;
         }
 
         $afnorAddress = $this->contactService->getAfnor($contact);
@@ -212,10 +244,11 @@ class SendToMaileva
             (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
             !preg_match("/^\d{5}\s/", $afnorAddress[6])
         ) {
-            $this->logger->warning('Contact is not fill enough for attachment');
-            $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
-            continue;
+            $this->logger->warning("Contact is not fill enough for current resource");
+            $this->logger->warning("$resourceType $chrono wont be send, skip. ");
+            return null;
         }
+
+        return implode('|', $afnorAddress);
     }
-    */
 }

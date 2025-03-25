@@ -263,9 +263,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         $recipient = null;
         if ($data['recipient_id'] != null) {
-            if ($data['recipient_id'] == 'user') {
+            if ($data['recipient_type'] == 'user') {
                 $recipient = $this->userRepository->getUserById($data['recipient_id']);
-            } elseif ($data['recipient_id'] == 'contact') {
+            } elseif ($data['recipient_type'] == 'contact') {
                 $recipient = $this->contactRepository->getById($data['recipient_id']);
             }
         }

@@ -24,7 +24,8 @@ class Integration
     public function createFromArray(array $values): Integration
     {
         return (new Integration())
-            ->setInSignatureBook($values['inSignatureBook'] ?? false);
+            ->setInSignatureBook($values['inSignatureBook'] ?? false)
+            ->setInMailevaShipping($values['inShipping'] ?? false);
     }
 
     public function getInSignatureBook(): ?bool

@@ -124,7 +124,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
             ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
             ->setVersions($versions)
-            ->setIsAnnotated($resource['is_annotated']);
+            ->setIsAnnotated($resource['is_annotated'] ?? false);
     }
 
     /**

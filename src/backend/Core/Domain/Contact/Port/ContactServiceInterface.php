@@ -25,5 +25,5 @@ interface ContactServiceInterface
      * @param CurrentUserInterface $currentUser
      * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
-    public function getAfnorByCurrentUserEntity(CurrentUserInterface $currentUser): array;
+    public function getAfnorByCurrentUserPrimaryEntity(CurrentUserInterface $currentUser): array;
 }
