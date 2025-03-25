@@ -15,6 +15,7 @@
 namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 
 use Contact\models\ContactModel;
+use Exception;
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
@@ -27,6 +28,7 @@ class ResourceContactsRepository implements ResourceContactsRepositoryInterface
 {
     /**
      * @inheritDoc
+     * @throws Exception
      */
     public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array
     {

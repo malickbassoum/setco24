@@ -47,6 +47,7 @@ class ContactService implements ContactServiceInterface
     /**
      * @param CurrentUserInterface $currentUser
      * @return array
+     * @throws Exception
      */
     public function getAfnorByCurrentUserPrimaryEntity(CurrentUserInterface $currentUser): array
     {

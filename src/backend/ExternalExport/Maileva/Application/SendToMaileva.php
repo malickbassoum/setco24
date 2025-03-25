@@ -214,7 +214,7 @@ class SendToMaileva
                 $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
                 $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
                 $documents[$afnorAddress][] = [
-                    'resource' => $attachment,
+                    'resource'    => $attachment,
                     'fileContent' => $fileContent
                 ];
             }

@@ -433,13 +433,14 @@ class ActionMethodController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool|array
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
      * @throws EntityDoesNotExistProblem
      * @throws UserDoesNotExistProblem
+     * @throws Exception
      */
     public static function addUserEntityAsCopyAction(array $args): bool|array
     {
@@ -455,6 +456,7 @@ class ActionMethodController
 
         return true;
     }
+
     /**
      * @param array $args
      * @return bool

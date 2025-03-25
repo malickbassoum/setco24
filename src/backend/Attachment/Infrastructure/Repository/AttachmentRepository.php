@@ -270,7 +270,6 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             }
         }
 
-
         return (new Attachment())
             ->setResId($data['res_id'])
             ->setMainResource($mainResource)

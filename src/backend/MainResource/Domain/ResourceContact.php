@@ -22,7 +22,6 @@ use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
 
 class ResourceContact implements ResourceContactInterface
 {
-
     private int $id;
     private MainResourceInterface $mainResource;
     private ContactInterface|int $item;

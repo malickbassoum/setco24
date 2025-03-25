@@ -159,7 +159,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return int|null
      * @throws Exception
      */
@@ -186,10 +186,13 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         return null;
     }
 
+    /**
+     * @throws Exception
+     */
     public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document
     {
         $resource = ResModel::getById([
-            'resId' => $resId,
+            'resId'  => $resId,
             'select' => ['filename', 'format', 'fingerprint', 'path', 'docserver_id', 'version']
         ]);
 
@@ -203,9 +206,9 @@ class MainResourceRepository implements MainResourceRepositoryInterface
                     ->setDocserverId($resource['docserver_id'] ?? '');
             } else {
                 $data = AdrModel::getDocuments([
-                    'select'  => ['filename', 'fingerprint', 'path', 'docserver_id'],
-                    'where'   => ['res_id = ?', 'version = ?', 'type = ?'],
-                    'data'    => [$resId, $version, 'DOC']
+                    'select' => ['filename', 'fingerprint', 'path', 'docserver_id'],
+                    'where'  => ['res_id = ?', 'version = ?', 'type = ?'],
+                    'data'   => [$resId, $version, 'DOC']
                 ]);
 
                 $extension = pathinfo($data[0]['filename'] ?? '', PATHINFO_EXTENSION);

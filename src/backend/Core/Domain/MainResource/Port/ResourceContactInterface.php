@@ -21,20 +21,28 @@ use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
 interface ResourceContactInterface
 {
     public function getId(): int;
+
     public function setId(int $id): self;
+
     public function getMainResource(): MainResourceInterface;
+
     public function setMainResource(MainResourceInterface $resource): self;
 
     /**
      * TODO: Finish refacto when all interfaces : user, contact and entity.
      */
     public function getItem(): ContactInterface|int;
+
     /**
      * TODO: Finish refacto when all interfaces : user, contact and entity.
      */
     public function setItem(ContactInterface|int $item): self;
+
     public function getType(): ResourceContactType;
+
     public function setType(ResourceContactType $resource): self;
+
     public function getMode(): ResourceContactMode;
+
     public function setMode(ResourceContactMode $resource): self;
 }
