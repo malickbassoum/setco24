@@ -150,6 +150,8 @@ class MailevaApiService implements MailevaApiServiceInterface
     }
 
     /**
+     * @return string Recipient id
+     *
      * @throws MailevaApiCouldNotAddRecipientProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
@@ -184,7 +186,7 @@ class MailevaApiService implements MailevaApiServiceInterface
             throw new MailevaApiCouldNotAddRecipientProblem($curlResponse['error'], $curlResponse['code']);
         }
 
-        return $curlResponse['response'];
+        return $curlResponse['response']['id'];
     }
 
     /**

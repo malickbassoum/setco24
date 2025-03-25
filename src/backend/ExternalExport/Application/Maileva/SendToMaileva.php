@@ -126,52 +126,37 @@ class SendToMaileva
                     ];
                 }
 
-                //MainResource
-                if (isset($document['resource']) && $document['resource'] instanceof MainResourceInterface) {
-                    //TODO: Refacto body name because resource chrono, subject and title can be null or string
-                    $sendingName = mb_strimwidth(
-                        $document['resource']->getChrono() . ' - ' .
-                        $document['resource']->getSubject(),
-                        0,
-                        255
-                    );
-                    $body['name'] = $sendingName;
+                $sendingName = null;
+                $resource = $document['resource'];
+                $baseName = $resource->getChrono();
 
-                } elseif (isset($document['resource']) && $document['resource'] instanceof AttachmentInterface) {
-                    //TODO: Refacto body name because resource chrono, subject and title can be null or string
-                    $sendingName = mb_strimwidth(
-                        $document['resource']->getChrono() . ' - ' .
-                        $document['resource']->getTitle(),
-                        0,
-                        255
-                    );
-                    $body['name'] = $sendingName;
-
+                if ($resource instanceof MainResourceInterface) {
+                    $sendingName = $baseName . ' - ' . $resource->getSubject();
+                } elseif ($resource instanceof AttachmentInterface) {
+                    $sendingName = $baseName . ' - ' . $resource->getTitle();
                 }
+
+                $body['name'] = mb_strimwidth($sendingName ?? '', 0, 255);
 
                 $sendingId = $this->mailevaApiService->createSending($body);
 
                 //Send the document
-                $fileName = explode('.', $document['resource']->getDocument()->getFileName())[0];
-                $fileName = "$fileName.pdf";
+                //Here the file content in $document['fileContent'] is pdf
+                $filename = substr(
+                    $document['resource']->getDocument()->getFileName(),
+                    0,
+                    strrpos($document['resource']->getDocument()->getFileName(), '.')
+                );
+                $filename = "$filename.pdf";
 
-                //MainResource
-                if (isset($document['resource']) && $document['resource'] instanceof MainResourceInterface) {
-                    $this->mailevaApiService->setDocumentForSending(
-                        $sendingId,
-                        $fileName,
-                        $document['fileContent']
-                    );
-                } elseif (isset($document['resource']) && $document['resource'] instanceof AttachmentInterface) {
-                    $this->mailevaApiService->setDocumentForSending(
-                        $sendingId,
-                        $fileName,
-                        $document['fileContent']
-                    );
-                }
+                $this->mailevaApiService->setDocumentForSending(
+                    $sendingId,
+                    $filename,
+                    $document['fileContent']
+                );
 
                 //Set recipients
-                $apiReturn = $this->mailevaApiService->setRecipientForSending(
+                $recipientId = $this->mailevaApiService->setRecipientForSending(
                     $sendingId,
                     explode('|', $contactAfnorAdress)
                 );
