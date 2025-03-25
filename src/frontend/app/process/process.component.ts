@@ -181,6 +181,8 @@ export class ProcessComponent implements OnInit, OnDestroy {
     canUpdate: boolean = true;
     canDelete: boolean = false;
 
+    isAnnotated: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -362,6 +364,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     this.resourceFollowed = data.followed;
                     this.resourceBinded = data.binding;
                     this.resourceFreezed = data.retentionFrozen;
+                    this.isAnnotated = data.isAnnotated ?? false;
                     if (this.currentResourceInformations.categoryId !== 'outgoing') {
                         this.loadSenders();
                     } else {

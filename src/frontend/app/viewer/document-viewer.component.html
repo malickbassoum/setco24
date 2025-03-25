@@ -169,8 +169,12 @@
     </ng-template>
 </ng-container>
 <ng-container *ngIf="editInProgress && editor.mode === 'onlyoffice'">
-    <app-onlyoffice-viewer #onlyofficeViewer style="height:100%;width:100%;" [params]="editor.options" [file]="file"
-        [editMode]="true" [loading]="loading"
+    <app-onlyoffice-viewer #onlyofficeViewer style="height:100%;width:100%;"
+        [params]="editor.options"
+        [file]="file"
+        [editMode]="true"
+        [loading]="loading"
+        [isAnnotated]="isAnnotated"
         (triggerAfterUpdatedDoc)="triggerEvent.emit()"
         (triggerModeModified)="isFullScreen = $event;"
         (triggerCloseEditor)="closeEditor()"
@@ -182,8 +186,12 @@
         </div>
 </ng-container>
 <ng-container *ngIf="editInProgress && editor.mode === 'collaboraOnline'">
-    <app-collabora-online-viewer #collaboraOnlineViewer style="height:100%;width:100%;" [params]="editor.options" [file]="file"
-        [editMode]="true" [loading]="loading"
+    <app-collabora-online-viewer #collaboraOnlineViewer style="height:100%;width:100%;"
+        [params]="editor.options"
+        [file]="file"
+        [editMode]="true"
+        [loading]="loading"
+        [isAnnotated]="isAnnotated"
         (triggerAfterUpdatedDoc)="triggerEvent.emit()"
         (triggerModeModified)="isFullScreen = $event;"
         (triggerCloseEditor)="closeEditor()"
@@ -196,10 +204,17 @@
     </div>
 </ng-container>
 <ng-container *ngIf="editInProgress && editor.mode === 'office365sharepoint'">
-    <app-office-sharepoint-viewer #officeSharepointViewer style="height:100%;width:100%;" [params]="editor.options" [file]="file"
-        [editMode]="true" (triggerAfterUpdatedDoc)="triggerEvent.emit()"
-        (triggerCloseEditor)="closeEditor()" (triggerModifiedDocument)="isDocModified = true"
-        (triggerDocumentDownload)="mode === 'mainDocument' && resId !== null ? saveMainDocument() : saveTmpDocument()"></app-office-sharepoint-viewer>
+    <app-office-sharepoint-viewer #officeSharepointViewer style="height:100%;width:100%;"
+        [params]="editor.options"
+        [file]="file"
+        [editMode]="true"
+        [isAnnotated]="isAnnotated"
+        (triggerAfterUpdatedDoc)="triggerEvent.emit()"
+        (triggerCloseEditor)="closeEditor()"
+        (triggerModifiedDocument)="isDocModified = true"
+        (triggerDocumentDownload)="mode === 'mainDocument' && resId !== null ? saveMainDocument() : saveTmpDocument()"
+    >
+    </app-office-sharepoint-viewer>
     <div *ngIf="officeSharepointViewer.isSaving" class="example-loading-shade">
         <mat-spinner style="margin:auto;"></mat-spinner>
     </div>

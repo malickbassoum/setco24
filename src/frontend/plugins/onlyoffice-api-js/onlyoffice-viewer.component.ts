@@ -38,7 +38,8 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
     @Input() loading: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -190,7 +191,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     }
 
     canLaunchOnlyOffice() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.onlyofficeEditDenied2'));
@@ -259,7 +260,15 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
 
     getMergedFileTemplate() {
         return new Promise((resolve) => {
-            this.http.post(`../${this.params.docUrl}`, { objectId: this.params.objectId, objectType: this.params.objectType, format: this.file.format, onlyOfficeKey: this.key, data: this.params.dataToMerge, unannotatedVersion: this.unannotatedVersion}).pipe(
+            const body = {
+                objectId: this.params.objectId,
+                objectType: this.params.objectType,
+                format: this.file.format,
+                onlyOfficeKey: this.key,
+                data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion
+            }
+            this.http.post(`../${this.params.docUrl}`, body).pipe(
                 tap((data: any) => {
                     this.tmpFilename = data.filename;
 

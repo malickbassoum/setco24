@@ -24,6 +24,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
     @Input() unannotatedVersion: boolean = false;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -100,7 +101,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     }
 
     canLaunchOffice365Sharepoint() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.officeSharepointEditDenied'));

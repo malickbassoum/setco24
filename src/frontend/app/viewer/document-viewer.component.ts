@@ -104,6 +104,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     @Input() chrono: string = '';
 
+    @Input() isAnnotated: boolean = false;
+
     /**
       * Event emitter
       */
@@ -1053,7 +1055,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     editResource() {
         if (!this.functions.empty(this.externalId.signatureBookId)) {
             this.notify.error(this.translate.instant('lang.sendInExternalSignatoryBook'));
-        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf') {
+        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf' && !this.isAnnotated) {
             this.notify.error(this.translate.instant('lang.javaEditDenied') + ' <b>PDF</b> ' + this.translate.instant('lang.javaEditDenied2'));
         } else {
             if (this.mode === 'attachment') {

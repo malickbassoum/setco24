@@ -28,7 +28,8 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     @Input() hideCloseEditor: boolean = false;
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -177,7 +178,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     }
 
     canLaunchCollaboraOnline() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.collaboraOnlineEditDenied2'));
