@@ -209,6 +209,47 @@ class ResControllerTest extends CourrierTestCase
     }
 
     /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetResourceInformationsWithTemplateLinkOfNotAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($responseBody['isAnnotated']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetResourceInformationsWithTemplateLinkOfAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['isAnnotated']);
+    }
+
+    /**
      * @return int
      * @throws Exception
      */

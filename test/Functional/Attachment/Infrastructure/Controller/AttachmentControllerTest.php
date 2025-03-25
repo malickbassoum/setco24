@@ -216,6 +216,34 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertTrue($responseBody['canUpdate']);
     }
 
+    public function testCanGetAttachmentInformationsOfAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        /* Version Creation */
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['isAnnotated']);
+    }
+
     /**
      * @return void
      * @throws Exception
