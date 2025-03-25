@@ -881,7 +881,6 @@ export class PrivilegeService {
         return new Promise(resolve => {
             (async () => { 
                 const idGroups = groups.map(group => group.id);
-                console.debug('idGroups', idGroups);
 
                 const requestsPrivileges = idGroups.map(id =>
                     this.http.get(`../rest/groups/${id}/details`).pipe(
