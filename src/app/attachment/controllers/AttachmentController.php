@@ -1177,6 +1177,30 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => 'Document can not be converted']);
         }
 
+        $data = $request->getQueryParams();
+
+        $unannotatedVersion = filter_var($data['unannotatedVersion'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($unannotatedVersion) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $document['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                $document['filename'] = $notAnnotatedAttachment->getFilename();
+                $document['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                $document['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                $attachment['format'] = $notAnnotatedAttachment->getDocument()->getFileExtension();
+                $attachment['title'] = $notAnnotatedAttachment->getTitle();
+            }
+        }
+
         $docserver = DocserverModel::getByDocserverId(
             ['docserverId' => $document['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
         );
@@ -1202,8 +1226,6 @@ class AttachmentController
         if ($document['fingerprint'] != $fingerprint) {
             return $response->withStatus(400)->withJson(['errors' => 'Fingerprints do not match']);
         }
-
-        $data = $request->getQueryParams();
 
         $watermark = true;
 
