@@ -21,7 +21,7 @@ class MailevaApiUnableToSubmitSendingProblem extends Problem
     public function __construct(string $detail, int $status)
     {
         parent::__construct(
-            _MAILEVA_API_UNBALE_TO_SUBMIT_SENDING_ . " : $detail",
+            _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ . " : $detail",
             $status,
             ['error' => $detail],
             'mailevaApiUnableToSubmitSending'

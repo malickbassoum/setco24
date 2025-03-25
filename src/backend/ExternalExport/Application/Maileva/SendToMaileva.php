@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
@@ -34,7 +35,6 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Port\ExternalExportServiceInterface;
@@ -86,6 +86,7 @@ class SendToMaileva
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
+     * @throws Exception
      */
     public function send(int $shippingTemplateId, array $data): void
     {
@@ -107,12 +108,12 @@ class SendToMaileva
             $isRegisteredMail = true;
         }
 
-        foreach ($documentByContactAfnor as $contactAfnorAdress => $documents) {
+        foreach ($documentByContactAfnor as $contactAfnorAddress => $documents) {
             foreach ($documents as $document) {
                 //Create sending
                 $body = [];
                 if ($isRegisteredMail) {
-                    $address = explode('|', $contactAfnorAdress);
+                    $address = explode('|', $contactAfnorAddress);
                     $body = [
                         'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
                             'digital_registered_mail_with_AR',
@@ -158,7 +159,7 @@ class SendToMaileva
                 //Set recipients
                 $recipientId = $this->mailevaApiService->setRecipientForSending(
                     $sendingId,
-                    explode('|', $contactAfnorAdress)
+                    explode('|', $contactAfnorAddress)
                 );
 
                 //Set any options
@@ -201,10 +202,8 @@ class SendToMaileva
                     $sendingId,
                     $document['resource']
                 );
-
                 //Create Shipping record in db
             }
-
         }
 
         exit(1);

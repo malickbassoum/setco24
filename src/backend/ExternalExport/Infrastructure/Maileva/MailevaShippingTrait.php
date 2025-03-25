@@ -30,7 +30,6 @@ use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
@@ -63,7 +62,6 @@ trait MailevaShippingTrait
      * @throws ResourceHasNoFileException
      * @throws ResourceDoesNotExistException
      * @throws MailevaConfigNotFoundProblem
-     * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws MailevaIsDisabledProblem
      * @throws FileNotFoundInDocServerProblem
      * @throws ResourceDoesNotExistProblem

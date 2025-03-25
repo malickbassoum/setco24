@@ -28,7 +28,8 @@ class ExternalExportService implements ExternalExportServiceInterface
     public function __construct(
         public readonly MainResourceRepositoryInterface $mainResourceRepository,
         public readonly AttachmentRepositoryInterface $attachmentRepository,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string $externalIdName

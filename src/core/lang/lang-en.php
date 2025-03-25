@@ -547,4 +547,4 @@ const _MAILEVA_API_COULD_NOT_CREATE_SENDING_ = 'Could not create sending from Ma
 const _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ = 'Could not create document from Maileva API';
 const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = 'Could not add recipient from Maileva API';
 const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Unable to add one or more options to a Maileva shipment";
-const _MAILEVA_API_UNBALE_TO_SUBMIT_SENDING_ = "Unable to submit Maileva shipment";
+const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Unable to submit Maileva shipment";

@@ -14,8 +14,6 @@
 
 namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
-use MaarchCourrier\Core\Domain\Problem\Problem;
-
 interface MailevaApiServiceInterface
 {
     public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void;

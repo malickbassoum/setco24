@@ -146,7 +146,6 @@ class MailevaApiService implements MailevaApiServiceInterface
             );
             throw new MailevaApiCouldNotCreateDocumentProblem($curlResponse['error'], $curlResponse['code']);
         }
-
     }
 
     /**
