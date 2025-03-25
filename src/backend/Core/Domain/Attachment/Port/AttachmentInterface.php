@@ -149,4 +149,8 @@ interface AttachmentInterface
     public function setIsAnnotated(bool $isAnnotated): self;
 
     public function isAnnotated(): bool;
+
+    public function getExternalId(): array;
+
+    public function setExternalId(array $value): self;
 }

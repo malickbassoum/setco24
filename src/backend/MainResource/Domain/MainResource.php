@@ -40,6 +40,7 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
     private bool $isAnnotated = false;
+    private array $externalId = [];
 
     /**
      * @return int
@@ -349,4 +350,17 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     {
         return $this->isAnnotated;
     }
+
+    public function getExternalId(): array
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(array $value): MainResource
+    {
+        $this->externalId = $value;
+        return $this;
+    }
+
+
 }

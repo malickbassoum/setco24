@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Domain;
+namespace MaarchCourrier\ExternalExport\Domain\Maileva;
 
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 

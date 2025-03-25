@@ -41,7 +41,7 @@ use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserEntityAsCopyActionFactory;
-use MaarchCourrier\ExternalExport\Maileva\Infrastructure\MailevaShippingTrait;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\MailevaShippingTrait;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;

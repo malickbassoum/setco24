@@ -12,12 +12,12 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Application;
+namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
-use MaarchCourrier\ExternalExport\Maileva\Domain\MailevaPrivilege;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaPrivilege;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 
 class MailevaConfiguration
 {

@@ -2933,5 +2933,10 @@
     "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved",
     "missingMailevaTemplate": "Maileva sending model not found",
     "couldNotGetAuthToken": "Could not get auth token from Maileva",
-    "userPrimaryEntityAddressNotFilledEnough": "User primary entity address is not filled enough"
+    "userPrimaryEntityAddressNotFilledEnough": "User primary entity address is not filled enough",
+    "mailevaApiCouldNotCreateSending": "Could not create sending from Maileva API",
+    "mailevaApiCouldNotCreateDocumentProblem": "Could not create document from Maileva API",
+    "mailevaApiCouldNotAddRecipientProblem": "Could not add recipient from Maileva API",
+    "mailevaApiCouldNotSetOptionsProblem": "Unable to add one or more options to a Maileva shipment",
+    "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment"
 }

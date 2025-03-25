@@ -12,17 +12,17 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Domain\Problem;
+namespace MaarchCourrier\ExternalExport\Domain\Maileva\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class MailevaCouldNotGetAuthTokenProblem extends Problem
 {
-    public function __construct(string $detail)
+    public function __construct(string $detail, int $code = 400)
     {
         parent::__construct(
-            _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_,
-            400,
+            _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_ . " : $detail",
+            $code,
             ['error' => $detail],
             'couldNotGetAuthToken'
         );

@@ -12,13 +12,13 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Infrastructure\Repository;
+namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository;
 
 use DateTimeImmutable;
 use Exception;
-use MaarchCourrier\ExternalExport\Maileva\Domain\MailevaTemplate;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateInterface;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use SrcCore\models\DatabaseModel;
 
 class MailevaTemplateRepository implements MailevaTemplateRepositoryInterface

@@ -12,10 +12,10 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Domain;
+namespace MaarchCourrier\ExternalExport\Domain\Maileva;
 
 use DateTimeImmutable;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Port\MailevaTemplateInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 
 class MailevaTemplate implements MailevaTemplateInterface
 {

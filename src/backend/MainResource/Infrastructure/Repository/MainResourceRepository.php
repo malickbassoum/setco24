@@ -97,12 +97,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setDocserverId($resource['docserver_id'] ?? '');
 
         $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
-        $checkExternalDocumentId = json_decode($resource['external_id'], true);
+        $externalId = json_decode($resource['external_id'], true);
         $externalDocumentId = null;
 
-        if (!empty($checkExternalDocumentId)) {
-            $externalDocumentId = isset($checkExternalDocumentId['internalParapheur']) ?
-                (int)$checkExternalDocumentId['internalParapheur'] : null;
+        if (!empty($externalId)) {
+            $externalDocumentId = isset($externalId['internalParapheur']) ?
+                (int)$externalId['internalParapheur'] : null;
         }
 
         $template = (!empty($resource['template_id'])) ?
@@ -116,6 +116,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setDocument($document)
             ->setIntegration($integration)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalId($externalId)
             ->setExternalState(json_decode($resource['external_state'], true))
             ->setVersion($resource['version'])
             ->setCreationDate(new DateTimeImmutable($resource['creation_date']))

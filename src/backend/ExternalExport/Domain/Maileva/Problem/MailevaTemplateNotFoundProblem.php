@@ -8,22 +8,22 @@
  */
 
 /**
- * @brief Maileva Is Disabled Problem class
+ * @brief Maileva Template Not Found Problem
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Domain\Problem;
+namespace MaarchCourrier\ExternalExport\Domain\Maileva\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class MailevaIsDisabledProblem extends Problem
+class MailevaTemplateNotFoundProblem extends Problem
 {
     public function __construct()
     {
         parent::__construct(
-            _DISABLED_MAILEVA_CONFIG_,
+            _MAILEVA_TEMPLATE_NOT_FOUND_,
             400,
-            lang: 'disabledMailevaConfig'
+            lang: 'missingMailevaTemplate'
         );
     }
 }

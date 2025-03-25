@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Infrastructure;
+namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva;
 
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
@@ -27,14 +27,14 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
-use MaarchCourrier\ExternalExport\Maileva\Application\MailevaConfiguration;
-use MaarchCourrier\ExternalExport\Maileva\Application\SendToMaileva;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaCouldNotGetAuthTokenProblem;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaIsDisabledProblem;
-use MaarchCourrier\ExternalExport\Maileva\Domain\Problem\MailevaTemplateNotFoundProblem;
-use MaarchCourrier\ExternalExport\Maileva\Infrastructure\Repository\MailevaTemplateRepository;
-use MaarchCourrier\ExternalExport\Maileva\Infrastructure\Service\MailevaApiService;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;

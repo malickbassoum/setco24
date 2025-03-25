@@ -47,6 +47,7 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
     private bool $isAnnotated = false;
+    private array $externalId = [];
 
     /**
      * @return int
@@ -471,5 +472,16 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     public function isAnnotated(): bool
     {
         return $this->isAnnotated;
+    }
+
+    public function getExternalId(): array
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(array $value): self
+    {
+        $this->externalId = $value;
+        return $this;
     }
 }

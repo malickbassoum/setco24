@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Maileva\Domain\Port;
+namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
 interface MailevaTemplateRepositoryInterface
 {

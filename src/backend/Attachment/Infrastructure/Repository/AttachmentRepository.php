@@ -249,11 +249,11 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setDocserverId($data['docserver_id'])
             ->setFingerprint($data['fingerprint']);
 
-        $checkExternalDocumentId = json_decode($data['external_id'], true);
+        $externalId = json_decode($data['external_id'], true);
         $externalDocumentId = null;
 
-        if (!empty($checkExternalDocumentId)) {
-            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+        if (!empty($externalId)) {
+            $externalDocumentId = (int)($externalId['internalParapheur']) ?? null;
         }
 
         $template = (!empty($resource['template_id'])) ?
@@ -280,6 +280,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setType($attachmentTypes[$data['attachment_type']])
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalId($externalId)
             ->setExternalState(json_decode($data['external_state'], true))
             ->setRecipient($recipient)
             ->setStatus($data['status'])
