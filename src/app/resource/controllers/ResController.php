@@ -193,7 +193,8 @@ class ResController extends ResourceControlController
             'binding',
             'external_id',
             'external_state',
-            'template_id'
+            'template_id',
+            'is_annotated'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -380,6 +381,8 @@ class ResController extends ResourceControlController
         if (array_key_exists('hasDigitalSignature', $externalState)) {
             $formattedData['hasDigitalSignature'] = $externalState['hasDigitalSignature'];
         }
+
+        $formattedData['isAnnotated'] = $document['is_annotated'];
 
         return $response->withJson($formattedData);
     }

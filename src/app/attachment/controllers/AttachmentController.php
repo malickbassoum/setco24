@@ -147,7 +147,8 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
                 'external_state',
-                'template_id'
+                'template_id',
+                'is_annotated'
             ]
         ]);
 
@@ -229,6 +230,9 @@ class AttachmentController
             $attachment['template'] = null;
         }
         unset($attachment['template_id']);
+
+        $attachment['isAnnotated'] = $attachment['is_annotated'];
+        unset($attachment['is_annotated']);
 
         return $response->withJson($attachment);
     }
