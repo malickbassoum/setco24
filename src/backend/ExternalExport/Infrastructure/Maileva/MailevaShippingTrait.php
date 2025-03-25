@@ -35,6 +35,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProble
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
+use MaarchCourrier\ExternalExport\Infrastructure\Service\ExternalExportService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;
@@ -87,6 +88,12 @@ trait MailevaShippingTrait
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
         $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository,
+            new ContactRepository()
+        );
 
         (new SendToMaileva(
             $logger,
@@ -95,16 +102,12 @@ trait MailevaShippingTrait
             $mainResourceRepository,
             new ResourceContactsRepository(),
             new RetrieveMainResourceFileFactory(),
-            new AttachmentRepository(
-                $userRepository,
-                $mainResourceRepository,
-                $templateRepository,
-                new ContactRepository()
-            ),
+            $attachmentRepository,
             new AttachmentFileRetrieverFactory(),
             new ContactService(),
             new FileSystemService(),
-            new MailevaApiService($logger)
+            new MailevaApiService($logger),
+            new ExternalExportService($mainResourceRepository, $attachmentRepository)
         ))->send($args['data']['shippingTemplateId'], $args['resources']);
 
         return [];
