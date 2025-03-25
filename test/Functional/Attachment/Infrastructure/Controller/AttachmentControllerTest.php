@@ -415,6 +415,126 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertFalse($responseBody['canUpdate']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveContent(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'  => 'base64'
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['originalFormat']);
+        $this->assertSame('application/pdf', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveContentOfLastAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        /* Version Creation */
+        $fileContent = file_get_contents('test/Functional/samples/test.pdf');
+        $encodedFile = base64_encode($fileContent);
+
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $bodyNewVersion['format'] = 'pdf';
+        $bodyNewVersion['encodedFile'] = $encodedFile;
+
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'     => 'base64'
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['encodedDocument']);
+        $this->assertSame('pdf', $responseBody['originalFormat']);
+        $this->assertSame('application/pdf', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.pdf', $responseBody['filename']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveContentOfLastNotAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        /* Version Creation */
+        $fileContent = file_get_contents('test/Functional/samples/test.pdf');
+        $encodedFile = base64_encode($fileContent);
+
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $bodyNewVersion['format'] = 'pdf';
+        $bodyNewVersion['encodedFile'] = $encodedFile;
+
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode'               => 'base64',
+            'unannotatedVersion' => true
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['originalFormat']);
+        $this->assertSame('text/plain', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
+    }
+
     private function updateAttachmentStatus(int $id, string $status): void
     {
         AttachmentModel::update([
