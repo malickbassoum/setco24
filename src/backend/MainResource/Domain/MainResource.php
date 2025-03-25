@@ -361,6 +361,4 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
         $this->externalId = $value;
         return $this;
     }
-
-
 }
