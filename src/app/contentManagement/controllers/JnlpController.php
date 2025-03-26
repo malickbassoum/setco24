@@ -34,6 +34,7 @@ use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use Template\models\TemplateModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class JnlpController
 {
@@ -372,7 +373,11 @@ class JnlpController
 
                 if ($getUnannotatedVersion) {
                     $templateRepository = new TemplateRepository();
-                    $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                    $mainResourceRepository = new MainResourceRepository(
+                        new UserRepository(), 
+                        $templateRepository,
+                        new EntityRepository()
+                    );
                     $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                         $queryParams['objectId']
                     );
@@ -474,7 +479,11 @@ class JnlpController
 
                 if ($getUnannotatedVersion) {
                     $templateRepository = new TemplateRepository();
-                    $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                    $mainResourceRepository = new MainResourceRepository(
+                        new UserRepository(), 
+                        $templateRepository,
+                        new EntityRepository()
+                    );
                     $attachmentRepository = new AttachmentRepository(
                         new UserRepository(),
                         $mainResourceRepository,

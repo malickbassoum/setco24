@@ -38,6 +38,7 @@ use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -1741,7 +1742,11 @@ class PreProcessActionController
         if ($env->isNewInternalParapheurEnabled()) {
             $templateRepository = new TemplateRepository();
             $userRepository = new UserRepository();
-            $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                $userRepository,
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 $userRepository,
                 $mainResourceRepository,

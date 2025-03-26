@@ -69,6 +69,7 @@ use SignatureBook\controllers\SignatureBookController;
 use Entity\models\ListTemplateModel;
 use Entity\models\ListTemplateItemModel;
 use Resource\Infrastructure\RetrieveResourceFactory;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ResController extends ResourceControlController
 {
@@ -982,7 +983,11 @@ class ResController extends ResourceControlController
 
         if ($unannotatedVersion) {
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(), 
+                $templateRepository,
+                new EntityRepository()
+            );
             $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                 $args['resId']
             );

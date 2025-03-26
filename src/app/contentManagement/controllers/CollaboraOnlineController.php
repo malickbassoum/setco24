@@ -48,6 +48,7 @@ use Template\models\TemplateAssociationModel;
 use Template\models\TemplateModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class CollaboraOnlineController
 {
@@ -725,7 +726,11 @@ class CollaboraOnlineController
 
             if ($args['getUnannotatedVersion']) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(), 
+                    $templateRepository,
+                    new EntityRepository()
+                );
                 $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                     $args['id']
                 );
@@ -777,7 +782,11 @@ class CollaboraOnlineController
 
             if ($args['getUnannotatedVersion']) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
                 $attachmentRepository = new AttachmentRepository(
                     new UserRepository(),
                     $mainResourceRepository,

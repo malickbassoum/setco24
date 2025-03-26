@@ -41,6 +41,7 @@ use SrcCore\models\ValidatorModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
 use SignatureBook\controllers\SignatureBookController;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ListInstanceController
 {
@@ -893,7 +894,11 @@ class ListInstanceController
             $groupedByResId = [];
 
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(), 
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,

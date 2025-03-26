@@ -34,7 +34,11 @@ class InterruptCircuitActionFactory
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository, 
+            $templateRepository,
+            new EntityRepository()
+        );
         $attachmentRepository = new AttachmentRepository(
             $userRepository,
             $mainResourceRepository,

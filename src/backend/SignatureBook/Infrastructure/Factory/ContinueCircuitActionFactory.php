@@ -37,6 +37,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ContinueCircuitActionFactory
 {
@@ -51,7 +52,11 @@ class ContinueCircuitActionFactory
 
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository, 
+            $templateRepository,
+            new EntityRepository()
+        );
         $visaWorkflowRepository = new VisaWorkflowRepository($userRepository);
         $attachmentRepository = new AttachmentRepository(
             $userRepository,

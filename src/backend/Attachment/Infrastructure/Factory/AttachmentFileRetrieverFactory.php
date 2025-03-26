@@ -26,6 +26,7 @@ use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryInterface
 {
@@ -37,7 +38,7 @@ class AttachmentFileRetrieverFactory implements AttachmentFileRetrieverFactoryIn
         return new AttachmentFileRetriever(
             new AttachmentRepository(
                 $userRepository,
-                new MainResourceRepository($userRepository, $templateRepository),
+                new MainResourceRepository($userRepository, $templateRepository, new EntityRepository()),
                 $templateRepository,
                 new ContactRepository()
             ),
