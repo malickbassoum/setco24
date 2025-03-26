@@ -41,7 +41,6 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProble
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 use MaarchCourrier\ExternalExport\Domain\Port\ExternalExportServiceInterface;
-use PHPUnit\Exception;
 use Psr\Log\LoggerInterface;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
