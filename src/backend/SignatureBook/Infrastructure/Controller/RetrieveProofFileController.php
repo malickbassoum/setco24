@@ -33,6 +33,7 @@ use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class RetrieveProofFileController
 {
@@ -43,7 +44,11 @@ class RetrieveProofFileController
     {
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
         return new RetrieveProofFile(
             new CurrentUserInformations(),
             new PrivilegeChecker(),

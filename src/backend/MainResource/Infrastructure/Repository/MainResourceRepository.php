@@ -113,7 +113,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         $destination = null;
         if (!empty($resource['destination'] ?? null)) {
-            $destination = $this->entityRepository->getEntityById((int)$resource['destination']);
+            $destination = $this->entityRepository->getEntityByEntityId($resource['destination']);
         }
 
         return (new MainResource())

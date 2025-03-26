@@ -44,6 +44,7 @@ use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use stdClass;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class WebhookController
 {
@@ -84,7 +85,11 @@ class WebhookController
         $currentUserInformations = new CurrentUserInformations();
         $resourceToSignRepository = new ResourceToSignRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository, 
+            $templateRepository,
+            new EntityRepository()
+        );
 
         $attachmentRepository = new AttachmentRepository(
             $userRepository,

@@ -37,6 +37,7 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class RetrieveSignatureBookController
 {
@@ -60,7 +61,11 @@ class RetrieveSignatureBookController
 
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository, 
+            $templateRepository,
+            new EntityRepository()
+        );
         $contactRepository = new ContactRepository();
 
         $basketRepository = new BasketRepository();

@@ -39,6 +39,7 @@ use SrcCore\models\CurlModel;
 use SrcCore\models\ValidatorModel;
 use stdClass;
 use Template\models\TemplateModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class OnlyOfficeController
 {
@@ -262,7 +263,11 @@ class OnlyOfficeController
 
             if ($getUnannotatedVersion) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(), 
+                    $templateRepository, 
+                    new EntityRepository()
+                );
                 $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                     $body['objectId']
                 );
@@ -337,7 +342,11 @@ class OnlyOfficeController
             );
             if ($getUnannotatedVersion) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(), 
+                    $templateRepository,
+                    new EntityRepository()
+                );
                 $attachmentRepository = new AttachmentRepository(
                     new UserRepository(),
                     $mainResourceRepository,

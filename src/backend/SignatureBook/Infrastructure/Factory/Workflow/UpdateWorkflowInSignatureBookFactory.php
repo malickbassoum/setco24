@@ -22,6 +22,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowSer
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class UpdateWorkflowInSignatureBookFactory
 {
@@ -29,7 +30,11 @@ class UpdateWorkflowInSignatureBookFactory
     {
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository, 
+            $templateRepository,
+            new EntityRepository()
+        );
 
         return new UpdateWorkflowInSignatureBook(
             new SignatureServiceJsonConfigLoader(),
