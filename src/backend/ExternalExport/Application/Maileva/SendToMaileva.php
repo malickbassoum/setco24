@@ -90,12 +90,15 @@ class SendToMaileva
      *  - Logs errors encountered during document preparation or while interacting with the Maileva API.
      *
      *  Process Details:
-     *  - **Document Preparation**: Groups documents by recipient's AFNOR address. Logs and skips invalid address configurations.
+     *  - **Document Preparation**: Groups documents by recipient's AFNOR address.
+     * Logs and skips invalid address configurations.
      *  - **Sending Creation**: Constructs sending configurations based on template and recipient data.
-     *  - **Shipping Record**: Creates local database records for tracking shipping details, user, recipient, account, and fees.
+     *  - **Shipping Record**: Creates local database records for tracking shipping details,
+     * user, recipient, account, and fees.
      *
      *  Problems:
-     *  - May throw problems indirectly through sub-methods (e.g., if Maileva API authentication or sending creation fails).
+     *  - May throw problems indirectly through sub-methods
+     * (e.g., if Maileva API authentication or sending creation fails).
      *  - Catches problems (`Problem $p`) and appends their messages to the returned `errors` array.
      *
      * @throws AttachmentNotFoundProblem
@@ -226,7 +229,6 @@ class SendToMaileva
 
                     //Send to Maileva
                     $this->mailevaApiService->send($sendingId);
-
                 } catch (Problem $p) {
                     $return['errors'][] = $p->getMessage();
                     continue;
@@ -380,14 +382,16 @@ class SendToMaileva
      * Formats a contact's AFNOR-compliant address as a string or returns an error array.
      *
      * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
-     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment associated with the contact.
+     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment
+     *  associated with the contact.
      *
      * @return array|string Returns:
      *  - A formatted AFNOR address as a string when the contact's information meets the requirements.
      *  - An array with an `error` key (containing the reason as a string) if the contact does not meet criteria.
      *
      * Behavior:
-     *  - If the contact's country is not France (`addressCountry` attribute is empty or not "France"), an error is returned.
+     *  - If the contact's country is not France (`addressCountry` attribute is empty or not "France"),
+     *  an error is returned.
      *  - If the AFNOR address is incomplete (missing required fields like postal code, etc.), an error is returned.
      *  - Valid AFNOR address values are concatenated using a "|" delimiter and returned as a string.
      *
