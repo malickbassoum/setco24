@@ -538,6 +538,7 @@ define('_ERROR_ATTACHMENT_WRONG_BASE64', "Error encoding the attached file.");
 define('_ERROR_CONTACT_UNKNOW', "Contact unknown");
 
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Cannot delete group containing webservice maarch parapheur user";
+const _CONVERSION_FAILED = "Error on file conversion";
 const _MAILEVA_CONFIG_NOT_FOUND_ = 'Maileva configuration does not exist';
 const _DISABLED_MAILEVA_CONFIG_ = 'Maileva configuration is disabled';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Maileva template not found";
