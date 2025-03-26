@@ -26,6 +26,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthT
 use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\CurlModel;
+use SrcCore\models\TextFormatModel;
 
 class MailevaApiService implements MailevaApiServiceInterface
 {
@@ -122,11 +123,13 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function setDocumentForSending(string $sendingId, string $fileName, string $fileContent): void
+    public function setDocumentForSending(string $sendingId, string $resourceName, string $fileContent): void
     {
         if (empty($this->token)) {
             $this->getAuthToken();
         }
+
+        $filename = TextFormatModel::formatFilename(['filename' => $resourceName]);
 
         $curlResponse = CurlModel::exec([
             'url'           => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/documents",
@@ -136,10 +139,10 @@ class MailevaApiService implements MailevaApiServiceInterface
             'multipartBody' => [
                 'document' => [
                     'isFile'   => true,
-                    'filename' => $fileName,
+                    'filename' => "$filename.pdf",
                     'content'  => $fileContent,
                 ],
-                'metadata' => ['priority' => 1, 'name' => '']
+                'metadata' => ['priority' => 1, 'name' => $resourceName]
             ]
         ]);
 
