@@ -34,7 +34,8 @@ class MailevaApiService implements MailevaApiServiceInterface
     private string $clientSecret;
     private MailevaTemplateInterface $template;
     private string $token = '';
-    private string $urlComplement = 'registered_mail/v4';
+    private string $baseApiUri;
+    private string $urlComplement = 'mail/v2';
 
     public function __construct(private readonly LoggerInterface $logger)
     {
@@ -45,7 +46,12 @@ class MailevaApiService implements MailevaApiServiceInterface
         $this->connectionUri = $mailevaConfig['connectionUri'];
         $this->clientId = $mailevaConfig['clientId'];
         $this->clientSecret = $mailevaConfig['clientSecret'];
+        $this->baseApiUri = $mailevaConfig['uri'];
         $this->template = $template;
+
+        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+            $this->urlComplement = 'registered_mail/v4';
+        }
     }
 
     /**
@@ -93,7 +99,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url'        => "$this->connectionUri/$this->urlComplement/sendings",
+            'url'        => "$this->baseApiUri/$this->urlComplement/sendings",
             'bearerAuth' => ['token' => $this->token],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
@@ -123,7 +129,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url'           => "$this->connectionUri/$this->urlComplement/sendings/$sendingId/documents",
+            'url'           => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/documents",
             'bearerAuth'    => ['token' => $this->token],
             'headers'       => ['Content-Type: application/pdf'],
             'method'        => 'POST',
@@ -161,7 +167,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url'        => "$this->connectionUri/$this->urlComplement/sendings/$sendingId/recipients",
+            'url'        => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/recipients",
             'bearerAuth' => ['token' => $this->token],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
@@ -202,7 +208,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url'     => "$this->connectionUri/$this->urlComplement/sendings/$sendingId",
+            'url'     => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId",
             'headers' => ['Authorization: Bearer ' . $this->token, 'Content-Type: application/json'],
             'method'  => 'PATCH',
             'body'    => json_encode($options)
@@ -229,7 +235,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url'        => "$this->connectionUri/$this->urlComplement/sendings/$sendingId/submit",
+            'url'        => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/submit",
             'bearerAuth' => ['token' => $this->token],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
