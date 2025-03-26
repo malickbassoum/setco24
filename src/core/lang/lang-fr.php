@@ -547,3 +547,4 @@ define('_EMPTY', "est vide");
 
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
 un utilisateur webservice Maarch Parapheur";
+const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";

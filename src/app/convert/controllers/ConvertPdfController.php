@@ -131,7 +131,10 @@ class ConvertPdfController
         $docInfo = pathinfo($aArgs['fullFilename']);
         $tmpPath = CoreConfigModel::getTmpPath();
         if (!file_exists($tmpPath . $docInfo["filename"] . '.pdf')) {
-            return ['errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])];
+            return [
+                'errors' => '[ConvertPdf] ' . _CONVERSION_FAILED,
+                'details' => implode(" ", $convertedFile['output'])
+            ];
         } else {
             return ['fullFilename' => $tmpPath . $docInfo["filename"] . '.pdf'];
         }
@@ -211,7 +214,8 @@ class ConvertPdfController
 
             if (!file_exists($tmpPath . $fileNameOnTmp . '.pdf')) {
                 return [
-                    'errors' => 'Conversion failed : ' . implode(" ", $convertedFile['output'])
+                    'errors' => _CONVERSION_FAILED,
+                    'details' => $convertedFile['output']
                 ];
             }
         }
@@ -280,7 +284,10 @@ class ConvertPdfController
         ]);
 
         if (!file_exists($tmpPath . $tmpFilename . '.pdf')) {
-            return ['errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])];
+            return [
+                'errors' => '[ConvertPdf] ' . _CONVERSION_FAILED,
+                'details' => implode(" ", $convertedFile['output'])
+            ];
         }
 
         if (is_file("{$tmpPath}{$tmpFilename}.{$aArgs['extension']}")) {
