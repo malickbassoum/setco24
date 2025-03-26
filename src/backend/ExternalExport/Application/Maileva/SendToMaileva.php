@@ -165,12 +165,15 @@ class SendToMaileva
 
                     $sendingName = null;
                     $resource = $document['resource'];
-                    $baseName = $resource->getChrono();
+                    $chrono = $resource->getChrono();
+                    $resourceName = '';
 
                     if ($resource instanceof MainResourceInterface) {
-                        $sendingName = $baseName . ' - ' . $resource->getSubject();
+                        $resourceName = $resource->getSubject();
+                        $sendingName = "$chrono - $resourceName";
                     } elseif ($resource instanceof AttachmentInterface) {
-                        $sendingName = $baseName . ' - ' . $resource->getTitle();
+                        $resourceName = $resource->getTitle();
+                        $sendingName = "$chrono - $resourceName";
                     }
 
                     $body['name'] = mb_strimwidth($sendingName ?? '', 0, 255);
@@ -178,17 +181,9 @@ class SendToMaileva
                     $sendingId = $this->mailevaApiService->createSending($body);
 
                     //Send the document
-                    //Here the file content in $document['fileContent'] is pdf
-                    $filename = substr(
-                        $document['resource']->getDocument()->getFileName(),
-                        0,
-                        strrpos($document['resource']->getDocument()->getFileName(), '.')
-                    );
-                    $filename = "$filename.pdf";
-
                     $this->mailevaApiService->setDocumentForSending(
                         $sendingId,
-                        $filename,
+                        $resourceName,
                         $document['fileContent']
                     );
 

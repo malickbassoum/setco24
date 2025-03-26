@@ -22,7 +22,7 @@ interface MailevaApiServiceInterface
 
     public function createSending(array $body): string;
 
-    public function setDocumentForSending(string $sendingId, string $fileName, string $fileContent): void;
+    public function setDocumentForSending(string $sendingId, string $resourceName, string $fileContent): void;
 
     public function setRecipientForSending(string $sendingId, array $recipient): array;
 
