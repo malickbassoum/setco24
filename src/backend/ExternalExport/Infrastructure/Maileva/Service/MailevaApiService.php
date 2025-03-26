@@ -34,7 +34,7 @@ class MailevaApiService implements MailevaApiServiceInterface
     private string $clientSecret;
     private MailevaTemplateInterface $template;
     private string $token = '';
-    private string $urlComplement = 'registered_mail/v4';
+    private string $urlComplement = 'mail/v2';
 
     public function __construct(private readonly LoggerInterface $logger)
     {
@@ -46,6 +46,10 @@ class MailevaApiService implements MailevaApiServiceInterface
         $this->clientId = $mailevaConfig['clientId'];
         $this->clientSecret = $mailevaConfig['clientSecret'];
         $this->template = $template;
+
+        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+            $this->urlComplement = 'registered_mail/v4';
+        }
     }
 
     /**
