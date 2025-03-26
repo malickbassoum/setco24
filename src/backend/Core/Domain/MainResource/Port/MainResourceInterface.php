@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Core\Domain\MainResource\Port;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
@@ -121,4 +122,8 @@ interface MainResourceInterface
     public function getExternalId(): array;
 
     public function setExternalId(array $value): self;
+
+    public function getDestination(): ?EntityInterface;
+
+    public function setDestination(?EntityInterface $entity): self;
 }

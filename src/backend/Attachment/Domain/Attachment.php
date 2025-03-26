@@ -19,6 +19,7 @@ namespace MaarchCourrier\Attachment\Domain;
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
@@ -483,5 +484,10 @@ class Attachment implements AttachmentInterface, HasSignatureInterface
     {
         $this->externalId = $value;
         return $this;
+    }
+
+    public function getDestinationFromMainResource(): ?EntityInterface
+    {
+        return $this->mainResource->getDestination();
     }
 }

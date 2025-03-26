@@ -17,6 +17,7 @@ namespace MaarchCourrier\Core\Domain\Attachment\Port;
 use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -154,4 +155,6 @@ interface AttachmentInterface
     public function getExternalId(): array;
 
     public function setExternalId(array $value): self;
+
+    public function getDestinationFromMainResource(): ?EntityInterface;
 }

@@ -18,13 +18,13 @@ interface MailevaApiServiceInterface
 {
     public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void;
 
-    public function getAuthToken(): bool;
+    public function getAuthToken(): void;
 
     public function createSending(array $body): string;
 
     public function setDocumentForSending(string $sendingId, string $fileName, string $fileContent): void;
 
-    public function setRecipientForSending(string $sendingId, array $recipient): string;
+    public function setRecipientForSending(string $sendingId, array $recipient): array;
 
     public function setSendingOptions(string $sendingId, array $options): void;
 

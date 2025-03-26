@@ -33,12 +33,14 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundPr
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use MaarchCourrier\ExternalExport\Infrastructure\Service\ExternalExportService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -93,7 +95,7 @@ trait MailevaShippingTrait
             new ContactRepository()
         );
 
-        (new SendToMaileva(
+        $potentialErrors = (new SendToMaileva(
             $logger,
             new MailevaConfiguration($configurationRepository),
             new MailevaTemplateRepository(),
@@ -105,9 +107,14 @@ trait MailevaShippingTrait
             new ContactService(),
             new FileSystemService(),
             new MailevaApiService($logger),
-            new ExternalExportService($mainResourceRepository, $attachmentRepository)
-        ))->send($args['data']['shippingTemplateId'], $args['resources']);
+            new ExternalExportService($mainResourceRepository, $attachmentRepository),
+            new CurrentUserInformations(),
+            new ShippingRepository()
+        ))->send($args['action']['id'], $args['data']['shippingTemplateId'], $args['resources']);
 
-        return [];
+        return [
+            'data'   => $args['data'],
+            'errors' => $potentialErrors
+        ];
     }
 }

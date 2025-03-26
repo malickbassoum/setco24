@@ -19,6 +19,7 @@ namespace MaarchCourrier\MainResource\Infrastructure\Repository;
 use Convert\models\AdrModel;
 use DateTimeImmutable;
 use Exception;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
@@ -34,10 +35,12 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     /**
      * @param UserRepositoryInterface $userRepository
      * @param TemplateRepositoryInterface $templateRepository
+     * @param EntityRepositoryInterface $entityRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
-        private readonly TemplateRepositoryInterface $templateRepository
+        private readonly TemplateRepositoryInterface $templateRepository,
+        private readonly EntityRepositoryInterface $entityRepository
     ) {
     }
 
@@ -108,6 +111,11 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         $template = (!empty($resource['template_id'])) ?
             $this->templateRepository->getById((int)$resource['template_id']) : null;
 
+        $destination = null;
+        if (!empty($resource['destination'] ?? null)) {
+            $destination = $this->entityRepository->getEntityById((int)$resource['destination']);
+        }
+
         return (new MainResource())
             ->setResId($resId)
             ->setSubject($resource['subject'])
@@ -125,7 +133,8 @@ class MainResourceRepository implements MainResourceRepositoryInterface
             ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
             ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
             ->setVersions($versions)
-            ->setIsAnnotated($resource['is_annotated'] ?? false);
+            ->setIsAnnotated($resource['is_annotated'] ?? false)
+            ->setDestination($destination);
     }
 
     /**

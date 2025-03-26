@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
-use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
@@ -28,16 +27,21 @@ use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactory
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\Problem\Problem;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 use MaarchCourrier\ExternalExport\Domain\Port\ExternalExportServiceInterface;
+use PHPUnit\Exception;
 use Psr\Log\LoggerInterface;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -62,14 +66,39 @@ class SendToMaileva
         public readonly FileSystemServiceInterface $fileSystemService,
         public readonly MailevaApiServiceInterface $mailevaApiService,
         public readonly ExternalExportServiceInterface $externalExportService,
+        public readonly CurrentUserInterface $currentUser,
+        public readonly ShippingRepositoryInterface $shippingRepository
     ) {
     }
 
     /**
+     * Processes and sends documents via the Maileva API based on the given action, template, and data.
+     * Handles the creation of sending records, document uploads, recipient assignments, and shipping options.
+     *
+     * @param int $actionId
      * @param int $shippingTemplateId
      * @param array $data
      *
-     * @return void
+     * @return array Returns an associative array with the following keys:
+     *  - `errors` (array<string>): An array of error messages encountered during the process.
+     *
+     *  Workflow:
+     *  - Retrieves the Maileva configuration and template by ID.
+     *  - Prepares documents for sending, grouping them by contact's AFNOR-compliant address.
+     *  - Authorizes the Maileva API and creates sending records for each document and recipient.
+     *  - Uploads documents and assigns sending options (e.g., color printing, duplex printing).
+     *  - Sends the finalized "sendings" to the Maileva service.
+     *  - Logs errors encountered during document preparation or while interacting with the Maileva API.
+     *
+     *  Process Details:
+     *  - **Document Preparation**: Groups documents by recipient's AFNOR address. Logs and skips invalid address configurations.
+     *  - **Sending Creation**: Constructs sending configurations based on template and recipient data.
+     *  - **Shipping Record**: Creates local database records for tracking shipping details, user, recipient, account, and fees.
+     *
+     *  Problems:
+     *  - May throw problems indirectly through sub-methods (e.g., if Maileva API authentication or sending creation fails).
+     *  - Catches problems (`Problem $p`) and appends their messages to the returned `errors` array.
+     *
      * @throws AttachmentNotFoundProblem
      * @throws ConvertedResultException
      * @throws DocServerDoesNotExistProblem
@@ -86,21 +115,25 @@ class SendToMaileva
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
-     * @throws Exception
      */
-    public function send(int $shippingTemplateId, array $data): void
+    public function send(int $actionId, int $shippingTemplateId, array $data): array
     {
+        $return = [];
         $config = $this->mailevaConfiguration->getMailevaConfiguration();
         $template = $this->mailevaTemplateRepository->getById($shippingTemplateId);
         if ($template === null) {
             throw new MailevaTemplateNotFoundProblem();
         }
 
-        $documentByContactAfnor = $this->prepareDocumentsToSend($data);
+        $preparedDocuments = $this->prepareDocumentsToSend($data);
+        if (!empty($preparedDocuments['errors'] ?? null)) {
+            $return['errors'] = $preparedDocuments['errors'];
+        }
+        $documentByContactAfnor = $preparedDocuments['documentByContactAfnor'];
 
         $this->mailevaApiService->setConfig($config, $template);
 
-        $result = $this->mailevaApiService->getAuthToken();
+        $this->mailevaApiService->getAuthToken();
 
         //get entity address from current user
         $isRegisteredMail = false;
@@ -110,91 +143,95 @@ class SendToMaileva
 
         foreach ($documentByContactAfnor as $contactAfnorAddress => $documents) {
             foreach ($documents as $document) {
-                //Create sending
-                $body = [];
-                if ($isRegisteredMail) {
-                    $address = explode('|', $contactAfnorAddress);
+                try {
+                    //Create sending
+                    $body = [];
+                    if ($isRegisteredMail) {
+                        $address = explode('|', $contactAfnorAddress);
+                        $body = [
+                            'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
+                                'digital_registered_mail_with_AR',
+                            "sender_address_line_1"      => $address[1] ?? null,
+                            "sender_address_line_2"      => $address[2] ?? null,
+                            "sender_address_line_3"      => $address[3] ?? null,
+                            "sender_address_line_4"      => $address[4] ?? null,
+                            "sender_address_line_5"      => $address[5] ?? null,
+                            "sender_address_line_6"      => $address[6] ?? null,
+                            "sender_country_code"        => "FR"
+                        ];
+                    }
+
+                    $sendingName = null;
+                    $resource = $document['resource'];
+                    $baseName = $resource->getChrono();
+
+                    if ($resource instanceof MainResourceInterface) {
+                        $sendingName = $baseName . ' - ' . $resource->getSubject();
+                    } elseif ($resource instanceof AttachmentInterface) {
+                        $sendingName = $baseName . ' - ' . $resource->getTitle();
+                    }
+
+                    $body['name'] = mb_strimwidth($sendingName ?? '', 0, 255);
+
+                    $sendingId = $this->mailevaApiService->createSending($body);
+
+                    //Send the document
+                    //Here the file content in $document['fileContent'] is pdf
+                    $filename = substr(
+                        $document['resource']->getDocument()->getFileName(),
+                        0,
+                        strrpos($document['resource']->getDocument()->getFileName(), '.')
+                    );
+                    $filename = "$filename.pdf";
+
+                    $this->mailevaApiService->setDocumentForSending(
+                        $sendingId,
+                        $filename,
+                        $document['fileContent']
+                    );
+
+                    //Set recipients
+                    $recipientOfSending = $this->mailevaApiService->setRecipientForSending(
+                        $sendingId,
+                        explode('|', $contactAfnorAddress)
+                    );
+
+                    //Set any options
                     $body = [
-                        'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
-                            'digital_registered_mail_with_AR',
-                        "sender_address_line_1"      => $address[1] ?? null,
-                        "sender_address_line_2"      => $address[2] ?? null,
-                        "sender_address_line_3"      => $address[3] ?? null,
-                        "sender_address_line_4"      => $address[4] ?? null,
-                        "sender_address_line_5"      => $address[5] ?? null,
-                        "sender_address_line_6"      => $address[6] ?? null,
-                        "sender_country_code"        => "FR"
+                        'color_printing'         => in_array(
+                            'color',
+                            $template->getOptions()['shapingOptions']
+                        ),
+                        'duplex_printing'        => in_array(
+                            'duplexPrinting',
+                            $template->getOptions()['shapingOptions']
+                        ),
+                        'optional_address_sheet' => in_array(
+                            'addressPage',
+                            $template->getOptions()['shapingOptions']
+                        ),
+                        'envelope_windows_type'  => in_array(
+                            'envelopeWindowsType',
+                            $template->getOptions()['shapingOptions']
+                        ),
                     ];
+                    if (!$isRegisteredMail) {
+                        $body['postage_type'] = strtoupper($template->getOptions()['sendMode']);
+                    }
+                    if ($body['envelope_windows_type']) {
+                        $body['envelope_windows_type'] = 'DOUBLE';
+                    } else {
+                        $body['envelope_windows_type'] = 'SIMPLE';
+                    }
+                    $this->mailevaApiService->setSendingOptions($sendingId, $body);
+
+                    //Send to Maileva
+                    $this->mailevaApiService->send($sendingId);
+
+                } catch (Problem $p) {
+                    $return['errors'][] = $p->getMessage();
+                    continue;
                 }
-
-                $sendingName = null;
-                $resource = $document['resource'];
-                $baseName = $resource->getChrono();
-
-                if ($resource instanceof MainResourceInterface) {
-                    $sendingName = $baseName . ' - ' . $resource->getSubject();
-                } elseif ($resource instanceof AttachmentInterface) {
-                    $sendingName = $baseName . ' - ' . $resource->getTitle();
-                }
-
-                $body['name'] = mb_strimwidth($sendingName ?? '', 0, 255);
-
-                $sendingId = $this->mailevaApiService->createSending($body);
-
-                //Send the document
-                //Here the file content in $document['fileContent'] is pdf
-                $filename = substr(
-                    $document['resource']->getDocument()->getFileName(),
-                    0,
-                    strrpos($document['resource']->getDocument()->getFileName(), '.')
-                );
-                $filename = "$filename.pdf";
-
-                $this->mailevaApiService->setDocumentForSending(
-                    $sendingId,
-                    $filename,
-                    $document['fileContent']
-                );
-
-                //Set recipients
-                $recipientId = $this->mailevaApiService->setRecipientForSending(
-                    $sendingId,
-                    explode('|', $contactAfnorAddress)
-                );
-
-                //Set any options
-                $body = [
-                    'color_printing'         => in_array(
-                        'color',
-                        $template->getOptions()['shapingOptions']
-                    ),
-                    'duplex_printing'        => in_array(
-                        'duplexPrinting',
-                        $template->getOptions()['shapingOptions']
-                    ),
-                    'optional_address_sheet' => in_array(
-                        'addressPage',
-                        $template->getOptions()['shapingOptions']
-                    ),
-                    'envelope_windows_type'  => in_array(
-                        'envelopeWindowsType',
-                        $template->getOptions()['shapingOptions']
-                    ),
-                ];
-                if (!$isRegisteredMail) {
-                    $body['postage_type'] = strtoupper($template->getOptions()['sendMode']);
-                }
-                if ($body['envelope_windows_type']) {
-                    $body['envelope_windows_type'] = 'DOUBLE';
-                } else {
-                    $body['envelope_windows_type'] = 'SIMPLE';
-                }
-                $this->mailevaApiService->setSendingOptions($sendingId, $body);
-
-
-                //Send to Maileva
-                $this->mailevaApiService->send($sendingId);
-
 
                 //Update the associative document with the sendingId
                 $this->externalExportService->updateExternalField(
@@ -202,36 +239,64 @@ class SendToMaileva
                     $sendingId,
                     $document['resource']
                 );
+
                 //Create Shipping record in db
+                $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
+                    $resource->getDestination() : $resource->getDestinationFromMainResource();
+
+                $shipping = (new Shipping())
+                    ->setUser($this->currentUser->getCurrentUser())
+                    ->setSendingId($sendingId)
+                    ->setResource($document['resource'])
+                    ->setOptions($template->getOptions())
+                    ->setFee(0) // TODO : Calculate the shipping fee
+                    ->setRecipientEntity($theProcessingEntityOfMainDocument)
+                    ->setAccountId($template->getAccount()['id'])
+                    ->setRecipients(
+                        array_merge(explode('|', $contactAfnorAddress), $recipientOfSending)
+                    )
+                    ->setActionId($actionId);
+                $this->shippingRepository->create($shipping);
             }
         }
 
-        exit(1);
+        return $return;
     }
 
     /**
+     * Prepares the documents and records errors associated with each main resource to be sent.
+     *
+     * @param array $mainResourceIds List of main resource IDs to process.
+     *
+     * @return array Returns an array with the following structure:
+     *  - `documentByContactAfnor`:
+     *      Key: AFNOR address (string),
+     *      Value: List of elements containing:
+     *          - `resource`: The main resource or attachment object.
+     *          - `fileContent`: The file content associated with the resource.
+     *  - `errors`: List of errors encountered, represented as strings.
+     *
      * @throws ConvertedResultException
-     * @throws ParameterMustBeGreaterThanZeroException
      * @throws ResourceDocserverDoesNotExistException
      * @throws ResourceDoesNotExistException
-     * @throws ResourceDoesNotExistProblem
      * @throws ResourceFailedToGetDocumentFromDocserverException
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
-     * @throws AttachmentNotFoundProblem
-     * @throws DocServerDoesNotExistProblem
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws FileNotFoundInDocServerProblem
      */
     private function prepareDocumentsToSend(array $mainResourceIds): array
     {
+        $errors = [];
         $documents = [];
 
         foreach ($mainResourceIds as $mainResourceId) {
             $mainResource = $this->mainResourceRepository->getMainResourceByResId($mainResourceId);
             if ($mainResource === null) {
-                throw new ResourceDoesNotExistProblem();
+                $info = "The MainResource id '$mainResourceId' does not exist.";
+                $info = "$info Neither it nor its attachments will be sent, skip.";
+                $this->logger->warning($info);
+                $errors[] = $info;
+                continue;
             }
 
             if ($mainResource->isInMailevaShipping()) {
@@ -239,8 +304,16 @@ class SendToMaileva
                     $mainResource
                 );
 
-                $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
-                    ->getResourceFile($mainResource->getResId(), false);
+                try {
+                    $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
+                        ->getResourceFile($mainResource->getResId(), false);
+                } catch (Problem $p) {
+                    $info = "MainResource '{$mainResource->getChrono()}' : {$p->getMessage()}";
+                    $info = "$info. Wont be send, skip.";
+                    $this->logger->warning($info);
+                    $errors[] = $info;
+                    continue;
+                }
 
                 foreach ($resourceContacts as $resourceContact) {
                     if ($resourceContact->getType() === ResourceContactType::CONTACT) {
@@ -249,12 +322,15 @@ class SendToMaileva
                             $mainResource
                         );
 
-                        if ($afnorAddress != null) {
-                            $documents[$afnorAddress][] = [
-                                'resource'    => $mainResource,
-                                'fileContent' => $resourceFileInfo->getFileContent()
-                            ];
+                        if (gettype($afnorAddress) === 'array' && !empty($afnorAddress['error'])) {
+                            $errors[] = $afnorAddress['error'];
+                            continue;
                         }
+
+                        $documents[$afnorAddress][] = [
+                            'resource'    => $mainResource,
+                            'fileContent' => $resourceFileInfo->getFileContent()
+                        ];
                     }
                 }
             }
@@ -263,8 +339,10 @@ class SendToMaileva
 
             foreach ($attachments as $attachment) {
                 if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
-                    $this->logger->warning('Attachment recipient is not assigned or not a contact');
-                    $this->logger->warning("Attachment '{$attachment->getChrono()}' wont be send, skip. ");
+                    $info = "Attachment '{$attachment->getChrono()}' wont be send.";
+                    $info = "$info Attachment recipient is not assigned or not a contact. Skip.";
+                    $this->logger->warning($info);
+                    $errors[] = $info;
                     continue;
                 }
 
@@ -272,13 +350,23 @@ class SendToMaileva
                     $attachment->getRecipient(),
                     $mainResource
                 );
-                if ($afnorAddress == null) {
+                if (gettype($afnorAddress) === 'array' && !empty($afnorAddress['error'])) {
+                    $errors[] = $afnorAddress['error'];
                     continue;
                 }
 
-                $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
-                $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
-                $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
+                try {
+                    $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
+                    $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
+                    $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
+                } catch (Problem $p) {
+                    $info = "Attachment '{$attachment->getChrono()}' wont be send.";
+                    $info = "$info {$p->getMessage()}. Skip";
+                    $this->logger->warning($info);
+                    $errors[] = $info;
+                    continue;
+                }
+
                 $documents[$afnorAddress][] = [
                     'resource'    => $attachment,
                     'fileContent' => $fileContent
@@ -286,13 +374,31 @@ class SendToMaileva
             }
         }
 
-        return $documents;
+        return ['documentByContactAfnor' => $documents, 'errors' => $errors];
     }
 
+    /**
+     * Formats a contact's AFNOR-compliant address as a string or returns an error array.
+     *
+     * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
+     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment associated with the contact.
+     *
+     * @return array|string Returns:
+     *  - A formatted AFNOR address as a string when the contact's information meets the requirements.
+     *  - An array with an `error` key (containing the reason as a string) if the contact does not meet criteria.
+     *
+     * Behavior:
+     *  - If the contact's country is not France (`addressCountry` attribute is empty or not "France"), an error is returned.
+     *  - If the AFNOR address is incomplete (missing required fields like postal code, etc.), an error is returned.
+     *  - Valid AFNOR address values are concatenated using a "|" delimiter and returned as a string.
+     *
+     * Logging:
+     *  - Warnings are logged when the method determines that the contact's address is invalid for sending.
+     */
     private function formatAfnorAddressForAString(
         ContactInterface $contact,
         MainResourceInterface|AttachmentInterface $resource,
-    ): ?string {
+    ): array|string {
         $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
         $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
 
@@ -300,9 +406,9 @@ class SendToMaileva
             empty($contact->getAddressCountry()) &&
             strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
         ) {
-            $this->logger->warning('Contact country is not France');
-            $this->logger->warning("$resourceType $chrono wont be send, skip. ");
-            return null;
+            $info = "$resourceType $chrono wont be send, contact country is not in France. Skip.";
+            $this->logger->warning($info);
+            return ['error' => $info];
         }
 
         $afnorAddress = $this->contactService->getAfnor($contact);
@@ -310,9 +416,9 @@ class SendToMaileva
             (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
             !preg_match("/^\d{5}\s/", $afnorAddress[6])
         ) {
-            $this->logger->warning("Contact is not fill enough for current resource");
-            $this->logger->warning("$resourceType $chrono wont be send, skip. ");
-            return null;
+            $info = "$resourceType $chrono wont be send, contact is not fill enough for current resource. Skip.";
+            $this->logger->warning($info);
+            return ['error' => $info];
         }
 
         return implode('|', $afnorAddress);

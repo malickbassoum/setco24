@@ -52,7 +52,7 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function getAuthToken(): bool
+    public function getAuthToken(): void
     {
         $data = [
             'grant_type' => 'password',
@@ -75,12 +75,10 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva authentication failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaCouldNotGetAuthTokenProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaCouldNotGetAuthTokenProblem($curlResponse['errors'], $curlResponse['code']);
         }
 
         $this->token = $curlResponse['response']['access_token'];
-
-        return true;
     }
 
     /**
@@ -107,7 +105,7 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva create sending failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaApiCouldNotCreateSendingProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaApiCouldNotCreateSendingProblem($curlResponse['errors'], $curlResponse['code']);
         }
 
         return $curlResponse['response']['id'];
@@ -144,18 +142,19 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva document creation failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaApiCouldNotCreateDocumentProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaApiCouldNotCreateDocumentProblem($curlResponse['errors'], $curlResponse['code']);
         }
     }
 
     /**
-     * @return string Recipient id
+     * @return array
+     *  ['recipientId' => "Recipient id", 'acknowledgement_of_receipt_url' => "acknowledgement url of recipient"]
      *
      * @throws MailevaApiCouldNotAddRecipientProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function setRecipientForSending(string $sendingId, array $recipient): string
+    public function setRecipientForSending(string $sendingId, array $recipient): array
     {
         if (empty($this->token)) {
             $this->getAuthToken();
@@ -182,10 +181,13 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva recipient creation failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaApiCouldNotAddRecipientProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaApiCouldNotAddRecipientProblem($curlResponse['errors'], $curlResponse['code']);
         }
 
-        return $curlResponse['response']['id'];
+        return [
+            'recipientId'                    => $curlResponse['response']['id'],
+            'acknowledgement_of_receipt_url' => $curlResponse['response']['acknowledgement_of_receipt_url'] ?? null
+        ];
     }
 
     /**
@@ -211,7 +213,7 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva options modification failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaApiCouldNotSetOptionsProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaApiCouldNotSetOptionsProblem($curlResponse['errors'], $curlResponse['code']);
         }
     }
 
@@ -238,7 +240,7 @@ class MailevaApiService implements MailevaApiServiceInterface
                 'Maileva submit failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new MailevaApiUnableToSubmitSendingProblem($curlResponse['error'], $curlResponse['code']);
+            throw new MailevaApiUnableToSubmitSendingProblem($curlResponse['errors'], $curlResponse['code']);
         }
     }
 }
