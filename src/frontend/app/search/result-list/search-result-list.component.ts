@@ -25,6 +25,7 @@ import { HighlightPipe } from '@plugins/highlight.pipe';
 import { FilterToolComponent } from '@appRoot/search/filter-tool/filter-tool.component';
 import { ContactResourceModalComponent } from '@appRoot/contact/contact-resource/modal/contact-resource-modal.component';
 import { PrivilegeService } from '@service/privileges.service';
+import { EscapeHtmlPipe } from '@plugins/escapeHtml.pipe';
 
 declare let $: any;
 
@@ -32,7 +33,7 @@ declare let $: any;
     selector: 'app-search-result-list',
     templateUrl: 'search-result-list.component.html',
     styleUrls: ['search-result-list.component.scss'],
-    providers: [HighlightPipe]
+    providers: [HighlightPipe, EscapeHtmlPipe]
 })
 export class SearchResultListComponent implements OnInit, OnDestroy {
 
@@ -141,18 +142,12 @@ export class SearchResultListComponent implements OnInit, OnDestroy {
     paginatorLength: any;
     private destroy$ = new Subject<boolean>();
 
-
     constructor(
-        private _activatedRoute: ActivatedRoute,
         public translate: TranslateService,
         public router: Router,
-        private route: ActivatedRoute,
         public http: HttpClient,
         public dialog: MatDialog,
-        private sanitizer: DomSanitizer,
-        private headerService: HeaderService,
         public criteriaSearchService: CriteriaSearchService,
-        private notify: NotificationService,
         public overlay: Overlay,
         public viewContainerRef: ViewContainerRef,
         public appService: AppService,
@@ -161,6 +156,12 @@ export class SearchResultListComponent implements OnInit, OnDestroy {
         public indexingFieldService: IndexingFieldsService,
         public highlightPipe: HighlightPipe,
         public privilegeService: PrivilegeService,
+        public escapeHtmlPipe: EscapeHtmlPipe,
+        private notify: NotificationService,
+        private route: ActivatedRoute,
+        private _activatedRoute: ActivatedRoute,
+        private sanitizer: DomSanitizer,
+        private headerService: HeaderService
     ) {
         _activatedRoute.queryParams.subscribe(
             params => {
@@ -788,6 +789,10 @@ export class SearchResultListComponent implements OnInit, OnDestroy {
 
     getSelectedResources() {
         return this.selectedRes;
+    }
+
+    getSubject(subject: string): string {
+        return Object.keys(this.criteria).indexOf('meta') > -1 ? subject : this.escapeHtmlPipe.transform(subject);
     }
 }
 export interface BasketList {

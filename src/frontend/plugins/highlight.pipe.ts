@@ -11,14 +11,32 @@ export class HighlightPipe implements PipeTransform {
     ) { }
 
     transform(text: string, args: string = '') {
-        let formatedText = '';
+        let formatedText: string = '';
 
         if (typeof text === 'string' && typeof args === 'string') {
             const index = this.latinisePipe.transform(text.toLowerCase()).indexOf(this.latinisePipe.transform(args.toLowerCase()));
             if (index >= 0) {
-                formatedText = text.substring(0, index) + '<span class=\'highlightResult\'>' + text.substring(index, index + args.length) + '</span>' + text.substring(index + args.length);
+                formatedText = this.escapeHtml(text.substring(0, index)) +
+                "<span class='highlightResult'>" +
+                this.escapeHtml(text.substring(index, index + args.length)) +
+                "</span>" +
+                this.escapeHtml(text.substring(index + args.length));
             }
         }
         return !this.functions.empty(formatedText) ? formatedText : text;
+    }
+
+    /**
+     * Escapes HTML special characters in a string to prevent XSS attacks.
+     * @param text The string to escape.
+     * @returns The escaped string.
+     */
+    private escapeHtml(text: string): string {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 }
