@@ -2929,5 +2929,6 @@
     "missingLangVariables": "Missing language variables",
     "langVarSuccessfullyGenerated": "Language variable(s) generated successfully",
     "openTranslation": "Access the translation of the language variable",
-    "documentVersions": "Document versions"
+    "documentVersions": "Document versions",
+    "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved"
 }

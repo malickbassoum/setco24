@@ -2936,5 +2936,6 @@
     "awaitingReception": "En attente de réception",
     "standardAuth": "Standard",
     "microsoftoAuth": "Microsoft (OAuth)",
-    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable"
+    "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
+    "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées"
 }
