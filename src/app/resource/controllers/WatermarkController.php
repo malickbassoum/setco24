@@ -98,9 +98,6 @@ class WatermarkController
                     $pageHeight = $page->getHeight();
                     $canvas->saveGraphicState();
 
-
-
-
                     $contents = $page->getContents()->getStream();
                     preg_match_all(
                         '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
@@ -127,7 +124,7 @@ class WatermarkController
                     $extGState = new SetaPDF_Core_Resource_ExtGState(
                         SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
                     );
-                    $extGState->setConstantOpacity($opacity);
+                    $extGState->setConstantOpacityNonStroking((float)$opacity);
                     $canvas->setGraphicState($extGState, $document);
 
                     $actualPosY = $pageHeight - $watermark['posY'] - $fontSize;
