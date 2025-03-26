@@ -217,7 +217,7 @@ class MailevaApiService implements MailevaApiServiceInterface
             'body'    => json_encode($options)
         ]);
 
-        if ($curlResponse['code'] != 201) {
+        if ($curlResponse['code'] != 200) {
             $this->logger->error(
                 'Maileva options modification failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
