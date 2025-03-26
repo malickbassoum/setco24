@@ -538,3 +538,4 @@ define('_ERROR_ATTACHMENT_WRONG_BASE64', "Error encoding the attached file.");
 define('_ERROR_CONTACT_UNKNOW', "Contact unknown");
 
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Cannot delete group containing webservice maarch parapheur user";
+const _CONVERSION_FAILED = "Error on file conversion";
