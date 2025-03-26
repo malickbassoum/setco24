@@ -545,4 +545,5 @@ define('_ERROR_CONTACT_UNKNOW', "Contact inconnu");
 define('_ERROR_ENCRYPTED_FILE', 'Le dossier d\'impression contient des documents protégés: ');
 define('_EMPTY', "est vide");
 
-const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant un utilisateur webservice Maarch Parapheur";
+const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
+un utilisateur webservice Maarch Parapheur";
