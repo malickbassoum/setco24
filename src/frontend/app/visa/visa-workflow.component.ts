@@ -145,8 +145,8 @@ export class VisaWorkflowComponent implements OnInit {
         const route = `../rest/listTemplates/entities/${entityId}?type=visaCircuit`;
 
         return new Promise((resolve) => {
-            this.http.get(route)
-                .subscribe((data: any) => {
+            this.http.get(route).pipe(
+                tap((data: any) => {
                     this.visaWorkflow.items = [];
                     if (data.listTemplates[0]) {
                         this.visaWorkflow.items = data.listTemplates[0].items.map((item: any) => ({
@@ -159,9 +159,20 @@ export class VisaWorkflowComponent implements OnInit {
                     this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
                     this.checkWorkflowParameters(this.visaWorkflow.items);
                     this.setSequenceForWorkflowUsers();
+                }),
+                finalize(async () => {
+                    await this.loadVisaSignParameters().then(() => {
+                        this.checkWorkflowParameters(this.getWorkflow());
+                    });
                     this.loading = false;
                     resolve(true);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 
@@ -347,8 +358,8 @@ export class VisaWorkflowComponent implements OnInit {
                 finalize(async () => {
                     await this.loadVisaSignParameters();
                     this.checkWorkflowParameters(this.getWorkflow());
-                    resolve(true);
                     this.loading = false;
+                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
