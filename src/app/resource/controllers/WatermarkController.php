@@ -163,7 +163,6 @@ class WatermarkController
                 $document->save()->finish();
 
                 $fileContent = $writer->getBuffer();
-
             } catch (Exception $e) {
                 LogsController::add([
                     'isTech'    => true,
@@ -365,7 +364,6 @@ class WatermarkController
                 $document->save()->finish();
 
                 $fileContent = $writer->getBuffer();
-
             } catch (Exception $e) {
                 LogsController::add([
                     'isTech'    => true,
