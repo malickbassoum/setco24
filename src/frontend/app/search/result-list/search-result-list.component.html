@@ -173,7 +173,7 @@
                     </span>
                     <span class="main-info-data" (click)="launch(row);" style="font-weight:bold;flex:1;cursor:pointer;"
                         [class.undefined]="row.subject === ('lang.undefined' | translate)"
-                        title="{{row.subject_title}}" [innerHTML]="row.subject">
+                        title="{{row.subject_title}}" [innerHTML]="getSubject(row.subject)">
                     </span>
                     <span *ngIf="!router.url.includes('search')" class="main-info-actions" style="margin-right: 20px;">
                         <button mat-icon-button *ngIf="!appService.getViewMode()"
