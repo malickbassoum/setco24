@@ -117,3 +117,7 @@
         margin: 10px;
     }
 }
+
+.mat-checkbox-disabled {
+    cursor: not-allowed !important;
+}
