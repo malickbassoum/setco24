@@ -22,7 +22,7 @@ class CannotUpdateResourceContentInSignatoryBookProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to update resource content in signatory book : $detail",
+            _UPDATE_RESOURCE_SIGNATORY_BOOK_ERROR . " : $detail",
             400,
             [
                 'error' => $detail

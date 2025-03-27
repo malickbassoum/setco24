@@ -22,7 +22,7 @@ class CouldNotUpdateWorkflowInSignatureBookProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to update workflow in signature book : $detail",
+            _UPDATE_WORKFLOW_SIGNATORY_BOOK_ERROR . " : $detail",
             400,
             [
                 'error' => $detail

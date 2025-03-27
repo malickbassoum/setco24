@@ -21,7 +21,7 @@ class DeleteResourceInSignatureBookProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to delete resource in signature book : $detail",
+            _DELETE_RESOURCE_SIGNATORY_BOOK_ERROR . " : $detail",
             400,
             [
                 'error' => $detail
