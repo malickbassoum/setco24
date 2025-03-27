@@ -20,15 +20,15 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
     stepFormGroup: UntypedFormGroup;
     readonlyState: boolean = false;
 
-    backgroundList: any[] = [];
+    backgroundList: { url: string, filename: string }[] = [];
 
     constructor(
         public translate: TranslateService,
-        private _formBuilder: UntypedFormBuilder,
-        private notify: NotificationService,
         private sanitizer: DomSanitizer,
         private scanPipe: ScanPipe,
         public http: HttpClient,
+        private notify: NotificationService,
+        private _formBuilder: UntypedFormBuilder
     ) {
         this.stepFormGroup = this._formBuilder.group({
             applicationName: ['', Validators.required],
@@ -50,7 +50,7 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
         await this.getParameters();
     }
 
-    getParameters() {
+    getParameters(): Promise<void> {
         return new Promise(() => {
             this.http.get('../rest/parameters').pipe(
                 tap((data: any) => {
@@ -99,7 +99,7 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
         });
     }
 
-    initMce(readonly = false) {
+    initMce(readonly = false): void {
         const param = {
             selector: '#loginpage_message',
             setup: (editor: any) => {
@@ -117,7 +117,7 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
             statusbar: false,
             readonly: readonly,
             plugins: [
-                'autolink', 'table', 'autoresize'
+                'autolink', 'table', 'autoresize', 'link',
             ],
             extended_valid_elements: 'script[src|async|defer|type|charset]', // disables script execution in TinyMCE
             external_plugins: {
@@ -130,7 +130,7 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
             toolbar_mode: 'floating',
             table_style_by_css: true,
             content_style: 'table td { padding: 1px; vertical-align: top; }',
-            toolbar: !readonly ? 'undo redo | fontselect fontsizeselect | bold italic underline strikethrough forecolor | table maarch_b64image | \
+            toolbar: !readonly ? 'undo redo | fontselect fontsizeselect | bold italic underline strikethrough forecolor | link | table maarch_b64image | \
         alignleft aligncenter alignright alignjustify \
         bullist numlist outdent indent | removeformat' : ''
         };
@@ -142,7 +142,7 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
         tinymce.init(param);
     }
 
-    uploadTrigger(fileInput: any, mode: string) {
+    uploadTrigger(fileInput: any, mode: string): void {
         if (fileInput.target.files && fileInput.target.files[0]) {
             const res = this.canUploadFile(fileInput.target.files[0], mode);
             if (res === true) {
@@ -171,12 +171,12 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
                     }
                 };
             } else {
-                this.notify.error(res);
+                this.notify.error(res as string);
             }
         }
     }
 
-    canUploadFile(file: any, mode: string) {
+    canUploadFile(file: any, mode: string): boolean | string {
         const allowedExtension = mode !== 'logo' ? ['image/jpg', 'image/jpeg'] : ['image/svg+xml'];
 
         if (mode === 'logo') {
@@ -195,20 +195,20 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
         return true;
     }
 
-    selectBg(content: string) {
+    selectBg(content: string): void {
         if (!this.stepFormGroup.controls['bodyImage'].disabled) {
             this.stepFormGroup.controls['bodyImage'].setValue(content);
             this.saveParameter('bodyImage');
         }
     }
 
-    clickLogoButton(uploadLogo: any) {
+    clickLogoButton(uploadLogo: any): void {
         if (!this.stepFormGroup.controls['logo'].disabled) {
             uploadLogo.click();
         }
     }
 
-    saveParameter(parameterId: string) {
+    saveParameter(parameterId: string): void {
         let param = {};
         if (parameterId === 'logo' || parameterId === 'bodyImage') {
             param['image'] = this.stepFormGroup.controls[parameterId].value;
@@ -219,17 +219,20 @@ export class ParametersCustomizationComponent implements OnInit, OnDestroy {
                 param_value_string: this.stepFormGroup.controls[parameterId].value
             };
         }
-        this.http.put('../rest/parameters/' + parameterId, param)
-            .subscribe(() => {
+        this.http.put('../rest/parameters/' + parameterId, param).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.parameterUpdated'));
                 if (parameterId === 'logo') {
                     setTimeout(() => {
                         window.location.reload();
                     }, 500);
                 }
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     ngOnDestroy(): void {
