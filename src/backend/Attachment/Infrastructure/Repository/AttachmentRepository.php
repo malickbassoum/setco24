@@ -257,7 +257,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
                 (int)$externalId['internalParapheur'] : null;
         }
 
-        $template = (!empty($mainResource['template_id'])) ?
+        $template = (!empty($data['template_id'])) ?
             $this->templateRepository->getById($data['template_id']) : null;
 
         $hasDigitalSignature = json_decode($data['external_state'], true)['hasDigitalSignature'] ?? false;
