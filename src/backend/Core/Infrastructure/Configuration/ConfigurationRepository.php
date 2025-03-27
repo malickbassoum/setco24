@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Configuration Repository Interface
+ * @brief Configuration Repository
  * @author dev@maarch.org
  */
 
