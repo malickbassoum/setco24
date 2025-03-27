@@ -31,7 +31,7 @@ class UpdateWorkflowInSignatureBookFactory
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
         $mainResourceRepository = new MainResourceRepository(
-            $userRepository, 
+            $userRepository,
             $templateRepository,
             new EntityRepository()
         );

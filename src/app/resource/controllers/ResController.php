@@ -984,7 +984,7 @@ class ResController extends ResourceControlController
         if ($unannotatedVersion) {
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(
-                new UserRepository(), 
+                new UserRepository(),
                 $templateRepository,
                 new EntityRepository()
             );

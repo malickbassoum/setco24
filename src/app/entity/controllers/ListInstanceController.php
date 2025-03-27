@@ -895,7 +895,7 @@ class ListInstanceController
 
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(
-                new UserRepository(), 
+                new UserRepository(),
                 $templateRepository,
                 new EntityRepository()
             );

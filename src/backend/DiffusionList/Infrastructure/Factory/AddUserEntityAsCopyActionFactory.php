@@ -30,8 +30,8 @@ class AddUserEntityAsCopyActionFactory
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
         $mainResourceRepository = new MainResourceRepository(
-            $userRepository, 
-            $templateRepository, 
+            $userRepository,
+            $templateRepository,
             new EntityRepository()
         );
 

@@ -48,7 +48,7 @@ class RejectVisaBackToPreviousActionFactory
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
         $mainResourceRepository = new MainResourceRepository(
-            $userRepository, 
+            $userRepository,
             $templateRepository,
             new EntityRepository()
         );

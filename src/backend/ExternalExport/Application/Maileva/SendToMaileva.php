@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
@@ -117,6 +118,7 @@ class SendToMaileva
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
+     * @throws Exception
      */
     public function send(int $actionId, int $shippingTemplateId, array $data): array
     {

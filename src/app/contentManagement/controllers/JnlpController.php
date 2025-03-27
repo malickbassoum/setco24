@@ -374,7 +374,7 @@ class JnlpController
                 if ($getUnannotatedVersion) {
                     $templateRepository = new TemplateRepository();
                     $mainResourceRepository = new MainResourceRepository(
-                        new UserRepository(), 
+                        new UserRepository(),
                         $templateRepository,
                         new EntityRepository()
                     );
@@ -480,7 +480,7 @@ class JnlpController
                 if ($getUnannotatedVersion) {
                     $templateRepository = new TemplateRepository();
                     $mainResourceRepository = new MainResourceRepository(
-                        new UserRepository(), 
+                        new UserRepository(),
                         $templateRepository,
                         new EntityRepository()
                     );

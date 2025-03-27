@@ -264,8 +264,8 @@ class OnlyOfficeController
             if ($getUnannotatedVersion) {
                 $templateRepository = new TemplateRepository();
                 $mainResourceRepository = new MainResourceRepository(
-                    new UserRepository(), 
-                    $templateRepository, 
+                    new UserRepository(),
+                    $templateRepository,
                     new EntityRepository()
                 );
                 $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
@@ -343,7 +343,7 @@ class OnlyOfficeController
             if ($getUnannotatedVersion) {
                 $templateRepository = new TemplateRepository();
                 $mainResourceRepository = new MainResourceRepository(
-                    new UserRepository(), 
+                    new UserRepository(),
                     $templateRepository,
                     new EntityRepository()
                 );

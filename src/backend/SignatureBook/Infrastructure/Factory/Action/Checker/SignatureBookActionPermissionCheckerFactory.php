@@ -34,7 +34,7 @@ class SignatureBookActionPermissionCheckerFactory
             new BasketClauseService(),
             new GroupRepository(),
             new MainResourceRepository(
-                new UserRepository(), 
+                new UserRepository(),
                 new TemplateRepository(),
                 new EntityRepository()
             ),
