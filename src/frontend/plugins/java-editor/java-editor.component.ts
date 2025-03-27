@@ -20,7 +20,7 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
     @Input() params: JavaEditorOptionsInterface;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
 
     @Output() triggerCloseEditor = new EventEmitter<boolean>();
     @Output() triggerModifiedDocument = new EventEmitter<string>();
