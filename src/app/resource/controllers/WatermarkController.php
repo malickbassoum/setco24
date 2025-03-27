@@ -20,9 +20,7 @@ use Exception;
 use Resource\models\ResModel;
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Reader_File;
-use SetaPDF_Core_Writer_File;
 use SetaPDF_Core_Writer_String;
-use SetaPDF_FormFiller;
 use SetaPDF_Core_DataStructure_Color_Rgb;
 use SetaPDF_Core_Font_Standard_Helvetica;
 use SetaPDF_Core_Resource_ExtGState;
@@ -125,10 +123,34 @@ class WatermarkController
                     $extGState->setConstantOpacityNonStroking((float)$opacity);
                     $canvas->setGraphicState($extGState, $document);
 
-                    $actualPosY = $pageHeight - $watermark['posY'] - $fontSize;
+                    $angle = $watermark['angle'];
+                    $posX = $watermark['posX'];
+                    $posY = $watermark['posY'];
+
+                    switch ($angle) {
+                        case 0:
+                            $actualPosX = $posX;
+                            $actualPosY = $pageHeight - $posY - $fontSize;
+                            break;
+                        case 90:
+                            $glyphWidths = $font->getGlyphsWidth($watermarkText, 'UTF-8');
+                            $textWidth = $glyphWidths / 1000 * $fontSize;
+
+                            // Centrage vertical classique (haut de page - posY - fontSize)
+                            $actualPosY = $pageHeight - $posY - $fontSize + ($textWidth / 2);
+
+                            // PosX doit être légèrement décalé vers la droite pour que le texte ne sorte pas
+                            $actualPosX = $posX + $fontSize; // ou + ($fontSize * 0.5) si trop large
+                            break;
+                        default:
+                            // À adapter si d’autres angles sont utilisés
+                            $actualPosX = $posX;
+                            $actualPosY = $pageHeight - $posY - $fontSize;
+                            break;
+                    }
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
-                    $canvas->rotate($watermark['posX'], $actualPosY, $watermark['angle']); // rotation autour du point (pivot)
+                    $canvas->rotate($actualPosX, $actualPosY, $angle);
 
                     // Création du texte
                     $text = $canvas->text();
@@ -143,7 +165,7 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $watermark['posX'], $actualPosY)
+                    $text->setTextMatrix(1, 0, 0, 1, $actualPosX, $actualPosY)
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
@@ -315,10 +337,34 @@ class WatermarkController
                     $extGState->setConstantOpacityNonStroking((float)$opacity);
                     $canvas->setGraphicState($extGState, $document);
 
-                    $actualPosY = $pageHeight - $position[1] - $fontSize;
+                    $angle = $position[2];
+                    $posX = $position[0];
+                    $posY = $position[1];
+
+                    switch ($angle) {
+                        case 0:
+                            $actualPosX = $posX;
+                            $actualPosY = $pageHeight - $posY - $fontSize;
+                            break;
+                        case 90:
+                            $glyphWidths = $font->getGlyphsWidth($watermarkText, 'UTF-8');
+                            $textWidth = $glyphWidths / 1000 * $fontSize;
+
+                            // Centrage vertical classique (haut de page - posY - fontSize)
+                            $actualPosY = $pageHeight - $posY - $fontSize + ($textWidth / 2);
+
+                            // PosX doit être légèrement décalé vers la droite pour que le texte ne sorte pas
+                            $actualPosX = $posX + $fontSize; // ou + ($fontSize * 0.5) si trop large
+                            break;
+                        default:
+                            // À adapter si d’autres angles sont utilisés
+                            $actualPosX = $posX;
+                            $actualPosY = $pageHeight - $posY - $fontSize;
+                            break;
+                    }
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
-                    $canvas->rotate($position[0], $actualPosY, $position[2]); // rotation autour du point (pivot)
+                    $canvas->rotate($actualPosX, $actualPosY, $angle); // rotation autour du point (pivot)
 
                     // Création du texte
                     $text = $canvas->text();
@@ -333,7 +379,7 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $position[0], $actualPosY)
+                    $text->setTextMatrix(1, 0, 0, 1, $actualPosX, $actualPosY)
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
