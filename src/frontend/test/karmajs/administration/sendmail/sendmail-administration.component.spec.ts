@@ -51,6 +51,7 @@ describe('SendmailAdministrationComponent', () => {
         tenantId: '',
         clientId: '',
         clientSecret: '',
+        smarthost: '',
         useSMTPAuth: false,
         passwordAlreadyExists: true
     };
