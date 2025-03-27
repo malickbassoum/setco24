@@ -792,7 +792,8 @@ export class SearchResultListComponent implements OnInit, OnDestroy {
     }
 
     getSubject(subject: string): string {
-        return Object.keys(this.criteria).indexOf('meta') > -1 ? subject : this.escapeHtmlPipe.transform(subject);
+        const criteria: string[] = this.criteria ? Object.keys(this.criteria) : [];
+        return (criteria.indexOf('meta') > -1 || criteria.indexOf('subject') > -1) ? subject : this.escapeHtmlPipe.transform(subject);
     }
 }
 export interface BasketList {
