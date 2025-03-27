@@ -77,7 +77,6 @@ class WatermarkController
         file_put_contents($preProcessWatermarkFile, $args['fileContent']);
 
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
-        $libPath = null;
         if (!empty($libPath)) {
             require_once($libPath);
 
