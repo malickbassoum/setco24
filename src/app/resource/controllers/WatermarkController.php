@@ -23,6 +23,7 @@ use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
 use SetaPDF_Core_Font_Standard_Helvetica;
+use SetaPDF_Core_Font;
 use SetaPDF_Core_Resource_ExtGState;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
@@ -76,7 +77,7 @@ class WatermarkController
         file_put_contents($preProcessWatermarkFile, $args['fileContent']);
 
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
-        //$libPath = null;
+        $libPath = null;
         if (!empty($libPath)) {
             require_once($libPath);
 
@@ -123,34 +124,22 @@ class WatermarkController
                     $extGState->setConstantOpacityNonStroking((float)$opacity);
                     $canvas->setGraphicState($extGState, $document);
 
-                    $angle = $watermark['angle'];
-                    $posX = $watermark['posX'];
-                    $posY = $watermark['posY'];
-
-                    switch ($angle) {
-                        case 0:
-                            $actualPosX = $posX;
-                            $actualPosY = $pageHeight - $posY - $fontSize;
-                            break;
-                        case 90:
-                            $glyphWidths = $font->getGlyphsWidth($watermarkText, 'UTF-8');
-                            $textWidth = $glyphWidths / 1000 * $fontSize;
-
-                            // Centrage vertical classique (haut de page - posY - fontSize)
-                            $actualPosY = $pageHeight - $posY - $fontSize + ($textWidth / 2);
-
-                            // PosX doit être légèrement décalé vers la droite pour que le texte ne sorte pas
-                            $actualPosX = $posX + $fontSize; // ou + ($fontSize * 0.5) si trop large
-                            break;
-                        default:
-                            // À adapter si d’autres angles sont utilisés
-                            $actualPosX = $posX;
-                            $actualPosY = $pageHeight - $posY - $fontSize;
-                            break;
-                    }
+                    $computedPositions = WatermarkController::computeWatermarkPosition(
+                        $watermarkText,
+                        $font,
+                        $fontSize,
+                        $watermark['posX'],
+                        $watermark['posY'],
+                        $watermark['angle'],
+                        $pageHeight
+                    );
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
-                    $canvas->rotate($actualPosX, $actualPosY, $angle);
+                    $canvas->rotate(
+                        $computedPositions['actualPosX'],
+                        $computedPositions['actualPosY'],
+                        $watermark['angle']
+                    );
 
                     // Création du texte
                     $text = $canvas->text();
@@ -165,7 +154,7 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $actualPosX, $actualPosY)
+                    $text->setTextMatrix(1, 0, 0, 1, $computedPositions['actualPosX'], $computedPositions['actualPosY'])
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
@@ -337,34 +326,22 @@ class WatermarkController
                     $extGState->setConstantOpacityNonStroking((float)$opacity);
                     $canvas->setGraphicState($extGState, $document);
 
-                    $angle = $position[2];
-                    $posX = $position[0];
-                    $posY = $position[1];
-
-                    switch ($angle) {
-                        case 0:
-                            $actualPosX = $posX;
-                            $actualPosY = $pageHeight - $posY - $fontSize;
-                            break;
-                        case 90:
-                            $glyphWidths = $font->getGlyphsWidth($watermarkText, 'UTF-8');
-                            $textWidth = $glyphWidths / 1000 * $fontSize;
-
-                            // Centrage vertical classique (haut de page - posY - fontSize)
-                            $actualPosY = $pageHeight - $posY - $fontSize + ($textWidth / 2);
-
-                            // PosX doit être légèrement décalé vers la droite pour que le texte ne sorte pas
-                            $actualPosX = $posX + $fontSize; // ou + ($fontSize * 0.5) si trop large
-                            break;
-                        default:
-                            // À adapter si d’autres angles sont utilisés
-                            $actualPosX = $posX;
-                            $actualPosY = $pageHeight - $posY - $fontSize;
-                            break;
-                    }
+                    $newPositions = WatermarkController::computeWatermarkPosition(
+                        $watermarkText,
+                        $font,
+                        $fontSize,
+                        $position[0],
+                        $position[1],
+                        $position[2],
+                        $pageHeight
+                    );
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
-                    $canvas->rotate($actualPosX, $actualPosY, $angle); // rotation autour du point (pivot)
+                    $canvas->rotate(
+                        $newPositions['actualPositionX'],
+                        $newPositions['actualPositionY'],
+                        $position[2]
+                    ); // rotation autour du point (pivot)
 
                     // Création du texte
                     $text = $canvas->text();
@@ -379,7 +356,7 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $actualPosX, $actualPosY)
+                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPositionX'], $newPositions['actualPositionY'])
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
@@ -440,5 +417,40 @@ class WatermarkController
         }
 
         return $fileContent;
+    }
+
+    private static function computeWatermarkPosition(
+        string $text,
+        SetaPDF_Core_Font $font,
+        float $fontSize,
+        float $posX,
+        float $posY,
+        float $angle,
+        float $pageHeight
+    ): array {
+        $glyphWidths = $font->getGlyphsWidth($text, 'UTF-8');
+        $textWidth = $glyphWidths / 1000 * $fontSize;
+
+        $pivotX = $posX;
+        $pivotY = $pageHeight - $posY;
+
+        $rad = deg2rad($angle);
+
+        // Ajout manuel pour éviter que le texte sorte du cadre vers la gauche
+        $correctionX = $fontSize * cos($rad);
+        $correctionY = ($textWidth / 2) * sin($rad);
+
+        $actualPosX = $pivotX + $correctionX;
+        $actualPosY = $pivotY + $correctionY;
+
+        // Empêche le texte de commencer trop proche de 0 ou en négatif
+        if ($actualPosX < $fontSize) {
+            $actualPosX = $fontSize;
+        }
+
+        return [
+            'actualPosX' => $actualPosX,
+            'actualPosY' => $actualPosY
+        ];
     }
 }
