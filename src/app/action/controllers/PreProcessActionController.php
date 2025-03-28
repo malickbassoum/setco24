@@ -1386,17 +1386,23 @@ class PreProcessActionController
             }
         }
 
-        $resourcesByContact = [];
+        $resourcesByContactAndCourrier = [];
 
         foreach ($resources as $resource) {
             if ($resource['type'] === 'attachment') {
+                $courrierId = $resource['res_id_master'];
                 $contactId = $resource['recipient_id'];
 
-                if (!empty($contactId)) {
-                    if (!isset($resourcesByContact[$contactId])) {
-                        $resourcesByContact[$contactId] = [];
+                if (!empty($courrierId) && !empty($contactId)) {
+                    if (!isset($resourcesByContactAndCourrier[$courrierId])) {
+                        $resourcesByContactAndCourrier[$courrierId] = [];
                     }
-                    $resourcesByContact[$contactId][] = $resource;
+
+                    if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                        $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
+                    }
+
+                    $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
                 }
             } else {
                 $resourceContacts = ResourceContactModel::get([
@@ -1406,13 +1412,14 @@ class PreProcessActionController
 
                 if (!empty($resourceContacts)) {
                     foreach ($resourceContacts as $resourceContact) {
+                        $courrierId = $resource['res_id'];
                         $contactId = $resourceContact['item_id'];
 
-                        if (!empty($contactId)) {
-                            if (!isset($resourcesByContact[$contactId])) {
-                                $resourcesByContact[$contactId] = [];
+                        if (!empty($courrierId) && !empty($contactId)) {
+                            if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                                $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
                             }
-                            $resourcesByContact[$contactId][] = $resource;
+                            $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
                         }
                     }
                 }
@@ -1422,7 +1429,7 @@ class PreProcessActionController
         return $response->withJson([
             'shippingTemplates'    => $aTemplates,
             'entities'             => $entitiesInfos,
-            'resources'            => $resourcesByContact,
+            'resources'            => $resourcesByContactAndCourrier,
             'canNotSend'           => $canNotSend,
             'invalidEntityAddress' => $invalidEntityAddress
         ]);
