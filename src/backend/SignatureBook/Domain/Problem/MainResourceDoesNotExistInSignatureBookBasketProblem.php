@@ -20,6 +20,6 @@ class MainResourceDoesNotExistInSignatureBookBasketProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct('Main resource does not exist in signature book basket', 400);
+        parent::__construct(_MAIN_RESOURCE_DONT_EXIST_IN_SIGNATORY_BOOK, 400);
     }
 }

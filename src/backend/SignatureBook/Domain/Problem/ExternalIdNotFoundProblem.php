@@ -9,7 +9,7 @@ class ExternalIdNotFoundProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Document not linked to MaarchParapheur API",
+            _DOCUMENT_NOT_LINKED_WITH_SIGNATORY_BOOK,
             400
         );
     }
