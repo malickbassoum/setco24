@@ -1151,7 +1151,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserver = DocserverModel::getByDocserverId(
                             [
@@ -1170,7 +1170,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserverType = DocserverTypeModel::getById(
                             ['id' => $docserver['docserver_type_id'], 'select' => ['fingerprint_mode']]
@@ -1186,7 +1186,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         if (empty($attachment['recipient_id']) || $attachment['recipient_type'] != 'contact') {
                             $canNotSend[] = [
@@ -1196,7 +1196,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $contact = ContactModel::getById(['select' => ['*'], 'id' => $attachment['recipient_id']]);
                         if (empty($contact)) {
@@ -1207,12 +1207,9 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
-                        if (
-                            !empty($contact['address_country']) &&
-                            strtoupper(trim($contact['address_country'])) != 'FRANCE'
-                        ) {
+                        if (strtoupper(trim($contact['address_country'])) != 'FRANCE') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
                                 'chrono'               => $resourcesChrono[$valueResId],
@@ -1220,7 +1217,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $afnorAddress = ContactController::getContactAfnor($contact);
                         if (
@@ -1235,7 +1232,7 @@ class PreProcessActionController
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
 
                         $attachment['type'] = 'attachment';
