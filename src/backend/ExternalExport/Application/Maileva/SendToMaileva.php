@@ -170,8 +170,8 @@ class SendToMaileva
                     $body['name'] = mb_strimwidth($envelopeName, 0, 255);
 
                     $sendingId = $this->mailevaApiService->createSending($body);
-                } catch (Problem $p) {
-                    $return['errors'][] = $p->getMessage();
+                } catch (Exception $e) {
+                    $return['errors'][] = $e->getMessage();
                     continue;
                 }
 
@@ -179,9 +179,6 @@ class SendToMaileva
                     try {
                         //Send the document
                         $resource = $document['resource'];
-                        $resourceType = $resource instanceof MainResourceInterface
-                            ? 'MainResource|' . $resource->getResId()
-                            : 'Attachment|' . $resource->getResId();
                         $resourceName = $resource instanceof MainResourceInterface
                             ? $resource->getSubject()
                             : $resource->getTitle();
@@ -194,8 +191,8 @@ class SendToMaileva
                         );
 
                         $return['setDocuments'][$sendingId]['resources'][] = $resource;
-                    } catch (Problem $p) {
-                        $return['errors'][] = $p->getMessage();
+                    } catch (Exception $e) {
+                        $return['errors'][] = $e->getMessage();
                         continue;
                     }
                 }
@@ -240,8 +237,8 @@ class SendToMaileva
 
                     //Send to Maileva
                     $this->mailevaApiService->send($sendingId);
-                } catch (Problem $p) {
-                    $return['errors'][] = $p->getMessage();
+                } catch (Exception $e) {
+                    $return['errors'][] = $e->getMessage();
                     unset($return['setDocuments'][$sendingId]);
                     continue;
                 }
