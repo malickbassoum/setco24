@@ -121,7 +121,7 @@ trait MailevaShippingTrait
 
         return [
             'data'   => $args['data'],
-            'errors' => $potentialErrors
+            'errors' => $potentialErrors['errors'] ?? []
         ];
     }
 }
