@@ -315,7 +315,7 @@ class SendToMaileva
 
                 foreach ($resourceContacts as $resourceContact) {
                     if ($resourceContact->getType() === ResourceContactType::CONTACT) {
-                        $afnorAddress = $this->formatAfnorAddressForAString(
+                        $afnorAddress = $this->prepareAfnorAddressString(
                             $resourceContact->getItem(),
                             $mainResource
                         );
@@ -344,7 +344,7 @@ class SendToMaileva
                     continue;
                 }
 
-                $afnorAddress = $this->formatAfnorAddressForAString(
+                $afnorAddress = $this->prepareAfnorAddressString(
                     $attachment->getRecipient(),
                     $mainResource
                 );
@@ -395,7 +395,7 @@ class SendToMaileva
      * Logging:
      *  - Warnings are logged when the method determines that the contact's address is invalid for sending.
      */
-    private function formatAfnorAddressForAString(
+    private function prepareAfnorAddressString(
         ContactInterface $contact,
         MainResourceInterface|AttachmentInterface $resource,
     ): array|string {
