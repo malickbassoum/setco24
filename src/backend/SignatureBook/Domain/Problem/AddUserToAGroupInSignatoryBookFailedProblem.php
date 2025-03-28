@@ -21,7 +21,7 @@ class AddUserToAGroupInSignatoryBookFailedProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Add user to a group in signatory book failed :  " . $content["errors"],
+            _ADD_USER_TO_GROUP_SIGNATORY_BOOK_FAILED . " :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]

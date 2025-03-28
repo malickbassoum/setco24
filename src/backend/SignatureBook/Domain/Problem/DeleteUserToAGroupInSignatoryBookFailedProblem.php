@@ -20,7 +20,7 @@ class DeleteUserToAGroupInSignatoryBookFailedProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Delete user to a group in signatory book failed :  " . $content["errors"],
+            _DELETE_USER_TO_GROUP_SIGNATORY_BOOK_FAILED . " :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]

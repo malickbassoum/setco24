@@ -9,7 +9,7 @@ class DocumentIsNotSignedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Document is not signed",
+            _DOCUMENT_NOT_SIGNED_ERROR,
             400
         );
     }

@@ -549,6 +549,7 @@ un utilisateur webservice Maarch Parapheur";
 const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";
 const _ATTACHMENT_NOT_FOUND = "Pièce jointe non trouvée";
 const _DOCUMENT_OUT_PERIMETER = "Courrier en dehors du périmètre";
+const _ATTACHMENT_OUT_PERIMETER = "Document attaché en dehors du périmètre";
 const _PRIVILEGE_FORBIDDEN = "Privilège interdit";
 const _CONVERT_ENCODED_CONTENT_ERROR = "Erreur de conversion depuis le contenu encodé";
 const _COULD_NOT_CONVERT_ERROR = "Erreur de conversion";
@@ -577,6 +578,19 @@ const _UPDATE_RESOURCE_SIGNATORY_BOOK_ERROR = "Erreur de modification de la piè
 const _CHECK_WORKFLOW_EXIST_ERROR = "Erreur de vérification de l'existence du circuit";
 const _NO_WORKFLOW_DEFINED = "Aucun circuit de visa défini";
 const _WORKFLOW_IS_COMPLETE = "Le circuit de visa est terminé";
+const _ADD_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Echec de l'ajout du signataire délégué dans le parapheur";
+const _DELETE_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Echec de la suppression du signataire délégué dans le parapheur";
+const _ADD_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Echec de l'ajout de l'utilisateur au groupe dans le parapheur";
+const _DELETE_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Echec de la suppression de l'utilisateur au groupe " .
+    "dans le parapheur";
+const _ACCESS_DENIED_OTHER_SIGNATURES = "Accès refusé. Vous n'avez pas la possibiilité d'accéder aux signatures " .
+    "d'autres utilisateurs.";
+const _CANNOT_GET_SIGNATORY_BOOK_VERSION = "Impossible de récupérer la version du parapheur";
+const _SIGNATORY_BOOK_REQUEST_FAILED = "Requête échouée vers le parapheur";
+const _CURRENT_TOKEN_NOT_FOUND = "Aucun token trouvé";
+const _DATA_MISSING_FOR_SIGNATORY_BOOK = "Données manquantes pour la requête vers le parapheur";
+const _DIGITAL_SIGNATURE_IS_MANDATORY = "Une signature électronique est obligatoire sur les documents certifiés";
+const _DOCUMENT_NOT_SIGNED_ERROR = "Le document n'est pas signé";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";

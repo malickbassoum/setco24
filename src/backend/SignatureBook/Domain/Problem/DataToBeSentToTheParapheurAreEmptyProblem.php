@@ -24,7 +24,7 @@ class DataToBeSentToTheParapheurAreEmptyProblem extends Problem
     public function __construct(array $message)
     {
         parent::__construct(
-            'Some data for sending to parapheur are missing : ' . implode(', ', $message),
+            ' : ' . implode(', ', $message),
             400,
             [
                 "value" => $message
