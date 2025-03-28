@@ -383,6 +383,36 @@ class ResController extends ResourceControlController
         }
 
         $formattedData['isAnnotated'] = $document['is_annotated'];
+        if ($formattedData['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+                $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
+
+                try {
+                    $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                        $args['resId'],
+                        false,
+                        $specificVersion
+                    );
+                    $formattedData['lastUnnanotatedVersionFormat'] = $originalMainFile->getPathInfo()['extension'];
+                } catch (Throwable $th) {
+                    return $response->withStatus(
+                        $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()
+                    )->withJson(
+                        ['errors' => $th->getMessage()]
+                    );
+                }
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
+        }
 
         return $response->withJson($formattedData);
     }

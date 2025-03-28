@@ -1366,7 +1366,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     const formatdatas = {
                         encodedFile: data.content,
-                        format: data.format,
+                        format: this.lastUnnanotatedVersionFormat ?? data.format,
                         resId: this.resId
                     };
                     return formatdatas;

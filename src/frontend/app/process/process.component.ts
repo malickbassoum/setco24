@@ -182,6 +182,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     canDelete: boolean = false;
 
     isAnnotated: boolean = false;
+    lastUnnanotatedVersionFormat: string = null;
 
     constructor(
         public translate: TranslateService,
@@ -365,6 +366,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     this.resourceBinded = data.binding;
                     this.resourceFreezed = data.retentionFrozen;
                     this.isAnnotated = data.isAnnotated ?? false;
+                    this.lastUnnanotatedVersionFormat = data.lastUnnanotatedVersionFormat;
                     if (this.currentResourceInformations.categoryId !== 'outgoing') {
                         this.loadSenders();
                     } else {
