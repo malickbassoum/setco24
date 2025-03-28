@@ -63,6 +63,11 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
                 $this->phpMailer->Hostname = parse_url($maarchUrl, PHP_URL_HOST);
             }
 
+            $smarthost = $config->getValue()['smarthost'];
+            if (!empty($smarthost)) {
+                $this->phpMailer->Hostname = $smarthost;
+            }
+
             $this->phpMailer->Host = $config->getValue()['host'];
             $this->phpMailer->Port = $config->getValue()['port'];
             $this->phpMailer->SMTPAutoTLS = false;

@@ -122,8 +122,9 @@
                                                     *ngFor="let privilege of unit.services | sortBy: 'label' | filterList:listFilter.value:'label'">
                                                     <mat-slide-toggle color="primary" name="{{privilege.label}}"
                                                         [checked]="group.privileges.indexOf(privilege.id) > -1"
+                                                        [disabled]="privilege?.disabled"
                                                         (change)="toggleService($event,privilege)"
-                                                        matTooltip="{{privilege.comment | translate}}">
+                                                        [matTooltip]="privilege.comment | translate">
                                                         {{privilege.label | translate}}
                                                     </mat-slide-toggle>
                                                 </mat-list-item>

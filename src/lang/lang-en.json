@@ -1483,6 +1483,7 @@
     "siretGenerated": "SIRET number generated",
     "siretGeneratedAndSynchronizationDone": "SIRET number generated and directory synchronization done",
     "siretGeneratedButAnnuaryUnreachable": "SIRET number generated but directory is unreachable",
+    "smarthost": "Smarthost",
     "smtpAuth": "Authentication method",
     "smtpclient": "Smtp client (smtp)",
     "smtprelay": "Smtp relay (sendmail)",
