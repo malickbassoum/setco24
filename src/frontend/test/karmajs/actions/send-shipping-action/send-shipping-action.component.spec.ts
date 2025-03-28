@@ -563,7 +563,7 @@ describe('SendShippingActionComponent', () => {
 
             const maarchMessage = fixture.nativeElement.querySelector('.mailsNotSend').querySelector('app-maarch-message');
 
-            expect(maarchMessage.querySelector('p').innerText.trim()).toEqual("1 Courrier(s) non éligible(s) :")
+            expect(maarchMessage.querySelector('p').innerText.trim()).toEqual("1 Document(s) non éligible(s) :")
             expect(maarchMessage.querySelector('ul').querySelector('li').innerText.trim()).toEqual("MAARCH/2023A/1 : Aucun contact (externe) attaché pour cette pièce jointe");
 
             const submitButton = fixture.nativeElement.querySelector('#validate');

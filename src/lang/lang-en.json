@@ -1449,7 +1449,7 @@
     "shippingCreation": "Maileva sending model creation",
     "shippingDeleted": "Maileva sending model deleted",
     "shippingModification": "Maileva sending model modification",
-    "shippingNotEligible": "Ineligible mail(s)",
+    "shippingNotEligible": "Ineligible document(s)",
     "shippingReadyToSend": "digital package(s) ready to send",
     "shippingUnavailable": "<b>Warning!</b> Maileva is not activated. Please check your configuration in <b>Administration</b> > <b>Maileva postal sending models</b>",
     "shippingDepositProofInformations": "Deposit proofs will be available in the Maileva client area",
