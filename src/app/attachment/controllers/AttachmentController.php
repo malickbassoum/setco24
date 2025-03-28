@@ -232,6 +232,22 @@ class AttachmentController
         unset($attachment['template_id']);
 
         $attachment['isAnnotated'] = $attachment['is_annotated'];
+        if ($attachment['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $attachment['lastUnnanotatedVersionResId'] = $notAnnotatedAttachment->getResId();
+                $attachment['lastUnnanotatedVersionFormat'] =
+                    $notAnnotatedAttachment->getDocument()->getFileExtension();
+            }
+        }
         unset($attachment['is_annotated']);
 
         return $response->withJson($attachment);

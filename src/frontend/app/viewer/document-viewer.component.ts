@@ -107,6 +107,11 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() isAnnotated: boolean = false;
 
     /**
+     * To load specific attachment type in template list (to create document)
+     */
+    @Input() lastUnnanotatedVersionFormat: string = null;
+
+    /**
       * Event emitter
       */
     @Output() triggerEvent = new EventEmitter<string>();
@@ -1421,14 +1426,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     this.file = {
                         name: 'maarch',
-                        format: data.format,
+                        format: this.lastUnnanotatedVersionFormat ?? data.format,
                         type: 'application/pdf',
                         contentMode: 'base64',
                         content: data.content,
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnnanotatedVersionFormat ?? data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
                     this.closeEditor(true);
