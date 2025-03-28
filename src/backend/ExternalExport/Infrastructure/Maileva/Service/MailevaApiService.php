@@ -37,6 +37,7 @@ class MailevaApiService implements MailevaApiServiceInterface
     private string $token = '';
     private string $baseApiUri;
     private string $urlComplement = 'mail/v2';
+    private int $documentPosition = 1;
 
     public function __construct(private readonly LoggerInterface $logger)
     {
@@ -142,16 +143,27 @@ class MailevaApiService implements MailevaApiServiceInterface
                     'filename' => "$filename.pdf",
                     'content'  => $fileContent,
                 ],
-                'metadata' => ['priority' => 1, 'name' => $resourceName]
+                'metadata' => ['priority' => $this->documentPosition, 'name' => $resourceName]
             ]
         ]);
+        $this->documentPosition++;
 
         if ($curlResponse['code'] != 201) {
+            $errors = $curlResponse['errors'] ?? '';
+            if ($curlResponse['code'] == 400) {
+                foreach ($curlResponse['response']['errors'] as $error) {
+                    $errors = "$errors. {$error['code']} : {$error['message']}.";
+                }
+            }
+
             $this->logger->error(
                 'Maileva document creation failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                [
+                    'httpCode' => $curlResponse['code'],
+                    'errors'   => [$curlResponse['errors'] ?? [], $curlResponse['response']['errors'] ?? []]
+                ]
             );
-            throw new MailevaApiCouldNotCreateDocumentProblem($curlResponse['errors'], $curlResponse['code']);
+            throw new MailevaApiCouldNotCreateDocumentProblem($errors, $curlResponse['code']);
         }
     }
 

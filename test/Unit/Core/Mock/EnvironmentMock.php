@@ -80,4 +80,9 @@ class EnvironmentMock implements EnvironmentInterface
     {
         return $this->isLegacyConversionEnabled;
     }
+
+    public function getUniqueId(): string
+    {
+        return "random-unique-id";
+    }
 }

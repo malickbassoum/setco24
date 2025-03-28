@@ -109,4 +109,24 @@ class Environment implements EnvironmentInterface
         $config = $file['config'];
         return $config['isLegacyConversionEnabled'] ?? true;
     }
+
+    /**
+     * Database Unique Id Function
+     */
+    public function getUniqueId(): string
+    {
+        $parts = explode('.', (string)microtime(true));
+        $sec = $parts[0];
+        if (!isset($parts[1])) {
+            $msec = 0;
+        } else {
+            $msec = $parts[1];
+        }
+
+        $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)$msec, 10, 16), 4, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
+
+        return $uniqueId;
+    }
 }

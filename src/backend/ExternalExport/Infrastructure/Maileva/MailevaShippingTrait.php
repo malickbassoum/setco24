@@ -23,6 +23,7 @@ use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -101,6 +102,7 @@ trait MailevaShippingTrait
         );
 
         $potentialErrors = (new SendToMaileva(
+            new Environment(),
             $logger,
             new MailevaConfiguration($configurationRepository),
             new MailevaTemplateRepository(),

@@ -27,6 +27,7 @@ use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInter
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
+use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
@@ -54,6 +55,7 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class SendToMaileva
 {
     public function __construct(
+        public readonly EnvironmentInterface $environment,
         public readonly LoggerInterface $logger,
         public readonly MailevaConfiguration $mailevaConfiguration,
         public readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
@@ -133,7 +135,7 @@ class SendToMaileva
         if (!empty($preparedDocuments['errors'] ?? null)) {
             $return['errors'] = $preparedDocuments['errors'];
         }
-        $documentByContactAfnor = $preparedDocuments['documentByContactAfnor'];
+        $documentsByContactAfnorByEnvelopeName = $preparedDocuments['documentByContactAfnor'];
 
         $this->mailevaApiService->setConfig($config, $template);
 
@@ -145,8 +147,8 @@ class SendToMaileva
             $isRegisteredMail = true;
         }
 
-        foreach ($documentByContactAfnor as $contactAfnorAddress => $documents) {
-            foreach ($documents as $document) {
+        foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $contacts) {
+            foreach ($contacts as $contactAfnorAddress => $documents) {
                 try {
                     //Create sending
                     $body = [];
@@ -165,35 +167,47 @@ class SendToMaileva
                         ];
                     }
 
-                    $sendingName = null;
-                    $resource = $document['resource'];
-                    $chrono = $resource->getChrono();
-                    $resourceName = '';
-
-                    if ($resource instanceof MainResourceInterface) {
-                        $resourceName = $resource->getSubject();
-                        $sendingName = "$chrono - $resourceName";
-                    } elseif ($resource instanceof AttachmentInterface) {
-                        $resourceName = $resource->getTitle();
-                        $sendingName = "$chrono - $resourceName";
-                    }
-
-                    $body['name'] = mb_strimwidth($sendingName ?? '', 0, 255);
+                    $body['name'] = mb_strimwidth($envelopeName, 0, 255);
 
                     $sendingId = $this->mailevaApiService->createSending($body);
+                } catch (Problem $p) {
+                    $return['errors'][] = $p->getMessage();
+                    continue;
+                }
 
-                    //Send the document
-                    $this->mailevaApiService->setDocumentForSending(
-                        $sendingId,
-                        $resourceName,
-                        $document['fileContent']
-                    );
+                foreach ($documents as $document) {
+                    try {
+                        //Send the document
+                        $resource = $document['resource'];
+                        $resourceType = $resource instanceof MainResourceInterface
+                            ? 'MainResource|' . $resource->getResId()
+                            : 'Attachment|' . $resource->getResId();
+                        $resourceName = $resource instanceof MainResourceInterface
+                            ? $resource->getSubject()
+                            : $resource->getTitle();
 
+
+                        $this->mailevaApiService->setDocumentForSending(
+                            $sendingId,
+                            $resourceName,
+                            $document['fileContent']
+                        );
+
+                        $return['setDocuments'][$sendingId]['resources'][] = $resource;
+                    } catch (Problem $p) {
+                        $return['errors'][] = $p->getMessage();
+                        continue;
+                    }
+                }
+
+                try {
                     //Set recipients
                     $recipientOfSending = $this->mailevaApiService->setRecipientForSending(
                         $sendingId,
                         explode('|', $contactAfnorAddress)
                     );
+                    $return['setDocuments'][$sendingId]['recipientOfSending'] = $recipientOfSending;
+                    $return['setDocuments'][$sendingId]['contactAfnorAddress'] = $contactAfnorAddress;
 
                     //Set any options
                     $body = [
@@ -228,14 +242,20 @@ class SendToMaileva
                     $this->mailevaApiService->send($sendingId);
                 } catch (Problem $p) {
                     $return['errors'][] = $p->getMessage();
+                    unset($return['setDocuments'][$sendingId]);
                     continue;
                 }
 
+            }
+        }
+
+        foreach ($return['setDocuments'] as $sendingId => $info) {
+            foreach ($info['resources'] as $resource) {
                 //Update the associative document with the sendingId
                 $this->externalExportService->updateExternalField(
                     'mailevaSendingId',
                     $sendingId,
-                    $document['resource']
+                    $resource
                 );
 
                 //Create Shipping record in db
@@ -245,18 +265,19 @@ class SendToMaileva
                 $shipping = (new Shipping())
                     ->setUser($this->currentUser->getCurrentUser())
                     ->setSendingId($sendingId)
-                    ->setResource($document['resource'])
+                    ->setResource($resource)
                     ->setOptions($template->getOptions())
                     ->setFee(0) // TODO : Calculate the shipping fee
                     ->setRecipientEntity($theProcessingEntityOfMainDocument)
                     ->setAccountId($template->getAccount()['id'])
                     ->setRecipients(
-                        array_merge(explode('|', $contactAfnorAddress), $recipientOfSending)
+                        array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])
                     )
                     ->setActionId($actionId);
                 $this->shippingRepository->create($shipping);
             }
         }
+        unset($return['setDocuments']);
 
         return $return;
     }
@@ -297,6 +318,11 @@ class SendToMaileva
                 continue;
             }
 
+            $envelopeName = $mainResource->getChrono() || $mainResource->getSubject()
+                ? trim(sprintf('%s - %s', $mainResource->getChrono() ?? '', $mainResource->getSubject() ?? ''), ' -')
+                : $this->environment->getUniqueId();
+
+
             if ($mainResource->isInMailevaShipping()) {
                 $resourceContacts = $this->resourceContactsRepository->getRecipientContactsFromMainResource(
                     $mainResource
@@ -325,7 +351,7 @@ class SendToMaileva
                             continue;
                         }
 
-                        $documents[$afnorAddress][] = [
+                        $documents[$envelopeName][$afnorAddress][] = [
                             'resource'    => $mainResource,
                             'fileContent' => $resourceFileInfo->getFileContent()
                         ];
@@ -346,7 +372,7 @@ class SendToMaileva
 
                 $afnorAddress = $this->prepareAfnorAddressString(
                     $attachment->getRecipient(),
-                    $mainResource
+                    $attachment
                 );
                 if (gettype($afnorAddress) === 'array' && !empty($afnorAddress['error'])) {
                     $errors[] = $afnorAddress['error'];
@@ -365,7 +391,7 @@ class SendToMaileva
                     continue;
                 }
 
-                $documents[$afnorAddress][] = [
+                $documents[$envelopeName][$afnorAddress][] = [
                     'resource'    => $attachment,
                     'fileContent' => $fileContent
                 ];
