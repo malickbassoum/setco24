@@ -307,7 +307,7 @@ class SendToMaileva
                         ->getResourceFile($mainResource->getResId(), false);
                 } catch (Problem $p) {
                     $info = "MainResource '{$mainResource->getChrono()}' : {$p->getMessage()}";
-                    $info = "$info. Wont be send, skip.";
+                    $info = "$info. Won't be send, skip.";
                     $this->logger->warning($info);
                     $errors[] = $info;
                     continue;
@@ -337,7 +337,7 @@ class SendToMaileva
 
             foreach ($attachments as $attachment) {
                 if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
-                    $info = "Attachment '{$attachment->getChrono()}' wont be send.";
+                    $info = "Attachment '{$attachment->getChrono()}' won't be send.";
                     $info = "$info Attachment recipient is not assigned or not a contact. Skip.";
                     $this->logger->warning($info);
                     $errors[] = $info;
@@ -358,7 +358,7 @@ class SendToMaileva
                     $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
                     $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
                 } catch (Problem $p) {
-                    $info = "Attachment '{$attachment->getChrono()}' wont be send.";
+                    $info = "Attachment '{$attachment->getChrono()}' won't be send.";
                     $info = "$info {$p->getMessage()}. Skip";
                     $this->logger->warning($info);
                     $errors[] = $info;
@@ -406,7 +406,7 @@ class SendToMaileva
             empty($contact->getAddressCountry()) &&
             strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
         ) {
-            $info = "$resourceType $chrono wont be send, contact country is not in France. Skip.";
+            $info = "$resourceType $chrono won't be send, contact country is not in France. Skip.";
             $this->logger->warning($info);
             return ['error' => $info];
         }
@@ -416,7 +416,7 @@ class SendToMaileva
             (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
             !preg_match("/^\d{5}\s/", $afnorAddress[6])
         ) {
-            $info = "$resourceType $chrono wont be send, contact is not fill enough for current resource. Skip.";
+            $info = "$resourceType $chrono won't be send, contact is not fill enough for current resource. Skip.";
             $this->logger->warning($info);
             return ['error' => $info];
         }
