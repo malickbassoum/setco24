@@ -245,7 +245,6 @@ class SendToMaileva
                     unset($return['setDocuments'][$sendingId]);
                     continue;
                 }
-
             }
         }
 
