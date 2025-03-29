@@ -2926,5 +2926,6 @@
     "attachedDocument": "Document attaché",
     "attachedFiles": "Pièce(s) jointe(s) attachée(s)",
     "attachedNotes": "Note(s) attachée(s)",
-    "awaitingReception": "En attente de réception"
+    "awaitingReception": "En attente de réception",
+    "cancelAction": "Action annulée par l’utilisateur"
 }

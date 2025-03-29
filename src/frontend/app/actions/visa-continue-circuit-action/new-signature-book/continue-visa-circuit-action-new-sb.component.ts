@@ -230,7 +230,15 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 .pipe(
                     tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
-                            this.executeAction(realResSelected, await this.signatureBookService.formatDataToSend(data));
+                            const dataToSend = await this.signatureBookService.formatDataToSend(data);
+                            if (this.hasCkrCancel(dataToSend)) { 
+                                this.loading = false;
+                                this.noteExpanded = false;
+                                this.notify.handleSoftErrors(this.translate.instant('lang.cancelAction'));
+                            }
+                            else {
+                                this.executeAction(realResSelected, dataToSend);
+                            }
                         } else {
                             this.loading = false;
                             this.noteExpanded = false;
@@ -245,6 +253,20 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             this.loading = false;
             this.noteExpanded = false;
         }
+    }
+
+    hasCkrCancel(obj: any): boolean {
+        if (typeof obj === 'object' && obj !== null) {
+            for (const key in obj) {
+                if (key === 'hashSignature' && obj[key] === 'CKR_CANCEL') {
+                    return true;
+                }
+                if (this.hasCkrCancel(obj[key])) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     executeAction(realResSelected: number[], objToSend: VisaCircuitActionObjectInterface = null): void {
