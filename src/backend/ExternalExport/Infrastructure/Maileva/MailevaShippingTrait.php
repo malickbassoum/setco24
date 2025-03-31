@@ -29,7 +29,9 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
@@ -101,19 +103,31 @@ trait MailevaShippingTrait
             new ContactRepository()
         );
 
-        $potentialErrors = (new SendToMaileva(
+        $contactService = new ContactService();
+        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(
+            $logger,
+            $contactService
+        );
+
+        $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
             new Environment(),
+            $logger,
+            $mainResourceRepository,
+            $attachmentRepository,
+            new ResourceContactsRepository(),
+            $mailevaAfnorAddressBuilder,
+            new RetrieveMainResourceFileFactory(),
+            new AttachmentFileRetrieverFactory(),
+            new FileSystemService()
+        );
+
+        $potentialErrors = (new SendToMaileva(
             $logger,
             new MailevaConfiguration($configurationRepository),
             new MailevaTemplateRepository(),
-            $mainResourceRepository,
-            new ResourceContactsRepository(),
-            new RetrieveMainResourceFileFactory(),
-            $attachmentRepository,
-            new AttachmentFileRetrieverFactory(),
-            new ContactService(),
-            new FileSystemService(),
+            $mailevaDocumentToSendPreparation,
             new MailevaApiService($logger),
+            $contactService,
             new ExternalExportService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),
             new ShippingRepository()

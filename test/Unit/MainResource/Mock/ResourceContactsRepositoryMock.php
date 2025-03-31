@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\MainResource\Mock;
 
+use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
@@ -38,7 +39,19 @@ class ResourceContactsRepositoryMock implements ResourceContactsRepositoryInterf
             $this->resourceContacts[] = (new ResourceContact())
                 ->setId(1)
                 ->setMainResource($resource)
-                ->setItem(1)
+                ->setItem((new Contact())
+                    ->setId(1)
+                    ->setCompany('Maarch')
+                    ->setCivility(1)
+                    ->setFirstName('John')
+                    ->setLastName('Doe')
+                    ->setAddressAdditional1('Département R&D')
+                    ->setAddressNumber('12')
+                    ->setAddressStreet('Boulevard de Maarch')
+                    ->setAddressPostcode('75000')
+                    ->setAddressTown('Paris')
+                    ->setAddressCountry('France')
+                )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT);
         }

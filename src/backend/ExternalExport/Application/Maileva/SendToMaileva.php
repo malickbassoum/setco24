@@ -16,22 +16,11 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
-use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
-use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
-use MaarchCourrier\DocumentStorage\Domain\Port\FileSystemServiceInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -55,21 +44,15 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class SendToMaileva
 {
     public function __construct(
-        public readonly EnvironmentInterface $environment,
-        public readonly LoggerInterface $logger,
-        public readonly MailevaConfiguration $mailevaConfiguration,
-        public readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
-        public readonly MainResourceRepositoryInterface $mainResourceRepository,
-        public readonly ResourceContactsRepositoryInterface $resourceContactsRepository,
-        public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
-        public readonly AttachmentRepositoryInterface $attachmentRepository,
-        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
-        public readonly ContactServiceInterface $contactService,
-        public readonly FileSystemServiceInterface $fileSystemService,
-        public readonly MailevaApiServiceInterface $mailevaApiService,
-        public readonly ExternalExportServiceInterface $externalExportService,
-        public readonly CurrentUserInterface $currentUser,
-        public readonly ShippingRepositoryInterface $shippingRepository
+        private readonly LoggerInterface $logger,
+        private readonly MailevaConfiguration $mailevaConfiguration,
+        private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
+        private readonly MailevaDocumentToSendPreparation $mailevaDocumentToSendPreparation,
+        private readonly MailevaApiServiceInterface $mailevaApiService,
+        private readonly ContactServiceInterface $contactService,
+        private readonly ExternalExportServiceInterface $externalExportService,
+        private readonly CurrentUserInterface $currentUser,
+        private readonly ShippingRepositoryInterface $shippingRepository
     ) {
     }
 
@@ -131,7 +114,7 @@ class SendToMaileva
             throw new MailevaTemplateNotFoundProblem();
         }
 
-        $preparedDocuments = $this->prepareDocumentsToSend($data);
+        $preparedDocuments = $this->mailevaDocumentToSendPreparation->prepareDocuments($data);
         if (!empty($preparedDocuments['errors'] ?? null)) {
             $return['errors'] = $preparedDocuments['errors'];
         }
@@ -287,173 +270,5 @@ class SendToMaileva
         unset($return['setDocuments']);
 
         return $return;
-    }
-
-    /**
-     * Prepares the documents and records errors associated with each main resource to be sent.
-     *
-     * @param array $mainResourceIds List of main resource IDs to process.
-     *
-     * @return array Returns an array with the following structure:
-     *  - `documentByContactAfnor`:
-     *      Key: AFNOR address (string),
-     *      Value: List of elements containing:
-     *          - `resource`: The main resource or attachment object.
-     *          - `fileContent`: The file content associated with the resource.
-     *  - `errors`: List of errors encountered, represented as strings.
-     *
-     * @throws ConvertedResultException
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws ResourceDoesNotExistException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceNotFoundInDocserverException
-     */
-    private function prepareDocumentsToSend(array $mainResourceIds): array
-    {
-        $errors = [];
-        $documents = [];
-
-        foreach ($mainResourceIds as $mainResourceId) {
-            $mainResource = $this->mainResourceRepository->getMainResourceByResId($mainResourceId);
-            if ($mainResource === null) {
-                $info = "The MainResource id '$mainResourceId' does not exist.";
-                $info = "$info Neither it nor its attachments will be sent, skip.";
-                $this->logger->warning($info);
-                $errors[] = $info;
-                continue;
-            }
-
-            $envelopeName = $mainResource->getChrono() || $mainResource->getSubject()
-                ? trim(sprintf('%s - %s', $mainResource->getChrono() ?? '', $mainResource->getSubject() ?? ''), ' -')
-                : $this->environment->getUniqueId();
-
-
-            if ($mainResource->isInMailevaShipping()) {
-                $resourceContacts = $this->resourceContactsRepository->getRecipientContactsFromMainResource(
-                    $mainResource
-                );
-
-                try {
-                    $resourceFileInfo = ($this->retrieveMainResourceFileFactory::create())
-                        ->getResourceFile($mainResource->getResId(), false);
-                } catch (Problem $p) {
-                    $info = "MainResource '{$mainResource->getChrono()}' : {$p->getMessage()}";
-                    $info = "$info. Won't be send, skip.";
-                    $this->logger->warning($info);
-                    $errors[] = $info;
-                    continue;
-                }
-
-                foreach ($resourceContacts as $resourceContact) {
-                    if ($resourceContact->getType() === ResourceContactType::CONTACT) {
-                        $afnorAddress = $this->prepareAfnorAddressString(
-                            $resourceContact->getItem(),
-                            $mainResource
-                        );
-
-                        if (gettype($afnorAddress) === 'array' && !empty($afnorAddress['error'])) {
-                            $errors[] = $afnorAddress['error'];
-                            continue;
-                        }
-
-                        $documents[$envelopeName][$afnorAddress][] = [
-                            'resource'    => $mainResource,
-                            'fileContent' => $resourceFileInfo->getFileContent()
-                        ];
-                    }
-                }
-            }
-
-            $attachments = $this->attachmentRepository->getAttachmentsForMaileva($mainResource);
-
-            foreach ($attachments as $attachment) {
-                if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
-                    $info = "Attachment '{$attachment->getChrono()}' won't be send.";
-                    $info = "$info Attachment recipient is not assigned or not a contact. Skip.";
-                    $this->logger->warning($info);
-                    $errors[] = $info;
-                    continue;
-                }
-
-                $afnorAddress = $this->prepareAfnorAddressString(
-                    $attachment->getRecipient(),
-                    $attachment
-                );
-                if (gettype($afnorAddress) === 'array' && !empty($afnorAddress['error'])) {
-                    $errors[] = $afnorAddress['error'];
-                    continue;
-                }
-
-                try {
-                    $attachmentFileRetriever = $this->attachmentFileRetrieverFactory::create();
-                    $fileInfo = $attachmentFileRetriever->getById($attachment->getResId(), false);
-                    $fileContent = $this->fileSystemService->getFileContent($fileInfo['path']);
-                } catch (Problem $p) {
-                    $info = "Attachment '{$attachment->getChrono()}' won't be send.";
-                    $info = "$info {$p->getMessage()}. Skip";
-                    $this->logger->warning($info);
-                    $errors[] = $info;
-                    continue;
-                }
-
-                $documents[$envelopeName][$afnorAddress][] = [
-                    'resource'    => $attachment,
-                    'fileContent' => $fileContent
-                ];
-            }
-        }
-
-        return ['documentByContactAfnor' => $documents, 'errors' => $errors];
-    }
-
-    /**
-     * Formats a contact's AFNOR-compliant address as a string or returns an error array.
-     *
-     * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
-     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment
-     *  associated with the contact.
-     *
-     * @return array|string Returns:
-     *  - A formatted AFNOR address as a string when the contact's information meets the requirements.
-     *  - An array with an `error` key (containing the reason as a string) if the contact does not meet criteria.
-     *
-     * Behavior:
-     *  - If the contact's country is not France (`addressCountry` attribute is empty or not "France"),
-     *  an error is returned.
-     *  - If the AFNOR address is incomplete (missing required fields like postal code, etc.), an error is returned.
-     *  - Valid AFNOR address values are concatenated using a "|" delimiter and returned as a string.
-     *
-     * Logging:
-     *  - Warnings are logged when the method determines that the contact's address is invalid for sending.
-     */
-    private function prepareAfnorAddressString(
-        ContactInterface $contact,
-        MainResourceInterface|AttachmentInterface $resource,
-    ): array|string {
-        $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
-        $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
-
-        if (
-            empty($contact->getAddressCountry()) &&
-            strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
-        ) {
-            $info = "$resourceType $chrono won't be send, contact country is not in France. Skip.";
-            $this->logger->warning($info);
-            return ['error' => $info];
-        }
-
-        $afnorAddress = $this->contactService->getAfnor($contact);
-        if (
-            (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
-            !preg_match("/^\d{5}\s/", $afnorAddress[6])
-        ) {
-            $info = "$resourceType $chrono won't be send, contact is not fill enough for current resource. Skip.";
-            $this->logger->warning($info);
-            return ['error' => $info];
-        }
-
-        return implode('|', $afnorAddress);
     }
 }

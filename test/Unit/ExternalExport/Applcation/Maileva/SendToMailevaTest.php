@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
 
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
@@ -35,6 +37,7 @@ use Psr\Log\NullLogger;
 
 class SendToMailevaTest extends TestCase
 {
+    public MainResourceRepositoryMock $mainResourceRepositoryMock;
     public ConfigurationRepositoryMock $configurationRepositoryMock;
     public MailevaTemplateRepositoryMock $mailevaTemplateRepositoryMock;
     public ResourceContactsRepositoryMock $resourceContactsRepositoryMock;
@@ -42,10 +45,12 @@ class SendToMailevaTest extends TestCase
     public ContactServiceMock $contactServiceMock;
     public MailevaApiServiceFake $mailevaApiServiceFake;
     public ExternalExportServiceSpy $externalExportServiceSpy;
-    public SendToMaileva $SendToMaileva;
+    public SendToMaileva $sendToMaileva;
 
     public function setUp(): void
     {
+        $logger = new NullLogger();
+        $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->configurationRepositoryMock = new ConfigurationRepositoryMock();
         $this->mailevaTemplateRepositoryMock = new MailevaTemplateRepositoryMock();
         $this->resourceContactsRepositoryMock = new ResourceContactsRepositoryMock();
@@ -54,19 +59,27 @@ class SendToMailevaTest extends TestCase
         $this->mailevaApiServiceFake = new MailevaApiServiceFake();
         $this->externalExportServiceSpy = new ExternalExportServiceSpy();
 
-        $this->SendToMaileva = new SendToMaileva(
+        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder($logger, $this->contactServiceMock);
+
+        $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
             new EnvironmentMock(),
             new NullLogger(),
+            $this->mainResourceRepositoryMock,
+            $this->attachmentRepositoryMock,
+            $this->resourceContactsRepositoryMock,
+            $mailevaAfnorAddressBuilder,
+            new RetrieveMainResourceFileFactoryMock(),
+            new AttachmentFileRetrieverFactoryMock(),
+            new FileSystemServiceMock()
+        );
+
+        $this->sendToMaileva = new SendToMaileva(
+            $logger,
             new MailevaConfiguration($this->configurationRepositoryMock),
             $this->mailevaTemplateRepositoryMock,
-            new MainResourceRepositoryMock(),
-            $this->resourceContactsRepositoryMock,
-            new RetrieveMainResourceFileFactoryMock(),
-            $this->attachmentRepositoryMock,
-            new AttachmentFileRetrieverFactoryMock(),
-            $this->contactServiceMock,
-            new FileSystemServiceMock(),
+            $mailevaDocumentToSendPreparation,
             $this->mailevaApiServiceFake,
+            new ContactServiceMock(),
             $this->externalExportServiceSpy,
             new CurrentUserInformationsMock(),
             new ShippingRepositoryMock()
@@ -75,6 +88,7 @@ class SendToMailevaTest extends TestCase
 
     public function testSendToMaileva(): void
     {
-
+        $result = $this->sendToMaileva->send(1, 1, [100]);
+        $this->assertNotEmpty($result);
     }
 }
