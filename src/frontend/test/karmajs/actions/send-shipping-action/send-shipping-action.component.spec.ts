@@ -1,7 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslateService, TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
@@ -20,6 +23,7 @@ import { By } from '@angular/platform-browser';
 import { SendShippingActionComponent } from '@appRoot/actions/send-shipping-action/send-shipping-action.component';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import * as langFrJson from '@langs/lang-fr.json';
+
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<{ lang: any }> {
         return of({ lang: langFrJson });
@@ -74,12 +78,12 @@ describe('SendShippingActionComponent', () => {
      */
     const mockDialogData = {
         action: { id: 1, label: 'Envoyer un pli postal Maileva' },
-        resIds: [100],
+        resIds: [1234],
         resource: { chrono: 'MAARCH/2023A/1', integrations: { inShipping: false } },
         userId: 19,
         groupId: 5,
         basketId: 53,
-        processActionRoute: '../rest/resourcesList/users/19/groups/5/baskets/53/actions/100',
+        processActionRoute: '../rest/resourcesList/users/19/groups/5/baskets/53/actions/529',
         additionalInfo: {
             showToggle: true,
             canGoToNextRes: true,
@@ -126,19 +130,20 @@ describe('SendShippingActionComponent', () => {
         canNotSend: [],
         entities: ['PJS'],
         resources: {
-            100: {
-                90: [
-                    {
-                        res_id: 1234,
-                        res_id_master: 1234,
-                        chrono: 'MAARCH/2023A/1',
-                        title: 'Test Document',
-                        type: 'mail',
-                        docserver_id: 'docserver_1',
-                        integrations: {}
-                    }
-                ]
-            }
+            1234:
+                {
+                    90: [
+                        {
+                            res_id: 1234,
+                            res_id_master: 1234,
+                            chrono: 'MAARCH/2023A/1',
+                            title: 'Test Document',
+                            type: 'mail',
+                            docserver_id: 'docserver_1',
+                            integrations: {}
+                        }
+                    ]
+                }
         },
         invalidEntityAddress: false
     };
@@ -271,7 +276,7 @@ describe('SendShippingActionComponent', () => {
             } as NoteEditorComponent;
             component.currentShipping = { ...component.currentShipping, id: 1 } as any;
             component.attachList = {
-                100:{
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
@@ -291,13 +296,13 @@ describe('SendShippingActionComponent', () => {
             expect(component.http.put).toHaveBeenCalledWith(
                 mockDialogData.processActionRoute,
                 {
-                    resources: [100],
+                    resources: [1234],
                     data: { shippingTemplateId: 1 },
                     note: { content: 'Test note', entities: ['ALL'] }
                 }
             );
 
-            expect(dialogRefMock.close).toHaveBeenCalledWith([100]);
+            expect(dialogRefMock.close).toHaveBeenCalledWith([1234]);
             expect(component.loading).toBeFalse();
         });
 
@@ -337,7 +342,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                100: {
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
@@ -359,7 +364,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                100: {
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
@@ -382,7 +387,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                100: {
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
@@ -405,7 +410,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                100: {
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
@@ -425,7 +430,7 @@ describe('SendShippingActionComponent', () => {
         it('should invalidate form when no shipping is selected', () => {
             component.currentShipping = null;
             component.attachList = {
-                100: {
+                1234: {
                     90: [{
                         res_id: 529,
                         res_id_master: null,
