@@ -172,21 +172,28 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     executeAction(): void {
-        /**
-         * Flattens the values of the `attachList` object into a single array.
-         * @constant
-         * @type {AttachListProperties[]}
-         */
-        const attachListValues: AttachListProperties[] = Object.values(this.attachList).reduce((acc, val) => acc.concat(val), []);
+        // Tableau pour stocker les IDs de ressources
+        const realResSelected: number[] = [];
 
-        let realResSelected: number[] = attachListValues
-            .filter((attach: AttachListProperties) => attach.type === 'attachment' && attach.res_id_master)
-            .map((e: AttachListProperties) => e.res_id_master);
-
-        realResSelected = [
-            ...realResSelected,
-            ...attachListValues.filter((attach: AttachListProperties) => attach.type === 'mail').map((e: AttachListProperties) => e.res_id)
-        ];
+        // Parcourir la structure imbriquée attachList
+        if (this.attachList) {
+            Object.keys(this.attachList).forEach(contactId => {
+                Object.keys(this.attachList[contactId]).forEach(addressId => {
+                    this.attachList[contactId][addressId].forEach((attachment: { integrations: { inShipping: any; }; type: string; res_id: number; res_id_master: number; }) => {
+                        if (attachment.integrations?.inShipping) {
+                            if (attachment.type === 'mail' && attachment.res_id) {
+                                realResSelected.push(attachment.res_id);
+                            } else if (attachment.type === 'attachment' && attachment.res_id_master) {
+                                // Éviter les doublons
+                                if (!realResSelected.includes(attachment.res_id_master)) {
+                                    realResSelected.push(attachment.res_id_master);
+                                }
+                            }
+                        }
+                    });
+                });
+            });
+        }
 
         this.http.put(this.data.processActionRoute, {
             resources: realResSelected,
@@ -229,8 +236,19 @@ export class SendShippingActionComponent implements OnInit {
         }
 
         // Calculate total documents in attachList object
-        const totalAttachments = Object.values(this.attachList).reduce((sum, contactAttachments) => sum + contactAttachments.length, 0);
-
+        let totalAttachments = 0;
+        if (this.attachList) {
+            // Pour chaque contactId
+            Object.keys(this.attachList).forEach(contactId => {
+                // Pour chaque addressId dans ce contact
+                Object.keys(this.attachList[contactId]).forEach(addressId => {
+                    // Ajouter le nombre d'attachements pour cette adresse
+                    totalAttachments += this.attachList[contactId][addressId].filter(
+                        (attachment: { integrations: { inShipping: any; }; }) => attachment.integrations?.inShipping
+                    ).length;
+                });
+            });
+        }
         const isValidAttachList: boolean = totalAttachments > 0 && totalAttachments > this.mailsNotSend.length;
         const sendMode: string = this.currentShipping?.options?.sendMode ?? '';
         const requiresValidAddress: boolean = ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(sendMode) > -1;
