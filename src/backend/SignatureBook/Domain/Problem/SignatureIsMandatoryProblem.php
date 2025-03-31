@@ -21,7 +21,7 @@ class SignatureIsMandatoryProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Stamp or digital signature is mandatory for your role in visa workflow",
+            _SIGNATURE_MANDATORY_FOR_SIGNATORY,
             400,
             [],
             'signatureIsMandatory'

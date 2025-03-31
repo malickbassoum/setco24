@@ -602,11 +602,22 @@ const _ADD_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la création du groupe 
 const _DELETE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression du groupe dans MaarchParapheur API";
 const _UPDATE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la mise à jour du groupe dans MaarchParapheur API";
 const _GROUP_NOT_SYNCHRONIZED_WITH_SIGNATORY_BOOK = "Le groupe n'est pas synchronisé avec MaarchParapheur API";
+const _ADD_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la création de l'utilisateur dans MaarchParapheur API";
+const _DELETE_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression de l'utilisateur dans MaarchParapheur API";
 const _ID_SIGNATORY_BOOK_MISSING = "idParapheur est manquant dans l'attribut payload " .
     "(ou l'attribut payload est manquant)";
 const _MAIN_RESOURCE_DONT_EXIST_IN_SIGNATORY_BOOK = "Le document principal n'est pas dans la bannette du parapheur";
 const _RES_ID_NOT_FOUND_IN_SIGNATORY_BOOK = "Aucun document avec ce resId n'a été trouvé dans MaarchParapheur API";
 const _NO_ENCODED_CONTENT_RETRIEVED = "Aucun contenu de document n'a été réupéré";
+const _RESID_MISSING_PAYLOAD = "Le paramètre res_id est manquant dans le payload";
+const _URL_RETRIEVE_DOCUMENT_IS_EMPTY = "L'URL de récupération du document est vide";
+const _SIGNATORY_SUBSTITUTE_ALREADY_EXISTS = "Le signataire délégataire existe déjà";
+const _NO_CONFIGURATION_FILE_FOUND = "Aucun fichier de configuration trouvé";
+const _SIGNATURE_MANDATORY_FOR_SIGNATORY = "Une griffe ou un certificat électronique est obligatoire " .
+    "pour votre rôle dans le circuit de visa";
+const _SIGNATURE_NOT_APPLIED = "Signature non appliquée sur le document";
+const _STAMP_FORBIDDEN_ON_CERTIFIED_DOCUMENT = "La griffe de signature est interdite sur un document certifié";
+const _ERROR_ON_STORAGE = "Erreur lors du stockage du document";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
