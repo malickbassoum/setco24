@@ -141,33 +141,31 @@ class SendToMaileva
 
         $this->mailevaApiService->getAuthToken();
 
-        //get entity address from current user
         $isRegisteredMail = false;
         if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
             $isRegisteredMail = true;
         }
 
-        foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $contacts) {
-            foreach ($contacts as $contactAfnorAddress => $documents) {
+        $senderAddress = $this->contactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
+
+        foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $recipientContacts) {
+            foreach ($recipientContacts as $recipientContactAfnorAddress => $documents) {
                 try {
                     //Create sending
-                    $body = [];
+                    $body = [
+                        'name'                  => mb_strimwidth($envelopeName, 0, 255),
+                        'sender_address_line_1' => $senderAddress[1] ?? null,
+                        'sender_address_line_2' => $senderAddress[2] ?? null,
+                        'sender_address_line_3' => $senderAddress[3] ?? null,
+                        'sender_address_line_4' => $senderAddress[4] ?? null,
+                        'sender_address_line_5' => $senderAddress[5] ?? null,
+                        'sender_address_line_6' => $senderAddress[6] ?? null,
+                        'sender_country_code'   => "FR"
+                    ];
                     if ($isRegisteredMail) {
-                        $address = explode('|', $contactAfnorAddress);
-                        $body = [
-                            'acknowledgement_of_receipt' => $template->getOptions()['sendMode'] ==
-                                'digital_registered_mail_with_AR',
-                            "sender_address_line_1"      => $address[1] ?? null,
-                            "sender_address_line_2"      => $address[2] ?? null,
-                            "sender_address_line_3"      => $address[3] ?? null,
-                            "sender_address_line_4"      => $address[4] ?? null,
-                            "sender_address_line_5"      => $address[5] ?? null,
-                            "sender_address_line_6"      => $address[6] ?? null,
-                            "sender_country_code"        => "FR"
-                        ];
+                        $body['acknowledgement_of_receipt'] = $template->getOptions()['sendMode'] ==
+                            'digital_registered_mail_with_AR';
                     }
-
-                    $body['name'] = mb_strimwidth($envelopeName, 0, 255);
 
                     $sendingId = $this->mailevaApiService->createSending($body);
                 } catch (Exception $e) {
@@ -201,10 +199,10 @@ class SendToMaileva
                     //Set recipients
                     $recipientOfSending = $this->mailevaApiService->setRecipientForSending(
                         $sendingId,
-                        explode('|', $contactAfnorAddress)
+                        explode('|', $recipientContactAfnorAddress)
                     );
                     $return['setDocuments'][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['setDocuments'][$sendingId]['contactAfnorAddress'] = $contactAfnorAddress;
+                    $return['setDocuments'][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
