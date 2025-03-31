@@ -1146,7 +1146,7 @@ class PreProcessActionController
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1165,7 +1165,7 @@ class PreProcessActionController
                         if (!is_file($pathToDocument)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1181,7 +1181,7 @@ class PreProcessActionController
                         if ($convertedDocument['fingerprint'] != $fingerprint) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'fingerprintsDoNotMatch',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1191,7 +1191,7 @@ class PreProcessActionController
                         if (empty($attachment['recipient_id']) || $attachment['recipient_type'] != 'contact') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1202,7 +1202,7 @@ class PreProcessActionController
                         if (empty($contact)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1212,7 +1212,7 @@ class PreProcessActionController
                         if (strtoupper(trim($contact['address_country'])) != 'FRANCE') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noFranceContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
@@ -1227,7 +1227,7 @@ class PreProcessActionController
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'incompleteAddressForPostal',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];

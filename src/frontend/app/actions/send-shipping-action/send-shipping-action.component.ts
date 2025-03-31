@@ -39,57 +39,60 @@ export class SendShippingActionComponent implements OnInit {
     /**
      * Ex :
      * {
-        1: [
-            {
-                res_id: 100,
-                chrono: 'MAARCH/2025A/24',
-                title: 'PV',
-                type: 'mail',
-                docserver_id: 'FASTHD_MAN',
-                integrations: { inShipping: true }
-            },
-            {
-                res_id: 200,
-                res_id_master: 100,
-                chrono: 'MAARCH/2025A/25',
-                title: 'Document 1',
-                type: 'attachment',
-                docserver_id: 'FASTHD_DOC1',
-                integrations: { inShipping: false }
-            }
-        ],
-        2: [
-            {
-                res_id: 201,
-                res_id_master: 101,
-                chrono: 'MAARCH/2025A/27',
-                title: 'Document 2',
-                type: 'attachment',
-                docserver_id: 'FASTHD_ATTACH3',
-                integrations: { inShipping: true }
-            },
-            {
-                res_id: 202,
-                res_id_master: 101,
-                chrono: 'MAARCH/2025A/29',
-                title: 'Document 3',
-                type: 'attachment',
-                docserver_id: 'FASTHD_ATTACH3',
-                integrations: { inShipping: true }
-            },
-        ],
-        3: [
-            {
-                res_id: 102,
-                chrono: 'MAARCH/2025A/30',
-                title: 'Courrier de test',
-                type: 'mail',
-                docserver_id: 'FASTHD_MAN',
-                integrations: { inShipping: true }
-            }
-        ]
+        100{
+            1: [
+                {
+                    res_id: 100,
+                    chrono: 'MAARCH/2025A/24',
+                    title: 'PV',
+                    type: 'mail',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                },
+                {
+                    res_id: 200,
+                    res_id_master: 100,
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Document 1',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_DOC1',
+                    integrations: { inShipping: false }
+                }
+            ],
+            2: [
+                {
+                    res_id: 201,
+                    res_id_master: 101,
+                    chrono: 'MAARCH/2025A/27',
+                    title: 'Document 2',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_ATTACH3',
+                    integrations: { inShipping: true }
+                },
+                {
+                    res_id: 202,
+                    res_id_master: 101,
+                    chrono: 'MAARCH/2025A/29',
+                    title: 'Document 3',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_ATTACH3',
+                    integrations: { inShipping: true }
+                },
+            ],
+            3: [
+                {
+                    res_id: 102,
+                    chrono: 'MAARCH/2025A/30',
+                    title: 'Courrier de test',
+                    type: 'mail',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }
+            ]
+        }
     };
     */
+
     attachList: AttachListInterface = {};
 
     mailsNotSend: {
@@ -236,14 +239,17 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     /**
-     * Get the number of digital packages in the attachList.
-     * Each key in the attachList represents a contactId with associated attachments.
+     * Calculates the total number of digital packages to be sent.
+     * Counts the number of contacts across all resource IDs in the attachList.
+     * Each combination of resource ID and contact represents a separate digital package.
      *
-     * @returns {number} The number of digital packages.
+     * @returns {number} Total count of digital packages
      */
     getDigitalPackageLength(): number {
-        return Object.keys(this.attachList).length;
+        return Object.values(this.attachList)
+            .reduce((totalCount, contactMap) => totalCount + Object.keys(contactMap).length, 0);
     }
+
 }
 
 export interface ShippingConfigInterface {
@@ -262,7 +268,9 @@ export interface ShippingConfigInterface {
 }
 
 export interface AttachListInterface {
-    [contactId: number]: AttachListProperties[];
+    [resIdMaster: number]: {
+        [contactId: number]: AttachListProperties[];
+    };
 }
 
 export interface AttachListProperties {
