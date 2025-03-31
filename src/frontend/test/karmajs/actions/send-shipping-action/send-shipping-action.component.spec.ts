@@ -74,12 +74,12 @@ describe('SendShippingActionComponent', () => {
      */
     const mockDialogData = {
         action: { id: 1, label: 'Envoyer un pli postal Maileva' },
-        resIds: [529],
+        resIds: [100],
         resource: { chrono: 'MAARCH/2023A/1', integrations: { inShipping: false } },
         userId: 19,
         groupId: 5,
         basketId: 53,
-        processActionRoute: '../rest/resourcesList/users/19/groups/5/baskets/53/actions/529',
+        processActionRoute: '../rest/resourcesList/users/19/groups/5/baskets/53/actions/100',
         additionalInfo: {
             showToggle: true,
             canGoToNextRes: true,
@@ -291,13 +291,13 @@ describe('SendShippingActionComponent', () => {
             expect(component.http.put).toHaveBeenCalledWith(
                 mockDialogData.processActionRoute,
                 {
-                    resources: [529],
+                    resources: [100],
                     data: { shippingTemplateId: 1 },
                     note: { content: 'Test note', entities: ['ALL'] }
                 }
             );
 
-            expect(dialogRefMock.close).toHaveBeenCalledWith([529]);
+            expect(dialogRefMock.close).toHaveBeenCalledWith([100]);
             expect(component.loading).toBeFalse();
         });
 
