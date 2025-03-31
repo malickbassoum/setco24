@@ -172,10 +172,8 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     executeAction(): void {
-        // Tableau pour stocker les IDs de ressources
         const realResSelected: number[] = [];
 
-        // Parcourir la structure imbriquée attachList
         if (this.attachList) {
             Object.keys(this.attachList).forEach(contactId => {
                 Object.keys(this.attachList[contactId]).forEach(addressId => {
@@ -184,7 +182,6 @@ export class SendShippingActionComponent implements OnInit {
                             if (attachment.type === 'mail' && attachment.res_id) {
                                 realResSelected.push(attachment.res_id);
                             } else if (attachment.type === 'attachment' && attachment.res_id_master) {
-                                // Éviter les doublons
                                 if (!realResSelected.includes(attachment.res_id_master)) {
                                     realResSelected.push(attachment.res_id_master);
                                 }
@@ -238,11 +235,11 @@ export class SendShippingActionComponent implements OnInit {
         // Calculate total documents in attachList object
         let totalAttachments = 0;
         if (this.attachList) {
-            // Pour chaque contactId
+            // For each contactId
             Object.keys(this.attachList).forEach(contactId => {
-                // Pour chaque addressId dans ce contact
+                // For each addressId of contact
                 Object.keys(this.attachList[contactId]).forEach(addressId => {
-                    // Ajouter le nombre d'attachements pour cette adresse
+                    // Add attachments for address
                     totalAttachments += this.attachList[contactId][addressId].filter(
                         (attachment: { integrations: { inShipping: any; }; }) => attachment.integrations?.inShipping
                     ).length;
