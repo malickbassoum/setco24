@@ -147,21 +147,34 @@ class SendToMaileva
         }
 
         $senderAddress = $this->contactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
+        // Checking the validity of $senderAddress
+        $isSenderAddressValid = isset($senderAddress[1], $senderAddress[2], $senderAddress[6]) &&
+            preg_match("/^\d{5}\s/", $senderAddress[6]);
+
+        if (!$isSenderAddressValid) {
+            $this->logger->warning('The Sender primary entity address is not filled enough.');
+            $this->logger->warning('It won’t be added to all sendings.');
+            $senderAddress = null;
+        }
 
         foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $recipientContacts) {
             foreach ($recipientContacts as $recipientContactAfnorAddress => $documents) {
                 try {
                     //Create sending
                     $body = [
-                        'name'                  => mb_strimwidth($envelopeName, 0, 255),
-                        'sender_address_line_1' => $senderAddress[1] ?? null,
-                        'sender_address_line_2' => $senderAddress[2] ?? null,
-                        'sender_address_line_3' => $senderAddress[3] ?? null,
-                        'sender_address_line_4' => $senderAddress[4] ?? null,
-                        'sender_address_line_5' => $senderAddress[5] ?? null,
-                        'sender_address_line_6' => $senderAddress[6] ?? null,
-                        'sender_country_code'   => "FR"
+                        'name' => mb_strimwidth($envelopeName, 0, 255)
                     ];
+                    if ($isSenderAddressValid) {
+                        $body = array_merge($body, [
+                            'sender_address_line_1' => $senderAddress[1] ?? null,
+                            'sender_address_line_2' => $senderAddress[2] ?? null,
+                            'sender_address_line_3' => $senderAddress[3] ?? null,
+                            'sender_address_line_4' => $senderAddress[4] ?? null,
+                            'sender_address_line_5' => $senderAddress[5] ?? null,
+                            'sender_address_line_6' => $senderAddress[6] ?? null,
+                            'sender_country_code' => 'FR',
+                        ]);
+                    }
                     if ($isRegisteredMail) {
                         $body['acknowledgement_of_receipt'] = $template->getOptions()['sendMode'] ==
                             'digital_registered_mail_with_AR';

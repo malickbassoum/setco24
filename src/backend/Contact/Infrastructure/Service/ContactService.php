@@ -81,13 +81,6 @@ class ContactService implements ContactServiceInterface
             'address_country'     => $addressEntity['address_country']
         ]);
 
-        if (
-            (empty($addressEntity[1]) && empty($addressEntity[2])) || empty($addressEntity[6]) ||
-            !preg_match("/^\d{5}\s/", $addressEntity[6])
-        ) {
-            return ['errors' => ['User primary entity address is not filled enough']];
-        }
-
         return $addressEntity;
     }
 }
