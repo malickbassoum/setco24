@@ -126,17 +126,19 @@ describe('SendShippingActionComponent', () => {
         canNotSend: [],
         entities: ['PJS'],
         resources: {
-            90: [
-                {
-                    res_id: 1234,
-                    res_id_master: 1234,
-                    chrono: 'MAARCH/2023A/1',
-                    title: 'Test Document',
-                    type: 'mail',
-                    docserver_id: 'docserver_1',
-                    integrations: {}
-                }
-            ]
+            100: {
+                90: [
+                    {
+                        res_id: 1234,
+                        res_id_master: 1234,
+                        chrono: 'MAARCH/2023A/1',
+                        title: 'Test Document',
+                        type: 'mail',
+                        docserver_id: 'docserver_1',
+                        integrations: {}
+                    }
+                ]
+            }
         },
         invalidEntityAddress: false
     };
@@ -269,15 +271,17 @@ describe('SendShippingActionComponent', () => {
             } as NoteEditorComponent;
             component.currentShipping = { ...component.currentShipping, id: 1 } as any;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100:{
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
 
             spyOn(component.http, 'put').and.returnValue(of({ success: true }));
@@ -333,15 +337,17 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100: {
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
             component.mailsNotSend = [];
 
@@ -353,15 +359,17 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100: {
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
             component.mailsNotSend = [];
             component.invalidEntityAddress = false;
@@ -374,15 +382,17 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100: {
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
             component.mailsNotSend = [];
             component.invalidEntityAddress = true;
@@ -395,15 +405,17 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100: {
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
             component.mailsNotSend = [{ resId: 123, chrono: 'MAARCH/2023A/1', reason: 'documentNotFoundOnDocserver' }];
 
@@ -413,15 +425,17 @@ describe('SendShippingActionComponent', () => {
         it('should invalidate form when no shipping is selected', () => {
             component.currentShipping = null;
             component.attachList = {
-                90: [{
-                    res_id: 529,
-                    res_id_master: null,
-                    type: 'mail',
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Courrier de test',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }]
+                100: {
+                    90: [{
+                        res_id: 529,
+                        res_id_master: null,
+                        type: 'mail',
+                        chrono: 'MAARCH/2025A/25',
+                        title: 'Courrier de test',
+                        docserver_id: 'FASTHD_MAN',
+                        integrations: { inShipping: true }
+                    }]
+                }
             }
             component.mailsNotSend = [];
 
@@ -597,17 +611,19 @@ describe('SendShippingActionComponent', () => {
 
             component.currentShipping = mockShippingResponse.shippingTemplates[0];
             component.attachList = {
-                91: [
-                    {
-                        res_id: 100,
-                        type: 'attachment',
-                        res_id_master: 200,
-                        chrono: 'MAARCH/2025A/24',
-                        title: 'Pièce jointe de test',
-                        docserver_id: 'FASTHD_MAN',
-                        integrations: { inShipping: true }
-                    }
-                ]
+                200: {
+                    91: [
+                        {
+                            res_id: 100,
+                            type: 'attachment',
+                            res_id_master: 200,
+                            chrono: 'MAARCH/2025A/24',
+                            title: 'Pièce jointe de test',
+                            docserver_id: 'FASTHD_MAN',
+                            integrations: { inShipping: true }
+                        }
+                    ]
+                }
             }
             component.mailsNotSend = [];
             component.loading = false;
