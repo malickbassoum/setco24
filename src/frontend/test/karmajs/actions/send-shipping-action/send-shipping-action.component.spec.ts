@@ -127,15 +127,15 @@ describe('SendShippingActionComponent', () => {
         entities: ['PJS'],
         resources: {
             '90': {
-                '1': [
+                '1234': [
                     {
                         res_id: 1234,
-                        res_id_master: 1234,
+                        res_id_master: null,
                         chrono: 'MAARCH/2023A/1',
                         title: 'Test Document',
                         type: 'mail',
                         docserver_id: 'docserver_1',
-                        integrations: {}
+                        integrations: { inShipping: true }
                     }
                 ]
             }
@@ -406,7 +406,7 @@ describe('SendShippingActionComponent', () => {
             } as any;
             component.attachList = {
                 90: {
-                    1: [{
+                    529: [{
                         res_id: 529,
                         res_id_master: null,
                         type: 'mail',

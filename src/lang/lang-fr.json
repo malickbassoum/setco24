@@ -2936,7 +2936,6 @@
     "attachedNotes": "Note(s) attachée(s)",
     "awaitingReception": "En attente de réception",
     "standardAuth": "Standard",
-    "microsoftOAuth": "Microsoft (OAuth)",
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
     "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées",
     "missingMailevaTemplate": "Le modèle d'envoi Maileva n'existe pas",
@@ -2947,5 +2946,5 @@
     "mailevaApiCouldNotAddRecipientProblem": "Impossible d'ajouter un destinataire Maileva",
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
-    "mailevaApiUnableToDeleteSending": "Impossible de supprimer l'envoi Maileva"
+    "microsoftOAuth": "Microsoft (OAuth)"
 }

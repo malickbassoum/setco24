@@ -2939,6 +2939,5 @@
     "mailevaApiCouldNotCreateDocumentProblem": "Could not create document from Maileva API",
     "mailevaApiCouldNotAddRecipientProblem": "Could not add recipient from Maileva API",
     "mailevaApiCouldNotSetOptionsProblem": "Unable to add one or more options to a Maileva shipment",
-    "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment",
-    "mailevaApiUnableToDeleteSending": "Unable to delete Maileva shipment"
+    "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment"
 }

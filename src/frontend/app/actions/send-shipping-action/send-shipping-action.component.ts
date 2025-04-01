@@ -177,7 +177,7 @@ export class SendShippingActionComponent implements OnInit {
         if (this.attachList) {
             Object.keys(this.attachList).forEach(contactId => {
                 Object.keys(this.attachList[contactId]).forEach(addressId => {
-                    this.attachList[contactId][addressId].forEach((attachment: { integrations: { inShipping: any; }; type: string; res_id: number; res_id_master: number; }) => {
+                    this.attachList[contactId][addressId].forEach((attachment: AttachListProperties) => {
                         if (attachment.integrations?.inShipping) {
                             if (attachment.type === 'mail' && attachment.res_id) {
                                 realResSelected.push(attachment.res_id);
@@ -227,14 +227,27 @@ export class SendShippingActionComponent implements OnInit {
         ).subscribe();
     }
 
+    /**
+     * Determines whether the current shipping configuration is valid.
+     *
+     * @returns {boolean} `true` if the shipping configuration is valid, otherwise `false`.
+     *
+     * The method performs the following checks:
+     * - Ensures that the `currentShipping` object is not empty.
+     * - Verifies that the total number of valid attachments is greater than zero and
+     *   meets or exceeds the number of mails that have not been sent.
+     * - Checks if the `sendMode` of the current shipping is one of the valid modes
+     *   (`digital_registered_mail` or `digital_registered_mail_with_AR`).
+     * - If the `sendMode` requires a valid address, ensures that the entity address is valid.
+     */
     isValid(): boolean {
         if (this.functions.empty(this.currentShipping)) {
             return false;
         }
 
         // Calculate total documents in attachList object
-        let totalAttachments = 0;
-        //debugger;
+        let totalAttachments: number = 0;
+
         if (this.attachList) {
             // For each resIdMaster
             Object.keys(this.attachList).forEach(resIdMaster => {
@@ -282,7 +295,6 @@ export class SendShippingActionComponent implements OnInit {
         return Object.values(this.attachList)
             .reduce((totalCount, contactMap) => totalCount + Object.keys(contactMap).length, 0);
     }
-
 }
 
 export interface ShippingConfigInterface {
@@ -313,5 +325,5 @@ export interface AttachListProperties {
     title: string;
     type: string;
     docserver_id: string;
-    integrations: object;
+    integrations: { inShipping: boolean };
 }

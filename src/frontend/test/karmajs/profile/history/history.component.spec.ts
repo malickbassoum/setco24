@@ -222,26 +222,31 @@ describe('ProfileHistoryComponent', () => {
         });
 
         it('should display data in the table', fakeAsync(() => {
-            component.adminMode = true;
-            component.histories = mockHistoriesData.histories;
+            functionsServiceSpy.empty.and.returnValue(true);
+            httpClientSpy.get.and.returnValue(of(mockHistoriesData));
 
-            // component.getHistories();
+            component.userId = null;
+            component.displayedColumns = ['event_date', 'record_id', 'info', 'remote_ip'];
+
+            component.getHistories();
 
             fixture.detectChanges();
             tick();
 
+            expect(functionsServiceSpy.empty).toHaveBeenCalledWith(null);
+            expect(component.userId).toEqual(19);
+
             expect(component.histories.length).toBe(3);
             expect(component.dataSource.data.length).toBe(3);
 
-            fixture.detectChanges();
-
             const nativeElement = fixture.nativeElement;
-            const cels = nativeElement.querySelectorAll('mat-cell');
+            const cells = nativeElement.querySelectorAll('mat-cell');
             const rows = nativeElement.querySelectorAll('mat-row');
+
 
             // Check if correct number of rows and cells are rendered
             expect(rows.length).toBe(3);
-            expect(cels.length).toBe(12); // 3 rows * 4 columns
+            expect(cells.length).toBe(12); // 3 rows * 4 columns
 
             // Check if data is rendered correctly in each row
             expect(rows[0].innerText.replace(/\s+/g, ' ').trim()).toEqual('10/03/2025 10:30 1001 Login 192.168.1.1');
@@ -249,10 +254,10 @@ describe('ProfileHistoryComponent', () => {
             expect(rows[2].innerText.replace(/\s+/g, ' ').trim()).toEqual('08/03/2025 08:15 1003 Password change 192.168.1.3');
 
             // Check if data is rendered correctly in each cell
-            expect(cels[0].innerText.trim()).toEqual('10/03/2025 10:30'); // event_date
-            expect(cels[1].innerText.trim()).toEqual('1001'); // record_id
-            expect(cels[2].innerText.trim()).toEqual('Login'); // info
-            expect(cels[3].innerText.trim()).toEqual('192.168.1.1'); // remote_ip
+            expect(cells[0].innerText.trim()).toEqual('10/03/2025 10:30'); // event_date
+            expect(cells[1].innerText.trim()).toEqual('1001'); // record_id
+            expect(cells[2].innerText.trim()).toEqual('Login'); // info
+            expect(cells[3].innerText.trim()).toEqual('192.168.1.1'); // remote_ip
         }));
 
         it('should render correct number of columns in normal mode', fakeAsync(() => {
@@ -306,7 +311,13 @@ describe('ProfileHistoryComponent', () => {
         }));
 
         it('should render paginator with correct options in admin mode', fakeAsync(() => {
-            component.adminMode = true;
+            functionsServiceSpy.empty.and.returnValue(true);
+            httpClientSpy.get.and.returnValue(of(mockHistoriesData));
+
+            component.userId = null;
+            component.displayedColumns = ['event_date', 'record_id', 'info', 'remote_ip'];
+
+            component.getHistories();
 
             fixture.detectChanges();
             tick();
@@ -315,7 +326,7 @@ describe('ProfileHistoryComponent', () => {
 
             expect(paginator).toBeTruthy();
             expect(paginator.attributes['ng-reflect-page-size'].value).toEqual('10');
-            expect(paginator.attributes['ng-reflect-page-size-options'].value).toEqual('10,25,50,100,150');
+            expect(paginator.attributes['ng-reflect-length'].value).toEqual('100');
 
             // check if cells are rendered
             const cells = fixture.debugElement.queryAll(By.css('mat-cell'));
