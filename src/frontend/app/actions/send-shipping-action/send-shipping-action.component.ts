@@ -234,15 +234,33 @@ export class SendShippingActionComponent implements OnInit {
 
         // Calculate total documents in attachList object
         let totalAttachments = 0;
+
         if (this.attachList) {
-            // For each contactId
-            Object.keys(this.attachList).forEach(contactId => {
-                // For each addressId of contact
-                Object.keys(this.attachList[contactId]).forEach(addressId => {
-                    // Add attachments for address
-                    totalAttachments += this.attachList[contactId][addressId].filter(
-                        (attachment: { integrations: { inShipping: any; }; }) => attachment.integrations?.inShipping
-                    ).length;
+            // For each resIdMaster
+            Object.keys(this.attachList).forEach(resIdMaster => {
+                // For each contactId (recipient)
+                Object.keys(this.attachList[resIdMaster]).forEach(contactId => {
+                    // Filter documents with inShipping=true for the recipients
+                    const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
+                        (attachment: any) => {
+                            if (!attachment.integrations) {
+                                return false;
+                            }
+                            // If integrations is JSON, then parse
+                            if (typeof attachment.integrations === 'string') {
+                                try {
+                                    const integrationsObj = JSON.parse(attachment.integrations);
+                                    return integrationsObj.inShipping === true;
+                                } catch (e) {
+                                    return false;
+                                }
+                            } else {
+                                // If an object
+                                return attachment.integrations.inShipping === true;
+                            }
+                        }
+                    )
+                    totalAttachments += inShippingDocs.length;
                 });
             });
         }
