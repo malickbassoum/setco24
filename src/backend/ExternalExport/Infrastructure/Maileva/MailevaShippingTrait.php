@@ -121,7 +121,7 @@ trait MailevaShippingTrait
             new FileSystemService()
         );
 
-        $potentialErrors = (new SendToMaileva(
+        $potentialWarnings = (new SendToMaileva(
             $logger,
             new MailevaConfiguration($configurationRepository),
             new MailevaTemplateRepository(),
@@ -133,9 +133,6 @@ trait MailevaShippingTrait
             new ShippingRepository()
         ))->send($args['action']['id'], $args['data']['shippingTemplateId'], $args['resources']);
 
-        return [
-            'data'   => $args['data'],
-            'errors' => $potentialErrors['errors'] ?? []
-        ];
+        return ['data' => array_merge($args['data'], $potentialWarnings)];
     }
 }

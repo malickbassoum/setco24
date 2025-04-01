@@ -59,7 +59,7 @@ class SendToMaileva
     private function logWarning(array &$array, string $message, array $context = []): void
     {
         $this->logger->warning($message, $context);
-        $array['errors'][] = $message;
+        $array['warnings'][] = $message;
     }
 
     private function deleteSending(string $sendingId, array &$array): void
@@ -80,7 +80,7 @@ class SendToMaileva
      * @param array $data
      *
      * @return array Returns an associative array with the following keys:
-     *  - `errors` (array<string>): An array of error messages encountered during the process.
+     *  - `warnings` (array<string>): An array of warning messages encountered during the process.
      *
      *  Workflow:
      *  - Retrieves the Maileva configuration and template by ID.
@@ -88,7 +88,7 @@ class SendToMaileva
      *  - Authorizes the Maileva API and creates sending records for each document and recipient.
      *  - Uploads documents and assigns sending options (e.g., color printing, duplex printing).
      *  - Sends the finalized "sendings" to the Maileva service.
-     *  - Logs errors encountered during document preparation or while interacting with the Maileva API.
+     *  - Logs warnings encountered during document preparation or while interacting with the Maileva API.
      *
      *  Process Details:
      *  - **Document Preparation**: Groups documents by recipient's AFNOR address.
@@ -100,7 +100,7 @@ class SendToMaileva
      *  Problems:
      *  - May throw problems indirectly through sub-methods
      * (e.g., if Maileva API authentication or sending creation fails).
-     *  - Catches problems (`Problem $p`) and appends their messages to the returned `errors` array.
+     *  - Catches problems (`Problem $p`) and appends their messages to the returned `warnings` array.
      *
      * @throws AttachmentNotFoundProblem
      * @throws ConvertedResultException
@@ -131,7 +131,7 @@ class SendToMaileva
 
         $preparedDocuments = $this->mailevaDocumentToSendPreparation->prepareDocuments($data);
         if (!empty($preparedDocuments['errors'] ?? null)) {
-            $return['errors'] = $preparedDocuments['errors'];
+            $return['warnings'] = $preparedDocuments['errors'];
         }
         $documentsByContactAfnorByEnvelopeName = $preparedDocuments['documentByContactAfnor'];
 
