@@ -1339,11 +1339,12 @@ export class IndexingFormComponent implements OnInit {
                     tap((data: any) => {
                         limitDate = data.processLimitDate !== null ? new Date(data.processLimitDate) : '';
                         this.arrFormControl['processLimitDate'].setValue(limitDate);
-                        if (this.functions.empty(limitDate)) {
+                        if (this.functions.empty(limitDate) || this.functions.empty(this.arrFormControl['priority'])) {
                             resolve(true);
+                            return;
                         }
                     }),
-                    filter((data) => this.arrFormControl['priority'] !== undefined && data.processLimitDate !== null),
+                    filter((data: { processLimitDate: string }) => data.processLimitDate !== null),
                     exhaustMap(() => this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } })),
                     tap((data: any) => {
                         if (!this.functions.empty(this.arrFormControl['priority'])) {
@@ -1354,6 +1355,7 @@ export class IndexingFormComponent implements OnInit {
                     }),
                     catchError((err: any) => {
                         this.notify.handleErrors(err);
+                        resolve(false);
                         return of(false);
                     })
                 ).subscribe();
