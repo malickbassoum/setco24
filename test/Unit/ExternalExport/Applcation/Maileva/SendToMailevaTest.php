@@ -196,13 +196,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             "MainResource MAARCH/2025/D/10 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -213,13 +213,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             "The Sender primary entity address is not filled enough. It won’t be added to all sendings.",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -230,13 +230,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             _MAILEVA_API_COULD_NOT_CREATE_SENDING_ . " : Api error test",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -247,19 +247,19 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(2, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(2, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ . " : Api error test",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
 
         //Also test if no document were transmitted
         //Because there's only one document here
-        $this->assertIsString($result['errors'][1]);
-        $this->assertEquals(_NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_, $result['errors'][1]);
+        $this->assertIsString($result['warnings'][1]);
+        $this->assertEquals(_NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_, $result['warnings'][1]);
     }
 
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingARecipientToMaileva(): void
@@ -269,13 +269,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ . " : Api error test",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -286,13 +286,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             _MAILEVA_API_UNABLE_TO_SET_OPTIONS_. " : Api error test",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -303,13 +303,13 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['errors']);
-        $this->assertIsArray($result['errors']);
-        $this->assertIsString($result['errors'][0]);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertCount(1, $result['warnings']);
+        $this->assertIsArray($result['warnings']);
+        $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
             _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_. " : Api error test",
-            $result['errors'][0]
+            $result['warnings'][0]
         );
     }
 
@@ -321,15 +321,15 @@ class SendToMailevaTest extends TestCase
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertIsArray($result['errors']);
+        $this->assertArrayHasKey('warnings', $result);
+        $this->assertIsArray($result['warnings']);
         $this->assertContains(
             _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ . " : Api error test",
-            $result['errors']
+            $result['warnings']
         );
         $this->assertContains(
             _MAILEVA_API_UNABLE_TO_DELETE_SENDING_. " : Api error test",
-            $result['errors']
+            $result['warnings']
         );
     }
 }
