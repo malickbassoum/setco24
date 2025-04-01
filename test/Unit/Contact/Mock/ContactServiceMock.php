@@ -42,13 +42,13 @@ class ContactServiceMock implements ContactServiceInterface
     {
         return [
             'Afnor',
+            'Pôle Jeunesse et Sport',
+            'Sport du Adapté',
+            'Hôtel de Ville',
+            'Place de la liberté',
             '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
+            '75000 Paris',
+            'France',
         ];
     }
 }

@@ -125,7 +125,7 @@ class SendToMaileva
         $this->mailevaApiService->getAuthToken();
 
         $isRegisteredMail = false;
-        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+        if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
             $isRegisteredMail = true;
         }
 
@@ -135,8 +135,9 @@ class SendToMaileva
             preg_match("/^\d{5}\s/", $senderAddress[6]);
 
         if (!$isSenderAddressValid) {
-            $this->logger->warning('The Sender primary entity address is not filled enough.');
-            $this->logger->warning('It won’t be added to all sendings.');
+            $info = 'The Sender primary entity address is not filled enough. It won’t be added to all sendings.';
+            $this->logger->warning($info);
+            $return['errors'][] = $info;
             $senderAddress = null;
         }
 
@@ -204,23 +205,23 @@ class SendToMaileva
                     $body = [
                         'color_printing'         => in_array(
                             'color',
-                            $template->getOptions()['shapingOptions']
+                            $template->getOptions()['shapingOptions'] ?? []
                         ),
                         'duplex_printing'        => in_array(
                             'duplexPrinting',
-                            $template->getOptions()['shapingOptions']
+                            $template->getOptions()['shapingOptions'] ?? []
                         ),
                         'optional_address_sheet' => in_array(
                             'addressPage',
-                            $template->getOptions()['shapingOptions']
+                            $template->getOptions()['shapingOptions'] ?? []
                         ),
                         'envelope_windows_type'  => in_array(
                             'envelopeWindowsType',
-                            $template->getOptions()['shapingOptions']
+                            $template->getOptions()['shapingOptions'] ?? []
                         ),
                     ];
                     if (!$isRegisteredMail) {
-                        $body['postage_type'] = strtoupper($template->getOptions()['sendMode']);
+                        $body['postage_type'] = strtoupper($template->getOptions()['sendMode'] ?? 'FAST');
                     }
                     if ($body['envelope_windows_type']) {
                         $body['envelope_windows_type'] = 'DOUBLE';

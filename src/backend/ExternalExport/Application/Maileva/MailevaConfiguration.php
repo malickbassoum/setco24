@@ -42,7 +42,7 @@ class MailevaConfiguration
 
         $configuration = $configuration->getValue();
 
-        if (!$configuration['enabled']) {
+        if (!($configuration['enabled'] ?? false)) {
             throw new MailevaIsDisabledProblem();
         }
 

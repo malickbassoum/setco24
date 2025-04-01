@@ -22,6 +22,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryI
 class MailevaTemplateRepositoryMock implements MailevaTemplateRepositoryInterface
 {
     public bool $doesTemplateExist = true;
+    public ?MailevaTemplate $template = null;
 
     public function getById(int $id): ?MailevaTemplateInterface
     {
@@ -29,15 +30,19 @@ class MailevaTemplateRepositoryMock implements MailevaTemplateRepositoryInterfac
             return null;
         }
 
-        return (new MailevaTemplate())
-            ->setId(1)
-            ->setLabel('Test template')
-            ->setDescription('Test description')
-            ->setOptions([])
-            ->setFee([])
-            ->setEntities(null)
-            ->setAccount([])
-            ->setSubscriptions([])
-            ->setTokenMinLat(new DateTimeImmutable());
+        if ($this->template == null) {
+            $this->template = (new MailevaTemplate())
+                ->setId(1)
+                ->setLabel('Test template')
+                ->setDescription('Test description')
+                ->setOptions([])
+                ->setFee([])
+                ->setEntities(null)
+                ->setAccount([])
+                ->setSubscriptions([])
+                ->setTokenMinLat(new DateTimeImmutable());
+        }
+
+        return $this->template;
     }
 }

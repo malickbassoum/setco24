@@ -14,10 +14,22 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
 
+use DateTimeImmutable;
+use MaarchCourrier\Contact\Domain\Contact;
+use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
+use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
+use MaarchCourrier\Entity\Domain\Entity;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
+use MaarchCourrier\MainResource\Domain\Integration;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Domain\ResourceContact;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Contact\Mock\ContactServiceMock;
@@ -84,11 +96,103 @@ class SendToMailevaTest extends TestCase
             new CurrentUserInformationsMock(),
             new ShippingRepositoryMock()
         );
+
+        $this->configurationRepositoryMock->configurationValue = [
+            'enabled' => true,
+            'authUri' => 'http://uri.auth',
+            'uri'     => 'https://api.maileva.com'
+        ];
+
+        $this->mailevaTemplateRepositoryMock->template = (new MailevaTemplate())
+            ->setId(1)
+            ->setLabel('Test template')
+            ->setDescription('Test description')
+            ->setOptions([])
+            ->setFee([])
+            ->setEntities(null)
+            ->setAccount(['id' => 'account-id'])
+            ->setSubscriptions([])
+            ->setTokenMinLat(new DateTimeImmutable());
     }
 
-    public function testSendToMaileva(): void
+    public function testCannotSendToMailevaWithoutTheConfiguration(): void
     {
-        $result = $this->sendToMaileva->send(1, 1, [100]);
-        $this->assertNotEmpty($result);
+        $this->configurationRepositoryMock->doesExist = false;
+        $this->expectExceptionObject(new MailevaConfigNotFoundProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testCannotSendToMailevaWithoutAnEnabledConfiguration(): void
+    {
+        $this->configurationRepositoryMock->configurationValue['enabled'] = false;
+        $this->expectExceptionObject(new MailevaIsDisabledProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testCannotSendToMailevaWithoutMailevaTemplateConfiguration(): void
+    {
+        $this->mailevaTemplateRepositoryMock->doesTemplateExist = false;
+        $this->expectExceptionObject(new MailevaTemplateNotFoundProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testReturnPotentialErrorsWhenPreparingDocuments(): void
+    {
+        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+            ->setResId(100)
+            ->setChrono('MAARCH/2025/D/10')
+            ->setSubject('Test subject')
+            ->setIntegration((new Integration())->setInMailevaShipping(true))
+            ->setDestination((new Entity())->setId(1));
+
+        $this->resourceContactsRepositoryMock->resourceContacts = [
+            (new ResourceContact())
+                ->setId(1)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setItem((new Contact())
+                    ->setId(1)
+                    ->setCompany('Maarch')
+                    ->setCivility(1)
+                    ->setFirstName('John')
+                    ->setLastName('Doe')
+                    ->setAddressAdditional1('Département R&D')
+                    ->setAddressNumber('12')
+                    ->setAddressStreet('Boulevard de Maarch')
+                    ->setAddressPostcode('75000')
+                    ->setAddressTown('Paris')
+                    ->setAddressCountry('France')
+                )
+                ->setMode(ResourceContactMode::RECIPIENT)
+                ->setType(ResourceContactType::CONTACT),
+            (new ResourceContact())
+                ->setId(2)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setItem((new Contact())
+                    ->setId(2)
+                    ->setCompany('Maarch')
+                    ->setCivility(1)
+                    ->setFirstName('MyFirstName')
+                    ->setLastName('MyLastName')
+                    ->setAddressAdditional1('Département R&D')
+                    ->setAddressNumber('12')
+                    ->setAddressStreet('Boulevard de Maarch')
+                    ->setAddressPostcode('75000')
+                    ->setAddressTown('Paris')
+                )
+                ->setMode(ResourceContactMode::RECIPIENT)
+                ->setType(ResourceContactType::CONTACT)
+        ];
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            "MainResource MAARCH/2025/D/10 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
+            $result['errors'][0]
+        );
     }
 }

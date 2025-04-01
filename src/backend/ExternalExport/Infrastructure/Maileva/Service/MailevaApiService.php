@@ -51,7 +51,7 @@ class MailevaApiService implements MailevaApiServiceInterface
         $this->baseApiUri = $mailevaConfig['uri'];
         $this->template = $template;
 
-        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+        if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
             $this->urlComplement = 'registered_mail/v4';
         }
     }

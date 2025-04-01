@@ -37,7 +37,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void
     {
         $this->isConfigSet = true;
-        if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
+        if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {
             $this->isUsingApiV4 = true;
         }
     }
