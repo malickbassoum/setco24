@@ -409,8 +409,33 @@ class ActionMethodController
                 );
             }
         }
-
         $listInstances = array_merge($listInstances, $args['data']['listInstances']);
+
+        $alreadyInListinstances = [];
+        foreach ($listInstances as $instance) {
+            $alreadyInListinstances[] =
+                $instance['item_id'] . "_" . $instance['item_type'] . "_" . $instance['item_mode'];
+        }
+        if (!empty($args['action']['parameters']['keepDestForRedirection'])) {
+            $listInstancesDest = ListInstanceModel::get(
+                [
+                    'select' => ['*'],
+                    'where'  => ['res_id = ?', 'difflist_type = ?', 'item_mode = ?'],
+                    'data'   => [$args['resId'], 'entity_id', 'dest']
+                ]
+            );
+            if (!empty($listInstancesDest)) {
+                $listInstancesDest[0]['item_mode'] = 'cc';
+                if (
+                    !in_array(
+                        $listInstancesDest[0]['item_id'] . "_" . $listInstancesDest[0]['item_type'] . "_cc",
+                        $alreadyInListinstances
+                    )
+                ) {
+                    $listInstances[] = $listInstancesDest[0];
+                }
+            }
+        }
         $controller = ListInstanceController::updateListInstance([
             'data'      => [
                 [
@@ -422,6 +447,7 @@ class ActionMethodController
             'userId'    => $GLOBALS['id'],
             'fullRight' => true
         ]);
+
         if (!empty($controller['errors'])) {
             return ['errors' => [$controller['errors']]];
         }
