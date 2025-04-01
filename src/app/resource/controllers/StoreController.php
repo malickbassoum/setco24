@@ -637,7 +637,7 @@ class StoreController
         }
 
         $inSignatureBook = $args['inSignatureBook'] ?? $shouldBeInSignatureBook;
-        $preparedData = [
+        return [
             'res_id'                   => $args['resId'] ?? null,
             'title'                    => $args['title'] ?? null,
             'identifier'               => $args['chrono'] ?? null,
@@ -658,12 +658,10 @@ class StoreController
             'signatory_user_serial_id' => !empty($args['signatory_user_serial_id'])
                 ? $args['signatory_user_serial_id']
                 : null,
-            'template_id'              => $args['templateId'] ?? null,
+            'template_id'              => $templateId,
             'signature_positions'      => json_encode($args['signature_positions'] ?? []),
             'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
-
-        return $preparedData;
     }
 
     /**
