@@ -223,5 +223,4 @@ class MailevaDocumentToSendPreparation
         $this->logger->warning($message);
         $errors[] = $message;
     }
-
 }

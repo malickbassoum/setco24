@@ -78,5 +78,4 @@ class MailevaAfnorAddressBuilder
 
         return implode('|', $afnorAddress);
     }
-
 }
