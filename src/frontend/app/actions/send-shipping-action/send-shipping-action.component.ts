@@ -39,57 +39,60 @@ export class SendShippingActionComponent implements OnInit {
     /**
      * Ex :
      * {
-        1: [
-            {
-                res_id: 100,
-                chrono: 'MAARCH/2025A/24',
-                title: 'PV',
-                type: 'mail',
-                docserver_id: 'FASTHD_MAN',
-                integrations: { inShipping: true }
-            },
-            {
-                res_id: 200,
-                res_id_master: 100,
-                chrono: 'MAARCH/2025A/25',
-                title: 'Document 1',
-                type: 'attachment',
-                docserver_id: 'FASTHD_DOC1',
-                integrations: { inShipping: false }
-            }
-        ],
-        2: [
-            {
-                res_id: 201,
-                res_id_master: 101,
-                chrono: 'MAARCH/2025A/27',
-                title: 'Document 2',
-                type: 'attachment',
-                docserver_id: 'FASTHD_ATTACH3',
-                integrations: { inShipping: true }
-            },
-            {
-                res_id: 202,
-                res_id_master: 101,
-                chrono: 'MAARCH/2025A/29',
-                title: 'Document 3',
-                type: 'attachment',
-                docserver_id: 'FASTHD_ATTACH3',
-                integrations: { inShipping: true }
-            },
-        ],
-        3: [
-            {
-                res_id: 102,
-                chrono: 'MAARCH/2025A/30',
-                title: 'Courrier de test',
-                type: 'mail',
-                docserver_id: 'FASTHD_MAN',
-                integrations: { inShipping: true }
-            }
-        ]
+        100{
+            1: [
+                {
+                    res_id: 100,
+                    chrono: 'MAARCH/2025A/24',
+                    title: 'PV',
+                    type: 'mail',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                },
+                {
+                    res_id: 200,
+                    res_id_master: 100,
+                    chrono: 'MAARCH/2025A/25',
+                    title: 'Document 1',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_DOC1',
+                    integrations: { inShipping: false }
+                }
+            ],
+            2: [
+                {
+                    res_id: 201,
+                    res_id_master: 101,
+                    chrono: 'MAARCH/2025A/27',
+                    title: 'Document 2',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_ATTACH3',
+                    integrations: { inShipping: true }
+                },
+                {
+                    res_id: 202,
+                    res_id_master: 101,
+                    chrono: 'MAARCH/2025A/29',
+                    title: 'Document 3',
+                    type: 'attachment',
+                    docserver_id: 'FASTHD_ATTACH3',
+                    integrations: { inShipping: true }
+                },
+            ],
+            3: [
+                {
+                    res_id: 102,
+                    chrono: 'MAARCH/2025A/30',
+                    title: 'Courrier de test',
+                    type: 'mail',
+                    docserver_id: 'FASTHD_MAN',
+                    integrations: { inShipping: true }
+                }
+            ]
+        }
     };
     */
+
     attachList: AttachListInterface = {};
 
     mailsNotSend: {
@@ -169,21 +172,25 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     executeAction(): void {
-        /**
-         * Flattens the values of the `attachList` object into a single array.
-         * @constant
-         * @type {AttachListProperties[]}
-         */
-        const attachListValues: AttachListProperties[] = Object.values(this.attachList).reduce((acc, val) => acc.concat(val), []);
+        const realResSelected: number[] = [];
 
-        let realResSelected: number[] = attachListValues
-            .filter((attach: AttachListProperties) => attach.type === 'attachment' && attach.res_id_master)
-            .map((e: AttachListProperties) => e.res_id_master);
-
-        realResSelected = [
-            ...realResSelected,
-            ...attachListValues.filter((attach: AttachListProperties) => attach.type === 'mail').map((e: AttachListProperties) => e.res_id)
-        ];
+        if (this.attachList) {
+            Object.keys(this.attachList).forEach(contactId => {
+                Object.keys(this.attachList[contactId]).forEach(addressId => {
+                    this.attachList[contactId][addressId].forEach((attachment: AttachListProperties) => {
+                        if (attachment.integrations?.inShipping) {
+                            if (attachment.type === 'mail' && attachment.res_id) {
+                                realResSelected.push(attachment.res_id);
+                            } else if (attachment.type === 'attachment' && attachment.res_id_master) {
+                                if (!realResSelected.includes(attachment.res_id_master)) {
+                                    realResSelected.push(attachment.res_id_master);
+                                }
+                            }
+                        }
+                    });
+                });
+            });
+        }
 
         this.http.put(this.data.processActionRoute, {
             resources: realResSelected,
@@ -220,14 +227,56 @@ export class SendShippingActionComponent implements OnInit {
         ).subscribe();
     }
 
+    /**
+     * Determines whether the current shipping configuration is valid.
+     *
+     * @returns {boolean} `true` if the shipping configuration is valid, otherwise `false`.
+     *
+     * The method performs the following checks:
+     * - Ensures that the `currentShipping` object is not empty.
+     * - Verifies that the total number of valid attachments is greater than zero and
+     *   meets or exceeds the number of mails that have not been sent.
+     * - Checks if the `sendMode` of the current shipping is one of the valid modes
+     *   (`digital_registered_mail` or `digital_registered_mail_with_AR`).
+     * - If the `sendMode` requires a valid address, ensures that the entity address is valid.
+     */
     isValid(): boolean {
         if (this.functions.empty(this.currentShipping)) {
             return false;
         }
 
         // Calculate total documents in attachList object
-        const totalAttachments = Object.values(this.attachList).reduce((sum, contactAttachments) => sum + contactAttachments.length, 0);
+        let totalAttachments: number = 0;
 
+        if (this.attachList) {
+            // For each resIdMaster
+            Object.keys(this.attachList).forEach(resIdMaster => {
+                // For each contactId (recipient)
+                Object.keys(this.attachList[resIdMaster]).forEach(contactId => {
+                    // Filter documents with inShipping=true for the recipients
+                    const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
+                        (attachment: any) => {
+                            if (!attachment.integrations) {
+                                return false;
+                            }
+                            // If integrations is JSON, then parse
+                            if (typeof attachment.integrations === 'string') {
+                                try {
+                                    const integrationsObj = JSON.parse(attachment.integrations);
+                                    return integrationsObj.inShipping === true;
+                                } catch (e) {
+                                    return false;
+                                }
+                            } else {
+                                // If an object
+                                return attachment.integrations.inShipping === true;
+                            }
+                        }
+                    )
+                    totalAttachments = totalAttachments + inShippingDocs.length;
+                });
+            });
+        }
         const isValidAttachList: boolean = totalAttachments > 0 && totalAttachments > this.mailsNotSend.length;
         const sendMode: string = this.currentShipping?.options?.sendMode ?? '';
         const requiresValidAddress: boolean = ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(sendMode) > -1;
@@ -236,13 +285,15 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     /**
-     * Get the number of digital packages in the attachList.
-     * Each key in the attachList represents a contactId with associated attachments.
+     * Calculates the total number of digital packages to be sent.
+     * Counts the number of contacts across all resource IDs in the attachList.
+     * Each combination of resource ID and contact represents a separate digital package.
      *
-     * @returns {number} The number of digital packages.
+     * @returns {number} Total count of digital packages
      */
     getDigitalPackageLength(): number {
-        return Object.keys(this.attachList).length;
+        return Object.values(this.attachList)
+            .reduce((totalCount, contactMap) => totalCount + Object.keys(contactMap).length, 0);
     }
 }
 
@@ -262,7 +313,9 @@ export interface ShippingConfigInterface {
 }
 
 export interface AttachListInterface {
-    [contactId: number]: AttachListProperties[];
+    [resIdMaster: number]: {
+        [contactId: number]: AttachListProperties[];
+    };
 }
 
 export interface AttachListProperties {
@@ -272,5 +325,5 @@ export interface AttachListProperties {
     title: string;
     type: string;
     docserver_id: string;
-    integrations: object;
+    integrations: { inShipping: boolean };
 }
