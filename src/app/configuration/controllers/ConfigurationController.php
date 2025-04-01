@@ -71,7 +71,17 @@ class ConfigurationController
 
         $configuration['value'] = json_decode($configuration['value'], true);
         if ($args['privilege'] == 'admin_email_server') {
-            if (!empty($configuration['value']['password'])) {
+            if ($configuration['value']['type'] == 'microsoftOAuth') {
+                $configuration['value']['tenantId'] = !empty(
+                    $configuration['value']['tenantId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['tenantId']]) : '';
+                $configuration['value']['clientId'] = !empty(
+                    $configuration['value']['clientId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+                $configuration['value']['clientSecret'] = !empty(
+                    $configuration['value']['clientSecret'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
+            } elseif (!empty($configuration['value']['password'])) {
                 $configuration['value']['password'] = '';
                 $configuration['value']['passwordAlreadyExists'] = true;
             } else {
@@ -129,16 +139,22 @@ class ConfigurationController
         $data = $request->getParsedBody();
 
         if ($args['privilege'] == 'admin_email_server') {
-            if ($data['auth'] && empty($data['password'])) {
+            if ($data['auth'] && empty($data['password']) && $data['type'] != 'microsoftOAuth') {
                 $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
                 $configuration['value'] = json_decode($configuration['value'], true);
                 if (!empty($configuration['value']['password'])) {
                     $data['password'] = $configuration['value']['password'];
                 }
-            } elseif ($data['auth'] && !empty($data['password'])) {
+            } elseif ($data['auth'] && !empty($data['password']) && $data['type'] != 'microsoftOAuth') {
                 $data['password'] = PasswordController::encrypt(['dataToEncrypt' => $data['password']]);
+            } elseif ($data['auth'] && isset($data['type']) && $data['type'] == 'microsoftOAuth') {
+                $data['tenantId'] = PasswordController::encrypt(['dataToEncrypt' => $data['tenantId']]);
+                $data['clientId'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]);
+                $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
             }
+
             $check = ConfigurationController::checkMailer($data);
+
             if (!empty($check['errors'])) {
                 $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
                 if ($errorCode) {
@@ -438,6 +454,8 @@ class ConfigurationController
             return ['errors' => 'Configuration from is missing or not well formatted', 'code' => 400];
         }
 
+        $check = true;
+
         if (in_array($args['type'], ['smtp', 'mail'])) {
             $check = Validator::stringType()->notEmpty()->validate($args['host']);
             $check = $check && Validator::notEmpty()->intVal()->validate($args['port']);
@@ -447,9 +465,18 @@ class ConfigurationController
                 $check = $check && Validator::stringType()->notEmpty()->validate($args['password']);
             }
             $check = $check && Validator::stringType()->validate($args['secure']);
-            if (!$check) {
-                return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
+        } elseif ($args['type'] == 'microsoftOAuth') {
+            $check = Validator::boolType()->validate($args['auth']);
+            $check = $check && Validator::stringType()->notEmpty()->validate($args['from']);
+            if ($args['auth']) {
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['tenantId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientSecret']);
             }
+        }
+
+        if (!$check) {
+            return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
         }
 
         return ['success' => 'success'];

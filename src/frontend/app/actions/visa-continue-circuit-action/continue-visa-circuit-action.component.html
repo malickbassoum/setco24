@@ -6,6 +6,18 @@
         </div>
         <mat-sidenav-container autosize style="height:100%;">
             <mat-sidenav-content style="background: white;padding:10px;">
+                <div *ngIf="!loading"
+                    class="digital-certificate"
+                    [attr.aria-label]="'lang.digitalCertificate' | translate">
+                    <mat-checkbox
+                        name="digitalCertificate"
+                        color="primary"
+                        [title]="'lang.digitalCertificate' | translate"
+                        [disabled]="true"
+                    >
+                        {{'lang.digitalCertificate' | translate}}
+                    </mat-checkbox>
+                </div>
                 <div>
                     {{'lang.makeActionOn' | translate}}
                     <b *ngIf="data.resIds.length === 0" color="primary"

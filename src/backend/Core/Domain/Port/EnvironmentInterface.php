@@ -25,4 +25,5 @@ interface EnvironmentInterface
     public function getGlobalVariables(): array;
     public function setGlobalVariable(string $key, string $value): void;
     public function getLoggingMethod(): string;
+    public function isLegacyConversionEnabled(): bool;
 }

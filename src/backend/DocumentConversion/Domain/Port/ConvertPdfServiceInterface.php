@@ -17,4 +17,5 @@ namespace MaarchCourrier\DocumentConversion\Domain\Port;
 interface ConvertPdfServiceInterface
 {
     public function canConvert(string $extension): bool;
+    public function getAttachmentPdfById(int $id): array;
 }

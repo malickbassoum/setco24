@@ -13,7 +13,8 @@
         "privateKeyPath": "/var/www/html/MaarchCourrier/config/mc_secret.key",
         "plugins": [],
         "newInternalParaph": false,
-        "debug": false
+        "debug": false,
+        "isLegacyConversionEnabled": true
     },
     "database": [
         {

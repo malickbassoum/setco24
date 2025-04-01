@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\Attachment\Mock;
 
+use DateTimeImmutable;
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\DocumentStorage\Domain\Document;
+use MaarchCourrier\MainResource\Domain\Integration;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\User\Domain\User;
 
 class AttachmentRepositoryMock implements AttachmentRepositoryInterface
 {
@@ -18,7 +25,7 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
      * @var AttachmentInterface[]
      */
     public array $attachmentsInSignatureBookWithAnInternalParapheur = [];
-    public AttachmentInterface $attachment;
+    public ?AttachmentInterface $attachment = null;
     public bool $resourceUpdated = false;
     public bool $isAttachmentSigned = false;
     public bool $resIdConcordingWithResIdMaster = true;
@@ -42,6 +49,45 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     {
         if ($this->attachmentNotExists) {
             return null;
+        }
+        if ($this->attachment == null) {
+            $user = (new User())
+                ->setId(1);
+            $this->attachment = (new Attachment())
+                ->setResId(1)
+                ->setTitle('Demande de document')
+                ->setChrono('MAARCH/2024/1')
+                ->setStatus('A_TRA')
+                ->setMainResource((new MainResource())
+                    ->setResId(100)
+                    ->setSubject('Courrier Test')
+                    ->setTypist($user)
+                    ->setChrono('MAARCH/2024/100')
+                    ->setDocument((new Document())
+                        ->setDocserverId('docserver-id')
+                        ->setFileName('the-file.pdf')
+                        ->setPath('file-path/')
+                        ->setFileExtension('pdf')
+                        ->setFingerprint('123azertyuiop'))
+                    ->setIntegration((new Integration())->setInSignatureBook(false))
+                    ->setCreationDate(new DateTimeImmutable())
+                    ->setModificationDate(new DateTimeImmutable()))
+                ->setTypist($user)
+                ->setRelation(1)
+                ->setType(
+                    (new AttachmentType())
+                        ->setType('response_project')
+                        ->setLabel('Projet de réponse')
+                        ->setSignable(true)
+                )
+                ->setDocument((new Document())
+                    ->setDocserverId('docserver-id')
+                    ->setFileName('the-file.pdf')
+                    ->setPath('file-path/')
+                    ->setFileExtension('pdf')
+                    ->setFingerprint('123azertyuiop'))
+                ->setCreationDate(new DateTimeImmutable())
+                ->setModificationDate(new DateTimeImmutable());
         }
         return $this->attachment;
     }
@@ -95,6 +141,14 @@ class AttachmentRepositoryMock implements AttachmentRepositoryInterface
     }
 
     public function getLastNotAnnotatedAttachmentByResId(int $resId): ?AttachmentInterface
+    {
+        if ($this->attachmentNotExists) {
+            return null;
+        }
+        return $this->attachment;
+    }
+
+    public function getTheSignAttachmentByOriginId(int $originId): ?AttachmentInterface
     {
         if ($this->attachmentNotExists) {
             return null;

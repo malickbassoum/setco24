@@ -14,35 +14,36 @@
 
 namespace Email\controllers;
 
-use Attachment\controllers\AttachmentController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Configuration\models\ConfigurationModel;
 use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
-use Docserver\models\DocserverTypeModel;
-use DOMDocument;
 use Email\models\EmailModel;
 use Entity\models\EntityModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use History\models\HistoryModel;
-use MessageExchange\models\MessageExchangeModel;
-use Note\controllers\NoteController;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
+use MaarchCourrier\Email\Domain\Email;
+use MaarchCourrier\Email\Domain\EmailStatus;
+use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
+use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
+use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
-use PHPMailer\PHPMailer\PHPMailer;
 use Resource\controllers\ResController;
 use Resource\controllers\ResourceListController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
-use SrcCore\controllers\PasswordController;
-use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
 use User\models\UserModel;
 
@@ -124,20 +125,53 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
-                $isSent = EmailController::sendEmail(['emailId' => $id, 'userId' => $args['userId']]);
-                if (!empty($isSent['success'])) {
-                    EmailModel::update([
-                        'set'   => ['status' => 'SENT', 'send_date' => 'CURRENT_TIMESTAMP'],
-                        'where' => ['id = ?'],
-                        'data'  => [$id]
+                $email = (new Email())
+                    ->setId($id)
+                    ->setUser((new User())->setId($args['userId']))
+                    ->setSender($args['data']['sender'])
+                    ->setRecipients($args['data']['recipients'])
+                    ->setCc($args['data']['cc'] ?? [])
+                    ->setCci($args['data']['cci'] ?? [])
+                    ->setObject($args['data']['object'])
+                    ->setBody($args['data']['body'])
+                    ->setDocuments($args['data']['document'] ?? [])
+                    ->setIsHtml($args['data']['isHtml'])
+                    ->setStatus(EmailStatus::from($args['data']['status']))
+                    ->setMessageExchangeId($args['data']['messageExchangeId'] ?? null);
+
+                $logConfig = LogsController::getLogConfig();
+                $logTypeInfo = LogsController::getLogType('logTechnique');
+                $logger = LogsController::initMonologLogger(
+                    $logConfig,
+                    $logTypeInfo,
+                    false,
+                    CoreConfigModel::getCustomId()
+                );
+
+                $sendEmail = SendEmailFactory::create($logger);
+                $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
+
+                $sendEmail->setEmailServerConfig($serverEmailConfig);
+                $didEmailSent = $sendEmail->execute($email);
+
+                $emailRepository = new EmailRepository(new UserRepository());
+                $status = $didEmailSent ? 'SENT' : 'ERROR';
+                $emailRepository->updateEmail($email, ['status' => $status, 'send_date' => 'CURRENT_TIMESTAMP']);
+
+                if (!$didEmailSent) {
+                    $history = HistoryModel::get([
+                        'select'  => ['info'],
+                        'where'   => ['user_id = ?', 'event_id = ?', 'event_type = ?'],
+                        'data'    => [$email->getUser()->getId(), 'sendEmail', 'ERROR'],
+                        'orderBy' => ['event_date DESC'],
+                        'limit'   => 1
                     ]);
-                } else {
-                    EmailModel::update([
-                        'set'   => ['status' => 'ERROR', 'send_date' => 'CURRENT_TIMESTAMP'],
-                        'where' => ['id = ?'],
-                        'data'  => [$id]
-                    ]);
+
+                    $infoError = "Could not send email : {$history[0]['info']}";
+                    $logger->error($infoError);
+                    $isSent = ['errors' => $infoError];
                 }
+
                 if (
                     PrivilegeController::hasPrivilege([
                         'privilegeId' => 'admin_email_server',
@@ -146,7 +180,7 @@ class EmailController
                 ) {
                     $online = !empty($isSent['success']) ? 'true' : 'false';
                     ConfigurationModel::update([
-                        'postSet' => ['value' => "jsonb_set(value, '{online}', '{$online}')"],
+                        'postSet' => ['value' => "jsonb_set(value, '{online}', '$online')"],
                         'where'   => ['privilege = ?'],
                         'data'    => ['admin_email_server']
                     ]);
@@ -159,10 +193,10 @@ class EmailController
                 $encryptKey = CoreConfigModel::getEncryptKey();
                 $options = empty($args['options']) ? '' : serialize($args['options']);
                 $command = "php src/app/email/scripts/sendEmail.php ";
-                $command .= "{$customId} {$id} {$args['userId']} '{$encryptKey}' '{$options}' > /dev/null &";
+                $command .= "$customId $id {$args['userId']} '$encryptKey' '$options' > /dev/null &";
                 exec($command);
             }
-            if (!empty($isSent)) {
+            if (!empty($isSent['success'])) {
                 $info = _EMAIL_ADDED;
 
                 if (!empty($configuration['useSMTPAuth'])) {
@@ -758,238 +792,6 @@ class EmailController
         }
 
         return $response->withJson(['resource' => $document, 'attachments' => $attachments, 'notes' => $notes]);
-    }
-
-    /**
-     * @param array $args
-     * @return array|string[]
-     * @throws \PHPMailer\PHPMailer\Exception
-     * @throws Exception
-     */
-    public static function sendEmail(array $args): array
-    {
-        ValidatorModel::notEmpty($args, ['emailId', 'userId']);
-        ValidatorModel::intVal($args, ['emailId', 'userId']);
-
-        $email = EmailModel::getById(['id' => $args['emailId']]);
-        $email['sender'] = json_decode($email['sender'], true);
-        $email['recipients'] = array_unique(json_decode($email['recipients']));
-        $email['cc'] = array_unique(json_decode($email['cc']));
-        $email['cci'] = array_unique(json_decode($email['cci']));
-
-        $hierarchyMail = ['cci' => ['recipients', 'cc'], 'cc' => ['recipients']];
-        foreach ($hierarchyMail as $lowEmail => $ahighEmail) {
-            foreach ($ahighEmail as $highEmail) {
-                foreach ($email[$lowEmail] as $currentKey => $currentEmail) {
-                    if (in_array($currentEmail, $email[$highEmail])) {
-                        unset($email[$lowEmail][$currentKey]);
-                    }
-                }
-            }
-        }
-
-        $configuration = ConfigurationModel::getByPrivilege([
-            'privilege' => 'admin_email_server',
-            'select'    => ['value']
-        ]);
-        $configuration = json_decode($configuration['value'], true);
-        if (empty($configuration)) {
-            return ['errors' => 'Configuration is missing'];
-        }
-
-        $user = UserModel::getById(['id' => $args['userId'], 'select' => ['firstname', 'lastname', 'user_id']]);
-
-        $phpmailer = new PHPMailer();
-
-        $emailFrom = !empty($email['sender']['email']) ? $email['sender']['email'] : $configuration['from'];
-        if (empty($email['sender']['entityId'])) {
-            // Usefull for old sendmail server which doesn't support accent encoding
-            $setFrom = TextFormatModel::normalize(['string' => "{$user['firstname']} {$user['lastname']}"]);
-            $phpmailer->setFrom($emailFrom, ucwords($setFrom));
-        } else {
-            $entity = EntityModel::getById(['id' => $email['sender']['entityId'], 'select' => ['short_label']]);
-            // Usefull for old sendmail server which doesn't support accent encoding
-            $setFrom = TextFormatModel::normalize(['string' => $entity['short_label']]);
-            $phpmailer->setFrom($emailFrom, ucwords($setFrom));
-        }
-
-        if (in_array($configuration['type'], ['smtp', 'mail'])) {
-            if ($configuration['type'] == 'smtp') {
-                $phpmailer->isSMTP();
-            } elseif ($configuration['type'] == 'mail') {
-                $phpmailer->isMail();
-            }
-
-            $hostname = EmailController::getHostname();
-            if (!empty($hostname)) {
-                $phpmailer->Hostname = $hostname;
-            }
-
-            $phpmailer->Host = $configuration['host'];
-            $phpmailer->Port = $configuration['port'];
-            $phpmailer->SMTPAutoTLS = false;
-            if (!empty($configuration['secure'])) {
-                $phpmailer->SMTPSecure = $configuration['secure'];
-            }
-            $phpmailer->SMTPAuth = $configuration['auth'];
-            if ($configuration['auth']) {
-                $phpmailer->Username = $configuration['user'];
-                if (!empty($configuration['password'])) {
-                    $phpmailer->Password = PasswordController::decrypt(['encryptedData' => $configuration['password']]);
-                }
-            }
-        } elseif ($configuration['type'] == 'sendmail') {
-            $phpmailer->isSendmail();
-        } elseif ($configuration['type'] == 'qmail') {
-            $phpmailer->isQmail();
-        }
-
-        $phpmailer->addReplyTo($email['sender']['replyTo']);
-        $phpmailer->CharSet = $configuration['charset'];
-
-        foreach ($email['recipients'] as $recipient) {
-            $phpmailer->addAddress($recipient);
-        }
-        foreach ($email['cc'] as $recipient) {
-            $phpmailer->addCC($recipient);
-        }
-        foreach ($email['cci'] as $recipient) {
-            $phpmailer->addBCC($recipient);
-        }
-
-        if ($email['is_html'] && !empty($email['body'])) {
-            $phpmailer->isHTML(true);
-
-            $dom = new DOMDocument();
-            $internalErrors = libxml_use_internal_errors(true);
-            $dom->loadHTML($email['body'], LIBXML_NOWARNING);
-            libxml_use_internal_errors($internalErrors);
-            $images = $dom->getElementsByTagName('img');
-
-            foreach ($images as $key => $image) {
-                $originalSrc = $image->getAttribute('src');
-                if (preg_match('/^data:image\/(\w+);base64,/', $originalSrc)) {
-                    $encodedImage = substr($originalSrc, strpos($originalSrc, ',') + 1);
-                    $imageFormat = substr($originalSrc, 11, strpos($originalSrc, ';') - 11);
-                    $phpmailer->addStringEmbeddedImage(
-                        base64_decode($encodedImage),
-                        "embeded{$key}",
-                        "embeded{$key}.{$imageFormat}"
-                    );
-                    $email['body'] = str_replace($originalSrc, "cid:embeded{$key}", $email['body']);
-                }
-            }
-        }
-
-        $phpmailer->Subject = $email['object'];
-        $phpmailer->Body = $email['body'];
-        if (empty($email['body'])) {
-            $phpmailer->AllowEmpty = true;
-        }
-
-        //zip M2M
-        if ($email['message_exchange_id']) {
-            $messageExchange = MessageExchangeModel::getMessageByIdentifier([
-                'messageId' => $email['message_exchange_id'],
-                'select'    => ['docserver_id', 'path', 'filename', 'fingerprint', 'reference']
-            ]);
-            $docserver = DocserverModel::getByDocserverId(['docserverId' => $messageExchange['docserver_id']]);
-            $docserverType = DocserverTypeModel::getById(['id' => $docserver['docserver_type_id']]);
-
-            $pathDirectory = str_replace('#', DIRECTORY_SEPARATOR, $messageExchange['path']);
-            $filePath = $docserver['path_template'] . $pathDirectory . $messageExchange['filename'];
-            $fingerprint = StoreController::getFingerPrint([
-                'filePath' => $filePath,
-                'mode'     => $docserverType['fingerprint_mode'],
-            ]);
-
-            if ($fingerprint != $messageExchange['fingerprint']) {
-                $email['document'] = json_decode($email['document'], true);
-                return ['errors' => 'Pb with fingerprint of document. ResId master : ' . $email['document']['id']];
-            }
-
-            if (is_file($filePath)) {
-                $fileContent = file_get_contents($filePath);
-                if ($fileContent === false) {
-                    return ['errors' => 'Document not found on docserver'];
-                }
-
-                $title = TextFormatModel::formatFilename([
-                    'filename'  => $messageExchange['reference'],
-                    'maxLength' => 30
-                ]);
-
-                $phpmailer->addStringAttachment($fileContent, $title . '.zip');
-            }
-        } elseif (!empty($email['document'])) {
-            $email['document'] = json_decode($email['document'], true);
-            if ($email['document']['isLinked']) {
-                $encodedDocument = ResController::getEncodedDocument([
-                    'resId'    => $email['document']['id'],
-                    'original' => $email['document']['original']
-                ]);
-                if (empty($encodedDocument['errors'])) {
-                    $phpmailer->addStringAttachment(
-                        base64_decode($encodedDocument['encodedDocument']),
-                        $encodedDocument['fileName']
-                    );
-                }
-            }
-            if (!empty($email['document']['attachments'])) {
-                foreach ($email['document']['attachments'] as $attachment) {
-                    $encodedDocument = AttachmentController::getEncodedDocument([
-                        'id'       => $attachment['id'],
-                        'original' => $attachment['original']
-                    ]);
-                    if (empty($encodedDocument['errors'])) {
-                        $phpmailer->addStringAttachment(
-                            base64_decode($encodedDocument['encodedDocument']),
-                            $encodedDocument['fileName']
-                        );
-                    }
-                }
-            }
-            if (!empty($email['document']['notes'])) {
-                $encodedDocument = NoteController::getEncodedPdfByIds(['ids' => $email['document']['notes']]);
-                if (empty($encodedDocument['errors'])) {
-                    $phpmailer->addStringAttachment(
-                        base64_decode($encodedDocument['encodedDocument']),
-                        'notes.pdf'
-                    );
-                }
-            }
-        }
-
-        $phpmailer->Timeout = 30;
-        $phpmailer->SMTPDebug = 1;
-        $phpmailer->Debugoutput = function ($str) {
-            if (str_contains($str, 'SMTP ERROR')) {
-                HistoryController::add([
-                    'tableName' => 'emails',
-                    'recordId'  => 'email',
-                    'eventType' => 'ERROR',
-                    'eventId'   => 'sendEmail',
-                    'info'      => $str
-                ]);
-            }
-        };
-
-        $isSent = $phpmailer->send();
-        if (!$isSent) {
-            $history = HistoryModel::get([
-                'select'  => ['info'],
-                'where'   => ['user_id = ?', 'event_id = ?', 'event_type = ?'],
-                'data'    => [$args['userId'], 'sendEmail', 'ERROR'],
-                'orderBy' => ['event_date DESC'],
-                'limit'   => 1
-            ]);
-
-            $errors = !empty($history[0]['info']) ? $history[0]['info'] : $phpmailer->ErrorInfo;
-
-            return ['errors' => $errors];
-        }
-
-        return ['success' => 'success'];
     }
 
     /**
