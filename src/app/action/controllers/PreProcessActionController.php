@@ -1236,6 +1236,7 @@ class PreProcessActionController
                         }
 
                         $attachment['type'] = 'attachment';
+                        $attachment['integrations'] = ["inShipping" => true];
                         $resources[] = $attachment;
                         unset($aAttachments[$key]);
                     }

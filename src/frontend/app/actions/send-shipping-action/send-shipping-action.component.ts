@@ -234,7 +234,7 @@ export class SendShippingActionComponent implements OnInit {
 
         // Calculate total documents in attachList object
         let totalAttachments = 0;
-
+        //debugger;
         if (this.attachList) {
             // For each resIdMaster
             Object.keys(this.attachList).forEach(resIdMaster => {
@@ -260,7 +260,7 @@ export class SendShippingActionComponent implements OnInit {
                             }
                         }
                     )
-                    totalAttachments += inShippingDocs.length;
+                    totalAttachments = totalAttachments + inShippingDocs.length;
                 });
             });
         }
