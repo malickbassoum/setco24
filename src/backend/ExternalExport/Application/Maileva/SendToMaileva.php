@@ -62,6 +62,15 @@ class SendToMaileva
         $array['errors'][] = $message;
     }
 
+    private function deleteSending(string $sendingId, array &$array): void
+    {
+        try {
+            $this->mailevaApiService->deleteSending($sendingId);
+        } catch (Exception $e) {
+            $this->logWarning($array, $e->getMessage(), $e->getTrace());
+        }
+    }
+
     /**
      * Processes and sends documents via the Maileva API based on the given action, template, and data.
      * Handles the creation of sending records, document uploads, recipient assignments, and shipping options.
@@ -203,11 +212,7 @@ class SendToMaileva
                         _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_,
                         ['envelopeName' => $envelopeName]
                     );
-                    try {
-                        $this->mailevaApiService->deleteSending($sendingId);
-                    } catch (Exception $e) {
-                        $this->logWarning($return, $e->getMessage(), $e->getTrace());
-                    }
+                    $this->deleteSending($sendingId, $return);
                     continue;
                 }
 
@@ -253,6 +258,7 @@ class SendToMaileva
                     $this->mailevaApiService->send($sendingId);
                 } catch (Exception $e) {
                     $this->logWarning($return, $e->getMessage(), $e->getTrace());
+                    $this->deleteSending($sendingId, $return);
                     unset($return['setDocuments'][$sendingId]);
                     continue;
                 }

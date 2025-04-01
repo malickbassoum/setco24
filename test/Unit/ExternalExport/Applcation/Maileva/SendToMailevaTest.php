@@ -25,6 +25,7 @@ use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPrepa
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\MainResource\Domain\Integration;
@@ -164,6 +165,13 @@ class SendToMailevaTest extends TestCase
         $this->sendToMaileva->send(1, 1, [100]);
     }
 
+    public function testCannotSendToMailevaWithoutAuthTokenFromMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldFetchAuthToken = false;
+        $this->expectExceptionObject(new MailevaCouldNotGetAuthTokenProblem('Api error test', 400));
+        $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+    }
+
     public function testReturnPotentialErrorsWhenPreparingDocuments(): void
     {
         $this->resourceContactsRepositoryMock->resourceContacts[] = (new ResourceContact())
@@ -252,6 +260,76 @@ class SendToMailevaTest extends TestCase
         //Because there's only one document here
         $this->assertIsString($result['errors'][1]);
         $this->assertEquals(_NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_, $result['errors'][1]);
+    }
 
+    public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingARecipientToMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldSetRecipient = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ . " : Api error test",
+            $result['errors'][0]
+        );
+    }
+
+    public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingOptionsToMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldSetOptions = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            _MAILEVA_API_UNABLE_TO_SET_OPTIONS_. " : Api error test",
+            $result['errors'][0]
+        );
+    }
+
+    public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSendingToMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldSend = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_. " : Api error test",
+            $result['errors'][0]
+        );
+    }
+
+    public function testCannotDeleteSendingFromMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldSetDocument = false;
+        $this->mailevaApiServiceFake->couldDeleteSending = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertIsArray($result['errors']);
+        $this->assertContains(
+            _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ . " : Api error test",
+            $result['errors']
+        );
+        $this->assertContains(
+            _MAILEVA_API_UNABLE_TO_DELETE_SENDING_. " : Api error test",
+            $result['errors']
+        );
     }
 }
