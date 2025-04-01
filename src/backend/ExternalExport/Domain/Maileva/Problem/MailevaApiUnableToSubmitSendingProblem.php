@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Maileva Api Unable To Submit Problem class
+ * @brief Maileva Api Unable To Submit Sending Problem class
  * @author dev@maarch.org
  */
 

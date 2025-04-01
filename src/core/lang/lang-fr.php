@@ -556,6 +556,8 @@ const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = "L'adresse de l'entité p
 suffisamment renseignée";
 const _MAILEVA_API_COULD_NOT_CREATE_SENDING_ = 'Impossible de créer un envoi Maileva';
 const _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ = 'Impossible de créer un document Maileva';
+const _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_ = "Aucun document n'a été transmis à Maileva";
 const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = "Impossible d'ajouter un destinataire Maileva";
 const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Impossible d'ajouter une ou plusieurs options à un envoi Maileva";
 const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Impossible de soumettre l'envoi Maileva";
+const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Impossible de supprimer l'envoi Maileva";

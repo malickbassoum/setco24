@@ -91,7 +91,7 @@ class SendToMailevaTest extends TestCase
             $this->mailevaTemplateRepositoryMock,
             $mailevaDocumentToSendPreparation,
             $this->mailevaApiServiceFake,
-            new ContactServiceMock(),
+            $this->contactServiceMock,
             $this->externalExportServiceSpy,
             new CurrentUserInformationsMock(),
             new ShippingRepositoryMock()
@@ -113,31 +113,7 @@ class SendToMailevaTest extends TestCase
             ->setAccount(['id' => 'account-id'])
             ->setSubscriptions([])
             ->setTokenMinLat(new DateTimeImmutable());
-    }
 
-    public function testCannotSendToMailevaWithoutTheConfiguration(): void
-    {
-        $this->configurationRepositoryMock->doesExist = false;
-        $this->expectExceptionObject(new MailevaConfigNotFoundProblem());
-        $this->sendToMaileva->send(1, 1, [100]);
-    }
-
-    public function testCannotSendToMailevaWithoutAnEnabledConfiguration(): void
-    {
-        $this->configurationRepositoryMock->configurationValue['enabled'] = false;
-        $this->expectExceptionObject(new MailevaIsDisabledProblem());
-        $this->sendToMaileva->send(1, 1, [100]);
-    }
-
-    public function testCannotSendToMailevaWithoutMailevaTemplateConfiguration(): void
-    {
-        $this->mailevaTemplateRepositoryMock->doesTemplateExist = false;
-        $this->expectExceptionObject(new MailevaTemplateNotFoundProblem());
-        $this->sendToMaileva->send(1, 1, [100]);
-    }
-
-    public function testReturnPotentialErrorsWhenPreparingDocuments(): void
-    {
         $this->mainResourceRepositoryMock->mainResource = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
@@ -163,11 +139,38 @@ class SendToMailevaTest extends TestCase
                     ->setAddressCountry('France')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
-                ->setType(ResourceContactType::CONTACT),
-            (new ResourceContact())
-                ->setId(2)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
-                ->setItem((new Contact())
+                ->setType(ResourceContactType::CONTACT)
+        ];
+    }
+
+    public function testCannotSendToMailevaWithoutTheConfiguration(): void
+    {
+        $this->configurationRepositoryMock->doesExist = false;
+        $this->expectExceptionObject(new MailevaConfigNotFoundProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testCannotSendToMailevaWithoutAnEnabledConfiguration(): void
+    {
+        $this->configurationRepositoryMock->configurationValue['enabled'] = false;
+        $this->expectExceptionObject(new MailevaIsDisabledProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testCannotSendToMailevaWithoutMailevaTemplateConfiguration(): void
+    {
+        $this->mailevaTemplateRepositoryMock->doesTemplateExist = false;
+        $this->expectExceptionObject(new MailevaTemplateNotFoundProblem());
+        $this->sendToMaileva->send(1, 1, [100]);
+    }
+
+    public function testReturnPotentialErrorsWhenPreparingDocuments(): void
+    {
+        $this->resourceContactsRepositoryMock->resourceContacts[] = (new ResourceContact())
+            ->setId(2)
+            ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+            ->setItem(
+                (new Contact())
                     ->setId(2)
                     ->setCompany('Maarch')
                     ->setCivility(1)
@@ -178,10 +181,9 @@ class SendToMailevaTest extends TestCase
                     ->setAddressStreet('Boulevard de Maarch')
                     ->setAddressPostcode('75000')
                     ->setAddressTown('Paris')
-                )
-                ->setMode(ResourceContactMode::RECIPIENT)
-                ->setType(ResourceContactType::CONTACT)
-        ];
+            )
+            ->setMode(ResourceContactMode::RECIPIENT)
+            ->setType(ResourceContactType::CONTACT);
 
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 
@@ -194,5 +196,62 @@ class SendToMailevaTest extends TestCase
             "MainResource MAARCH/2025/D/10 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
             $result['errors'][0]
         );
+    }
+
+    public function testSendToMailevaEvenAnErrorWhenSenderAddressIsNotValid(): void
+    {
+        $this->contactServiceMock->afnorByCurrentUserPrimaryEntity[2] = '';
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            "The Sender primary entity address is not filled enough. It won’t be added to all sendings.",
+            $result['errors'][0]
+        );
+    }
+
+    public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenMailevaSendingCreation(): void
+    {
+        $this->mailevaApiServiceFake->couldCreatSending = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            _MAILEVA_API_COULD_NOT_CREATE_SENDING_ . " : Api error test",
+            $result['errors'][0]
+        );
+    }
+
+    public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingADocumentToMaileva(): void
+    {
+        $this->mailevaApiServiceFake->couldSetDocument = false;
+
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(2, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $this->assertEquals(
+            _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ . " : Api error test",
+            $result['errors'][0]
+        );
+
+        //Also test if no document were transmitted
+        //Because there's only one document here
+        $this->assertIsString($result['errors'][1]);
+        $this->assertEquals(_NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_, $result['errors'][1]);
+
     }
 }

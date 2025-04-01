@@ -56,6 +56,12 @@ class SendToMaileva
     ) {
     }
 
+    private function logWarning(array &$array, string $message, array $context = []): void
+    {
+        $this->logger->warning($message, $context);
+        $array['errors'][] = $message;
+    }
+
     /**
      * Processes and sends documents via the Maileva API based on the given action, template, and data.
      * Handles the creation of sending records, document uploads, recipient assignments, and shipping options.
@@ -131,13 +137,12 @@ class SendToMaileva
 
         $senderAddress = $this->contactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
         // Checking the validity of $senderAddress
-        $isSenderAddressValid = isset($senderAddress[1], $senderAddress[2], $senderAddress[6]) &&
-            preg_match("/^\d{5}\s/", $senderAddress[6]);
+        $isSenderAddressValid = !(empty($senderAddress[1]) || empty($senderAddress[2]) || empty($senderAddress[6]) ||
+            !preg_match("/^\d{5}\s/", $senderAddress[6]));
 
         if (!$isSenderAddressValid) {
             $info = 'The Sender primary entity address is not filled enough. It won’t be added to all sendings.';
-            $this->logger->warning($info);
-            $return['errors'][] = $info;
+            $this->logWarning($return, $info);
             $senderAddress = null;
         }
 
@@ -166,7 +171,7 @@ class SendToMaileva
 
                     $sendingId = $this->mailevaApiService->createSending($body);
                 } catch (Exception $e) {
-                    $return['errors'][] = $e->getMessage();
+                    $this->logWarning($return, $e->getMessage(), $e->getTrace());
                     continue;
                 }
 
@@ -187,9 +192,23 @@ class SendToMaileva
 
                         $return['setDocuments'][$sendingId]['resources'][] = $resource;
                     } catch (Exception $e) {
-                        $return['errors'][] = $e->getMessage();
+                        $this->logWarning($return, $e->getMessage(), $e->getTrace());
                         continue;
                     }
+                }
+
+                if (empty($return['setDocuments'][$sendingId]['resources'] ?? [])) {
+                    $this->logWarning(
+                        $return,
+                        _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_,
+                        ['envelopeName' => $envelopeName]
+                    );
+                    try {
+                        $this->mailevaApiService->deleteSending($sendingId);
+                    } catch (Exception $e) {
+                        $this->logWarning($return, $e->getMessage(), $e->getTrace());
+                    }
+                    continue;
                 }
 
                 try {
@@ -233,42 +252,44 @@ class SendToMaileva
                     //Send to Maileva
                     $this->mailevaApiService->send($sendingId);
                 } catch (Exception $e) {
-                    $return['errors'][] = $e->getMessage();
+                    $this->logWarning($return, $e->getMessage(), $e->getTrace());
                     unset($return['setDocuments'][$sendingId]);
                     continue;
                 }
             }
         }
 
-        foreach ($return['setDocuments'] as $sendingId => $info) {
-            foreach ($info['resources'] as $resource) {
-                //Update the associative document with the sendingId
-                $this->externalExportService->updateExternalField(
-                    'mailevaSendingId',
-                    $sendingId,
-                    $resource
-                );
+        if (!empty($return['setDocuments'] ?? null)) {
+            foreach ($return['setDocuments'] as $sendingId => $info) {
+                foreach ($info['resources'] as $resource) {
+                    //Update the associative document with the sendingId
+                    $this->externalExportService->updateExternalField(
+                        'mailevaSendingId',
+                        $sendingId,
+                        $resource
+                    );
 
-                //Create Shipping record in db
-                $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
-                    $resource->getDestination() : $resource->getDestinationFromMainResource();
+                    //Create Shipping record in db
+                    $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
+                        $resource->getDestination() : $resource->getDestinationFromMainResource();
 
-                $shipping = (new Shipping())
-                    ->setUser($this->currentUser->getCurrentUser())
-                    ->setSendingId($sendingId)
-                    ->setResource($resource)
-                    ->setOptions($template->getOptions())
-                    ->setFee(0) // TODO : Calculate the shipping fee
-                    ->setRecipientEntity($theProcessingEntityOfMainDocument)
-                    ->setAccountId($template->getAccount()['id'])
-                    ->setRecipients(
-                        array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])
-                    )
-                    ->setActionId($actionId);
-                $this->shippingRepository->create($shipping);
+                    $shipping = (new Shipping())
+                        ->setUser($this->currentUser->getCurrentUser())
+                        ->setSendingId($sendingId)
+                        ->setResource($resource)
+                        ->setOptions($template->getOptions())
+                        ->setFee(0) // TODO : Calculate the shipping fee
+                        ->setRecipientEntity($theProcessingEntityOfMainDocument)
+                        ->setAccountId($template->getAccount()['id'])
+                        ->setRecipients(
+                            array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])
+                        )
+                        ->setActionId($actionId);
+                    $this->shippingRepository->create($shipping);
+                }
             }
+            unset($return['setDocuments']);
         }
-        unset($return['setDocuments']);
 
         return $return;
     }

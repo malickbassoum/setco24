@@ -20,6 +20,17 @@ use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 class ContactServiceMock implements ContactServiceInterface
 {
+    public array $afnorByCurrentUserPrimaryEntity = [
+        'Afnor',
+        'Pôle Jeunesse et Sport',
+        'Sport du Adapté',
+        'Hôtel de Ville',
+        'Place de la liberté',
+        '',
+        '75000 Paris',
+        'France',
+    ];
+
     public function getAfnor(ContactInterface $contact): array
     {
         return [
@@ -40,15 +51,6 @@ class ContactServiceMock implements ContactServiceInterface
      */
     public function getAfnorByCurrentUserPrimaryEntity(CurrentUserInterface $currentUser): array
     {
-        return [
-            'Afnor',
-            'Pôle Jeunesse et Sport',
-            'Sport du Adapté',
-            'Hôtel de Ville',
-            'Place de la liberté',
-            '',
-            '75000 Paris',
-            'France',
-        ];
+        return $this->afnorByCurrentUserPrimaryEntity;
     }
 }

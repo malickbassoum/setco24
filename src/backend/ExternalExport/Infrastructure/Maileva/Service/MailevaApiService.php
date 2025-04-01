@@ -21,6 +21,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRe
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToSubmitSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 use Psr\Log\LoggerInterface;
@@ -258,10 +259,50 @@ class MailevaApiService implements MailevaApiServiceInterface
 
         if ($curlResponse['code'] != 200) {
             $this->logger->error(
-                'Maileva submit failed',
+                'Maileva submit sending failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
             throw new MailevaApiUnableToSubmitSendingProblem($curlResponse['errors'], $curlResponse['code']);
+        }
+    }
+
+    /**
+     * Can delete a sending. Only sendings in draft status can be deleted.
+     *
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws MailevaApiUnableToDeleteSendingProblem
+     * @throws Exception
+     */
+    public function deleteSending(string $sendingId): void
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $curlResponse = CurlModel::exec([
+            'url' => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId",
+            'bearerAuth' => ['token' => $this->token],
+            'headers' => ['Content-Type: application/json'],
+            'method' => 'DELETE',
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $errors = $curlResponse['errors'] ?? '';
+            if ($curlResponse['code'] == 400) {
+                foreach ($curlResponse['response']['errors'] as $error) {
+                    $errors = "$errors. {$error['code']} : {$error['message']}.";
+                }
+            }
+
+            $this->logger->error(
+                'Maileva delete sending failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiUnableToDeleteSendingProblem(
+                $sendingId,
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
         }
     }
 }

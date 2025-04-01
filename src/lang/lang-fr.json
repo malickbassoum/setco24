@@ -2946,5 +2946,6 @@
     "mailevaApiCouldNotCreateDocumentProblem": "Impossible de créer un document Maileva",
     "mailevaApiCouldNotAddRecipientProblem": "Impossible d'ajouter un destinataire Maileva",
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
-    "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva"
+    "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
+    "mailevaApiUnableToDeleteSending": "Impossible de supprimer l'envoi Maileva"
 }

@@ -29,4 +29,6 @@ interface MailevaApiServiceInterface
     public function setSendingOptions(string $sendingId, array $options): void;
 
     public function send(string $sendingId): void;
+
+    public function deleteSending(string $sendingId): void;
 }

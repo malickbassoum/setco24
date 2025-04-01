@@ -20,6 +20,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRe
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToSubmitSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 
@@ -33,6 +34,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public bool $couldSetRecipient = true;
     public bool $couldSetOptions = true;
     public bool $couldSend = true;
+    public bool $couldDeleteSending = true;
 
     public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void
     {
@@ -123,6 +125,16 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     {
         if (!$this->couldSend) {
             throw new MailevaApiUnableToSubmitSendingProblem('Api error test', 400);
+        }
+    }
+
+    /**
+     * Can delete a sending. Only sendings in draft status can be deleted.
+     */
+    public function deleteSending(string $sendingId): void
+    {
+        if (!$this->couldDeleteSending) {
+            throw new MailevaApiUnableToDeleteSendingProblem($sendingId, 'Api error test', 400);
         }
     }
 }
