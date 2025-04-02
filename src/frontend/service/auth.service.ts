@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { LocalStorageService } from './local-storage.service';
 import { NotificationService } from './notification/notification.service';
 import { HeaderService } from './header.service';
-import { Observable, of, Subject, Subscription, timer } from 'rxjs';
-import { catchError, switchMap, tap } from 'rxjs/operators';
+import { from, Observable, of, Subject, Subscription, timer } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { PrivilegeService } from './privileges.service';
 import { AlertComponent } from '@plugins/modal/alert.component';
 import { FunctionsService } from './functions.service';
@@ -223,8 +223,8 @@ export class AuthService {
 
     getCurrentUserInfo(): Observable<any> {
         return this.http.get('../rest/currentUser/profile').pipe(
-            tap((data: any) => {
-                this.headerService.user = {
+            switchMap((data: any) => {
+                const baseUser = {
                     mode: data.mode,
                     id: data.id,
                     status: data.status,
@@ -235,14 +235,19 @@ export class AuthService {
                     entities: data.entities,
                     groups: data.groups,
                     preferences: data.preferences,
-                    privileges:
-                        data.privileges[0] === 'ALL_PRIVILEGES'
-                            ? this.privilegeService.getAllPrivileges(!data.lockAdvancedPrivileges, this.authMode)
-                            : data.privileges,
                     featureTour: data.featureTour,
                     externalId: data.external_id,
+                    nbResourcesFollowed: data.nbFollowedResources,
                 };
-                this.headerService.nbResourcesFollowed = data.nbFollowedResources;
+
+                return data.privileges[0] === 'ALL_PRIVILEGES'
+                    ? from(this.privilegeService.getAllPrivileges(!data.lockAdvancedPrivileges, this.authMode, data.groups)).pipe(
+                        map(privileges => ({ ...baseUser, privileges }))
+                    )
+                    : of({ ...baseUser, privileges: data.privileges });
+            }),
+            tap(user => {
+                this.headerService.user = user;
                 this.privilegeService.resfreshUserShortcuts();
             })
         );
