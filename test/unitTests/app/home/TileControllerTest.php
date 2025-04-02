@@ -1,18 +1,18 @@
 <?php
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-
-*
-* @brief   TileControllerTest
-*
-* @author  dev <dev@maarch.org>
-* @ingroup core
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ * @brief   TileControllerTest
+ *
+ * @author  dev <dev@maarch.org>
+ * @ingroup core
+ */
 
 namespace MaarchCourrier\Tests\app\home;
 
+use Exception;
 use Home\controllers\TileController;
 use MaarchCourrier\Tests\CourrierTestCase;
 use SrcCore\http\Response;
@@ -21,18 +21,21 @@ use User\models\UserModel;
 
 class TileControllerTest extends CourrierTestCase
 {
-    private static $basket = null;
-    private static $folder = null;
-    private static $shortcut = null;
-    private static $followedMail = null;
-    private static $myLastResources = null;
-    private static $externalSignatoryBook = null;
+    private static ?int $basket = null;
+    private static ?int $folder = null;
+    private static ?int $shortcut = null;
+    private static ?int $followedMail = null;
+    private static ?int $myLastResources = null;
+    private static ?int $externalSignatoryBook = null;
 
+    /**
+     * @throws Exception
+     */
     public function testCreate()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         DatabaseModel::delete([
             'table' => 'tiles',
@@ -45,45 +48,45 @@ class TileControllerTest extends CourrierTestCase
         // Basket Error
         $args = [
             'parameters' => ['basketId' => 1, 'groupId' => 2],
-            'color'     => '#90caf9',
-            'position'  => 0,
-            'type'      => 'basket',
-            'view'      => 'list',
+            'color'      => '#90caf9',
+            'position'   => 0,
+            'type'       => 'basket',
+            'view'       => 'list',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Basket is not linked to this group', $responseBody->errors);
-    
+
         // Basket Error
         $args = [
             'parameters' => ['basketId' => 1, 'groupId' => 1],
-            'color'     => '#90caf9',
-            'position'  => 0,
-            'type'      => 'basket',
-            'view'      => 'list',
+            'color'      => '#90caf9',
+            'position'   => 0,
+            'type'       => 'basket',
+            'view'       => 'list',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
-        
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
         $this->assertSame('User is not linked to this group', $responseBody->errors);
 
         // Basket
         $args = [
             'parameters' => ['basketId' => 4, 'groupId' => 4],
-            'color'     => '#90caf9',
-            'position'  => 0,
-            'type'      => 'basket',
-            'view'      => 'list',
+            'color'      => '#90caf9',
+            'position'   => 0,
+            'type'       => 'basket',
+            'view'       => 'list',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
-        
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
         self::$basket = $responseBody->id;
@@ -91,16 +94,16 @@ class TileControllerTest extends CourrierTestCase
         // Folder
         $args = [
             'parameters' => ['folderId' => 5],
-            'color'     => '#e6ee9c',
-            'position'  => 1,
-            'type'      => 'folder',
-            'view'      => 'summary',
+            'color'      => '#e6ee9c',
+            'position'   => 1,
+            'type'       => 'folder',
+            'view'       => 'summary',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
-        
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
         self::$folder = $responseBody->id;
@@ -108,15 +111,15 @@ class TileControllerTest extends CourrierTestCase
         // Shortcut
         $args = [
             'parameters' => ['privilegeId' => 'adv_search_mlb'],
-            'color'     => '#90caf9',
-            'position'  => 2,
-            'type'      => 'shortcut',
-            'view'      => 'summary',
+            'color'      => '#90caf9',
+            'position'   => 2,
+            'type'       => 'shortcut',
+            'view'       => 'summary',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
@@ -125,16 +128,16 @@ class TileControllerTest extends CourrierTestCase
         // FollowedMail
         $args = [
             'parameters' => ['chartType' => 'vertical-bar', 'chartMode' => 'status'],
-            'color'     => '#a5d6a7',
-            'position'  => 3,
-            'type'      => 'followedMail',
-            'view'      => 'chart',
+            'color'      => '#a5d6a7',
+            'position'   => 3,
+            'type'       => 'followedMail',
+            'view'       => 'chart',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
-        
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
         self::$followedMail = $responseBody->id;
@@ -142,15 +145,15 @@ class TileControllerTest extends CourrierTestCase
         // Last Resources
         $args = [
             'parameters' => ['chartType' => 'pie', 'chartMode' => 'destination'],
-            'color'     => '#ce93d8',
-            'position'  => 4,
-            'type'      => 'myLastResources',
-            'view'      => 'chart',
+            'color'      => '#ce93d8',
+            'position'   => 4,
+            'type'       => 'myLastResources',
+            'view'       => 'chart',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
@@ -158,37 +161,40 @@ class TileControllerTest extends CourrierTestCase
 
         // External signatory book
         $args = [
-            'color'     => '#90caf9',
-            'position'  => 5,
-            'type'      => 'externalSignatoryBook',
-            'view'      => 'list',
+            'color'    => '#90caf9',
+            'position' => 5,
+            'type'     => 'externalSignatoryBook',
+            'view'     => 'list',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $tileController->create($fullRequest, new Response());
-        $responseBody = json_decode((string) $response->getBody());
+        $response = $tileController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->id);
         $this->assertIsInt($responseBody->id);
         self::$externalSignatoryBook = $responseBody->id;
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGet()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $tileController = new TileController();
 
         //  READ
         $request = $this->createRequest('GET');
 
-        $response     = $tileController->get($request, new Response());
+        $response = $tileController->get($request, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -206,15 +212,18 @@ class TileControllerTest extends CourrierTestCase
         }
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetById()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $tileController = new TileController();
 
@@ -222,7 +231,7 @@ class TileControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         // Basket
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$basket]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$basket]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -238,7 +247,7 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame(4, $responseBody['tile']['parameters']['basketId']);
 
         // Folder
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$folder]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$folder]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -253,7 +262,7 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame(5, $responseBody['tile']['parameters']['folderId']);
 
         // Shortcut
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$shortcut]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$shortcut]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -268,7 +277,7 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame('adv_search_mlb', $responseBody['tile']['parameters']['privilegeId']);
 
         // FollowedMail
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$followedMail]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$followedMail]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -284,7 +293,7 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame('status', $responseBody['tile']['parameters']['chartMode']);
 
         // Last Resources
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$myLastResources]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$myLastResources]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -300,15 +309,18 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame('destination', $responseBody['tile']['parameters']['chartMode']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdatePosition()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $tileController = new TileController();
 
@@ -325,19 +337,22 @@ class TileControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $tileController->updatePositions($fullRequest, new Response());
+        $response = $tileController->updatePositions($fullRequest, new Response());
         $this->assertSame(204, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdate()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $tileController = new TileController();
 
@@ -353,7 +368,7 @@ class TileControllerTest extends CourrierTestCase
 
         // External signatory book
         $request = $this->createRequest('GET');
-        $response     = $tileController->getById($request, new Response(), ['id' => self::$externalSignatoryBook]);
+        $response = $tileController->getById($request, new Response(), ['id' => self::$externalSignatoryBook]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -367,21 +382,24 @@ class TileControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['tile']['parameters']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testDelete()
     {
         $GLOBALS['login'] = 'jjane';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
 
         $tileController = new TileController();
 
         $request = $this->createRequest('DELETE');
 
-        $response  = $tileController->delete($request, new Response(), ['id' => self::$externalSignatoryBook]);
+        $response = $tileController->delete($request, new Response(), ['id' => self::$externalSignatoryBook]);
         $this->assertSame(204, $response->getStatusCode());
 
         $response = $tileController->getById($request, new Response(), ['id' => self::$externalSignatoryBook]);
@@ -390,7 +408,7 @@ class TileControllerTest extends CourrierTestCase
         $this->assertSame('Tile out of perimeter', $responseBody['errors']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo         = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
-        $GLOBALS['id']    = $userInfo['id'];
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
     }
 }
