@@ -874,7 +874,7 @@ class ListInstanceControllerTest extends CourrierTestCase
      * @param bool $positionsForAttachment Whether to initialize positions for attachment or not.
      * @throws Exception
      */
-    private function initializeVisaCircuit($positionsForAttachment = false): void
+    private function initializeVisaCircuit(bool $positionsForAttachment = false): void
     {
         $listinstanceController = new ListInstanceController();
 

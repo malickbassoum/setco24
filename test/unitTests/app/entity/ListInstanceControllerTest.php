@@ -21,7 +21,7 @@ use User\models\UserModel;
 
 class ListInstanceControllerTest extends CourrierTestCase
 {
-    private static $resourceId = null;
+    private static ?int $resourceId = null;
 
     private static bool $allowMultipleAvisAssignmentHaveToBeCreated = false;
 

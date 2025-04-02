@@ -45,6 +45,7 @@ class CreateAnnotatedVersionAndSynchroInSignatoryBookTest extends TestCase
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private CurrentUserInformationsMock $currentUserInformationsMock;
     private string $encodedContent = '';
+    private User $user;
 
     protected function setUp(): void
     {

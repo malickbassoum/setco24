@@ -130,6 +130,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
 
     /**
      * Can delete a sending. Only sendings in draft status can be deleted.
+     * @throws MailevaApiUnableToDeleteSendingProblem
      */
     public function deleteSending(string $sendingId): void
     {

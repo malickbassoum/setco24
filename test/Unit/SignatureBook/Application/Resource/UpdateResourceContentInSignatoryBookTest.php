@@ -38,6 +38,7 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
     private ?MainResource $mainResource = null;
     private ?Attachment $attachment = null;
     private string $encodedContent = '';
+    private User $user;
 
     protected function setUp(): void
     {

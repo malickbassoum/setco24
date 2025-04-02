@@ -29,12 +29,12 @@ interface ResourceContactInterface
     public function setMainResource(MainResourceInterface $resource): self;
 
     /**
-     * TODO: Finish refacto when all interfaces : user, contact and entity.
+     * TODO: Finish refactor when all interfaces : user, contact and entity.
      */
     public function getItem(): ContactInterface|int;
 
     /**
-     * TODO: Finish refacto when all interfaces : user, contact and entity.
+     * TODO: Finish refactor when all interfaces : user, contact and entity.
      */
     public function setItem(ContactInterface|int $item): self;
 

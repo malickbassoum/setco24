@@ -91,8 +91,6 @@ class MailevaDocumentToSendPreparation
 
     /**
      * Formats a contact's AFNOR-compliant address as a string or returns an error array.
-     * @see MailevaAfnorAddressBuilder For full behavior logic
-     *
      * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
      * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment
      *  associated with the contact.
@@ -103,6 +101,8 @@ class MailevaDocumentToSendPreparation
      *
      * Logging:
      *  - Warnings are logged when the method determines that the contact's address is invalid for sending.
+     * @see MailevaAfnorAddressBuilder For full behavior logic
+     *
      */
     private function prepareAfnorAddressString(
         ContactInterface $contact,
@@ -204,7 +204,7 @@ class MailevaDocumentToSendPreparation
         }
 
         $documents[$envelopeName][$afnorAddress][] = [
-            'resource' => $mainResource,
+            'resource'    => $mainResource,
             'fileContent' => $fileContent
         ];
     }

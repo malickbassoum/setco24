@@ -170,7 +170,7 @@ class SendToMaileva
                             'sender_address_line_4' => $senderAddress[4] ?? null,
                             'sender_address_line_5' => $senderAddress[5] ?? null,
                             'sender_address_line_6' => $senderAddress[6] ?? null,
-                            'sender_country_code' => 'FR',
+                            'sender_country_code'   => 'FR',
                         ]);
                     }
                     if ($isRegisteredMail) {
@@ -186,7 +186,7 @@ class SendToMaileva
 
                 foreach ($documents as $document) {
                     try {
-                        //Send the document
+                        //Set document(s)
                         $resource = $document['resource'];
                         $resourceName = $resource instanceof MainResourceInterface
                             ? $resource->getSubject()

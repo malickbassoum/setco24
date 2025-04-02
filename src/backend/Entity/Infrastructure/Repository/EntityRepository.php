@@ -23,7 +23,7 @@ use MaarchCourrier\Entity\Domain\Entity;
 class EntityRepository implements EntityRepositoryInterface
 {
     /**
-     * @param  int  $id
+     * @param int $id
      * @return EntityInterface|null
      * @throws Exception
      */
@@ -46,7 +46,7 @@ class EntityRepository implements EntityRepositoryInterface
     }
 
     /**
-     * @param  string  $entityId
+     * @param string $entityId
      * @return EntityInterface|null
      * @throws Exception
      */

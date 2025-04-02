@@ -82,13 +82,13 @@ class MailevaAfnorAddressBuilderTest extends TestCase
     {
         $this->initContact();
         return [
-            'address without the company' => [
+            'address without the company'                          => [
                 'contact' => $this->contact->setCompany(null),
             ],
             'address without the civility, firstname and lastname' => [
                 'contact' => $this->contact->setCivility(null)->setFirstName(null)->setLastName(null),
             ],
-            'address without the postcode and town' => [
+            'address without the postcode and town'                => [
                 'contact' => $this->contact->setAddressPostcode(null)->setAddressTown(null),
             ]
         ];

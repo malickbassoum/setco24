@@ -93,10 +93,10 @@ class WebhookValidationTest extends TestCase
             ->setChrono('MAARCH/2024/1')
             ->setDocument($document);
 
-        $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+        $this->attachmentRepositoryMock->attachment = $this->makeAttachment();
     }
 
-    private function makeAttachment(Document $document): Attachment
+    private function makeAttachment(): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')

@@ -104,12 +104,14 @@ class MailevaDocumentToSendPreparationTest extends TestCase
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
-            ->setDocument((new Document())
-                ->setDocserverId('docserver-id')
-                ->setFileName('the-file.pdf')
-                ->setPath('file-path/')
-                ->setFileExtension('pdf')
-                ->setFingerprint('CONVERTED_FILE_FINGERPRINT'))
+            ->setDocument(
+                (new Document())
+                    ->setDocserverId('docserver-id')
+                    ->setFileName('the-file.pdf')
+                    ->setPath('file-path/')
+                    ->setFileExtension('pdf')
+                    ->setFingerprint('CONVERTED_FILE_FINGERPRINT')
+            )
             ->setIntegration((new Integration())->setInMailevaShipping(true));
         $this->retrieveMainResourceFileFactoryMock::$resourceFileMock = new ResourceFileMock();
         $this->retrieveMainResourceFileFactoryMock::$resourceFileMock->documentFingerprint = 'WRONG_FINGERPRINT';
@@ -139,35 +141,37 @@ class MailevaDocumentToSendPreparationTest extends TestCase
             (new ResourceContact())
                 ->setId(1)
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
-                ->setItem((new Contact())
-                    ->setId(1)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('John')
-                    ->setLastName('Doe')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
-                    ->setAddressCountry('France')
+                ->setItem(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
+                        ->setAddressCountry('France')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT),
             (new ResourceContact())
                 ->setId(2)
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
-                ->setItem((new Contact())
-                    ->setId(2)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('MyFirstName')
-                    ->setLastName('MyLastName')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
+                ->setItem(
+                    (new Contact())
+                        ->setId(2)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('MyFirstName')
+                        ->setLastName('MyLastName')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT)
@@ -190,7 +194,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testPrepareDocumentsWithValidMainResource(): void
     {
-        $recipentAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
+        $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
         $this->mainResourceRepositoryMock->mainResource = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2021/D/10')
@@ -216,10 +220,10 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $documentDetails = $result['documentByContactAfnor'][$documentKey];
 
         // Vérification des informations du destinataire
-        $this->assertArrayHasKey($recipentAfnorAddress, $documentDetails);
-        $this->assertCount(1, $documentDetails[$recipentAfnorAddress]);
+        $this->assertArrayHasKey($recipientAfnorAddress, $documentDetails);
+        $this->assertCount(1, $documentDetails[$recipientAfnorAddress]);
 
-        $documentResource = $documentDetails[$recipentAfnorAddress][0];
+        $documentResource = $documentDetails[$recipientAfnorAddress][0];
 
         // Vérification des détails de la ressource
         $this->assertArrayHasKey('resource', $documentResource);
@@ -289,17 +293,18 @@ class MailevaDocumentToSendPreparationTest extends TestCase
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
-                ->setRecipient((new Contact())
-                    ->setId(2)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('MyFirstName')
-                    ->setLastName('MyLastName')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
+                ->setRecipient(
+                    (new Contact())
+                        ->setId(2)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('MyFirstName')
+                        ->setLastName('MyLastName')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
                 )
                 ->setExternalId(['inShipping', true])
         ];
@@ -331,18 +336,20 @@ class MailevaDocumentToSendPreparationTest extends TestCase
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
-                ->setRecipient((new Contact())
-                    ->setId(1)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('John')
-                    ->setLastName('Doe')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
-                    ->setAddressCountry('France'))
+                ->setRecipient(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
+                        ->setAddressCountry('France')
+                )
                 ->setExternalId(['inShipping', true])
         ];
 
@@ -361,7 +368,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testPrepareDocumentsWithValidAttachment(): void
     {
-        $recipentAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
+        $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
         $this->mainResourceRepositoryMock->mainResource = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
@@ -372,18 +379,19 @@ class MailevaDocumentToSendPreparationTest extends TestCase
             (new ResourceContact())
                 ->setId(1)
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
-                ->setItem((new Contact())
-                    ->setId(1)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('John')
-                    ->setLastName('Doe')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
-                    ->setAddressCountry('France')
+                ->setItem(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
+                        ->setAddressCountry('France')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT)
@@ -395,18 +403,20 @@ class MailevaDocumentToSendPreparationTest extends TestCase
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
-                ->setRecipient((new Contact())
-                    ->setId(1)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('John')
-                    ->setLastName('Doe')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
-                    ->setAddressCountry('France'))
+                ->setRecipient(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
+                        ->setAddressCountry('France')
+                )
                 ->setExternalId(['inShipping', true])
                 ->setDocument(
                     (new Document())
@@ -439,11 +449,11 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $documentDetails = $result['documentByContactAfnor'][$documentKey];
 
         // Vérification des informations du destinataire
-        $this->assertArrayHasKey($recipentAfnorAddress, $documentDetails);
-        $this->assertCount(2, $documentDetails[$recipentAfnorAddress]);
+        $this->assertArrayHasKey($recipientAfnorAddress, $documentDetails);
+        $this->assertCount(2, $documentDetails[$recipientAfnorAddress]);
 
-        $MainResourceDocument = $documentDetails[$recipentAfnorAddress][0];
-        $AttachmentDocument = $documentDetails[$recipentAfnorAddress][1];
+        $MainResourceDocument = $documentDetails[$recipientAfnorAddress][0];
+        $AttachmentDocument = $documentDetails[$recipientAfnorAddress][1];
 
         // Vérification des détails de la ressource
         $this->assertArrayHasKey('resource', $MainResourceDocument);

@@ -16,8 +16,14 @@ namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
 
 use DateTimeImmutable;
 use MaarchCourrier\Contact\Domain\Contact;
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\Entity\Domain\Entity;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
@@ -47,6 +53,13 @@ use MaarchCourrier\Tests\Unit\MainResource\Mock\ResourceContactsRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Resource\Domain\Exceptions\ConvertedResultException;
+use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
+use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
+use Resource\Domain\Exceptions\ResourceHasNoFileException;
+use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 
 class SendToMailevaTest extends TestCase
 {
@@ -126,24 +139,43 @@ class SendToMailevaTest extends TestCase
             (new ResourceContact())
                 ->setId(1)
                 ->setMainResource($this->mainResourceRepositoryMock->mainResource)
-                ->setItem((new Contact())
-                    ->setId(1)
-                    ->setCompany('Maarch')
-                    ->setCivility(1)
-                    ->setFirstName('John')
-                    ->setLastName('Doe')
-                    ->setAddressAdditional1('Département R&D')
-                    ->setAddressNumber('12')
-                    ->setAddressStreet('Boulevard de Maarch')
-                    ->setAddressPostcode('75000')
-                    ->setAddressTown('Paris')
-                    ->setAddressCountry('France')
+                ->setItem(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setAddressAdditional1('Département R&D')
+                        ->setAddressNumber('12')
+                        ->setAddressStreet('Boulevard de Maarch')
+                        ->setAddressPostcode('75000')
+                        ->setAddressTown('Paris')
+                        ->setAddressCountry('France')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT)
         ];
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaConfigNotFoundProblem
+     */
     public function testCannotSendToMailevaWithoutTheConfiguration(): void
     {
         $this->configurationRepositoryMock->doesExist = false;
@@ -151,6 +183,24 @@ class SendToMailevaTest extends TestCase
         $this->sendToMaileva->send(1, 1, [100]);
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendToMailevaWithoutAnEnabledConfiguration(): void
     {
         $this->configurationRepositoryMock->configurationValue['enabled'] = false;
@@ -158,6 +208,24 @@ class SendToMailevaTest extends TestCase
         $this->sendToMaileva->send(1, 1, [100]);
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendToMailevaWithoutMailevaTemplateConfiguration(): void
     {
         $this->mailevaTemplateRepositoryMock->doesTemplateExist = false;
@@ -165,6 +233,24 @@ class SendToMailevaTest extends TestCase
         $this->sendToMaileva->send(1, 1, [100]);
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendToMailevaWithoutAuthTokenFromMaileva(): void
     {
         $this->mailevaApiServiceFake->couldFetchAuthToken = false;
@@ -172,6 +258,24 @@ class SendToMailevaTest extends TestCase
         $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testReturnPotentialErrorsWhenPreparingDocuments(): void
     {
         $this->resourceContactsRepositoryMock->resourceContacts[] = (new ResourceContact())
@@ -206,6 +310,24 @@ class SendToMailevaTest extends TestCase
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaConfigNotFoundProblem
+     */
     public function testSendToMailevaEvenAnErrorWhenSenderAddressIsNotValid(): void
     {
         $this->contactServiceMock->afnorByCurrentUserPrimaryEntity[2] = '';
@@ -223,6 +345,24 @@ class SendToMailevaTest extends TestCase
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenMailevaSendingCreation(): void
     {
         $this->mailevaApiServiceFake->couldCreatSending = false;
@@ -240,6 +380,24 @@ class SendToMailevaTest extends TestCase
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaConfigNotFoundProblem
+     */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingADocumentToMaileva(): void
     {
         $this->mailevaApiServiceFake->couldSetDocument = false;
@@ -262,6 +420,24 @@ class SendToMailevaTest extends TestCase
         $this->assertEquals(_NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_, $result['warnings'][1]);
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingARecipientToMaileva(): void
     {
         $this->mailevaApiServiceFake->couldSetRecipient = false;
@@ -279,6 +455,24 @@ class SendToMailevaTest extends TestCase
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaConfigNotFoundProblem
+     */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingOptionsToMaileva(): void
     {
         $this->mailevaApiServiceFake->couldSetOptions = false;
@@ -291,11 +485,29 @@ class SendToMailevaTest extends TestCase
         $this->assertIsArray($result['warnings']);
         $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
-            _MAILEVA_API_UNABLE_TO_SET_OPTIONS_. " : Api error test",
+            _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ . " : Api error test",
             $result['warnings'][0]
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSendingToMaileva(): void
     {
         $this->mailevaApiServiceFake->couldSend = false;
@@ -308,11 +520,29 @@ class SendToMailevaTest extends TestCase
         $this->assertIsArray($result['warnings']);
         $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
-            _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_. " : Api error test",
+            _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ . " : Api error test",
             $result['warnings'][0]
         );
     }
 
+    /**
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws MailevaConfigNotFoundProblem
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCannotDeleteSendingFromMaileva(): void
     {
         $this->mailevaApiServiceFake->couldSetDocument = false;
@@ -328,7 +558,7 @@ class SendToMailevaTest extends TestCase
             $result['warnings']
         );
         $this->assertContains(
-            _MAILEVA_API_UNABLE_TO_DELETE_SENDING_. " : Api error test",
+            _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ . " : Api error test",
             $result['warnings']
         );
     }

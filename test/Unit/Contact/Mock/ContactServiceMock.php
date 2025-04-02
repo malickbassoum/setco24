@@ -36,8 +36,10 @@ class ContactServiceMock implements ContactServiceInterface
         return [
             'Afnor',
             trim($contact->getCompany()),
-            trim(($contact->getCivility() ?? '') . ' ' . ($contact->getFirstName() ?? '') . ' ' .
-            ($contact->getLastName() ?? '')),
+            trim(
+                ($contact->getCivility() ?? '') . ' ' . ($contact->getFirstName() ?? '') . ' ' .
+                ($contact->getLastName() ?? '')
+            ),
             trim($contact->getAddressAdditional1() ?? ''),
             trim(($contact->getAddressNumber() ?? '') . ' ' . ($contact->getAddressStreet() ?? '')),
             trim($contact->getAddressAdditional2() ?? ''),

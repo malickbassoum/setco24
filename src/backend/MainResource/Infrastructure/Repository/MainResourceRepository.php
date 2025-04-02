@@ -58,7 +58,7 @@ class MainResourceRepository implements MainResourceRepositoryInterface
                 'where'  => ['res_id = ?', "($basketClause)"],
                 'data'   => [$mainResource->getResId()]
             ]);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false;
         }
 

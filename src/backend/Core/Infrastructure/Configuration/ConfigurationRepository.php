@@ -29,10 +29,10 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
     public function getByPrivilege(PrivilegeInterface $privilege): ?ConfigurationInterface
     {
         $configuration = DatabaseModel::select([
-            'select'    => ['*'],
-            'table'     => ['configurations'],
-            'where'     => ['privilege = ?'],
-            'data'      => [$privilege->getName()],
+            'select' => ['*'],
+            'table'  => ['configurations'],
+            'where'  => ['privilege = ?'],
+            'data'   => [$privilege->getName()],
         ]);
 
         if (empty($configuration[0])) {
@@ -40,7 +40,7 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
         }
 
         return (new Configuration())
-            ->setId((int) $configuration[0]['id'])
+            ->setId((int)$configuration[0]['id'])
             ->setPrivilege($privilege->getName())
             ->setValue(json_decode($configuration[0]['value'], true));
     }

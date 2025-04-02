@@ -280,10 +280,10 @@ class MailevaApiService implements MailevaApiServiceInterface
         }
 
         $curlResponse = CurlModel::exec([
-            'url' => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId",
+            'url'        => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId",
             'bearerAuth' => ['token' => $this->token],
-            'headers' => ['Content-Type: application/json'],
-            'method' => 'DELETE',
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'DELETE',
         ]);
 
         if ($curlResponse['code'] != 200) {

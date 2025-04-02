@@ -66,15 +66,17 @@ class AttachmentFileRetrieverTest extends TestCase
             ->setTitle('Demande de document')
             ->setChrono('MAARCH/2024/1')
             ->setStatus('A_TRA')
-            ->setMainResource((new MainResource())
-                ->setResId(100)
-                ->setSubject('Courrier Test')
-                ->setTypist($user)
-                ->setChrono('MAARCH/2024/100')
-                ->setDocument($document)
-                ->setIntegration($integration)
-                ->setCreationDate(new DateTimeImmutable())
-                ->setModificationDate(new DateTimeImmutable()))
+            ->setMainResource(
+                (new MainResource())
+                    ->setResId(100)
+                    ->setSubject('Courrier Test')
+                    ->setTypist($user)
+                    ->setChrono('MAARCH/2024/100')
+                    ->setDocument($document)
+                    ->setIntegration($integration)
+                    ->setCreationDate(new DateTimeImmutable())
+                    ->setModificationDate(new DateTimeImmutable())
+            )
             ->setTypist($user)
             ->setRelation(1)
             ->setType(
@@ -102,6 +104,12 @@ class AttachmentFileRetrieverTest extends TestCase
         );
     }
 
+    /**
+     * @throws FileNotFoundInDocServerProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws AttachmentNotFoundProblem
+     */
     public function testCannotRetrieveAttachmentFileWithoutAnAttachmentInTheDatabase(): void
     {
         $this->attachmentRepository->attachmentNotExists = true;
@@ -145,6 +153,9 @@ class AttachmentFileRetrieverTest extends TestCase
         $this->assertIsArray($fileInfo);
         $this->assertNotEmpty($fileInfo);
         $this->assertEquals($expectedFilename, $fileInfo['filename']);
-        $this->assertEquals('DOCSERVER_FOLDER_PATH/DOCSERVER_PATH_OF_CONVERTED_DOCS/CONVERTED_FILE_NAME', $fileInfo['path']);
+        $this->assertEquals(
+            'DOCSERVER_FOLDER_PATH/DOCSERVER_PATH_OF_CONVERTED_DOCS/CONVERTED_FILE_NAME',
+            $fileInfo['path']
+        );
     }
 }

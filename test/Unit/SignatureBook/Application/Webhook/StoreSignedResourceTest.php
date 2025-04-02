@@ -100,7 +100,7 @@ class StoreSignedResourceTest extends TestCase
         $this->signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
     }
 
-    private function makeAttachment(Document $document) : Attachment
+    private function makeAttachment(Document $document): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')
@@ -135,6 +135,9 @@ class StoreSignedResourceTest extends TestCase
         $this->assertFalse($this->resourceToSignRepositoryMock->signedVersionCreate);
     }
 
+    /**
+     * @throws StoreResourceProblem
+     */
     public function testCanCreateFinalSignedVersionOrResource(): void
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = true;
@@ -193,6 +196,6 @@ class StoreSignedResourceTest extends TestCase
         $this->signedResource->setResIdMaster(null);
 
         $this->expectException(StoreResourceProblem::class);
-        $newId = $this->storeSignedResource->store($this->signedResource);
+        $this->storeSignedResource->store($this->signedResource);
     }
 }

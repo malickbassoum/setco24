@@ -69,9 +69,9 @@ class RetrieveProofFileController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws DocumentIsNotSignedProblem
      * @throws ExternalIdNotFoundProblem
@@ -99,9 +99,9 @@ class RetrieveProofFileController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
