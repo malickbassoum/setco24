@@ -59,7 +59,7 @@ class MailevaAfnorAddressBuilder
             empty($contact->getAddressCountry()) ||
             strtoupper(trim($contact->getAddressCountry())) !== 'FRANCE'
         ) {
-            $info = "Contact country of '{$contact->getFirstname()} {$contact->getLastname()}' is not in France.";
+            $info = "Contact country of '{$contact->getId()} {$contact->getFirstname()} {$contact->getLastname()}' is not in France.";
             $this->logger->warning($info);
             return ['error' => $info];
         }
