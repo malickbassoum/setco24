@@ -1125,11 +1125,6 @@ class PreProcessActionController
                 'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
             ]);
 
-            $resourcesInfo = ResModel::get(
-                ['select' => ['alt_identifier', 'res_id'], 'where' => ['res_id in (?)'], 'data' => [$data['resources']]]
-            );
-            $resourcesChrono = array_column($resourcesInfo, 'alt_identifier', 'res_id');
-
             foreach ($data['resources'] as $valueResId) {
                 $documentToSend = false;
                 foreach ($aAttachments as $key => $attachment) {
