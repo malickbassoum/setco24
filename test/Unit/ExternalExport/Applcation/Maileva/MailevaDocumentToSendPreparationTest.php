@@ -187,7 +187,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertIsArray($result['errors']);
         $this->assertIsString($result['errors'][0]);
         $this->assertEquals(
-            "MainResource MAARCH/2021/D/10 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
+            "MainResource MAARCH/2021/D/10 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
             $result['errors'][0]
         );
     }
@@ -317,7 +317,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertNotEmpty($result['documentByContactAfnor']);
         $this->assertNotEmpty($result['errors']);
         $this->assertEquals(
-            "Attachment MAARCH/2025/D/1 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
+            "Attachment MAARCH/2025/D/1 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
             $result['errors'][0]
         );
     }
