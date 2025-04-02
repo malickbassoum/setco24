@@ -399,7 +399,7 @@ class ResController extends ResourceControlController
                         false,
                         $specificVersion
                     );
-                    $formattedData['lastUnnanotatedVersionFormat'] = $originalMainFile->getPathInfo()['extension'];
+                    $formattedData['lastUnannotatedVersionFormat'] = $originalMainFile->getPathInfo()['extension'];
                 } catch (Throwable $th) {
                     return $response->withStatus(
                         $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()
