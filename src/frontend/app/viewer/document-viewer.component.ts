@@ -109,7 +109,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     /**
      * To load specific attachment type in template list (to create document)
      */
-    @Input() lastUnnanotatedVersionFormat: string = null;
+    @Input() lastUnannotatedVersionFormat: string = null;
 
     /**
       * Event emitter
@@ -1366,7 +1366,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     const formatdatas = {
                         encodedFile: data.content,
-                        format: this.lastUnnanotatedVersionFormat ?? data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         resId: this.resId
                     };
                     return formatdatas;
@@ -1426,14 +1426,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     this.file = {
                         name: 'maarch',
-                        format: this.lastUnnanotatedVersionFormat ?? data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         type: 'application/pdf',
                         contentMode: 'base64',
                         content: data.content,
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnnanotatedVersionFormat ?? data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnannotatedVersionFormat ?? data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
                     this.closeEditor(true);
