@@ -59,7 +59,7 @@ class MailevaAfnorAddressBuilderTest extends TestCase
         $this->assertIsArray($address);
         $this->assertArrayHasKey('error', $address);
         $this->assertEquals(
-            "Contact country of '{$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
+            "Contact country of '{$this->contact->getId()} {$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
             $address['error']
         );
     }
@@ -73,7 +73,7 @@ class MailevaAfnorAddressBuilderTest extends TestCase
         $this->assertIsArray($address);
         $this->assertArrayHasKey('error', $address);
         $this->assertEquals(
-            "Contact country of '{$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
+            "Contact country of '{$this->contact->getId()} {$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
             $address['error']
         );
     }
