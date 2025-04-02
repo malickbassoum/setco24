@@ -193,7 +193,8 @@ class ResController extends ResourceControlController
             'binding',
             'external_id',
             'external_state',
-            'template_id'
+            'template_id',
+            'is_annotated'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -379,6 +380,38 @@ class ResController extends ResourceControlController
         $externalState = json_decode($document['external_state'], true);
         if (array_key_exists('hasDigitalSignature', $externalState)) {
             $formattedData['hasDigitalSignature'] = $externalState['hasDigitalSignature'];
+        }
+
+        $formattedData['isAnnotated'] = $document['is_annotated'];
+        if ($formattedData['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+                $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
+
+                try {
+                    $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                        $args['resId'],
+                        false,
+                        $specificVersion
+                    );
+                    $formattedData['lastUnannotatedVersionFormat'] = $originalMainFile->getPathInfo()['extension'];
+                } catch (Throwable $th) {
+                    return $response->withStatus(
+                        $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()
+                    )->withJson(
+                        ['errors' => $th->getMessage()]
+                    );
+                }
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
         }
 
         return $response->withJson($formattedData);

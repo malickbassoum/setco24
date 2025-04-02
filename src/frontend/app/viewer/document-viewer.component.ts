@@ -104,6 +104,13 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     @Input() chrono: string = '';
 
+    @Input() isAnnotated: boolean = false;
+
+    /**
+     * To load specific attachment type in template list (to create document)
+     */
+    @Input() lastUnannotatedVersionFormat: string = null;
+
     /**
       * Event emitter
       */
@@ -1053,7 +1060,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     editResource() {
         if (!this.functions.empty(this.externalId.signatureBookId)) {
             this.notify.error(this.translate.instant('lang.sendInExternalSignatoryBook'));
-        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf') {
+        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf' && !this.isAnnotated) {
             this.notify.error(this.translate.instant('lang.javaEditDenied') + ' <b>PDF</b> ' + this.translate.instant('lang.javaEditDenied2'));
         } else {
             if (this.mode === 'attachment') {
@@ -1359,7 +1366,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     const formatdatas = {
                         encodedFile: data.content,
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         resId: this.resId
                     };
                     return formatdatas;
@@ -1419,14 +1426,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     this.file = {
                         name: 'maarch',
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         type: 'application/pdf',
                         contentMode: 'base64',
                         content: data.content,
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnannotatedVersionFormat ?? data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
                     this.closeEditor(true);

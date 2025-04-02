@@ -29,8 +29,9 @@ class ResControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
-        self::$idCreatedTemplate = (new ResControllerTest)->createNewTemplateAndSetPositions();
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']
+            ) - 1;
+        self::$idCreatedTemplate = (new ResControllerTest())->createNewTemplateAndSetPositions();
     }
 
     /**
@@ -46,7 +47,8 @@ class ResControllerTest extends CourrierTestCase
         }
 
         if (self::$idSeqListinstanceBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
@@ -209,6 +211,47 @@ class ResControllerTest extends CourrierTestCase
     }
 
     /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetResourceInformationsWithTemplateLinkOfNotAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($responseBody['isAnnotated']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetResourceInformationsWithTemplateLinkOfAnnotatedVersion(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+
+        $resController = new ResController();
+        $this->createMainResourceAndVersion();
+        $this->setResourceAsAnnotated();
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $resController->getById($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['isAnnotated']);
+    }
+
+    /**
      * @return int
      * @throws Exception
      */
@@ -231,7 +274,7 @@ class ResControllerTest extends CourrierTestCase
                 'content' => $encodedFile,
                 'format'  => 'docx'
             ],
-            'signaturePositions'      => [
+            'signaturePositions'       => [
                 [
                     "page"      => 1,
                     "sequence"  => 0,
@@ -245,7 +288,7 @@ class ResControllerTest extends CourrierTestCase
                     "positionY" => 64.002828854314
                 ]
             ],
-            'docserver_id'  => 'TEMPLATES'
+            'docserver_id'             => 'TEMPLATES'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
@@ -278,7 +321,7 @@ class ResControllerTest extends CourrierTestCase
         $this->mainResourceId = $responseBody->resId;
 
         $bodyVersion = [
-            "resId"       => $this->mainResourceId
+            "resId" => $this->mainResourceId
         ];
 
         $queryParams = [
@@ -372,7 +415,11 @@ class ResControllerTest extends CourrierTestCase
             'unannotatedVersion' => true
         ];
         $fullRequest = $request->withQueryParams($aArgs);
-        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => self::$idSeqResourceBeforeTest + 100]);
+        $response = $resController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['resId' => self::$idSeqResourceBeforeTest + 100]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(403, $response->getStatusCode());
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -393,14 +440,18 @@ class ResControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64'
+            'mode' => 'base64'
         ];
 
         $fileContent = file_get_contents('test/Functional/samples/test.pdf');
         $encodedFile = base64_encode($fileContent);
 
         $fullRequest = $request->withQueryParams($aArgs);
-        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $response = $resController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($encodedFile, $responseBody['encodedDocument']);
@@ -432,7 +483,11 @@ class ResControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $fullRequest = $request->withQueryParams($aArgs);
-        $response = $resController->getOriginalFileContent($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
+        $response = $resController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['resId' => $this->mainResourceId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($encodedFile, $responseBody['encodedDocument']);
@@ -472,7 +527,10 @@ class ResControllerTest extends CourrierTestCase
         $resController->update($fullRequest, new Response(), ['resId' => $this->mainResourceId]);
     }
 
-    private function setResourceAsAnnotated()
+    /**
+     * @throws Exception
+     */
+    private function setResourceAsAnnotated(): void
     {
         ResModel::update([
             'set'   => ['is_annotated' => 'true'],

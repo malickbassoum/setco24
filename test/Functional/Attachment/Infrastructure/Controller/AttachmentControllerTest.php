@@ -44,8 +44,11 @@ class AttachmentControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
-        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']) - 1;
-        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']) - 1;
+        self::$idSeqAttachmentBeforeTest = DatabaseModel::getNextSequenceValue(
+                ['sequenceId' => 'res_attachment_res_id_seq']
+            ) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']
+            ) - 1;
         self::$idCreatedTemplate = (new AttachmentControllerTest())->createNewTemplateAndSetPositions();
     }
 
@@ -62,13 +65,16 @@ class AttachmentControllerTest extends CourrierTestCase
         }
 
         if (!empty(self::$idSeqAttachmentBeforeTest)) {
-            DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]);
+            DatabaseModel::updateSequence(
+                ['id' => 'res_attachment_res_id_seq', 'value' => self::$idSeqAttachmentBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'res_attachment_res_id_seq', 'value' => 1, 'isCalled' => false]);
         }
 
         if (self::$idSeqListinstanceBeforeTest !== 0) {
-            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]);
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]
+            );
         } else {
             DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
@@ -203,7 +209,8 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->createdAttachmentId[] = $responseBody->id;
 
         $fullRequest = $this->createRequest('GET');
-        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -214,6 +221,38 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(54.9, $responseBody['template']['signaturePositions'][0]['positionX']);
         $this->assertSame(71.92362093352192, $responseBody['template']['signaturePositions'][0]['positionY']);
         $this->assertTrue($responseBody['canUpdate']);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testCanGetAttachmentInformationsOfAnnotatedVersion(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        /* Version Creation */
+        $bodyNewVersion = $this->body;
+        $bodyNewVersion['originId'] = $this->createdAttachmentId[0];
+        $fullRequest = $this->createRequestWithBody('POST', $bodyNewVersion);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $this->setAttachmentAsAnnotated($this->createdAttachmentId[1]);
+
+        $fullRequest = $this->createRequest('GET');
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['isAnnotated']);
     }
 
     /**
@@ -265,7 +304,11 @@ class AttachmentControllerTest extends CourrierTestCase
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('GET');
-        $response = $attachmentController->getOriginalFileContent($request, new Response(), ['id' => self::$idSeqAttachmentBeforeTest + 100]);
+        $response = $attachmentController->getOriginalFileContent(
+            $request,
+            new Response(),
+            ['id' => self::$idSeqAttachmentBeforeTest + 100]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('Attachment not found', $responseBody['errors']);
@@ -290,11 +333,15 @@ class AttachmentControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'  => 'base64'
+            'mode' => 'base64'
         ];
         $fullRequest = $request->withQueryParams($aArgs);
 
-        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $response = $attachmentController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => $this->createdAttachmentId[0]]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($encodedFile, $responseBody['encodedDocument']);
@@ -334,11 +381,15 @@ class AttachmentControllerTest extends CourrierTestCase
 
         $request = $this->createRequest('GET');
         $aArgs = [
-            'mode'     => 'base64'
+            'mode' => 'base64'
         ];
         $fullRequest = $request->withQueryParams($aArgs);
 
-        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $response = $attachmentController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => $this->createdAttachmentId[1]]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($encodedFile, $responseBody['encodedDocument']);
@@ -381,7 +432,11 @@ class AttachmentControllerTest extends CourrierTestCase
         ];
         $fullRequest = $request->withQueryParams($aArgs);
 
-        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => $this->createdAttachmentId[1]]);
+        $response = $attachmentController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => $this->createdAttachmentId[1]]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($encodedFile, $responseBody['encodedDocument']);
@@ -408,13 +463,50 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->updateAttachmentStatus($this->createdAttachmentId[0], 'SIGN');
 
         $fullRequest = $this->createRequest('GET');
-        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]);
+        $response = $attachmentController->getById($fullRequest, new Response(), ['id' => $this->createdAttachmentId[0]]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertFalse($responseBody['canUpdate']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanRetrieveContent(): void
+    {
+        $attachmentController = new AttachmentController();
+
+        /* Attachment creation */
+        $fullRequest = $this->createRequestWithBody('POST', $this->body);
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        $this->createdAttachmentId[] = $responseBody->id;
+
+        $request = $this->createRequest('GET');
+        $aArgs = [
+            'mode' => 'base64'
+        ];
+        $fullRequest = $request->withQueryParams($aArgs);
+
+        $response = $attachmentController->getFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => $this->createdAttachmentId[0]]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotEmpty($responseBody['encodedDocument']);
+        $this->assertSame('txt', $responseBody['originalFormat']);
+        $this->assertSame('application/pdf', $responseBody['mimeType']);
+        $this->assertSame('Reponse PASCONTENT.txt', $responseBody['filename']);
+    }
+
+    /**
+     * @throws Exception
+     */
     private function updateAttachmentStatus(int $id, string $status): void
     {
         AttachmentModel::update([
@@ -426,6 +518,9 @@ class AttachmentControllerTest extends CourrierTestCase
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     private function createMainResource(): void
     {
         $resController = new ResController();
@@ -483,7 +578,7 @@ class AttachmentControllerTest extends CourrierTestCase
                 'content' => $encodedFile,
                 'format'  => 'docx'
             ],
-            'signaturePositions'      => [
+            'signaturePositions'       => [
                 [
                     "page"      => 1,
                     "sequence"  => 0,
@@ -497,7 +592,7 @@ class AttachmentControllerTest extends CourrierTestCase
                     "positionY" => 64.002828854314
                 ]
             ],
-            'docserver_id' => 'TEMPLATES'
+            'docserver_id'             => 'TEMPLATES'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
@@ -512,7 +607,7 @@ class AttachmentControllerTest extends CourrierTestCase
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return void
      * @throws Exception
      */
