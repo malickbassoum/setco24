@@ -57,7 +57,7 @@ export class AttachmentPageComponent implements OnInit {
     resId: number = null;
 
     isAnnotated: boolean = false;
-    lastUnannotatedVersionResId: string = null;
+    lastUnannotatedVersionFormat: string = null;
 
     constructor(
         public translate: TranslateService,
@@ -143,7 +143,7 @@ export class AttachmentPageComponent implements OnInit {
                     this.sendMassMode = data.status === 'SEND_MASS';
 
                     this.isAnnotated = data.isAnnotated ?? false;
-                    this.lastUnannotatedVersionResId = data.lastUnannotatedVersionResId;
+                    this.lastUnannotatedVersionFormat = data.lastUnannotatedVersionFormat;
 
                     this.attachment = {
                         typist: new UntypedFormControl({ value: data.typist, disabled: true }, [Validators.required]),
