@@ -60,7 +60,7 @@ export class SendmailAdministrationComponent implements OnInit {
         },
         {
             id: 'microsoftOAuth',
-            label: this.translate.instant('lang.microsoftOAuth')
+            label: this.translate.instant('lang.microsoftoAuth')
         }
     ];
     smtpSecList = [

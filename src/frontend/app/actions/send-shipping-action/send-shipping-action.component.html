@@ -24,13 +24,13 @@
                 <div class="row" style="margin: 0;">
                     <div class="col-md-12">
                         {{'lang.makeActionOn' | translate}}
-                    <b *ngIf="data.resIds.length === 0" color="primary"
+                        <b *ngIf="data.resIds.length === 0" color="primary"
                             class="highlight">{{'lang.currentIndexingMail' | translate}}</b>
-                    <b *ngIf="data.resIds.length === 1" color="primary"
+                        <b *ngIf="data.resIds.length === 1" color="primary"
                             class="highlight">{{data.resource.chrono}}</b>
                         <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{data.resIds.length}}
                             {{'lang.elements' | translate}}</b> ?
-                </div>
+                    </div>
                     <div *ngIf="data.resIds.length > 0" style="padding:10px;display: flex;flex-direction: column;">
                         <mat-checkbox color="primary" *ngFor="let inteKey of integrationsInfo | keyvalue"
                             (click)="toggleIntegration(inteKey.key)"
@@ -51,22 +51,22 @@
                         <div>
                             <div class="alert-message alert-message-info mailList" role="alert">
                                 <b>{{attachList.length}}</b> {{'lang.shippingReadyToSend' | translate}}
-                    </div>
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-12" *ngIf="mailsNotSend.length > 0">
                         <div>
                             <div class="alert-message alert-message-danger mailList" role="alert">
-                            <p>
+                                <p>
                                     <b>{{mailsNotSend.length}}</b> {{'lang.shippingNotEligible' | translate}} :
-                            </p>
-                            <ul>
-                                <li *ngFor="let mail of mailsNotSend">
+                                </p>
+                                <ul>
+                                    <li *ngFor="let mail of mailsNotSend">
                                         <b>{{mail.chrono}}</b> : {{'lang.' + mail.reason | translate}}
-                                </li>
-                            </ul>
+                                    </li>
+                                </ul>
                             </div>
-                    </div>
+                        </div>
                     </div>
                     <div *ngIf="currentShipping !== null" class="col-md-12">
                         <div class="formType" style="flex-direction: column;">
