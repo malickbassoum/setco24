@@ -305,7 +305,7 @@ class SendToMailevaTest extends TestCase
         $this->assertIsArray($result['warnings']);
         $this->assertIsString($result['warnings'][0]);
         $this->assertEquals(
-            "MainResource MAARCH/2025/D/10 won't be send : Contact country of 'MyFirstName MyLastName' is not in France. Skip.",
+            "MainResource MAARCH/2025/D/10 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
             $result['warnings'][0]
         );
     }
