@@ -275,6 +275,9 @@
                                 </div>
                             </form>
                         </mat-tab>
+                        <mat-tab *ngIf="!creationMode && user.mode === 'rest'" [label]="'lang.accessTokens' | translate">
+                            <app-administration-user-access-token [userId]="serialId"></app-administration-user-access-token>
+                        </mat-tab>
                         <mat-tab *ngIf="!creationMode" label="{{'lang.groups' | translate}}">
                             <mat-nav-list>
                                 <mat-list-item *ngFor="let group of user.allGroups" disableRipple="true">

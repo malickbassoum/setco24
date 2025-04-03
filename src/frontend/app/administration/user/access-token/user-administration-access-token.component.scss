@@ -1,0 +1,21 @@
+.access-token-container {
+    margin: 15px;
+    padding: 15px;
+    display: block;
+}
+
+.loading {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffffb3;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.mat-expansion-panel-header[aria-disabled=true] {
+    cursor: not-allowed !important;
+}
