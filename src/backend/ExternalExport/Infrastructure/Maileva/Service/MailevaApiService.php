@@ -136,7 +136,6 @@ class MailevaApiService implements MailevaApiServiceInterface
         $curlResponse = CurlModel::exec([
             'url'           => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/documents",
             'bearerAuth'    => ['token' => $this->token],
-            'headers'       => ['Content-Type: application/pdf'],
             'method'        => 'POST',
             'multipartBody' => [
                 'document' => [
