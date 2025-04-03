@@ -18,6 +18,7 @@ use Contact\models\ContactModel;
 use Exception;
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
@@ -27,18 +28,16 @@ use Resource\models\ResourceContactModel;
 class ResourceContactsRepository implements ResourceContactsRepositoryInterface
 {
     /**
-     * @inheritDoc
+     * @param MainResourceInterface $resource
+     *
+     * @return ResourceContactInterface[]
      * @throws Exception
      */
-    public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array
+    public function getResourceContactsFromMainResource(MainResourceInterface $resource): array
     {
         $resourceContacts = ResourceContactModel::get([
-            'where' => ['res_id = ?', 'mode = ?', 'type = ?'],
-            'data'  => [
-                $resource->getResId(),
-                ResourceContactMode::RECIPIENT->value,
-                ResourceContactType::CONTACT->value
-            ]
+            'where' => ['res_id = ?'],
+            'data'  => [$resource->getResId()]
         ]);
 
         if (empty($resourceContacts)) {
@@ -64,5 +63,20 @@ class ResourceContactsRepository implements ResourceContactsRepositoryInterface
         }
 
         return $list;
+    }
+
+    /**
+     * @param MainResourceInterface $resource
+     *
+     * @return ResourceContactInterface[]
+     * @throws Exception
+     */
+    public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array
+    {
+        $list = $this->getResourceContactsFromMainResource($resource);
+        return array_filter($list, function (ResourceContactInterface $resourceContact) {
+            return $resourceContact->getMode() === ResourceContactMode::RECIPIENT
+                && $resourceContact->getType() === ResourceContactType::CONTACT;
+        });
     }
 }

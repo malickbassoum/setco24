@@ -21,5 +21,12 @@ interface ResourceContactsRepositoryInterface
      *
      * @return ResourceContactInterface[]
      */
+    public function getResourceContactsFromMainResource(MainResourceInterface $resource): array;
+
+    /**
+     * @param MainResourceInterface $resource
+     *
+     * @return ResourceContactInterface[]
+     */
     public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array;
 }

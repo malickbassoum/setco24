@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\MainResource\Mock;
 
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\ResourceContactsRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
@@ -27,14 +28,12 @@ class ResourceContactsRepositoryMock implements ResourceContactsRepositoryInterf
     public array $resourceContacts = [];
 
     /**
-     * @inheritDoc
+     * @param MainResourceInterface $resource
+     *
+     * @return ResourceContactInterface[]
      */
-    public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array
+    public function getResourceContactsFromMainResource(MainResourceInterface $resource): array
     {
-        if (!$this->doesRecipientContactExist) {
-            return [];
-        }
-
         if (empty($this->resourceContacts)) {
             $this->resourceContacts[] = (new ResourceContact())
                 ->setId(1)
@@ -58,5 +57,23 @@ class ResourceContactsRepositoryMock implements ResourceContactsRepositoryInterf
         }
 
         return $this->resourceContacts;
+    }
+
+    /**
+     * @param MainResourceInterface $resource
+     *
+     * @return ResourceContactInterface[]
+     */
+    public function getRecipientContactsFromMainResource(MainResourceInterface $resource): array
+    {
+        if (!$this->doesRecipientContactExist) {
+            return [];
+        }
+
+        $resourceContacts = $this->getResourceContactsFromMainResource($resource);
+        return array_filter($resourceContacts, function (ResourceContactInterface $resourceContact) {
+            return $resourceContact->getMode() === ResourceContactMode::RECIPIENT
+                && $resourceContact->getType() === ResourceContactType::CONTACT;
+        });
     }
 }
