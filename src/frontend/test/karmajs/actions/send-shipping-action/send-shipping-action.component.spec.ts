@@ -163,6 +163,14 @@ describe('SendShippingActionComponent', () => {
                     return Object.keys(obj).length === 0;
                 }
                 return false;
+            },
+
+            safeParseJson: (json: string | undefined) => {
+                try {
+                    return json ? JSON.parse(json) : null;
+                } catch {
+                    return null;
+                }
             }
         };
 
