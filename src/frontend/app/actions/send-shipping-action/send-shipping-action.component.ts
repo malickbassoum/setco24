@@ -174,20 +174,39 @@ export class SendShippingActionComponent implements OnInit {
     executeAction(): void {
         const realResSelected: number[] = [];
 
-        if (this.attachList) {
-            Object.keys(this.attachList).forEach(contactId => {
-                Object.keys(this.attachList[contactId]).forEach(addressId => {
-                    this.attachList[contactId][addressId].forEach((attachment: AttachListProperties) => {
-                        if (attachment.integrations?.inShipping) {
-                            if (attachment.type === 'mail' && attachment.res_id) {
-                                realResSelected.push(attachment.res_id);
-                            } else if (attachment.type === 'attachment' && attachment.res_id_master) {
-                                if (!realResSelected.includes(attachment.res_id_master)) {
-                                    realResSelected.push(attachment.res_id_master);
+        // Check if the attachment list is not empty
+        if (!this.functions.empty(this.attachList)) {
+            // Iterate through each master resource ID
+            Object.keys(this.attachList).forEach((resIdMaster: string) => {
+                // Iterate through each contact ID for this master resource
+                Object.keys(this.attachList[resIdMaster]).forEach((contactId: string) => {
+                    // Process 'mail' type attachments
+                    // Filter mails with 'inShipping' integration and add their res_id to the selection
+                    realResSelected.push(
+                        ...this.attachList[resIdMaster][contactId]
+                            .filter((attachment: AttachListProperties) => {
+                                try {
+                                    // Only include mail attachments that have inShipping integration flag set to true
+                                    return attachment.type === 'mail' &&
+                                   attachment.integrations &&
+                                   JSON.parse(attachment.integrations).inShipping;
+                                } catch (e) {
+                                    // Skip this attachment if JSON parsing fails
+                                    return false;
                                 }
-                            }
-                        }
-                    });
+                            })
+                            .map((item: AttachListProperties) => item.res_id)
+                    );
+
+                    // Process 'attachment' type attachments
+                    // For attachments, simply collect their res_id_master values
+                    realResSelected.push(
+                        ...this.attachList[resIdMaster][contactId]
+                            .filter((attachment: AttachListProperties) =>
+                            // Only include proper attachment types with a valid res_id_master
+                                attachment.type === 'attachment' && attachment.res_id_master)
+                            .map((item: AttachListProperties) => item.res_id_master)
+                    );
                 });
             });
         }
@@ -325,5 +344,5 @@ export interface AttachListProperties {
     title: string;
     type: string;
     docserver_id: string;
-    integrations: { inShipping: boolean };
+    integrations: string;
 }
