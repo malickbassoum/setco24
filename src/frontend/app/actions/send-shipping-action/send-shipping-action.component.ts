@@ -8,6 +8,7 @@ import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { AttachListInterface, AttachListProperties, ShippingConfigInterface } from '@models/send-shipping-action.model';
 
 @Component({
     templateUrl: 'send-shipping-action.component.html',
@@ -156,10 +157,10 @@ export class SendShippingActionComponent implements OnInit {
                         this.attachList = data.resources;
                         this.invalidEntityAddress = data.invalidEntityAddress;
                     }
+                    resolve(true);
                 }),
                 finalize(() => {
                     this.loading = false;
-                    resolve(true);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
@@ -185,15 +186,8 @@ export class SendShippingActionComponent implements OnInit {
                     realResSelected.push(
                         ...this.attachList[resIdMaster][contactId]
                             .filter((attachment: AttachListProperties) => {
-                                try {
-                                    // Only include mail attachments that have inShipping integration flag set to true
-                                    return attachment.type === 'mail' &&
-                                   attachment.integrations &&
-                                   JSON.parse(attachment.integrations).inShipping;
-                                } catch (e) {
-                                    // Skip this attachment if JSON parsing fails
-                                    return false;
-                                }
+                                const integrations = this.functions.safeParseJson(attachment.integrations);
+                                return attachment.type === 'mail' && integrations?.inShipping;
                             })
                             .map((item: AttachListProperties) => item.res_id)
                     );
@@ -226,7 +220,6 @@ export class SendShippingActionComponent implements OnInit {
             finalize(() => this.loading = false),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
-                this.loading = false;
                 return of(false);
             })
         ).subscribe();
@@ -314,35 +307,4 @@ export class SendShippingActionComponent implements OnInit {
         return Object.values(this.attachList)
             .reduce((totalCount, contactMap) => totalCount + Object.keys(contactMap).length, 0);
     }
-}
-
-export interface ShippingConfigInterface {
-    id: number,
-    label: string;
-    description: string;
-    options: {
-        shapingOptions: string[];
-        sendMode: string;
-    };
-    fee: number;
-    account: {
-        id: string;
-        password: string;
-    };
-}
-
-export interface AttachListInterface {
-    [resIdMaster: number]: {
-        [contactId: number]: AttachListProperties[];
-    };
-}
-
-export interface AttachListProperties {
-    res_id: number;
-    res_id_master?: number;
-    chrono: string;
-    title: string;
-    type: string;
-    docserver_id: string;
-    integrations: string;
 }

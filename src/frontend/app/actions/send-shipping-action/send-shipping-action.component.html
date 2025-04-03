@@ -2,8 +2,8 @@
     <h1 mat-dialog-title>{{ data.action.label }}</h1>
     <div
         mat-dialog-content
-        [class.fullWidth]="shippings.length > 0"
-        [class.fullHeight]="shippings.length > 0">
+        [ngClass]="{'fullWidth': shippings.length > 0, 'fullHeight': shippings.length > 0}"
+        >
         <div *ngIf="loading" class="loading" style="display:flex;height:100%;">
             <mat-spinner style="margin:auto;"></mat-spinner>
         </div>

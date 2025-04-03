@@ -283,4 +283,19 @@ export class FunctionsService {
             img.src = url;
         });
     }
+
+    /**
+     * Safely parses a JSON string and returns the corresponding object.
+     * If the input is undefined or invalid JSON, it returns `null`.
+     *
+     * @param json - The JSON string to parse, or `undefined`.
+     * @returns The parsed object if the input is valid JSON, or `null` otherwise.
+     */
+    safeParseJson(json: string | undefined): any {
+        try {
+            return json ? JSON.parse(json) : null;
+        } catch {
+            return null;
+        }
+    }
 }
