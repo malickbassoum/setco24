@@ -288,7 +288,7 @@ class SendToMaileva
                         ->setRecipientEntity($theProcessingEntityOfMainDocument)
                         ->setAccountId($template->getAccount()['id'])
                         ->setRecipients(
-                            array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])
+                            [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
                         )
                         ->setActionId($actionId);
                     $this->shippingRepository->create($shipping);
