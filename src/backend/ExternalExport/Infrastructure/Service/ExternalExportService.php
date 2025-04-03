@@ -44,7 +44,9 @@ class ExternalExportService implements ExternalExportServiceInterface
         mixed $externalValue,
         MainResourceInterface|AttachmentInterface $resource
     ): void {
-        $resource->getExternalId()[$externalIdName] = $externalValue;
+        $external = $resource->getExternalId();
+        $external[$externalIdName] = $externalValue;
+        $resource->setExternalId($external);
 
         if ($resource instanceof AttachmentInterface) {
             AttachmentModel::update([
