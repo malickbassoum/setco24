@@ -135,7 +135,7 @@ describe('SendShippingActionComponent', () => {
                         title: 'Test Document',
                         type: 'mail',
                         docserver_id: 'docserver_1',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }
                 ]
             }
@@ -271,7 +271,7 @@ describe('SendShippingActionComponent', () => {
             } as NoteEditorComponent;
             component.currentShipping = { ...component.currentShipping, id: 1 } as any;
             component.attachList = {
-                90: {
+                529: {
                     1: [{
                         res_id: 529,
                         res_id_master: null,
@@ -279,7 +279,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -317,7 +317,7 @@ describe('SendShippingActionComponent', () => {
                 '../rest/resourcesList/integrations',
                 {
                     resources: mockDialogData.resIds,
-                    integrations: "{ inShipping: true }"
+                    integrations: { 'inShipping': true }
                 }
             );
 
@@ -337,7 +337,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                90: {
+                529: {
                     1: [{
                         res_id: 529,
                         res_id_master: null,
@@ -345,7 +345,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -359,7 +359,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                90: {
+                529: {
                     1: [{
                         res_id: 529,
                         res_id_master: null,
@@ -367,7 +367,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -382,7 +382,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'digital_registered_mail' }
             } as any;
             component.attachList = {
-                90: {
+                529: {
                     1: [{
                         res_id: 529,
                         res_id_master: null,
@@ -390,7 +390,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -405,7 +405,7 @@ describe('SendShippingActionComponent', () => {
                 options: { sendMode: 'economic' }
             } as any;
             component.attachList = {
-                90: {
+                529: {
                     529: [{
                         res_id: 529,
                         res_id_master: null,
@@ -413,7 +413,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -425,7 +425,7 @@ describe('SendShippingActionComponent', () => {
         it('should invalidate form when no shipping is selected', () => {
             component.currentShipping = null;
             component.attachList = {
-                90: {
+                529: {
                     1: [{
                         res_id: 529,
                         res_id_master: null,
@@ -433,7 +433,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/25',
                         title: 'Courrier de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             }
@@ -619,7 +619,7 @@ describe('SendShippingActionComponent', () => {
                         chrono: 'MAARCH/2025A/24',
                         title: 'Pièce jointe de test',
                         docserver_id: 'FASTHD_MAN',
-                        integrations: "{ inShipping: true }"
+                        integrations: '{ "inShipping": true }'
                     }]
                 }
             };
