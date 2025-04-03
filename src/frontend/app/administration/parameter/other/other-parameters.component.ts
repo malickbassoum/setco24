@@ -34,7 +34,7 @@ import { CheckSaeInterconnectionComponent } from './checkSaeInterconnection/chec
 import {
     AddinOutlookConfigurationModalComponent
 } from "@appRoot/profile/other-plugin/configuration/addin-outlook-configuration-modal.component";
-import {AuthService} from "@service/auth.service";
+import { AuthService } from "@service/auth.service";
 
 @Component({
     selector: 'app-other-parameters',
