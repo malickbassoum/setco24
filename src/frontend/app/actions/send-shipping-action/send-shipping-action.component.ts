@@ -267,22 +267,12 @@ export class SendShippingActionComponent implements OnInit {
                 Object.keys(this.attachList[resIdMaster]).forEach(contactId => {
                     // Filter documents with inShipping=true for the recipients
                     const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
-                        (attachment: any) => {
-                            if (!attachment.integrations) {
+                        (attachment: AttachListProperties) => {
+                            const integrations = this.functions.safeParseJson(attachment.integrations);
+                            if (!integrations?.inShipping) {
                                 return false;
                             }
-                            // If integrations is JSON, then parse
-                            if (typeof attachment.integrations === 'string') {
-                                try {
-                                    const integrationsObj = JSON.parse(attachment.integrations);
-                                    return integrationsObj.inShipping === true;
-                                } catch (e) {
-                                    return false;
-                                }
-                            } else {
-                                // If an object
-                                return attachment.integrations.inShipping === true;
-                            }
+                            return integrations?.inShipping === true;
                         }
                     )
                     totalAttachments = totalAttachments + inShippingDocs.length;
