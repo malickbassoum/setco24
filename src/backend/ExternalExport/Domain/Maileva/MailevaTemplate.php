@@ -15,9 +15,8 @@
 namespace MaarchCourrier\ExternalExport\Domain\Maileva;
 
 use DateTimeImmutable;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 
-class MailevaTemplate implements MailevaTemplateInterface
+class MailevaTemplate
 {
     private int $id;
     private string $label;
