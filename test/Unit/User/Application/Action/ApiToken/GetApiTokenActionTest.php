@@ -49,13 +49,13 @@ class GetApiTokenActionTest extends CourrierTestCase
         $this->getApiTokenAction->execute(0);
     }
 
-    public function testExecuteThrowsProblemWhenUserHasNoToken(): void
+    public function testExecuteReturnNullWhenUserHasNoToken(): void
     {
         $this->apiTokenRepository->token = null;
 
-        $this->expectException(UserTokenNotFoundProblem::class);
+        $result = $this->getApiTokenAction->execute(1);
 
-        $this->getApiTokenAction->execute(1);
+        $this->assertNull($result);
     }
 
     public function testExecuteReturnsApiTokenSuccessfully(): void
@@ -66,4 +66,4 @@ class GetApiTokenActionTest extends CourrierTestCase
 
         $this->assertSame($this->apiTokenRepository->token, $result);
     }
-} 
+}

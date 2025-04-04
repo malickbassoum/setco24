@@ -20,7 +20,6 @@ use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
-use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 
 class GetApiTokenAction
 {
@@ -33,20 +32,14 @@ class GetApiTokenAction
 
     /**
      * @throws UserDoesNotExistProblem
-     * @throws UserTokenNotFoundProblem
      */
-    public function execute(int $userId): ApiTokenInterface
+    public function execute(int $userId): ?ApiTokenInterface
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
             throw new UserDoesNotExistProblem($userId);
         }
 
-        $token = $this->apiTokenRepository->getByUser($user);
-        if ($token === null) {
-            throw new UserTokenNotFoundProblem($userId);
-        }
-
-        return $token;
+        return $this->apiTokenRepository->getByUser($user);
     }
 }

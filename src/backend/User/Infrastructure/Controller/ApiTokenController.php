@@ -73,7 +73,7 @@ class ApiTokenController
 
         $token = $getApiTokenAction->execute((int)$args['id']);
 
-        return $response->withJson(['token' => $token->toArray()]);
+        return $response->withJson(['token' => !empty($token) ? $token->toArray() : []]);
     }
 
     /**
