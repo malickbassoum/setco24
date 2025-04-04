@@ -16,7 +16,6 @@ namespace MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva;
 
 use DateTimeImmutable;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 
 class MailevaTemplateRepositoryMock implements MailevaTemplateRepositoryInterface
@@ -24,7 +23,7 @@ class MailevaTemplateRepositoryMock implements MailevaTemplateRepositoryInterfac
     public bool $doesTemplateExist = true;
     public ?MailevaTemplate $template = null;
 
-    public function getById(int $id): ?MailevaTemplateInterface
+    public function getById(int $id): ?MailevaTemplate
     {
         if (!$this->doesTemplateExist) {
             return null;

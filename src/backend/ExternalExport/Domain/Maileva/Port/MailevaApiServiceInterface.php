@@ -14,9 +14,11 @@
 
 namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+
 interface MailevaApiServiceInterface
 {
-    public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void;
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void;
 
     public function getAuthToken(): void;
 

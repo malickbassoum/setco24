@@ -15,8 +15,8 @@
 namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service;
 
 use Exception;
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
@@ -34,7 +34,7 @@ class MailevaApiService implements MailevaApiServiceInterface
     private string $connectionUri;
     private string $clientId;
     private string $clientSecret;
-    private MailevaTemplateInterface $template;
+    private MailevaTemplate $template;
     private string $token = '';
     private string $baseApiUri;
     private string $urlComplement = 'mail/v2';
@@ -44,7 +44,7 @@ class MailevaApiService implements MailevaApiServiceInterface
     {
     }
 
-    public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
         $this->connectionUri = $mailevaConfig['connectionUri'];
         $this->clientId = $mailevaConfig['clientId'];

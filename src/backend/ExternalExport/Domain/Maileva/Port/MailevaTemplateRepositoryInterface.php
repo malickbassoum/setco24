@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+
 interface MailevaTemplateRepositoryInterface
 {
-    public function getById(int $id): ?MailevaTemplateInterface;
+    public function getById(int $id): ?MailevaTemplate;
 }

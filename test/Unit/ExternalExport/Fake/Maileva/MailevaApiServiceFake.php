@@ -14,8 +14,8 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Fake\Maileva;
 
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
@@ -36,7 +36,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public bool $couldSend = true;
     public bool $couldDeleteSending = true;
 
-    public function setConfig(array $mailevaConfig, MailevaTemplateInterface $template): void
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
         $this->isConfigSet = true;
         if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {

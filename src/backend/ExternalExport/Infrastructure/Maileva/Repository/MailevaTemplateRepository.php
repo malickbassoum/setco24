@@ -17,7 +17,6 @@ namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository;
 use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use SrcCore\models\DatabaseModel;
 
@@ -25,10 +24,10 @@ class MailevaTemplateRepository implements MailevaTemplateRepositoryInterface
 {
     /**
      * @param int $id
-     * @return MailevaTemplateInterface|null
+     * @return MailevaTemplate|null
      * @throws Exception
      */
-    public function getById(int $id): ?MailevaTemplateInterface
+    public function getById(int $id): ?MailevaTemplate
     {
         $shipping = DatabaseModel::select([
             'select' => ['*'],
