@@ -46,6 +46,46 @@ class Contact implements ContactInterface
     private ?string $sector = null;
     private bool $ladIndexation = false;
 
+    /**
+     * Creates a Contact object from a data array
+     *
+     * @param array{
+     *     id: int,
+     *     civility: ?int,
+     *     firstname: ?string,
+     *     lastname: ?string,
+     *     company: ?string,
+     *     department: ?string,
+     *     function: ?string,
+     *     address_number: ?string,
+     *     address_street: ?string,
+     *     address_additional1: ?string,
+     *     address_additional2: ?string,
+     *     address_postcode: ?string,
+     *     address_town: ?string,
+     *     address_country: ?string,
+     *     email: ?string,
+     *     phone: ?string,
+     *     communication_means: ?array,
+     *     notes: string,
+     *     creator: int,
+     *     modification_date: ?string,
+     *     sector: ?string,
+     *     creation_date?: string,
+     *     enabled?: bool,
+     *     custom_fields?: ?array,
+     *     external_id?: ?array,
+     *     lad_indexation?: bool
+     * } $data
+     *     Fields followed by ? are optional
+     *     - creation_date: date format compatible with DateTimeImmutable, default: current date
+     *     - enabled: indicates if the contact is active, default: true
+     *     - custom_fields: JSON encoded, default: []
+     *     - external_id: JSON encoded, default: []
+     *     - lad_indexation: LAD indexation indicator, default: false.
+     *
+     * @return ContactInterface
+     */
     public static function createFromArray(array $data): ContactInterface
     {
         return (new Contact())
