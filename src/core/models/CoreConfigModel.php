@@ -364,7 +364,10 @@ class CoreConfigModel
             $mailevaConfig['connectionUri'] = rtrim($configuration['authUri'], '/');
             $mailevaConfig['uri'] = rtrim($configuration['uri'], '/');
 
-            if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == MailevaConfiguration::MAILEVA_PRODUCTION_URI) {
+            if (
+                !empty($mailevaConfig['uri'])
+                && $mailevaConfig['uri'] == MailevaConfiguration::MAILEVA_PRODUCTION_URI
+            ) {
                 $mailevaConfig['clientId'] = MailevaConfiguration::MAILEVA_PRODUCTION_CLIENT_ID;
                 $mailevaConfig['clientSecret'] = MailevaConfiguration::MAILEVA_PRODUCTION_CLIENT_SECRET;
             }
