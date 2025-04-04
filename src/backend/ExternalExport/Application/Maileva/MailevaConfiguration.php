@@ -21,6 +21,15 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProble
 
 class MailevaConfiguration
 {
+    // Constants for Maileva environments
+    public const MAILEVA_PRODUCTION_URI = 'https://api.maileva.com';
+    public const MAILEVA_PRODUCTION_CLIENT_ID = 'MAARCH';
+    public const MAILEVA_PRODUCTION_CLIENT_SECRET = '2GjUnmwE7e6U9WKovvAOUPA3WCJ1DaGi';
+
+    public const MAILEVA_SANDBOX_URI = 'https://api.sandbox.maileva.net';
+    public const MAILEVA_SANDBOX_CLIENT_ID = 'MAARCH-sandbox';
+    public const MAILEVA_SANDBOX_CLIENT_SECRET = 'mWHPb3KDMvgHtuDJYCMgadxzi9i2PzDh';
+
     public function __construct(
         public ConfigurationRepositoryInterface $configurationRepository,
     ) {
@@ -50,13 +59,13 @@ class MailevaConfiguration
         $mailevaConfig['connectionUri'] = rtrim($configuration['authUri'], '/');
         $mailevaConfig['uri'] = rtrim($configuration['uri'], '/');
 
-        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.maileva.com') {
-            $mailevaConfig['clientId'] = 'MAARCH';
-            $mailevaConfig['clientSecret'] = '2GjUnmwE7e6U9WKovvAOUPA3WCJ1DaGi';
+        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == self::MAILEVA_PRODUCTION_URI) {
+            $mailevaConfig['clientId'] = self::MAILEVA_PRODUCTION_CLIENT_ID;
+            $mailevaConfig['clientSecret'] = self::MAILEVA_PRODUCTION_CLIENT_SECRET;
         }
-        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.sandbox.maileva.net') {
-            $mailevaConfig['clientId'] = 'MAARCH-sandbox';
-            $mailevaConfig['clientSecret'] = 'mWHPb3KDMvgHtuDJYCMgadxzi9i2PzDh';
+        if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == self::MAILEVA_SANDBOX_URI) {
+            $mailevaConfig['clientId'] = self::MAILEVA_SANDBOX_CLIENT_ID;
+            $mailevaConfig['clientSecret'] = self::MAILEVA_SANDBOX_CLIENT_SECRET;
         }
 
         return $mailevaConfig;
