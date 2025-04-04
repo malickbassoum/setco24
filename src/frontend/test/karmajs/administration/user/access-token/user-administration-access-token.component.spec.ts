@@ -253,6 +253,7 @@ describe('UserAdministrationAccesTokenComponent', () => {
 
         it('should enable expansion panel when token is empty', () => {
             component.accessToken = mockEmptyToken;
+            component.loading = false;
 
             functionsServiceSpy.empty.and.returnValue(true);
 
