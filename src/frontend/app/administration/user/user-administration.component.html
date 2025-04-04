@@ -84,7 +84,7 @@
                         <div class="alert-message alert-message-danger" role="alert" style="max-width: 100%"
                             [innerHTML]="'lang.mailServerOfflineMsg' | translate :{action:('lang.receiveActivationNotification' | translate)}"></div>
                     </div>
-                    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="initService()">
+                    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="initService($event)">
                         <mat-tab label="{{'lang.informations' | translate}}">
                             <div *ngIf="showPassword" style="margin-bottom: 5%">
                                 <form [formGroup]="firstFormGroup">
@@ -275,8 +275,11 @@
                                 </div>
                             </form>
                         </mat-tab>
-                        <mat-tab *ngIf="!creationMode && user.mode === 'rest'" [label]="'lang.accessTokens' | translate">
-                            <app-administration-user-access-token [userId]="serialId"></app-administration-user-access-token>
+                        <mat-tab *ngIf="!creationMode && user.mode === 'rest'" [label]="'lang.accessToken' | translate" aria-label="accessTokenTab">
+                            <app-administration-user-access-token *ngIf="isActiveAccesTokenTab" #accessTokenComponent
+                                [userId]="serialId"
+                            >
+                            </app-administration-user-access-token>
                         </mat-tab>
                         <mat-tab *ngIf="!creationMode" label="{{'lang.groups' | translate}}">
                             <mat-nav-list>

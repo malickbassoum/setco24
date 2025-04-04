@@ -2940,7 +2940,7 @@
     "microsoftoAuth": "Microsoft (OAuth)",
     "emailServerConfigNotFound": "Mail server configuration not found",
     "signatoryBookUserInfoRetrievalFailed": "The user information for the parapheur could not be retrieved.",
-    "accessTokens": "Access tokens",
+    "accessToken": "Access token",
     "createAccessToken": "Create an access token",
     "generateToken": "Generate the access token",
     "expirationDate": "Expiration date",
@@ -2951,5 +2951,6 @@
     "copyToken": "Copy the access token",
     "accessTokenCreated": "Access token generated successfully",
     "accessTokenDeleted": "Access token successfully deleted",
-    "cannotCreateAccessToken": "You cannot create a new access token, a valid token is already in use"
+    "cannotCreateAccessToken": "You cannot create a new access token, a valid token is already in use",
+    "accessTokenInfo": "Information of the access token in use"
 }

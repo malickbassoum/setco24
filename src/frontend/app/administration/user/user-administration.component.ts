@@ -21,6 +21,8 @@ import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
+import { UserAdministrationAccesTokenComponent } from '@appRoot/administration/user/access-token/user-administration-access-token.component';
+import { MatLegacyTabChangeEvent as MatTabChangeEvent } from '@angular/material/legacy-tabs';
 
 declare let $: any;
 
@@ -35,6 +37,7 @@ export class UserAdministrationComponent implements OnInit {
     @ViewChild('adminMenuTemplate', { static: true }) adminMenuTemplate: TemplateRef<any>;
     @ViewChild('maarchTree', { static: false }) maarchTree: MaarchFlatTreeComponent;
     @ViewChild('appInputCorrespondentGroup', { static: false }) appInputCorrespondentGroup: InputCorrespondentGroupComponent;
+    @ViewChild('accessTokenComponent') accessTokenComponent: UserAdministrationAccesTokenComponent;
     @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
     @ViewChild(MatSort, { static: false }) sort: MatSort;
 
@@ -120,6 +123,8 @@ export class UserAdministrationComponent implements OnInit {
 
     // Redirect Baskets
     selectionBaskets = new SelectionModel<Element>(true, []);
+
+    isActiveAccesTokenTab: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -313,49 +318,20 @@ export class UserAdministrationComponent implements OnInit {
             });
     }
 
-    initService() {
+    async initService(event: MatTabChangeEvent): Promise<void> {
         if (this.maarchTree.rawData.length === 0) {
             this.maarchTree.initData(this.user.allEntities.map((ent: any) => ({
                 ...ent,
                 parent_id : ent.parent,
             })));
         }
-        /* if ($('.jstree-container-ul').length === 0) {
-            $('#jstree').jstree({
-                'checkbox': {
-                    'three_state': false // no cascade selection
-                },
-                'core': {
-                    force_text: true,
-                    'themes': {
-                        'name': 'proton',
-                        'responsive': true
-                    },
-                    'data': this.user.allEntities
-                },
-                'plugins': ['checkbox', 'search']
-            });
-            $('#jstree')
-                // listen for event
-                .on('select_node.jstree', (e: any, data: any) => {
-                    if (this.mode === '') {
-                        this.addEntity(data.node.id);
-                    }
-                }).on('deselect_node.jstree', (e: any, data: any) => {
-                    this.deleteEntity(data.node.id);
-                })
-                // create the instance
-                .jstree();
 
-            let to: any = false;
-            $('#jstree_search').keyup(function () {
-                if (to) { clearTimeout(to); }
-                to = setTimeout(function () {
-                    const v: any = $('#jstree_search').val();
-                    $('#jstree').jstree(true).search(v);
-                }, 250);
-            });
-        }*/
+        if (event.index === 1 && event.tab.ariaLabel === 'accessTokenTab') {
+            this.isActiveAccesTokenTab = true;
+        } else {
+            this.isActiveAccesTokenTab = false;
+        }
+
     }
 
     processAfterUpload(b64Content: any) {

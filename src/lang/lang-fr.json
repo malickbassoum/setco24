@@ -2939,7 +2939,7 @@
     "microsoftoAuth": "Microsoft (OAuth)",
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
     "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées",
-    "accessTokens": "Jetons d'accès",
+    "accessToken": "Jeton d'accès",
     "createAccessToken": "Créer un jeton d'accès",
     "generateToken": "Générer le jeton d'accès",
     "expirationDate": "Date d'expiration",
@@ -2950,5 +2950,6 @@
     "copyToken": "Copier le jeton d'accès",
     "accessTokenCreated": "Jeton d'accès généré avec succès",
     "accessTokenDeleted": "Jeton d'accès supprimé avec succès",
-    "cannotCreateAccessToken": "Vous ne pouvez pas créer un nouveau jeton d'accès, un jeton valide est déjà en cours d'utilisation"
+    "cannotCreateAccessToken": "Vous ne pouvez pas créer un nouveau jeton d'accès, un jeton valide est déjà en cours d'utilisation",
+    "accessTokenInfo": "Informations du jeton d'accès en cours d'utilisation"
 }

@@ -7,11 +7,12 @@ import { FunctionsService } from "@service/functions.service";
 import { NotificationService } from "@service/notification/notification.service";
 import { catchError, tap, of, finalize, map, filter, exhaustMap } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-
+import { FullDatePipe } from '@plugins/fullDate.pipe';
 @Component({
     selector: 'app-administration-user-access-token',
     templateUrl: 'user-administration-access-token.component.html',
     styleUrls: ['user-administration-access-token.component.scss'],
+    providers: [FullDatePipe]
 })
 
 export class UserAdministrationAccesTokenComponent implements OnInit {
@@ -36,9 +37,9 @@ export class UserAdministrationAccesTokenComponent implements OnInit {
     constructor(
         public functionsService: FunctionsService,
         public translate: TranslateService,
+        public _formBuilder: UntypedFormBuilder,
         private notificationsService: NotificationService,
         private httpClient: HttpClient,
-        private _formBuilder: UntypedFormBuilder,
         private dialog: MatDialog
 
     ) { }
@@ -65,7 +66,6 @@ export class UserAdministrationAccesTokenComponent implements OnInit {
                 finalize(() => this.loading = false),
                 catchError((err: any) => {
                     this.notificationsService.handleSoftErrors(err);
-                    this.loading = false;
                     resolve(false);
                     return of(false);
                 })
