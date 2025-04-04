@@ -19,7 +19,7 @@ use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 interface AfnorContactServiceInterface
 {
-    public function getAfnor(ContactInterface $contact): array;
+    public function getAfnorByContact(ContactInterface $contact): array;
 
     /**
      * @param CurrentUserInterface $currentUser

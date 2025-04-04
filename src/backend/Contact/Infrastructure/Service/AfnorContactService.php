@@ -27,7 +27,7 @@ class AfnorContactService implements AfnorContactServiceInterface
     /**
      * @throws Exception
      */
-    public function getAfnor(ContactInterface $contact): array
+    public function getAfnorByContact(ContactInterface $contact): array
     {
         return ContactController::getContactAfnor([
             'company'             => $contact->getCompany(),

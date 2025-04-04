@@ -31,7 +31,7 @@ class AfnorContactServiceMock implements AfnorContactServiceInterface
         'France',
     ];
 
-    public function getAfnor(ContactInterface $contact): array
+    public function getAfnorByContact(ContactInterface $contact): array
     {
         return [
             'Afnor',

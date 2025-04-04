@@ -27,15 +27,6 @@ class MailevaAfnorAddressBuilder
     }
 
     /**
-     * Prepares an AFNOR-compliant address for a contact.
-     *
-     * @param ContactInterface $contact The contact to format into an AFNOR address.
-     *
-     * @return array|string
-     */
-
-
-    /**
      * Formats a contact's AFNOR-compliant address as a string or returns an error array.
      *
      * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
@@ -67,7 +58,7 @@ class MailevaAfnorAddressBuilder
             return ['error' => $info];
         }
 
-        $afnorAddress = $this->afnorContactService->getAfnor($contact);
+        $afnorAddress = $this->afnorContactService->getAfnorByContact($contact);
 
         if (
             (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||
