@@ -39,7 +39,7 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Domain\ResourceContact;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
-use MaarchCourrier\Tests\Unit\Contact\Mock\ContactServiceMock;
+use MaarchCourrier\Tests\Unit\Contact\Mock\AfnorContactServiceMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
@@ -68,7 +68,7 @@ class SendToMailevaTest extends TestCase
     public MailevaTemplateRepositoryMock $mailevaTemplateRepositoryMock;
     public ResourceContactsRepositoryMock $resourceContactsRepositoryMock;
     public AttachmentRepositoryMock $attachmentRepositoryMock;
-    public ContactServiceMock $contactServiceMock;
+    public AfnorContactServiceMock $afnorContactServiceMock;
     public MailevaApiServiceFake $mailevaApiServiceFake;
     public ExternalExportServiceSpy $externalExportServiceSpy;
     public SendToMaileva $sendToMaileva;
@@ -81,11 +81,11 @@ class SendToMailevaTest extends TestCase
         $this->mailevaTemplateRepositoryMock = new MailevaTemplateRepositoryMock();
         $this->resourceContactsRepositoryMock = new ResourceContactsRepositoryMock();
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
-        $this->contactServiceMock = new ContactServiceMock();
+        $this->afnorContactServiceMock = new AfnorContactServiceMock();
         $this->mailevaApiServiceFake = new MailevaApiServiceFake();
         $this->externalExportServiceSpy = new ExternalExportServiceSpy();
 
-        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder($logger, $this->contactServiceMock);
+        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder($logger, $this->afnorContactServiceMock);
 
         $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
             new EnvironmentMock(),
@@ -105,7 +105,7 @@ class SendToMailevaTest extends TestCase
             $this->mailevaTemplateRepositoryMock,
             $mailevaDocumentToSendPreparation,
             $this->mailevaApiServiceFake,
-            $this->contactServiceMock,
+            $this->afnorContactServiceMock,
             $this->externalExportServiceSpy,
             new CurrentUserInformationsMock(),
             new ShippingRepositoryMock()
@@ -330,7 +330,7 @@ class SendToMailevaTest extends TestCase
      */
     public function testSendToMailevaEvenAnErrorWhenSenderAddressIsNotValid(): void
     {
-        $this->contactServiceMock->afnorByCurrentUserPrimaryEntity[2] = '';
+        $this->afnorContactServiceMock->afnorByCurrentUserPrimaryEntity[2] = '';
 
         $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
 

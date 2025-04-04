@@ -16,7 +16,7 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
@@ -49,7 +49,7 @@ class SendToMaileva
         private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
         private readonly MailevaDocumentToSendPreparation $mailevaDocumentToSendPreparation,
         private readonly MailevaApiServiceInterface $mailevaApiService,
-        private readonly ContactServiceInterface $contactService,
+        private readonly AfnorContactServiceInterface $afnorContactService,
         private readonly ExternalExportServiceInterface $externalExportService,
         private readonly CurrentUserInterface $currentUser,
         private readonly ShippingRepositoryInterface $shippingRepository
@@ -144,7 +144,7 @@ class SendToMaileva
             $isRegisteredMail = true;
         }
 
-        $senderAddress = $this->contactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
+        $senderAddress = $this->afnorContactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
         // Checking the validity of $senderAddress
         $isSenderAddressValid = !(empty($senderAddress[1]) || empty($senderAddress[2]) || empty($senderAddress[6]) ||
             !preg_match("/^\d{5}\s/", $senderAddress[6]));

@@ -15,10 +15,10 @@
 namespace MaarchCourrier\Tests\Unit\Contact\Mock;
 
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
-class ContactServiceMock implements ContactServiceInterface
+class AfnorContactServiceMock implements AfnorContactServiceInterface
 {
     public array $afnorByCurrentUserPrimaryEntity = [
         'Afnor',

@@ -17,12 +17,12 @@ namespace MaarchCourrier\Contact\Infrastructure\Service;
 use Contact\controllers\ContactController;
 use Entity\models\EntityModel;
 use Exception;
+use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use User\models\UserModel;
 
-class ContactService implements ContactServiceInterface
+class AfnorContactService implements AfnorContactServiceInterface
 {
     /**
      * @throws Exception

@@ -17,21 +17,24 @@ namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
-use MaarchCourrier\Tests\Unit\Contact\Mock\ContactServiceMock;
+use MaarchCourrier\Tests\Unit\Contact\Mock\AfnorContactServiceMock;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 class MailevaAfnorAddressBuilderTest extends TestCase
 {
-    public ContactServiceMock $contactServiceMock;
+    public AfnorContactServiceMock $afnorContactServiceMock;
     public MailevaAfnorAddressBuilder $mailevaAfnorAddressBuilder;
     public ContactInterface $contact;
 
     protected function setUp(): void
     {
         $this->initContact();
-        $this->contactServiceMock = new ContactServiceMock();
-        $this->mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(new NullLogger(), $this->contactServiceMock);
+        $this->afnorContactServiceMock = new AfnorContactServiceMock();
+        $this->mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(
+            new NullLogger(),
+            $this->afnorContactServiceMock
+        );
     }
 
     private function initContact(): void
@@ -82,13 +85,13 @@ class MailevaAfnorAddressBuilderTest extends TestCase
     {
         $this->initContact();
         return [
-            'address without the company'                          => [
+            'address without the company' => [
                 'contact' => $this->contact->setCompany(null),
             ],
             'address without the civility, firstname and lastname' => [
                 'contact' => $this->contact->setCivility(null)->setFirstName(null)->setLastName(null),
             ],
-            'address without the postcode and town'                => [
+            'address without the postcode and town' => [
                 'contact' => $this->contact->setAddressPostcode(null)->setAddressTown(null),
             ]
         ];

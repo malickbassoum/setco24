@@ -15,14 +15,14 @@
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
-use MaarchCourrier\Core\Domain\Contact\Port\ContactServiceInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use Psr\Log\LoggerInterface;
 
 class MailevaAfnorAddressBuilder
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly ContactServiceInterface $contactService
+        private readonly AfnorContactServiceInterface $afnorContactService
     ) {
     }
 
@@ -67,7 +67,7 @@ class MailevaAfnorAddressBuilder
             return ['error' => $info];
         }
 
-        $afnorAddress = $this->contactService->getAfnor($contact);
+        $afnorAddress = $this->afnorContactService->getAfnor($contact);
 
         if (
             (empty($afnorAddress[1]) && empty($afnorAddress[2])) || empty($afnorAddress[6]) ||

@@ -18,7 +18,7 @@ use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
-use MaarchCourrier\Contact\Infrastructure\Service\ContactService;
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
@@ -103,10 +103,10 @@ trait MailevaShippingTrait
             new ContactRepository()
         );
 
-        $contactService = new ContactService();
+        $afnorContactService = new AfnorContactService();
         $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(
             $logger,
-            $contactService
+            $afnorContactService
         );
 
         $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
@@ -127,7 +127,7 @@ trait MailevaShippingTrait
             new MailevaTemplateRepository(),
             $mailevaDocumentToSendPreparation,
             new MailevaApiService($logger),
-            $contactService,
+            $afnorContactService,
             new ExternalExportService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),
             new ShippingRepository()

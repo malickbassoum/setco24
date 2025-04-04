@@ -30,7 +30,7 @@ use MaarchCourrier\MainResource\Domain\ResourceContact;
 use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
-use MaarchCourrier\Tests\Unit\Contact\Mock\ContactServiceMock;
+use MaarchCourrier\Tests\Unit\Contact\Mock\AfnorContactServiceMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
@@ -66,7 +66,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
             $this->resourceContactsRepositoryMock,
             new MailevaAfnorAddressBuilder(
                 new NullLogger(),
-                new ContactServiceMock()
+                new AfnorContactServiceMock()
             ),
             $this->retrieveMainResourceFileFactoryMock,
             $this->attachmentFileRetrieverFactoryMock,
