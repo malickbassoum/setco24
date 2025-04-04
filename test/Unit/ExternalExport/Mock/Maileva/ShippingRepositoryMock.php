@@ -14,12 +14,12 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva;
 
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 
 class ShippingRepositoryMock implements ShippingRepositoryInterface
 {
-    public function create(ShippingInterface $shipping): void
+    public function create(Shipping $shipping): void
     {
     }
 }

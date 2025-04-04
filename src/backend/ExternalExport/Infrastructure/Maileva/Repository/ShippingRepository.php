@@ -15,19 +15,19 @@
 namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository;
 
 use Exception;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 use SrcCore\models\DatabaseModel;
 
 class ShippingRepository implements ShippingRepositoryInterface
 {
     /**
-     * @param ShippingInterface $shipping
+     * @param Shipping $shipping
      *
      * @return void
      * @throws Exception
      */
-    public function create(ShippingInterface $shipping): void
+    public function create(Shipping $shipping): void
     {
         DatabaseModel::insert([
             'table'         => 'shippings',

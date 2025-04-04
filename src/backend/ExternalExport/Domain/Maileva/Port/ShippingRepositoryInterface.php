@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
+use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
+
 interface ShippingRepositoryInterface
 {
-    public function create(ShippingInterface $shipping): void;
+    public function create(Shipping $shipping): void;
 }
