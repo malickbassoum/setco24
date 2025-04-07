@@ -31,7 +31,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundPr
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
-use MaarchCourrier\ExternalExport\Domain\Port\ExternalExportServiceInterface;
+use MaarchCourrier\ExternalExport\Domain\Port\ExternalFieldUpdaterServiceInterface;
 use Psr\Log\LoggerInterface;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -50,7 +50,7 @@ class SendToMaileva
         private readonly MailevaDocumentToSendPreparation $mailevaDocumentToSendPreparation,
         private readonly MailevaApiServiceInterface $mailevaApiService,
         private readonly AfnorContactServiceInterface $afnorContactService,
-        private readonly ExternalExportServiceInterface $externalExportService,
+        private readonly ExternalFieldUpdaterServiceInterface $externalExportService,
         private readonly CurrentUserInterface $currentUser,
         private readonly ShippingRepositoryInterface $shippingRepository
     ) {

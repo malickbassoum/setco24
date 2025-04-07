@@ -20,10 +20,10 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
-use MaarchCourrier\ExternalExport\Domain\Port\ExternalExportServiceInterface;
+use MaarchCourrier\ExternalExport\Domain\Port\ExternalFieldUpdaterServiceInterface;
 use Resource\models\ResModel;
 
-class ExternalExportService implements ExternalExportServiceInterface
+class ExternalFieldUpdaterService implements ExternalFieldUpdaterServiceInterface
 {
     public function __construct(
         public readonly MainResourceRepositoryInterface $mainResourceRepository,

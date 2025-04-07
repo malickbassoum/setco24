@@ -39,7 +39,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFound
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
-use MaarchCourrier\ExternalExport\Infrastructure\Service\ExternalExportService;
+use MaarchCourrier\ExternalExport\Infrastructure\Service\ExternalFieldUpdaterService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;
@@ -128,7 +128,7 @@ trait MailevaShippingTrait
             $mailevaDocumentToSendPreparation,
             new MailevaApiService($logger),
             $afnorContactService,
-            new ExternalExportService($mainResourceRepository, $attachmentRepository),
+            new ExternalFieldUpdaterService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),
             new ShippingRepository()
         ))->send($args['action']['id'], $args['data']['shippingTemplateId'], $args['resources']);

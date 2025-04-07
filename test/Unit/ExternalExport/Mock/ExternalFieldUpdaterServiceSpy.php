@@ -8,29 +8,28 @@
  */
 
 /**
- * @brief External Export Service Interface
+ * @brief External Export Service Spy
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Domain\Port;
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Mock;
 
-use Exception;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\ExternalExport\Domain\Port\ExternalFieldUpdaterServiceInterface;
 
-interface ExternalExportServiceInterface
+class ExternalFieldUpdaterServiceSpy implements ExternalFieldUpdaterServiceInterface
 {
+    public bool $isExternalFieldSet = false;
+
     /**
-     * @param string $externalIdName
-     * @param mixed $externalValue
-     * @param MainResourceInterface|AttachmentInterface $resource
-     *
-     * @return void
-     * @throws Exception
+     * @inheritDoc
      */
     public function updateExternalField(
         string $externalIdName,
         mixed $externalValue,
         MainResourceInterface|AttachmentInterface $resource
-    ): void;
+    ): void {
+        $this->isExternalFieldSet = true;
+    }
 }

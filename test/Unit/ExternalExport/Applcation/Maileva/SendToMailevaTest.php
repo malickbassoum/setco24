@@ -44,7 +44,7 @@ use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalExport\Fake\Maileva\MailevaApiServiceFake;
-use MaarchCourrier\Tests\Unit\ExternalExport\Mock\ExternalExportServiceSpy;
+use MaarchCourrier\Tests\Unit\ExternalExport\Mock\ExternalFieldUpdaterServiceSpy;
 use MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva\MailevaTemplateRepositoryMock;
 use MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva\ShippingRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
@@ -70,7 +70,7 @@ class SendToMailevaTest extends TestCase
     public AttachmentRepositoryMock $attachmentRepositoryMock;
     public AfnorContactServiceMock $afnorContactServiceMock;
     public MailevaApiServiceFake $mailevaApiServiceFake;
-    public ExternalExportServiceSpy $externalExportServiceSpy;
+    public ExternalFieldUpdaterServiceSpy $externalExportServiceSpy;
     public SendToMaileva $sendToMaileva;
 
     public function setUp(): void
@@ -83,7 +83,7 @@ class SendToMailevaTest extends TestCase
         $this->attachmentRepositoryMock = new AttachmentRepositoryMock();
         $this->afnorContactServiceMock = new AfnorContactServiceMock();
         $this->mailevaApiServiceFake = new MailevaApiServiceFake();
-        $this->externalExportServiceSpy = new ExternalExportServiceSpy();
+        $this->externalExportServiceSpy = new ExternalFieldUpdaterServiceSpy();
 
         $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder($logger, $this->afnorContactServiceMock);
 
