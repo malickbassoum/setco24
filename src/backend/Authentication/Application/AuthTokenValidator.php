@@ -18,7 +18,6 @@ use MaarchCourrier\Core\Domain\TokenServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use stdClass;
 
 class AuthTokenValidator
 {
