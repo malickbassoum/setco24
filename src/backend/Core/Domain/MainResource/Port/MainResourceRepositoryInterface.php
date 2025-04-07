@@ -24,6 +24,8 @@ interface MainResourceRepositoryInterface
 
     public function getMainResourceByResId(int $resId): ?MainResourceInterface;
 
+    public function getMainResourcesByResIds(array $resIds): array;
+
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
 
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void;

@@ -21,6 +21,7 @@ use MaarchCourrier\Template\Domain\Template;
 class TemplateRepositoryMock implements TemplateRepositoryInterface
 {
     public bool $isTemplateFound = true;
+    public array $templates = [];
 
     public function getById(int $id): ?TemplateInterface
     {
@@ -33,5 +34,10 @@ class TemplateRepositoryMock implements TemplateRepositoryInterface
             ->setLabel('My Test Template')
             ->setType('TXT')
             ->setSignaturePositions([]);
+    }
+
+    public function getByIds(array $ids): array
+    {
+        return $this->templates;
     }
 }

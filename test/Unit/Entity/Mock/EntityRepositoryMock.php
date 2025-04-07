@@ -39,4 +39,9 @@ class EntityRepositoryMock implements EntityRepositoryInterface
 
         return Entity::createFromArray($this->entityArray);
     }
+
+    public function getEntityByEntityIds(array $entityIds): array
+    {
+        return [];
+    }
 }

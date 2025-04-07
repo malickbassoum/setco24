@@ -63,16 +63,9 @@ class MailevaDocumentToSendPreparation
         $errors = [];
         $documents = [];
 
-        foreach ($mainResourceIds as $mainResourceId) {
-            $mainResource = $this->mainResourceRepository->getMainResourceByResId($mainResourceId);
+        $mainResources = $this->mainResourceRepository->getMainResourcesByResIds($mainResourceIds);
 
-            if (!$mainResource) {
-                $info = "The MainResource id '$mainResourceId' does not exist.";
-                $info = "$info Neither it nor its attachments will be sent, skip.";
-                $this->logError($errors, $info);
-                continue;
-            }
-
+        foreach ($mainResources as $mainResource) {
             $envelopeName = $this->generateEnvelopeName($mainResource);
 
             if ($mainResource->isInMailevaShipping()) {
@@ -129,6 +122,10 @@ class MailevaDocumentToSendPreparation
         array &$errors
     ): void {
         $resourceContacts = $this->resourceContactsRepository->getRecipientContactsFromMainResource($mainResource);
+        if (empty($resourceContacts)) {
+            $this->logError($errors, "MainResource '{$mainResource->getChrono()}' won't be sent. No recipients found.");
+            return;
+        }
 
         try {
             $resourceFileInfo = $this->retrieveMainResourceFileFactory::create()->getResourceFile(

@@ -76,65 +76,90 @@ class MainResourceRepository implements MainResourceRepositoryInterface
      */
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
-        $resource = ResModel::getById(['resId' => $resId, 'select' => ['*']]);
+        $mainResources = $this->getMainResourcesByResIds([$resId]);
+        return $mainResources[0] ?? null;
+    }
 
-        if (empty($resource)) {
-            return null;
+    /**
+     * @param int[] $resIds
+     * @return MainResourceInterface[]
+     * @throws Exception
+     */
+    public function getMainResourcesByResIds(array $resIds): array
+    {
+        if (empty($resIds)) {
+            return [];
         }
 
-        $typist = $this->userRepository->getUserById((int)$resource['typist']);
+        $resources = ResModel::get([
+            'select' => ['*'],
+            'where'  => ['res_id in (?)'],
+            'data'   => [$resIds]
+        ]);
 
-        $versions = AdrModel::getDocuments(
-            [
-                'select' => ['res_id as "resId"', 'version as relation'],
-                'where'  => ['res_id = ?', 'type = ?'],
-                'data'   => [$resId, 'PDF']
-            ]
-        );
-
-        $document = (new Document())
-            ->setFileName($resource['filename'] ?? '')
-            ->setFileExtension($resource['format'] ?? '')
-            ->setFingerprint($resource['fingerprint'] ?? '')
-            ->setPath($resource['path'] ?? '')
-            ->setDocserverId($resource['docserver_id'] ?? '');
-
-        $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
-        $externalId = json_decode($resource['external_id'], true);
-        $externalDocumentId = null;
-
-        if (!empty($externalId)) {
-            $externalDocumentId = isset($externalId['internalParapheur']) ?
-                (int)$externalId['internalParapheur'] : null;
+        if (empty($resources)) {
+            return [];
         }
 
-        $template = (!empty($resource['template_id'])) ?
-            $this->templateRepository->getById((int)$resource['template_id']) : null;
+        $typistIds = array_unique(array_filter(array_column($resources, 'typist')));
+        $users = $this->userRepository->getUsersByIds($typistIds);
 
-        $destination = null;
-        if (!empty($resource['destination'] ?? null)) {
-            $destination = $this->entityRepository->getEntityByEntityId($resource['destination']);
+        $templateIds = array_unique(array_filter(array_column($resources, 'template_id')));
+        $templates = $this->templateRepository->getByIds($templateIds);
+
+        $destinationIds = array_unique(array_filter(array_column($resources, 'destination')));
+        $destinations = $this->entityRepository->getEntityByEntityIds($destinationIds);
+
+        $versionsFromDb = AdrModel::getDocuments([
+            'select' => ['res_id as "resId"', 'version as relation'],
+            'where'  => ['res_id in (?)', 'type = ?'],
+            'data'   => [$resIds, 'PDF']
+        ]);
+
+        $versions = [];
+        foreach ($versionsFromDb as $version) {
+            $versions[$version['resId']][] = $version;
         }
 
-        return (new MainResource())
-            ->setResId($resId)
-            ->setSubject($resource['subject'])
-            ->setChrono($resource['alt_identifier'])
-            ->setTypist($typist)
-            ->setDocument($document)
-            ->setIntegration($integration)
-            ->setExternalDocumentId($externalDocumentId)
-            ->setExternalId($externalId)
-            ->setExternalState(json_decode($resource['external_state'], true))
-            ->setVersion($resource['version'])
-            ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
-            ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
-            ->setTemplate($template)
-            ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
-            ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
-            ->setVersions($versions)
-            ->setIsAnnotated($resource['is_annotated'] ?? false)
-            ->setDestination($destination);
+        $mainResources = [];
+        foreach ($resources as $resource) {
+            $resId = (int)$resource['res_id'];
+
+            $document = (new Document())
+                ->setFileName($resource['filename'] ?? '')
+                ->setFileExtension($resource['format'] ?? '')
+                ->setFingerprint($resource['fingerprint'] ?? '')
+                ->setPath($resource['path'] ?? '')
+                ->setDocserverId($resource['docserver_id'] ?? '');
+
+            $integration = (new Integration())->createFromArray(json_decode($resource['integrations'], true));
+            $externalId = json_decode($resource['external_id'], true);
+            $externalDocumentId = $externalId['internalParapheur'] ?? null;
+
+            $mainResource = (new MainResource())
+                ->setResId($resId)
+                ->setSubject($resource['subject'])
+                ->setChrono($resource['alt_identifier'])
+                ->setTypist($users[$resource['typist']] ?? null)
+                ->setDocument($document)
+                ->setIntegration($integration)
+                ->setExternalDocumentId($externalDocumentId)
+                ->setExternalId($externalId)
+                ->setExternalState(json_decode($resource['external_state'], true))
+                ->setVersion($resource['version'])
+                ->setCreationDate(new DateTimeImmutable($resource['creation_date']))
+                ->setModificationDate(new DateTimeImmutable($resource['modification_date']))
+                ->setTemplate($templates[$resource['template_id']] ?? null)
+                ->setSignaturePositions(json_decode($resource['signature_positions'], true) ?? [])
+                ->setHasDigitalSignature(json_decode($resource['external_state'], true)['hasDigitalSignature'] ?? false)
+                ->setVersions($versions[$resId] ?? [])
+                ->setIsAnnotated($resource['is_annotated'] ?? false)
+                ->setDestination($destinations[$resource['destination']] ?? null);
+
+            $mainResources[] = $mainResource;
+        }
+
+        return $mainResources;
     }
 
     /**
