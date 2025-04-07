@@ -90,17 +90,13 @@ class ApiAuthentication
             }
 
             if (!empty($token)) {
-                $decodedToken = $this->tokenService->decode($token);
+                $authTokenValidator = new AuthTokenValidator(
+                    $this->userRepository,
+                    $this->tokenService,
+                    $this->apiTokenRepository
+                );
 
-                $authTokenValidator = new AuthTokenValidator($this->userRepository);
-                $user = $authTokenValidator->validate($decodedToken);
-
-                if (!empty($user) && !empty($decodedToken?->sub?->id)) {
-                    $currentTokenUser = $this->apiTokenRepository->getByUser($user);
-                    if (empty($currentTokenUser) || $token !== $currentTokenUser->getToken()) {
-                        $user = null;
-                    }
-                }
+                $user = $authTokenValidator->validate($token);
 
                 $this->environment->setGlobalVariable('token', $token);
             }
