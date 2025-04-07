@@ -22,6 +22,7 @@ class EntityRepositoryMock implements EntityRepositoryInterface
 {
     public bool $doesEntityExist = true;
     public array $entityArray = [];
+
     public function getEntityById(int $id): ?EntityInterface
     {
         if ($id <= 0 || !$this->doesEntityExist) {
