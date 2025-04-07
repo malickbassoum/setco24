@@ -17,5 +17,6 @@ namespace MaarchCourrier\Email\Domain\Port;
 interface EmailRepositoryInterface
 {
     public function getById(int $id): ?EmailInterface;
+
     public function updateEmail(EmailInterface $email, array $set): void;
 }
