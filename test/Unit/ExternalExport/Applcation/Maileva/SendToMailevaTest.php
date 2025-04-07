@@ -128,7 +128,7 @@ class SendToMailevaTest extends TestCase
             ->setSubscriptions([])
             ->setTokenMinLat(new DateTimeImmutable());
 
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -138,7 +138,7 @@ class SendToMailevaTest extends TestCase
         $this->resourceContactsRepositoryMock->resourceContacts = [
             (new ResourceContact())
                 ->setId(1)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setItem(
                     (new Contact())
                         ->setId(1)
@@ -255,7 +255,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldFetchAuthToken = false;
         $this->expectExceptionObject(new MailevaCouldNotGetAuthTokenProblem('Api error test', 400));
-        $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
     }
 
     /**
@@ -280,7 +280,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->resourceContactsRepositoryMock->resourceContacts[] = (new ResourceContact())
             ->setId(2)
-            ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+            ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
             ->setItem(
                 (new Contact())
                     ->setId(2)
@@ -297,7 +297,7 @@ class SendToMailevaTest extends TestCase
             ->setMode(ResourceContactMode::RECIPIENT)
             ->setType(ResourceContactType::CONTACT);
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -332,7 +332,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->afnorContactServiceMock->afnorByCurrentUserPrimaryEntity[2] = '';
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -367,7 +367,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldCreatSending = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -402,7 +402,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldSetDocument = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -442,7 +442,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldSetRecipient = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -477,7 +477,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldSetOptions = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -512,7 +512,7 @@ class SendToMailevaTest extends TestCase
     {
         $this->mailevaApiServiceFake->couldSend = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);
@@ -548,7 +548,7 @@ class SendToMailevaTest extends TestCase
         $this->mailevaApiServiceFake->couldSetDocument = false;
         $this->mailevaApiServiceFake->couldDeleteSending = false;
 
-        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResource->getResId()]);
+        $result = $this->sendToMaileva->send(1, 1, [$this->mainResourceRepositoryMock->mainResources[0]->getResId()]);
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('warnings', $result);

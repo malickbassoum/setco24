@@ -12,6 +12,10 @@ use MaarchCourrier\MainResource\Domain\MainResource;
 class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 {
     public ?MainResource $mainResource = null;
+    /**
+     * @var MainResource[] $mainResources = [];
+     */
+    public array $mainResources = [];
     public ?Document $document = null;
     public bool $isResourceSigned = false;
     public bool $isSignatureBookLinkRemoved = false;
@@ -33,6 +37,11 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public function getMainResourceByResId(int $resId): ?MainResourceInterface
     {
         return $this->mainResource;
+    }
+
+    public function getMainResourcesByResIds(array $resIds): array
+    {
+        return $this->mainResources;
     }
 
     /**

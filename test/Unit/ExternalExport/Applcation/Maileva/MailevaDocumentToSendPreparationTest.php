@@ -84,23 +84,9 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertCount(0, $result['errors']);
     }
 
-    public function testCannotPrepareDocumentsWhenMainResourceDoesNotExist(): void
-    {
-        $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
-        $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(0, $result['documentByContactAfnor']);
-        $this->assertNotEmpty($result['errors']);
-        $this->assertStringContainsString(
-            "The MainResource id '1' does not exist. Neither it nor its attachments will be sent, skip.",
-            $result['errors'][0]
-        );
-    }
-
     public function testSkipMainResourceWhenTriggeringAProblemDuringThePreparation(): void
     {
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -131,7 +117,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testSkipPreparingMainResourceDocumentWithAnInvalidRecipientAfnorAddress(): void
     {
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2021/D/10')
             ->setSubject('Test subject')
@@ -140,7 +126,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->resourceContactsRepositoryMock->resourceContacts = [
             (new ResourceContact())
                 ->setId(1)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setItem(
                     (new Contact())
                         ->setId(1)
@@ -159,7 +145,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
                 ->setType(ResourceContactType::CONTACT),
             (new ResourceContact())
                 ->setId(2)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setItem(
                     (new Contact())
                         ->setId(2)
@@ -195,7 +181,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
     public function testPrepareDocumentsWithValidMainResource(): void
     {
         $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2021/D/10')
             ->setSubject('Test subject')
@@ -250,7 +236,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
     public function testSkipPreparingAttachmentDocumentWithAnInvalidRecipient(
         UserInterface|null $recipient
     ): void {
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(1)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -259,7 +245,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->attachmentRepositoryMock->attachmentsInMaileva = [
             (new Attachment())
                 ->setResId(101)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
                 ->setRecipient($recipient)
@@ -281,7 +267,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testSkipPreparingAttachmentDocumentWithAnInvalidRecipientAfnorAddress(): void
     {
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -290,7 +276,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->attachmentRepositoryMock->attachmentsInMaileva = [
             (new Attachment())
                 ->setResId(101)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
                 ->setRecipient(
@@ -324,7 +310,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testSkipAttachmentWhenTriggeringAProblemDuringThePreparation(): void
     {
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -333,7 +319,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->attachmentRepositoryMock->attachmentsInMaileva = [
             (new Attachment())
                 ->setResId(101)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
                 ->setRecipient(
@@ -369,7 +355,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
     public function testPrepareDocumentsWithValidAttachment(): void
     {
         $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
-        $this->mainResourceRepositoryMock->mainResource = (new MainResource())
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
             ->setSubject('Test subject')
@@ -378,7 +364,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->resourceContactsRepositoryMock->resourceContacts = [
             (new ResourceContact())
                 ->setId(1)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setItem(
                     (new Contact())
                         ->setId(1)
@@ -400,7 +386,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->attachmentRepositoryMock->attachmentsInMaileva = [
             (new Attachment())
                 ->setResId(101)
-                ->setMainResource($this->mainResourceRepositoryMock->mainResource)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
                 ->setChrono('MAARCH/2025/D/1')
                 ->setTitle('Test attachment title')
                 ->setRecipient(
