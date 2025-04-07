@@ -85,7 +85,7 @@ class EntityRepository implements EntityRepositoryInterface
         $entities = [];
 
         foreach ($dbEntities as $entity) {
-            $entities[$entity['id']] = Entity::createFromArray($entity);
+            $entities[$entity['entity_id']] = Entity::createFromArray($entity);
         }
 
         return $entities;
