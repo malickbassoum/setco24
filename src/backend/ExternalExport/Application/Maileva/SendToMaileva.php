@@ -52,7 +52,8 @@ class SendToMaileva
         private readonly AfnorContactServiceInterface $afnorContactService,
         private readonly ExternalFieldUpdaterServiceInterface $externalExportService,
         private readonly CurrentUserInterface $currentUser,
-        private readonly ShippingRepositoryInterface $shippingRepository
+        private readonly ShippingRepositoryInterface $shippingRepository,
+        private readonly MailevaShippingFeeCalculation $mailevaShippingFeeCalculation
     ) {
     }
 
@@ -279,12 +280,17 @@ class SendToMaileva
                     $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
                         $resource->getDestination() : $resource->getDestinationFromMainResource();
 
+                    $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
+                        template: $template,
+                        resources: [$resource]
+                    );
+
                     $shipping = (new Shipping())
                         ->setUser($this->currentUser->getCurrentUser())
                         ->setSendingId($sendingId)
                         ->setResource($resource)
                         ->setOptions($template->getOptions())
-                        ->setFee(0) // TODO : Calculate the shipping fee
+                        ->setFee($fee)
                         ->setRecipientEntity($theProcessingEntityOfMainDocument)
                         ->setAccountId($template->getAccount()['id'])
                         ->setRecipients(
