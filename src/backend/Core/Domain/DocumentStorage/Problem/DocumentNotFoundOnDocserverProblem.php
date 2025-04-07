@@ -21,7 +21,7 @@ class DocumentNotFoundOnDocserverProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            'Document not found on docserver',
+            _FILE_NOT_FOUND_DOCSERVER_ERROR,
             400
         );
     }

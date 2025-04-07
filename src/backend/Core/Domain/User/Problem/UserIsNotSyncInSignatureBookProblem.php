@@ -21,7 +21,7 @@ class UserIsNotSyncInSignatureBookProblem extends Problem
     public function __construct(int $userId)
     {
         parent::__construct(
-            "User '$userId' is not sync in signature book",
+            _USER_NOT_SYNCHRONIZED_ERROR . " : " . $userId,
             400,
             [
                 'userId' => $userId

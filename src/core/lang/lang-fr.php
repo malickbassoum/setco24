@@ -183,8 +183,10 @@ define('_MAIN_RESOURCE_SIGN_REFUSED', 'Signature refusée pour le document princ
 define('_ATTACHMENT_SIGN_REFUSED', 'Signature refusée pour la pièce attachée');
 
 // ADMINISTRATION
+define('_USER', 'Utilisateur');
 define('_USERS', 'Utilisateurs');
 define('_ADMINISTRATION', 'Administration');
+define('_GROUP', 'Groupe d\'utilisateurs');
 define('_GROUPS', 'Groupes d\'utilisateurs');
 define('_ENTITIES', 'Entités');
 define('_DOCTYPES', 'Typologies de courriers');
@@ -621,6 +623,14 @@ const _ERROR_ON_STORAGE = "Erreur lors du stockage du document";
 const _USER_NOT_SYNCHRONIZED_ERROR = "L'utilisateur n'est pas synchronisé avec MaarchParapheur API";
 const _RETRIEVAL_USER_INFO_FAILED = "Echec de récupération des informations utilisateur";
 const _UPDATE_USER_IN_API_FAILED = "Echec de la mise à jour de l'utilisateur dans MaarchParapheur API";
+const _NOT_FOUND = "non trouvé(es)";
+const _PLUGIN = "Plugin";
+const _GET_MESSAGE_EXCHANGE_FAILED = "Erreur de récupération du message Exchange";
+const _BASKET = "Bannette";
+const _EMAIL_SERVER_CONFIGURATION = "Configuration du serveur de mail";
+const _COULD_NOT_LOAD_JSON_FILE = "Impossible de charger le fichier JSON";
+const _FILE_TYPE_NOT_ALLOWED = "Type de fichier non autorisé";
+const _NEW_INTERNAL_SIGNATORY_BOOK_DISABLED = "Le nouveau parapheur interne est désactivé";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";

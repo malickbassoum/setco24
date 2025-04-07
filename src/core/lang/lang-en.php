@@ -179,8 +179,10 @@ define('_MAIN_RESOURCE_SIGN_REFUSED', 'Signature refused for the main document')
 define('_ATTACHMENT_SIGN_REFUSED', 'Signature refused for the attachment');
 
 // ADMINISTRATION
+define('_USER', 'User');
 define('_USERS', 'Users');
 define('_ADMINISTRATION', 'Administration');
+define('_GROUP', 'Users group');
 define('_GROUPS', 'Users groups');
 define('_ENTITIES', 'Entities');
 define('_DOCTYPES', 'File plan');
@@ -604,6 +606,14 @@ const _ERROR_ON_STORAGE = "Error during signed file storage";
 const _USER_NOT_SYNCHRONIZED_ERROR = "The user is not synchronized with the signature book";
 const _RETRIEVAL_USER_INFO_FAILED = "Failed to retrieve user info";
 const _UPDATE_USER_IN_API_FAILED = "User update in signature book failed";
+const _NOT_FOUND = "not found";
+const _PLUGIN = "Plugin";
+const _GET_MESSAGE_EXCHANGE_FAILED = "Could Not Get Message Exchange File";
+const _BASKET = "Basket";
+const _EMAIL_SERVER_CONFIGURATION = "Email server configuration";
+const _COULD_NOT_LOAD_JSON_FILE = "Could not load JSON file";
+const _FILE_TYPE_NOT_ALLOWED = "File type not allowed";
+const _NEW_INTERNAL_SIGNATORY_BOOK_DISABLED = "New internal signatory book is disabled";
 const _MAILEVA_CONFIG_NOT_FOUND_ = 'Maileva configuration does not exist';
 const _DISABLED_MAILEVA_CONFIG_ = 'Maileva configuration is disabled';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Maileva template not found";

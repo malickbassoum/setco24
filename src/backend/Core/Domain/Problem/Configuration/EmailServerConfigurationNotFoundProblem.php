@@ -21,7 +21,7 @@ class EmailServerConfigurationNotFoundProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Email server configuration not found",
+            _EMAIL_SERVER_CONFIGURATION . " " . _NOT_FOUND,
             400,
             lang: 'emailServerConfigNotFound'
         );

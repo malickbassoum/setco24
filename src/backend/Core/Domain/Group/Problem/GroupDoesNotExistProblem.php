@@ -20,6 +20,6 @@ class GroupDoesNotExistProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Group does not exist", 400);
+        parent::__construct(_GROUP . " " . _NOT_EXISTS, 400);
     }
 }

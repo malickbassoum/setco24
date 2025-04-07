@@ -20,6 +20,6 @@ class NewInternalParapheurDisabledProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct('New internal parapher is disabled', 400);
+        parent::__construct(_NEW_INTERNAL_SIGNATORY_BOOK_DISABLED, 400);
     }
 }
