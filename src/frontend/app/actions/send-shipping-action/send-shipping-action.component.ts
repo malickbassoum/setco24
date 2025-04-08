@@ -186,7 +186,7 @@ export class SendShippingActionComponent implements OnInit {
                     realResSelected.push(
                         ...this.attachList[resIdMaster][contactId]
                             .filter((attachment: AttachListProperties) => {
-                                const integrations = this.functions.safeParseJson(attachment.integrations);
+                                const integrations = this.functions.safeParseJson(attachment.integrations) as { inShipping: boolean };
                                 return attachment.type === 'mail' && integrations?.inShipping;
                             })
                             .map((item: AttachListProperties) => item.res_id)
@@ -268,7 +268,7 @@ export class SendShippingActionComponent implements OnInit {
                     // Filter documents with inShipping=true for the recipients
                     const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
                         (attachment: AttachListProperties) => {
-                            const integrations = this.functions.safeParseJson(attachment.integrations);
+                            const integrations = this.functions.safeParseJson(attachment.integrations) as { inShipping: boolean };
                             if (!integrations?.inShipping) {
                                 return false;
                             }

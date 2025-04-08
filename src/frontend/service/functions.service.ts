@@ -286,12 +286,17 @@ export class FunctionsService {
 
     /**
      * Safely parses a JSON string and returns the corresponding object.
-     * If the input is undefined or invalid JSON, it returns `null`.
+     * If the input is already an object, it is returned as-is.
+     * If the input is undefined, null, or invalid JSON, it returns `null`.
      *
-     * @param json - The JSON string to parse, or `undefined`.
+     * @param json - A JSON string to parse, or a pre-parsed object.
      * @returns The parsed object if the input is valid JSON, or `null` otherwise.
-     */
-    safeParseJson(json: string | undefined): any {
+    */
+    safeParseJson(json: string | object): object | null {
+        if (typeof json === 'object') {
+            return json;
+        }
+
         try {
             return json ? JSON.parse(json) : null;
         } catch {
