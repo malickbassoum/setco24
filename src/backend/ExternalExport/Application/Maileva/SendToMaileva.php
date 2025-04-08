@@ -16,6 +16,7 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
@@ -277,12 +278,15 @@ class SendToMaileva
                     );
 
                     //Create Shipping record in db
-                    $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
-                        $resource->getDestination() : $resource->getDestinationFromMainResource();
+                    $theProcessingEntityOfMainDocument = match (true) {
+                        $resource instanceof MainResourceInterface => $resource->getDestination(),
+                        $resource instanceof AttachmentInterface => $resource->getDestinationFromMainResource(),
+                        default => null
+                    };
 
                     $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
                         template: $template,
-                        resources: [$resource]
+                        documentsForFeeCalculation: [['resource' => $resource, 'nbOfInstances' => 1]]
                     );
 
                     $shipping = (new Shipping())

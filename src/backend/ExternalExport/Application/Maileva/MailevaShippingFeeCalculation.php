@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -24,9 +25,9 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 class MailevaShippingFeeCalculation
 {
     public function __construct(
-        public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
-        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
-        public readonly FileSystemServiceInterface $fileSystemService
+        private readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
+        private readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
+        private readonly FileSystemServiceInterface $fileSystemService
     ) {
     }
 
@@ -34,21 +35,24 @@ class MailevaShippingFeeCalculation
      * Calculates the total fee for an array of resources.
      *
      * @param MailevaTemplate $template
-     * @param (MainResourceInterface|AttachmentInterface)[] $resources
-     *      Array of resources (can be a mix of MainResourceInterface and AttachmentInterface)
+     * @param array<array{resource: MainResourceInterface|AttachmentInterface, nbOfInstances: int}> $documentsForFeeCalculation
+     *      Array of resources (each resource is an associative array with keys "resource" and "nbOfInstances").
+     *      Each resource instance only need it's resId here
      *
      * @return float
+     * @throws Exception
      */
-    public function calculateTotalFee(MailevaTemplate $template, array $resources): float
+    public function calculateTotalFee(MailevaTemplate $template, array $documentsForFeeCalculation): float
     {
         $totalFee = 0.0;
 
-        foreach ($resources as $resource) {
+        foreach ($documentsForFeeCalculation as $document) {
             $fileInfo = match (true) {
-                $resource instanceof MainResourceInterface => $this->retrieveMainResourceFileFactory::create()
-                    ->getResourceFile($resource->getResId(), false),
-                $resource instanceof AttachmentInterface => $this->attachmentFileRetrieverFactory::create()
-                    ->getById($resource->getResId(), false)
+                $document['resource'] instanceof MainResourceInterface =>
+                $this->retrieveMainResourceFileFactory::create()
+                    ->getResourceFile($document['resource']->getResId(), false),
+                $document['resource'] instanceof AttachmentInterface => $this->attachmentFileRetrieverFactory::create()
+                    ->getById($document['resource']->getResId(), false)
             };
 
             $filePath = match (true) {
@@ -66,7 +70,7 @@ class MailevaShippingFeeCalculation
                 $filePageCount
             );
 
-            $totalFee += $resourceFee;
+            $totalFee += $resourceFee * $document['nbOfInstances'];
         }
 
         return $totalFee;

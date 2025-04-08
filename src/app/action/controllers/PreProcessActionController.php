@@ -35,13 +35,21 @@ use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
@@ -59,8 +67,6 @@ use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
-use Shipping\controllers\ShippingTemplateController;
-use Shipping\models\ShippingTemplateModel;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
 use SrcCore\controllers\PasswordController;
@@ -1034,8 +1040,12 @@ class PreProcessActionController
             'data'   => [$data['resources']]
         ]);
 
-        $aTemplates = [];
+        $templates = [];
         $entities = [];
+        /**
+         * @var (MainResourceInterface|AttachmentInterface)[] $resources
+         *  Array of resources (can be a mix of MainResourceInterface and AttachmentInterface)
+         */
         $resources = [];
         $canNotSend = [];
 
@@ -1057,17 +1067,13 @@ class PreProcessActionController
                 $entitiesInfos[] = $value['entity_label'];
             }
 
-            $aTemplates = ShippingTemplateModel::getByEntities([
-                'select'   => ['id', 'label', 'description', 'options', 'fee'],
-                'entities' => $entitiesId
-            ]);
+            $templates = (new MailevaTemplateRepository())->getByEntityIds($entitiesId);
 
             $hasRegisteredMail = false;
-            foreach ($aTemplates as $key => $value) {
-                $aTemplates[$key]['options'] = json_decode($value['options'], true);
-                $aTemplates[$key]['fee'] = json_decode($value['fee'], true);
-                if (str_contains($aTemplates[$key]['options']['sendMode'], 'digital_registered_mail')) {
+            foreach ($templates as $template) {
+                if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
                     $hasRegisteredMail = true;
+                    break;
                 }
             }
         }
@@ -1109,7 +1115,7 @@ class PreProcessActionController
             }
         }
 
-        if (!empty($aTemplates)) {
+        if (!empty($templates)) {
             $aAttachments = AttachmentModel::get([
                 'select'  => [
                     'max(relation) as relation',
@@ -1363,25 +1369,9 @@ class PreProcessActionController
                     ];
                 }
             }
-
-            foreach ($aTemplates as $key => $value) {
-                if (!empty($resources)) {
-                    $templateFee = ShippingTemplateController::calculShippingFee([
-                        'fee'       => $value['fee'],
-                        'resources' => $resources
-                    ]);
-                } else {
-                    $templateFee = 0;
-                }
-                $aTemplates[$key]['fee'] = number_format(
-                    $templateFee,
-                    2,
-                    '.',
-                    ''
-                );
-            }
         }
 
+        $documentsForFeeCalculation = [];
         $resourcesByContactAndCourrier = [];
 
         foreach ($resources as $resource) {
@@ -1399,6 +1389,10 @@ class PreProcessActionController
                     }
 
                     $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                    $documentsForFeeCalculation["attachment|{$resource['res_id']}"] = [
+                        'resource'      => (new Attachment())->setResId($resource['res_id']),
+                        'nbOfInstances' => 1
+                    ];
                 }
             } else {
                 $resourceContacts = ResourceContactModel::get([
@@ -1407,6 +1401,8 @@ class PreProcessActionController
                 ]);
 
                 if (!empty($resourceContacts)) {
+                    $nbOfInstances = 1;
+
                     foreach ($resourceContacts as $resourceContact) {
                         $courrierId = $resource['res_id'];
                         $contactId = $resourceContact['item_id'];
@@ -1415,15 +1411,41 @@ class PreProcessActionController
                             if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
                                 $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
                             }
+
                             $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                            $documentsForFeeCalculation["mainResource|{$resource['res_id']}"] = [
+                                'resource'      => (new MainResource())->setResId($resource['res_id']),
+                                'nbOfInstances' => $nbOfInstances++
+                            ];
                         }
                     }
                 }
             }
         }
 
+        foreach ($templates as $template) {
+            $fee = 0.0;
+            if (!empty($resourcesByContactAndCourrier)) {
+                $feeCalculation = new MailevaShippingFeeCalculation(
+                    new RetrieveMainResourceFileFactory(),
+                    new AttachmentFileRetrieverFactory(),
+                    new FileSystemService()
+                );
+                $fee = $feeCalculation->calculateTotalFee($template, $documentsForFeeCalculation);
+            }
+
+            $templateFee = $template->getFee();
+            $templateFee['fee'] = number_format(
+                $fee,
+                2,
+                '.',
+                ''
+            );
+            $template->setFee($templateFee);
+        }
+
         return $response->withJson([
-            'shippingTemplates'    => $aTemplates,
+            'shippingTemplates'    => $templates,
             'entities'             => $entitiesInfos,
             'resources'            => $resourcesByContactAndCourrier,
             'canNotSend'           => $canNotSend,

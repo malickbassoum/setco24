@@ -15,8 +15,9 @@
 namespace MaarchCourrier\ExternalExport\Domain\Maileva;
 
 use DateTimeImmutable;
+use JsonSerializable;
 
-class MailevaTemplate
+class MailevaTemplate implements JsonSerializable
 {
     private int $id;
     private string $label;
@@ -134,5 +135,16 @@ class MailevaTemplate
     {
         $this->tokenMinLat = $tokenMinLat;
         return $this;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            'id' => $this->id,
+            'label' => $this->label,
+            'description' => $this->description,
+            'options' => $this->options,
+            'fee' => $this->fee
+        ];
     }
 }

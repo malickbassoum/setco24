@@ -19,4 +19,11 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 interface MailevaTemplateRepositoryInterface
 {
     public function getById(int $id): ?MailevaTemplate;
+
+    /**
+     * @param array $ids
+     *
+     * @return MailevaTemplate[]
+     */
+    public function getByEntityIds(array $ids): array;
 }

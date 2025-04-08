@@ -24,6 +24,7 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     public bool $doesFileExist = true;
     public bool $isFileContentSuccessful = true;
     public string $fingerPrint = '';
+    public int $numberOfPagesFromPdfFile = 1;
 
 
     public function getFileMimeTypeByContent(string $fileContent): false|string
@@ -52,5 +53,10 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     public function getFingerPrint(string $filePath, string $mode = ''): string
     {
         return $this->fingerPrint;
+    }
+
+    public function getNumberOfPagesFromPdfFile(string $filePath): int
+    {
+        return $this->numberOfPagesFromPdfFile;
     }
 }
