@@ -269,9 +269,6 @@ export class SendShippingActionComponent implements OnInit {
                     const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
                         (attachment: AttachListProperties) => {
                             const integrations = this.functions.safeParseJson(attachment.integrations) as { inShipping: boolean };
-                            if (!integrations?.inShipping) {
-                                return false;
-                            }
                             return integrations?.inShipping === true;
                         }
                     )
