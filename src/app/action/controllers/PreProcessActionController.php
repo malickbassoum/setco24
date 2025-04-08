@@ -1350,6 +1350,7 @@ class PreProcessActionController
                                     }
                                 }
                                 $resInfo['type'] = 'mail';
+                                $resInfo['integrations'] = json_decode($resInfo['integrations'], true);
                                 $resources[] = $resInfo;
                             }
                         }
