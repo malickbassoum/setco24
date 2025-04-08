@@ -20,6 +20,7 @@ import { ScriptInjectorService } from '@service/script-injector.service';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
 import { OnlyOfficeOptionsInterface } from "@models/editor-manager.model";
+import { AuthService } from '@service/auth.service';
 
 declare let $: any;
 declare let DocsAPI: any;
@@ -87,16 +88,32 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         public http: HttpClient,
         public dialog: MatDialog,
         public router: Router,
-        private renderer: Renderer2,
-        private notify: NotificationService,
         public headerService: HeaderService,
         public functions: FunctionsService,
-        private scriptInjectorService: ScriptInjectorService
+        private renderer: Renderer2,
+        private notify: NotificationService,
+        private scriptInjectorService: ScriptInjectorService,
+        private authService: AuthService,
     ) { }
 
     @HostListener('window:message', ['$event'])
+    /**
+     * Handles messages received from the OnlyOffice viewer component.
+     *
+     * @param e - The event object containing the message data.
+     *
+     * The method processes the incoming message by parsing its data and performing
+     * actions based on the event type. Supported events include:
+     * - `onCollaborativeChanges`, `onDocumentStateChange`, `onMetaChange`, `onRequestEditRights`:
+     *   Resets the authentication timer using the `authService`.
+     * - `onDownloadAs`: Encodes the document data for download.
+     * - `onDocumentReady`: Emits an event to indicate that the document has been modified.
+     */
     onMessage(e: any) {
         const response = JSON.parse(e.data);
+        if (['onCollaborativeChanges', 'onDocumentStateChange', 'onMetaChange', 'onRequestEditRights'].indexOf(response.event) > -1) {
+            this.authService.resetTimer();
+        }
         // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
         if (response.event === 'onDownloadAs') {
             this.getEncodedDocument(response.data);
