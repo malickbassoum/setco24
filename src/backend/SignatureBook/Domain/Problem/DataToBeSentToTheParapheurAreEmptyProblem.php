@@ -24,7 +24,7 @@ class DataToBeSentToTheParapheurAreEmptyProblem extends Problem
     public function __construct(array $message)
     {
         parent::__construct(
-            ' : ' . implode(', ', $message),
+            _DATA_MISSING_FOR_SIGNATORY_BOOK . ' : ' . implode(', ', $message),
             400,
             [
                 "value" => $message
