@@ -46,8 +46,8 @@ class ErrorHandlerTest extends CourrierTestCase
             [
                 'title'   => 'An error occurred',
                 'type'    => 'internalServerProblem',
-                'detail'  => 'Internal server error',
-                'errors'  => 'Internal server error',
+                'detail'  => _INTERNAL_SERVER_ERROR,
+                'errors'  => _INTERNAL_SERVER_ERROR,
                 'status'  => 500,
                 'context' => [
                     'message' => 'A technical exception'
