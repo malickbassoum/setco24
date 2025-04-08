@@ -208,8 +208,9 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.editDocumentAction.pipe(
             tap(() => {
                 const currentResId: number = this.documentData.resId;
+                const isClonedAnnotation: boolean = this.signatureBookService.docsToSignClone.find((attachment: Attachment) => attachment.resId === currentResId)?.isAnnotated ?? false;
                 const isAnnotated: boolean = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === currentResId)?.isAnnotated;
-                if (isAnnotated) {
+                if (isAnnotated || isClonedAnnotation) {
                     const dialogRef: MatDialogRef<ConfirmComponent, any> = this.dialog.open(ConfirmComponent, {
                         panelClass: 'maarch-modal',
                         autoFocus: false,
