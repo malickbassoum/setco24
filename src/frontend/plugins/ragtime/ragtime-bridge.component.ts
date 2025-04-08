@@ -4,6 +4,10 @@ import { RagtimeService } from './ragtime.service';
 import { MatSidenav } from "@angular/material/sidenav";
 import { HttpClient } from '@angular/common/http';
 import { HeaderService } from '@service/header.service';
+import { AuthService } from "@service/auth.service";
+import { TranslateService } from '@ngx-translate/core';
+import { lastValueFrom } from 'rxjs';
+
 
 @Component({
     selector: 'app-ragtime-bridge',
@@ -17,15 +21,18 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     @Input() snavRight: MatSidenav | null;
 
     pluginInstance: any = false;
+    pluginUrl: string = '';
 
     constructor(
         private pluginManagerService: PluginManagerService,
         private headerService: HeaderService,
         private ragtimeService: RagtimeService,
-        public http: HttpClient
+        public http: HttpClient,
+        private translateService: TranslateService,
+        private authService: AuthService
     ) { }
 
-    ngOnInit() {
+    async ngOnInit() {
         this.headerService.sideNavLeft?.close();
         window.addEventListener('message', this.handlePluginMessage.bind(this), false);
         this.initPlugin();
@@ -47,13 +54,32 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
         const resId = this.ragtimeService.getResId();
         const firstname = this.ragtimeService.getFirstname();
 
+        await this.pluginManagerService.fetchPlugins().then(() => {
+            this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
+        });
+
+        await this.loadTranslations(this.authService.lang);
+
         const extraData: any = {
             additionalInfo: {
                 resId : resId,
-                firstName : firstname
+                firstName : firstname,
+                translate: { service: this.translateService, currentLang: this.authService.lang }
             },
         };
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
     }
+
+    async loadTranslations(lang: string): Promise<void> {
+        const translationFilePath = this.pluginUrl + `/assets/i18n/rag-${lang}.json`;
+        console.debug('translationFilePath', translationFilePath);
+        try {
+            const translations = await lastValueFrom(this.http.get(translationFilePath));
+            this.translateService.setTranslation(lang, translations, true);
+        } catch (error) {
+            //console.error(`Erreur lors du chargement du fichier de traduction ${translationFilePath}:`, error);
+        }
+    }
+
 }
