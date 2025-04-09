@@ -35,14 +35,15 @@ class MailevaTemplateRepositoryMock implements MailevaTemplateRepositoryInterfac
         }
 
         if ($this->template == null) {
+            // values are from demo data_fr.sql
             $this->template = (new MailevaTemplate())
                 ->setId(1)
-                ->setLabel('Test template')
-                ->setDescription('Test description')
-                ->setOptions([])
-                ->setFee([])
+                ->setLabel("Modèle d'exemple d'envoi postal")
+                ->setDescription("Modèle d'exemple d'envoi postal")
+                ->setOptions(['shapingOptions' => [], 'sendMode' => 'fast'])
+                ->setFee(['firstPagePrice' => 0.4, 'nextPagePrice' => 0.5, 'postagePrice' => 0.9])
                 ->setEntities(null)
-                ->setAccount([])
+                ->setAccount(['id' => 'sandbox.562', 'password' => 'cs0ezTbuEHSlluEyF6lYi2HfqoA7HA=='])
                 ->setSubscriptions([])
                 ->setTokenMinLat(new DateTimeImmutable());
         }

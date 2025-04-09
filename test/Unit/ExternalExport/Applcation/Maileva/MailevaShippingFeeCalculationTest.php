@@ -1,0 +1,85 @@
+<?php
+
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
+
+use DateTimeImmutable;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
+use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
+use MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva\MailevaTemplateRepositoryMock;
+use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
+use PHPUnit\Framework\TestCase;
+
+class MailevaShippingFeeCalculationTest  extends TestCase
+{
+    public RetrieveMainResourceFileFactoryMock $retrieveMainResourceFileFactoryMock;
+    public AttachmentFileRetrieverFactoryMock $attachmentFileRetrieverFactoryMock;
+    public FileSystemServiceMock $fileSystemServiceMock;
+    public MailevaTemplate $mailevaTemplate;
+    public MailevaShippingFeeCalculation $mailevaShippingFeeCalculation;
+
+    protected function setUp(): void
+    {
+        $this->retrieveMainResourceFileFactoryMock = new RetrieveMainResourceFileFactoryMock();
+        $this->attachmentFileRetrieverFactoryMock = new AttachmentFileRetrieverFactoryMock();
+        $this->fileSystemServiceMock = new FileSystemServiceMock();
+        $this->mailevaTemplate = $this->initMailevaTemplate();
+
+        $this->mailevaShippingFeeCalculation = new MailevaShippingFeeCalculation(
+            $this->retrieveMainResourceFileFactoryMock,
+            $this->attachmentFileRetrieverFactoryMock,
+            $this->fileSystemServiceMock
+        );
+    }
+
+    private function initMailevaTemplate(): MailevaTemplate
+    {
+        return (new MailevaTemplateRepositoryMock())->getById(1);
+    }
+
+    public function testCalculateShippingFeeWithoutAnyDocumentsExpectFeeToBeZero(): void
+    {
+        $documents = [];
+        $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($this->mailevaTemplate, $documents);
+        $this->assertEquals(0, $result);
+    }
+
+    public function testCalculateShippingFeeWithAnInvalidPdfFileExpectFeeToBeZero(): void
+    {
+        $this->fileSystemServiceMock->isValidPdfFile = false;
+        $documents = [['resource' => (new MainResource())->setResId(100), 'nbOfInstances' => 1]];
+        $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($this->mailevaTemplate, $documents);
+        $this->assertEquals(0.0, $result);
+    }
+
+    public function templateFeeProvider(): array
+    {
+        return [
+            'template does not have a first page price' => [
+                'template' => $this->initMailevaTemplate()->setFee(['nextPagePrice' => 0.5, 'postagePrice' => 0.9])
+            ],
+            'template does not have a next page price' => [
+                'template' => $this->initMailevaTemplate()->setFee(['firstPagePrice' => 0.4, 'postagePrice' => 0.9])
+            ],
+            'template does not have a postage price' => [
+                'template' => $this->initMailevaTemplate()->setFee(['firstPagePrice' => 0.4, 'nextPagePrice' => 0.5])
+            ]
+        ];
+    }
+
+    /**
+     * @dataProvider templateFeeProvider
+     */
+    public function testCalculateShippingFeeWithoutTemplateFeeExpectIncorrectTotalFee(MailevaTemplate $template): void
+    {
+        $this->fileSystemServiceMock->numberOfPagesFromPdfFile = 5;
+        $documents = [['resource' => (new MainResource())->setResId(100), 'nbOfInstances' => 1]];
+        $expectedFeeForOneDocumentWith5Pages = 3.3;
+
+        $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($template, $documents);
+
+        $this->assertNotEquals($expectedFeeForOneDocumentWith5Pages, $result);
+    }
+}

@@ -24,6 +24,7 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     public bool $doesFileExist = true;
     public bool $isFileContentSuccessful = true;
     public string $fingerPrint = '';
+    public bool $isValidPdfFile = true;
     public int $numberOfPagesFromPdfFile = 1;
 
 
@@ -57,6 +58,6 @@ class FileSystemServiceMock implements FileSystemServiceInterface
 
     public function getNumberOfPagesFromPdfFile(string $filePath): int
     {
-        return $this->numberOfPagesFromPdfFile;
+        return $this->isValidPdfFile ? $this->numberOfPagesFromPdfFile : 0;
     }
 }

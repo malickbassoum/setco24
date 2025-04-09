@@ -64,10 +64,10 @@ class MailevaShippingFeeCalculation
             $filePageCount  = $this->fileSystemService->getNumberOfPagesFromPdfFile($filePath);
 
             $resourceFee = $this->calculateResourceFee(
-                (float)$template->getFee()['firstPagePrice'],
-                (float)$template->getFee()['nextPagePrice'],
-                (float)$template->getFee()['postagePrice'],
-                $filePageCount
+                firstPagePrice: (float)($template->getFee()['firstPagePrice'] ?? 0.0),
+                nextPagePrice: (float)($template->getFee()['nextPagePrice'] ?? 0.0),
+                postagePrice: (float)($template->getFee()['postagePrice'] ?? 0.0),
+                filePageCount: $filePageCount
             );
 
             $totalFee += $resourceFee * $document['nbOfInstances'];
@@ -81,7 +81,7 @@ class MailevaShippingFeeCalculation
      *
      * Total cost calculation:
      * Cost = First page price
-     *      + (price * number of additional pages)
+     *      + (next page price * number of additional pages)
      *      + (integer part of (number of pages / 4) * postage cost)
      *
      * @param float $firstPagePrice
@@ -97,6 +97,7 @@ class MailevaShippingFeeCalculation
         float $postagePrice,
         int $filePageCount
     ): float {
+        $firstPagePrice = $filePageCount > 0 ? $firstPagePrice : 0;
         $additionalPages = max(0, $filePageCount - 1);
         return $firstPagePrice + ($nextPagePrice * $additionalPages) + ((int)($filePageCount / 4) * $postagePrice);
     }

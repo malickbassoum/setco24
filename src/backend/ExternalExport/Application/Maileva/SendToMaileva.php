@@ -286,7 +286,7 @@ class SendToMaileva
 
                     $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
                         template: $template,
-                        documentsForFeeCalculation: [['resource' => $resource, 'nbOfInstances' => 1]]
+                        documents: [['resource' => $resource, 'nbOfInstances' => 1]]
                     );
 
                     $shipping = (new Shipping())
