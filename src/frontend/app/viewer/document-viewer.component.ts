@@ -23,6 +23,7 @@ import { LocalStorageService } from '@service/local-storage.service';
 import { Office365SharepointViewerComponent } from '@plugins/office365-sharepoint/office365-sharepoint-viewer.component';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { AttachmentInterface } from '@models/attachment.model';
 
 @Component({
     selector: 'app-document-viewer',
@@ -105,6 +106,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() chrono: string = '';
 
     @Input() isAnnotated: boolean = false;
+
+    @Input() isFromInternalParaph: boolean = false;
 
     /**
      * To load specific attachment type in template list (to create document)
@@ -1063,12 +1066,35 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf' && !this.isAnnotated) {
             this.notify.error(this.translate.instant('lang.javaEditDenied') + ' <b>PDF</b> ' + this.translate.instant('lang.javaEditDenied2'));
         } else {
-            if (this.mode === 'attachment') {
-                this.editAttachment();
+            const isAnnotated: boolean = (this.isFromInternalParaph && this.signatureBookService.docsToSign.find((attachment: AttachmentInterface) => attachment.resId === this.resId)?.isAnnotated) || this.isAnnotated;
+            const target: string = this.mode === 'attachment' ? 'editAttachment' : 'editMainDocument';
+            if (isAnnotated) {
+                const dialogRef: MatDialogRef<ConfirmComponent, any> = this.dialog.open(ConfirmComponent, {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.warning'),
+                        msg: this.translate.instant('lang.editWithAnnotations')
+                    }
+                });
+
+                dialogRef.afterClosed().pipe(
+                    filter((data: string) => data === 'ok'),
+                    tap(() => this.editAttachmentOrMainDocument(target)),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        return of(false);
+                    })
+                ).subscribe();
             } else {
-                this.editMainDocument();
+                this.editAttachmentOrMainDocument(target);
             }
         }
+    }
+
+    editAttachmentOrMainDocument(target: string): void {
+        this[target]();
     }
 
     editAttachment() {
