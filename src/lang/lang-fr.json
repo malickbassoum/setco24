@@ -2946,5 +2946,6 @@
     "mailevaApiCouldNotAddRecipientProblem": "Impossible d'ajouter un destinataire Maileva",
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
-    "microsoftoAuth": "Microsoft (OAuth)"
+    "microsoftoAuth": "Microsoft (OAuth)",
+    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?"
 }

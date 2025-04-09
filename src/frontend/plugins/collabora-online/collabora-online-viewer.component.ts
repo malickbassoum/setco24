@@ -7,7 +7,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { HeaderService } from '@service/header.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NotificationService } from '@service/notification/notification.service';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
 import { CollaboraOnlineOptionsInterface } from "@models/editor-manager.model";
@@ -28,7 +28,8 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     @Input() hideCloseEditor: boolean = false;
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -65,7 +66,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     dialogRef: MatDialogRef<any>;
 
     editorUrl: any = '';
-    token: any = '';
+    token: string = '';
 
     private eventAction = new Subject<any>();
 
@@ -105,7 +106,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    quit() {
+    quit(): void {
         this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.close'), msg: this.translate.instant('lang.confirmCloseEditor') } });
 
         this.dialogRef.afterClosed().pipe(
@@ -117,7 +118,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    closeEditor() {
+    closeEditor(): void {
         if (this.headerService.sideNavLeft !== null && !this.headerService.hideSideBar) {
             this.headerService.sideNavLeft.open();
         }
@@ -136,7 +137,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         this.triggerCloseEditor.emit();
     }
 
-    saveDocument() {
+    saveDocument(): void {
         this.isSaving = true;
 
         const message = {
@@ -151,7 +152,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
     }
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.key = this.generateUniqueId(10);
 
         if (this.canLaunchCollaboraOnline()) {
@@ -176,8 +177,8 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    canLaunchCollaboraOnline() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+    canLaunchCollaboraOnline(): boolean {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.collaboraOnlineEditDenied2'));
@@ -186,7 +187,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    checkServerStatus() {
+    checkServerStatus(): Promise<boolean> {
         return new Promise((resolve) => {
             if (location.host === '127.0.0.1' || location.host === 'localhost') {
                 this.notify.error(`${this.translate.instant('lang.errorCollaboraOnline1')}`);
@@ -211,7 +212,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    getTmpFile() {
+    getTmpFile(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/collaboraOnline/file', { token: this.token }).pipe(
                 tap((data: any) => {
@@ -235,7 +236,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    deleteTmpFile() {
+    deleteTmpFile(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.delete('../rest/collaboraOnline/file?token=' + this.token).pipe(
                 tap(() => {
@@ -244,28 +245,35 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    saveEncodedFile() {
+    saveEncodedFile(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.http.post('../rest/collaboraOnline/encodedFile', { content: this.params.content, format: this.file.format, key: this.key }).pipe(
+            const body = {
+                content: this.params.content,
+                format: this.file.format,
+                key: this.key
+            };
+            this.http.post('../rest/collaboraOnline/encodedFile', body).pipe(
                 tap(() => {
                     resolve(true);
                 }),
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    generateUniqueId(length: number = 5) {
+    generateUniqueId(length: number = 5): number {
         let result = '';
         const characters = '0123456789';
         const charactersLength = characters.length;
@@ -275,7 +283,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         return parseInt(result, 10);
     }
 
-    getConfiguration() {
+    getConfiguration(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/collaboraOnline/configuration', {
                 resId: this.params.objectId,
@@ -295,22 +303,23 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    getFile() {
+    getFile(): Observable<any> {
         this.saveDocument();
         return this.eventAction.asObservable();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.eventAction.complete();
     }
 
-    openFullscreen() {
+    openFullscreen(): void {
         const iframe = $('iframe[name=\'frameEditor\']');
         iframe.css('top', '0px');
         iframe.css('left', '0px');
@@ -336,11 +345,11 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         this.triggerFullScreen.emit();
     }
 
-    isAllowedEditExtension(extension: string) {
+    isAllowedEditExtension(extension: string): boolean {
         return this.allowedExtension.filter(ext => ext.toLowerCase() === extension.toLowerCase()).length > 0;
     }
 
-    formatAppToolsCss(mode: string, hide: boolean = false) {
+    formatAppToolsCss(mode: string, hide: boolean = false): void {
         const appTools: HTMLElement = $('app-tools-informations')[0];
         if (!this.functions.empty(appTools)) {
             if (mode === 'fullscreen') {
