@@ -28,6 +28,7 @@ use MaarchCourrier\Entity\Domain\Entity;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
@@ -99,6 +100,12 @@ class SendToMailevaTest extends TestCase
             new FileSystemServiceMock()
         );
 
+        $mailevaShippingFeeCalculation = new MailevaShippingFeeCalculation(
+            new RetrieveMainResourceFileFactoryMock(),
+            new AttachmentFileRetrieverFactoryMock(),
+            new FileSystemServiceMock()
+        );
+
         $this->sendToMaileva = new SendToMaileva(
             $logger,
             new MailevaConfiguration($this->configurationRepositoryMock),
@@ -108,7 +115,8 @@ class SendToMailevaTest extends TestCase
             $this->afnorContactServiceMock,
             $this->externalExportServiceSpy,
             new CurrentUserInformationsMock(),
-            new ShippingRepositoryMock()
+            new ShippingRepositoryMock(),
+            $mailevaShippingFeeCalculation
         );
 
         $this->configurationRepositoryMock->configurationValue = [

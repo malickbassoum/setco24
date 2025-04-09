@@ -11,16 +11,12 @@
 
 namespace Shipping\controllers;
 
-use Convert\controllers\ConvertPdfController;
 use DateTime;
-use Docserver\models\DocserverModel;
 use Entity\models\EntityModel;
 use Exception;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
-use Imagick;
-use ImagickException;
 use Respect\Validation\Validator;
 use SrcCore\models\CurlModel;
 use Resource\models\ResModel;
