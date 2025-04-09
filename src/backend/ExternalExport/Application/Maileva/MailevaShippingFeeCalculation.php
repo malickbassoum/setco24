@@ -35,18 +35,18 @@ class MailevaShippingFeeCalculation
      * Calculates the total fee for an array of resources.
      *
      * @param MailevaTemplate $template
-     * @param array<array{resource: MainResourceInterface|AttachmentInterface, nbOfInstances: int}> $documentsForFeeCalculation
+     * @param array<array{resource: MainResourceInterface|AttachmentInterface, nbOfInstances: int}> $documents
      *      Array of resources (each resource is an associative array with keys "resource" and "nbOfInstances").
      *      Each resource instance only need it's resId here
      *
      * @return float
      * @throws Exception
      */
-    public function calculateTotalFee(MailevaTemplate $template, array $documentsForFeeCalculation): float
+    public function calculateTotalFee(MailevaTemplate $template, array $documents): float
     {
         $totalFee = 0.0;
 
-        foreach ($documentsForFeeCalculation as $document) {
+        foreach ($documents as $document) {
             $fileInfo = match (true) {
                 $document['resource'] instanceof MainResourceInterface =>
                 $this->retrieveMainResourceFileFactory::create()
