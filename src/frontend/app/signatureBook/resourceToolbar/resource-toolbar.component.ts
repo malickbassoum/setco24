@@ -120,13 +120,13 @@ export class ResourceToolbarComponent implements OnInit {
         public http: HttpClient,
         public translate: TranslateService,
         public privilegeService: PrivilegeService,
-        private notify: NotificationService,
         public dialog: MatDialog,
         public actionService: ActionsService,
         public headerService: HeaderService,
         public functions: FunctionsService,
         public signatureBookService: SignatureBookService,
-        private router: Router
+        public router: Router,
+        private notify: NotificationService
     ) { }
 
     ngOnInit(): void {

@@ -2951,5 +2951,6 @@
     "accessTokenCreated": "Jeton d'accès généré avec succès",
     "accessTokenDeleted": "Jeton d'accès supprimé avec succès",
     "cannotCreateAccessToken": "Vous ne pouvez pas créer un nouveau jeton d'accès, un jeton valide est déjà en cours d'utilisation",
-    "accessTokenInfo": "Informations du jeton d'accès en cours d'utilisation"
+    "accessTokenInfo": "Informations du jeton d'accès en cours d'utilisation",
+    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?"
 }

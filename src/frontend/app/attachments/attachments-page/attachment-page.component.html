@@ -199,6 +199,7 @@
                                 [title]="attachment.chrono.value + ' - ' + attachment.title.value"
                                 [isAnnotated]="isAnnotated"
                                 [lastUnannotatedVersionFormat]="lastUnannotatedVersionFormat"
+                                [isFromInternalParaph]="data.isFromInternalParaph"
                                 (triggerEvent)="setDatasViewer($event)"
                             >
                             </app-document-viewer>

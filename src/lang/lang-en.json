@@ -2952,5 +2952,6 @@
     "accessTokenCreated": "Access token generated successfully",
     "accessTokenDeleted": "Access token successfully deleted",
     "cannotCreateAccessToken": "You cannot create a new access token, a valid token is already in use",
-    "accessTokenInfo": "Information of the access token in use"
+    "accessTokenInfo": "Information of the access token in use",
+    "editWithAnnotations": "You will lose your annotations, do you really want to continue?"
 }
