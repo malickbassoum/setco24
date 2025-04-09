@@ -2400,9 +2400,9 @@ class PreProcessActionController
                     'difflist_type = ?',
                     'process_date is null',
                     'item_id = ?',
-                    'item_mode = ?'
+                    'item_mode IN (?)'
                 ],
-                'data'   => [$resId, 'entity_id', $args['userId'], 'avis']
+                'data'   => [$resId, 'entity_id', $args['userId'], ['avis', 'avis_copy', 'avis_info']]
             ]);
             if (empty($isInCircuit)) {
                 $resourcesInformation['error'][] = [

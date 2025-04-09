@@ -2931,7 +2931,6 @@
     "langVarSuccessfullyGenerated": "Language variable(s) generated successfully",
     "openTranslation": "Access the translation of the language variable",
     "documentVersions": "Document versions",
-    "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved",
     "missingMailevaTemplate": "Maileva sending model not found",
     "couldNotGetAuthToken": "Could not get auth token from Maileva",
     "userPrimaryEntityAddressNotFilledEnough": "User primary entity address is not filled enough",
@@ -2940,4 +2939,6 @@
     "mailevaApiCouldNotAddRecipientProblem": "Could not add recipient from Maileva API",
     "mailevaApiCouldNotSetOptionsProblem": "Unable to add one or more options to a Maileva shipment",
     "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment"
+    "parapheurUserInfoRetrievalFailed": "The parapheur user’s information could not be retrieved",
+    "editWithAnnotations": "You will lose your annotations, do you really want to continue?"
 }

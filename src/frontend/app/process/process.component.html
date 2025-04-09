@@ -235,7 +235,7 @@
                     <div class="content">
                         <div class="resourceInfo">
                             <ng-container *ngIf="!loading; else elseInfoRes">
-                                
+
                                 <div class="content">
                                     <button mat-icon-button
                                         [title]="this.resourceFollowed ? ('lang.untrackThisMail' | translate) : ('lang.trackThisMail' | translate)"
@@ -352,7 +352,10 @@
                     [editMode]="canEditData"
                     [resId]="currentResourceInformations.resId"
                     [chrono]="currentResourceInformations.chrono"
-                    [title]="currentResourceInformations.chrono + ' - ' + currentResourceInformations.subject">
+                    [title]="currentResourceInformations.chrono + ' - ' + currentResourceInformations.subject"
+                    [isAnnotated]="isAnnotated"
+                    [lastUnannotatedVersionFormat]="lastUnannotatedVersionFormat"
+                >
                 </app-document-viewer>
             </div>
         </div>
