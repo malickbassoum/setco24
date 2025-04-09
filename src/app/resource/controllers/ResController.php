@@ -386,7 +386,11 @@ class ResController extends ResourceControlController
         $formattedData['isAnnotated'] = $document['is_annotated'];
         if ($formattedData['isAnnotated']) {
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
             $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                 $args['resId']
             );
