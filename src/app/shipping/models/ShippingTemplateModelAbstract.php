@@ -66,24 +66,6 @@ abstract class ShippingTemplateModelAbstract
     /**
      * @throws Exception
      */
-    public static function getByEntities(array $aArgs): array
-    {
-        ValidatorModel::notEmpty($aArgs, ['entities']);
-        ValidatorModel::arrayType($aArgs, ['select', 'entities']);
-
-        $shippings = DatabaseModel::select([
-            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'  => ['shipping_templates'],
-            'where'  => ['entities @> ?'],
-            'data'   => [json_encode($aArgs['entities'])]
-        ]);
-
-        return $shippings;
-    }
-
-    /**
-     * @throws Exception
-     */
     public static function create(array $aArgs): int
     {
         ValidatorModel::notEmpty($aArgs, ['label', 'description']);
