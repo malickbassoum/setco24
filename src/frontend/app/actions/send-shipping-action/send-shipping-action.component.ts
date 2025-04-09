@@ -26,7 +26,9 @@ export class SendShippingActionComponent implements OnInit {
             shapingOptions: [],
             sendMode: '',
         },
-        fee: 0,
+        fee: {
+            totalShippingFee: 0
+        },
         account: {
             id: '',
             password: ''

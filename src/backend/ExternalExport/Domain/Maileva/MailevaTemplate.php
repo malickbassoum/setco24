@@ -140,11 +140,11 @@ class MailevaTemplate implements JsonSerializable
     public function jsonSerialize(): mixed
     {
         return [
-            'id' => $this->id,
-            'label' => $this->label,
+            'id'          => $this->id,
+            'label'       => $this->label,
             'description' => $this->description,
-            'options' => $this->options,
-            'fee' => $this->fee
+            'options'     => $this->options,
+            'fee'         => $this->fee
         ];
     }
 }

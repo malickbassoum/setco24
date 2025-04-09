@@ -1435,7 +1435,7 @@ class PreProcessActionController
             }
 
             $templateFee = $template->getFee();
-            $templateFee['fee'] = number_format(
+            $templateFee['totalShippingFee'] = number_format(
                 $fee,
                 2,
                 '.',
