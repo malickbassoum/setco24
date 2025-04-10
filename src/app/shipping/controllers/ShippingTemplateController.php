@@ -769,10 +769,10 @@ class ShippingTemplateController
                 $curlResponse = CurlModel::exec([
                     'method'       => 'GET',
                     'url'          => str_replace(
-                            '\\',
-                            '',
-                            $body['resourceLocation']
-                        ) . '/download_deposit_proof',
+                        '\\',
+                        '',
+                        $body['resourceLocation']
+                    ) . '/download_deposit_proof',
                     'bearerAuth'   => ['token' => $authToken],
                     'headers'      => ['Accept: */*'],
                     'fileResponse' => true
