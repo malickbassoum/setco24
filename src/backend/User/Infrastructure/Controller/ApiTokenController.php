@@ -61,7 +61,6 @@ class ApiTokenController
 
     /**
      * @throws UserDoesNotExistProblem
-     * @throws UserTokenNotFoundProblem
      */
     public function getToken(Request $request, Response $response, array $args = []): Response
     {

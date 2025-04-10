@@ -22,7 +22,6 @@ use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\User\Application\Action\ApiToken\GetApiTokenAction;
-use MaarchCourrier\User\Domain\Problem\UserTokenNotFoundProblem;
 
 class GetApiTokenActionTest extends CourrierTestCase
 {
@@ -49,6 +48,9 @@ class GetApiTokenActionTest extends CourrierTestCase
         $this->getApiTokenAction->execute(0);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     */
     public function testExecuteReturnNullWhenUserHasNoToken(): void
     {
         $this->apiTokenRepository->token = null;
@@ -58,6 +60,9 @@ class GetApiTokenActionTest extends CourrierTestCase
         $this->assertNull($result);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     */
     public function testExecuteReturnsApiTokenSuccessfully(): void
     {
         $this->apiTokenRepository->token = new ApiTokenMock();
