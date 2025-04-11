@@ -1,4 +1,4 @@
-<div *ngIf="loading" style="display:block;padding: 10px;">{{'lang.checkOnlyofficeServer' | translate}}...</div>
+<div *ngIf="loading" class="loading">{{'lang.checkOnlyofficeServer' | translate}}...</div>
     <button *ngIf="!hideCloseEditor" class="onlyofficeButton_fullscreen" [disabled]="loading" [class.buttonsHide]="hideButtons" [class.fullScreen]="fullscreenMode" mat-mini-fab color="warn"
         [title]="'lang.closeEditor' | translate" [ngStyle]="{'z-index': fullscreenMode && router.url.includes('indexing') ? '3' : ''}" (click)="quit()">
         <mat-icon class="fa fa-times" style="height:auto;"></mat-icon>

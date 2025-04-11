@@ -61,7 +61,6 @@ class ApiTokenController
 
     /**
      * @throws UserDoesNotExistProblem
-     * @throws UserTokenNotFoundProblem
      */
     public function getToken(Request $request, Response $response, array $args = []): Response
     {
@@ -73,7 +72,7 @@ class ApiTokenController
 
         $token = $getApiTokenAction->execute((int)$args['id']);
 
-        return $response->withJson(['token' => $token->toArray()]);
+        return $response->withJson(['token' => !empty($token) ? $token->toArray() : []]);
     }
 
     /**

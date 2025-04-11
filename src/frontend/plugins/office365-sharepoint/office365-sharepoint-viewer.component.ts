@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { SharepointOptionsInterface } from "@models/editor-manager.model";
 
 @Component({
@@ -23,7 +23,8 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     @Input() hideDownloadButton: boolean = false;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -57,7 +58,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
     dialogRef: MatDialogRef<any>;
 
     documentId: any;
-    documentWebUrl: any = null;
+    documentWebUrl: string = null;
 
     private eventAction = new Subject<any>();
 
@@ -68,7 +69,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
         private notify: NotificationService,
         public headerService: HeaderService) { }
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.key = this.generateUniqueId(10);
 
         if (this.canLaunchOffice365Sharepoint()) {
@@ -87,7 +88,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    closeEditor() {
+    closeEditor(): void {
         if (this.headerService.sideNavLeft !== null && !this.headerService.hideSideBar) {
             this.headerService.sideNavLeft.open();
         }
@@ -99,8 +100,8 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
         }, 10000);
     }
 
-    canLaunchOffice365Sharepoint() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+    canLaunchOffice365Sharepoint(): boolean {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.officeSharepointEditDenied'));
@@ -109,7 +110,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    getEncodedDocument() {
+    getEncodedDocument(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/office365/' + this.documentId).pipe(
                 tap((data: any) => {
@@ -130,13 +131,14 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    generateUniqueId(length: number = 5) {
+    generateUniqueId(length: number = 5): number {
         let result = '';
         const characters = '0123456789';
         const charactersLength = characters.length;
@@ -146,7 +148,7 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
         return parseInt(result, 10);
     }
 
-    sendDocument() {
+    sendDocument(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/office365', {
                 resId: this.params.objectId,
@@ -166,13 +168,14 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    deleteDocument() {
+    deleteDocument(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.request('DELETE', '../rest/office365/' + this.documentId, { body: { resId: this.params.objectId } }).pipe(
                 tap(() => {
@@ -181,33 +184,34 @@ export class Office365SharepointViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    getFile() {
+    getFile(): Observable<any> {
         this.isSaving = true;
         this.getEncodedDocument();
         return this.eventAction.asObservable();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.eventAction.complete();
     }
 
-    isAllowedEditExtension(extension: string) {
+    isAllowedEditExtension(extension: string): boolean {
         return this.allowedExtension.filter(ext => ext.toLowerCase() === extension.toLowerCase()).length > 0;
     }
 
-    openDocument() {
+    openDocument(): void {
         this.triggerModifiedDocument.emit();
         this.isModified = true;
         window.open(this.documentWebUrl, '_blank');
     }
 
-    downloadDocument() {
+    downloadDocument(): void {
         this.isSaving = true;
         this.triggerDocumentDownload.emit();
     }

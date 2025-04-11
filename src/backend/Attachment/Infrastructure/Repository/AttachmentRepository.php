@@ -414,7 +414,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         $attachmentTypes = $this->getAttachmentTypes();
 
         $data = AttachmentModel::get([
-            'select' => ['res_id'],
+            'select' => ['*'],
             'where'  => ['origin = ?', 'status not in (?)', 'attachment_type = ?'],
             'data'   => ["$originId,res_attachments", ['OBS', 'DEL', 'TMP', 'FRZ'], 'signed_response']
         ]);
@@ -423,7 +423,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             return null;
         }
 
-        return $this->mapAttachment($data, $attachmentTypes);
+        return $this->mapAttachment($data[0], $attachmentTypes);
     }
 
     /**

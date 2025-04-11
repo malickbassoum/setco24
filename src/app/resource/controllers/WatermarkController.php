@@ -19,8 +19,12 @@ use Configuration\models\ConfigurationModel;
 use Exception;
 use Resource\models\ResModel;
 use SetaPDF_Core_Document;
-use SetaPDF_Core_Writer_File;
-use SetaPDF_FormFiller;
+use SetaPDF_Core_Reader_File;
+use SetaPDF_Core_Writer_String;
+use SetaPDF_Core_DataStructure_Color_Rgb;
+use SetaPDF_Core_Font_Standard_Helvetica;
+use SetaPDF_Core_Font;
+use SetaPDF_Core_Resource_ExtGState;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
@@ -54,7 +58,7 @@ class WatermarkController
             return null;
         }
 
-        $text = $watermark['text'];
+        $watermarkText = $watermark['text'];
         preg_match_all('/\[(.*?)\]/i', $watermark['text'], $matches);
         foreach ($matches[1] as $value) {
             if ($value == 'date_now') {
@@ -65,71 +69,148 @@ class WatermarkController
                 $resource = ResModel::getById(['select' => [$value], 'resId' => $args['resId']]);
                 $tmp = $resource[$value] ?? '';
             }
-            $text = str_replace("[{$value}]", $tmp, $text);
+            $watermarkText = str_replace("[{$value}]", $tmp, $watermarkText);
         }
 
         $preProcessWatermarkFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" .
             rand() . "_preprocess_watermark.pdf";
         file_put_contents($preProcessWatermarkFile, $args['fileContent']);
 
-        $flattenedFile = null;
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
-
         if (!empty($libPath)) {
             require_once($libPath);
 
-            $flattenedFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() . "_watermark.pdf";
-            $writer = new SetaPDF_Core_Writer_File($flattenedFile);
-            $document = SetaPDF_Core_Document::loadByFilename($preProcessWatermarkFile, $writer);
+            try {
+                $reader = new SetaPDF_Core_Reader_File($preProcessWatermarkFile);
+                $writer = new SetaPDF_Core_Writer_String();
+                $document = SetaPDF_Core_Document::load($reader, $writer);
 
-            $formFiller = new SetaPDF_FormFiller($document);
-            $fields = $formFiller->getFields();
-            $fields->flatten();
-            $document->save()->finish();
+                $pages = $document->getCatalog()->getPages();
+                $nbPages = $pages->count();
 
-            unlink($preProcessWatermarkFile);
-            $preProcessWatermarkFile = $flattenedFile;
-        }
+                for ($i = 1; $i <= $nbPages; $i++) {
+                    $page = $pages->getPage($i);
+                    $canvas = $page->getCanvas();
+                    $pageHeight = $page->getHeight();
+                    $canvas->saveGraphicState();
 
-        $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
-        if (file_exists($libPath)) {
-            require_once($libPath);
-        }
+                    $contents = $page->getContents()->getStream();
+                    preg_match_all(
+                        '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
+                        $contents,
+                        $matches
+                    );
+                    foreach ($matches[0] as $key => $matrix) {
+                        $d = (float) $matches[4][$key];
+                        $canvas->saveGraphicState();
+                        if ($d < 0) { // Axe Y inversé
+                            $canvas->translate(0, 842);
+                            $canvas->scale(1, -1);
+                        }
+                        break;
+                    }
 
-        try {
-            $pdf = new Fpdi('P', 'pt');
-            $nbPages = $pdf->setSourceFile($preProcessWatermarkFile);
-            $pdf->setPrintHeader(false);
-            for ($i = 1; $i <= $nbPages; $i++) {
-                $page = $pdf->importPage($i, 'CropBox');
-                $size = $pdf->getTemplateSize($page);
-                $pdf->AddPage($size['orientation'], $size);
-                $pdf->useImportedPage($page);
-                $pdf->SetFont($watermark['font'], '', $watermark['size']);
-                $pdf->SetTextColor($watermark['color'][0], $watermark['color'][1], $watermark['color'][2]);
-                $pdf->SetAlpha($watermark['opacity']);
-                $pdf->StartTransform();
-                $pdf->Rotate($watermark['angle'], $watermark['posX'], $watermark['posY']);
-                $pdf->Text($watermark['posX'], $watermark['posY'], $text);
-                $pdf->StopTransform();
+                    $fontSize = $watermark['size'] ?? 8;
+                    $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
+                    $opacity = $watermark['opacity'] ?? 0.5;
+
+                    // Définir les options de police et de couleur pour le texte du filigrane
+                    $font = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+
+                    $extGState = new SetaPDF_Core_Resource_ExtGState(
+                        SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
+                    );
+                    $extGState->setConstantOpacityNonStroking((float)$opacity);
+                    $canvas->setGraphicState($extGState, $document);
+
+                    $computedPositions = WatermarkController::computeWatermarkPosition(
+                        $watermarkText,
+                        $font,
+                        $fontSize,
+                        $watermark['posX'],
+                        $watermark['posY'],
+                        $watermark['angle'],
+                        $pageHeight
+                    );
+
+                    $canvas->saveGraphicState(); // Toujours avant toute transformation
+                    $canvas->rotate(
+                        $computedPositions['actualPosX'],
+                        $computedPositions['actualPosY'],
+                        $watermark['angle']
+                    );
+
+                    // Création du texte
+                    $text = $canvas->text();
+                    $text->begin()->setFont($font, $fontSize);
+
+                    // Couleur
+                    $text->setNonStrokingColor(
+                        new SetaPDF_Core_DataStructure_Color_Rgb(
+                            $fontColor[0] / 255,
+                            $fontColor[1] / 255,
+                            $fontColor[2] / 255
+                        )
+                    );
+
+                    $text->setTextMatrix(1, 0, 0, 1, $computedPositions['actualPosX'], $computedPositions['actualPosY'])
+                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
+                        ->end();
+
+                    $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
+                }
+
+                $document->save()->finish();
+
+                $fileContent = $writer->getBuffer();
+            } catch (Exception $e) {
+                LogsController::add([
+                    'isTech'    => true,
+                    'moduleId'  => 'resources',
+                    'level'     => 'ERROR',
+                    'tableName' => 'res_letterbox',
+                    'recordId'  => $args['resId'],
+                    'eventType' => 'watermark',
+                    'eventId'   => $e->getMessage()
+                ]);
+                $fileContent = null;
             }
-            $fileContent = $pdf->Output('', 'S');
-        } catch (Exception $e) {
-            LogsController::add([
-                'isTech'    => true,
-                'moduleId'  => 'resources',
-                'level'     => 'ERROR',
-                'tableName' => 'res_letterbox',
-                'recordId'  => $args['resId'],
-                'eventType' => 'watermark',
-                'eventId'   => $e->getMessage()
-            ]);
-            $fileContent = null;
-        }
+        } else {
+            $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
+            if (file_exists($libPath)) {
+                require_once($libPath);
+            }
 
-        // remove tmp files
-        if (!empty($flattenedFile) && is_file($flattenedFile)) {
-            unlink($flattenedFile);
+            try {
+                $pdf = new Fpdi('P', 'pt');
+                $nbPages = $pdf->setSourceFile($preProcessWatermarkFile);
+                $pdf->setPrintHeader(false);
+                for ($i = 1; $i <= $nbPages; $i++) {
+                    $page = $pdf->importPage($i, 'CropBox');
+                    $size = $pdf->getTemplateSize($page);
+                    $pdf->AddPage($size['orientation'], $size);
+                    $pdf->useImportedPage($page);
+                    $pdf->SetFont($watermark['font'], '', $watermark['size']);
+                    $pdf->SetTextColor($watermark['color'][0], $watermark['color'][1], $watermark['color'][2]);
+                    $pdf->SetAlpha($watermark['opacity']);
+                    $pdf->StartTransform();
+                    $pdf->Rotate($watermark['angle'], $watermark['posX'], $watermark['posY']);
+                    $pdf->Text($watermark['posX'], $watermark['posY'], $watermarkText);
+                    $pdf->StopTransform();
+                }
+                $fileContent = $pdf->Output('', 'S');
+            } catch (Exception $e) {
+                LogsController::add([
+                    'isTech'    => true,
+                    'moduleId'  => 'resources',
+                    'level'     => 'ERROR',
+                    'tableName' => 'res_letterbox',
+                    'recordId'  => $args['resId'],
+                    'eventType' => 'watermark',
+                    'eventId'   => $e->getMessage()
+                ]);
+                $fileContent = null;
+            }
         }
         if (!empty($preProcessWatermarkFile) && is_file($preProcessWatermarkFile)) {
             unlink($preProcessWatermarkFile);
@@ -162,7 +243,7 @@ class WatermarkController
             return null;
         }
 
-        $text = $watermark['text'];
+        $watermarkText = $watermark['text'];
         preg_match_all('/\[(.*?)\]/i', $watermark['text'], $matches);
         foreach ($matches[1] as $value) {
             if ($value == 'date_now') {
@@ -173,7 +254,7 @@ class WatermarkController
                 $attachment = AttachmentModel::getById(['select' => [$value], 'id' => $args['attachmentId']]);
                 $tmp = $attachment[$value] ?? '';
             }
-            $text = str_replace("[{$value}]", $tmp, $text);
+            $watermarkText = str_replace("[{$value}]", $tmp, $watermarkText);
         }
 
         $color = ['192', '192', '192']; //RGB
@@ -194,59 +275,179 @@ class WatermarkController
             $position = count($rawPosition) == 4 ? $rawPosition : $position;
         }
 
+        $watermarkFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() . "_watermark.pdf";
+        file_put_contents($watermarkFile, file_get_contents($args['path']));
+
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
         if (!empty($libPath)) {
             require_once($libPath);
 
-            $flattenedFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() . "_watermark.pdf";
-            $writer = new SetaPDF_Core_Writer_File($flattenedFile);
-            $document = SetaPDF_Core_Document::loadByFilename($args['path'], $writer);
+            try {
+                $reader = new SetaPDF_Core_Reader_File($watermarkFile);
+                $writer = new SetaPDF_Core_Writer_String();
+                $document = SetaPDF_Core_Document::load($reader, $writer);
 
-            $formFiller = new SetaPDF_FormFiller($document);
-            $fields = $formFiller->getFields();
-            $fields->flatten();
-            $document->save()->finish();
+                $pages = $document->getCatalog()->getPages();
+                $nbPages = $pages->count();
 
-            $args['path'] = $flattenedFile;
-        }
+                for ($i = 1; $i <= $nbPages; $i++) {
+                    $page = $pages->getPage($i);
+                    $canvas = $page->getCanvas();
+                    $pageHeight = $page->getHeight();
+                    $canvas->saveGraphicState();
 
-        $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
-        if (file_exists($libPath)) {
-            require_once($libPath);
-        }
-        try {
-            $watermarkFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() . "_watermark.pdf";
-            file_put_contents($watermarkFile, file_get_contents($args['path']));
-            $pdf = new Fpdi('P', 'pt');
-            $nbPages = $pdf->setSourceFile($watermarkFile);
-            $pdf->setPrintHeader(false);
-            for ($i = 1; $i <= $nbPages; $i++) {
-                $page = $pdf->importPage($i, 'CropBox');
-                $size = $pdf->getTemplateSize($page);
-                $pdf->AddPage($size['orientation'], $size);
-                $pdf->useImportedPage($page);
-                $pdf->SetFont($font[0], '', $font[1]);
-                $pdf->SetTextColor($color[0], $color[1], $color[2]);
-                $pdf->SetAlpha($position[3]);
-                $pdf->StartTransform();
-                $pdf->Rotate($position[2], $position[0], $position[1]);
-                $pdf->Text($position[0], $position[1], $text);
-                $pdf->StopTransform();
+                    $contents = $page->getContents()->getStream();
+                    preg_match_all(
+                        '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
+                        $contents,
+                        $matches
+                    );
+                    foreach ($matches[0] as $key => $matrix) {
+                        $d = (float) $matches[4][$key];
+                        $canvas->saveGraphicState();
+                        if ($d < 0) { // Axe Y inversé
+                            $canvas->translate(0, 842);
+                            $canvas->scale(1, -1);
+                        }
+                        break;
+                    }
+
+                    $fontSize = $font[1] ?? 8;
+                    $opacity = $position[3] ?? 0.5;
+
+                    // Définir les options de police et de couleur pour le texte du filigrane
+                    $fontObject = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+
+                    $extGState = new SetaPDF_Core_Resource_ExtGState(
+                        SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
+                    );
+                    $extGState->setConstantOpacityNonStroking((float)$opacity);
+                    $canvas->setGraphicState($extGState, $document);
+
+                    $newPositions = WatermarkController::computeWatermarkPosition(
+                        $watermarkText,
+                        $font,
+                        $fontSize,
+                        $position[0],
+                        $position[1],
+                        $position[2],
+                        $pageHeight
+                    );
+
+                    $canvas->saveGraphicState(); // Toujours avant toute transformation
+                    $canvas->rotate(
+                        $newPositions['actualPositionX'],
+                        $newPositions['actualPositionY'],
+                        $position[2]
+                    ); // rotation autour du point (pivot)
+
+                    // Création du texte
+                    $text = $canvas->text();
+                    $text->begin()->setFont($fontObject, $fontSize);
+
+                    // Couleur
+                    $text->setNonStrokingColor(
+                        new SetaPDF_Core_DataStructure_Color_Rgb(
+                            $color[0] / 255,
+                            $color[1] / 255,
+                            $color[2] / 255
+                        )
+                    );
+
+                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPositionX'], $newPositions['actualPositionY'])
+                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
+                        ->end();
+
+                    $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
+                }
+
+                $document->save()->finish();
+
+                $fileContent = $writer->getBuffer();
+            } catch (Exception $e) {
+                LogsController::add([
+                    'isTech'    => true,
+                    'moduleId'  => 'resources',
+                    'level'     => 'ERROR',
+                    'tableName' => 'res_letterbox',
+                    'recordId'  => $args['resId'],
+                    'eventType' => 'watermark',
+                    'eventId'   => $e->getMessage()
+                ]);
+                $fileContent = null;
             }
-            $fileContent = $pdf->Output('', 'S');
-        } catch (Exception $e) {
-            LogsController::add([
-                'isTech'    => true,
-                'moduleId'  => 'attachments',
-                'level'     => 'ERROR',
-                'tableName' => 'res_attachments',
-                'recordId'  => $args['attachmentId'],
-                'eventType' => 'watermark',
-                'eventId'   => $e->getMessage()
-            ]);
-            $fileContent = null;
+        } else {
+            $libPath = CoreConfigModel::getFpdiPdfParserLibrary();
+            if (file_exists($libPath)) {
+                require_once($libPath);
+            }
+            try {
+                $pdf = new Fpdi('P', 'pt');
+                $nbPages = $pdf->setSourceFile($watermarkFile);
+                $pdf->setPrintHeader(false);
+                for ($i = 1; $i <= $nbPages; $i++) {
+                    $page = $pdf->importPage($i, 'CropBox');
+                    $size = $pdf->getTemplateSize($page);
+                    $pdf->AddPage($size['orientation'], $size);
+                    $pdf->useImportedPage($page);
+                    $pdf->SetFont($font[0], '', $font[1]);
+                    $pdf->SetTextColor($color[0], $color[1], $color[2]);
+                    $pdf->SetAlpha($position[3]);
+                    $pdf->StartTransform();
+                    $pdf->Rotate($position[2], $position[0], $position[1]);
+                    $pdf->Text($position[0], $position[1], $watermarkText);
+                    $pdf->StopTransform();
+                }
+                $fileContent = $pdf->Output('', 'S');
+            } catch (Exception $e) {
+                LogsController::add([
+                    'isTech'    => true,
+                    'moduleId'  => 'attachments',
+                    'level'     => 'ERROR',
+                    'tableName' => 'res_attachments',
+                    'recordId'  => $args['attachmentId'],
+                    'eventType' => 'watermark',
+                    'eventId'   => $e->getMessage()
+                ]);
+                $fileContent = null;
+            }
         }
 
         return $fileContent;
+    }
+
+    private static function computeWatermarkPosition(
+        string $text,
+        SetaPDF_Core_Font $font,
+        float $fontSize,
+        float $posX,
+        float $posY,
+        float $angle,
+        float $pageHeight
+    ): array {
+        $glyphWidths = $font->getGlyphsWidth($text, 'UTF-8');
+        $textWidth = $glyphWidths / 1000 * $fontSize;
+
+        $pivotX = $posX;
+        $pivotY = $pageHeight - $posY;
+
+        $rad = deg2rad($angle);
+
+        // Ajout manuel pour éviter que le texte sorte du cadre vers la gauche
+        $correctionX = $fontSize * cos($rad);
+        $correctionY = ($textWidth / 2) * sin($rad);
+
+        $actualPosX = $pivotX + $correctionX;
+        $actualPosY = $pivotY + $correctionY;
+
+        // Empêche le texte de commencer trop proche de 0 ou en négatif
+        if ($actualPosX < $fontSize) {
+            $actualPosX = $fontSize;
+        }
+
+        return [
+            'actualPosX' => $actualPosX,
+            'actualPosY' => $actualPosY
+        ];
     }
 }

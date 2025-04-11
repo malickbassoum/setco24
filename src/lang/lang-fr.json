@@ -2938,6 +2938,19 @@
     "standardAuth": "Standard",
     "emailServerConfigNotFound": "Configuration du serveur de messagerie introuvable",
     "signatoryBookUserInfoRetrievalFailed": "Les informations de l’utilisateur du parapheur n’ont pas pu être récupérées",
+    "accessToken": "Jeton d'accès",
+    "createAccessToken": "Créer un jeton d'accès",
+    "generateToken": "Générer le jeton d'accès",
+    "expirationDate": "Date d'expiration",
+    "lastUsedDate": "Date de la dernière utilisation",
+    "createAccessTokenDesc": "Créer un nouveau jeton d'accès pour l'utilisateur webservice",
+    "newAccessTokenCreated": "<b>Le jeton d’accès a été généré avec succès</b>. <p>Veuillez le copier et le conserver en lieu sûr, car il ne sera plus accessible depuis cette interface.</p>",
+    "showHideToken": "Afficher/masquer le jeton d'accès",
+    "copyToken": "Copier le jeton d'accès",
+    "accessTokenCreated": "Jeton d'accès généré avec succès",
+    "accessTokenDeleted": "Jeton d'accès supprimé avec succès",
+    "cannotCreateAccessToken": "Vous ne pouvez pas créer un nouveau jeton d'accès, un jeton valide est déjà en cours d'utilisation",
+    "accessTokenInfo": "Informations du jeton d'accès en cours d'utilisation",
     "missingMailevaTemplate": "Le modèle d'envoi Maileva n'existe pas",
     "couldNotGetAuthToken": "Impossible de récupérer le token d'authentification depuis Maileva",
     "userPrimaryEntityAddressNotFilledEnough": "L'adresse de l'entité primaire de l'utilisateur n'est pas suffisamment renseignée",
@@ -2946,5 +2959,6 @@
     "mailevaApiCouldNotAddRecipientProblem": "Impossible d'ajouter un destinataire Maileva",
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
-    "microsoftOAuth": "Microsoft (OAuth)"
+    "microsoftOAuth": "Microsoft (OAuth)",
+    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?"
 }

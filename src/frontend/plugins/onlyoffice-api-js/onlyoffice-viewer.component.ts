@@ -14,12 +14,13 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmComponent } from '../modal/confirm.component';
 import { MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HeaderService } from '@service/header.service';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { ScriptInjectorService } from '@service/script-injector.service';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
 import { OnlyOfficeOptionsInterface } from "@models/editor-manager.model";
+import { AuthService } from '@service/auth.service';
 
 declare let $: any;
 declare let DocsAPI: any;
@@ -38,7 +39,8 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     @Input() hideFullscreenButton: boolean = false;
     @Input() hideCollapseButton: boolean = false;
     @Input() loading: boolean = false;
-    @Input() unannotatedVersion: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
@@ -86,16 +88,32 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         public http: HttpClient,
         public dialog: MatDialog,
         public router: Router,
-        private renderer: Renderer2,
-        private notify: NotificationService,
         public headerService: HeaderService,
         public functions: FunctionsService,
-        private scriptInjectorService: ScriptInjectorService
+        private renderer: Renderer2,
+        private notify: NotificationService,
+        private scriptInjectorService: ScriptInjectorService,
+        private authService: AuthService,
     ) { }
 
     @HostListener('window:message', ['$event'])
+    /**
+     * Handles messages received from the OnlyOffice viewer component.
+     *
+     * @param e - The event object containing the message data.
+     *
+     * The method processes the incoming message by parsing its data and performing
+     * actions based on the event type. Supported events include:
+     * - `onCollaborativeChanges`, `onDocumentStateChange`, `onMetaChange`, `onRequestEditRights`:
+     *   Resets the authentication timer using the `authService`.
+     * - `onDownloadAs`: Encodes the document data for download.
+     * - `onDocumentReady`: Emits an event to indicate that the document has been modified.
+     */
     onMessage(e: any) {
         const response = JSON.parse(e.data);
+        if (['onCollaborativeChanges', 'onDocumentStateChange', 'onMetaChange', 'onRequestEditRights'].indexOf(response.event) > -1) {
+            this.authService.resetTimer();
+        }
         // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
         if (response.event === 'onDownloadAs') {
             this.getEncodedDocument(response.data);
@@ -104,7 +122,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    quit() {
+    quit(): void {
         this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.close'), msg: this.translate.instant('lang.confirmCloseEditor') } });
 
         this.dialogRef.afterClosed().pipe(
@@ -117,7 +135,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    closeEditor() {
+    closeEditor(): void {
         if (this.headerService.sideNavLeft !== null && !this.headerService.hideSideBar) {
             this.headerService.sideNavLeft.open();
         }
@@ -127,12 +145,12 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         this.triggerCloseEditor.emit();
     }
 
-    getDocument() {
+    getDocument(): void {
         this.isSaving = true;
         this.docEditor.downloadAs(this.file.format);
     }
 
-    getEncodedDocument(data: any) {
+    getEncodedDocument(data: any): void {
         const urlParam: any = !this?.functions.empty(data?.url) ? data.url : data;
         this.http.get('../rest/onlyOffice/encodedFile', { params: { url: urlParam } }).pipe(
             tap((result: any) => {
@@ -144,7 +162,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    getEditorMode(extension: string) {
+    getEditorMode(extension: string): string {
         if (['csv', 'fods', 'ods', 'ots', 'xls', 'xlsm', 'xlsx', 'xlt', 'xltm', 'xltx'].indexOf(extension) > -1) {
             return 'spreadsheet';
         } else if (['fodp', 'odp', 'otp', 'pot', 'potm', 'potx', 'pps', 'ppsm', 'ppsx', 'ppt', 'pptm', 'pptx'].indexOf(extension) > -1) {
@@ -155,7 +173,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     }
 
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.key = this.generateUniqueId();
 
         if (this.canLaunchOnlyOffice()) {
@@ -164,7 +182,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    loadApi() {
+    loadApi(): void {
         const scriptElement = this.scriptInjectorService.loadJsScript(
             this.renderer,
             this.onlyOfficeUrl + '/web-apps/apps/api/documents/api.js'
@@ -189,8 +207,8 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         };
     }
 
-    canLaunchOnlyOffice() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+    canLaunchOnlyOffice(): boolean {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.onlyofficeEditDenied2'));
@@ -199,7 +217,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    getServerConfiguration() {
+    getServerConfiguration(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/onlyOffice/configuration').pipe(
                 tap((data: any) => {
@@ -223,6 +241,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
@@ -230,7 +249,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
     }
 
 
-    checkServerStatus() {
+    checkServerStatus(): Promise<boolean> {
         return new Promise((resolve) => {
             const regex = /127\.0\.0\.1/g;
             const regex2 = /localhost/g;
@@ -250,6 +269,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                     catchError((err) => {
                         this.notify.error(this.translate.instant('lang.' + err.error.lang));
                         this.triggerCloseEditor.emit();
+                        resolve(false);
                         return of(false);
                     }),
                 ).subscribe();
@@ -257,9 +277,17 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    getMergedFileTemplate() {
+    getMergedFileTemplate(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.http.post(`../${this.params.docUrl}`, { objectId: this.params.objectId, objectType: this.params.objectType, format: this.file.format, onlyOfficeKey: this.key, data: this.params.dataToMerge, unannotatedVersion: this.unannotatedVersion}).pipe(
+            const body = {
+                objectId: this.params.objectId,
+                objectType: this.params.objectType,
+                format: this.file.format,
+                onlyOfficeKey: this.key,
+                data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion
+            }
+            this.http.post(`../${this.params.docUrl}`, body).pipe(
                 tap((data: any) => {
                     this.tmpFilename = data.filename;
 
@@ -276,13 +304,14 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    generateUniqueId(length: number = 5) {
+    generateUniqueId(length: number = 5): string {
         let result = '';
         const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         const charactersLength = characters.length;
@@ -292,11 +321,11 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         return result;
     }
 
-    initOfficeEditor() {
+    initOfficeEditor(): void {
         this.docEditor = new DocsAPI.DocEditor('placeholder', this.editorConfig, this.onlyOfficeUrl);
     }
 
-    getTokenOOServer() {
+    getTokenOOServer(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/onlyOffice/token', { config: this.editorConfig }).pipe(
                 tap((data: any) => {
@@ -314,7 +343,7 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    setEditorConfig() {
+    setEditorConfig(): void {
         this.editorConfig = {
             documentType: this.getEditorMode(this.file.format),
             document: {
@@ -362,21 +391,21 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         };
     }
 
-    isLocked() {
+    isLocked(): boolean {
         return this.isSaving;
     }
 
-    getFile() {
+    getFile(): Observable<any> {
         // return this.file;
         this.getDocument();
         return this.eventAction.asObservable();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.eventAction.complete();
     }
 
-    openFullscreen() {
+    openFullscreen(): void {
         $('iframe[name=\'frameEditor\']').css('top', '0px');
         $('iframe[name=\'frameEditor\']').css('left', '0px');
 
@@ -401,11 +430,11 @@ export class EcplOnlyofficeViewerComponent implements OnInit, OnDestroy {
         this.triggerFullScreen.emit();
     }
 
-    isAllowedEditExtension(extension: string) {
+    isAllowedEditExtension(extension: string): boolean {
         return this.allowedExtension.filter(ext => ext.toLowerCase() === extension.toLowerCase()).length > 0;
     }
 
-    formatAppToolsCss(mode: string, hide: boolean = false) {
+    formatAppToolsCss(mode: string, hide: boolean = false): void {
         const appTools: HTMLElement = $('app-tools-informations')[0];
         if (!this.functions.empty(appTools)) {
             if (mode === 'fullscreen') {

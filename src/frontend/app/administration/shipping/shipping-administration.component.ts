@@ -22,7 +22,7 @@ export class ShippingAdministrationComponent implements OnInit {
     loading: boolean = false;
     creationMode: boolean = true;
 
-    shipping: ShipingInterface = {
+    shipping: ShippingInterface = {
         label: '',
         description: '',
         options: {
@@ -200,7 +200,7 @@ export class ShippingAdministrationComponent implements OnInit {
         }
     }
 
-    getShipping(): ShipingInterface {
+    getShipping(): ShippingInterface {
         /**
          * 'envelopeWindowsType' option used only for simple send mode
          */
@@ -209,7 +209,7 @@ export class ShippingAdministrationComponent implements OnInit {
     }
 }
 
-export interface ShipingInterface {
+export interface ShippingInterface {
     id?: number;
     label: string;
     description: string;
