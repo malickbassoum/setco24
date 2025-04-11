@@ -699,7 +699,8 @@ class ShippingTemplateController
             }
         }
 
-        $actionStatus = null;
+        $initialStatus = ResModel::getById(['resId' => $resId, 'select' => ['status']]);
+        $actionStatus = $initialStatus['status'];
         foreach ($actionParameters as $phaseStatuses) {
             if (in_array($body['eventType'], $phaseStatuses['mailevaStatus'])) {
                 if ($phaseStatuses['actionStatus'] == '_NOSTATUS_') {
@@ -769,10 +770,10 @@ class ShippingTemplateController
                 $curlResponse = CurlModel::exec([
                     'method'       => 'GET',
                     'url'          => str_replace(
-                        '\\',
-                        '',
-                        $body['resourceLocation']
-                    ) . '/download_deposit_proof',
+                            '\\',
+                            '',
+                            $body['resourceLocation']
+                        ) . '/download_deposit_proof',
                     'bearerAuth'   => ['token' => $authToken],
                     'headers'      => ['Accept: */*'],
                     'fileResponse' => true
