@@ -1,6 +1,6 @@
 <?php
 
-namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use DateTimeImmutable;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
