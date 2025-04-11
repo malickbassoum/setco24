@@ -34,7 +34,7 @@ RUN chmod +x /usr/local/bin/install-php-extensions  \
 
 # Install Postgresql-16
 RUN apt-get update && apt-get install -y wget gnupg lsb-release \
-    && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh \
+    && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh --yes \
     && apt-get update \
     && apt-get install -y postgresql-client-16 \
     && rm -rf /var/lib/apt/lists/*
