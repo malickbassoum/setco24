@@ -48,30 +48,35 @@ class ShippingTemplateController
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sendings'
+            'lrc/v1/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_REJECTED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_PROCESSED'       => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_DEPOSIT_PROOF_RECEIVED' => [
-            'registered_mail/v2/sendings'
+            'registered_mail/v2/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_ARCHIVED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
-            'lel/v2/sending'
+            'lel/v2/sending',
+            'registered_mail/v4/sendings'
         ]
     ];
 
@@ -694,7 +699,8 @@ class ShippingTemplateController
             }
         }
 
-        $actionStatus = null;
+        $initialStatus = ResModel::getById(['resId' => $resId, 'select' => ['status']]);
+        $actionStatus = $initialStatus['status'];
         foreach ($actionParameters as $phaseStatuses) {
             if (in_array($body['eventType'], $phaseStatuses['mailevaStatus'])) {
                 if ($phaseStatuses['actionStatus'] == '_NOSTATUS_') {
