@@ -2960,5 +2960,6 @@
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
     "microsoftoAuth": "Microsoft (OAuth)",
-    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?"
+    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?",
+    "newAccesTokenCreated": "<b>Le jeton d’accès a été généré avec succès</b>. <p>Veuillez le copier et le conserver en lieu sûr, car il ne sera plus accessible depuis cette interface.</p>"
 }
