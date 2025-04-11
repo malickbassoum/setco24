@@ -10,6 +10,7 @@
 namespace MaarchCourrier\Tests\app\entity;
 
 use Entity\controllers\ListInstanceController;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
@@ -20,10 +21,13 @@ use User\models\UserModel;
 
 class ListInstanceControllerTest extends CourrierTestCase
 {
-    private static $resourceId = null;
+    private static ?int $resourceId = null;
 
     private static bool $allowMultipleAvisAssignmentHaveToBeCreated = false;
 
+    /**
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         $parameter = ParameterModel::getById(['id' => 'allowMultipleAvisAssignment']);
@@ -33,18 +37,27 @@ class ListInstanceControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public static function tearDownAfterClass(): void
     {
-        if (self::$allowMultipleAvisAssignmentHaveToBeCreated){
+        if (self::$allowMultipleAvisAssignmentHaveToBeCreated) {
             ParameterModel::delete(['id' => 'allowMultipleAvisAssignment']);
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private function setAllowMultipleAvisAssignment(int $value = 0): void
     {
         ParameterModel::update(['id' => 'allowMultipleAvisAssignment', 'param_value_int' => $value]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testInit()
     {
         $GLOBALS['login'] = 'cchaplin';
@@ -76,11 +89,13 @@ class ListInstanceControllerTest extends CourrierTestCase
                     'id'   => 11,
                     'type' => 'user',
                     'mode' => 'dest'
-                ], [
+                ],
+                [
                     'id'   => 6,
                     'type' => 'entity_id',
                     'mode' => 'cc'
-                ], [
+                ],
+                [
                     'id'   => 10,
                     'type' => 'user',
                     'mode' => 'avis',
@@ -99,6 +114,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdateCircuits()
     {
         $listInstanceController = new ListInstanceController();
@@ -221,7 +239,11 @@ class ListInstanceControllerTest extends CourrierTestCase
                 [
                     'resId'         => self::$resourceId,
                     'listInstances' => [
-                        ['item_id' => 17, 'requested_signature' => false, 'process_comment' => 'too long !!#######################################################################################################################################################################################################################################################'],
+                        [
+                            'item_id'             => 17,
+                            'requested_signature' => false,
+                            'process_comment'     => 'too long !!#######################################################################################################################################################################################################################################################'
+                        ],
                         ['item_id' => 18, 'requested_signature' => true]
                     ]
                 ]
@@ -265,26 +287,24 @@ class ListInstanceControllerTest extends CourrierTestCase
         $response = $listInstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'visaCircuit']);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Body resources[0] listInstances[0] item_id has not enough privileges', $responseBody['errors']);
+        $this->assertSame(
+            'Body resources[0] listInstances[0] item_id has not enough privileges',
+            $responseBody['errors']
+        );
 
-        $body = [
-            'resources' => [
-                [
-                    'resId'         => self::$resourceId,
-                    'listInstances' => [
-                        ['item_id' => 'bbain', 'requested_signature' => false],
-                        ['item_id' => 18, 'requested_signature' => true]
-                    ]
-                ]
-            ]
-        ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
         $response = $listInstanceController->updateCircuits($fullRequest, new Response(), ['type' => 'opinionCircuit']);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Body resources[0] listInstances[0] item_id has not enough privileges', $responseBody['errors']);
+        $this->assertSame(
+            'Body resources[0] listInstances[0] item_id has not enough privileges',
+            $responseBody['errors']
+        );
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetVisaCircuitByResId()
     {
         $listInstanceController = new ListInstanceController();
@@ -292,7 +312,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         //  READ
         $request = $this->createRequest('GET');
 
-        $response = $listInstanceController->getVisaCircuitByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(200, $response->getStatusCode());
 
         $responseBody = json_decode((string)$response->getBody(), true);
@@ -310,7 +334,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $listInstanceController->getVisaCircuitByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getVisaCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -320,6 +348,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetByResId()
     {
         $listInstanceController = new ListInstanceController();
@@ -398,6 +429,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetOpinionCircuitByResId()
     {
         $listInstanceController = new ListInstanceController();
@@ -405,7 +439,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         //  READ
         $request = $this->createRequest('GET');
 
-        $response = $listInstanceController->getOpinionCircuitByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getOpinionCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(200, $response->getStatusCode());
 
         $responseBody = json_decode((string)$response->getBody(), true);
@@ -430,7 +468,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $listInstanceController->getOpinionCircuitByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getOpinionCircuitByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -440,6 +482,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetParallelOpinionByResId()
     {
         $listInstanceController = new ListInstanceController();
@@ -447,7 +492,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         //  READ
         $request = $this->createRequest('GET');
 
-        $response = $listInstanceController->getParallelOpinionByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getParallelOpinionByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(200, $response->getStatusCode());
 
         $responseBody = json_decode((string)$response->getBody(), true);
@@ -473,7 +522,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $listInstanceController->getParallelOpinionByResId($request, new Response(), ['resId' => self::$resourceId]);
+        $response = $listInstanceController->getParallelOpinionByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId]
+        );
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -484,6 +537,9 @@ class ListInstanceControllerTest extends CourrierTestCase
     }
 
 
+    /**
+     * @throws Exception
+     */
     public function testUpdate()
     {
         $listInstanceController = new ListInstanceController();
@@ -564,6 +620,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCannotUpdateListinstanceIfComponentsOfListinstanceAreNotAnArray()
     {
         $listInstanceController = new ListInstanceController();
@@ -585,9 +644,9 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame('listInstances component is empty or not an object', $responseBody['errors']);
     }
 
-
-
-
+    /**
+     * @throws Exception
+     */
     public function testCanSetParallelOpinionCircuitWithSameUserAndRoleIfParameterAllowMultipleAvisAssignmentIsTrue()
     {
         $listInstanceController = new ListInstanceController();
@@ -608,21 +667,24 @@ class ListInstanceControllerTest extends CourrierTestCase
                         'item_type'       => "user",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 1,
                         'item_mode'       => "cc",
                         'item_type'       => "entity",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 10,
                         'item_mode'       => "avis",
                         'item_type'       => "user",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 10,
                         'item_mode'       => "avis",
@@ -642,7 +704,11 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame(204, $response->getStatusCode());
     }
 
-    public function testCannotSetParallelOpinionCircuitWithSameUserAndRoleIfParameterAllowMultipleAvisAssignmentIsFalse()
+    /**
+     * @throws Exception
+     */
+    public function testCannotSetParallelOpinionCircuitWithSameUserAndRoleIfParameterAllowMultipleAvisAssignmentIsFalse(
+    )
     {
         $listInstanceController = new ListInstanceController();
 
@@ -662,21 +728,24 @@ class ListInstanceControllerTest extends CourrierTestCase
                         'item_type'       => "user",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 1,
                         'item_mode'       => "cc",
                         'item_type'       => "entity",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 10,
                         'item_mode'       => "avis",
                         'item_type'       => "user",
                         'process_date'    => null,
                         'process_comment' => null
-                    ], [
+                    ],
+                    [
                         'difflist_type'   => "entity_id",
                         'item_id'         => 10,
                         'item_mode'       => "avis",
@@ -698,13 +767,20 @@ class ListInstanceControllerTest extends CourrierTestCase
         $this->assertSame("Some users/entities are present at least twice with the same role", $responseBody['errors']);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testDeleteCircuit()
     {
         $listInstanceController = new ListInstanceController();
         $request = $this->createRequest('DELETE');
 
         // Success
-        $response = $listInstanceController->deleteCircuit($request, new Response(), ['resId' => self::$resourceId, 'type' => 'visaCircuit']);
+        $response = $listInstanceController->deleteCircuit(
+            $request,
+            new Response(),
+            ['resId' => self::$resourceId, 'type' => 'visaCircuit']
+        );
         $this->assertSame(204, $response->getStatusCode());
 
         // Errors
@@ -728,6 +804,10 @@ class ListInstanceControllerTest extends CourrierTestCase
     }
 
     // TODO use tearDownAfterClass
+
+    /**
+     * @throws Exception
+     */
     public function testClean()
     {
         DatabaseModel::delete([

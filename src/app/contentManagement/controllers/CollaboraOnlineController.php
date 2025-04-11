@@ -27,6 +27,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -47,6 +48,7 @@ use Template\models\TemplateAssociationModel;
 use Template\models\TemplateModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class CollaboraOnlineController
 {
@@ -724,7 +726,11 @@ class CollaboraOnlineController
 
             if ($args['getUnannotatedVersion']) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
                 $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
                     $args['id']
                 );
@@ -776,11 +782,16 @@ class CollaboraOnlineController
 
             if ($args['getUnannotatedVersion']) {
                 $templateRepository = new TemplateRepository();
-                $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
                 $attachmentRepository = new AttachmentRepository(
                     new UserRepository(),
                     $mainResourceRepository,
-                    $templateRepository
+                    $templateRepository,
+                    new ContactRepository()
                 );
 
                 $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(

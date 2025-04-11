@@ -103,10 +103,21 @@ class Environment implements EnvironmentInterface
         return $loggingMethodId;
     }
 
+    /**
+     * @throws Exception
+     */
     public function isLegacyConversionEnabled(): bool
     {
         $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
         $config = $file['config'];
         return $config['isLegacyConversionEnabled'] ?? true;
+    }
+
+    /**
+     * Database Unique Id Function
+     */
+    public function getUniqueId(): string
+    {
+        return CoreConfigModel::uniqueId();
     }
 }

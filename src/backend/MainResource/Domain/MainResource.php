@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace MaarchCourrier\MainResource\Domain;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
@@ -40,6 +41,8 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     private ?TemplateInterface $template;
     private ?array $signaturePositions = [];
     private bool $isAnnotated = false;
+    private array $externalId = [];
+    private ?EntityInterface $destination = null;
 
     /**
      * @return int
@@ -179,6 +182,14 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     public function isInSignatureBook(): ?bool
     {
         return $this->integration->getInSignatureBook();
+    }
+
+    /**
+     * @return bool
+     */
+    public function isInMailevaShipping(): bool
+    {
+        return $this->integration->isInMailevaShipping();
     }
 
     /**
@@ -340,5 +351,27 @@ class MainResource implements MainResourceInterface, HasSignatureInterface
     public function isAnnotated(): bool
     {
         return $this->isAnnotated;
+    }
+
+    public function getExternalId(): array
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(array $value): MainResource
+    {
+        $this->externalId = $value;
+        return $this;
+    }
+
+    public function getDestination(): ?EntityInterface
+    {
+        return $this->destination;
+    }
+
+    public function setDestination(?EntityInterface $entity): MainResource
+    {
+        $this->destination = $entity;
+        return $this;
     }
 }

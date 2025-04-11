@@ -4,6 +4,7 @@ namespace SignatureBook\Application\Resource;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
@@ -53,12 +54,12 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             ->setChrono('MAARCH/2024/1')
             ->setDocument($document);
 
-        $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+        $this->attachmentRepositoryMock->attachment = $this->makeAttachment();
 
         $this->encodedContent = 'encodedContent';
     }
 
-    private function makeAttachment(Document $document): Attachment
+    private function makeAttachment(): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')
@@ -69,8 +70,7 @@ class CreateAnnotatedResourceVersionTest extends TestCase
             ->setChrono('MAARCH/2024D/1000')
             ->setTitle('PDF_Reponse_blocsignature')
             ->setTypist($this->user)
-            ->setRecipientId(6)
-            ->setRecipientType('contact')
+            ->setRecipient((new Contact())->setId(6))
             ->setRelation(1)
             ->setExternalDocumentId(20)
             ->setType($signableAttachmentType);

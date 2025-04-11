@@ -22,15 +22,19 @@ use Resource\Application\RetrieveResource;
 
 class RetrieveMainResourceFileFactoryMock implements RetrieveMainResourceFileFactoryInterface
 {
+    public static ?ResourceFileMock $resourceFileMock = null;
+
     public static function create(): RetrieveResource
     {
         $resourceRepository = new ResourceDataMock();
-        $resourceFile = new ResourceFileMock();
+        if (self::$resourceFileMock == null) {
+            self::$resourceFileMock = new ResourceFileMock();
+        }
 
         return new RetrieveResource(
             $resourceRepository,
-            $resourceFile,
-            new RetrieveDocserverAndFilePath($resourceRepository, $resourceFile)
+            self::$resourceFileMock,
+            new RetrieveDocserverAndFilePath($resourceRepository, self::$resourceFileMock)
         );
     }
 }

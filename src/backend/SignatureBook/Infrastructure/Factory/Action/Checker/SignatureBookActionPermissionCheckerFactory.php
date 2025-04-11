@@ -23,6 +23,7 @@ use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionP
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class SignatureBookActionPermissionCheckerFactory
 {
@@ -32,7 +33,11 @@ class SignatureBookActionPermissionCheckerFactory
             new BasketRepository(),
             new BasketClauseService(),
             new GroupRepository(),
-            new MainResourceRepository(new UserRepository(), new TemplateRepository()),
+            new MainResourceRepository(
+                new UserRepository(),
+                new TemplateRepository(),
+                new EntityRepository()
+            ),
             new VisaWorkflowRepository(new UserRepository()),
             new RedirectBasketRepository()
         );

@@ -92,6 +92,11 @@ class UserRepositoryMock implements UserRepositoryInterface
         return User::createFromArray($this->userArray);
     }
 
+    public function getUsersByIds(array $userIds): array
+    {
+        return [];
+    }
+
     /**
      * @return UserInterface[]
      */

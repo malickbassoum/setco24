@@ -539,3 +539,15 @@ define('_ERROR_CONTACT_UNKNOW', "Contact unknown");
 
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Cannot delete group containing webservice maarch parapheur user";
 const _CONVERSION_FAILED = "Error on file conversion";
+const _MAILEVA_CONFIG_NOT_FOUND_ = 'Maileva configuration does not exist';
+const _DISABLED_MAILEVA_CONFIG_ = 'Maileva configuration is disabled';
+const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Maileva template not found";
+const _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_ = 'Could not get auth token from Maileva';
+const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = 'User primary entity address is not filled enough';
+const _MAILEVA_API_COULD_NOT_CREATE_SENDING_ = 'Could not create sending from Maileva API';
+const _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ = 'Could not create document from Maileva API';
+const _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_ = 'No documents were transmitted to Maileva';
+const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = 'Could not add recipient from Maileva API';
+const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Unable to add one or more options to a Maileva shipment";
+const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Unable to submit Maileva shipment";
+const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Unable to delete Maileva shipment";

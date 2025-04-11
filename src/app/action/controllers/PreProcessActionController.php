@@ -36,7 +36,9 @@ use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -1123,11 +1125,6 @@ class PreProcessActionController
                 'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
             ]);
 
-            $resourcesInfo = ResModel::get(
-                ['select' => ['alt_identifier', 'res_id'], 'where' => ['res_id in (?)'], 'data' => [$data['resources']]]
-            );
-            $resourcesChrono = array_column($resourcesInfo, 'alt_identifier', 'res_id');
-
             foreach ($data['resources'] as $valueResId) {
                 $documentToSend = false;
                 foreach ($aAttachments as $key => $attachment) {
@@ -1144,12 +1141,12 @@ class PreProcessActionController
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserver = DocserverModel::getByDocserverId(
                             [
@@ -1163,12 +1160,12 @@ class PreProcessActionController
                         if (!is_file($pathToDocument)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserverType = DocserverTypeModel::getById(
                             ['id' => $docserver['docserver_type_id'], 'select' => ['fingerprint_mode']]
@@ -1179,46 +1176,43 @@ class PreProcessActionController
                         if ($convertedDocument['fingerprint'] != $fingerprint) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'fingerprintsDoNotMatch',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         if (empty($attachment['recipient_id']) || $attachment['recipient_type'] != 'contact') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $contact = ContactModel::getById(['select' => ['*'], 'id' => $attachment['recipient_id']]);
                         if (empty($contact)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
-                        if (
-                            !empty($contact['address_country']) &&
-                            strtoupper(trim($contact['address_country'])) != 'FRANCE'
-                        ) {
+                        if (strtoupper(trim($contact['address_country'])) != 'FRANCE') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noFranceContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $afnorAddress = ContactController::getContactAfnor($contact);
                         if (
@@ -1228,15 +1222,16 @@ class PreProcessActionController
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'incompleteAddressForPostal',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
 
                         $attachment['type'] = 'attachment';
+                        $attachment['integrations'] = ["inShipping" => true];
                         $resources[] = $attachment;
                         unset($aAttachments[$key]);
                     }
@@ -1355,6 +1350,7 @@ class PreProcessActionController
                                     }
                                 }
                                 $resInfo['type'] = 'mail';
+                                $resInfo['integrations'] = json_decode($resInfo['integrations'], true);
                                 $resources[] = $resInfo;
                             }
                         }
@@ -1387,10 +1383,50 @@ class PreProcessActionController
             }
         }
 
+        $resourcesByContactAndCourrier = [];
+
+        foreach ($resources as $resource) {
+            if ($resource['type'] === 'attachment') {
+                $courrierId = $resource['res_id_master'];
+                $contactId = $resource['recipient_id'];
+
+                if (!empty($courrierId) && !empty($contactId)) {
+                    if (!isset($resourcesByContactAndCourrier[$courrierId])) {
+                        $resourcesByContactAndCourrier[$courrierId] = [];
+                    }
+
+                    if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                        $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
+                    }
+
+                    $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                }
+            } else {
+                $resourceContacts = ResourceContactModel::get([
+                    'where' => ['res_id = ?', 'mode = ?', 'type = ?'],
+                    'data'  => [$resource['res_id'], 'recipient', 'contact']
+                ]);
+
+                if (!empty($resourceContacts)) {
+                    foreach ($resourceContacts as $resourceContact) {
+                        $courrierId = $resource['res_id'];
+                        $contactId = $resourceContact['item_id'];
+
+                        if (!empty($courrierId) && !empty($contactId)) {
+                            if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                                $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
+                            }
+                            $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                        }
+                    }
+                }
+            }
+        }
+
         return $response->withJson([
             'shippingTemplates'    => $aTemplates,
             'entities'             => $entitiesInfos,
-            'resources'            => $resources,
+            'resources'            => $resourcesByContactAndCourrier,
             'canNotSend'           => $canNotSend,
             'invalidEntityAddress' => $invalidEntityAddress
         ]);
@@ -1707,11 +1743,16 @@ class PreProcessActionController
         if ($env->isNewInternalParapheurEnabled()) {
             $templateRepository = new TemplateRepository();
             $userRepository = new UserRepository();
-            $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                $userRepository,
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 $userRepository,
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
             $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
 

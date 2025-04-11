@@ -76,6 +76,33 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
+     * @param int[] $userIds
+     *
+     * @return UserInterface[]
+     * @throws Exception
+     */
+    public function getUsersByIds(array $userIds): array
+    {
+        if (empty($userIds)) {
+            return [];
+        }
+
+        $usersDB = UserModel::get([
+            'select' => ['*'],
+            'where'  => ["id IN (?)"],
+            'data'   => [$userIds]
+        ]);
+
+        $users = [];
+
+        foreach ($usersDB as $user) {
+            $users[$user['id']] = User::createFromArray($user);
+        }
+
+        return $users;
+    }
+
+    /**
      * @return UserInterface[]
      * @throws Exception
      */

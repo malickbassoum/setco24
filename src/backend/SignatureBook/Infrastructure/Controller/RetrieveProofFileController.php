@@ -16,6 +16,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
@@ -32,6 +33,7 @@ use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class RetrieveProofFileController
 {
@@ -42,7 +44,11 @@ class RetrieveProofFileController
     {
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
         return new RetrieveProofFile(
             new CurrentUserInformations(),
             new PrivilegeChecker(),
@@ -51,16 +57,21 @@ class RetrieveProofFileController
             new SignatureServiceJsonConfigLoader(),
             new VisaWorkflowRepository(new UserRepository()),
             $mainResourceRepository,
-            new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository),
+            new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            ),
             new UserRepository(),
             new ProofFileConstructorService()
         );
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws DocumentIsNotSignedProblem
      * @throws ExternalIdNotFoundProblem
@@ -88,9 +99,9 @@ class RetrieveProofFileController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem

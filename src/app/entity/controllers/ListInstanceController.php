@@ -23,6 +23,7 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
@@ -40,6 +41,7 @@ use SrcCore\models\ValidatorModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
 use SignatureBook\controllers\SignatureBookController;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ListInstanceController
 {
@@ -892,11 +894,16 @@ class ListInstanceController
             $groupedByResId = [];
 
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
             $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
 

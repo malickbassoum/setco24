@@ -548,3 +548,16 @@ define('_EMPTY', "est vide");
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
 un utilisateur webservice Maarch Parapheur";
 const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";
+const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
+const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
+const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
+const _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_ = "Impossible de récupérer le token d'authentification depuis Maileva";
+const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = "L'adresse de l'entité primaire de l'utilisateur n'est pas 
+suffisamment renseignée";
+const _MAILEVA_API_COULD_NOT_CREATE_SENDING_ = 'Impossible de créer un envoi Maileva';
+const _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ = 'Impossible de créer un document Maileva';
+const _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_ = "Aucun document n'a été transmis à Maileva";
+const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = "Impossible d'ajouter un destinataire Maileva";
+const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Impossible d'ajouter une ou plusieurs options à un envoi Maileva";
+const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Impossible de soumettre l'envoi Maileva";
+const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Impossible de supprimer l'envoi Maileva";

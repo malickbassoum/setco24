@@ -30,6 +30,8 @@ use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
@@ -234,11 +236,16 @@ class AttachmentController
         $attachment['isAnnotated'] = $attachment['is_annotated'];
         if ($attachment['isAnnotated']) {
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
 
             $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
@@ -1347,11 +1354,16 @@ class AttachmentController
 
         if ($unannotatedVersion) {
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
 
             $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);

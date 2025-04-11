@@ -16,6 +16,8 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Contact\Domain\Contact;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\WebhookValidation;
@@ -30,7 +32,6 @@ use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
-use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -92,10 +93,10 @@ class WebhookValidationTest extends TestCase
             ->setChrono('MAARCH/2024/1')
             ->setDocument($document);
 
-        $this->attachmentRepositoryMock->attachment = $this->makeAttachment($document);
+        $this->attachmentRepositoryMock->attachment = $this->makeAttachment();
     }
 
-    private function makeAttachment(Document $document): Attachment
+    private function makeAttachment(): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')
@@ -106,8 +107,7 @@ class WebhookValidationTest extends TestCase
             ->setChrono('MAARCH/2024D/1000')
             ->setTitle('PDF_Reponse_blocsignature')
             ->setTypist($this->user)
-            ->setRecipientId(6)
-            ->setRecipientType('contact')
+            ->setRecipient((new Contact())->setId(6))
             ->setRelation(1)
             ->setExternalDocumentId(20)
             ->setType($signableAttachmentType);

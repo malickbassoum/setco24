@@ -20,6 +20,8 @@ interface UserRepositoryInterface
 
     public function getUserById(int $userId): ?UserInterface;
 
+    public function getUsersByIds(array $userIds): array;
+
     public function getUsersWithoutLink(): array;
 
     public function updateUser(UserInterface $user, array $values): void;

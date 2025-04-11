@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\ResetWorkflowInSignatureBookAction;
@@ -24,6 +25,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowSer
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ResetWorkflowInSignatureBookActionFactory
 {
@@ -31,11 +33,16 @@ class ResetWorkflowInSignatureBookActionFactory
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
         $attachmentRepository = new AttachmentRepository(
             $userRepository,
             $mainResourceRepository,
-            $templateRepository
+            $templateRepository,
+            new ContactRepository()
         );
         $signatureBookWorkflowService = new SignatureBookWorkflowService();
 

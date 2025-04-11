@@ -16,26 +16,12 @@ use Action\models\ActionModel;
 use Action\models\BasketPersistenceModel;
 use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
-use DateTime;
-use Exception;
-use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
-use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
-use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
-use MaarchCourrier\Core\Infrastructure\Environment;
-use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserEntityAsCopyActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
-use MaarchCourrier\User\Domain\User;
-use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Basket\models\BasketModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Entity\controllers\ListInstanceController;
@@ -43,20 +29,36 @@ use Entity\models\EntityModel;
 use Entity\models\ListInstanceHistoryModel;
 use Entity\models\ListInstanceModel;
 use Entity\models\ListTemplateModel;
+use Exception;
+use ExportSeda\controllers\ExportSEDATrait;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Folder\models\ResourceFolderModel;
 use History\controllers\HistoryController;
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserEntityAsCopyActionFactory;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\MailevaShippingTrait;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
+use MaarchCourrier\User\Domain\User;
 use MessageExchange\controllers\MessageExchangeReviewController;
+use Multigest\controllers\MultigestController;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use RegisteredMail\controllers\RegisteredMailTrait;
-use ExportSeda\controllers\ExportSEDATrait;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
+use SignatureBook\controllers\SignatureBookController;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
@@ -64,16 +66,18 @@ use SrcCore\models\ValidatorModel;
 use Tag\models\ResourceTagModel;
 use Throwable;
 use User\models\UserModel;
-use SignatureBook\controllers\SignatureBookController;
 
 class ActionMethodController
 {
     use AcknowledgementReceiptTrait;
     use RegisteredMailTrait;
-    use ShippingTrait;
+    use MailevaShippingTrait;
     use ExternalSignatoryBookTrait;
     use ExportSEDATrait;
 
+    public const COMPONENTS_ACTIONS_REQUIRE_ALL_RESOURCES = [
+        'sendShippingAction' => 'sendMailevaShippingAction',
+    ];
     public const COMPONENTS_ACTIONS = [
         'confirmAction'                             => null,
         'closeMailAction'                           => 'closeMailAction',
@@ -89,7 +93,6 @@ class ActionMethodController
         'sendExternalNoteBookAction'                => 'sendExternalNoteBookAction',
         'createAcknowledgementReceiptsAction'       => 'createAcknowledgementReceipts',
         'updateAcknowledgementSendDateAction'       => 'updateAcknowledgementSendDateAction',
-        'sendShippingAction'                        => 'createMailevaShippings',
         'sendSignatureBookAction'                   => 'sendSignatureBook',
         'continueVisaCircuitAction'                 => 'continueVisaCircuit',
         'redirectInitiatorEntityAction'             => 'redirectInitiatorEntityAction',
@@ -430,13 +433,14 @@ class ActionMethodController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool|array
      * @throws ParameterArrayCanNotBeEmptyProblem
      * @throws PrivilegeForbiddenProblem
      * @throws ResourceDoesNotExistProblem
      * @throws EntityDoesNotExistProblem
      * @throws UserDoesNotExistProblem
+     * @throws Exception
      */
     public static function addUserEntityAsCopyAction(array $args): bool|array
     {
@@ -452,6 +456,7 @@ class ActionMethodController
 
         return true;
     }
+
     /**
      * @param array $args
      * @return bool

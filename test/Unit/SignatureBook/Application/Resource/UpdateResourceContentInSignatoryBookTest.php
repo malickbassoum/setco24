@@ -16,6 +16,7 @@ namespace SignatureBook\Application\Resource;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Resource\UpdateResourceContentInSignatoryBook;
@@ -23,8 +24,8 @@ use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotUpdateResourceContentInSignatoryBookProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\SignatureServiceJsonConfigLoaderMock;
-use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Resource\MaarchParapheurResourceServiceMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,7 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
     private ?MainResource $mainResource = null;
     private ?Attachment $attachment = null;
     private string $encodedContent = '';
+    private User $user;
 
     protected function setUp(): void
     {
@@ -89,8 +91,7 @@ class UpdateResourceContentInSignatoryBookTest extends TestCase
             ->setChrono('MAARCH/2024D/1000')
             ->setTitle('PDF_Reponse_blocsignature')
             ->setTypist($this->user)
-            ->setRecipientId(6)
-            ->setRecipientType('contact')
+            ->setRecipient((new Contact())->setId(6))
             ->setRelation(1)
             ->setExternalDocumentId(20)
             ->setType($signableAttachmentType)

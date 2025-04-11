@@ -25,14 +25,20 @@ use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
 
 class AttachmentFileRetrieverFactoryMock implements AttachmentFileRetrieverFactoryInterface
 {
+    public static ?FileSystemServiceMock $fileSystemServiceMock = null;
+
     public static function create(): AttachmentFileRetriever
     {
+        if (self::$fileSystemServiceMock == null) {
+            self::$fileSystemServiceMock = new FileSystemServiceMock();
+        }
+
         return new AttachmentFileRetriever(
             new AttachmentRepositoryMock(),
             new ConvertPdfServiceMock(),
             new FilePathBuilder(
                 new DocServerRepositoryMock(new DocServerTypeRepositoryMock()),
-                new FileSystemServiceMock()
+                self::$fileSystemServiceMock
             )
         );
     }

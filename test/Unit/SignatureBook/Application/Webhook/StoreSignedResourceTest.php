@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
@@ -99,7 +100,7 @@ class StoreSignedResourceTest extends TestCase
         $this->signedResource->setEncodedContent($this->returnFromCurlRequestParapheur['encodedDocument']);
     }
 
-    private function makeAttachment(Document $document) : Attachment
+    private function makeAttachment(Document $document): Attachment
     {
         $signableAttachmentType = (new AttachmentType())
             ->setType('response_project')
@@ -110,8 +111,7 @@ class StoreSignedResourceTest extends TestCase
             ->setChrono('MAARCH/2024D/1000')
             ->setTitle('PDF_Reponse_blocsignature')
             ->setTypist($this->user)
-            ->setRecipientId(6)
-            ->setRecipientType('contact')
+            ->setRecipient((new Contact())->setId(6))
             ->setRelation(1)
             ->setExternalDocumentId(20)
             ->setType($signableAttachmentType);
@@ -135,6 +135,9 @@ class StoreSignedResourceTest extends TestCase
         $this->assertFalse($this->resourceToSignRepositoryMock->signedVersionCreate);
     }
 
+    /**
+     * @throws StoreResourceProblem
+     */
     public function testCanCreateFinalSignedVersionOrResource(): void
     {
         $this->visaWorkflowRepositoryMock->lastStepVisa = true;
@@ -193,6 +196,6 @@ class StoreSignedResourceTest extends TestCase
         $this->signedResource->setResIdMaster(null);
 
         $this->expectException(StoreResourceProblem::class);
-        $newId = $this->storeSignedResource->store($this->signedResource);
+        $this->storeSignedResource->store($this->signedResource);
     }
 }
