@@ -100,6 +100,7 @@ import { WorkflowParametersComponent } from './parameter/workflow/workflow-param
 
 import { DndModule } from 'ngx-drag-drop';
 import { FolderAdministrationComponent } from './folder/folder-administration.component';
+import { UserAdministrationAccesTokenComponent } from './user/access-token/user-administration-access-token.component';
 
 @NgModule({
     imports: [
@@ -204,7 +205,8 @@ import { FolderAdministrationComponent } from './folder/folder-administration.co
         LadAdministrationMenuComponent,
         AvisParametersComponent,
         WorkflowParametersComponent,
-        FolderAdministrationComponent
+        FolderAdministrationComponent,
+        UserAdministrationAccesTokenComponent
     ],
     providers: [
         AdministrationService

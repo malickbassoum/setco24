@@ -14,18 +14,23 @@
 
 namespace MaarchCourrier\Authentication\Application;
 
+use MaarchCourrier\Core\Domain\TokenServiceInterface;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use stdClass;
 
 class AuthTokenValidator
 {
-    public function __construct(public readonly UserRepositoryInterface $userRepository)
-    {
+    public function __construct(
+        public readonly UserRepositoryInterface $userRepository,
+        public readonly TokenServiceInterface $tokenService,
+        public readonly ApiTokenRepositoryInterface $apiTokenRepository
+    ) {
     }
 
-    public function validate(?stdClass $decodedToken): ?UserInterface
+    public function validate(string $token): ?UserInterface
     {
+        $decodedToken = $this->tokenService->decode($token);
         if ($decodedToken == null) {
             return null;
         }
@@ -40,6 +45,16 @@ class AuthTokenValidator
             default => null,
         };
 
-        return $userId !== null ? $this->userRepository->getUserById($userId) : null;
+        if (!empty($userId)) {
+            $user = $this->userRepository->getUserById($userId);
+            if (!empty($decodedToken?->sub?->id)) {
+                $currentTokenUser = $this->apiTokenRepository->getByUser($user);
+                if (empty($currentTokenUser) || $token !== $currentTokenUser->getToken()) {
+                    $user = null;
+                }
+            }
+        }
+
+        return $user ?? null;
     }
 }

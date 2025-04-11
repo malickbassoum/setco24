@@ -1,5 +1,4 @@
 #!/bin/bash
-set -x  # Enable debug mode to print each command before executing it
 
 # Extract all line-rate values from the Cobertura coverage XML file
 values=$(grep -oP 'line-rate="\K[0-9.]+(?=")' coverage/maarch-courrier/cobertura-coverage.xml)
