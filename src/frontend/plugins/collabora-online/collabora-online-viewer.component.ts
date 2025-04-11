@@ -11,6 +11,7 @@ import { Observable, of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
 import { CollaboraOnlineOptionsInterface } from "@models/editor-manager.model";
+import { AuthService } from '@service/auth.service';
 
 declare let $: any;
 
@@ -75,34 +76,66 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         public http: HttpClient,
         public dialog: MatDialog,
         public router: Router,
-        private notify: NotificationService,
-        private sanitizer: DomSanitizer,
         public headerService: HeaderService,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        private sanitizer: DomSanitizer,
+        private notify: NotificationService,
+        private authService: AuthService
     ) { }
 
     @HostListener('window:message', ['$event'])
+    /**
+     * Handles incoming messages from the Collabora Online iframe.
+     * Processes the message data, performs specific actions based on the message type,
+     * and triggers appropriate events or updates the state of the component.
+     *
+     * @param e - The event object containing the message data.
+     *
+     * The function performs the following actions based on the `MessageId` in the message:
+     * - `Doc_ModifiedStatus`: Resets the authentication timer, updates the `isModified` state,
+     *   and triggers events when the document's modified status changes.
+     * - `Action_Save_Resp`: Triggers an event and fetches the temporary file after a successful save.
+     * - `App_LoadingStatus`: Sends a readiness message to the Collabora iframe when the document is loaded.
+     *
+     * Error handling is included to log and handle invalid or malformed message data.
+     */
     onMessage(e: any) {
-        const response = JSON.parse(e.data);
-        // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
-        if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false) {
-            this.isModified = false;
-        }
-        if (response.MessageId === 'Action_Save_Resp' && response.Values.success === true && !this.isModified) {
-            setTimeout(() => {
+        try {
+            let data: any;
+
+            try {
+                data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+            } catch (err) {
+                console.error(err, e.data);
+                return;
+            }
+            const response: MessageInterface = data;
+            if (['Doc_ModifiedStatus', 'FollowUser_Changed'].indexOf(response.MessageId) > -1) {
+                this.authService.resetTimer();
+            }
+            // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
+            if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false) {
+                this.isModified = false;
+            }
+            if (response.MessageId === 'Action_Save_Resp' && response.Values.success === true && !this.isModified) {
+                setTimeout(() => {
+                    this.triggerAfterUpdatedDoc.emit();
+                    this.getTmpFile();
+                }, 500);
+            } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false && this.isSaving) {
+                // Collabora sends 'Action_Save_Resp' when it starts saving the document, then sends Doc_ModifiedStatus with Modified = false when it is done saving
                 this.triggerAfterUpdatedDoc.emit();
                 this.getTmpFile();
-            }, 500);
-        } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false && this.isSaving) {
-            // Collabora sends 'Action_Save_Resp' when it starts saving the document, then sends Doc_ModifiedStatus with Modified = false when it is done saving
-            this.triggerAfterUpdatedDoc.emit();
-            this.getTmpFile();
-        } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === true) {
-            this.isModified = true;
-            this.triggerModifiedDocument.emit();
-        } else if (response.MessageId === 'App_LoadingStatus' && response.Values.Status === 'Document_Loaded') {
-            const message = { 'MessageId': 'Host_PostmessageReady' };
-            this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
+            } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === true) {
+                this.isModified = true;
+                this.authService.resetTimer();
+                this.triggerModifiedDocument.emit();
+            } else if (response.MessageId === 'App_LoadingStatus' && response.Values.Status === 'Document_Loaded') {
+                const message = { 'MessageId': 'Host_PostmessageReady' };
+                this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
+            }
+        } catch(err) {
+            console.error(err, e.data);
         }
     }
 
@@ -369,3 +402,10 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 }
+
+export interface MessageInterface {
+    MessageId: string;
+    SendTime: number;
+    Values: Record<string, string | number | boolean>;
+}
+
