@@ -33,9 +33,11 @@ RUN chmod +x /usr/local/bin/install-php-extensions  \
     && sed -i 's/^ServerSignature.*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
 
 # Install Postgresql-16
-RUN chmod +x /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh \
+RUN apt-get update && apt-get install -y wget gnupg lsb-release \
+    && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh \
     && apt-get update \
-    && apt-get install -y postgresql-client-16
+    && apt-get install -y postgresql-client-16 \
+    && rm -rf /var/lib/apt/lists/*
 
 ## Application files
 # Create the MaarchCourrier dirs
