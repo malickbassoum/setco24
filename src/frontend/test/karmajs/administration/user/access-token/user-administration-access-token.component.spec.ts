@@ -299,7 +299,7 @@ describe('UserAdministrationAccesTokenComponent', () => {
 
             // Check the message content
             const messageText = message.nativeElement.content.trim();
-            expect(messageText).toContain(component.translate.instant('lang.newAccesTokenCreated'));
+            expect(messageText).toContain(component.translate.instant('lang.newAccessTokenCreated'));
 
             // Find the token input field
             const tokenInput = fixture.debugElement.query(By.css('input[readonly]'));
