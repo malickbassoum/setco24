@@ -32,73 +32,114 @@ class MailevaShippingFeeCalculation
     }
 
     /**
-     * Calculates the total fee for an array of resources.
+     * Calculates the total shipping fee for an array of grouped documents.
      *
-     * @param MailevaTemplate $template
-     * @param array<array{resource: MainResourceInterface|AttachmentInterface, nbOfInstances: int}> $documents
-     *      Array of resources (each resource is an associative array with keys "resource" and "nbOfInstances").
-     *      Each resource instance only need it's resId here
+     * The provided array should be structured such that documents are grouped by recipient contact IDs
+     * and by main resource IDs. For each group, the method iterates over the documents,
+     * retrieves the corresponding file information and the number of pages, and sums the pages for the mailing.
+     * Once the total page count is obtained for the mailing, the fee is computed.
      *
-     * @return float
-     * @throws Exception
+     * @param MailevaTemplate $template The template containing fee configuration data
+     * (first page price, next page price, postage price, and printing options such as duplex mode).
+     * @param array $documentsByContactIdsAndByMainResourceId An array grouped by contact IDs
+     * (and by main resource IDs) containing documents implementing either MainResourceInterface or AttachmentInterface.
+     *
+     * @return float The total shipping fee computed across all mailings.
+     * @throws Exception If an error occurs during file processing.
      */
-    public function calculateTotalFee(MailevaTemplate $template, array $documents): float
-    {
+    public function calculateTotalFee(
+        MailevaTemplate $template,
+        array $documentsByContactIdsAndByMainResourceId
+    ): float {
         $totalFee = 0.0;
 
-        foreach ($documents as $document) {
-            $fileInfo = match (true) {
-                $document['resource'] instanceof MainResourceInterface =>
-                $this->retrieveMainResourceFileFactory::create()
-                    ->getResourceFile($document['resource']->getResId(), false),
-                $document['resource'] instanceof AttachmentInterface => $this->attachmentFileRetrieverFactory::create()
-                    ->getById($document['resource']->getResId(), false)
-            };
+        foreach ($documentsByContactIdsAndByMainResourceId as $recipientContactIds) {
+            /**
+             * Keep the total count for any contacts that will get the document,
+             * so we do not rebuild the path and re-read the file.
+             */
+            $mainResourceTotalPageCount = 0;
 
-            $filePath = match (true) {
-                gettype($fileInfo) == 'object' => $fileInfo->getPathInfo()['dirname'] . '/' .
-                    $fileInfo->getPathInfo()['basename'],
-                gettype($fileInfo) == 'array' => $fileInfo['path']
-            };
+            foreach ($recipientContactIds as $documents) {
+                $mailingPageCount = 0;
 
-            $filePageCount  = $this->fileSystemService->getNumberOfPagesFromPdfFile($filePath);
+                foreach ($documents as $document) {
+                    // If MainResource was previously loaded and acquired it's number of pages.
+                    // Attachment can only have one associative contact
+                    if ($mainResourceTotalPageCount > 0) {
+                        $mailingPageCount += $mainResourceTotalPageCount;
+                        continue;
+                    }
 
-            $resourceFee = $this->calculateResourceFee(
-                firstPagePrice: (float)($template->getFee()['firstPagePrice'] ?? 0.0),
-                nextPagePrice: (float)($template->getFee()['nextPagePrice'] ?? 0.0),
-                postagePrice: (float)($template->getFee()['postagePrice'] ?? 0.0),
-                filePageCount: $filePageCount
-            );
+                    $fileInfo = match (true) {
+                        $document instanceof MainResourceInterface =>
+                        $this->retrieveMainResourceFileFactory::create()
+                            ->getResourceFile($document->getResId(), false),
+                        $document instanceof AttachmentInterface => $this->attachmentFileRetrieverFactory::create()
+                            ->getById($document->getResId(), false),
+                        default => null
+                    };
 
-            $totalFee += $resourceFee * $document['nbOfInstances'];
+                    if ($fileInfo === null) {
+                        continue;
+                    }
+
+                    $filePath = match (true) {
+                        gettype($fileInfo) == 'object' => $fileInfo->getPathInfo()['dirname'] . '/' .
+                            $fileInfo->getPathInfo()['basename'],
+                        gettype($fileInfo) == 'array' => $fileInfo['path']
+                    };
+
+                    $pages = $this->fileSystemService->getNumberOfPagesFromPdfFile($filePath);
+                    if ($document instanceof MainResourceInterface && empty($mainResourceTotalPageCount)) {
+                        $mainResourceTotalPageCount = $pages;
+                    }
+                    $mailingPageCount += $pages;
+                }
+
+                if ($mailingPageCount > 0) {
+                    $totalFee += $this->calculateResourceFee($template, $mailingPageCount);
+                }
+            }
         }
 
         return $totalFee;
     }
 
     /**
-     * Calculates the fee for a single resource.
+     * Calculates the shipping fee for a single mailing (pli) based on the total number of pages.
      *
-     * Total cost calculation:
-     * Cost = First page price
-     *      + (next page price * number of additional pages)
-     *      + (integer part of (number of pages / 4) * postage cost)
+     * The fee calculation for each mailing is defined as:
      *
-     * @param float $firstPagePrice
-     * @param float $nextPagePrice
-     * @param float $postagePrice
-     * @param int   $filePageCount
+     *   Fee = First page price + (next page price × (total pages in mailing – 1)) +
+     *         (postage price × ceil(total pages in mailing / pagesPerSheet))
      *
-     * @return float
+     * The pagesPerSheet value depends on the printing mode:
+     *   - For single‑sided (recto simple) mode, pagesPerSheet is 4.
+     *   - For duplex (recto‑verso) mode, pagesPerSheet is 8.
+     *
+     * @param MailevaTemplate $template The template containing fee configuration values.
+     * @param int $totalPliPageCount The total number of pages in the mailing.
+     *
+     * @return float The shipping fee calculated for the mailing.
      */
     private function calculateResourceFee(
-        float $firstPagePrice,
-        float $nextPagePrice,
-        float $postagePrice,
-        int $filePageCount
+        MailevaTemplate $template,
+        int $totalPliPageCount
     ): float {
-        $firstPagePrice = $filePageCount > 0 ? $firstPagePrice : 0;
-        $additionalPages = max(0, $filePageCount - 1);
-        return $firstPagePrice + ($nextPagePrice * $additionalPages) + ((int)($filePageCount / 4) * $postagePrice);
+        $firstPagePrice = (float)$template->getFee()['firstPagePrice'];
+        $nextPagePrice  = (float)$template->getFee()['nextPagePrice'];
+        $postagePrice   = (float)$template->getFee()['postagePrice'];
+
+        // Determine the threshold per sheet based on printing mode:
+        //   Recto simple (single-sided): 4 pages per sheet
+        //   Recto-verso (duplex): 8 pages per sheet
+        $isDuplex = in_array('duplexPrinting', $template->getOptions()['shapingOptions'] ?? []);
+        $pagesPerSheet = $isDuplex ? 8 : 4;
+
+        $additionalPages = max(0, $totalPliPageCount - 1);
+        $postageCost = $postagePrice * ceil($totalPliPageCount / $pagesPerSheet);
+
+        return $firstPagePrice + ($nextPagePrice * $additionalPages) + $postageCost;
     }
 }

@@ -1372,7 +1372,7 @@ class PreProcessActionController
             }
         }
 
-        $documentsForFeeCalculation = [];
+        $groupedMailingsForFeeCalculation = [];
         $resourcesByContactAndCourrier = [];
 
         foreach ($resources as $resource) {
@@ -1390,10 +1390,8 @@ class PreProcessActionController
                     }
 
                     $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
-                    $documentsForFeeCalculation["attachment|{$resource['res_id']}"] = [
-                        'resource'      => (new Attachment())->setResId($resource['res_id']),
-                        'nbOfInstances' => 1
-                    ];
+                    $groupedMailingsForFeeCalculation[$courrierId][$contactId][] = (new Attachment())
+                        ->setResId($resource['res_id']);
                 }
             } else {
                 $resourceContacts = ResourceContactModel::get([
@@ -1402,8 +1400,6 @@ class PreProcessActionController
                 ]);
 
                 if (!empty($resourceContacts)) {
-                    $nbOfInstances = 1;
-
                     foreach ($resourceContacts as $resourceContact) {
                         $courrierId = $resource['res_id'];
                         $contactId = $resourceContact['item_id'];
@@ -1414,10 +1410,8 @@ class PreProcessActionController
                             }
 
                             $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
-                            $documentsForFeeCalculation["mainResource|{$resource['res_id']}"] = [
-                                'resource'      => (new MainResource())->setResId($resource['res_id']),
-                                'nbOfInstances' => $nbOfInstances++
-                            ];
+                            $groupedMailingsForFeeCalculation[$courrierId][$contactId][] = (new MainResource())
+                                ->setResId($resource['res_id']);
                         }
                     }
                 }
@@ -1432,7 +1426,7 @@ class PreProcessActionController
                     new AttachmentFileRetrieverFactory(),
                     new FileSystemService()
                 );
-                $fee = $feeCalculation->calculateTotalFee($template, $documentsForFeeCalculation);
+                $fee = $feeCalculation->calculateTotalFee($template, $groupedMailingsForFeeCalculation);
             }
 
             $templateFee = $template->getFee();

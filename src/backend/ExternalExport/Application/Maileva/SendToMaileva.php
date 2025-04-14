@@ -201,14 +201,14 @@ class SendToMaileva
                             $document['fileContent']
                         );
 
-                        $return['setDocuments'][$sendingId]['resources'][] = $resource;
+                        $return['documentsThatWereSend'][$envelopeName][$sendingId]['resources'][] = $resource;
                     } catch (Exception $e) {
                         $this->logWarning($return, $e->getMessage(), $e->getTrace());
                         continue;
                     }
                 }
 
-                if (empty($return['setDocuments'][$sendingId]['resources'] ?? [])) {
+                if (empty($return['documentsThatWereSend'][$envelopeName][$sendingId]['resources'] ?? [])) {
                     $this->logWarning(
                         $return,
                         _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_,
@@ -224,8 +224,8 @@ class SendToMaileva
                         $sendingId,
                         explode('|', $recipientContactAfnorAddress)
                     );
-                    $return['setDocuments'][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['setDocuments'][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
+                    $return['documentsThatWereSend'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
+                    $return['documentsThatWereSend'][$envelopeName][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
@@ -261,50 +261,55 @@ class SendToMaileva
                 } catch (Exception $e) {
                     $this->logWarning($return, $e->getMessage(), $e->getTrace());
                     $this->deleteSending($sendingId, $return);
-                    unset($return['setDocuments'][$sendingId]);
+                    unset($return['documentsThatWereSend'][$envelopeName][$sendingId]);
                     continue;
                 }
             }
         }
 
-        if (!empty($return['setDocuments'] ?? null)) {
-            foreach ($return['setDocuments'] as $sendingId => $info) {
-                foreach ($info['resources'] as $resource) {
-                    //Update the associative document with the sendingId
-                    $this->externalExportService->updateExternalField(
-                        'mailevaSendingId',
-                        $sendingId,
-                        $resource
-                    );
-
-                    //Create Shipping record in db
-                    $theProcessingEntityOfMainDocument = match (true) {
-                        $resource instanceof MainResourceInterface => $resource->getDestination(),
-                        $resource instanceof AttachmentInterface => $resource->getDestinationFromMainResource(),
-                        default => null
-                    };
+        if (!empty($return['documentsThatWereSend'] ?? null)) {
+            foreach ($return['documentsThatWereSend'] as $envelopeName => $sendingIds) {
+                foreach ($sendingIds as $sendingId => $info) {
+                    $documentsThatWereSend[$envelopeName][$sendingId] = $info['resources'] ?? [];
 
                     $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
                         template: $template,
-                        documents: [['resource' => $resource, 'nbOfInstances' => 1]]
+                        documentsByContactIdsAndByMainResourceId: $documentsThatWereSend
                     );
+                    $documentsThatWereSend = [];
 
-                    $shipping = (new Shipping())
-                        ->setUser($this->currentUser->getCurrentUser())
-                        ->setSendingId($sendingId)
-                        ->setResource($resource)
-                        ->setOptions($template->getOptions())
-                        ->setFee($fee)
-                        ->setRecipientEntity($theProcessingEntityOfMainDocument)
-                        ->setAccountId($template->getAccount()['id'])
-                        ->setRecipients(
-                            [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
-                        )
-                        ->setActionId($actionId);
-                    $this->shippingRepository->create($shipping);
+                    foreach ($info['resources'] as $resource) {
+                        //Update the associative document with the sendingId
+                        $this->externalExportService->updateExternalField(
+                            'mailevaSendingId',
+                            $sendingId,
+                            $resource
+                        );
+
+                        //Create Shipping record in db
+                        $theProcessingEntityOfMainDocument = match (true) {
+                            $resource instanceof MainResourceInterface => $resource->getDestination(),
+                            $resource instanceof AttachmentInterface => $resource->getDestinationFromMainResource(),
+                            default => null
+                        };
+
+                        $shipping = (new Shipping())
+                            ->setUser($this->currentUser->getCurrentUser())
+                            ->setSendingId($sendingId)
+                            ->setResource($resource)
+                            ->setOptions($template->getOptions())
+                            ->setFee($fee)
+                            ->setRecipientEntity($theProcessingEntityOfMainDocument)
+                            ->setAccountId($template->getAccount()['id'])
+                            ->setRecipients(
+                                [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
+                            )
+                            ->setActionId($actionId);
+                        $this->shippingRepository->create($shipping);
+                    }
                 }
             }
-            unset($return['setDocuments']);
+            unset($return['documentsThatWereSend']);
         }
 
         return $return;
