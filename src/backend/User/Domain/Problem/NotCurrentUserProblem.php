@@ -20,7 +20,7 @@ class NotCurrentUserProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            _CURRENT_USER_AND_SIGNATORY_DIFFERENTS_ERROR,
+            _CURRENT_USER_AND_SIGNATORY_DIFFERENT_ERROR,
             400
         );
     }
