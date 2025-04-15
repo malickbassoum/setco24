@@ -41,19 +41,21 @@ class MailevaShippingFeeCalculation
      *
      * @param MailevaTemplate $template The template containing fee configuration data
      * (first page price, next page price, postage price, and printing options such as duplex mode).
-     * @param array $documentsByContactIdsAndByMainResourceId An array grouped by contact IDs
-     * (and by main resource IDs) containing documents implementing either MainResourceInterface or AttachmentInterface.
+     *
+     * @param array<int, array<int|string, array<MainResourceInterface|AttachmentInterface>>> $groupedMailings
+     *  Array grouped by MainResource IDs (integer keys) and recipient contact IDs (integer or string keys),
+     *  where each element is an array of documents implementing either MainResourceInterface or AttachmentInterface.
      *
      * @return float The total shipping fee computed across all mailings.
      * @throws Exception If an error occurs during file processing.
      */
     public function calculateTotalFee(
         MailevaTemplate $template,
-        array $documentsByContactIdsAndByMainResourceId
+        array $groupedMailings
     ): float {
         $totalFee = 0.0;
 
-        foreach ($documentsByContactIdsAndByMainResourceId as $recipientContactIds) {
+        foreach ($groupedMailings as $recipientContactIds) {
             /**
              * Keep the total count for any contacts that will get the document,
              * so we do not rebuild the path and re-read the file.

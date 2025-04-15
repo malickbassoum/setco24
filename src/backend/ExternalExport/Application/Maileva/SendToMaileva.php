@@ -276,7 +276,7 @@ class SendToMaileva
 
                     $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
                         template: $template,
-                        documentsByContactIdsAndByMainResourceId: $sendDocs
+                        groupedMailings: $sendDocs
                     );
                     $sendDocs = [];
 
