@@ -134,6 +134,7 @@ export class SendShippingActionComponent implements OnInit {
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
         await this.checkShipping();
+        this.currentShipping = this.functions.empty(this.shippings) ? null : this.shippings[0];
     }
 
     onSubmit(): void {
