@@ -21,7 +21,7 @@ class NoDocumentsInSignatureBookForThisId extends Problem
     public function __construct()
     {
         parent::__construct(
-            "No document are found for this resId in signature book",
+            _RES_ID_NOT_FOUND_IN_SIGNATORY_BOOK,
             400
         );
     }

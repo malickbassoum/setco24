@@ -19,6 +19,6 @@ class ConvertFromEncodedContentProblem extends Problem
 {
     public function __construct(string $detail)
     {
-        parent::__construct("Cound not convert using encoded content : $detail", 400);
+        parent::__construct(_CONVERT_ENCODED_CONTENT_ERROR . " : $detail", 400);
     }
 }

@@ -21,7 +21,7 @@ class SignatorySubstituteAlreadyExistsProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Signatory substitute already exists",
+            _SIGNATORY_SUBSTITUTE_ALREADY_EXISTS,
             500
         );
     }

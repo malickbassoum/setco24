@@ -21,7 +21,7 @@ class AttachmentNotFoundProblem extends Problem
     public function __construct(int $id)
     {
         parent::__construct(
-            "Attachment '$id' not found",
+            _ATTACHMENT_NOT_FOUND . " : " . $id,
             400,
             ['id' => $id]
         );

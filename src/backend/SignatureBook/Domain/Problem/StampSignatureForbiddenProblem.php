@@ -21,7 +21,7 @@ class StampSignatureForbiddenProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Stamp signature only is forbidden on certified document",
+            _STAMP_FORBIDDEN_ON_CERTIFIED_DOCUMENT,
             400
         );
     }

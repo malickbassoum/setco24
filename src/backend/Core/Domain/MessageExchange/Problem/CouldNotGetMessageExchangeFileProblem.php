@@ -21,7 +21,7 @@ class CouldNotGetMessageExchangeFileProblem extends Problem
     public function __construct(string $details)
     {
         parent::__construct(
-            "Could Not Get Message Exchange File:: $details",
+            _GET_MESSAGE_EXCHANGE_FAILED . ":: $details",
             400
         );
     }

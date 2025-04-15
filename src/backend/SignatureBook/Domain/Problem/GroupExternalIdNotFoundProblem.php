@@ -21,7 +21,7 @@ class GroupExternalIdNotFoundProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "The group is not synchronized with the signature book",
+            _GROUP_NOT_SYNCHRONIZED_WITH_SIGNATORY_BOOK,
             500,
             lang: "userGroupNotSynchronizedWithSignatureBook"
         );

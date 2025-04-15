@@ -24,7 +24,7 @@ class DeleteSubstituteInSignatoryBookProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Delete substitute in signatory book failed :  " . $content["errors"],
+            _DELETE_SUBSTITUTE_SIGNATORY_BOOK_FAILED . " :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]

@@ -347,7 +347,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertNotEmpty($result['documentByContactAfnor']);
         $this->assertNotEmpty($result['errors']);
         $this->assertEquals(
-            "Attachment 'MAARCH/2025/D/1' won't be sent. Document fingerprint does not match in doc server.",
+            "Attachment 'MAARCH/2025/D/1' won't be sent. " . _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR . ".",
             $result['errors'][0]
         );
     }

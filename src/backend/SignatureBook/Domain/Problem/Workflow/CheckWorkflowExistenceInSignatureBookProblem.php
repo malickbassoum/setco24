@@ -21,7 +21,7 @@ class CheckWorkflowExistenceInSignatureBookProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Fail to check workflow existence in signature book : $detail",
+            _CHECK_WORKFLOW_EXIST_ERROR . " : $detail",
             400,
             [
                 'error' => $detail

@@ -21,7 +21,7 @@ class DocServerDoesNotExistProblem extends Problem
     public function __construct(string $storageZoneId)
     {
         parent::__construct(
-            "DocServer '$storageZoneId' does not exist",
+            _DOCSERVER_DOESNT_EXIST_ERROR . " : '$storageZoneId'",
             400,
             [
                 'docserverId' => $storageZoneId

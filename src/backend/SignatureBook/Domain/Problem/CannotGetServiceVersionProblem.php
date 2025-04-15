@@ -11,7 +11,7 @@ class CannotGetServiceVersionProblem extends Problem
     public function __construct(string $reason)
     {
         parent::__construct(
-            "Cannot get parapheur version : $reason",
+            _CANNOT_GET_SIGNATORY_BOOK_VERSION,
             400,
             context: [
                 'reason' => $reason

@@ -21,7 +21,7 @@ class CouldNotFindNotesProblem extends Problem
     public function __construct(array $noteIds)
     {
         parent::__construct(
-            "Could Not Find Notes",
+            _NOTES_COMMENT . " " . _NOT_FOUND,
             400,
             $noteIds
         );

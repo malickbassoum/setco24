@@ -19,7 +19,7 @@ class EntityDoesNotExistProblem extends Problem
 {
     public function __construct(?int $entityId = null)
     {
-        $message = empty($entityId) ? "Entity does not exist" : "Entity '$entityId' does not exist";
+        $message = empty($entityId) ? _ENTITY . " " . _NOT_EXISTS : _ENTITY . " '$entityId' " . _NOT_EXISTS;
         parent::__construct(
             $message,
             400,

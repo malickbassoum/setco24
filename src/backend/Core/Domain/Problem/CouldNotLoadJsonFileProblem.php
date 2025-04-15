@@ -19,7 +19,7 @@ class CouldNotLoadJsonFileProblem extends Problem
     public function __construct(string $filePath)
     {
         parent::__construct(
-            "Could not load json file at '$filePath'",
+            _COULD_NOT_LOAD_JSON_FILE . " : '$filePath'",
             500,
             [
                 "filePath" => $filePath

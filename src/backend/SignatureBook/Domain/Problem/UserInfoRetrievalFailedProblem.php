@@ -9,7 +9,7 @@ class UserInfoRetrievalFailedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            'Failed to retrieve user info',
+            _RETRIEVAL_USER_INFO_FAILED,
             500,
             lang: 'signatoryBookUserInfoRetrievalFailed'
         );

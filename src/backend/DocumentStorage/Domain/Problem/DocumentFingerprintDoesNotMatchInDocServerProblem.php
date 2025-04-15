@@ -21,7 +21,7 @@ class DocumentFingerprintDoesNotMatchInDocServerProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            'Document fingerprint does not match in doc server',
+            _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR,
             400
         );
     }

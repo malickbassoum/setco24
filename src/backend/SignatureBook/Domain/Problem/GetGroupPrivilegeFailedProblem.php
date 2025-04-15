@@ -8,6 +8,6 @@ class GetGroupPrivilegeFailedProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Get group privileges in signature book failed :  ", 403);
+        parent::__construct(_FAILED_GET_GROUP_PRIVILEGES_SIGNATORY_BOOK . " :  ", 403);
     }
 }

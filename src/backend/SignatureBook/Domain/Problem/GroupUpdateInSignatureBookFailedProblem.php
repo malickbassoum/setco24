@@ -21,7 +21,7 @@ class GroupUpdateInSignatureBookFailedProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Group update in signature book failed : " . $content['errors'],
+            _UPDATE_GROUP_SIGNATORY_BOOK_FAILED . " : " . $content['errors'],
             500,
             [
                 'errors' => $content['errors']

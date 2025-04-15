@@ -9,8 +9,11 @@ class UserIsNotInRestModeProblem extends Problem
     public function __construct(?int $userId = null)
     {
         parent::__construct(
-            'User ' . $userId . ' is not in rest mode',
-            400
+            _USER_NOT_REST_ERROR . " : " . $userId,
+            400,
+            [
+                "userId" => $userId
+            ]
         );
     }
 }

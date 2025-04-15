@@ -54,7 +54,6 @@ define('_DOCTYPE_SECONDLEVEL_ADDED', 'Sous-chemise ajoutée');
 define('_DOCTYPE_SECONDLEVEL_DELETED', 'Sous-chemise supprimée');
 define('_DOCTYPE_SECONDLEVEL_UPDATED', 'Sous-chemise modifiée');
 define('_DOCUMENT_NOT_FOUND', 'Document introuvable');
-define('_DOCUMENT_OUT_PERIMETER', 'Courrier en dehors du périmètre');
 define('_EMAIL_ADDED', 'Courriel ajouté');
 define('_EMAIL_REMOVED', 'Courriel supprimé');
 define('_EMAIL_UPDATED', 'Courriel mis à jour');
@@ -184,8 +183,10 @@ define('_MAIN_RESOURCE_SIGN_REFUSED', 'Signature refusée pour le document princ
 define('_ATTACHMENT_SIGN_REFUSED', 'Signature refusée pour la pièce attachée');
 
 // ADMINISTRATION
+define('_USER', 'Utilisateur');
 define('_USERS', 'Utilisateurs');
 define('_ADMINISTRATION', 'Administration');
+define('_GROUP', 'Groupe d\'utilisateurs');
 define('_GROUPS', 'Groupes d\'utilisateurs');
 define('_ENTITIES', 'Entités');
 define('_DOCTYPES', 'Typologies de courriers');
@@ -548,6 +549,94 @@ define('_EMPTY', "est vide");
 const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
 un utilisateur webservice Maarch Parapheur";
 const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";
+const _ATTACHMENT_NOT_FOUND = "Pièce jointe non trouvée";
+const _DOCUMENT_OUT_PERIMETER = "Courrier en dehors du périmètre";
+const _ATTACHMENT_OUT_PERIMETER = "Document attaché en dehors du périmètre";
+const _PRIVILEGE_FORBIDDEN = "Privilège interdit";
+const _CONVERT_ENCODED_CONTENT_ERROR = "Erreur de conversion depuis le contenu encodé";
+const _COULD_NOT_CONVERT_ERROR = "Erreur de conversion";
+const _FILE_NOT_FOUND_DOCSERVER_ERROR = "Fichier non trouvé dans la zone de stockage";
+const _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR = "L'empreinte du document ne correspond pas" .
+    " à celle de la zone de stockage";
+const _DOCSERVER_TYPE_DOESNT_EXIST_ERROR = "Le type de zone de stockage n'existe pas";
+const _DOCSERVER_DOESNT_EXIST_ERROR = "La zone de stockage n'existe pas";
+const _COULD_NOT_GET_MIMETYPE_FILE_ERROR = "Erreur lors de la récupération du type mime depuis le contenu du fichier";
+const _SIGNATORY_BOOK_CONFIG_MISSING_ERROR = "La configuration du parapheur électronique est manquante ou vide";
+const _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR = "Erreur lors de la récupération de la configuration du parapheur " .
+    "externe pour l'identifiant";
+const _MAIN_RESOURCE_DOESNT_EXIST_ERROR = "Le document principal n'existe pas";
+const _EXPIRATION_DATE_IN_FUTURE_ERROR = "La date d'expiration doit être postérieure à la date du jour";
+const _CURRENT_USER_AND_SIGNATORY_DIFFERENT_ERROR = "L'utilisateur courant et le signataire paramétré sont différents";
+const _IS_NOT_SUBSTITUTE_OF_ERROR = " n'est pas un signataire délégataire de ";
+const _TOKEN_DURATION_TOO_LONG_ERROR = "La durée d'expiration du token ne peut dépasser un an";
+const _TOKEN_ALREADY_EXIST_ERROR = "L'utilisateur a déjà un token valide";
+const _USER_NOT_REST_ERROR = "L'utilisateur n'est pas un utilisateur webservice";
+const _USER_TOKEN_NOT_FOUND_ERROR = "Le token de l'utilisateur n'a pas été trouvé";
+const _DELETE_RESOURCE_SIGNATORY_BOOK_ERROR = "Échec de suppression de la pièce dans MaarchParapheur API";
+const _INTERRUPT_WORKFLOW_SIGNATORY_BOOK_ERROR = "Échec d'interruption du circuit dans MaarchParapheur API";
+const _UPDATE_WORKFLOW_SIGNATORY_BOOK_ERROR = "Échec de mise à jour du circuit dans MaarchParapheur API";
+const _CREATE_NEW_VERSION_ERROR = "Erreur de création de la version";
+const _UPDATE_RESOURCE_SIGNATORY_BOOK_ERROR = "Erreur de modification de la pièce dans MaarchParapheur API";
+const _CHECK_WORKFLOW_EXIST_ERROR = "Erreur de vérification de l'existence du circuit";
+const _NO_WORKFLOW_DEFINED = "Aucun circuit de visa défini";
+const _WORKFLOW_IS_COMPLETE = "Le circuit de visa est terminé";
+const _ADD_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Échec de l'ajout du signataire délégué dans MaarchParapheur API";
+const _DELETE_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Échec de la suppression du signataire délégué " .
+    "dans MaarchParapheur API";
+const _ADD_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Échec de l'ajout de l'utilisateur au groupe dans MaarchParapheur API";
+const _DELETE_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Échec de la suppression de l'utilisateur au groupe " .
+    "dans MaarchParapheur API";
+const _ACCESS_DENIED_OTHER_SIGNATURES = "Accès refusé. Vous n'avez pas la possibilité d'accéder aux signatures " .
+    "d'autres utilisateurs.";
+const _CANNOT_GET_SIGNATORY_BOOK_VERSION = "Impossible de récupérer la version de MaarchParapheur API";
+const _SIGNATORY_BOOK_REQUEST_FAILED = "Requête échouée vers MaarchParapheur API";
+const _CURRENT_TOKEN_NOT_FOUND = "Aucun token trouvé";
+const _DATA_MISSING_FOR_SIGNATORY_BOOK = "Données manquantes pour la requête vers le parapheur";
+const _DIGITAL_SIGNATURE_IS_MANDATORY = "Une signature électronique est obligatoire sur les documents certifiés";
+const _DOCUMENT_NOT_SIGNED_ERROR = "Le document n'est pas signé";
+const _RESOURCE_ALREADY_SIGNED_ERROR = "Le document déjà signé";
+const _DOCUMENT_NOT_LINKED_WITH_SIGNATORY_BOOK = "Le document n'est pas lié à MaarchParapheur API";
+const _FAILED_GET_GROUP_PRIVILEGES_SIGNATORY_BOOK = "Erreur lors de la récupération des privilèges " .
+    "de groupe avec MaarchParapheur API";
+const _FAILED_UPDATE_GROUP_PRIVILEGES_SIGNATORY_BOOK = "Erreur lors de la mise à jour des privilèges " .
+    "de groupe avec MaarchParapheur API";
+const _ADD_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la création du groupe dans MaarchParapheur API";
+const _DELETE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression du groupe dans MaarchParapheur API";
+const _UPDATE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la mise à jour du groupe dans MaarchParapheur API";
+const _GROUP_NOT_SYNCHRONIZED_WITH_SIGNATORY_BOOK = "Le groupe n'est pas synchronisé avec MaarchParapheur API";
+const _ADD_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la création de l'utilisateur dans MaarchParapheur API";
+const _DELETE_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression de l'utilisateur dans MaarchParapheur API";
+const _ID_SIGNATORY_BOOK_MISSING = "idParapheur est manquant dans l'attribut payload " .
+    "(ou l'attribut payload est manquant)";
+const _MAIN_RESOURCE_DONT_EXIST_IN_SIGNATORY_BOOK = "Le document principal n'est pas dans la bannette du parapheur";
+const _RES_ID_NOT_FOUND_IN_SIGNATORY_BOOK = "Aucun document avec ce resId n'a été trouvé dans MaarchParapheur API";
+const _NO_ENCODED_CONTENT_RETRIEVED = "Aucun contenu de document n'a été récupéré";
+const _RESID_MISSING_PAYLOAD = "Le paramètre res_id est manquant dans le payload";
+const _URL_RETRIEVE_DOCUMENT_IS_EMPTY = "L'URL de récupération du document est vide";
+const _SIGNATORY_SUBSTITUTE_ALREADY_EXISTS = "Le signataire délégataire existe déjà";
+const _NO_CONFIGURATION_FILE_FOUND = "Aucun fichier de configuration trouvé";
+const _SIGNATURE_MANDATORY_FOR_SIGNATORY = "Une griffe ou un certificat électronique est obligatoire " .
+    "pour votre rôle dans le circuit de visa";
+const _SIGNATURE_NOT_APPLIED = "Signature non appliquée sur le document";
+const _STAMP_FORBIDDEN_ON_CERTIFIED_DOCUMENT = "La griffe de signature est interdite sur un document certifié";
+const _ERROR_ON_STORAGE = "Erreur lors du stockage du document";
+const _USER_NOT_SYNCHRONIZED_ERROR = "L'utilisateur n'est pas synchronisé avec MaarchParapheur API";
+const _RETRIEVAL_USER_INFO_FAILED = "Échec de récupération des informations utilisateur";
+const _UPDATE_USER_IN_API_FAILED = "Échec de la mise à jour de l'utilisateur dans MaarchParapheur API";
+const _NOT_FOUND = "non trouvé(es)";
+const _PLUGIN = "Plugin";
+const _GET_MESSAGE_EXCHANGE_FAILED = "Erreur de récupération du message Exchange";
+const _BASKET = "Bannette";
+const _EMAIL_SERVER_CONFIGURATION = "Configuration du serveur de mail";
+const _COULD_NOT_LOAD_JSON_FILE = "Impossible de charger le fichier JSON";
+const _FILE_TYPE_NOT_ALLOWED = "Type de fichier non autorisé";
+const _NEW_INTERNAL_SIGNATORY_BOOK_DISABLED = "Le nouveau parapheur interne est désactivé";
+const _INTERNAL_SERVER_ERROR = "Erreur de serveur interne";
+const _CANNOT_BE_EMPTY = "ne peut être vide";
+const _PARAMETER = "Le paramètre";
+const _PARAMETER_ARRAY = "Le paramètre (array)";
+const _PARAMETER_STRING = "Le paramètre (string)";
+const _MUST_GREAT_ZERO = "doit être supérieur à 0";
 const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
 const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
 const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";

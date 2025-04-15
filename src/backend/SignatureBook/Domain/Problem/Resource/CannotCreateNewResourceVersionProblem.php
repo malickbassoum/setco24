@@ -22,7 +22,7 @@ class CannotCreateNewResourceVersionProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to create new version : $detail",
+            _CREATE_NEW_VERSION_ERROR . " : $detail",
             400,
             [
                 'error' => $detail

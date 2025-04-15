@@ -21,8 +21,11 @@ class UserTokenNotFoundProblem extends Problem
     public function __construct(?int $userId = null)
     {
         parent::__construct(
-            "User " . $userId . " token not found",
-            400
+            _USER_TOKEN_NOT_FOUND_ERROR . " : " . $userId,
+            400,
+            [
+                "userId" => $userId
+            ]
         );
     }
 }

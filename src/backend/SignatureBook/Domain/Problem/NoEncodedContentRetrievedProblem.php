@@ -21,7 +21,7 @@ class NoEncodedContentRetrievedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "res_id parameter is missing in payload",
+            _NO_ENCODED_CONTENT_RETRIEVED,
             400
         );
     }

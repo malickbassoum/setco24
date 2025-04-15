@@ -21,7 +21,7 @@ class ExternalSignatureBookConfigurationFileMissingOrEmptyProblem extends Proble
     public function __construct()
     {
         parent::__construct(
-            "SignatoryBook configuration file missing or empty",
+            _SIGNATORY_BOOK_CONFIG_MISSING_ERROR,
             400
         );
     }
