@@ -27,6 +27,9 @@ use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
 use User\controllers\UserController;
 
+/**
+ * @Ignore("TODO : Ajout dynamique de la configuration Sharepoint avec credentiels dans gitlab")
+ */
 class Office365SharepointControllerTest extends CourrierTestCase
 {
     private int $connectedUser;
