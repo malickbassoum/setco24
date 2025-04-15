@@ -201,14 +201,14 @@ class SendToMaileva
                             $document['fileContent']
                         );
 
-                        $return['documentsThatWereSend'][$envelopeName][$sendingId]['resources'][] = $resource;
+                        $return['sendDocs'][$envelopeName][$sendingId]['resources'][] = $resource;
                     } catch (Exception $e) {
                         $this->logWarning($return, $e->getMessage(), $e->getTrace());
                         continue;
                     }
                 }
 
-                if (empty($return['documentsThatWereSend'][$envelopeName][$sendingId]['resources'] ?? [])) {
+                if (empty($return['sendDocs'][$envelopeName][$sendingId]['resources'] ?? [])) {
                     $this->logWarning(
                         $return,
                         _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_,
@@ -224,8 +224,10 @@ class SendToMaileva
                         $sendingId,
                         explode('|', $recipientContactAfnorAddress)
                     );
-                    $return['documentsThatWereSend'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['documentsThatWereSend'][$envelopeName][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
+                    $return['sendDocs'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
+                    $return['sendDocs'][$envelopeName][$sendingId][
+                        'contactAfnorAddress'
+                    ] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
@@ -261,22 +263,22 @@ class SendToMaileva
                 } catch (Exception $e) {
                     $this->logWarning($return, $e->getMessage(), $e->getTrace());
                     $this->deleteSending($sendingId, $return);
-                    unset($return['documentsThatWereSend'][$envelopeName][$sendingId]);
+                    unset($return['sendDocs'][$envelopeName][$sendingId]);
                     continue;
                 }
             }
         }
 
-        if (!empty($return['documentsThatWereSend'] ?? null)) {
-            foreach ($return['documentsThatWereSend'] as $envelopeName => $sendingIds) {
+        if (!empty($return['sendDocs'] ?? null)) {
+            foreach ($return['sendDocs'] as $envelopeName => $sendingIds) {
                 foreach ($sendingIds as $sendingId => $info) {
-                    $documentsThatWereSend[$envelopeName][$sendingId] = $info['resources'] ?? [];
+                    $sendDocs[$envelopeName][$sendingId] = $info['resources'] ?? [];
 
                     $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
                         template: $template,
-                        documentsByContactIdsAndByMainResourceId: $documentsThatWereSend
+                        documentsByContactIdsAndByMainResourceId: $sendDocs
                     );
-                    $documentsThatWereSend = [];
+                    $sendDocs = [];
 
                     foreach ($info['resources'] as $resource) {
                         //Update the associative document with the sendingId
@@ -309,7 +311,7 @@ class SendToMaileva
                     }
                 }
             }
-            unset($return['documentsThatWereSend']);
+            unset($return['sendDocs']);
         }
 
         return $return;
