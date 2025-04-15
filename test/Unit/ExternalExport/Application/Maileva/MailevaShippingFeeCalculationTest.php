@@ -3,6 +3,7 @@
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use DateTimeImmutable;
+use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -49,7 +50,7 @@ class MailevaShippingFeeCalculationTest  extends TestCase
     public function testCalculateShippingFeeWithAnInvalidPdfFileExpectFeeToBeZero(): void
     {
         $this->fileSystemServiceMock->isValidPdfFile = false;
-        $documents = [['resource' => (new MainResource())->setResId(100), 'nbOfInstances' => 1]];
+        $documents = [100 => [ 'contactIdOrSendingId' => [(new MainResource())->setResId(100)]]];
         $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($this->mailevaTemplate, $documents);
         $this->assertEquals(0.0, $result);
     }
@@ -75,11 +76,29 @@ class MailevaShippingFeeCalculationTest  extends TestCase
     public function testCalculateShippingFeeWithoutTemplateFeeExpectIncorrectTotalFee(MailevaTemplate $template): void
     {
         $this->fileSystemServiceMock->numberOfPagesFromPdfFile = 5;
-        $documents = [['resource' => (new MainResource())->setResId(100), 'nbOfInstances' => 1]];
+        $documents = [100 => [ 'contactIdOrSendingId' => [(new MainResource())->setResId(100)]]];
         $expectedFeeForOneDocumentWith5Pages = 3.3;
 
         $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($template, $documents);
 
         $this->assertNotEquals($expectedFeeForOneDocumentWith5Pages, $result);
+    }
+
+    public function testCalculateShippingFeeExpectCorrectTotalFee(): void
+    {
+        $template = $this->initMailevaTemplate();
+        $documents = [
+            100 => [
+                'contactIdOrSendingId1' => [(new MainResource())->setResId(100), (new Attachment())->setResId(101)],
+                'contactIdOrSendingId2' => [(new MainResource())->setResId(100)],
+                'contactIdOrSendingId3' => [(new MainResource())->setResId(100)],
+                'contactIdOrSendingId4' => [(new MainResource())->setResId(100)]
+            ]
+        ];
+
+        $expectedFeeForOneDocumentWith5Pages = 5.7;
+        $result = $this->mailevaShippingFeeCalculation->calculateTotalFee($template, $documents);
+
+        $this->assertEquals($expectedFeeForOneDocumentWith5Pages, $result);
     }
 }

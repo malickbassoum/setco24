@@ -127,9 +127,9 @@ class MailevaShippingFeeCalculation
         MailevaTemplate $template,
         int $totalPliPageCount
     ): float {
-        $firstPagePrice = (float)$template->getFee()['firstPagePrice'];
-        $nextPagePrice  = (float)$template->getFee()['nextPagePrice'];
-        $postagePrice   = (float)$template->getFee()['postagePrice'];
+        $firstPagePrice = (float)($template->getFee()['firstPagePrice'] ?? 0.0);
+        $nextPagePrice  = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
+        $postagePrice   = (float)($template->getFee()['postagePrice'] ?? 0.0);
 
         // Determine the threshold per sheet based on printing mode:
         //   Recto simple (single-sided): 4 pages per sheet
