@@ -58,8 +58,6 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
             this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
         });
 
-        await this.loadTranslations(this.authService.lang);
-
         const extraData: any = {
             additionalInfo: {
                 resId : resId,
@@ -69,17 +67,6 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
         };
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
-    }
-
-    async loadTranslations(lang: string): Promise<void> {
-        const translationFilePath = this.pluginUrl + `/assets/i18n/rag-${lang}.json`;
-        console.debug('translationFilePath', translationFilePath);
-        try {
-            const translations = await lastValueFrom(this.http.get(translationFilePath));
-            this.translateService.setTranslation(lang, translations, true);
-        } catch (error) {
-            //console.error(`Erreur lors du chargement du fichier de traduction ${translationFilePath}:`, error);
-        }
     }
 
 }
