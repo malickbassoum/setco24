@@ -55,6 +55,8 @@ class MailevaShippingFeeCalculation
     ): float {
         $totalFee = 0.0;
 
+        $isDuplex = in_array('duplexPrinting', $template->getOptions()['shapingOptions'] ?? []);
+
         foreach ($groupedMailings as $recipientContactIds) {
             /**
              * Keep the total count for any contacts that will get the document,
@@ -64,12 +66,18 @@ class MailevaShippingFeeCalculation
 
             foreach ($recipientContactIds as $documents) {
                 $mailingPageCount = 0;
+                $mailingSheetCount = 0;
 
                 foreach ($documents as $document) {
                     // If MainResource was previously loaded and acquired it's number of pages.
                     // Attachment can only have one associative contact
                     if ($mainResourceTotalPageCount > 0) {
                         $mailingPageCount += $mainResourceTotalPageCount;
+                        if ($isDuplex) {
+                            $mailingSheetCount += ceil($mainResourceTotalPageCount / 2);
+                        } else {
+                            $mailingSheetCount += $mainResourceTotalPageCount;
+                        }
                         continue;
                     }
 
@@ -97,10 +105,15 @@ class MailevaShippingFeeCalculation
                         $mainResourceTotalPageCount = $pages;
                     }
                     $mailingPageCount += $pages;
+                    if ($isDuplex) {
+                        $mailingSheetCount += ceil($pages / 2);
+                    } else {
+                        $mailingSheetCount += $pages;
+                    }
                 }
 
                 if ($mailingPageCount > 0) {
-                    $totalFee += $this->calculateResourceFee($template, $mailingPageCount);
+                    $totalFee += $this->calculateResourceFee($template, $mailingPageCount, $mailingSheetCount);
                 }
             }
         }
@@ -127,20 +140,15 @@ class MailevaShippingFeeCalculation
      */
     private function calculateResourceFee(
         MailevaTemplate $template,
-        int $totalPliPageCount
+        int $totalPliPageCount,
+        int $totalPliSheetCount
     ): float {
         $firstPagePrice = (float)($template->getFee()['firstPagePrice'] ?? 0.0);
         $nextPagePrice  = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
         $postagePrice   = (float)($template->getFee()['postagePrice'] ?? 0.0);
 
-        // Determine the threshold per sheet based on printing mode:
-        //   Recto simple (single-sided): 4 pages per sheet
-        //   Recto-verso (duplex): 8 pages per sheet
-        $isDuplex = in_array('duplexPrinting', $template->getOptions()['shapingOptions'] ?? []);
-        $pagesPerSheet = $isDuplex ? 8 : 4;
-
         $additionalPages = max(0, $totalPliPageCount - 1);
-        $postageCost = $postagePrice * ceil($totalPliPageCount / $pagesPerSheet);
+        $postageCost = $postagePrice * ceil($totalPliSheetCount / 4);
 
         return $firstPagePrice + ($nextPagePrice * $additionalPages) + $postageCost;
     }
