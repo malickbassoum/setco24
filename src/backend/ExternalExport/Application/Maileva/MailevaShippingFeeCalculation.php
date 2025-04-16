@@ -127,14 +127,12 @@ class MailevaShippingFeeCalculation
      * The fee calculation for each mailing is defined as:
      *
      *   Fee = First page price + (next page price × (total pages in mailing – 1)) +
-     *         (postage price × ceil(total pages in mailing / pagesPerSheet))
+     *         (postage price × ceil(total sheets in mailing / 4))
      *
-     * The pagesPerSheet value depends on the printing mode:
-     *   - For single‑sided (recto simple) mode, pagesPerSheet is 4.
-     *   - For duplex (recto‑verso) mode, pagesPerSheet is 8.
      *
      * @param MailevaTemplate $template The template containing fee configuration values.
      * @param int $totalPliPageCount The total number of pages in the mailing.
+     * @param int $totalPliSheetCount The total number of sheets in the mailing.
      *
      * @return float The shipping fee calculated for the mailing.
      */
