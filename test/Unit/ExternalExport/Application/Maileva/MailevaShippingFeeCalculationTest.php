@@ -3,6 +3,7 @@
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use DateTimeImmutable;
+use Exception;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
@@ -40,6 +41,9 @@ class MailevaShippingFeeCalculationTest  extends TestCase
         return (new MailevaTemplateRepositoryMock())->getById(1);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCalculateShippingFeeWithoutAnyDocumentsExpectFeeToBeZero(): void
     {
         $documents = [];
@@ -47,6 +51,9 @@ class MailevaShippingFeeCalculationTest  extends TestCase
         $this->assertEquals(0, $result);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCalculateShippingFeeWithAnInvalidPdfFileExpectFeeToBeZero(): void
     {
         $this->fileSystemServiceMock->isValidPdfFile = false;
@@ -72,6 +79,7 @@ class MailevaShippingFeeCalculationTest  extends TestCase
 
     /**
      * @dataProvider templateFeeProvider
+     * @throws Exception
      */
     public function testCalculateShippingFeeWithoutTemplateFeeExpectIncorrectTotalFee(MailevaTemplate $template): void
     {
@@ -84,6 +92,9 @@ class MailevaShippingFeeCalculationTest  extends TestCase
         $this->assertNotEquals($expectedFeeForOneDocumentWith5Pages, $result);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testCalculateShippingFeeExpectCorrectTotalFee(): void
     {
         $template = $this->initMailevaTemplate();
