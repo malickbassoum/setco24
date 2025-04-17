@@ -101,6 +101,7 @@ import { WorkflowParametersComponent } from './parameter/workflow/workflow-param
 import { DndModule } from 'ngx-drag-drop';
 import { FolderAdministrationComponent } from './folder/folder-administration.component';
 import { UserAdministrationAccesTokenComponent } from './user/access-token/user-administration-access-token.component';
+import { ProConnectAdministrationComponent } from "@appRoot/administration/connection/proConnect/proconnect-administration.component";
 
 @NgModule({
     imports: [
@@ -206,7 +207,8 @@ import { UserAdministrationAccesTokenComponent } from './user/access-token/user-
         AvisParametersComponent,
         WorkflowParametersComponent,
         FolderAdministrationComponent,
-        UserAdministrationAccesTokenComponent
+        UserAdministrationAccesTokenComponent,
+        ProConnectAdministrationComponent
     ],
     providers: [
         AdministrationService

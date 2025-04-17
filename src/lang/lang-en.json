@@ -2961,5 +2961,6 @@
     "mailevaApiCouldNotAddRecipientProblem": "Could not add recipient from Maileva API",
     "mailevaApiCouldNotSetOptionsProblem": "Unable to add one or more options to a Maileva shipment",
     "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment",
-    "editWithAnnotations": "You will lose your annotations, do you really want to continue?"
+    "editWithAnnotations": "You will lose your annotations, do you really want to continue?",
+    "proConnectConnetions": "ProConnect connections"
 }

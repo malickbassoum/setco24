@@ -311,7 +311,8 @@ export class PrivilegeService {
             'route': '/administration/connections/sso',
             'unit': 'supervision',
             'style': 'fas fa-plug',
-            'hasParams': false
+            'hasParams': false,
+            "subAdminPath": 'administration/connections/proconnect'
         },
         {
             'id': 'admin_attachments',
