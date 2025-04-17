@@ -24,7 +24,7 @@
                 <!-- use a disabled button to provide padding for tree leaf -->
                 <button class="expandButton" mat-icon-button disabled></button>
                 <a mat-list-item disableRipple class="folderTreeItem"
-                    [class.selectedFolder]="foldersService.getCurrentFolder().id == node.id"
+                    [class.selectedFolder]="foldersService.getCurrentFolder().id === node.id"
                     (mouseenter)="showAction(node)" (mouseleave)="hideAction(node)"
                     (click)="foldersService.goToFolder(node)">
                     <span style="width: 90%;overflow: hidden;text-overflow: ellipsis;">
@@ -104,7 +104,7 @@
                     </mat-icon>
                 </button>
                 <a mat-list-item disableRipple class="folderTreeItem"
-                    [class.selectedFolder]="foldersService.getCurrentFolder().id == node.id"
+                    [class.selectedFolder]="foldersService.getCurrentFolder().id === node.id"
                     (mouseleave)="hideAction(node)" (mouseenter)="showAction(node)"
                     (click)="foldersService.goToFolder(node)">
                     <span style="width: 90%;overflow: hidden;text-overflow: ellipsis;">
