@@ -16,6 +16,7 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
@@ -52,7 +53,8 @@ class SendToMaileva
         private readonly AfnorContactServiceInterface $afnorContactService,
         private readonly ExternalFieldUpdaterServiceInterface $externalExportService,
         private readonly CurrentUserInterface $currentUser,
-        private readonly ShippingRepositoryInterface $shippingRepository
+        private readonly ShippingRepositoryInterface $shippingRepository,
+        private readonly MailevaShippingFeeCalculation $mailevaShippingFeeCalculation
     ) {
     }
 
@@ -199,14 +201,14 @@ class SendToMaileva
                             $document['fileContent']
                         );
 
-                        $return['setDocuments'][$sendingId]['resources'][] = $resource;
+                        $return['sendDocs'][$envelopeName][$sendingId]['resources'][] = $resource;
                     } catch (Exception $e) {
                         $this->logWarning($return, $e->getMessage(), $e->getTrace());
                         continue;
                     }
                 }
 
-                if (empty($return['setDocuments'][$sendingId]['resources'] ?? [])) {
+                if (empty($return['sendDocs'][$envelopeName][$sendingId]['resources'] ?? [])) {
                     $this->logWarning(
                         $return,
                         _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_,
@@ -222,8 +224,10 @@ class SendToMaileva
                         $sendingId,
                         explode('|', $recipientContactAfnorAddress)
                     );
-                    $return['setDocuments'][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['setDocuments'][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
+                    $return['sendDocs'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
+                    $return['sendDocs'][$envelopeName][$sendingId][
+                        'contactAfnorAddress'
+                    ] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
@@ -259,42 +263,55 @@ class SendToMaileva
                 } catch (Exception $e) {
                     $this->logWarning($return, $e->getMessage(), $e->getTrace());
                     $this->deleteSending($sendingId, $return);
-                    unset($return['setDocuments'][$sendingId]);
+                    unset($return['sendDocs'][$envelopeName][$sendingId]);
                     continue;
                 }
             }
         }
 
-        if (!empty($return['setDocuments'] ?? null)) {
-            foreach ($return['setDocuments'] as $sendingId => $info) {
-                foreach ($info['resources'] as $resource) {
-                    //Update the associative document with the sendingId
-                    $this->externalExportService->updateExternalField(
-                        'mailevaSendingId',
-                        $sendingId,
-                        $resource
+        if (!empty($return['sendDocs'] ?? null)) {
+            foreach ($return['sendDocs'] as $envelopeName => $sendingIds) {
+                foreach ($sendingIds as $sendingId => $info) {
+                    $sendDocs[$envelopeName][$sendingId] = $info['resources'] ?? [];
+
+                    $fee = $this->mailevaShippingFeeCalculation->calculateTotalFee(
+                        template: $template,
+                        groupedMailings: $sendDocs
                     );
+                    $sendDocs = [];
 
-                    //Create Shipping record in db
-                    $theProcessingEntityOfMainDocument = $resource instanceof MainResourceInterface ?
-                        $resource->getDestination() : $resource->getDestinationFromMainResource();
+                    foreach ($info['resources'] as $resource) {
+                        //Update the associative document with the sendingId
+                        $this->externalExportService->updateExternalField(
+                            'mailevaSendingId',
+                            $sendingId,
+                            $resource
+                        );
 
-                    $shipping = (new Shipping())
-                        ->setUser($this->currentUser->getCurrentUser())
-                        ->setSendingId($sendingId)
-                        ->setResource($resource)
-                        ->setOptions($template->getOptions())
-                        ->setFee(0) // TODO : Calculate the shipping fee
-                        ->setRecipientEntity($theProcessingEntityOfMainDocument)
-                        ->setAccountId($template->getAccount()['id'])
-                        ->setRecipients(
-                            [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
-                        )
-                        ->setActionId($actionId);
-                    $this->shippingRepository->create($shipping);
+                        //Create Shipping record in db
+                        $theProcessingEntityOfMainDocument = match (true) {
+                            $resource instanceof MainResourceInterface => $resource->getDestination(),
+                            $resource instanceof AttachmentInterface => $resource->getDestinationFromMainResource(),
+                            default => null
+                        };
+
+                        $shipping = (new Shipping())
+                            ->setUser($this->currentUser->getCurrentUser())
+                            ->setSendingId($sendingId)
+                            ->setResource($resource)
+                            ->setOptions($template->getOptions())
+                            ->setFee($fee)
+                            ->setRecipientEntity($theProcessingEntityOfMainDocument)
+                            ->setAccountId($template->getAccount()['id'])
+                            ->setRecipients(
+                                [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
+                            )
+                            ->setActionId($actionId);
+                        $this->shippingRepository->create($shipping);
+                    }
                 }
             }
-            unset($return['setDocuments']);
+            unset($return['sendDocs']);
         }
 
         return $return;

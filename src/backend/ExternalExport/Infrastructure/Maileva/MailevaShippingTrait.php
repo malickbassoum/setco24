@@ -32,6 +32,7 @@ use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
@@ -109,6 +110,10 @@ trait MailevaShippingTrait
             $afnorContactService
         );
 
+        $retrieveMainResourceFileFactory = new RetrieveMainResourceFileFactory();
+        $attachmentFileRetrieverFactory = new AttachmentFileRetrieverFactory();
+        $fileSystemService = new FileSystemService();
+
         $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
             new Environment(),
             $logger,
@@ -116,9 +121,15 @@ trait MailevaShippingTrait
             $attachmentRepository,
             new ResourceContactsRepository(),
             $mailevaAfnorAddressBuilder,
-            new RetrieveMainResourceFileFactory(),
-            new AttachmentFileRetrieverFactory(),
-            new FileSystemService()
+            $retrieveMainResourceFileFactory,
+            $attachmentFileRetrieverFactory,
+            $fileSystemService
+        );
+
+        $mailevaShippingFeeCalculation = new MailevaShippingFeeCalculation(
+            $retrieveMainResourceFileFactory,
+            $attachmentFileRetrieverFactory,
+            $fileSystemService
         );
 
         $potentialWarnings = (new SendToMaileva(
@@ -130,7 +141,8 @@ trait MailevaShippingTrait
             $afnorContactService,
             new ExternalFieldUpdaterService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),
-            new ShippingRepository()
+            new ShippingRepository(),
+            $mailevaShippingFeeCalculation
         ))->send($args['action']['id'], $args['data']['shippingTemplateId'], $args['resources']);
 
         return ['data' => array_merge($args['data'], $potentialWarnings)];

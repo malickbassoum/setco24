@@ -18,8 +18,14 @@ namespace MaarchCourrier\DocumentStorage\Domain\Port;
 interface FileSystemServiceInterface
 {
     public function getFileMimeTypeByContent(string $fileContent): false|string;
+
     public function doesFolderExist(string $folderPath): bool;
+
     public function doesFileExist(string $filePath): bool;
+
     public function getFileContent(string $filePath): false|string;
+
     public function getFingerPrint(string $filePath, string $mode = ''): string;
+
+    public function getNumberOfPagesFromPdfFile(string $filePath): int;
 }

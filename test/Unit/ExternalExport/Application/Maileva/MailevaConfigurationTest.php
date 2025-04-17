@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;

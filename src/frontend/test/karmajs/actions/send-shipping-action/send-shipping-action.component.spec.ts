@@ -116,7 +116,9 @@ describe('SendShippingActionComponent', () => {
                     shapingOptions: ['envelopeWindowsType', 'addressPage'],
                     sendMode: 'fast'
                 },
-                fee: 10,
+                fee: {
+                    totalShippingFee: 10
+                },
                 account: {
                     id: 'account1',
                     password: 'password1'
