@@ -445,7 +445,7 @@ class ConfigurationController
                     ['errors' => "Body enabled is not set or not a boolean"]
                 );
             }
-
+            $data['url'] = rtrim($data['url'], '/');
             $data['clientId'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]);
             $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
         }
