@@ -1333,7 +1333,7 @@
     "removeFile": "Enlever le fichier",
     "removeFromFolder": "Retirer du dossier",
     "removeNote": "Supprimer l'annotation",
-    "removeSignature": "Supprimer la signature",
+    "removeSignature": "Supprimer la version signée",
     "removeUserRedirect": "Supprimer l'utilisateur des listes de diffusion",
     "removeUserRedirectInformations": "<em>L'utilisateur sera supprimé des listes de diffusion des courriers et du modèle de l'entité <b>sauf dans le cas où il est attributaire</b></em>",
     "removedFromFolder": "Courrier(s) retiré(s)",
@@ -2960,5 +2960,6 @@
     "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
     "microsoftOAuth": "Microsoft (OAuth)",
-    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?"
+    "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?",
+    "cancelAction": "Action annulée par l’utilisateur"
 }

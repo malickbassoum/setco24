@@ -23,7 +23,7 @@
                 </div>
             </div>
         </div>
-        <div [ngClass]="[signatureModel.size != '' ? 'col-md-10' : 'col-md-12']">
+        <div [ngClass]="[signatureModel.size !== '' ? 'col-md-10' : 'col-md-12']">
             <div class="upload-drop-zone"
                 (click)="clickOnUploader('uploadSignFile')">
                 {{'lang.clickOn' | translate}}

@@ -12,6 +12,7 @@ import { SortPipe } from '@plugins/sorting.pipe';
 import { HighlightPipe } from '@plugins/highlight.pipe';
 import { SplitLoginPwdPipe } from '@plugins/splitLoginPwd.pipe';
 import { SafeBlobPipe } from '@plugins/safeBlob.pipe';
+import { EscapeHtmlPipe } from '@plugins/escapeHtml.pipe';
 
 @NgModule({
     imports: [
@@ -27,7 +28,8 @@ import { SafeBlobPipe } from '@plugins/safeBlob.pipe';
         TimeAgoPipe,
         TimeLimitPipe,
         HighlightPipe,
-        SplitLoginPwdPipe
+        SplitLoginPwdPipe,
+        EscapeHtmlPipe
     ],
     exports: [
         NgStringPipesModule,
@@ -40,7 +42,8 @@ import { SafeBlobPipe } from '@plugins/safeBlob.pipe';
         TimeAgoPipe,
         TimeLimitPipe,
         HighlightPipe,
-        SplitLoginPwdPipe
+        SplitLoginPwdPipe,
+        EscapeHtmlPipe
     ],
     providers: [
         LatinisePipe

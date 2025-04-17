@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Tests\Unit\ExternalExport\Applcation\Maileva;
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Contact\Domain\Contact;

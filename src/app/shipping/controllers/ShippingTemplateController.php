@@ -11,16 +11,12 @@
 
 namespace Shipping\controllers;
 
-use Convert\controllers\ConvertPdfController;
 use DateTime;
-use Docserver\models\DocserverModel;
 use Entity\models\EntityModel;
 use Exception;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
-use Imagick;
-use ImagickException;
 use Respect\Validation\Validator;
 use SrcCore\models\CurlModel;
 use Resource\models\ResModel;
@@ -48,30 +44,35 @@ class ShippingTemplateController
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sendings'
+            'lrc/v1/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_REJECTED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_PROCESSED'       => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_DEPOSIT_PROOF_RECEIVED' => [
-            'registered_mail/v2/sendings'
+            'registered_mail/v2/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_ARCHIVED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
-            'lel/v2/sending'
+            'lel/v2/sending',
+            'registered_mail/v4/sendings'
         ]
     ];
 
@@ -694,7 +695,8 @@ class ShippingTemplateController
             }
         }
 
-        $actionStatus = null;
+        $initialStatus = ResModel::getById(['resId' => $resId, 'select' => ['status']]);
+        $actionStatus = $initialStatus['status'];
         foreach ($actionParameters as $phaseStatuses) {
             if (in_array($body['eventType'], $phaseStatuses['mailevaStatus'])) {
                 if ($phaseStatuses['actionStatus'] == '_NOSTATUS_') {
@@ -899,50 +901,6 @@ class ShippingTemplateController
         }
 
         return $errors;
-    }
-
-    /**
-     * @param array $args
-     * @return float|int|mixed
-     * @throws ImagickException
-     * @throws Exception
-     */
-    public static function calculShippingFee(array $args): mixed
-    {
-        $fee = 0;
-        foreach ($args['resources'] as $value) {
-            $resourceId = $value['res_id'];
-
-            $collId = $value['type'] == 'attachment' ? 'attachments_coll' : 'letterbox_coll';
-
-            $convertedResource = ConvertPdfController::getConvertedPdfById(
-                [
-                    'resId'  => $resourceId,
-                    'collId' => $collId
-                ]
-            );
-            $docserver = DocserverModel::getByDocserverId(
-                [
-                    'docserverId' => $convertedResource['docserver_id'],
-                    'select'      => ['path_template']
-                ]
-            );
-            $pathToDocument = $docserver['path_template'] .
-                str_replace(
-                    '#',
-                    DIRECTORY_SEPARATOR,
-                    $convertedResource['path']
-                ) . $convertedResource['filename'];
-
-            $img = new Imagick();
-            $img->pingImage($pathToDocument);
-            $pageCount = $img->getNumberImages();
-
-            $attachmentFee = ($pageCount > 1) ? ($pageCount - 1) * $args['fee']['nextPagePrice'] : 0;
-            $fee = $fee + $attachmentFee + $args['fee']['firstPagePrice'] + $args['fee']['postagePrice'];
-        }
-
-        return $fee;
     }
 
     /**

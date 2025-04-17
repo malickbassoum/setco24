@@ -6,7 +6,9 @@ export interface ShippingConfigInterface {
         shapingOptions: string[];
         sendMode: string;
     };
-    fee: number;
+    fee: {
+        totalShippingFee: number
+    },
     account: {
         id: string;
         password: string;

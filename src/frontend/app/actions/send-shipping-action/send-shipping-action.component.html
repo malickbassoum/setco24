@@ -98,16 +98,8 @@
                                     </div>
                                 </div>
                                 <mat-form-field appearance="outline">
-                                    <input
-                                        matInput
-                                        required
-                                        disabled
-                                        name="totalPrice"
-                                        id="totalPrice"
-                                        type="number"
-                                        [(ngModel)]="currentShipping.fee"
-                                        [title]="'lang.totalPrice' | translate"
-                                    >
+                                    <input matInput [(ngModel)]="currentShipping.fee.totalShippingFee" required name="totalPrice"
+                                        id="totalPrice" title="{{'lang.totalPrice' | translate}}" type="number" disabled>
                                     <span matSuffix>&nbsp;€</span>
                                 </mat-form-field>
                             </div>
