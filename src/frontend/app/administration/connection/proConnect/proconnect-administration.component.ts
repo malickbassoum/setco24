@@ -22,6 +22,7 @@ export class ProConnectAdministrationComponent implements OnInit {
     loading: boolean = false;
 
     proConnectConfig: ProConnectConfigInterface = {
+        id: null,
         clientId: '',
         clientSecret: '',
         url: '',
@@ -29,6 +30,7 @@ export class ProConnectAdministrationComponent implements OnInit {
     };
 
     proConnectConfigClone: ProConnectConfigInterface = {
+        id: null,
         clientId: '',
         clientSecret: '',
         url: '',
@@ -102,6 +104,7 @@ export class ProConnectAdministrationComponent implements OnInit {
 }
 
 export interface ProConnectConfigInterface {
+    id: number;
     url: string;
     clientId: string;
     clientSecret: string;
