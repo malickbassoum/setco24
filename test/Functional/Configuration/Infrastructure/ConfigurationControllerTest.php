@@ -10,7 +10,7 @@ use SrcCore\models\DatabaseModel;
 
 class ConfigurationControllerTest extends CourrierTestCase
 {
-    private static array $configurationProconnectBeforeTest = [];
+    private static ?array $configurationProconnectBeforeTest = [];
     private static int $idSeqConfigBeforeTest = 0;
 
     /**
