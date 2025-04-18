@@ -4,14 +4,15 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, NgForm } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatLegacyCardModule as MatCardModule } from '@angular/material/legacy-card';
+import { MatLegacyFormFieldModule as MatFormFieldModule } from '@angular/material/legacy-form-field';
+import { MatIconModule } from '@angular/material/icon'; // Celui-ci reste inchangé
+import { MatLegacyInputModule as MatInputModule } from '@angular/material/legacy-input';
+import { MatLegacyListModule as MatListModule } from '@angular/material/legacy-list';
+import { MatLegacyProgressSpinnerModule as MatProgressSpinnerModule } from '@angular/material/legacy-progress-spinner';
+import { MatSidenavModule } from '@angular/material/sidenav'; // Celui-ci reste inchangé
+import { MatLegacySlideToggleModule as MatSlideToggleModule } from '@angular/material/legacy-slide-toggle';
+import {  MatLegacyDialogModule as MatDialogModule } from "@angular/material/legacy-dialog";
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
@@ -23,6 +24,7 @@ import { AdministrationService } from '@appRoot/administration/administration.se
 import { DebugElement } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import * as langFrJson from '@langs/lang-fr.json';
+import {PrivilegeService} from "@service/privileges.service";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -85,6 +87,7 @@ describe('ProConnectAdministrationComponent', () => {
         const headerSpy = jasmine.createSpyObj('HeaderService', ['injectInSideBarLeft', 'setHeader']);
         const appSpy = jasmine.createSpyObj('AppService', ['getViewMode']);
         const adminSpy = jasmine.createSpyObj('AdministrationService', ['getAdminConnectionsSubMenus']);
+        const privilegeSpy = jasmine.createSpyObj('PrivilegeService', ['hasPrivilege', 'getCurrentUserMenus']);
 
         // Configure TestBed with required modules and services
         await TestBed.configureTestingModule({
@@ -104,6 +107,7 @@ describe('ProConnectAdministrationComponent', () => {
                 MatProgressSpinnerModule,
                 MatSidenavModule,
                 MatSlideToggleModule,
+                MatDialogModule,
                 TranslateModule.forRoot({
                     loader: { provide: TranslateLoader, useClass: FakeLoader },
                 })
@@ -114,7 +118,8 @@ describe('ProConnectAdministrationComponent', () => {
                 { provide: FunctionsService, useValue: functionsSpy },
                 { provide: HeaderService, useValue: headerSpy },
                 { provide: AppService, useValue: appSpy },
-                { provide: AdministrationService, useValue: adminSpy }
+                { provide: AdministrationService, useValue: adminSpy },
+                { provide: PrivilegeService, useValue: privilegeSpy }
             ]
         }).compileComponents();
 
