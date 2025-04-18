@@ -2964,5 +2964,7 @@
     "cancelAction": "Action annulée par l’utilisateur",
     "proConnect": "ProConnect",
     "proConnectConnetions": "Connexions ProConnect",
-    "proConnecturl": "Le domaine ProConnect "
+    "proConnecturl": "Domaine ProConnect ",
+    "proConnectEnabled": "Connexion ProConnect activée",
+    "proConnectDisabled": "Connexion ProConnect désactivée"
 }
