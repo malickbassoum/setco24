@@ -63,11 +63,11 @@ class ConfigurationController
         }
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
-        if (!$configuration['value']) {
+        if (empty($configuration['value'])) {
             if ($args['privilege'] == 'admin_proconnect') {
                 return $response->withJson([
-                    'privilege'     => $args['privilege'],
                     'configuration' => [
+                        'privilege'     => $args['privilege'],
                         "value" => null
                     ],
                 ]);
