@@ -131,6 +131,8 @@ WORKDIR /app
 
 COPY package.json package-lock.json angular.json tsconfig.base.json /app/
 
+COPY build-info.js /app/
+
 COPY src/frontend /app/src/frontend/
 
 RUN sed -i 's/"description": ""/"description": "(BUILD '"$BUILD_DATE"')"/' package.json

@@ -9,6 +9,9 @@
   "scripts": {
     "ng": "ng",
     "ng-update": "ng update --allow-dirty --force",
+    "prebuild": "node build-info.js",
+    "prebuild-prod": "node build-info.js",
+    "prebuild-watch": "node build-info.js",
     "build-prod": "ng build --project \"maarchCourrier\" --configuration production",
     "build-watch": "ng build --project \"maarchCourrier\" --watch",
     "build": "ng build --project \"maarchCourrier\"",
