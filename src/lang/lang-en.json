@@ -2967,5 +2967,8 @@
     "proConnect": "proConnect",
     "proConnecturl": "ProConnect Domain",
     "proConnectEnabled": "ProConnect connection enabled",
-    "proConnectDisabled": "ProConnect connection disabled"
+    "proConnectDisabled": "ProConnect connection disabled",
+    "proConnectDescription": "What is ProConnect? - new window",
+    "whatIsProConnect": "What is ProConnect?",
+    "loginWithProConnect": "Log in with ProConnect"
 }
