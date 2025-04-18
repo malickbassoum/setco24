@@ -2966,5 +2966,8 @@
     "proConnectConnetions": "Connexions ProConnect",
     "proConnecturl": "Domaine ProConnect ",
     "proConnectEnabled": "Connexion ProConnect activée",
-    "proConnectDisabled": "Connexion ProConnect désactivée"
+    "proConnectDisabled": "Connexion ProConnect désactivée",
+    "proConnectDescription": "Qu’est-ce que ProConnect ? - nouvelle fenêtre",
+    "whatIsProConnect": "Qu’est-ce que ProConnect ?",
+    "loginWithProConnect": "S'identifier avec ProConnect"
 }

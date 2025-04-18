@@ -31,6 +31,7 @@ export class AuthService {
     externalSignatoryBook: any = null;
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
+    proConnectConfig: { url: string, enabled: boolean } = { url: '', enabled: false };
 
     public userActivitySubscription: Subscription;
     public inactivitySubscription: Subscription;

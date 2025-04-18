@@ -172,6 +172,7 @@ export class CoreDialogComponent implements OnInit {
                         this.authService.authUri = data.authUri;
                         this.authService.maarchUrl = data.maarchUrl;
                         this.authService.idleTime = data.idleTime;
+                        this.authService.proConnectConfig = data.proconnect ?? this.authService.proConnectConfig;
 
                         if (this.authService.authMode === 'keycloak') {
                             const keycloakState = this.localStorage.get('keycloakState');
