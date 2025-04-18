@@ -1,4 +1,4 @@
-import { NgModule, Injectable } from '@angular/core';
+import { NgModule, Injectable, APP_INITIALIZER } from '@angular/core';
 
 import { SharedModule } from './app-common.module';
 import { AppRoutingModule } from './app-routing.module';
@@ -180,6 +180,7 @@ import { JavaEditorComponent } from "@plugins/java-editor/java-editor.component"
 import { WelcomeMessageComponent } from "@appRoot/home/welcome-message/welcome-message.component";
 import { DelegatedUsersComponent } from './profile/parameters/delegated-users/delegated-users.component';
 import { AddUserEntityAsCopyActionComponent } from './actions/add-user-entity-as-copy/add-user-entity-as-copy.component';
+import { BuildCacheService } from '@service/cache/build-cache.service';
 
 registerLocaleData(localeFr, 'fr-FR');
 @Injectable()
@@ -188,6 +189,16 @@ export class MyHammerConfig extends HammerGestureConfig {
         'pinch': { enable: false },
         'rotate': { enable: false }
     };
+}
+
+/**
+ * Angular APP_INITIALIZER factory function that checks for application build changes
+ * @param buildCacheService Service handling build cache verification
+ * @returns A function that returns a Promise to verify build changes on app startup
+ */
+export function initApp(buildCacheService: BuildCacheService) {
+    // Returns an arrow function that triggers build verification
+    return () => buildCacheService.initBuildCheck();
 }
 
 @NgModule({
@@ -366,6 +377,12 @@ export class MyHammerConfig extends HammerGestureConfig {
         {
             provide: HAMMER_GESTURE_CONFIG,
             useClass: MyHammerConfig
+        },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initApp,
+            deps: [BuildCacheService],
+            multi: true
         }
     ],
     bootstrap: [AppComponent]

@@ -20,3 +20,6 @@ plugins/maarch-plugins-*/
 
 docker.local.env
 compose.dev.yml
+
+# ignore the build info file
+src/frontend/assets/build-info.json
