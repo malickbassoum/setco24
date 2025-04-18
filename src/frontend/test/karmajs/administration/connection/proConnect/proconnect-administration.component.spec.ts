@@ -70,7 +70,6 @@ describe('ProConnectAdministrationComponent', () => {
 
     // Sample ProConnect configuration for testing
     const mockProConnectConfig: ProConnectConfigInterface = {
-        id: 1,
         clientId: 'test-client-id',
         clientSecret: 'test-client-secret',
         url: 'https://test-proconnect.fr',
