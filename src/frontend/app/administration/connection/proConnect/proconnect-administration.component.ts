@@ -19,7 +19,7 @@ export class ProConnectAdministrationComponent implements OnInit {
 
     @ViewChild('adminMenuTemplate', { static: true }) adminMenuTemplate: TemplateRef<any>;
 
-    loading: boolean = false;
+    loading: boolean = true;
 
     proConnectConfig: ProConnectConfigInterface = {
         id: null,
@@ -51,7 +51,6 @@ export class ProConnectAdministrationComponent implements OnInit {
     }
 
     async ngOnInit() {
-        this.loading = true;
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
         this.headerService.setHeader(this.translate.instant('lang.administration') + ' ' + this.translate.instant('lang.proConnectConnetions'));
         await this.getProConnectConfig();
