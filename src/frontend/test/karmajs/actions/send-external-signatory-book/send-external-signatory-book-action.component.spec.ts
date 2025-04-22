@@ -80,20 +80,24 @@ describe('SendExternalSignatoryBookActionComponent', () => {
             action: {
                 component: 'sendExternalSignatoryBookAction',
                 id: 527,
-                label: 'Envoyer au parapheur externe'
+                label: 'Envoyer au parapheur externe',
+                categories: ['incoming']
             },
             additionalInfo: {
                 canGoToNextRes: false,
                 inLocalStorage: false,
                 showToggle: false
             },
-            basketId: '26',
-            groupId: '2',
+            basketId: 26,
+            groupId: 2,
             indexActionRoute: '../rest/indexing/groups/2/actions/527',
             processActionRoute: '../rest/resourcesList/users/19/groups/2/baskets/26/actions/527',
             resIds: [100],
-            resource: { resId: 100, chrono: 'MAARCH/2023A/1', subject: 'Courrier de test', integrations: { inSignatureBook: true } },
-            usrId: '19'
+            resource: {
+                ...component.data.resource,
+                resId: 100, chrono: 'MAARCH/2023A/1', subject: 'Courrier de test', integrations: { inSignatureBook: true }
+            },
+            userId: 19
         };
     }));
 

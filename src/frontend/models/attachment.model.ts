@@ -94,6 +94,8 @@ export interface AttachmentInterface {
      * If the document is annotated
      */
     isAnnotated: boolean;
+
+    isConverted?: boolean;
 }
 
 export class Attachment implements AttachmentInterface {
@@ -119,6 +121,7 @@ export class Attachment implements AttachmentInterface {
     fileContentWithAnnotations?: Blob = null;
     versions?: DocumentVersionsInterface[] = [];
     isAnnotated: boolean = false;
+    isConverted?: boolean = false;
 
     constructor(json: any = null) {
         if (json) {
