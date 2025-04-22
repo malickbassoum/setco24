@@ -8,6 +8,7 @@ import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'continue-visa-circuit-action.component.html',
@@ -30,7 +31,7 @@ export class ContinueVisaCircuitActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<ContinueVisaCircuitActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService) { }
 
     async ngOnInit(): Promise<void> {

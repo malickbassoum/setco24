@@ -149,7 +149,6 @@ import { BasketColorComponent } from './profile/parameters/basketsColor/basket-c
 import { MyBasketsComponent } from './profile/parameters/baskets/baskets.component';
 import { MySignatureMailComponent } from './profile/parameters/signatureMail/signature-mail.component';
 import { MySignatureBookComponent } from './profile/parameters/signatureBook/signature-book.component';
-import { ProfileHistoryComponent } from './profile/history/history.component';
 import { ProfileOtherPluginComponent } from './profile/other-plugin/other-plugin.component';
 import { AddinOutlookConfigurationModalComponent } from './profile/other-plugin/configuration/addin-outlook-configuration-modal.component';
 

@@ -8,6 +8,7 @@ import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'print-deposit-list-action.component.html',
@@ -35,7 +36,7 @@ export class PrintDepositListActionComponent implements OnInit {
         private notify: NotificationService,
         public dialogRef: MatDialogRef<PrintDepositListActionComponent>,
         private functions: FunctionsService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private sessionStorage: SessionStorageService
     ) { }
 

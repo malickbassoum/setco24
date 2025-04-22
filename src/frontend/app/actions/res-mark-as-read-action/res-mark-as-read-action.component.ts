@@ -7,6 +7,7 @@ import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     selector: 'app-res-mark-as-read-action.component',
@@ -24,7 +25,7 @@ export class ResMarkAsReadActionComponent implements OnInit {
     inLocalStorage: boolean = false;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient, private notify: NotificationService,
         public dialogRef: MatDialogRef<ResMarkAsReadActionComponent>,

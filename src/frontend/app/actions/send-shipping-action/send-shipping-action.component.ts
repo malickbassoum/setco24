@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { AttachListInterface, AttachListProperties, ShippingConfigInterface } from '@models/send-shipping-action.model';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-shipping-action.component.html',
@@ -123,7 +124,7 @@ export class SendShippingActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<SendShippingActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }

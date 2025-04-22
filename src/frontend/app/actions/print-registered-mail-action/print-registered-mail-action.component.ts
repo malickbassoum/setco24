@@ -8,6 +8,7 @@ import { tap, catchError, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'print-registered-mail-action.component.html',
@@ -29,7 +30,7 @@ export class PrintRegisteredMailActionComponent implements OnInit {
         private notify: NotificationService,
         private functions: FunctionsService,
         public dialogRef: MatDialogRef<PrintRegisteredMailActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private sessionStorage: SessionStorageService
     ) { }
 

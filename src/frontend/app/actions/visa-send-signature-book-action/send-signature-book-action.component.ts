@@ -19,6 +19,7 @@ import { SignaturePositionComponent } from '@appRoot/visa/signature-position/sig
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-signature-book-action.component.html',
@@ -67,7 +68,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     isFromTemplate: boolean = true;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<SendSignatureBookActionComponent>,
