@@ -2961,5 +2961,13 @@
     "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
     "microsoftOAuth": "Microsoft (OAuth)",
     "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?",
-    "cancelAction": "Action annulée par l’utilisateur"
+    "cancelAction": "Action annulée par l’utilisateur",
+    "proConnect": "ProConnect",
+    "proConnectConnetions": "Connexions ProConnect",
+    "proConnecturl": "Domaine ProConnect ",
+    "proConnectEnabled": "Connexion ProConnect activée",
+    "proConnectDisabled": "Connexion ProConnect désactivée",
+    "proConnectDescription": "Qu’est-ce que ProConnect ? - nouvelle fenêtre",
+    "whatIsProConnect": "Qu’est-ce que ProConnect ?",
+    "loginWithProConnect": "S'identifier avec ProConnect"
 }

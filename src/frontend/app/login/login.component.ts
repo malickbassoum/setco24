@@ -153,4 +153,12 @@ export class LoginComponent implements OnInit {
             this.notify.error(this.translate.instant('lang.mailServerOffline'));
         }
     }
+
+    isProConnectEnabled(): boolean {
+        return this.authService.proConnectConfig.enabled;
+    }
+
+    isStandardAuthMode(): boolean {
+        return ['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authService.authMode) === -1;
+    }
 }

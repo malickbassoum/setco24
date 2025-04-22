@@ -27,15 +27,6 @@ export class SsoAdministrationComponent implements OnInit {
 
     loading: boolean = true;
 
-    subMenus: any[] = [
-        {
-            icon: 'fas fa-users-cog',
-            route: '/administration/connections/sso',
-            label: this.translate.instant('lang.sso'),
-            current: true
-        }
-    ];
-
     sso = {
         url: '',
         mapping: [
@@ -52,12 +43,12 @@ export class SsoAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public appService: AppService,
-        private headerService: HeaderService,
-        private viewContainerRef: ViewContainerRef,
         public adminService: AdministrationService,
         public dialog: MatDialog,
+        private notify: NotificationService,
+        private headerService: HeaderService,
+        private viewContainerRef: ViewContainerRef,
         private authService: AuthService,
     ) { }
 

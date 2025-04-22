@@ -173,6 +173,22 @@ class AuthenticationController
             $return['keycloakState'] = $keycloakState;
         }
 
+        $proconnectInformations = ConfigurationModel::getByPrivilege(
+            [
+                'privilege' => 'admin_proconnect',
+                'select'    => ['value']
+            ]
+        );
+        if (!empty($proconnectInformations['value'])) {
+            $proconnectConfiguration = json_decode($proconnectInformations['value'], true);
+            if ($proconnectConfiguration['enabled']) {
+                $return['proconnect'] = [
+                    'enabled' => $proconnectConfiguration['enabled'],
+                    'url'     => $proconnectConfiguration['url']
+                ];
+            }
+        }
+
         return $response->withJson($return);
     }
 
