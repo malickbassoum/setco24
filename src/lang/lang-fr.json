@@ -2969,5 +2969,8 @@
     "proConnectDisabled": "Connexion ProConnect désactivée",
     "proConnectDescription": "Qu’est-ce que ProConnect ? - nouvelle fenêtre",
     "whatIsProConnect": "Qu’est-ce que ProConnect ?",
-    "loginWithProConnect": "S'identifier avec ProConnect"
+    "loginWithProConnect": "S'identifier avec ProConnect",
+    "missingProConnectConfig": "La configuration de ProConnect n'a pas été trouvée",
+    "proConnectIsDisabled": "L'authentification ProConnect est désactivée",
+    "proConnectCouldNotGenerateToken": "Erreur lors de la génération du token d'anthentification ProConnect"
 }

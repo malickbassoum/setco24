@@ -650,3 +650,6 @@ const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = "Impossible d'ajouter un destinata
 const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Impossible d'ajouter une ou plusieurs options à un envoi Maileva";
 const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Impossible de soumettre l'envoi Maileva";
 const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Impossible de supprimer l'envoi Maileva";
+const _PROCONNECT_CONFIG_NOT_FOUND_ = "La configuration de ProConnect n'a pas été trouvée";
+const _PROCONNECT_IS_DISABLED_ = "L'authentification ProConnect est désactivée";
+const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = "Erreur lors de la génération du token d'anthentification ProConnect";

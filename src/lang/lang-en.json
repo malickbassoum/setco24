@@ -2970,5 +2970,8 @@
     "proConnectDisabled": "ProConnect connection disabled",
     "proConnectDescription": "What is ProConnect? - new window",
     "whatIsProConnect": "What is ProConnect?",
-    "loginWithProConnect": "Log in with ProConnect"
+    "loginWithProConnect": "Log in with ProConnect",
+    "missingProConnectConfig": "ProConnect configuration does not exist",
+    "proConnectIsDisabled": "ProConnect authentication is disabled",
+    "proConnectCouldNotGenerateToken": "Error on ProConnect authentication token generation"
 }

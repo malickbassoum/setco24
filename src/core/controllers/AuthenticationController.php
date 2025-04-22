@@ -23,6 +23,8 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
+use MaarchCourrier\Authentication\Application\ProConnect\ProConnectConfiguration;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -183,8 +185,13 @@ class AuthenticationController
             $proconnectConfiguration = json_decode($proconnectInformations['value'], true);
             if ($proconnectConfiguration['enabled']) {
                 $return['proconnect'] = [
-                    'enabled' => $proconnectConfiguration['enabled'],
-                    'url'     => $proconnectConfiguration['url']
+                    'enabled'      => $proconnectConfiguration['enabled'],
+                    'url'          => $proconnectConfiguration['url'],
+                    'scope'        => 'openid given_name usual_name email',
+                    'clientId'     => PasswordController::decrypt([
+                        'encryptedData' => $proconnectConfiguration['clientId']
+                    ]),
+                    'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/#/login"
                 ];
             }
         }
@@ -362,8 +369,17 @@ class AuthenticationController
     {
         $body = $request->getParsedBody();
 
+        $proConnectAuthentication = false;
+        if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
+            $authorizationCode = $body['authorizationCode'];
+            $proConnectConfiguration = new ProConnectConfiguration(new ConfigurationRepository());
+            $proConnectConfiguration->getProConnectConfiguration();
+
+            $proConnectAuthentication = true;
+        }
+
         $loggingMethod = CoreConfigModel::getLoggingMethod();
-        if (in_array($loggingMethod['id'], ['standard', 'ldap'])) {
+        if (in_array($loggingMethod['id'], ['standard', 'ldap']) && !$proConnectAuthentication) {
             if (
                 !Validator::stringType()->notEmpty()->validate($body['login'] ?? null)
                 || !Validator::stringType()->notEmpty()->validate($body['password'])
@@ -372,7 +388,7 @@ class AuthenticationController
             }
         }
 
-        if ($loggingMethod['id'] == 'standard') {
+        if ($loggingMethod['id'] == 'standard' && !$proConnectAuthentication) {
             $login = strtolower($body['login']);
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
