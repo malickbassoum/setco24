@@ -159,10 +159,6 @@ export class LoginComponent implements OnInit {
     }
 
     isStandardAuthMode(): boolean {
-        if (this.isProConnectEnabled()) {
-            this.loginForm.setValidators(null);
-            return false;
-        }
         return ['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authService.authMode) === -1;
     }
 }
