@@ -653,3 +653,5 @@ const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Impossible de supprimer l'envoi 
 const _PROCONNECT_CONFIG_NOT_FOUND_ = "La configuration de ProConnect n'a pas été trouvée";
 const _PROCONNECT_IS_DISABLED_ = "L'authentification ProConnect est désactivée";
 const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = "Erreur lors de la génération du token d'anthentification ProConnect";
+const _PROCONNECT_INVALID_TOKEN_ = "Le token d'accès renvoyé par ProConnect est invalide";
+const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = "Erreur lors de la récupération des données utilisateurs dans ProConnect";

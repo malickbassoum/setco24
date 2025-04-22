@@ -16,7 +16,8 @@ namespace MaarchCourrier\Authentication\Infrastructure\ProConnect;
 
 use Exception;
 use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
-use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldGenerateTokenProblem;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotGenerateTokenProblem;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotRetrieveUserInfosProblem;
 use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\CoreConfigModel;
@@ -50,7 +51,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
 
     /**
      * @return void
-     * @throws ProConnectCouldGenerateTokenProblem
+     * @throws ProConnectCouldNotGenerateTokenProblem
      * @throws Exception
      */
     public function generateToken(): void
@@ -78,21 +79,50 @@ class ProConnectApiService implements ProConnectApiServiceInterface
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
 
-            throw new ProConnectCouldGenerateTokenProblem($curlResponse['errors'], $curlResponse['code']);
+            throw new ProConnectCouldNotGenerateTokenProblem($curlResponse['errors'], $curlResponse['code']);
         }
 
         $this->accessToken = $curlResponse['response']['access_token'];
         $this->idToken = $curlResponse['response']['id_token'];
     }
 
+    /**
+     * @return bool
+     */
     public function isTokenValid(): bool
     {
+        $encryptKey = CoreConfigModel::getEncryptKey();
+        $key = new Key($encryptKey, 'RS256');
+        try {
+            $jwt = JWT::decode($this->accessToken, $key, ['RS256']);
+        } catch (Exception $e) {
+            return false;
+        }
         return true;
     }
 
+    /**
+     * @return array
+     * @throws ProConnectCouldNotRetrieveUserInfosProblem
+     */
     public function getUserInfos(): array
     {
-        // TODO: Implement getUserInfos() method.
-        return [];
+        $curlResponse = CurlModel::exec([
+            'url'        => "https://$this->connectionUrl/api/v2/userinfo",
+            'bearerAuth' => ['token' => $this->accessToken],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET',
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                'ProConnect authentication failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+
+            throw new ProConnectCouldNotRetrieveUserInfosProblem($curlResponse['errors'], $curlResponse['code']);
+        }
+
+        return $curlResponse['response'];
     }
 }

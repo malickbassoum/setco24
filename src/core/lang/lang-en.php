@@ -634,3 +634,5 @@ const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Unable to delete Maileva shipmen
 const _PROCONNECT_CONFIG_NOT_FOUND_ = 'ProConnect configuration does not exist';
 const _PROCONNECT_IS_DISABLED_ = 'ProConnect authentication is disabled';
 const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = 'Error on ProConnect authentication token generation';
+const _PROCONNECT_INVALID_TOKEN_ = 'Access token by ProConnect is invalid';
+const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = 'Could not retrieve user infos on ProConnect';

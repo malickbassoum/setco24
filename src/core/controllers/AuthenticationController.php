@@ -23,8 +23,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
-use MaarchCourrier\Authentication\Application\ProConnect\ProConnectConfiguration;
-use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -372,10 +371,15 @@ class AuthenticationController
         $proConnectAuthentication = false;
         if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
             $authorizationCode = $body['authorizationCode'];
-            $proConnectConfiguration = new ProConnectConfiguration(new ConfigurationRepository());
-            $proConnectConfiguration->getProConnectConfiguration();
 
-            $proConnectAuthentication = true;
+            $proConnectAuthentication = ProConnectAuthenticationFactory::create();
+
+            $user = $proConnectAuthentication->execute($authorizationCode);
+            if (!empty($user)) {
+                $login = $user->getLogin();
+
+                $proConnectAuthentication = true;
+            }
         }
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
