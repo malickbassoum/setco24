@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -15,6 +15,8 @@
 namespace MaarchCourrier\Authentication\Infrastructure\ProConnect;
 
 use Exception;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotGenerateTokenProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotRetrieveUserInfosProblem;
@@ -38,8 +40,8 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     }
 
     /**
-     * @param  array  $proConnectConfig
-     * @param  string  $authenticationCode
+     * @param array $proConnectConfig
+     * @param string $authenticationCode
      * @return void
      * @throws Exception
      */
@@ -96,17 +98,20 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         $headers->headers = ['RS256'];
         $encryptKey = CoreConfigModel::getEncryptKey();
         $key = new Key($encryptKey, 'RS256');
+
         try {
             $jwt = JWT::decode($this->accessToken, $key, $headers);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false;
         }
+
         return true;
     }
 
     /**
      * @return array
      * @throws ProConnectCouldNotRetrieveUserInfosProblem
+     * @throws Exception
      */
     public function getUserInfos(): array
     {

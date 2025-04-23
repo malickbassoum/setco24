@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Authentication\Infrastructure\ProConnect;
 
+use Exception;
 use MaarchCourrier\Authentication\Application\ProConnect\ProConnectAuthentication;
 use MaarchCourrier\Authentication\Application\ProConnect\ProConnectConfiguration;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectConfigNotFoundProblem;
@@ -28,7 +29,7 @@ class ProConnectAuthenticationFactory
     /**
      * @return ProConnectAuthentication
      * @throws ProConnectConfigNotFoundProblem
-     * @throws ProConnectIsDisabledProblem
+     * @throws ProConnectIsDisabledProblem|Exception
      */
     public static function create(): ProConnectAuthentication
     {

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -15,8 +15,6 @@
 namespace MaarchCourrier\Authentication\Application\ProConnect;
 
 use Exception;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectConfigNotFoundProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectInvalidTokenProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectIsDisabledProblem;
@@ -36,7 +34,7 @@ class ProConnectAuthentication
     }
 
     /**
-     * @param  string  $authorizationCode
+     * @param string $authorizationCode
      * @return UserInterface|null
      * @throws ProConnectConfigNotFoundProblem
      * @throws ProConnectIsDisabledProblem
@@ -59,6 +57,7 @@ class ProConnectAuthentication
         } else {
             throw new ProConnectInvalidTokenProblem();
         }
+
         return null;
     }
 }
