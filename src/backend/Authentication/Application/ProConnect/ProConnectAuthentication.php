@@ -54,6 +54,8 @@ class ProConnectAuthentication
 
         if (!$this->proConnectApiService->isTokenValid()) {
             $userInfos = $this->proConnectApiService->getUserInfos();
+
+            echo print_r($userInfos, true);
         } else {
             throw new ProConnectInvalidTokenProblem();
         }

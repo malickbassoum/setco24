@@ -22,6 +22,7 @@ use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\CurlModel;
+use stdClass;
 
 class ProConnectApiService implements ProConnectApiServiceInterface
 {
@@ -91,10 +92,12 @@ class ProConnectApiService implements ProConnectApiServiceInterface
      */
     public function isTokenValid(): bool
     {
+        $headers = new stdClass();
+        $headers->headers = ['RS256'];
         $encryptKey = CoreConfigModel::getEncryptKey();
         $key = new Key($encryptKey, 'RS256');
         try {
-            $jwt = JWT::decode($this->accessToken, $key, ['RS256']);
+            $jwt = JWT::decode($this->accessToken, $key, $headers);
         } catch (Exception $e) {
             return false;
         }
