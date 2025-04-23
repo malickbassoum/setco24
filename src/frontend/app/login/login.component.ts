@@ -147,6 +147,16 @@ export class LoginComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
+    /**
+     * Initializes the connection process based on the authentication mode configured in the application.
+     *
+     * Depending on the authentication mode, this method:
+     * - Disables the login form and adjusts its validators.
+     * - Handles SSO, Azure SAML, CAS, Keycloak, or ProConnect authentication.
+     * - Processes tokens or redirects appropriately based on the detected authentication flow.
+     *
+     * @return {void} No return value. Executes the connection initialization logic.
+     */
     initConnection(): void {
         if (['sso', 'azure_saml'].indexOf(this.authService.authMode) > -1) {
             this.loginForm.disable();
@@ -210,11 +220,19 @@ export class LoginComponent implements OnInit, OnDestroy {
         return ['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authService.authMode) === -1;
     }
 
+    /**
+     * Redirects the user to the ProConnect authorization endpoint with the required parameters for authentication.
+     * This method generates unique `state` and `nonce` values to prevent replay attacks, saves them in session storage,
+     * and then constructs the authorization URL with the specified parameters. If previous state, nonce, or code values
+     * exist in session storage, they are cleared before saving new ones. Finally, the user is redirected to the generated URL.
+     *
+     * @return {void} Nothing is returned as this method performs a redirection.
+     */
     redirectToProConnect(): void {
         this.loading = true;
         const state: string = this.generateRandomBase64String(32);
         const nonce: string = this.generateRandomBase64String(32);
-        
+
         if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_state'))) {
             this.sessionStorage.remove('maarch_proconnect_state');
         }
@@ -243,6 +261,12 @@ export class LoginComponent implements OnInit, OnDestroy {
         window.location.href = `${baseUrl}?${params.toString()}`;
     }
 
+    /**
+     * Generates a random Base64 URL-safe string of the specified length.
+     *
+     * @param {number} length - The length of the random string to be generated.
+     * @return {string} A random Base64 URL-safe encoded string.
+     */
     private generateRandomBase64String(length: number): string {
         const array: Uint8Array = new Uint8Array(length);
         crypto.getRandomValues(array);
