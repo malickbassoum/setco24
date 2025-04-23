@@ -50,6 +50,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         $this->connectionUrl = $proConnectConfig['connectionUrl'];
         $this->clientId = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientId']]);
         $this->clientSecret = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientSecret']]);
+        $this->authenticationCode = $authenticationCode;
     }
 
     /**
@@ -63,7 +64,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
             'grant_type'    => 'authorization_code',
             'client_id'     => $this->clientId,
             'client_secret' => $this->clientSecret,
-            'redirect_uri'  => CoreConfigModel::getApplicationUrl() . "/dist/#/login",
+            'redirect_uri'  => CoreConfigModel::getApplicationUrl() . "/dist/index.html",
             'code'          => $this->authenticationCode
         ];
 

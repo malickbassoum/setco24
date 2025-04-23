@@ -2975,5 +2975,7 @@
     "proConnectIsDisabled": "ProConnect authentication is disabled",
     "proConnectCouldNotGenerateToken": "Error on ProConnect authentication token generation",
     "proConnectInvalidToken": "Access token by ProConnect is invalid",
-    "proConnectCouldNotRetrieveUserInfos": "Could not retrieve user infos on ProConnect"
+    "proConnectCouldNotRetrieveUserInfos": "Could not retrieve user infos on ProConnect",
+    "noMatchingUserFound": "No matching users found between ProConnect and MaarchCourrier",
+    "noUniqueUserMail": "No unique user with this email"
 }

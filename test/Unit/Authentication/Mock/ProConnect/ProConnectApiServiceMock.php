@@ -1,0 +1,36 @@
+<?php
+
+namespace MaarchCourrier\Tests\Unit\Authentication\Mock\ProConnect;
+
+use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
+
+class ProConnectApiServiceMock implements ProConnectApiServiceInterface
+{
+    public ?string $accessToken = null;
+    public ?string $idToken = null;
+    public function setConfig(array $proConnectConfig, string $authenticationCode): void
+    {
+        // TODO: Implement setConfig() method.
+    }
+
+    public function generateToken(): void
+    {
+        $this->accessToken = "m7KyOEhracSvMkUCcMcvN7NmCWr1s411v8BnyXQcLiE";
+        $this->idToken = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkhNdUtEUXdpVzZFSXdpdzJhNTlhdWxJTUhxYlF4bEVacm9raFcyRS1oaU0ifQ";
+    }
+
+    public function isTokenValid(): bool
+    {
+        return true;
+    }
+
+    public function getUserInfos(): array
+    {
+        return [
+            "sub" => "e7a41249-942d-46b7-b362-5f00d3166ea1",
+            "given_name" => "John",
+            "usual_name" => "Doe",
+            "email" => "test@fia1.fr"
+        ];
+    }
+}

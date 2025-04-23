@@ -191,7 +191,7 @@ class AuthenticationController
                     'clientId'     => PasswordController::decrypt([
                         'encryptedData' => $proconnectConfiguration['clientId']
                     ]),
-                    'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/#/login"
+                    'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/index.html"
                 ];
             }
         }
@@ -371,7 +371,7 @@ class AuthenticationController
 
         $proConnectAuthentication = false;
         if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
-            $authorizationCode = $body['authorizationCode'];
+            $authorizationCode = $body['code'];
 
             $proConnectAuthentication = ProConnectAuthenticationFactory::create();
 

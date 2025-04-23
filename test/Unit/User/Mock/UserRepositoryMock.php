@@ -173,4 +173,9 @@ class UserRepositoryMock implements UserRepositoryInterface
             'mode'                  => UserMode::INVISIBLE_ROOT
         ]);
     }
+
+    public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array
+    {
+        return [];
+    }
 }

@@ -656,3 +656,5 @@ const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = "Erreur lors de la génération du 
 const _PROCONNECT_INVALID_TOKEN_ = "Le token d'accès renvoyé par ProConnect est invalide";
 const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = "Erreur lors de la récupération des données utilisateurs dans 
 ProConnect";
+const _NO_MATCHING_USER_FOUND = "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier";
+const _NO_UNIQUE_USER_MAIL = "Plusieurs utilisateurs MaarchCourrier utilisent cet email. Adressez vous à votre administrateur";

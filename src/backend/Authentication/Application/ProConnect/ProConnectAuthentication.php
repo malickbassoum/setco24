@@ -15,10 +15,12 @@
 namespace MaarchCourrier\Authentication\Application\ProConnect;
 
 use Exception;
+use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NoMatchingUserFoundProblem;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NoUniqueUserMailProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectConfigNotFoundProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectInvalidTokenProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectIsDisabledProblem;
-use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectApiService;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use Psr\Log\LoggerInterface;
@@ -28,7 +30,7 @@ class ProConnectAuthentication
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly ProConnectConfiguration $proConnectConfiguration,
-        private readonly ProConnectApiService $proConnectApiService,
+        private readonly ProConnectApiServiceInterface $proConnectApiService,
         private readonly UserRepositoryInterface $userRepository
     ) {
     }
@@ -50,10 +52,18 @@ class ProConnectAuthentication
 
         $this->proConnectApiService->generateToken();
 
-        if (!$this->proConnectApiService->isTokenValid()) {
+        if ($this->proConnectApiService->isTokenValid()) {
             $userInfos = $this->proConnectApiService->getUserInfos();
-
-            echo print_r($userInfos, true);
+            $user = $this->userRepository->getUserLinkedWithProConnect($userInfos);
+            if ($user instanceof UserInterface) {
+                return $user;
+            } else {
+                if (str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
+                    throw new NoMatchingUserFoundProblem();
+                } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
+                    throw new NoUniqueUserMailProblem();
+                }
+            }
         } else {
             throw new ProConnectInvalidTokenProblem();
         }

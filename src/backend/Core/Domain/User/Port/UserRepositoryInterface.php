@@ -33,4 +33,5 @@ interface UserRepositoryInterface
     public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void;
 
     public function getSuperAdmin(): UserInterface;
+    public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array;
 }

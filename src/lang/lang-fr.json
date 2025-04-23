@@ -2974,5 +2974,7 @@
     "proConnectIsDisabled": "L'authentification ProConnect est désactivée",
     "proConnectCouldNotGenerateToken": "Erreur lors de la génération du token d'authentification ProConnect",
     "proConnectInvalidToken": "Le token d'accès renvoyé par ProConnect est invalide",
-    "proConnectCouldNotRetrieveUserInfos": "Erreur lors de la récupération des données utilisateurs dans ProConnect"
+    "proConnectCouldNotRetrieveUserInfos": "Erreur lors de la récupération des données utilisateurs dans ProConnect",
+    "noMatchingUserFound": "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier",
+    "noUniqueUserMail": "Plusieurs utilisateurs MaarchCourrier utilisent cet email. Adressez vous à votre administrateur"
 }
