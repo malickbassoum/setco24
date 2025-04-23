@@ -33,7 +33,8 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     private string $clientSecret;
     private ?string $authenticationCode = null;
     private ?string $accessToken = null;
-    private ?string $idToken = null;
+    private ?string $nonce = null;
+    public ?string $idToken = null;
 
     public function __construct(private readonly LoggerInterface $logger)
     {
@@ -45,12 +46,16 @@ class ProConnectApiService implements ProConnectApiServiceInterface
      * @return void
      * @throws Exception
      */
-    public function setConfig(array $proConnectConfig, string $authenticationCode): void
-    {
+    public function setConfig(
+        array $proConnectConfig,
+        string $authenticationCode,
+        string $nonce
+    ): void {
         $this->connectionUrl = $proConnectConfig['connectionUrl'];
         $this->clientId = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientId']]);
         $this->clientSecret = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientSecret']]);
         $this->authenticationCode = $authenticationCode;
+        $this->nonce = $nonce;
     }
 
     /**
@@ -95,18 +100,16 @@ class ProConnectApiService implements ProConnectApiServiceInterface
      */
     public function isTokenValid(): bool
     {
-        $headers = new stdClass();
-        $headers->headers = ['RS256'];
-        $encryptKey = CoreConfigModel::getEncryptKey();
-        $key = new Key($encryptKey, 'RS256');
+        [$header64, $payload64, $signature64] = explode('.', $this->idToken);
+        $headerJson = base64_decode(strtr($header64, '-_', '+/')); // décodage Base64-URL
+        $header     = json_decode($headerJson, true);
+        $algo = $header['alg'] ?? 'inconnu';
 
-        try {
-            $jwt = JWT::decode($this->accessToken, $key, $headers);
-        } catch (Exception) {
-            return false;
+        if ($algo === 'RS256') {
+            $payload = json_decode(base64_decode($payload64), true);
+            return ($payload['nonce'] == $this->nonce);
         }
-
-        return true;
+        return false;
     }
 
     /**
@@ -119,7 +122,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         $curlResponse = CurlModel::exec([
             'url'        => "https://$this->connectionUrl/api/v2/userinfo",
             'bearerAuth' => ['token' => $this->accessToken],
-            'headers'    => ['Content-Type: application/json'],
+            'headers'    => ['Accept: application/jwt'],
             'method'     => 'GET',
         ]);
 
@@ -132,6 +135,11 @@ class ProConnectApiService implements ProConnectApiServiceInterface
             throw new ProConnectCouldNotRetrieveUserInfosProblem($curlResponse['errors'], $curlResponse['code']);
         }
 
-        return $curlResponse['response'];
+
+        $jwtUserInfos = $curlResponse['response'];
+
+        [$header64, $payload64, $signature64] = explode('.', $jwtUserInfos);
+
+        return json_decode(base64_decode($payload64), true);
     }
 }

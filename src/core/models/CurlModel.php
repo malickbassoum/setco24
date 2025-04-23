@@ -216,6 +216,8 @@ class CurlModel
         curl_close($curl);
 
         $headers = substr($rawResponse, 0, $headerSize);
+        $isJwt = str_contains($headers, 'Content-Type: application/jwt');
+
         $headers = explode("\r\n", $headers);
         $response = substr($rawResponse, $headerSize);
 
@@ -229,6 +231,8 @@ class CurlModel
                 $formatedResponse = json_decode($response, true);
             }
         } elseif (in_array('Accept: application/zip', $args['headers'])) {
+            $formatedResponse = trim($response);
+        } elseif ($isJwt || in_array('Accept: application/jwt', $args['headers'])) {
             $formatedResponse = trim($response);
         } elseif (empty($args['fileResponse'])) {
             $formatedResponse = json_decode($response, true);

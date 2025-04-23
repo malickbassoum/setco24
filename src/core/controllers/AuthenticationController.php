@@ -372,13 +372,13 @@ class AuthenticationController
         $proConnectAuthentication = false;
         if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
             $authorizationCode = $body['code'];
+            $nonce = $body['nonce'];
 
             $proConnectAuthentication = ProConnectAuthenticationFactory::create();
 
-            $user = $proConnectAuthentication->execute($authorizationCode);
+            $user = $proConnectAuthentication->execute($authorizationCode, $nonce);
             if (!empty($user)) {
                 $login = $user->getLogin();
-
                 $proConnectAuthentication = true;
             }
         }

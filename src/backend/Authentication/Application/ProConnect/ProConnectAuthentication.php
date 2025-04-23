@@ -42,12 +42,13 @@ class ProConnectAuthentication
      * @throws ProConnectIsDisabledProblem
      * @throws Exception
      */
-    public function execute(string $authorizationCode): ?UserInterface
+    public function execute(string $authorizationCode, string $nonce): ?UserInterface
     {
         $proConnectConfigurationValues = $this->proConnectConfiguration->getProConnectConfiguration();
         $this->proConnectApiService->setConfig(
             $proConnectConfigurationValues,
-            $authorizationCode
+            $authorizationCode,
+            $nonce
         );
 
         $this->proConnectApiService->generateToken();
