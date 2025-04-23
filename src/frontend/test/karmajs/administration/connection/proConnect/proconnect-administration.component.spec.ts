@@ -40,7 +40,7 @@ class MockNgForm {
         valid: true
     };
     controls = {
-        'proConnecturl': {
+        'proConnectUrl': {
             hasError: () => false,
             markAsTouched: () => {},
             touched: false
@@ -290,7 +290,7 @@ describe('ProConnectAdministrationComponent', () => {
         expect(formElement).toBeTruthy();
 
         // Check for specific form fields
-        expect(debugElement.query(By.css('input[name="proConnecturl"]'))).toBeTruthy();
+        expect(debugElement.query(By.css('input[name="proConnectUrl"]'))).toBeTruthy();
         expect(debugElement.query(By.css('input[name="clientId"]'))).toBeTruthy();
         expect(debugElement.query(By.css('input[name="clientSecret"]'))).toBeTruthy();
         expect(debugElement.query(By.css('mat-slide-toggle[ng-reflect-name="toggleProConnectConnection"]'))).toBeTruthy();

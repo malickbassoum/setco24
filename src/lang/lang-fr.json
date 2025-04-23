@@ -2963,8 +2963,8 @@
     "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?",
     "cancelAction": "Action annulée par l’utilisateur",
     "proConnect": "ProConnect",
-    "proConnectConnetions": "Connexions ProConnect",
-    "proConnecturl": "Domaine ProConnect ",
+    "proConnectConnections": "Connexions ProConnect",
+    "proConnectUrl": "Domaine ProConnect ",
     "proConnectEnabled": "Connexion ProConnect activée",
     "proConnectDisabled": "Connexion ProConnect désactivée",
     "proConnectDescription": "Qu’est-ce que ProConnect ? - nouvelle fenêtre",
@@ -2972,7 +2972,7 @@
     "loginWithProConnect": "S'identifier avec ProConnect",
     "missingProConnectConfig": "La configuration de ProConnect n'a pas été trouvée",
     "proConnectIsDisabled": "L'authentification ProConnect est désactivée",
-    "proConnectCouldNotGenerateToken": "Erreur lors de la génération du token d'anthentification ProConnect",
+    "proConnectCouldNotGenerateToken": "Erreur lors de la génération du token d'authentification ProConnect",
     "proConnectInvalidToken": "Le token d'accès renvoyé par ProConnect est invalide",
     "proConnectCouldNotRetrieveUserInfos": "Erreur lors de la récupération des données utilisateurs dans ProConnect"
 }

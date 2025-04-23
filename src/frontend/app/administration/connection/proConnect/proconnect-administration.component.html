@@ -30,14 +30,14 @@
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <form style="display: contents;" (ngSubmit)="onSubmit()" #proConnectForm="ngForm">
                         <mat-form-field appearance="fill">
-                            <mat-label>{{ 'lang.proConnecturl' | translate }}</mat-label>
+                            <mat-label>{{ 'lang.proConnectUrl' | translate }}</mat-label>
                             <input
                                 matInput
-                                name="proConnecturl"
-                                [title]="'lang.proConnecturl' | translate"
+                                name="proConnectUrl"
+                                [title]="'lang.proConnectUrl' | translate"
                                 [required]="proConnectConfig.enabled"
                                 [(ngModel)]="proConnectConfig.url">
-                            <mat-error *ngIf="proConnectForm.controls['proConnecturl']?.hasError('required')">
+                            <mat-error *ngIf="proConnectForm.controls['proConnectUrl']?.hasError('required')">
                                 {{ 'lang.requiredField' | translate }}
                             </mat-error>
                         </mat-form-field>
