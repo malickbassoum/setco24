@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -21,6 +21,7 @@ use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
 use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
@@ -362,7 +363,7 @@ class AuthenticationController
      * @param Request $request
      * @param Response $response
      * @return Response
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     public function authenticate(Request $request, Response $response): Response
     {
@@ -800,7 +801,7 @@ class AuthenticationController
     /**
      * @param array $args
      * @return array|string[]
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     private static function keycloakConnection(array $args): array
     {

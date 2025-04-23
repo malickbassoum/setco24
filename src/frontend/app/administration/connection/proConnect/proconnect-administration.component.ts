@@ -52,7 +52,7 @@ export class ProConnectAdministrationComponent implements OnInit {
 
     async ngOnInit() {
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
-        this.headerService.setHeader(this.translate.instant('lang.administration') + ' ' + this.translate.instant('lang.proConnectConnetions'));
+        this.headerService.setHeader(this.translate.instant('lang.administration') + ' ' + this.translate.instant('lang.proConnectConnections'));
         await this.getProConnectConfig();
     }
 
