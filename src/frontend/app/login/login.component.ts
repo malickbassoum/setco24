@@ -1,27 +1,28 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { Validators, UntypedFormGroup, FormControl } from '@angular/forms';
-import { tap, catchError } from 'rxjs/operators';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import { catchError, tap } from 'rxjs/operators';
 import { AuthService } from '@service/auth.service';
 import { NotificationService } from '@service/notification/notification.service';
-import { environment } from '../../environments/environment';
-import { lastValueFrom, of } from 'rxjs';
+import { environment } from '@environments/environment';
+import { lastValueFrom, of, Subscription } from 'rxjs';
 import { HeaderService } from '@service/header.service';
 import { FunctionsService } from '@service/functions.service';
-import { TimeLimitPipe } from '../../plugins/timeLimit.pipe';
+import { TimeLimitPipe } from '@plugins/timeLimit.pipe';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from '@service/local-storage.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 import { PluginManagerService } from "@service/plugin-manager.service";
+import { SessionStorageService } from "@service/session-storage.service";
 
 @Component({
     templateUrl: 'login.component.html',
     styleUrls: ['login.component.scss'],
     providers: [TimeLimitPipe]
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
     loginForm: UntypedFormGroup;
 
     loading: boolean = false;
@@ -31,19 +32,23 @@ export class LoginComponent implements OnInit {
     loginMessage: string = '';
     hidePassword: boolean = true;
 
+    private queryParamsSubscription: Subscription;
+
     constructor(
         public translate: TranslateService,
-        private http: HttpClient,
         public router: Router,
-        private headerService: HeaderService,
         public authService: AuthService,
+        public dialog: MatDialog,
+        private http: HttpClient,
+        private headerService: HeaderService,
         private localStorage: LocalStorageService,
         private functionsService: FunctionsService,
         private notify: NotificationService,
-        public dialog: MatDialog,
         private timeLimit: TimeLimitPipe,
         private signatureBookService: SignatureBookService,
-        private pluginManagerService: PluginManagerService
+        private pluginManagerService: PluginManagerService,
+        private sessionStorage: SessionStorageService,
+        private _activatedRoute: ActivatedRoute
     ) {
         this.loginForm = new UntypedFormGroup({
             login: new FormControl(null, Validators.required),
@@ -59,6 +64,12 @@ export class LoginComponent implements OnInit {
         this.initConnection();
     }
 
+    ngOnDestroy(): void {
+        if (this.queryParamsSubscription) {
+            this.queryParamsSubscription.unsubscribe();
+        }
+    }
+
     onSubmit(ssoToken = null) {
         this.loading = true;
 
@@ -68,19 +79,44 @@ export class LoginComponent implements OnInit {
             url += ssoToken;
         }
 
-        this.http.post(
-            url,
-            {
-                'login': this.loginForm.get('login').value,
-                'password': this.loginForm.get('password').value,
-            },
-            {
-                observe: 'response'
-            }
-        ).pipe(
+        const body: {
+            login: string,
+            password: string,
+            mode?: string,
+            code?: string,
+            nonce?: string,
+            state?: string
+        } = {
+            login: this.loginForm.get('login').value,
+            password: this.loginForm.get('password').value,
+            mode: '',
+            code: '',
+            nonce: '',
+            state: ''
+        }
+
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code'))) {
+            body.mode = 'proconnect';
+            body.code = this.sessionStorage.get('maarch_proconnect_code');
+            body.nonce = this.sessionStorage.get('maarch_proconnect_nonce');
+            body.state = this.sessionStorage.get('maarch_proconnect_state');
+
+            delete body.login;
+            delete body.password;
+        } else {
+            delete body.mode;
+            delete body.code;
+            delete body.nonce;
+            delete body.state;
+        }
+
+        this.http.post(url, body, { observe: 'response' }).pipe(
             tap(async (data: any) => {
                 this.localStorage.resetLocal();
                 this.authService.saveTokens(data.headers.get('Token'), data.headers.get('Refresh-Token'));
+                if (this.sessionStorage.get('maarch_proconnect_code') && this.isProConnectEnabled()) {
+                    this.localStorage.save('proconnect-idToken', data.headers.get('proconnect-idToken'));
+                }
                 await lastValueFrom(this.authService.getCurrentUserInfo());
                 await this.signatureBookService.getInternalSignatureBookConfig();
                 await this.pluginManagerService.fetchPlugins()
@@ -111,7 +147,7 @@ export class LoginComponent implements OnInit {
         ).subscribe();
     }
 
-    initConnection() {
+    initConnection(): void {
         if (['sso', 'azure_saml'].indexOf(this.authService.authMode) > -1) {
             this.loginForm.disable();
             this.loginForm.setValidators(null);
@@ -134,6 +170,7 @@ export class LoginComponent implements OnInit {
 
                     if (keycloakState !== paramState && keycloakState !== null) {
                         window.location.href = this.authService.authUri;
+
                         return;
                     }
                 }
@@ -142,11 +179,22 @@ export class LoginComponent implements OnInit {
                 this.onSubmit(`?${ssoToken}`);
             } else {
                 window.location.href = this.authService.authUri;
+
+            }
+        } else if (this.sessionStorage.get('maarch_proconnect_state') && this.isProConnectEnabled()) {
+            const regexCodeProconnect: RegExp = /code=[.]*/g;
+            const regexStateProconnect: RegExp = /state=[.]*/g;
+            if (window.location.search.match(regexCodeProconnect) !== null && window.location.search.match(regexStateProconnect) !== null) {
+                const params = new URLSearchParams(window.location.search.substring(1));
+                if (this.sessionStorage.get('maarch_proconnect_state') === params.get('state')) {
+                    this.sessionStorage.save('maarch_proconnect_code', params.get('code'));
+                    this.onSubmit(null);
+                }
             }
         }
     }
 
-    goTo(route: string) {
+    goTo(route: string): void {
         if (this.authService.mailServerOnline) {
             this.router.navigate([route]);
         } else {
@@ -160,5 +208,47 @@ export class LoginComponent implements OnInit {
 
     isStandardAuthMode(): boolean {
         return ['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authService.authMode) === -1;
+    }
+
+    redirectToProConnect(): void {
+        this.loading = true;
+        const state: string = this.generateRandomBase64String(32);
+        const nonce: string = this.generateRandomBase64String(32);
+        
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_state'))) {
+            this.sessionStorage.remove('maarch_proconnect_state');
+        }
+
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_nonce'))) {
+            this.sessionStorage.remove('maarch_proconnect_nonce');
+        }
+
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code'))) {
+            this.sessionStorage.remove('maarch_proconnect_code');
+        }
+
+        this.sessionStorage.save('maarch_proconnect_state', state);
+        this.sessionStorage.save('maarch_proconnect_nonce', nonce);
+
+        const baseUrl: string = `${this.authService.proConnectConfig.url}/api/v2/authorize`;
+        const params: URLSearchParams = new URLSearchParams();
+
+        params.append('nonce', nonce);
+        params.append('state', state);
+        params.append('redirect_uri', encodeURI(this.authService.proConnectConfig.redirect_uri));
+        params.append('scope', this.authService.proConnectConfig.scope);
+        params.append('client_id', this.authService.proConnectConfig.clientId);
+        params.append('response_type', 'code');
+
+        window.location.href = `${baseUrl}?${params.toString()}`;
+    }
+
+    private generateRandomBase64String(length: number): string {
+        const array: Uint8Array = new Uint8Array(length);
+        crypto.getRandomValues(array);
+        return btoa(String.fromCharCode(...array))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=/g, '');
     }
 }

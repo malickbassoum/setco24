@@ -2,7 +2,7 @@ import { AppService } from '@service/app.service';
 import { Component, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from '@service/notification/notification.service';
-import { tap, catchError, of, finalize, map } from 'rxjs';
+import { catchError, finalize, map, of, tap } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -85,6 +85,8 @@ export class ProConnectAdministrationComponent implements OnInit {
                 this.notifications.success(this.translate.instant('lang.modificationSaved'));
                 this.proConnectConfigClone = JSON.parse((JSON.stringify(this.proConnectConfig)));
                 this.authService.proConnectConfig.enabled = this.proConnectConfig.enabled;
+                this.authService.proConnectConfig.clientId = this.proConnectConfig.clientId;
+                this.authService.proConnectConfig.url = this.proConnectConfig.url;
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {

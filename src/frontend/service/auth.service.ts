@@ -13,6 +13,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
+import { ProConnectInterface } from "@models/connection.model";
 
 @Injectable({
     providedIn: 'root',
@@ -31,7 +32,13 @@ export class AuthService {
     externalSignatoryBook: any = null;
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
-    proConnectConfig: { url: string, enabled: boolean } = { url: '', enabled: false };
+    proConnectConfig: ProConnectInterface = {
+        url: '',
+        redirect_uri: '',
+        scope: '',
+        clientId: '',
+        enabled: false
+    };
 
     public userActivitySubscription: Subscription;
     public inactivitySubscription: Subscription;
@@ -51,7 +58,8 @@ export class AuthService {
         public dialog: MatDialog,
         public translate: TranslateService,
         public adminService: AdministrationService
-    ) {}
+    ) {
+    }
 
     catchEvent(): Observable<any> {
         return this.eventAction.asObservable();
