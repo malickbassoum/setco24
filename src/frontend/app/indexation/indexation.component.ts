@@ -21,6 +21,7 @@ import { of, Subscription } from 'rxjs';
 import { SelectIndexingModelComponent } from './select-indexing-model/select-indexing-model.component';
 import { IndexationAttachmentsListComponent } from '@appRoot/attachments/indexation/indexation-attachments-list.component';
 import { LadService } from '@service/lad.service';
+import { SelectedAction } from '@models/actions.model';
 
 @Component({
     templateUrl: 'indexation.component.html',
@@ -49,11 +50,12 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     actionsList: any[] = [];
     actionsListLoaded: boolean = false;
-    selectedAction: any = {
+    selectedAction: SelectedAction = {
         id: 0,
         label: '',
         component: '',
         default: false,
+        categories:[],
         categoryUse: []
     };
     tmpFilename: string = '';
@@ -261,7 +263,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
         this.currentIndexingModel = indexingModel;
     }
 
-    selectAction(action: any) {
+    selectAction(action: SelectedAction) {
         this.selectedAction = action;
     }
 
@@ -283,6 +285,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                     label: '',
                     component: '',
                     default: false,
+                    categories:[],
                     categoryUse: []
                 };
             }

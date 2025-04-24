@@ -19,6 +19,7 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { NotesListComponent } from '../notes/notes-list.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { Action } from '@models/actions.model';
 
 declare let $: any;
 
@@ -722,7 +723,7 @@ export class SignatureBookOldComponent implements OnInit, OnDestroy {
         this.http.get(`../rest/resources/${this.resId}?light=true`).pipe(
             tap((data: any) => {
                 const actionId = $('#signatureBookActions option:selected').val();
-                const selectedAction = this.signatureBook.actions.filter((action: any) => action.id == actionId)[0];
+                const selectedAction = this.signatureBook.actions.filter((action: Action) => action.id == actionId)[0];
                 this.actionService.launchAction(selectedAction, this.userId, this.groupId, this.basketId, [this.resId], data, false);
             }),
             catchError((err: any) => {

@@ -11,6 +11,7 @@ import { FunctionsService } from '@service/functions.service';
 import { NgForm, UntypedFormControl } from '@angular/forms';
 import { ActionPagesService } from '@service/actionPages.service';
 import { Observable, of } from 'rxjs';
+import { ActionPages, ActionInfos } from '@models/actions.model';
 
 
 @Component({
@@ -24,9 +25,9 @@ export class ActionAdministrationComponent implements OnInit {
 
     today: Date = new Date();
     creationMode: boolean;
-    action: any = {};
+    action: ActionInfos | null = null;
     statuses: any[] = [];
-    actionPages: any[] = [];
+    actionPages: ActionPages[] = [];
     categoriesList: any[] = [];
     keywordsList: any[] = [];
 
@@ -155,7 +156,7 @@ export class ActionAdministrationComponent implements OnInit {
                 this.http.get('../rest/actions/' + params['id'])
                     .subscribe(async (data: any) => {
                         this.action = data.action;
-                        const currentAction = this.actionPagesService.getActionPageByComponent(this.action.component);
+                        const currentAction: ActionPages = this.actionPagesService.getActionPageByComponent(this.action.component);
                         this.action.actionPageId = currentAction?.id;
                         this.selectActionPageId.setValue(this.action.actionPageId);
                         this.selectStatusId.setValue(this.action.id_status);
@@ -635,22 +636,22 @@ export class ActionAdministrationComponent implements OnInit {
             }
         }
     }
-    toggleVisaCircuit(action: any){
+    toggleVisaCircuit(action: ActionInfos){
         this.lockVisaCircuit = action.parameters.lockVisaCircuit;
     }
-    toogleKeepDest(action: any) {
+    toogleKeepDest(action: ActionInfos) {
         this.keepDestForRedirection = action.parameters.keepDestForRedirection;
     }
 
-    toogleKeepCop(action: any)  {
+    toogleKeepCop(action: ActionInfos)  {
         this.keepCopyForRedirection = action.parameters.keepCopyForRedirection;
     }
 
-    toogleKeepOther(action: any){
+    toogleKeepOther(action: ActionInfos){
         this.keepOtherRoleForRedirection = action.parameters.keepOtherRoleForRedirection;
     }
 
-    toogleFilterAbsent(action: any) {
+    toogleFilterAbsent(action: ActionInfos) {
         this.filterAbsentUsers = action.parameters.filterAbsentUsers;
     }
 

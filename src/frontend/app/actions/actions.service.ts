@@ -64,7 +64,7 @@ export class ActionsService implements OnDestroy {
     lockMode: boolean = true;
     actionEnded: boolean = false;
 
-    currentAction: any = null;
+    currentAction: Action = null;
     currentUserId: number = null;
     currentGroupId: number = null;
     currentBasketId: number = null;
@@ -145,7 +145,7 @@ export class ActionsService implements OnDestroy {
             );
     }
 
-    setActionInformations(action: any, userId: number, groupId: number, basketId: number, resIds: number[]) {
+    setActionInformations(action: Action, userId: number, groupId: number, basketId: number, resIds: number[]) {
         if (action !== null && action.component === null) {
             return false;
         } else if (action !== null && userId > 0 && groupId > 0) {
@@ -192,7 +192,7 @@ export class ActionsService implements OnDestroy {
         return this.http.get(`../rest/resourcesList/users/${currentUserId}/groups/${currentGroupId}/baskets/${currentBasketId}?limit=${limit}&offset=${offset}${filters}`);
     }
 
-    launchIndexingAction(action: any, userId: number, groupId: number, datas: any) {
+    launchIndexingAction(action: Action, userId: number, groupId: number, datas: any) {
 
         if (this.setActionInformations(action, userId, groupId, null, null)) {
             this.setResourceInformations(datas);
@@ -208,7 +208,7 @@ export class ActionsService implements OnDestroy {
         }
     }
 
-    async launchAction(action: any, userId: number, groupId: number, basketId: number, resIds: number[], datas: any, lockRes: boolean = true) {
+    async launchAction(action: Action, userId: number, groupId: number, basketId: number, resIds: number[], datas: any, lockRes: boolean = true) {
         if (this.setActionInformations(action, userId, groupId, basketId, resIds)) {
             this.actionEnded = false;
             this.loading = true;

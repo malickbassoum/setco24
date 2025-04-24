@@ -8,7 +8,7 @@ import { Subscription, catchError, of, tap } from 'rxjs';
 import { SignatureBookService } from '../signature-book.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { Attachment } from "@models/attachment.model";
-import { BasketGroupListActionInterface } from '@appRoot/administration/basket/list/list-administration.component';
+import { BasketGroupListActionInterface } from "@models/actions.model";
 import { Action } from '@models/actions.model';
 
 @Component({
@@ -117,7 +117,7 @@ export class SignatureBookActionsComponent implements OnInit {
         this.openPanelSignatures.emit(true);
     }
 
-    async processAction(action: any): Promise<void> {
+    async processAction(action: Action): Promise<void> {
         let resIds: number[] = [this.resId];
         resIds = resIds.concat(this.signatureBookService.selectedResources.map((resource: Attachment) => resource.resIdMaster));
         // Get docs to sign attached to the current resource by default if the selection is empty

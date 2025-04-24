@@ -30,6 +30,7 @@ import { TechnicalInformationComponent } from '@appRoot/indexation/technical-inf
 import { NotesListComponent } from '@appRoot/notes/notes-list.component';
 import { AuthService } from '@service/auth.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { SelectedAction } from '@models/actions.model';
 
 
 @Component({
@@ -75,11 +76,12 @@ export class ProcessComponent implements OnInit, OnDestroy {
 
 
 
-    selectedAction: any = {
+    selectedAction: SelectedAction = {
         id: 0,
         label: '',
         component: '',
         default: false,
+        categories: [],
         categoryUse: []
     };
 
@@ -669,6 +671,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     label: '',
                     component: '',
                     default: false,
+                    categories: [],
                     categoryUse: []
                 };
             }

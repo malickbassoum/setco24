@@ -15,6 +15,7 @@ import { catchError, exhaustMap, filter, map, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ListAdministrationComponent } from './list/list-administration.component';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { ActionAdmin } from "@models/actions.model";
 
 declare let $: any;
 
@@ -135,10 +136,10 @@ export class BasketAdministrationComponent implements OnInit {
                                 });
 
                                 dataGroups.groups.forEach((tmpGroup: any) => {
-                                    tmpGroup.groupActions.forEach((tmpAction: any) => {
-                                        tmpAction.used_in_basketlist = tmpAction.used_in_basketlist === 'Y';
-                                        tmpAction.used_in_action_page = tmpAction.used_in_action_page === 'Y';
-                                        tmpAction.default_action_list = tmpAction.default_action_list === 'Y';
+                                    tmpGroup.groupActions.forEach((tmpAction: ActionAdmin) => {
+                                        tmpAction.used_in_basketlist = tmpAction.used_in_basketlist as any === 'Y';
+                                        tmpAction.used_in_action_page = tmpAction.used_in_action_page as any === 'Y';
+                                        tmpAction.default_action_list = tmpAction.default_action_list as any === 'Y';
                                     });
                                 });
                                 this.basketGroups = dataGroups.groups;
@@ -231,7 +232,7 @@ export class BasketAdministrationComponent implements OnInit {
     }
 
     setDefaultAction(group: any, action: any) {
-        group.groupActions.forEach((tmpAction: any) => {
+        group.groupActions.forEach((tmpAction: ActionAdmin) => {
             tmpAction.default_action_list = tmpAction.id === action.id ? true : false;
         });
         this.addAction(group);
@@ -660,7 +661,7 @@ export class BasketAdministrationGroupListModalComponent implements OnInit {
     ngOnInit(): void {
         this.http.get('../rest/actions')
             .subscribe((data: any) => {
-                data.actions.forEach((tmpAction: any) => {
+                data.actions.forEach((tmpAction: ActionAdmin) => {
                     tmpAction.where_clause = '';
                     tmpAction.used_in_basketlist = false;
                     tmpAction.default_action_list = false;

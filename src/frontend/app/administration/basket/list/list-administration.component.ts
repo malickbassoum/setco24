@@ -9,6 +9,7 @@ import { FunctionsService } from '@service/functions.service';
 import { DndDropEvent } from 'ngx-drag-drop';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { BasketGroupListActionInterface } from "@models/actions.model";
 
 declare let $: any;
 
@@ -278,11 +279,11 @@ export class ListAdministrationComponent implements OnInit {
 
     actionsChosen: any[]= [];
 
-    availableValidationsActions: any[] = [];
-    availableValidationsActionsClone: any[] = [];
+    availableValidationsActions: BasketGroupListActionInterface[] = [];
+    availableValidationsActionsClone: BasketGroupListActionInterface[] = [];
 
-    availableRefusalActions: any[] = [];
-    availableRefusalActionsClone: any[] = [];
+    availableRefusalActions: BasketGroupListActionInterface[] = [];
+    availableRefusalActionsClone: BasketGroupListActionInterface[] = [];
 
     refusalActionsId: string [] = ['interrupt_visa', 'rejection_visa_redactor', 'rejection_visa_previous', 'redirect_visa_entity'];
 
@@ -536,7 +537,7 @@ export class ListAdministrationComponent implements OnInit {
     }
 
     moveAllActions(source: string, target: string, type: string, ): void {
-        this[source].forEach((action: any) => {
+        this[source].forEach((action: BasketGroupListActionInterface) => {
             action['type'] = type;
             this[target].push(action);
         })
@@ -557,7 +558,7 @@ export class ListAdministrationComponent implements OnInit {
         }
     }
 
-    moveAction(action: any, arraySource: string, arrayTarget: string, type: string): void {
+    moveAction(action: BasketGroupListActionInterface, arraySource: string, arrayTarget: string, type: string): void {
         action.type = type;
         this[arrayTarget].push(action);
         const index: number = this[arraySource].indexOf(action);
@@ -652,9 +653,3 @@ export class ListAdministrationComponent implements OnInit {
     }
 }
 
-export interface BasketGroupListActionInterface {
-    id: number;
-    type: string;
-    actionPage: string;
-    defaultActionList: boolean;
-}

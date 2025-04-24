@@ -10,7 +10,7 @@ import { mapAttachment } from "./signature-book.utils";
 import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { SelectedAttachment } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
-import { BasketGroupListActionInterface } from "@appRoot/administration/basket/list/list-administration.component";
+import { BasketGroupListActionInterface } from "@models/actions.model";
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
