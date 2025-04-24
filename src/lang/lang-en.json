@@ -2979,5 +2979,8 @@
     "noMatchingUserFound": "No matching users found between ProConnect and MaarchCourrier",
     "noUniqueUserMail": "No unique user with this email",
     "authorizationCodeIsEmpty": "Authorization code parameter is empty",
-    "nonceIsEmpty": "Nonce parameter is empty"
+    "nonceIsEmpty": "Nonce parameter is empty",
+    "loadingAuthWithProConnect": "Connecting via ProConnect...",
+    "waitingProConnectAUth": "Attempting to connect with ProConnect, please wait...",
+    "proConnectSessionExpired": "Your ProConnect session has expired. Please log in again."
 }
