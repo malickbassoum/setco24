@@ -222,12 +222,12 @@ class UserRepository implements UserRepositoryInterface
         } else {
             $usersDB = UserModel::get([
                 'select' => ['*'],
-                'where'  => ["mail = ?"],
+                'where'  => ["mail = ?", "external_id->>'proConnect' IS NULL"],
                 'data'   => [$proConnect['email']]
             ]);
             if (count($usersDB) == 1) {
                 $usersDB[0]['login'] = $usersDB[0]['user_id'];
-                return User::createFromArray($usersDB[0]);
+                return ['user' => User::createFromArray($usersDB[0]), 'info' => _NEED_LINK_USER];
             } elseif (count($usersDB) > 1) {
                 return ['error' => _NO_UNIQUE_USER_MAIL];
             } else {

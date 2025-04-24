@@ -137,8 +137,14 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         $jwtUserInfos = $curlResponse['response'];
 
         [$header64, $payload64, $signature64] = explode('.', $jwtUserInfos);
-
-        return json_decode(base64_decode($payload64), true);
+        $headerJson = base64_decode(strtr($header64, '-_', '+/')); // décodage Base64-URL
+        $header = json_decode($headerJson, true);
+        $algo = $header['alg'] ?? 'inconnu';
+        if ($algo === 'RS256') {
+            return json_decode(base64_decode($payload64), true);
+        } else {
+            throw new ProConnectCouldNotRetrieveUserInfosProblem("Unsupported algorithm '$algo'", 400);
+        }
     }
 
     public function getIdToken(): ?string

@@ -79,6 +79,10 @@ class ProConnectAuthentication
                 throw new NoMatchingUserFoundProblem();
             } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
                 throw new NoUniqueUserMailProblem();
+            } elseif (str_contains($user['info'], _NEED_LINK_USER)) {
+                //TODO lier le sub et le user
+                $this->idToken = $this->proConnectApiService->getIdToken();
+                return $user['user'];
             }
         } else {
             throw new ProConnectInvalidTokenProblem();
