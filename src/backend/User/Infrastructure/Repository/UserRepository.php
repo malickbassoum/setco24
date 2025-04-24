@@ -247,5 +247,4 @@ class UserRepository implements UserRepositoryInterface
 
         $this->updateUser($user, ['external_id' => json_encode($currentExternalId)]);
     }
-
 }
