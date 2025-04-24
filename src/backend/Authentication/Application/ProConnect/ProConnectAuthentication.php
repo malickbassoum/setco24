@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\Authentication\Application\ProConnect;
 
-use Exception;
 use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\AuthorizationCodeIsEmptyProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NoMatchingUserFoundProblem;
