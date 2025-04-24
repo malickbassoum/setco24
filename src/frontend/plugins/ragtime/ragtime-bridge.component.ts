@@ -45,7 +45,6 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
 
     handlePluginMessage(event: MessageEvent) {
         if (event.data && event.data.type === 'closeSidenav') {
-            console.debug('1-this.snavRight.toggle()');
             this.snavRight.close();
         }
     }
