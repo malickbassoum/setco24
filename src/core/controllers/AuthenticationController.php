@@ -184,9 +184,13 @@ class AuthenticationController
         if (!empty($proconnectInformations['value'])) {
             $proconnectConfiguration = json_decode($proconnectInformations['value'], true);
             if ($proconnectConfiguration['enabled']) {
+                $urlProconnect = $proconnectConfiguration['url'];
+                $parsedUrl = parse_url($urlProconnect);
                 $return['proconnect'] = [
                     'enabled'      => $proconnectConfiguration['enabled'],
-                    'url'          => $proconnectConfiguration['url'],
+                    'url'          => isset($parsedUrl['scheme']) ?
+                        $proconnectConfiguration['url'] :
+                        'https://' . $proconnectConfiguration['url'],
                     'scope'        => 'openid given_name usual_name email',
                     'clientId'     => PasswordController::decrypt([
                         'encryptedData' => $proconnectConfiguration['clientId']

@@ -50,6 +50,10 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         string $nonce
     ): void {
         $this->connectionUrl = $proConnectConfig['connectionUrl'];
+        $parsedUrl = parse_url($this->connectionUrl);
+        if (!isset($parsedUrl['scheme'])) {
+            $this->connectionUrl = 'https://' . $proConnectConfig['connectionUrl'];
+        }
         $this->clientId = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientId']]);
         $this->clientSecret = PasswordController::decrypt(['encryptedData' => $proConnectConfig['clientSecret']]);
         $this->authenticationCode = $authenticationCode;
@@ -74,7 +78,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         $body = http_build_query($data);
 
         $curlResponse = CurlModel::exec([
-            'url'     => "https://$this->connectionUrl/api/v2/token",
+            'url'     => "$this->connectionUrl/api/v2/token",
             'headers' => ['Content-Type: application/x-www-form-urlencoded'],
             'method'  => 'POST',
             'body'    => $body
@@ -118,7 +122,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     public function getUserInfos(): array
     {
         $curlResponse = CurlModel::exec([
-            'url'        => "https://$this->connectionUrl/api/v2/userinfo",
+            'url'        => "$this->connectionUrl/api/v2/userinfo",
             'bearerAuth' => ['token' => $this->accessToken],
             'headers'    => ['Accept: application/jwt'],
             'method'     => 'GET',
