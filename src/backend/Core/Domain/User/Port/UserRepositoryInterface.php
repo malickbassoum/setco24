@@ -35,4 +35,6 @@ interface UserRepositoryInterface
     public function getSuperAdmin(): UserInterface;
 
     public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array;
+
+    public function linkUserWithProConnect(UserInterface $user, array $userInfos): void;
 }

@@ -80,7 +80,7 @@ class ProConnectAuthentication
             } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
                 throw new NoUniqueUserMailProblem();
             } elseif (str_contains($user['info'], _NEED_LINK_USER)) {
-                //TODO lier le sub et le user
+                $this->userRepository->linkUserWithProConnect($user['user'], $userInfos);
                 $this->idToken = $this->proConnectApiService->getIdToken();
                 return $user['user'];
             }

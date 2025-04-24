@@ -32,14 +32,12 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $signatorySubstituteAdded = false;
     public bool $signatorySubstituteRemoved = false;
     public string $signatorySubstitutes = '[]';
-
     public array $userGroup = [
         'group_id'    => 'TEST',
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
     public ?UserInterface $user;
-
     public UserMode $userMode = UserMode::STANDARD;
 
     public function getByLogin(string $login): ?UserInterface
@@ -178,4 +176,10 @@ class UserRepositoryMock implements UserRepositoryInterface
     {
         return [];
     }
+
+    public function linkUserWithProConnect(UserInterface $user, array $userInfos): void
+    {
+        $this->userUpdated = true;
+    }
+
 }

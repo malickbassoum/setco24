@@ -235,4 +235,17 @@ class UserRepository implements UserRepositoryInterface
             }
         }
     }
+
+    /**
+     * @throws Exception
+     */
+    public function linkUserWithProConnect(UserInterface $user, array $userInfos): void
+    {
+        $currentExternalId = $user->getExternalId() ?? [];
+
+        $currentExternalId['proConnect'] = $userInfos['sub'];
+
+        $this->updateUser($user, ['external_id' => json_encode($currentExternalId)]);
+    }
+
 }
