@@ -282,4 +282,16 @@ class ProConnectAuthenticationTest extends TestCase
         $this->expectException(ProConnectIsDisabledProblem::class);
         $this->proConnectAuthentication->execute($this->authorizationCode, $this->nonce);
     }
+
+    public function testCanGetIdTokenOnExecutionSuccess(): void {
+        $this->userRepositoryMock->userLinkProConnectWithEmail = false;
+        $this->userRepositoryMock->userLinkProConnectWithSub = true;
+        $this->userRepositoryMock->multiUsersWithSameEmail = false;
+
+        $user = $this->proConnectAuthentication->execute($this->authorizationCode, $this->nonce);
+        $this->assertNotEmpty($user);
+
+        $idToken = $this->proConnectAuthentication->getIdToken();
+        $this->assertSame($this->proConnectApiServiceMock->idToken, $idToken);
+    }
 }
