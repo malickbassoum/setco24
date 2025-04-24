@@ -229,7 +229,7 @@ export class LoginComponent implements OnInit {
     }
 
     isProConnectEnabled(): boolean {
-        return this.authService.proConnectConfig.enabled;
+        return this.authService.proConnectConfig.enabled && this.authService.authMode === 'standard';
     }
 
     isStandardAuthMode(): boolean {
