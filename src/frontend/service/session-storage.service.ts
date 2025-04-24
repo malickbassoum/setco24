@@ -25,7 +25,7 @@ export class SessionStorageService {
     }
 
     clearAllById(data: any) {
-        for ( let i = 0; i < sessionStorage.length; ++i ) {
+        for (let i = 0; i < sessionStorage.length; ++i) {
             const item: string = this.get(sessionStorage.key(i));
             if (item.toString().includes(`basket_${data.basketId}_group_${data.groupId}`)) {
                 this.remove(`canGoToNextRes_basket_${data.basketId}_group_${data.groupId}_action_${data.action.id}`);
@@ -40,5 +40,11 @@ export class SessionStorageService {
         } else if (canGoToNextRes) {
             this.save(`canGoToNextRes_basket_${data.basketId}_group_${data.groupId}_action_${data.action.id}`, JSON.stringify(`basket_${data.basketId}_group_${data.groupId}`));
         }
+    }
+
+    removeProConnectSessions(): void {
+        this.remove('maarch_proconnect_state');
+        this.remove('maarch_proconnect_nonce');
+        this.remove('maarch_proconnect_code');
     }
 }

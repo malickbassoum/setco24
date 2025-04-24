@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -22,7 +22,7 @@ import { SessionStorageService } from "@service/session-storage.service";
     styleUrls: ['login.component.scss'],
     providers: [TimeLimitPipe]
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
     loginForm: UntypedFormGroup;
 
     loading: boolean = false;
@@ -64,6 +64,10 @@ export class LoginComponent implements OnInit {
         this.initConnection();
 
         this.loading = false;
+    }
+
+    ngOnDestroy(): void {
+        this.sessionStorage.removeProConnectSessions();
     }
 
     onSubmit(ssoToken = null, standardAuth: boolean = true): void {
@@ -265,7 +269,6 @@ export class LoginComponent implements OnInit {
         if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_nonce'))) {
             this.sessionStorage.remove('maarch_proconnect_nonce');
         }
-
 
         this.sessionStorage.save('maarch_proconnect_state', state);
         this.sessionStorage.save('maarch_proconnect_nonce', nonce);
