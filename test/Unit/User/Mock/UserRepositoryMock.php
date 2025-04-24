@@ -40,7 +40,6 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $userLinkProConnectWithSub = false;
     public bool $userLinkProConnectWithEmail = false;
     public bool $multiUsersWithSameEmail = false;
-
     public ?UserInterface $user;
     public UserMode $userMode = UserMode::STANDARD;
 
@@ -193,11 +192,11 @@ class UserRepositoryMock implements UserRepositoryInterface
             $this->user = User::createFromArray($this->userArray);
         }
 
-        if($this->multiUsersWithSameEmail) {
+        if ($this->multiUsersWithSameEmail) {
             return ['error' => _NO_UNIQUE_USER_MAIL];
         } elseif (empty($this->user)) {
             return ['error' => _NO_MATCHING_USER_FOUND];
-        } elseif($this->userLinkProConnectWithSub) {
+        } elseif ($this->userLinkProConnectWithSub) {
             return $this->user;
         } else {
             return ['user' => $this->user, 'info' => _NEED_LINK_USER];

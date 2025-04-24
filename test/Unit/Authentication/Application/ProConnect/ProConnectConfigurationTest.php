@@ -13,6 +13,7 @@
  */
 
 namespace Authentication\Application\ProConnect;
+
 use MaarchCourrier\Authentication\Application\ProConnect\ProConnectConfiguration;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectConfigNotFoundProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectIsDisabledProblem;
@@ -23,6 +24,7 @@ class ProConnectConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepositoryMock;
     public ProConnectConfiguration $proConnectConfiguration;
+
     public function setUp(): void
     {
         $this->configurationRepositoryMock = new ConfigurationRepositoryMock();
@@ -70,7 +72,6 @@ class ProConnectConfigurationTest extends TestCase
 
         $config = $this->proConnectConfiguration->getProConnectConfiguration();
 
-
         $this->assertNotEmpty($config);
         $this->assertIsArray($config);
         $this->assertArrayHasKey('enabled', $config);
@@ -84,6 +85,9 @@ class ProConnectConfigurationTest extends TestCase
         $this->assertSame($this->configurationRepositoryMock->configurationValue['clientId'], $config['clientId']);
         $this->assertArrayHasKey('clientSecret', $config);
         $this->assertIsString($config['clientSecret']);
-        $this->assertSame($this->configurationRepositoryMock->configurationValue['clientSecret'], $config['clientSecret']);
+        $this->assertSame(
+            $this->configurationRepositoryMock->configurationValue['clientSecret'],
+            $config['clientSecret']
+        );
     }
 }

@@ -39,8 +39,8 @@ class ProConnectAuthentication
     }
 
     /**
-     * @param string $authorizationCode
-     * @param string $nonce
+     * @param string|null $authorizationCode
+     * @param string|null $nonce
      * @return UserInterface|null
      * @throws AuthorizationCodeIsEmptyProblem
      * @throws NoMatchingUserFoundProblem

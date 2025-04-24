@@ -13,6 +13,7 @@
  */
 
 namespace MaarchCourrier\Tests\Unit\Authentication\Application\ProConnect;
+
 use MaarchCourrier\Authentication\Application\ProConnect\ProConnectAuthentication;
 use MaarchCourrier\Authentication\Application\ProConnect\ProConnectConfiguration;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\AuthorizationCodeIsEmptyProblem;
@@ -29,15 +30,16 @@ use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+
 class ProConnectAuthenticationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepositoryMock;
     public ProConnectApiServiceMock $proConnectApiServiceMock;
     public UserRepositoryMock $userRepositoryMock;
     public ProConnectAuthentication $proConnectAuthentication;
-
     public ?string $authorizationCode;
     public ?string $nonce;
+
     public function setUp(): void
     {
         $this->configurationRepositoryMock = new ConfigurationRepositoryMock();
@@ -283,6 +285,15 @@ class ProConnectAuthenticationTest extends TestCase
         $this->proConnectAuthentication->execute($this->authorizationCode, $this->nonce);
     }
 
+    /**
+     * @throws NoMatchingUserFoundProblem
+     * @throws AuthorizationCodeIsEmptyProblem
+     * @throws NonceParameterIsEmptyProblem
+     * @throws ProConnectInvalidTokenProblem
+     * @throws ProConnectConfigNotFoundProblem
+     * @throws ProConnectIsDisabledProblem
+     * @throws NoUniqueUserMailProblem
+     */
     public function testCanGetIdTokenOnExecutionSuccess(): void {
         $this->userRepositoryMock->userLinkProConnectWithEmail = false;
         $this->userRepositoryMock->userLinkProConnectWithSub = true;
