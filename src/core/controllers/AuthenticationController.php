@@ -371,16 +371,7 @@ class AuthenticationController
 
         $proConnectAuthentication = false;
         if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
-            $authorizationCode = $body['code'];
-            $nonce = $body['nonce'];
-
-            $proConnectAuthentication = ProConnectAuthenticationFactory::create();
-
-            $user = $proConnectAuthentication->execute($authorizationCode, $nonce);
-            if (!empty($user)) {
-                $login = $user->getLogin();
-                $proConnectAuthentication = true;
-            }
+            $proConnectAuthentication = true;
         }
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
@@ -465,6 +456,20 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+        } elseif ($proConnectAuthentication) {
+            $authorizationCode = $body['code'];
+            $nonce = $body['nonce'];
+
+            $proConnectAuthenticationAction = ProConnectAuthenticationFactory::create();
+
+            $user = $proConnectAuthenticationAction->execute($authorizationCode, $nonce);
+            if (!empty($user)) {
+                $login = $user->getLogin();
+                if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
+                    return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
+                }
+                $proConnectIdToken = $proConnectAuthenticationAction->getIdToken();
+            }
         } else {
             return $response->withStatus(403)->withJson(['errors' => 'Logging method unauthorized']);
         }
@@ -507,6 +512,9 @@ class AuthenticationController
 
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
+        if ($proConnectAuthentication) {
+            $response = $response->withHeader('proconnect-idToken', $proConnectIdToken);
+        }
 
         HistoryController::add([
             'tableName' => 'users',

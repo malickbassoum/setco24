@@ -46,4 +46,9 @@ class ProConnectApiServiceMock implements ProConnectApiServiceInterface
             "email"      => "test@fia1.fr"
         ];
     }
+
+    public function getIdToken(): ?string
+    {
+        return $this->idToken;
+    }
 }

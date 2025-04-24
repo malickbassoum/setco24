@@ -638,3 +638,5 @@ const _PROCONNECT_INVALID_TOKEN_ = 'Access token by ProConnect is invalid';
 const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = 'Could not retrieve user infos on ProConnect';
 const _NO_MATCHING_USER_FOUND = 'No matching users found between ProConnect and MaarchCourrier';
 const _NO_UNIQUE_USER_MAIL = 'No unique user with this email';
+const _AUTHORIZATION_CODE_IS_EMPTY = 'Authorization code parameter is empty';
+const _NONCE_IS_EMPTY = 'Nonce parameter is empty';

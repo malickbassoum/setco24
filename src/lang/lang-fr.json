@@ -2976,5 +2976,7 @@
     "proConnectInvalidToken": "Le token d'accès renvoyé par ProConnect est invalide",
     "proConnectCouldNotRetrieveUserInfos": "Erreur lors de la récupération des données utilisateurs dans ProConnect",
     "noMatchingUserFound": "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier",
-    "noUniqueUserMail": "Plusieurs utilisateurs MaarchCourrier utilisent cet email. Adressez vous à votre administrateur"
+    "noUniqueUserMail": "Plusieurs utilisateurs MaarchCourrier utilisent cet email. Adressez vous à votre administrateur",
+    "authorizationCodeIsEmpty": "Le code d'authorisation ProConnect est vide",
+    "nonceIsEmpty": "Le paramètre nonce est vide"
 }

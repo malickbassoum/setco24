@@ -31,7 +31,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     private ?string $authenticationCode = null;
     private ?string $accessToken = null;
     private ?string $nonce = null;
-    public ?string $idToken = null;
+    private ?string $idToken = null;
 
     public function __construct(private readonly LoggerInterface $logger)
     {
@@ -139,5 +139,10 @@ class ProConnectApiService implements ProConnectApiServiceInterface
         [$header64, $payload64, $signature64] = explode('.', $jwtUserInfos);
 
         return json_decode(base64_decode($payload64), true);
+    }
+
+    public function getIdToken(): ?string
+    {
+        return $this->idToken;
     }
 }

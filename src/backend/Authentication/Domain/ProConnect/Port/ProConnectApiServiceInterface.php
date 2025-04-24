@@ -23,4 +23,5 @@ interface ProConnectApiServiceInterface
     public function isTokenValid(): bool;
 
     public function getUserInfos(): array;
+    public function getIdToken(): ?string;
 }

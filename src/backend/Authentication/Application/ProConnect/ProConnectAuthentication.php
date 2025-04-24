@@ -16,7 +16,9 @@ namespace MaarchCourrier\Authentication\Application\ProConnect;
 
 use Exception;
 use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\AuthorizationCodeIsEmptyProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NoMatchingUserFoundProblem;
+use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NonceParameterIsEmptyProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\NoUniqueUserMailProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectConfigNotFoundProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectInvalidTokenProblem;
@@ -27,6 +29,8 @@ use Psr\Log\LoggerInterface;
 
 class ProConnectAuthentication
 {
+    private ?string $idToken;
+
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly ProConnectConfiguration $proConnectConfiguration,
@@ -39,14 +43,24 @@ class ProConnectAuthentication
      * @param string $authorizationCode
      * @param string $nonce
      * @return UserInterface|null
+     * @throws AuthorizationCodeIsEmptyProblem
      * @throws NoMatchingUserFoundProblem
      * @throws NoUniqueUserMailProblem
+     * @throws NonceParameterIsEmptyProblem
      * @throws ProConnectConfigNotFoundProblem
      * @throws ProConnectInvalidTokenProblem
      * @throws ProConnectIsDisabledProblem
      */
     public function execute(string $authorizationCode, string $nonce): ?UserInterface
     {
+        if (empty($authorizationCode)) {
+            throw new AuthorizationCodeIsEmptyProblem();
+        }
+
+        if (empty($nonce)) {
+            throw new NonceParameterIsEmptyProblem();
+        }
+
         $proConnectConfigurationValues = $this->proConnectConfiguration->getProConnectConfiguration();
         $this->proConnectApiService->setConfig(
             $proConnectConfigurationValues,
@@ -60,6 +74,7 @@ class ProConnectAuthentication
             $userInfos = $this->proConnectApiService->getUserInfos();
             $user = $this->userRepository->getUserLinkedWithProConnect($userInfos);
             if ($user instanceof UserInterface) {
+                $this->idToken = $this->proConnectApiService->getIdToken();
                 return $user;
             } elseif (str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
                 throw new NoMatchingUserFoundProblem();
@@ -71,5 +86,13 @@ class ProConnectAuthentication
         }
 
         return null;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getIdToken(): ?string
+    {
+        return $this->idToken;
     }
 }

@@ -2977,5 +2977,7 @@
     "proConnectInvalidToken": "Access token by ProConnect is invalid",
     "proConnectCouldNotRetrieveUserInfos": "Could not retrieve user infos on ProConnect",
     "noMatchingUserFound": "No matching users found between ProConnect and MaarchCourrier",
-    "noUniqueUserMail": "No unique user with this email"
+    "noUniqueUserMail": "No unique user with this email",
+    "authorizationCodeIsEmpty": "Authorization code parameter is empty",
+    "nonceIsEmpty": "Nonce parameter is empty"
 }
