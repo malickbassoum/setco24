@@ -1,4 +1,10 @@
 <div class="login-container">
+    <ng-container *ngIf="loading || loadingAuthWithProConnect">
+        <div class="loading">
+            <mat-spinner></mat-spinner>
+            <span *ngIf="loadingAuthWithProConnect">{{ getLoadingMessage() }}</span>
+        </div>
+    </ng-container>
     <div class="login-content" [class.showForm]="showForm"
          [style.background-image]="'url(../rest/images?image=loginPage)'">
         <div class="login-form">
@@ -46,7 +52,8 @@
                         class="proconnect-button"
                         type="button"
                         [title]="'lang.loginWithProConnect' | translate"
-                        (click)="$event.stopPropagation(); redirectToProConnect()">
+                        [disabled]="loading"
+                        (click)="$event.stopPropagation(); authWithProConnect()">
                     <span class="proconnect-sr-only">{{ 'lang.loginWithProConnect' | translate }}}</span>
                 </button>
             </form>

@@ -1,13 +1,13 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { AuthService } from '@service/auth.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { environment } from '@environments/environment';
-import { lastValueFrom, of, Subscription } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 import { HeaderService } from '@service/header.service';
 import { FunctionsService } from '@service/functions.service';
 import { TimeLimitPipe } from '@plugins/timeLimit.pipe';
@@ -22,17 +22,18 @@ import { SessionStorageService } from "@service/session-storage.service";
     styleUrls: ['login.component.scss'],
     providers: [TimeLimitPipe]
 })
-export class LoginComponent implements OnInit, OnDestroy {
+export class LoginComponent implements OnInit {
     loginForm: UntypedFormGroup;
 
     loading: boolean = false;
     showForm: boolean = true;
-    environment: any;
-    applicationName: string = '';
-    loginMessage: string = '';
+    loadingAuthWithProConnect: boolean = false;
     hidePassword: boolean = true;
 
-    private queryParamsSubscription: Subscription;
+    environment: any;
+
+    applicationName: string = '';
+    loginMessage: string = '';
 
     constructor(
         public translate: TranslateService,
@@ -47,8 +48,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         private timeLimit: TimeLimitPipe,
         private signatureBookService: SignatureBookService,
         private pluginManagerService: PluginManagerService,
-        private sessionStorage: SessionStorageService,
-        private _activatedRoute: ActivatedRoute
+        private sessionStorage: SessionStorageService
     ) {
         this.loginForm = new UntypedFormGroup({
             login: new FormControl(null, Validators.required),
@@ -57,20 +57,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     async ngOnInit(): Promise<void> {
-
         this.headerService.hideSideBar = true;
-
+        this.loading = true;
         this.environment = environment;
+
         this.initConnection();
+
+        this.loading = false;
     }
 
-    ngOnDestroy(): void {
-        if (this.queryParamsSubscription) {
-            this.queryParamsSubscription.unsubscribe();
-        }
-    }
-
-    onSubmit(ssoToken = null) {
+    onSubmit(ssoToken = null, standardAuth: boolean = true): void {
         this.loading = true;
 
         let url = '../rest/authenticate';
@@ -95,7 +91,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             state: ''
         }
 
-        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code'))) {
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code')) && !standardAuth) {
             body.mode = 'proconnect';
             body.code = this.sessionStorage.get('maarch_proconnect_code');
             body.nonce = this.sessionStorage.get('maarch_proconnect_nonce');
@@ -128,6 +124,14 @@ export class LoginComponent implements OnInit, OnDestroy {
                 } else {
                     this.router.navigate(['/home']);
                 }
+                this.loading = false;
+                this.loadingAuthWithProConnect = false;
+            }),
+            finalize(() => {
+                if (this.isProConnectEnabled()) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    this.authService.isProConnectInitialized = true;
+                }
             }),
             catchError((err: any) => {
                 this.loading = false;
@@ -142,20 +146,19 @@ export class LoginComponent implements OnInit, OnDestroy {
                 } else {
                     this.notify.handleSoftErrors(err);
                 }
+                this.loading = false;
+                this.loadingAuthWithProConnect = false;
                 return of(false);
             })
         ).subscribe();
     }
 
     /**
-     * Initializes the connection process based on the authentication mode configured in the application.
+     * Initializes the connection based on the current authentication mode and session status.
+     * Determines the appropriate flow for supported authentication modes (e.g., SSO, SAML, CAS, Keycloak, ProConnect).
+     * Redirects, processes tokens, or enables silent login as required by the configuration.
      *
-     * Depending on the authentication mode, this method:
-     * - Disables the login form and adjusts its validators.
-     * - Handles SSO, Azure SAML, CAS, Keycloak, or ProConnect authentication.
-     * - Processes tokens or redirects appropriately based on the detected authentication flow.
-     *
-     * @return {void} No return value. Executes the connection initialization logic.
+     * @return {void} Does not return a value.
      */
     initConnection(): void {
         if (['sso', 'azure_saml'].indexOf(this.authService.authMode) > -1) {
@@ -169,8 +172,8 @@ export class LoginComponent implements OnInit, OnDestroy {
             const regexKeycloak = /code=[.]*/g;
             if (window.location.search.match(regexCas) !== null || window.location.search.match(regexKeycloak) !== null) {
                 const ssoToken = window.location.search.substring(1, window.location.search.length);
-
                 const regexKeycloakState = /state=[.]*/g;
+
                 if (ssoToken.match(regexKeycloakState) !== null) {
                     const params = new URLSearchParams(window.location.search.substring(1));
                     const keycloakState = this.localStorage.get('keycloakState');
@@ -180,7 +183,6 @@ export class LoginComponent implements OnInit, OnDestroy {
 
                     if (keycloakState !== paramState && keycloakState !== null) {
                         window.location.href = this.authService.authUri;
-
                         return;
                     }
                 }
@@ -189,17 +191,31 @@ export class LoginComponent implements OnInit, OnDestroy {
                 this.onSubmit(`?${ssoToken}`);
             } else {
                 window.location.href = this.authService.authUri;
-
             }
-        } else if (this.sessionStorage.get('maarch_proconnect_state') && this.isProConnectEnabled()) {
+        } else if (this.isProConnectEnabled()) {
+            this.loadingAuthWithProConnect = true;
+            const regexErrorProconnect: RegExp = /error=[.]*/g;
             const regexCodeProconnect: RegExp = /code=[.]*/g;
             const regexStateProconnect: RegExp = /state=[.]*/g;
+
+            if (!this.authService.isProConnectInitialized && window.location.search.match(regexErrorProconnect) === null && window.location.search.match(regexCodeProconnect) === null) {
+                this.redirectToProConnect(true);
+            } else if (window.location.search.match(regexErrorProconnect) !== null) {
+                this.authService.isProConnectInitialized = true;
+                window.history.replaceState({}, document.title, window.location.pathname);
+                this.loadingAuthWithProConnect = false;
+                this.notify.error(this.translate.instant('lang.proConnectSessionExpired'));
+            }
+
             if (window.location.search.match(regexCodeProconnect) !== null && window.location.search.match(regexStateProconnect) !== null) {
                 const params = new URLSearchParams(window.location.search.substring(1));
                 if (this.sessionStorage.get('maarch_proconnect_state') === params.get('state')) {
                     this.sessionStorage.save('maarch_proconnect_code', params.get('code'));
-                    this.onSubmit(null);
+                    this.sessionStorage.remove('maarch_proconnect_error');
+                    this.onSubmit(null, false);
                 }
+            } else {
+                this.loadingAuthWithProConnect = false;
             }
         }
     }
@@ -220,6 +236,16 @@ export class LoginComponent implements OnInit, OnDestroy {
         return ['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authService.authMode) === -1;
     }
 
+    authWithProConnect(): void {
+        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code'))) {
+            this.sessionStorage.remove('maarch_proconnect_code');
+        }
+        this.loadingAuthWithProConnect = true;
+        setTimeout(() => {
+            this.redirectToProConnect();
+        }, 2000)
+    }
+
     /**
      * Redirects the user to the ProConnect authorization endpoint with the required parameters for authentication.
      * This method generates unique `state` and `nonce` values to prevent replay attacks, saves them in session storage,
@@ -228,8 +254,7 @@ export class LoginComponent implements OnInit, OnDestroy {
      *
      * @return {void} Nothing is returned as this method performs a redirection.
      */
-    redirectToProConnect(): void {
-        this.loading = true;
+    redirectToProConnect(isSingleSignOn: boolean = false): void {
         const state: string = this.generateRandomBase64String(32);
         const nonce: string = this.generateRandomBase64String(32);
 
@@ -241,9 +266,6 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.sessionStorage.remove('maarch_proconnect_nonce');
         }
 
-        if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_code'))) {
-            this.sessionStorage.remove('maarch_proconnect_code');
-        }
 
         this.sessionStorage.save('maarch_proconnect_state', state);
         this.sessionStorage.save('maarch_proconnect_nonce', nonce);
@@ -258,7 +280,19 @@ export class LoginComponent implements OnInit, OnDestroy {
         params.append('client_id', this.authService.proConnectConfig.clientId);
         params.append('response_type', 'code');
 
+        if (isSingleSignOn) {
+            params.append('prompt', 'none');
+        }
+
         window.location.href = `${baseUrl}?${params.toString()}`;
+    }
+
+    getLoadingMessage(): string {
+        if (this.sessionStorage.get('maarch_proconnect_code')) {
+            return this.translate.instant('lang.waitingProConnectAUth');
+        }
+
+        return this.translate.instant('lang.loadingAuthWithProConnect');
     }
 
     /**

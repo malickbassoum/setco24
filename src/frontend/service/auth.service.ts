@@ -40,6 +40,8 @@ export class AuthService {
         enabled: false
     };
 
+    isProConnectInitialized: boolean = false;
+
     public userActivitySubscription: Subscription;
     public inactivitySubscription: Subscription;
     private warningTime: number; // warning time before disconnection in milliseconds

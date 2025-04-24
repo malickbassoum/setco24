@@ -56,6 +56,13 @@ export class ProConnectAdministrationComponent implements OnInit {
         await this.getProConnectConfig();
     }
 
+    /**
+     * Fetches the ProConnect configuration from the server and updates the local configuration state.
+     * The method uses an HTTP GET request to retrieve the configuration and processes it to validate and store locally.
+     * Handles errors gracefully and provides a resolved promise with the success status.
+     *
+     * @return {Promise<boolean>} Promise that resolves to true if the configuration is successfully fetched and processed, otherwise resolves to false in case of an error.
+     */
     getProConnectConfig(): Promise<boolean> {
         return new Promise((resolve) => {
             this.httpClient.get('../rest/configurations/admin_proconnect').pipe(
@@ -77,6 +84,14 @@ export class ProConnectAdministrationComponent implements OnInit {
         })
     }
 
+    /**
+     * Handles the submission of the ProConnect configuration form.
+     * Sends an HTTP PUT request with the updated configuration data to save the changes.
+     * Displays a success notification upon a successful update and updates the local configuration state.
+     * Handles errors by displaying an error notification.
+     *
+     * @return {void} This method does not return a value.
+     */
     onSubmit(): void {
         this.loading = true;
         const body: ProConnectConfigInterface = this.proConnectConfig;
@@ -96,15 +111,40 @@ export class ProConnectAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
+    /**
+     * Restores the `proConnectConfig` property to its previously saved state by resetting it to the value stored in `proConnectConfigClone`.
+     *
+     * @return {void} Does not return a value.
+     */
     cancel() {
         this.proConnectConfig = JSON.parse((JSON.stringify(this.proConnectConfigClone)));
     }
 
+    /**
+     * Validates the provided form and checks if the configuration has been modified.
+     *
+     * @param {NgForm} proConnectForm - The form to be validated.
+     * @return {boolean} Returns true if the form is valid and the configuration has been modified, otherwise false.
+     */
     isValid(proConnectForm: NgForm) {
         return proConnectForm.form.valid && JSON.stringify(this.proConnectConfig) !== JSON.stringify(this.proConnectConfigClone);
     }
 }
 
+/**
+ * Interface representing the configuration settings for ProConnect.
+ *
+ * This interface defines the structure and required properties for
+ * configuring the ProConnect integration. It includes the connection
+ * URL, client credentials, and a toggle to enable or disable the
+ * integration.
+ *
+ * Properties:
+ * - url: The endpoint URL for ProConnect.
+ * - clientId: Unique identifier for the client accessing ProConnect.
+ * - clientSecret: Secret key associated with the client ID for authentication.
+ * - enabled: Indicates whether the ProConnect integration is active.
+ */
 export interface ProConnectConfigInterface {
     url: string;
     clientId: string;
