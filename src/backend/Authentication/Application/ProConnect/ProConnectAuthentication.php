@@ -37,10 +37,13 @@ class ProConnectAuthentication
 
     /**
      * @param string $authorizationCode
+     * @param string $nonce
      * @return UserInterface|null
+     * @throws NoMatchingUserFoundProblem
+     * @throws NoUniqueUserMailProblem
      * @throws ProConnectConfigNotFoundProblem
+     * @throws ProConnectInvalidTokenProblem
      * @throws ProConnectIsDisabledProblem
-     * @throws Exception
      */
     public function execute(string $authorizationCode, string $nonce): ?UserInterface
     {
@@ -58,12 +61,10 @@ class ProConnectAuthentication
             $user = $this->userRepository->getUserLinkedWithProConnect($userInfos);
             if ($user instanceof UserInterface) {
                 return $user;
-            } else {
-                if (str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
-                    throw new NoMatchingUserFoundProblem();
-                } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
-                    throw new NoUniqueUserMailProblem();
-                }
+            } elseif (str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
+                throw new NoMatchingUserFoundProblem();
+            } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
+                throw new NoUniqueUserMailProblem();
             }
         } else {
             throw new ProConnectInvalidTokenProblem();

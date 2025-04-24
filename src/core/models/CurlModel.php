@@ -78,7 +78,7 @@ class CurlModel
             $body = strstr($rawResponse, '<?xml'); // put the header ahead
             if (empty($body)) {
                 $body = explode(PHP_EOL, $rawResponse);
-                // we remove the 4 starting item of the array (header)
+                // we remove the 4 starting items of the array (header)
                 for ($i = 0; $i < 5; $i++) {
                     array_shift($body);
                 }
@@ -226,7 +226,7 @@ class CurlModel
         if ($args['isXml']) {
             $formatedResponse = @simplexml_load_string($response);
 
-            // If we cannot parse the response as a xml, we try to parse it as a json
+            // If we cannot parse the response as an XML, we try to parse it as a JSON
             if ($formatedResponse === false) {
                 $formatedResponse = json_decode($response, true);
             }

@@ -15,8 +15,6 @@
 namespace MaarchCourrier\Authentication\Infrastructure\ProConnect;
 
 use Exception;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use MaarchCourrier\Authentication\Domain\ProConnect\Port\ProConnectApiServiceInterface;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotGenerateTokenProblem;
 use MaarchCourrier\Authentication\Domain\ProConnect\Problem\ProConnectCouldNotRetrieveUserInfosProblem;
@@ -24,7 +22,6 @@ use Psr\Log\LoggerInterface;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\CurlModel;
-use stdClass;
 
 class ProConnectApiService implements ProConnectApiServiceInterface
 {
@@ -43,6 +40,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     /**
      * @param array $proConnectConfig
      * @param string $authenticationCode
+     * @param string $nonce
      * @return void
      * @throws Exception
      */
@@ -102,7 +100,7 @@ class ProConnectApiService implements ProConnectApiServiceInterface
     {
         [$header64, $payload64, $signature64] = explode('.', $this->idToken);
         $headerJson = base64_decode(strtr($header64, '-_', '+/')); // décodage Base64-URL
-        $header     = json_decode($headerJson, true);
+        $header = json_decode($headerJson, true);
         $algo = $header['alg'] ?? 'inconnu';
 
         if ($algo === 'RS256') {

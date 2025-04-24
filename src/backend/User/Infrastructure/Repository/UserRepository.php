@@ -204,7 +204,7 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * @param  array  $proConnect
+     * @param array $proConnect
      * @return UserInterface|array
      * @throws Exception
      */
