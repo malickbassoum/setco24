@@ -115,7 +115,7 @@ export class LoginComponent implements OnInit, OnDestroy {
                 this.localStorage.resetLocal();
                 this.authService.saveTokens(data.headers.get('Token'), data.headers.get('Refresh-Token'));
                 if (this.sessionStorage.get('maarch_proconnect_code') && this.isProConnectEnabled()) {
-                    this.localStorage.save('proconnect-idToken', data.headers.get('proconnect-idToken'));
+                    this.localStorage.save('Proconnect-idToken', data.headers.get('Proconnect-idToken'));
                 }
                 await lastValueFrom(this.authService.getCurrentUserInfo());
                 await this.signatureBookService.getInternalSignatureBookConfig();

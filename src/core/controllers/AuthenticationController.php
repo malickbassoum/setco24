@@ -513,7 +513,7 @@ class AuthenticationController
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
         if ($proConnectAuthentication) {
-            $response = $response->withHeader('proconnect-idToken', $proConnectIdToken);
+            $response = $response->withHeader('Proconnect-idToken', $proConnectIdToken);
         }
 
         HistoryController::add([
