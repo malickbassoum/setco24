@@ -50,7 +50,7 @@ class ProConnectAuthentication
      * @throws ProConnectInvalidTokenProblem
      * @throws ProConnectIsDisabledProblem
      */
-    public function execute(string $authorizationCode, string $nonce): ?UserInterface
+    public function execute(?string $authorizationCode, ?string $nonce): ?UserInterface
     {
         if (empty($authorizationCode)) {
             throw new AuthorizationCodeIsEmptyProblem();
@@ -75,9 +75,9 @@ class ProConnectAuthentication
             if ($user instanceof UserInterface) {
                 $this->idToken = $this->proConnectApiService->getIdToken();
                 return $user;
-            } elseif (str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
+            } elseif (!empty($user['error']) && str_contains($user['error'], _NO_MATCHING_USER_FOUND)) {
                 throw new NoMatchingUserFoundProblem();
-            } elseif (str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
+            } elseif (!empty($user['error']) && str_contains($user['error'], _NO_UNIQUE_USER_MAIL)) {
                 throw new NoUniqueUserMailProblem();
             } elseif (str_contains($user['info'], _NEED_LINK_USER)) {
                 $this->userRepository->linkUserWithProConnect($user['user'], $userInfos);

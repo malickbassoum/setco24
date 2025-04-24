@@ -37,6 +37,10 @@ class UserRepositoryMock implements UserRepositoryInterface
         'group_desc'  => 'Groupe de test',
         'external_id' => '{}'
     ];
+    public bool $userLinkProConnectWithSub = false;
+    public bool $userLinkProConnectWithEmail = false;
+    public bool $multiUsersWithSameEmail = false;
+
     public ?UserInterface $user;
     public UserMode $userMode = UserMode::STANDARD;
 
@@ -174,12 +178,34 @@ class UserRepositoryMock implements UserRepositoryInterface
 
     public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array
     {
-        return [];
+        if ($this->userLinkProConnectWithSub || $this->userLinkProConnectWithEmail) {
+            $this->userArray = [
+                'id'          => 1,
+                'user_id'     => 'logintest',
+                'firstName'   => 'first',
+                'lastName'    => 'last',
+                'mail'        => 'test@fia1.fr',
+                'phone'       => '0712345678',
+                'external_id' => '[]',
+                'mode'        => $this->userMode->value
+            ];
+
+            $this->user = User::createFromArray($this->userArray);
+        }
+
+        if($this->multiUsersWithSameEmail) {
+            return ['error' => _NO_UNIQUE_USER_MAIL];
+        } elseif (empty($this->user)) {
+            return ['error' => _NO_MATCHING_USER_FOUND];
+        } elseif($this->userLinkProConnectWithSub) {
+            return $this->user;
+        } else {
+            return ['user' => $this->user, 'info' => _NEED_LINK_USER];
+        }
     }
 
     public function linkUserWithProConnect(UserInterface $user, array $userInfos): void
     {
         $this->userUpdated = true;
     }
-
 }
