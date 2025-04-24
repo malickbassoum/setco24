@@ -241,4 +241,45 @@ class ProConnectAuthenticationTest extends TestCase
         $this->assertSame($this->userRepositoryMock->user->getMail(), $user->getMail());
         $this->assertSame($this->userRepositoryMock->user->getLogin(), $user->getLogin());
     }
+
+    /**
+     * @return void
+     * @throws AuthorizationCodeIsEmptyProblem
+     * @throws NoMatchingUserFoundProblem
+     * @throws NoUniqueUserMailProblem
+     * @throws NonceParameterIsEmptyProblem
+     * @throws ProConnectConfigNotFoundProblem
+     * @throws ProConnectInvalidTokenProblem
+     * @throws ProConnectIsDisabledProblem
+     */
+    public function testCannotExecuteIfProConnectConfigurationNotFound(): void
+    {
+        $this->configurationRepositoryMock->doesExist = false;
+
+        $this->expectException(ProConnectConfigNotFoundProblem::class);
+        $this->proConnectAuthentication->execute($this->authorizationCode, $this->nonce);
+    }
+
+    /**
+     * @return void
+     * @throws AuthorizationCodeIsEmptyProblem
+     * @throws NoMatchingUserFoundProblem
+     * @throws NoUniqueUserMailProblem
+     * @throws NonceParameterIsEmptyProblem
+     * @throws ProConnectConfigNotFoundProblem
+     * @throws ProConnectInvalidTokenProblem
+     * @throws ProConnectIsDisabledProblem
+     */
+    public function testCannotExecuteIfProConnectIsNotEnabled(): void
+    {
+        $this->configurationRepositoryMock->configurationValue = [
+            'enabled'      => false,
+            'url'          => 'fca.integ01.dev-agentconnect.fr',
+            'clientId'     => 'testClientId',
+            'clientSecret' => 'testClientSecret'
+        ];
+
+        $this->expectException(ProConnectIsDisabledProblem::class);
+        $this->proConnectAuthentication->execute($this->authorizationCode, $this->nonce);
+    }
 }
