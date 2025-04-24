@@ -659,5 +659,5 @@ ProConnect";
 const _NO_MATCHING_USER_FOUND = "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier";
 const _NO_UNIQUE_USER_MAIL = "Plusieurs utilisateurs MaarchCourrier utilisent cet email. 
 Adressez vous à votre administrateur";
-const _AUTHORIZATION_CODE_IS_EMPTY = "Le code d'authorisation ProConnect est vide";
+const _AUTHORIZATION_CODE_IS_EMPTY = "Le code d'autorisation ProConnect est vide";
 const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";

@@ -2977,6 +2977,6 @@
     "proConnectCouldNotRetrieveUserInfos": "Erreur lors de la récupération des données utilisateurs dans ProConnect",
     "noMatchingUserFound": "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier",
     "noUniqueUserMail": "Plusieurs utilisateurs MaarchCourrier utilisent cet email. Adressez vous à votre administrateur",
-    "authorizationCodeIsEmpty": "Le code d'authorisation ProConnect est vide",
+    "authorizationCodeIsEmpty": "Le code d'autorisation ProConnect est vide",
     "nonceIsEmpty": "Le paramètre nonce est vide"
 }
