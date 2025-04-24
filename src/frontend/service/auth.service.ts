@@ -126,6 +126,7 @@ export class AuthService {
     clearTokens() {
         this.localStorage.remove('MaarchCourrierToken');
         this.localStorage.remove('MaarchCourrierRefreshToken');
+        this.localStorage.remove('Proconnect-idToken');
     }
 
     refreshToken() {
