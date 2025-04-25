@@ -16,6 +16,7 @@ import { LocalStorageService } from '@service/local-storage.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 import { PluginManagerService } from "@service/plugin-manager.service";
 import { SessionStorageService } from "@service/session-storage.service";
+import { ProConnectService } from "@service/proconnect.service";
 
 @Component({
     templateUrl: 'login.component.html',
@@ -41,6 +42,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         public authService: AuthService,
         public dialog: MatDialog,
         private http: HttpClient,
+        public proConnectService: ProConnectService,
         private headerService: HeaderService,
         private localStorage: LocalStorageService,
         private functionsService: FunctionsService,
@@ -48,7 +50,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         private timeLimit: TimeLimitPipe,
         private signatureBookService: SignatureBookService,
         private pluginManagerService: PluginManagerService,
-        private sessionStorage: SessionStorageService
+        private sessionStorage: SessionStorageService,
     ) {
         this.loginForm = new UntypedFormGroup({
             login: new FormControl(null, Validators.required),
@@ -61,7 +63,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.environment = environment;
 
-        this.authService.getProConnectConfig();
+        this.proConnectService.getProConnectConfig();
 
         this.initConnection();
 
@@ -69,7 +71,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.sessionStorage.removeProConnectSessions();
+        this.proConnectService.removeProConnectSessions();
     }
 
     onSubmit(ssoToken = null, standardAuth: boolean = true): void {
@@ -136,7 +138,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             finalize(() => {
                 if (this.isProConnectEnabled()) {
                     window.history.replaceState({}, document.title, window.location.pathname);
-                    this.authService.isProConnectInitialized = true;
+                    this.proConnectService.isProConnectInitialized = true;
                 }
             }),
             catchError((err: any) => {
@@ -204,10 +206,10 @@ export class LoginComponent implements OnInit, OnDestroy {
             const regexCodeProconnect: RegExp = /code=[.]*/g;
             const regexStateProconnect: RegExp = /state=[.]*/g;
 
-            if (!this.authService.isProConnectInitialized && window.location.search.match(regexErrorProconnect) === null && window.location.search.match(regexCodeProconnect) === null) {
+            if (!this.proConnectService.isProConnectInitialized && window.location.search.match(regexErrorProconnect) === null && window.location.search.match(regexCodeProconnect) === null) {
                 this.redirectToProConnect(true);
             } else if (window.location.search.match(regexErrorProconnect) !== null) {
-                this.authService.isProConnectInitialized = true;
+                this.proConnectService.isProConnectInitialized = true;
                 window.history.replaceState({}, document.title, window.location.pathname);
                 this.loadingAuthWithProConnect = false;
                 this.notify.error(this.translate.instant('lang.proConnectSessionExpired'));
@@ -235,7 +237,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     isProConnectEnabled(): boolean {
-        return this.authService.proConnectConfig.enabled && this.authService.authMode === 'standard';
+        return this.proConnectService.proConnectConfig.enabled && this.authService.authMode === 'standard';
     }
 
     isStandardAuthMode(): boolean {
@@ -261,8 +263,8 @@ export class LoginComponent implements OnInit, OnDestroy {
      * @return {void} Nothing is returned as this method performs a redirection.
      */
     redirectToProConnect(isSingleSignOn: boolean = false): void {
-        const state: string = this.generateRandomBase64String(32);
-        const nonce: string = this.generateRandomBase64String(32);
+        const state: string = this.functionsService.generateRandomBase64String(32);
+        const nonce: string = this.functionsService.generateRandomBase64String(32);
 
         if (!this.functionsService.empty(this.sessionStorage.get('maarch_proconnect_state'))) {
             this.sessionStorage.remove('maarch_proconnect_state');
@@ -275,14 +277,14 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.sessionStorage.save('maarch_proconnect_state', state);
         this.sessionStorage.save('maarch_proconnect_nonce', nonce);
 
-        const baseUrl: string = `${this.authService.proConnectConfig.url}/api/v2/authorize`;
+        const baseUrl: string = `${this.proConnectService.proConnectConfig.url}/api/v2/authorize`;
         const params: URLSearchParams = new URLSearchParams();
 
         params.append('nonce', nonce);
         params.append('state', state);
-        params.append('redirect_uri', encodeURI(this.authService.proConnectConfig.redirect_uri));
-        params.append('scope', this.authService.proConnectConfig.scope);
-        params.append('client_id', this.authService.proConnectConfig.clientId);
+        params.append('redirect_uri', encodeURI(this.proConnectService.proConnectConfig.redirect_uri));
+        params.append('scope', this.proConnectService.proConnectConfig.scope);
+        params.append('client_id', this.proConnectService.proConnectConfig.clientId);
         params.append('response_type', 'code');
 
         if (isSingleSignOn) {
@@ -298,20 +300,5 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
 
         return this.translate.instant('lang.loadingAuthWithProConnect');
-    }
-
-    /**
-     * Generates a random Base64 URL-safe string of the specified length.
-     *
-     * @param {number} length - The length of the random string to be generated.
-     * @return {string} A random Base64 URL-safe encoded string.
-     */
-    private generateRandomBase64String(length: number): string {
-        const array: Uint8Array = new Uint8Array(length);
-        crypto.getRandomValues(array);
-        return btoa(String.fromCharCode(...array))
-            .replace(/\+/g, '-')
-            .replace(/\//g, '_')
-            .replace(/=/g, '');
     }
 }

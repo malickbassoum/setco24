@@ -17,6 +17,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { AlertComponent } from '@plugins/modal/alert.component';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { ProConnectInterface } from "@models/connection.model";
+import { ProConnectService } from "@service/proconnect.service";
 
 
 @Component({
@@ -54,7 +55,8 @@ export class CoreDialogComponent implements OnInit {
         private authService: AuthService,
         private translate: TranslateService,
         private signatureBookService: SignatureBookService,
-        private pluginManagerService: PluginManagerService
+        private pluginManagerService: PluginManagerService,
+        private proConnectService: ProConnectService,
     ) {
         this.initializeIcons();
     }
@@ -173,7 +175,7 @@ export class CoreDialogComponent implements OnInit {
                         this.authService.authUri = data.authUri;
                         this.authService.maarchUrl = data.maarchUrl;
                         this.authService.idleTime = data.idleTime;
-                        this.authService.proConnectConfig = (data.proconnect as ProConnectInterface) ?? this.authService.proConnectConfig;
+                        this.proConnectService.proConnectConfig = (data.proconnect as ProConnectInterface) ?? this.proConnectService.proConnectConfig;
 
                         if (this.authService.authMode === 'keycloak') {
                             const keycloakState = this.localStorage.get('keycloakState');

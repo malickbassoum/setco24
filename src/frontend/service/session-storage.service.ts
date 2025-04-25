@@ -42,9 +42,5 @@ export class SessionStorageService {
         }
     }
 
-    removeProConnectSessions(): void {
-        this.remove('maarch_proconnect_state');
-        this.remove('maarch_proconnect_nonce');
-        this.remove('maarch_proconnect_code');
-    }
+
 }

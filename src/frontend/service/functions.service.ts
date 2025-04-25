@@ -314,7 +314,7 @@ export class FunctionsService {
      * @param {string} url - The URL to format.
      * @return {string} The formatted URL with "https://" protocol or an empty string if the input is invalid.
      */
-    formatProConnectUrl(url: string): string {
+    formatUrlWithHttpsProtocol(url: string): string {
         const trimmedUrl = url.trim();
         if (!trimmedUrl) {
             return '';
@@ -327,5 +327,20 @@ export class FunctionsService {
 
         const urlWithoutHttp: string = trimmedUrl.replace(/^http:\/\//i, '');
         return `${httpsProtocol}${urlWithoutHttp}`;
+    }
+
+    /**
+     * Generates a random Base64 URL-safe string of the specified length.
+     *
+     * @param {number} length - The length of the random string to be generated.
+     * @return {string} A random Base64 URL-safe encoded string.
+     */
+    generateRandomBase64String(length: number): string {
+        const array: Uint8Array = new Uint8Array(length);
+        crypto.getRandomValues(array);
+        return btoa(String.fromCharCode(...array))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=/g, '');
     }
 }

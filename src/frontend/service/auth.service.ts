@@ -13,8 +13,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
-import { ProConnectInterface } from "@models/connection.model";
-import { SessionStorageService } from "@service/session-storage.service";
+import { ProConnectService } from "@service/proconnect.service";
 
 @Injectable({
     providedIn: 'root',
@@ -33,15 +32,6 @@ export class AuthService {
     externalSignatoryBook: any = null;
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
-    proConnectConfig: ProConnectInterface = {
-        url: '',
-        redirect_uri: '',
-        scope: '',
-        clientId: '',
-        enabled: false
-    };
-
-    isProConnectInitialized: boolean = false;
 
     public userActivitySubscription: Subscription;
     public inactivitySubscription: Subscription;
@@ -61,7 +51,7 @@ export class AuthService {
         private localStorage: LocalStorageService,
         private privilegeService: PrivilegeService,
         private functionsService: FunctionsService,
-        private sessionsStorage: SessionStorageService
+        private proConnectService: ProConnectService,
     ) {
     }
 
@@ -317,26 +307,12 @@ export class AuthService {
             .subscribe();
     }
 
-    getProConnectConfig(): void {
-        this.http.get('../rest/authenticationInformations').pipe(
-            map((data: { proconnect: ProConnectInterface }) => data.proconnect),
-            tap((proConnect: ProConnectInterface) => {
-                if (!this.functionsService.empty(proConnect)) {
-                    this.proConnectConfig = proConnect;
-                }
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                return of(false);
-            })
-        ).subscribe();
-    }
 
     logoutUser(): void {
-        if (this.proConnectConfig.enabled) {
-            this.isProConnectInitialized = true;
+        if (this.proConnectService.proConnectConfig.enabled) {
+            this.proConnectService.isProConnectInitialized = true;
         }
-        this.sessionsStorage.removeProConnectSessions();
+        this.proConnectService.removeProConnectSessions();
         this.logout(true, false, true);
     }
 

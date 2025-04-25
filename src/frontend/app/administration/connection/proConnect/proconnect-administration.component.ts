@@ -8,7 +8,7 @@ import { HeaderService } from '@service/header.service';
 import { TranslateService } from '@ngx-translate/core';
 import { NgForm } from '@angular/forms';
 import { AdministrationService } from '@appRoot/administration/administration.service';
-import { AuthService } from "@service/auth.service";
+import { ProConnectService } from "@service/proconnect.service";
 
 @Component({
     selector: 'app-proconnect-administration',
@@ -41,7 +41,7 @@ export class ProConnectAdministrationComponent implements OnInit {
         public translate: TranslateService,
         public appService: AppService,
         public adminService: AdministrationService,
-        public authService: AuthService,
+        public proConnectService: ProConnectService,
         private httpClient: HttpClient,
         private notifications: NotificationService,
         private headerService: HeaderService,
@@ -99,9 +99,9 @@ export class ProConnectAdministrationComponent implements OnInit {
             tap(() => {
                 this.notifications.success(this.translate.instant('lang.modificationSaved'));
                 this.proConnectConfigClone = JSON.parse((JSON.stringify(this.proConnectConfig)));
-                this.authService.proConnectConfig.enabled = this.proConnectConfig.enabled;
-                this.authService.proConnectConfig.clientId = this.proConnectConfig.clientId;
-                this.authService.proConnectConfig.url = this.functions.formatProConnectUrl(this.proConnectConfig.url);
+                this.proConnectService.proConnectConfig.enabled = this.proConnectConfig.enabled;
+                this.proConnectService.proConnectConfig.clientId = this.proConnectConfig.clientId;
+                this.proConnectService.proConnectConfig.url = this.functions.formatUrlWithHttpsProtocol(this.proConnectConfig.url);
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
