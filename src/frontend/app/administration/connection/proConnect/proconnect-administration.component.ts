@@ -101,7 +101,7 @@ export class ProConnectAdministrationComponent implements OnInit {
                 this.proConnectConfigClone = JSON.parse((JSON.stringify(this.proConnectConfig)));
                 this.authService.proConnectConfig.enabled = this.proConnectConfig.enabled;
                 this.authService.proConnectConfig.clientId = this.proConnectConfig.clientId;
-                this.authService.proConnectConfig.url = this.proConnectConfig.url;
+                this.authService.proConnectConfig.url = this.functions.formatProConnectUrl(this.proConnectConfig.url);
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
