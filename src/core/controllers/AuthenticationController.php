@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -21,8 +21,10 @@ use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
+use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -182,9 +184,18 @@ class AuthenticationController
         if (!empty($proconnectInformations['value'])) {
             $proconnectConfiguration = json_decode($proconnectInformations['value'], true);
             if ($proconnectConfiguration['enabled']) {
+                $urlProconnect = $proconnectConfiguration['url'];
+                $parsedUrl = parse_url($urlProconnect);
                 $return['proconnect'] = [
-                    'enabled' => $proconnectConfiguration['enabled'],
-                    'url'     => $proconnectConfiguration['url']
+                    'enabled'      => $proconnectConfiguration['enabled'],
+                    'url'          => isset($parsedUrl['scheme']) ?
+                        $proconnectConfiguration['url'] :
+                        'https://' . $proconnectConfiguration['url'],
+                    'scope'        => 'openid given_name usual_name email',
+                    'clientId'     => PasswordController::decrypt([
+                        'encryptedData' => $proconnectConfiguration['clientId']
+                    ]),
+                    'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/index.html"
                 ];
             }
         }
@@ -356,14 +367,19 @@ class AuthenticationController
      * @param Request $request
      * @param Response $response
      * @return Response
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     public function authenticate(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
 
+        $proConnectAuthentication = false;
+        if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
+            $proConnectAuthentication = true;
+        }
+
         $loggingMethod = CoreConfigModel::getLoggingMethod();
-        if (in_array($loggingMethod['id'], ['standard', 'ldap'])) {
+        if (in_array($loggingMethod['id'], ['standard', 'ldap']) && !$proConnectAuthentication) {
             if (
                 !Validator::stringType()->notEmpty()->validate($body['login'] ?? null)
                 || !Validator::stringType()->notEmpty()->validate($body['password'])
@@ -372,7 +388,7 @@ class AuthenticationController
             }
         }
 
-        if ($loggingMethod['id'] == 'standard') {
+        if ($loggingMethod['id'] == 'standard' && !$proConnectAuthentication) {
             $login = strtolower($body['login']);
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
@@ -444,6 +460,20 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+        } elseif ($proConnectAuthentication) {
+            $authorizationCode = $body['code'];
+            $nonce = $body['nonce'];
+
+            $proConnectAuthenticationAction = ProConnectAuthenticationFactory::create();
+
+            $user = $proConnectAuthenticationAction->execute($authorizationCode, $nonce);
+            if (!empty($user)) {
+                $login = $user->getLogin();
+                if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
+                    return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
+                }
+                $proConnectIdToken = $proConnectAuthenticationAction->getIdToken();
+            }
         } else {
             return $response->withStatus(403)->withJson(['errors' => 'Logging method unauthorized']);
         }
@@ -486,6 +516,9 @@ class AuthenticationController
 
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
+        if ($proConnectAuthentication) {
+            $response = $response->withHeader('Proconnect-idToken', $proConnectIdToken);
+        }
 
         HistoryController::add([
             'tableName' => 'users',
@@ -780,7 +813,7 @@ class AuthenticationController
     /**
      * @param array $args
      * @return array|string[]
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     private static function keycloakConnection(array $args): array
     {

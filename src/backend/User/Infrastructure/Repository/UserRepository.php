@@ -202,4 +202,49 @@ class UserRepository implements UserRepositoryInterface
         $user = UserModel::getByLogin(['select' => ['*'], 'login' => 'superadmin']);
         return User::createFromArray($user);
     }
+
+    /**
+     * @param array $proConnect
+     * @return UserInterface|array
+     * @throws Exception
+     */
+    public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array
+    {
+        $usersDB = UserModel::get([
+            'select' => ['*'],
+            'where'  => ["external_id->>'proConnect' = ?"],
+            'data'   => [$proConnect['sub']]
+        ]);
+
+        if (count($usersDB) == 1) {
+            $usersDB[0]['login'] = $usersDB[0]['user_id'];
+            return User::createFromArray($usersDB[0]);
+        } else {
+            $usersDB = UserModel::get([
+                'select' => ['*'],
+                'where'  => ["mail = ?", "external_id->>'proConnect' IS NULL"],
+                'data'   => [$proConnect['email']]
+            ]);
+            if (count($usersDB) == 1) {
+                $usersDB[0]['login'] = $usersDB[0]['user_id'];
+                return ['user' => User::createFromArray($usersDB[0]), 'info' => _NEED_LINK_USER];
+            } elseif (count($usersDB) > 1) {
+                return ['error' => _NO_UNIQUE_USER_MAIL];
+            } else {
+                return ['error' => _NO_MATCHING_USER_FOUND];
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function linkUserWithProConnect(UserInterface $user, array $userInfos): void
+    {
+        $currentExternalId = $user->getExternalId() ?? [];
+
+        $currentExternalId['proConnect'] = $userInfos['sub'];
+
+        $this->updateUser($user, ['external_id' => json_encode($currentExternalId)]);
+    }
 }

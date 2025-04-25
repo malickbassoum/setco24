@@ -13,6 +13,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
+import { ProConnectService } from "@service/proconnect.service";
 
 @Injectable({
     providedIn: 'root',
@@ -31,7 +32,6 @@ export class AuthService {
     externalSignatoryBook: any = null;
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
-    proConnectConfig: { url: string, enabled: boolean } = { url: '', enabled: false };
 
     public userActivitySubscription: Subscription;
     public inactivitySubscription: Subscription;
@@ -42,16 +42,18 @@ export class AuthService {
 
     constructor(
         public http: HttpClient,
+        public dialog: MatDialog,
+        public translate: TranslateService,
+        public adminService: AdministrationService,
         private router: Router,
         private headerService: HeaderService,
         private notify: NotificationService,
         private localStorage: LocalStorageService,
         private privilegeService: PrivilegeService,
         private functionsService: FunctionsService,
-        public dialog: MatDialog,
-        public translate: TranslateService,
-        public adminService: AdministrationService
-    ) {}
+        private proConnectService: ProConnectService,
+    ) {
+    }
 
     catchEvent(): Observable<any> {
         return this.eventAction.asObservable();
@@ -116,6 +118,7 @@ export class AuthService {
     clearTokens() {
         this.localStorage.remove('MaarchCourrierToken');
         this.localStorage.remove('MaarchCourrierRefreshToken');
+        this.localStorage.remove('Proconnect-idToken');
     }
 
     refreshToken() {
@@ -303,4 +306,14 @@ export class AuthService {
             .pipe(switchMap(() => this.logout()))
             .subscribe();
     }
+
+
+    logoutUser(): void {
+        if (this.proConnectService.proConnectConfig.enabled) {
+            this.proConnectService.isProConnectInitialized = true;
+        }
+        this.proConnectService.removeProConnectSessions();
+        this.logout(true, false, true);
+    }
+
 }
