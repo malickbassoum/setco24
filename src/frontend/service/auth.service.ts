@@ -314,4 +314,19 @@ export class AuthService {
             .pipe(switchMap(() => this.logout()))
             .subscribe();
     }
+
+    getProConnectConfig(): void {
+        this.http.get('../rest/authenticationInformations').pipe(
+            map((data: { proconnect: ProConnectInterface }) => data.proconnect),
+            tap((proConnect: ProConnectInterface) => {
+                if (!this.functionsService.empty(proConnect)) {
+                    this.proConnectConfig = proConnect;
+                }
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
 }

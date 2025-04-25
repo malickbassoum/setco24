@@ -61,6 +61,8 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.environment = environment;
 
+        this.authService.getProConnectConfig();
+
         this.initConnection();
 
         this.loading = false;
