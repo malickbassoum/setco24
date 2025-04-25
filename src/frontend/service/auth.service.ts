@@ -14,6 +14,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
 import { ProConnectInterface } from "@models/connection.model";
+import { SessionStorageService } from "@service/session-storage.service";
 
 @Injectable({
     providedIn: 'root',
@@ -51,15 +52,16 @@ export class AuthService {
 
     constructor(
         public http: HttpClient,
+        public dialog: MatDialog,
+        public translate: TranslateService,
+        public adminService: AdministrationService,
         private router: Router,
         private headerService: HeaderService,
         private notify: NotificationService,
         private localStorage: LocalStorageService,
         private privilegeService: PrivilegeService,
         private functionsService: FunctionsService,
-        public dialog: MatDialog,
-        public translate: TranslateService,
-        public adminService: AdministrationService
+        private sessionsStorage: SessionStorageService
     ) {
     }
 
@@ -329,4 +331,13 @@ export class AuthService {
             })
         ).subscribe();
     }
+
+    logoutUser(): void {
+        if (this.proConnectConfig.enabled) {
+            this.isProConnectInitialized = true;
+        }
+        this.sessionsStorage.removeProConnectSessions();
+        this.logout(true, false, true);
+    }
+
 }

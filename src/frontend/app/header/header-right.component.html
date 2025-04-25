@@ -85,7 +85,7 @@
                 </a>
             </div>
             <div *ngIf="showLogout()" style="text-align:right;flex:2;">
-                <a (click)="logout()" style="cursor:pointer; color: white;padding-right: 10px;">
+                <a (click)="authService.logoutUser()" style="cursor:pointer; color: white;padding-right: 10px;">
                     <span class="badge action-header-profile">{{ 'lang.logout' | translate }}</span>
                 </a>
             </div>

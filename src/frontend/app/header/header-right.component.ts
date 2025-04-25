@@ -143,13 +143,4 @@ export class HeaderRightComponent implements OnInit {
     getTargetIcon(): string {
         return this.quickSearchTargets.find((item: any) => item.id === this.selectedQuickSearchTarget).icon;
     }
-
-    logout(): void {
-        if (this.authService.proConnectConfig.enabled) {
-            this.authService.isProConnectInitialized = true;
-        }
-        this.sessionStorage.removeProConnectSessions();
-        this.authService.logout(true, false, true);
-    }
-
 }
