@@ -6,8 +6,6 @@ import { HttpClient } from '@angular/common/http';
 import { HeaderService } from '@service/header.service';
 import { AuthService } from "@service/auth.service";
 import { TranslateService } from '@ngx-translate/core';
-import { lastValueFrom } from 'rxjs';
-
 
 @Component({
     selector: 'app-ragtime-bridge',
@@ -35,7 +33,7 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     async ngOnInit() {
         this.headerService.sideNavLeft?.close();
         window.addEventListener('message', this.handlePluginMessage.bind(this), false);
-        this.initPlugin();
+        await this.initPlugin();
     }
 
     ngOnDestroy() {
@@ -50,8 +48,8 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     }
 
     async initPlugin() {
-        const resId = this.ragtimeService.getResId();
-        const firstname = this.ragtimeService.getFirstname();
+        const resId: string = this.ragtimeService.getResId();
+        const firstname: string = this.ragtimeService.getFirstname();
 
         await this.pluginManagerService.fetchPlugins().then(() => {
             this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
@@ -67,5 +65,4 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
 
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-ragtime', this.myPlugin, extraData);
     }
-
 }
