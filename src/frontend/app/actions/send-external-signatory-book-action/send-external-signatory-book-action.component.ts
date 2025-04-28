@@ -18,6 +18,7 @@ import { AppService } from '@service/app.service';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { MatSidenav } from '@angular/material/sidenav';
 import { UserWorkflow } from '@models/user-workflow.model';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-external-signatory-book-action.component.html',
@@ -77,7 +78,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         public functions: FunctionsService,
         public authService: AuthService,
         public appService: AppService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private notify: NotificationService,
         private changeDetectorRef: ChangeDetectorRef,
         private sessionStorage: SessionStorageService

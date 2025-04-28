@@ -10,6 +10,7 @@ import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
 import { FunctionsService } from '@service/functions.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { mapVisaCircuitActionDataToSend } from '@appRoot/signatureBook/signature-book.utils';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'reject-visa-back-to-previous-action.component.html',
@@ -28,7 +29,7 @@ export class RejectVisaBackToPrevousActionComponent implements OnInit {
     noResourceToProcess: boolean = null;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<RejectVisaBackToPrevousActionComponent>,

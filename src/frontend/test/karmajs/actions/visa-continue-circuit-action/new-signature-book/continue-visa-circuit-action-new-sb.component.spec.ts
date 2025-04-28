@@ -157,12 +157,14 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
 
 function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
     component.data = {
+        ...component.data,
         userId: 19,
         groupId: 2,
         basketId: 16,
-        action: { id: 410, label: 'Valider et poursuivre le circuit de visa' },
+        action: { ...component.data.action, id: 410, label: 'Valider et poursuivre le circuit de visa' },
         resIds: [146],
         resource: {
+            ...component.data.resource,
             chrono: 'MAARCH/2023D/4',
             docsToSign: [
                 {
@@ -174,18 +176,24 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
                     "canDelete": false,
+                    "resourceUrn": `rest/attachment/56/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
                     "hasDigitalSignature": false,
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "stamps": [
                         {
-                            "encodedImage": "iVBORw0KGgoBBBNSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
+                            "base64Image": "iVBORw0KGgoBBBNSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
                             "width": 36,
                             "height": 9,
                             "positionX": 19.430252100840338,
                             "positionY": 38.192399049881224,
-                            "page": 2,
-                            "type": "PNG"
+                            "page": 2
                         }
                     ]
                 },
@@ -198,7 +206,14 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/57/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "canDelete": false,
                     "hasDigitalSignature": false,
                     "stamps": []
@@ -212,7 +227,14 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/59/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "canDelete": false,
                     "hasDigitalSignature": false,
                     "stamps": []
@@ -226,18 +248,24 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/58/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
+                    "canUpdate": false,
                     "canDelete": false,
                     "hasDigitalSignature": false,
                     "stamps": [
                         {
-                            "encodedImage": "iVBORw0KGgoAAAANSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
+                            "base64Image": "iVBORw0KGgoAAAANSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
                             "width": 56.470588235294116,
                             "height": 8.788598574821853,
                             "positionX": 19.430252100840338,
                             "positionY": 38.192399049881224,
-                            "page": 1,
-                            "type": "PNG"
+                            "page": 1
                         }
                     ]
                 }

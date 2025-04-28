@@ -1,3 +1,6 @@
+import { ResourceInformationInterface } from "@models/resource-information.model";
+import { AttachmentInterface } from "@models/attachment.model";
+
 export interface Action {
     id: number;
     label: string;
@@ -57,3 +60,23 @@ export class MessageAction implements MessageActionInterface {
 
     constructor() {}
 }
+
+export interface DatasActionSendInterface {
+    resIds: number[];
+    selectedRes?: number[];
+    resource: ResourceInformationInterface,
+    docsToSign?: AttachmentInterface[],
+    action: Action,
+    userId: number,
+    groupId: number,
+    basketId: number,
+    indexActionRoute: string,
+    processActionRoute: string,
+    additionalInfo: {
+        showToggle: boolean,
+        inLocalStorage: boolean,
+        canGoToNextRes: boolean
+    }
+}
+
+

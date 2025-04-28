@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'give-avis-parallel-action.component.html',
@@ -44,7 +45,7 @@ export class GiveAvisParallelActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<GiveAvisParallelActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         public headerService: HeaderService,
         private sessionStorage: SessionStorageService
@@ -79,8 +80,8 @@ export class GiveAvisParallelActionComponent implements OnInit {
                     this.opinionLimitDate = new Date(data.resourcesInformations.success[0].opinionLimitDate);
                     this.opinionLimitDate = this.functions.formatDateObjectToDateString(this.opinionLimitDate);
                 }
-                const userId: number = parseInt(this.data.userId, 10);
-                this.delegation.isDelegated = userId !== this.headerService.user.id ? true : false;
+                const userId: number = parseInt(this.data.userId.toString(), 10);
+                this.delegation.isDelegated = userId !== this.headerService.user.id;
                 if (this.delegation.isDelegated && !this.noResourceToProcess) {
                     this.delegation.userDelegated = data.resourcesInformations.success[0].delegatingUser;
                 }

@@ -8,6 +8,7 @@ import { tap, finalize, catchError } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { of } from 'rxjs';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 
 @Component({
@@ -34,7 +35,7 @@ export class SendMultigestActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<SendMultigestActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
@@ -52,8 +53,8 @@ export class SendMultigestActionComponent implements OnInit {
         this.resourcesErrors = [];
 
         return new Promise((resolve) => {
-            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkSendMultigest', { resources: this.data.resIds })
-                .subscribe((data: any) => {
+            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkSendMultigest', { resources: this.data.resIds }).pipe(
+                tap((data: any) => {
                     if (!this.functions.empty(data.fatalError)) {
                         this.notify.error(this.translate.instant('lang.' + data.reason));
                         this.dialogRef.close();
@@ -62,10 +63,13 @@ export class SendMultigestActionComponent implements OnInit {
                         this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
                     }
                     resolve(true);
-                }, (err: any) => {
+                }),
+                catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
                     this.dialogRef.close();
-                });
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 
