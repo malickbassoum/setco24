@@ -6,7 +6,7 @@ export interface StampInterface {
      */
     base64Image?: string,
 
-    base64Url: string
+    base64Url?: string
 
     /**
      * stamp width (percentage of page width)

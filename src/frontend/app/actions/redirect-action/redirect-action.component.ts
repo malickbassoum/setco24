@@ -11,6 +11,7 @@ import { FunctionsService } from '@service/functions.service';
 import { Observable, of } from 'rxjs';
 import { HeaderService } from '@service/header.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'redirect-action.component.html',
@@ -65,7 +66,7 @@ export class RedirectActionComponent implements OnInit {
         private notify: NotificationService,
         public dialogRef: MatDialogRef<RedirectActionComponent>,
         public headerService: HeaderService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private functionsService: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }

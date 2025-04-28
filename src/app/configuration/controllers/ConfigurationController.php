@@ -46,7 +46,7 @@ class ConfigurationController
      */
     public function getByPrivilege(Request $request, Response $response, array $args): Response
     {
-        if ($args['privilege'] == 'admin_sso') {
+        if ($args['privilege'] == 'admin_sso' || $args['privilege'] == 'admin_proconnect') {
             if (
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_connections', 'userId' => $GLOBALS['id']])
             ) {
@@ -63,7 +63,16 @@ class ConfigurationController
         }
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
-        if (!$configuration['value']) {
+        if (empty($configuration['value'])) {
+            if ($args['privilege'] == 'admin_proconnect') {
+                return $response->withJson([
+                    'configuration' => [
+                        'privilege'     => $args['privilege'],
+                        "value" => null
+                    ],
+                ]);
+            }
+
             return $response->withStatus(403)->withJson(
                 ['errors' => 'Service ' . $args['privilege'] . ' is unknown']
             );
@@ -87,6 +96,13 @@ class ConfigurationController
             } else {
                 $configuration['value']['passwordAlreadyExists'] = false;
             }
+        } elseif ($args['privilege'] == 'admin_proconnect') {
+            $configuration['value']['clientId'] = !empty(
+                $configuration['value']['clientId'] ?? null
+            ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+            $configuration['value']['clientSecret'] = !empty(
+                $configuration['value']['clientSecret'] ?? null
+            ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
         }
 
         return $response->withJson(['configuration' => $configuration]);
@@ -101,7 +117,7 @@ class ConfigurationController
      */
     public function update(Request $request, Response $response, array $args): Response
     {
-        if ($args['privilege'] == 'admin_sso') {
+        if ($args['privilege'] == 'admin_sso' || $args['privilege'] == 'admin_proconnect') {
             if (
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_connections', 'userId' => $GLOBALS['id']])
             ) {
@@ -124,6 +140,7 @@ class ConfigurationController
                     'admin_email_server',
                     'admin_search',
                     'admin_sso',
+                    'admin_proconnect',
                     'admin_document_editors',
                     'admin_parameters_watermark',
                     'admin_shippings',
@@ -419,6 +436,41 @@ class ConfigurationController
             }
 
             $data = ['listDisplay' => $data['listDisplay']];
+        } elseif ($args['privilege'] == 'admin_proconnect') {
+            if (!Validator::boolType()->validate($data['enabled'] ?? null)) {
+                return $response->withStatus(400)->withJson(
+                    ['errors' => "Body enabled is not set or not a boolean"]
+                );
+            }
+
+            if (
+                $data['enabled'] &&
+                (!Validator::stringType()->validate($data['url']) || empty($data['url']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body url is empty or not a string']);
+            }
+
+            if (
+                !empty($data['url']) &&
+                (!Validator::stringType()->validate($data['clientId']) || empty($data['clientId']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body clientId is empty or not a string']);
+            }
+
+            if (
+                !empty($data['url']) &&
+                (!Validator::stringType()->validate($data['clientSecret']) || empty($data['clientSecret']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body clientSecret is empty or not a string']);
+            }
+
+            $data['url'] = rtrim($data['url'], '/');
+            $data['clientId'] = !empty($data['clientId']) ?
+                PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]) :
+                "";
+            $data['clientSecret'] =  !empty($data['clientId']) ?
+                PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]) :
+                "";
         }
 
         $data = json_encode($data, JSON_UNESCAPED_SLASHES);

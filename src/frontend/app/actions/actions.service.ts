@@ -48,7 +48,12 @@ import { ResetRecordManagementComponent } from './reset-record-management-action
 import { CheckAcknowledgmentRecordManagementComponent } from './check-acknowledgment-record-management-action/check-acknowledgment-record-management.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SessionStorageService } from '@service/session-storage.service';
-import { Action, MessageAction, MessageActionInterface } from '@models/actions.model';
+import {
+    Action,
+    DatasActionSendInterface,
+    MessageAction,
+    MessageActionInterface
+} from '@models/actions.model';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { ContinueVisaCircuitActionNewSbComponent } from './visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
 import { MatDialogConfig } from '@angular/material/dialog';
@@ -359,7 +364,7 @@ export class ActionsService implements OnDestroy {
     }
 
     setDatasActionToSend() {
-        return {
+        const datas: DatasActionSendInterface = {
             resIds: this.currentResIds,
             resource: this.currentResourceInformations,
             action: this.currentAction,
@@ -369,7 +374,8 @@ export class ActionsService implements OnDestroy {
             indexActionRoute: this.indexActionRoute,
             processActionRoute: this.processActionRoute,
             additionalInfo: this.getDefaultAction()
-        };
+        }
+        return datas;
     }
 
     unlockResourceAfterActionModal(resIds: any) {

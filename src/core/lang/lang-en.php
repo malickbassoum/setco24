@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -631,3 +631,13 @@ const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = 'Could not add recipient from Mail
 const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Unable to add one or more options to a Maileva shipment";
 const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Unable to submit Maileva shipment";
 const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Unable to delete Maileva shipment";
+const _PROCONNECT_CONFIG_NOT_FOUND_ = 'ProConnect configuration does not exist';
+const _PROCONNECT_IS_DISABLED_ = 'ProConnect authentication is disabled';
+const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = 'Error on ProConnect authentication token generation';
+const _PROCONNECT_INVALID_TOKEN_ = 'Access token by ProConnect is invalid';
+const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = 'Could not retrieve user infos on ProConnect';
+const _NO_MATCHING_USER_FOUND = 'No matching users found between ProConnect and MaarchCourrier';
+const _NO_UNIQUE_USER_MAIL = 'No unique user with this email';
+const _AUTHORIZATION_CODE_IS_EMPTY = 'Authorization code parameter is empty';
+const _NONCE_IS_EMPTY = 'Nonce parameter is empty';
+const _NEED_LINK_USER = 'Need to link user with ProConnect sub info';

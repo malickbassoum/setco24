@@ -314,7 +314,8 @@ describe('SendShippingActionComponent', () => {
         it('should toggle integration and refresh shipping', fakeAsync(() => {
             component.data = {
                 ...mockDialogData,
-                resource: { integrations: { inShipping: false } }
+                ...component.data,
+                resource: { ...component.data.resource, integrations: { inShipping: false } }
             };
 
             spyOn(component.http, 'put').and.returnValue(of({ success: true }));

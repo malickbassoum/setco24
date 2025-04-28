@@ -14,7 +14,8 @@ export class FunctionsService {
         private headerService: HeaderService,
         private latinisePipe: LatinisePipe,
         private datePipe: DatePipe
-    ) {}
+    ) {
+    }
 
     empty(value: any): boolean {
         if (value === null || value === undefined) {
@@ -268,7 +269,7 @@ export class FunctionsService {
 
             // Set up the onload event handler for the image.
             img.onload = function () {
-            // Resolve the promise with the image dimensions, adjusting from pixels to points.
+                // Resolve the promise with the image dimensions, adjusting from pixels to points.
                 resolve({
                     height: (img.height / 96) * 72, // Convert from pixels (96 DPI) to points (72 points per inch).
                     width: (img.width / 96) * 72 // Convert from pixels (96 DPI) to points (72 points per inch).
@@ -291,7 +292,7 @@ export class FunctionsService {
      *
      * @param json - A JSON string to parse, or a pre-parsed object.
      * @returns The parsed object if the input is valid JSON, or `null` otherwise.
-    */
+     */
     safeParseJson(json: string | object): object | null {
         if (typeof json === 'object') {
             return json;
@@ -302,5 +303,44 @@ export class FunctionsService {
         } catch {
             return null;
         }
+    }
+
+    /**
+     * Formats a given URL by ensuring it uses the HTTPS protocol.
+     * If the URL starts with "http://", it will replace it with "https://".
+     * If the URL is already using "https://", it remains unchanged.
+     * Leading and trailing whitespace in the URL will be trimmed.
+     *
+     * @param {string} url - The URL to format.
+     * @return {string} The formatted URL with "https://" protocol or an empty string if the input is invalid.
+     */
+    formatUrlWithHttpsProtocol(url: string): string {
+        const trimmedUrl = url.trim();
+        if (!trimmedUrl) {
+            return '';
+        }
+
+        const httpsProtocol: string = 'https://';
+        if (trimmedUrl.startsWith(httpsProtocol)) {
+            return trimmedUrl;
+        }
+
+        const urlWithoutHttp: string = trimmedUrl.replace(/^http:\/\//i, '');
+        return `${httpsProtocol}${urlWithoutHttp}`;
+    }
+
+    /**
+     * Generates a random Base64 URL-safe string of the specified length.
+     *
+     * @param {number} length - The length of the random string to be generated.
+     * @return {string} A random Base64 URL-safe encoded string.
+     */
+    generateRandomBase64String(length: number): string {
+        const array: Uint8Array = new Uint8Array(length);
+        crypto.getRandomValues(array);
+        return btoa(String.fromCharCode(...array))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=/g, '');
     }
 }

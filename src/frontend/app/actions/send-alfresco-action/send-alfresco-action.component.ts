@@ -10,6 +10,7 @@ import { FunctionsService } from '@service/functions.service';
 import { MaarchTreeComponent } from '../../../plugins/tree/maarch-tree.component';
 import { of } from 'rxjs';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-alfresco-action.component.html',
@@ -43,7 +44,7 @@ export class SendAlfrescoActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<SendAlfrescoActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
@@ -54,8 +55,8 @@ export class SendAlfrescoActionComponent implements OnInit {
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
         await this.checkAlfresco();
+        await this.getRootFolders();
         this.loading = false;
-        this.getRootFolders();
 
         this.searchFolder.valueChanges
             .pipe(
