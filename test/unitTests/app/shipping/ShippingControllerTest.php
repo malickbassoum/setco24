@@ -511,15 +511,14 @@ class ShippingControllerTest extends CourrierTestCase
             'fee'               => 2,
             'recipientEntityId' => 13,
             'accountId'         => 'toto',
-            'recipients'        => json_encode([['Recipient', 'contact']]),
+            'recipients'        => json_encode([['', 'Maarch SARL', 'Contact Maarch']]),
             'actionId'          => 1,
-            'sendingId'        => $sendingId
+            'sendingId'         => $sendingId
         ]);
 
         $controller = new ShippingController();
         $request = $this->createRequest('GET');
 
-        // Test cas d'erreur - Document hors périmètre
         $response = $controller->getMailevaShippingInfoByResId(
             $request,
             new Response(),
@@ -529,12 +528,10 @@ class ShippingControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
 
-        // Test cas de succès
         $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
-        // Vérifier que le résultat contient bien les informations attendues
         $this->assertIsArray($responseBody);
         $this->assertNotEmpty($responseBody);
         $this->assertSame($sendingId, $responseBody[0]['sendingId']);
@@ -545,7 +542,6 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame('Maarch SARL', $responseBody[0]['recipients'][0]['company']);
         $this->assertSame('Contact Maarch', $responseBody[0]['recipients'][0]['contactLabel']);
 
-        // Nettoyer les données de test
         ResModel::delete([
             'where' => ['res_id in (?)'],
             'data'  => [[self::$resId]]
@@ -555,7 +551,6 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertIsArray($res);
         $this->assertEmpty($res);
 
-        // Restaurer l'utilisateur superadmin
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
