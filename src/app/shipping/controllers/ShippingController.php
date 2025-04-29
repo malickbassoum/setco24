@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -23,6 +23,7 @@ use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
 
 class ShippingController
@@ -97,6 +98,82 @@ class ShippingController
     }
 
     /**
+     * @throws Exception
+     */
+    public function getMailevaShippingInfoByResId(Request $request, Response $response, array $args): Response
+    {
+        if (
+            !Validator::intVal()->validate($args['resId']) ||
+            !ResController::hasRightByResId(['resId' => [$args['resId']], 'userId' => $GLOBALS['id']])
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
+        }
+
+        $attachments = DatabaseModel::select([
+            'select' => ['res_id'],
+            'table'  => ['res_attachments'],
+            'where'  => ['res_id_master = ?'],
+            'data'   => [$args['resId']]
+        ]);
+        $attachments = array_column($attachments, 'res_id');
+
+        $where = '(document_id = ? and document_type = ?)';
+        $data = [$args['resId'], 'resource'];
+
+        if (!empty($attachments)) {
+            $where .= ' or (document_id in (?) and document_type = ?)';
+            $data[] = $attachments;
+            $data[] = 'attachment';
+        }
+
+        $shippingsModel = DatabaseModel::select([
+            'select' => ['id', 'user_id', 'sending_id', 'recipients', 'creation_date'],
+            'table'  => ['shippings'],
+            'where'  => [$where],
+            'data'   => $data
+        ]);
+
+        $shippingsByIds = [];
+
+        foreach ($shippingsModel as $shipping) {
+            // If this sending_id already exists in our array, go to the next one
+            if (isset($shippingsByIds[$shipping['sending_id']])) {
+                continue;
+            }
+
+            $user = DatabaseModel::select([
+                'select' => ['firstname', 'lastname'],
+                'table'  => ['users'],
+                'where'  => ['id = ?'],
+                'data'   => [$shipping['user_id']]
+            ]);
+
+            $userLabel = '';
+            if (!empty($user[0])) {
+                $userLabel = $user[0]['firstname'] . ' ' . $user[0]['lastname'];
+            }
+
+            $recipients = json_decode($shipping['recipients'], true);
+            $contacts = [];
+
+            foreach ($recipients as $recipient) {
+                $contacts[] = ['company' => $recipient[1], 'contactLabel' => $recipient[2]];
+            }
+
+            $shippingsByIds[$shipping['sending_id']] = [
+                'sendingId'    => $shipping['sending_id'],
+                'userId'       => $shipping['user_id'],
+                'userLabel'    => $userLabel,
+                'creationDate' => $shipping['creation_date'],
+                'recipients'   => $contacts
+            ];
+        }
+
+        $result = array_values($shippingsByIds);
+        return $response->withJson($result);
+    }
+
+    /**
      * @param Request $request
      * @param Response $response
      * @param array $args
@@ -105,17 +182,17 @@ class ShippingController
      */
     public function getShippingAttachmentsList(Request $request, Response $response, array $args): Response
     {
-        if (!Validator::intVal()->validate($args['shippingId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Route shippingId is not an integer']);
+        if (empty($args['sendingId'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Route sendingId is empty']);
         }
 
         $shipping = ShippingModel::get([
             'select' => ['id', 'document_id', 'document_type', 'attachments'],
-            'where'  => ['id = ?'],
-            'data'   => [$args['shippingId']]
+            'where'  => ['sending_id = ?'],
+            'data'   => [$args['sendingId']]
         ]);
         if (empty($shipping[0])) {
-            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this id']);
+            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this sending id']);
         }
         $shipping = $shipping[0];
 
@@ -167,17 +244,17 @@ class ShippingController
      */
     public function getHistory(Request $request, Response $response, array $args): Response
     {
-        if (!Validator::intVal()->validate($args['shippingId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Route shippingId is not an integer']);
+        if (empty($args['sendingId'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Route sendingId is empty']);
         }
 
         $shipping = ShippingModel::get([
             'select' => ['id', 'document_id', 'document_type', 'history'],
-            'where'  => ['id = ?'],
-            'data'   => [$args['shippingId']]
+            'where'  => ['sending_id = ?'],
+            'data'   => [$args['sendingId']]
         ]);
         if (empty($shipping[0])) {
-            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this id']);
+            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this sending id']);
         }
         $shipping = $shipping[0];
         $shipping['history'] = json_decode($shipping['history'], true);
