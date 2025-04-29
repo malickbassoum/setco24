@@ -29,7 +29,12 @@ export class ShippingModalComponent implements OnInit {
     shippingHistory: ShippingHistoryInterface[] = [];
     statuses: ShippingStatusesInterface[] = [];
 
-    depositProof: ShippingAttachmentInterface = null;
+    depositProof: {
+        attachmentType: string,
+        resId: number,
+        title: string
+    } = null;
+
     creationDate: string = '';
     sendDate: string = '';
 

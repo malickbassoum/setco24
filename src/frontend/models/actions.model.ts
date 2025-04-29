@@ -63,6 +63,7 @@ export class MessageAction implements MessageActionInterface {
 }
 
 export interface DatasActionSendInterface {
+    title?: string;
     resIds: number[];
     selectedRes?: number[];
     resource: ResourceInformationInterface,

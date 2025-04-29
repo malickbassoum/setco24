@@ -332,6 +332,7 @@ describe('ShippingModalComponent', () => {
     it('should filter empty recipients', fakeAsync(() => {
         // Set up data with empty recipients
         component.data = {
+            ...component.data,
             shippingData: {
                 ...mockDialogData.shippingData,
                 recipients: [['Pierre BRUNEL', '5 allée des Ommiers 99000 MAARCH-LES-BAINS'], ['Hamza HRAMCHI', '11 Boulevard Sud-Est 99000 Nanterre']]

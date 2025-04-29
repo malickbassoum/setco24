@@ -16,7 +16,7 @@ export interface ShippingHistoryInterface {
 export interface ShippingAttachmentInterface {
     resId: number;
     title: string;
-    filesize: string;
+    filesize: number;
 }
 
 export interface ShippingStatusesInterface {
