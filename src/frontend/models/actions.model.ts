@@ -1,5 +1,6 @@
 import { ResourceInformationInterface } from "@models/resource-information.model";
 import { AttachmentInterface } from "@models/attachment.model";
+import { ShippingDataInterface } from "@models/shipping.model";
 
 export interface Action {
     id: number;
@@ -65,7 +66,6 @@ export interface DatasActionSendInterface {
     resIds: number[];
     selectedRes?: number[];
     resource: ResourceInformationInterface,
-    docsToSign?: AttachmentInterface[],
     action: Action,
     userId: number,
     groupId: number,
@@ -76,7 +76,9 @@ export interface DatasActionSendInterface {
         showToggle: boolean,
         inLocalStorage: boolean,
         canGoToNextRes: boolean
-    }
+    },
+    docsToSign?: AttachmentInterface[],
+    shippingData?: ShippingDataInterface,
 }
 
 

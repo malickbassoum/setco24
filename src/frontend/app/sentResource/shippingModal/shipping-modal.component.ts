@@ -12,6 +12,8 @@ import { HeaderService } from '@service/header.service';
 import { of } from 'rxjs';
 import { FullDatePipe } from '@plugins/fullDate.pipe';
 import { SortPipe } from '@plugins/sorting.pipe';
+import { ShippingAttachmentInterface, ShippingHistoryInterface, ShippingStatusesInterface } from "@models/shipping.model";
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'shipping-modal.component.html',
@@ -23,13 +25,13 @@ export class ShippingModalComponent implements OnInit {
 
     loading: boolean = true;
 
-    shippingAttachments: any [] = [];
-    shippingHistory: any[] = [];
-    status: any[] = [];
+    shippingAttachments: ShippingAttachmentInterface [] = [];
+    shippingHistory: ShippingHistoryInterface[] = [];
+    statuses: ShippingStatusesInterface[] = [];
 
-    depositProof: any = null;
-    creationDate: any;
-    sendDate: any;
+    depositProof: ShippingAttachmentInterface = null;
+    creationDate: string = '';
+    sendDate: string = '';
 
     constructor(
         public http: HttpClient,
@@ -40,7 +42,7 @@ export class ShippingModalComponent implements OnInit {
         public privilegeService: PrivilegeService,
         public headerService: HeaderService,
         public translate: TranslateService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private fullDate: FullDatePipe,
         private sortPipe: SortPipe
     ) {}
@@ -120,8 +122,8 @@ export class ShippingModalComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get('../rest/statuses').pipe(
                 map((data: any) => data.statuses),
-                tap((data: any) => {
-                    this.status = data;
+                tap((data: ShippingStatusesInterface[]) => {
+                    this.statuses = data;
                     resolve(true);
                 }),
                 catchError((err: any) => {
@@ -133,7 +135,7 @@ export class ShippingModalComponent implements OnInit {
     }
 
     setStatus(status: string) {
-        return this.status.find((element: any) => element.id === status).label_status;
+        return this.statuses.find((element: ShippingStatusesInterface) => element.id === status).label_status;
     }
 
     formatDate(date: string) {

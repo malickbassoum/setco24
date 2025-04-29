@@ -50,7 +50,7 @@ describe('ShippingModalComponent', () => {
 
     // Mock data for dialog
     const mockDialogData = {
-        title: 'Shipping Details',
+        title: 'Envoi maileva',
         shippingData: {
             id: 123,
             sendingId: '80d4d89e-f87b-4f8c-9',
@@ -213,7 +213,7 @@ describe('ShippingModalComponent', () => {
         expect(component.depositProof).toEqual(mockAttachmentsResponse.attachments[0]);
         expect(component.shippingAttachments.length).toBe(2);
         expect(component.shippingHistory.length).toBe(2); // Filtering out ON_DEPOSIT_PROOF_RECEIVED
-        expect(component.status.length).toBe(3);
+        expect(component.statuses.length).toBe(3);
     }));
 
     /**
