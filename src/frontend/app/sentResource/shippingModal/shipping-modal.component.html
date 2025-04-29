@@ -20,7 +20,11 @@
                         <div class="col-md-4">
                             <mat-form-field>
                                 <mat-label [title]="'lang.sender' | translate">{{ 'lang.sender' | translate }}</mat-label>
-                                <input matInput disabled [title]="data.shippingData.sender" [(ngModel)]="data.shippingData.sender" [placeholder]="'lang.sender' | translate">
+                                <input matInput disabled
+                                       id="sender"
+                                       [title]="data.shippingData.sender"
+                                       [(ngModel)]="data.shippingData.sender"
+                                       [placeholder]="'lang.sender' | translate">
                             </mat-form-field>
                         </div>
                         <div class="col-md-4">
@@ -38,7 +42,7 @@
                     </div>
                 </div>
                 <div class="row recipients">
-                    <mat-label>{{ 'lang.recipients' | translate }}</mat-label><br>
+                    <mat-label>{{ 'lang.recipient' | translate }}</mat-label><br>
                     <mat-chip-list style="margin: 5px; padding: 5px;">
                         <mat-chip *ngFor="let recipient of data.shippingData.recipients; let i = index" class="matChip" [title]="recipient">
                             <div [innerHTML]="recipient" style="white-space: pre-wrap;"></div>

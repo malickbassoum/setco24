@@ -204,6 +204,7 @@ export class SentResourceListComponent implements OnInit {
                 map((data: any) => {
                     data = data.map((item: any) => ({
                         id: item.id,
+                        sendingId: item.sendingId,
                         sender: item.userLabel,
                         recipients: item.recipients,
                         creationDate: item.creationDate,

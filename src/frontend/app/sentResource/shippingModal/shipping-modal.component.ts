@@ -46,20 +46,26 @@ export class ShippingModalComponent implements OnInit {
     ) {}
 
     async ngOnInit() {
-        await this.getStatus();
-        await this.getAttachments();
-        await this.getShippingHistory();
-        this.creationDate = this.formatDate(this.data.shippingData.creationDate);
-        this.sendDate = this.formatDate(this.data.shippingData.sendDate);
-        this.data.shippingData.recipients.forEach((element: any, index: number) => {
-            this.data.shippingData.recipients[index] = element.filter((item: any) => item !== '');
-        });
-        this.loading = false;
+        await Promise.all([
+            this.getStatus(),
+            this.getAttachments(),
+            this.getShippingHistory(),
+        ]).then(() => {
+            this.creationDate = this.formatDate(this.data.shippingData.creationDate);
+            this.sendDate = this.formatDate(this.data.shippingData.sendDate);
+            this.data.shippingData.recipients.forEach((element: any, index: number) => {
+                this.data.shippingData.recipients[index] = element.filter((item: any) => item !== '');
+            });
+            this.loading = false;
+        }).catch((err) => {
+            this.notify.handleSoftErrors(err);
+            this.loading = false;
+        })
     }
 
     getAttachments() {
         return new Promise((resolve) => {
-            this.http.get(`../rest/shippings/${this.data.shippingData.id}/attachments`).pipe(
+            this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/attachments`).pipe(
                 tap((data: any) => {
                     if (data.attachments.length > 0) {
                         this.depositProof = data.attachments.find((item: any) => item.attachmentType === 'shipping_deposit_proof');
@@ -77,7 +83,7 @@ export class ShippingModalComponent implements OnInit {
 
     getShippingHistory() {
         return new Promise((resolve) => {
-            this.http.get(`../rest/shippings/${this.data.shippingData.id}/history`).pipe(
+            this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/history`).pipe(
                 tap((data: any) => {
                     if (data.history.length > 0) {
                         this.shippingHistory = data.history.filter((history: any) => ['ON_DEPOSIT_PROOF_RECEIVED', 'ON_ACKNOWLEDGEMENT_OF_RECEIPT_RECEIVED'].indexOf(history.eventType) === -1);
