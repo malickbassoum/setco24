@@ -452,4 +452,113 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetMailevaShippingInfoByResId()
+    {
+        $GLOBALS['login'] = 'cchaplin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $resController = new ResController();
+
+        //  CREATE
+        $fileContent = file_get_contents('test/unitTests/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $argsMailNew = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 102,
+            'destination'      => 15,
+            'initiator'        => 15,
+            'subject'          => 'Breaking News : Superman is alive - PHP unit',
+            'typist'           => 19,
+            'priority'         => 'poiuytre1357nbvc',
+            'followed'         => true,
+            'diffusionList'    => [
+                [
+                    'id'   => 11,
+                    'type' => 'user',
+                    'mode' => 'dest'
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
+
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        self::$resId = $responseBody['resId'];
+        $this->assertIsInt(self::$resId);
+
+        // Créer un shipping avec un sending_id spécifique pour tester
+        $sendingId = 'test-maileva-sending-id';
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'sendMode' => 'fast'
+            ]),
+            'fee'               => 2,
+            'recipientEntityId' => 13,
+            'accountId'         => 'toto',
+            'recipients'        => json_encode([['Recipient', 'contact']]),
+            'actionId'          => 1,
+            'sending_id'        => $sendingId
+        ]);
+
+        $controller = new ShippingController();
+        $request = $this->createRequest('GET');
+
+        // Test cas d'erreur - Document hors périmètre
+        $response = $controller->getMailevaShippingInfoByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resId * 1000]
+        );
+        $this->assertSame(403, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+
+        // Test cas de succès
+        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
+        $this->assertSame(200, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        // Vérifier que le résultat contient bien les informations attendues
+        $this->assertIsArray($responseBody);
+        $this->assertNotEmpty($responseBody);
+        $this->assertSame($sendingId, $responseBody[0]['sendingId']);
+        $this->assertSame($GLOBALS['id'], $responseBody[0]['userId']);
+        $this->assertIsString($responseBody[0]['userLabel']);
+        $this->assertNotEmpty($responseBody[0]['creationDate']);
+        $this->assertIsArray($responseBody[0]['recipients']);
+        $this->assertSame('Maarch SARL', $responseBody[0]['recipients'][0]['company']);
+        $this->assertSame('Contact Maarch', $responseBody[0]['recipients'][0]['contactLabel']);
+
+        // Nettoyer les données de test
+        ResModel::delete([
+            'where' => ['res_id in (?)'],
+            'data'  => [[self::$resId]]
+        ]);
+
+        $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
+        $this->assertIsArray($res);
+        $this->assertEmpty($res);
+
+        // Restaurer l'utilisateur superadmin
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
 }
