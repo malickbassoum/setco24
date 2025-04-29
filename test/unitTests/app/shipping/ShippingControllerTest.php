@@ -499,8 +499,7 @@ class ShippingControllerTest extends CourrierTestCase
         self::$resId = $responseBody['resId'];
         $this->assertIsInt(self::$resId);
 
-        // Créer un shipping avec un sending_id spécifique pour tester
-        $sendingId = 'test-maileva-sending-id';
+        $sendingId = 'sending-id';
         ShippingModel::create([
             'userId'            => $GLOBALS['id'],
             'documentId'        => self::$resId,
@@ -514,7 +513,7 @@ class ShippingControllerTest extends CourrierTestCase
             'accountId'         => 'toto',
             'recipients'        => json_encode([['Recipient', 'contact']]),
             'actionId'          => 1,
-            'sending_id'        => $sendingId
+            'sendingId'        => $sendingId
         ]);
 
         $controller = new ShippingController();
