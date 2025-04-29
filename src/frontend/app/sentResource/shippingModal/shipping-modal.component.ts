@@ -52,7 +52,7 @@ export class ShippingModalComponent implements OnInit {
         private sortPipe: SortPipe
     ) {}
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         await Promise.all([
             this.getStatus(),
             this.getAttachments(),
@@ -70,7 +70,7 @@ export class ShippingModalComponent implements OnInit {
         })
     }
 
-    getAttachments() {
+    getAttachments(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/attachments`).pipe(
                 tap((data: any) => {
@@ -88,7 +88,7 @@ export class ShippingModalComponent implements OnInit {
         });
     }
 
-    getShippingHistory() {
+    getShippingHistory(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/history`).pipe(
                 tap((data: any) => {
@@ -106,7 +106,7 @@ export class ShippingModalComponent implements OnInit {
         });
     }
 
-    downloadFile(resId: number) {
+    downloadFile(resId: number): void {
         const downloadLink = document.createElement('a');
         this.http.get(`../rest/attachments/${resId}/originalContent?mode=base64`).pipe(
             tap((data: any) => {
@@ -123,7 +123,7 @@ export class ShippingModalComponent implements OnInit {
 
     }
 
-    getStatus() {
+    getStatus(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/statuses').pipe(
                 map((data: any) => data.statuses),
@@ -139,11 +139,11 @@ export class ShippingModalComponent implements OnInit {
         });
     }
 
-    setStatus(status: string) {
+    setStatus(status: string): string {
         return this.statuses.find((element: ShippingStatusesInterface) => element.id === status).label_status;
     }
 
-    formatDate(date: string) {
+    formatDate(date: string): string {
         return this.fullDate.transform(new Date(date).toString());
     }
 }
