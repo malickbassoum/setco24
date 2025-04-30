@@ -18,10 +18,8 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 use Exception;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
-use User\models\UserModel;
 
 class GetMailevaShippingInfo
 {
