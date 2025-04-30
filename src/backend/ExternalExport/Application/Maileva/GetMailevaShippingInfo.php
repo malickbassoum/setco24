@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Copyright Maarch since 2008 under license GPLv3.
  * See the LICENSE.txt file in the root folder for more details.
