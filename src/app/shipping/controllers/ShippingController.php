@@ -23,7 +23,6 @@ use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
-use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
 
 class ShippingController
