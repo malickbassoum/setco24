@@ -32,6 +32,7 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Folder\models\FolderModel;
 use Group\models\GroupModel;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
@@ -1277,31 +1278,8 @@ class ResourceListController
                 ])
             );
 
-            /* TEMPORAIRE EN ATTENDANT L'HEXA */
-            $listAttachments = AttachmentModel::get([
-                'select' => ['res_id'],
-                'where'  => ['res_id_master = ?'],
-                'data'   => [$resource['res_id']]
-            ]);
-
-            $listAttachments = array_column($listAttachments, 'res_id');
-
-            $shippingWhereClause = '(document_id = ? and document_type = ?)';
-            $shippingData = [$resource['res_id'], 'resource'];
-
-            if (!empty($listAttachments)) {
-                $shippingWhereClause .= ' or (document_id in (?) and document_type = ?)';
-                $shippingData[] = $listAttachments;
-                $shippingData[] = 'attachment';
-            }
-
-            $shippings = count(
-                ShippingModel::get([
-                    'select' => ['DISTINCT sending_id'],
-                    'where'  => [$shippingWhereClause],
-                    'data'   => $shippingData
-                ])
-            );
+            $shippingRepository = new ShippingRepository();
+            $shippings = count($shippingRepository->getMailevaShippingInfoByResId($resource['res_id']));
 
             $emails = count(
                 EmailModel::get([
