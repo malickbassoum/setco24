@@ -16,6 +16,8 @@
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeInteger;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
 use Resource\controllers\ResController;
@@ -35,16 +37,21 @@ class GetMailevaShippingInfo
     }
 
     /**
+     * @param  int  $resId
+     * @param  int  $userId
+     * @return array
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ParameterMustBeInteger
      * @throws Exception
      */
-    public function execute(int $resId, int $userId): array|string
+    public function execute(int $resId, int $userId): array
     {
         if (!Validator::intVal()->validate($resId)) {
-            return 'Resource ID is not valid';
+            throw new ParameterMustBeInteger('Resource ID');
         }
 
         if (!ResController::hasRightByResId(['resId' => [$resId], 'userId' => $userId])) {
-            return 'Document out of perimeter';
+            throw new MainResourceOutOfPerimeterProblem();
         }
 
         $shippings = $this->shippingRepository->getMailevaShippingInfoByResId($resId);

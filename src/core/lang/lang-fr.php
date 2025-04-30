@@ -662,3 +662,4 @@ Adressez vous à votre administrateur";
 const _AUTHORIZATION_CODE_IS_EMPTY = "Le code d'autorisation ProConnect est vide";
 const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";
 const _NEED_LINK_USER = "Nécessité de lier l'utilisateur avec l'info sub de ProConnect";
+const _MUST_BE_INTEGER = "doit être un entier";
