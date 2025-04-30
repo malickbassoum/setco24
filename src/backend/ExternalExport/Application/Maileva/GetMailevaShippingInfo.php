@@ -16,7 +16,9 @@
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
 use Exception;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
 use User\models\UserModel;
@@ -24,10 +26,14 @@ use User\models\UserModel;
 class GetMailevaShippingInfo
 {
     private ShippingRepositoryInterface $shippingRepository;
+    private UserRepositoryInterface $userRepository;
 
-    public function __construct(ShippingRepositoryInterface $shippingRepository)
-    {
+    public function __construct(
+        ShippingRepositoryInterface $shippingRepository,
+        UserRepositoryInterface $userRepository
+    ) {
         $this->shippingRepository = $shippingRepository;
+        $this->userRepository = $userRepository;
     }
 
     /**
@@ -52,15 +58,10 @@ class GetMailevaShippingInfo
 
         foreach ($shippings as $shipping) {
             // Récupération des informations utilisateur pour l'affichage
-            $user = UserModel::get([
-                'select' => ['firstname', 'lastname'],
-                'where'  => ['id = ?'],
-                'data'   => [$shipping->getUser()->getId()]
-            ]);
-
+            $user = $this->userRepository->getUserById($shipping->getUser()->getId());
             $userLabel = '';
-            if (!empty($user[0])) {
-                $userLabel = $user[0]['firstname'] . ' ' . $user[0]['lastname'];
+            if (!empty($user)) {
+                $userLabel = $user->getFirstname() . ' ' . $user->getLastname();
             }
 
             // Traitement des destinataires pour l'affichage

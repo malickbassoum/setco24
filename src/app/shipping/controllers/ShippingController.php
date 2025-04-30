@@ -20,6 +20,7 @@ use Entity\models\EntityModel;
 use Exception;
 use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
@@ -104,9 +105,10 @@ class ShippingController
     public function getMailevaShippingInfoByResId(Request $request, Response $response, array $args): Response
     {
         $shippingRepository = new ShippingRepository();
+        $userRepository = new UserRepository();
 
         // Création et exécution du cas d'utilisation
-        $useCase = new GetMailevaShippingInfo($shippingRepository);
+        $useCase = new GetMailevaShippingInfo($shippingRepository, $userRepository);
         $result = $useCase->execute((int)$args['resId'], $GLOBALS['id']);
 
         // Gestion de la réponse
