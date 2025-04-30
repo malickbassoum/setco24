@@ -36,7 +36,6 @@ use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepo
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
-use Shipping\models\ShippingModel;
 use MessageExchange\models\MessageExchangeModel;
 use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Priority\models\PriorityModel;
