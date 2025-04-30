@@ -18,6 +18,8 @@ use Attachment\models\AttachmentModel;
 use DateTime;
 use Entity\models\EntityModel;
 use Exception;
+use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
@@ -101,72 +103,17 @@ class ShippingController
      */
     public function getMailevaShippingInfoByResId(Request $request, Response $response, array $args): Response
     {
-        if (
-            !Validator::intVal()->validate($args['resId']) ||
-            !ResController::hasRightByResId(['resId' => [$args['resId']], 'userId' => $GLOBALS['id']])
-        ) {
-            return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
+        $shippingRepository = new ShippingRepository();
+
+        // Création et exécution du cas d'utilisation
+        $useCase = new GetMailevaShippingInfo($shippingRepository);
+        $result = $useCase->execute((int)$args['resId'], $GLOBALS['id']);
+
+        // Gestion de la réponse
+        if (is_string($result)) {
+            return $response->withStatus(403)->withJson(['errors' => $result]);
         }
 
-        $attachments = AttachmentModel::get([
-            'select' => ['res_id'],
-            'where'  => ['res_id_master = ?'],
-            'data'   => [$args['resId']]
-        ]);
-
-        $attachments = array_column($attachments, 'res_id');
-
-        $where = '(document_id = ? and document_type = ?)';
-        $data = [$args['resId'], 'resource'];
-
-        if (!empty($attachments)) {
-            $where .= ' or (document_id in (?) and document_type = ?)';
-            $data[] = $attachments;
-            $data[] = 'attachment';
-        }
-
-        $shippingsModel = ShippingModel::get([
-            'select' => ['id', 'user_id', 'sending_id', 'recipients', 'creation_date'],
-            'where'  => [$where],
-            'data'   => $data
-        ]);
-
-        $shippingsByIds = [];
-
-        foreach ($shippingsModel as $shipping) {
-            // If this sending_id already exists in our array, go to the next one
-            if (isset($shippingsByIds[$shipping['sending_id']])) {
-                continue;
-            }
-
-            $user = UserModel::get([
-                'select' => ['firstname', 'lastname'],
-                'where'  => ['id = ?'],
-                'data'   => [$shipping['user_id']]
-            ]);
-
-            $userLabel = '';
-            if (!empty($user[0])) {
-                $userLabel = $user[0]['firstname'] . ' ' . $user[0]['lastname'];
-            }
-
-            $recipients = json_decode($shipping['recipients'], true);
-            $contacts = [];
-
-            foreach ($recipients as $recipient) {
-                $contacts[] = ['company' => $recipient[1], 'contactLabel' => $recipient[2]];
-            }
-
-            $shippingsByIds[$shipping['sending_id']] = [
-                'sendingId'    => $shipping['sending_id'],
-                'userId'       => $shipping['user_id'],
-                'userLabel'    => $userLabel,
-                'creationDate' => $shipping['creation_date'],
-                'recipients'   => $contacts
-            ];
-        }
-
-        $result = array_values($shippingsByIds);
         return $response->withJson($result);
     }
 
