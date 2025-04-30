@@ -107,11 +107,9 @@ class ShippingController
         $shippingRepository = new ShippingRepository();
         $userRepository = new UserRepository();
 
-        // Création et exécution du cas d'utilisation
         $useCase = new GetMailevaShippingInfo($shippingRepository, $userRepository);
         $result = $useCase->execute((int)$args['resId'], $GLOBALS['id']);
 
-        // Gestion de la réponse
         if (is_string($result)) {
             return $response->withStatus(403)->withJson(['errors' => $result]);
         }

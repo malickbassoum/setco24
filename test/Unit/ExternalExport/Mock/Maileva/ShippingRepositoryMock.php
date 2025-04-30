@@ -29,22 +29,18 @@ class ShippingRepositoryMock implements ShippingRepositoryInterface
 
     public function getMailevaShippingInfoByResId(int $resId): array
     {
-        // Créer un utilisateur factice
         $user = new User();
         $user->setId(1);
         $user->setFirstName('John');
         $user->setLastName('Doe');
 
-        // Créer une ressource factice
         $resource = new MainResource();
         $resource->setResId($resId);
 
-        // Créer une entité factice
         $entity = new Entity();
         $entity->setId(1);
         $entity->setEntityLabel('Entity 1');
 
-        // Créer un objet Shipping factice
         $shipping = new Shipping();
         $shipping->setId(1);
         $shipping->setSendingId('MOCK_SENDING_ID_123');
