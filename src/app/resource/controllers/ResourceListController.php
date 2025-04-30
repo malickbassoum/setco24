@@ -1276,13 +1276,33 @@ class ResourceListController
                     'data'   => [$resource['res_id']]
                 ])
             );
+
+            /* TEMPORAIRE EN ATTENDANT L'HEXA */
+            $listAttachments = AttachmentModel::get([
+                'select' => ['res_id'],
+                'where'  => ['res_id_master = ?'],
+                'data'   => [$resource['res_id']]
+            ]);
+
+            $listAttachments = array_column($listAttachments, 'res_id');
+
+            $shippingWhereClause = '(document_id = ? and document_type = ?)';
+            $shippingData = [$resource['res_id'], 'resource'];
+
+            if (!empty($listAttachments)) {
+                $shippingWhereClause .= ' or (document_id in (?) and document_type = ?)';
+                $shippingData[] = $listAttachments;
+                $shippingData[] = 'attachment';
+            }
+
             $shippings = count(
                 ShippingModel::get([
-                    'select' => [1],
-                    'where'  => ['document_id = ? and document_type = ?'],
-                    'data'   => [$resource['res_id'], 'resource']
+                    'select' => ['DISTINCT sending_id'],
+                    'where'  => [$shippingWhereClause],
+                    'data'   => $shippingData
                 ])
             );
+
             $emails = count(
                 EmailModel::get([
                     'select' => [1],
