@@ -10,6 +10,7 @@
 namespace MaarchCourrier\Tests\app\shipping;
 
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -519,14 +520,12 @@ class ShippingControllerTest extends CourrierTestCase
         $controller = new ShippingController();
         $request = $this->createRequest('GET');
 
-        $response = $controller->getMailevaShippingInfoByResId(
+        $this->expectException(MainResourceOutOfPerimeterProblem::class);
+        $controller->getMailevaShippingInfoByResId(
             $request,
             new Response(),
             ['resId' => self::$resId * 1000]
         );
-        $this->assertSame(403, $response->getStatusCode());
-        $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame(_DOCUMENT_OUT_PERIMETER, $responseBody['errors']);
 
         $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
