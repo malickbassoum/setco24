@@ -109,12 +109,12 @@ class ShippingController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $attachments = DatabaseModel::select([
+        $attachments = AttachmentModel::get([
             'select' => ['res_id'],
-            'table'  => ['res_attachments'],
             'where'  => ['res_id_master = ?'],
             'data'   => [$args['resId']]
         ]);
+
         $attachments = array_column($attachments, 'res_id');
 
         $where = '(document_id = ? and document_type = ?)';
@@ -126,9 +126,8 @@ class ShippingController
             $data[] = 'attachment';
         }
 
-        $shippingsModel = DatabaseModel::select([
+        $shippingsModel = ShippingModel::get([
             'select' => ['id', 'user_id', 'sending_id', 'recipients', 'creation_date'],
-            'table'  => ['shippings'],
             'where'  => [$where],
             'data'   => $data
         ]);
@@ -141,9 +140,8 @@ class ShippingController
                 continue;
             }
 
-            $user = DatabaseModel::select([
+            $user = UserModel::get([
                 'select' => ['firstname', 'lastname'],
-                'table'  => ['users'],
                 'where'  => ['id = ?'],
                 'data'   => [$shipping['user_id']]
             ]);
