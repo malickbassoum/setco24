@@ -17,7 +17,7 @@ import { PrivilegeService } from '@service/privileges.service';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { Action } from '@models/actions.model';
-import { BasketGroupListActionInterface } from '@appRoot/administration/basket/list/list-administration.component';
+import { BasketGroupListActionInterface } from "@models/actions.model";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
