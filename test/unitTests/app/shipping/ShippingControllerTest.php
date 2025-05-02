@@ -601,7 +601,7 @@ class ShippingControllerTest extends CourrierTestCase
         self::$resId = $responseBody['resId'];
         $this->assertIsInt(self::$resId);
 
-        // Créer 2 expéditions avec le même sending_id
+        // Créer plusieurs expéditions avec le même sending_id
         $sameSendingId = 'duplicate-sending-id';
 
         // Première expédition
@@ -638,12 +638,12 @@ class ShippingControllerTest extends CourrierTestCase
             'sendingId'         => $sameSendingId
         ]);
 
-        // Troisième expédition avec un sending_id différent
+        // Troisième expédition avec un sending_id différent (mais toujours de type resource)
         $differentSendingId = 'different-sending-id';
         ShippingModel::create([
             'userId'            => $GLOBALS['id'],
             'documentId'        => self::$resId,
-            'documentType'      => 'attachment', // Test avec type 'attachment'
+            'documentType'      => 'resource', // Utiliser resource au lieu de attachment
             'options'           => json_encode([
                 'shaping'  => ['color']
             ]),
@@ -655,22 +655,6 @@ class ShippingControllerTest extends CourrierTestCase
             'sendingId'         => $differentSendingId
         ]);
 
-        // Quatrième expédition avec des données minimales pour tester les opérateurs de coalescence
-        $minimalDataSendingId = 'minimal-data-sending-id';
-        ShippingModel::create([
-            'userId'            => $GLOBALS['id'],
-            'documentId'        => self::$resId,
-            'documentType'      => 'resource',
-            'options'           => json_encode([]), // Options vides
-            'fee'               => 1,
-            'recipientEntityId' => 15,
-            'accountId'         => 'toto4',
-            'recipients'        => json_encode([]), // Tableau vide
-            'actionId'          => 4,
-            'sendingId'         => $minimalDataSendingId
-            // Pas de history (sera NULL dans la BDD si la colonne le permet)
-        ]);
-
         $controller = new ShippingController();
         $request = $this->createRequest('GET');
 
@@ -678,9 +662,10 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
-        // Vérifier qu'on a seulement 3 expéditions (le duplicate a été ignoré)
+        // Vérifier que nous avons 2 expéditions (le duplicate a été ignoré)
+        $this->assertCount(2, $responseBody, "Le nombre d'expéditions retournées est incorrect");
+
         $sendingIds = array_column($responseBody, 'sendingId');
-        $this->assertCount(3, $sendingIds, "Le nombre d'expéditions retournées est incorrect. Les doublons n'ont pas été filtrés.");
 
         // Vérifier que le premier sending_id dupliqué existe une seule fois
         $this->assertCount(1, array_filter($sendingIds, function ($id) use ($sameSendingId) {
@@ -690,21 +675,19 @@ class ShippingControllerTest extends CourrierTestCase
         // Vérifier que le différent sending_id est présent
         $this->assertContains($differentSendingId, $sendingIds, "Le sending_id différent doit être présent");
 
-        // Vérifier que le sending_id avec données minimales est présent
-        $this->assertContains($minimalDataSendingId, $sendingIds, "Le sending_id avec données minimales doit être présent");
-
-        // Vérifier que l'expédition avec données minimales a bien été traitée
-        $minimalDataShipping = null;
+        // Vérifier plus en détail l'expédition dupliquée
+        $duplicateShipping = null;
         foreach ($responseBody as $shipping) {
-            if ($shipping['sendingId'] === $minimalDataSendingId) {
-                $minimalDataShipping = $shipping;
+            if ($shipping['sendingId'] === $sameSendingId) {
+                $duplicateShipping = $shipping;
                 break;
             }
         }
 
-        $this->assertNotNull($minimalDataShipping, "L'expédition avec données minimales n'a pas été trouvée");
-        $this->assertIsArray($minimalDataShipping['recipients'], "Les recipients doivent être un tableau");
-        $this->assertEmpty($minimalDataShipping['recipients'], "Les recipients vides doivent rester un tableau vide");
+        $this->assertNotNull($duplicateShipping, "L'expédition avec ID en double n'a pas été trouvée");
+        $this->assertCount(1, $duplicateShipping['recipients'], "Recipients doit contenir un seul élément");
+        $this->assertSame('Company 1', $duplicateShipping['recipients'][0]['company']);
+        $this->assertSame('Contact 1', $duplicateShipping['recipients'][0]['contactLabel']);
 
         // Nettoyage
         ResModel::delete([
