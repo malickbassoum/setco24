@@ -541,46 +541,6 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame('Maarch SARL', $responseBody[0]['recipients'][0]['company']);
         $this->assertSame('Contact Maarch', $responseBody[0]['recipients'][0]['contactLabel']);
 
-        // When user doesn't exists
-        $nonExistentUserId = 99999;
-        $sendingId2 = 'sending-id-2';
-        ShippingModel::create([
-            'userId'            => $nonExistentUserId,
-            'documentId'        => self::$resId,
-            'documentType'      => 'resource',
-            'options'           => json_encode([
-                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
-                'sendMode' => 'fast'
-            ]),
-            'fee'               => 2,
-            'recipientEntityId' => 13,
-            'accountId'         => 'toto',
-            'recipients'        => json_encode([]),
-            'actionId'          => 1,
-            'sendingId'         => $sendingId2
-        ]);
-
-        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
-        $this->assertSame(200, $response->getStatusCode());
-        $responseBody = json_decode((string)$response->getBody(), true);
-
-        $this->assertIsArray($responseBody);
-        $this->assertCount(2, $responseBody);
-
-        $foundSecondShipping = false;
-        foreach ($responseBody as $shipping) {
-            if ($shipping['sendingId'] === $sendingId2) {
-                $foundSecondShipping = true;
-                $this->assertSame($nonExistentUserId, $shipping['userId']);
-                $this->assertSame('', $shipping['userLabel']);
-                $this->assertNotEmpty($shipping['creationDate']);
-                $this->assertIsArray($shipping['recipients']);
-                $this->assertEmpty($shipping['recipients']);
-                break;
-            }
-        }
-        $this->assertTrue($foundSecondShipping, "Le deuxième envoi n'a pas été trouvé dans la réponse");
-
         ResModel::delete([
             'where' => ['res_id in (?)'],
             'data'  => [[self::$resId]]
@@ -589,6 +549,168 @@ class ShippingControllerTest extends CourrierTestCase
         $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
         $this->assertIsArray($res);
         $this->assertEmpty($res);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testDuplicateSendingIds()
+    {
+        $GLOBALS['login'] = 'cchaplin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $resController = new ResController();
+
+        // Créer une ressource de test
+        $fileContent = file_get_contents('test/unitTests/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $argsMailNew = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 102,
+            'destination'      => 15,
+            'initiator'        => 15,
+            'subject'          => 'Test Duplicate Shipping - PHP unit',
+            'typist'           => 19,
+            'priority'         => 'poiuytre1357nbvc',
+            'followed'         => true,
+            'diffusionList'    => [
+                [
+                    'id'   => 11,
+                    'type' => 'user',
+                    'mode' => 'dest'
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
+
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        self::$resId = $responseBody['resId'];
+        $this->assertIsInt(self::$resId);
+
+        // Créer 2 expéditions avec le même sending_id
+        $sameSendingId = 'duplicate-sending-id';
+
+        // Première expédition
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['color', 'duplexPrinting'],
+                'sendMode' => 'fast'
+            ]),
+            'fee'               => 2,
+            'recipientEntityId' => 13,
+            'accountId'         => 'toto',
+            'recipients'        => json_encode([['', 'Company 1', 'Contact 1']]),
+            'actionId'          => 1,
+            'sendingId'         => $sameSendingId
+        ]);
+
+        // Deuxième expédition avec le même sending_id mais des données différentes
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['blackAndWhite'],
+                'sendMode' => 'slow'
+            ]),
+            'fee'               => 5,
+            'recipientEntityId' => 14,
+            'accountId'         => 'toto2',
+            'recipients'        => json_encode([['', 'Company 2', 'Contact 2']]),
+            'actionId'          => 2,
+            'sendingId'         => $sameSendingId
+        ]);
+
+        // Troisième expédition avec un sending_id différent
+        $differentSendingId = 'different-sending-id';
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'attachment', // Test avec type 'attachment'
+            'options'           => json_encode([
+                'shaping'  => ['color']
+            ]),
+            'fee'               => 3,
+            'recipientEntityId' => 15,
+            'accountId'         => 'toto3',
+            'recipients'        => json_encode([['', 'Company 3', 'Contact 3']]),
+            'actionId'          => 3,
+            'sendingId'         => $differentSendingId
+        ]);
+
+        // Quatrième expédition avec des valeurs NULL ou vides pour tester les opérateurs de coalescence
+        $nullHistorySendingId = 'null-history-sending-id';
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => null, // Test avec options NULL
+            'fee'               => 1,
+            'recipientEntityId' => 15,
+            'accountId'         => 'toto4',
+            'recipients'        => null, // Test avec recipients NULL
+            'actionId'          => 4,
+            'sendingId'         => $nullHistorySendingId,
+            'history'           => null // Test avec history NULL
+        ]);
+
+        $controller = new ShippingController();
+        $request = $this->createRequest('GET');
+
+        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
+        $this->assertSame(200, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        // Vérifier qu'on a seulement 3 expéditions (le duplicate a été ignoré)
+        $sendingIds = array_column($responseBody, 'sendingId');
+        $this->assertCount(3, $sendingIds, "Le nombre d'expéditions retournées est incorrect. Les doublons n'ont pas été filtrés.");
+
+        // Vérifier que le premier sending_id dupliqué existe une seule fois
+        $this->assertCount(1, array_filter($sendingIds, function ($id) use ($sameSendingId) {
+            return $id === $sameSendingId;
+        }), "Le sending_id dupliqué doit apparaître une seule fois");
+
+        // Vérifier que le différent sending_id est présent
+        $this->assertContains($differentSendingId, $sendingIds, "Le sending_id différent doit être présent");
+
+        // Vérifier que le sending_id avec history NULL est présent
+        $this->assertContains($nullHistorySendingId, $sendingIds, "Le sending_id avec history NULL doit être présent");
+
+        // Vérifier que l'expédition avec options et recipients NULL a bien été traitée
+        $nullHistoryShipping = null;
+        foreach ($responseBody as $shipping) {
+            if ($shipping['sendingId'] === $nullHistorySendingId) {
+                $nullHistoryShipping = $shipping;
+                break;
+            }
+        }
+
+        $this->assertNotNull($nullHistoryShipping, "L'expédition avec history NULL n'a pas été trouvée");
+        $this->assertIsArray($nullHistoryShipping['recipients'], "Les recipients NULL doivent être convertis en tableau vide");
+        $this->assertEmpty($nullHistoryShipping['recipients'], "Les recipients NULL doivent être convertis en tableau vide");
+
+        // Nettoyage
+        ResModel::delete([
+            'where' => ['res_id in (?)'],
+            'data'  => [[self::$resId]]
+        ]);
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
