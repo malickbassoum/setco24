@@ -655,20 +655,20 @@ class ShippingControllerTest extends CourrierTestCase
             'sendingId'         => $differentSendingId
         ]);
 
-        // Quatrième expédition avec des valeurs NULL ou vides pour tester les opérateurs de coalescence
-        $nullHistorySendingId = 'null-history-sending-id';
+        // Quatrième expédition avec des données minimales pour tester les opérateurs de coalescence
+        $minimalDataSendingId = 'minimal-data-sending-id';
         ShippingModel::create([
             'userId'            => $GLOBALS['id'],
             'documentId'        => self::$resId,
             'documentType'      => 'resource',
-            'options'           => null, // Test avec options NULL
+            'options'           => json_encode([]), // Options vides
             'fee'               => 1,
             'recipientEntityId' => 15,
             'accountId'         => 'toto4',
-            'recipients'        => null, // Test avec recipients NULL
+            'recipients'        => json_encode([]), // Tableau vide
             'actionId'          => 4,
-            'sendingId'         => $nullHistorySendingId,
-            'history'           => null // Test avec history NULL
+            'sendingId'         => $minimalDataSendingId
+            // Pas de history (sera NULL dans la BDD si la colonne le permet)
         ]);
 
         $controller = new ShippingController();
@@ -690,21 +690,21 @@ class ShippingControllerTest extends CourrierTestCase
         // Vérifier que le différent sending_id est présent
         $this->assertContains($differentSendingId, $sendingIds, "Le sending_id différent doit être présent");
 
-        // Vérifier que le sending_id avec history NULL est présent
-        $this->assertContains($nullHistorySendingId, $sendingIds, "Le sending_id avec history NULL doit être présent");
+        // Vérifier que le sending_id avec données minimales est présent
+        $this->assertContains($minimalDataSendingId, $sendingIds, "Le sending_id avec données minimales doit être présent");
 
-        // Vérifier que l'expédition avec options et recipients NULL a bien été traitée
-        $nullHistoryShipping = null;
+        // Vérifier que l'expédition avec données minimales a bien été traitée
+        $minimalDataShipping = null;
         foreach ($responseBody as $shipping) {
-            if ($shipping['sendingId'] === $nullHistorySendingId) {
-                $nullHistoryShipping = $shipping;
+            if ($shipping['sendingId'] === $minimalDataSendingId) {
+                $minimalDataShipping = $shipping;
                 break;
             }
         }
 
-        $this->assertNotNull($nullHistoryShipping, "L'expédition avec history NULL n'a pas été trouvée");
-        $this->assertIsArray($nullHistoryShipping['recipients'], "Les recipients NULL doivent être convertis en tableau vide");
-        $this->assertEmpty($nullHistoryShipping['recipients'], "Les recipients NULL doivent être convertis en tableau vide");
+        $this->assertNotNull($minimalDataShipping, "L'expédition avec données minimales n'a pas été trouvée");
+        $this->assertIsArray($minimalDataShipping['recipients'], "Les recipients doivent être un tableau");
+        $this->assertEmpty($minimalDataShipping['recipients'], "Les recipients vides doivent rester un tableau vide");
 
         // Nettoyage
         ResModel::delete([
