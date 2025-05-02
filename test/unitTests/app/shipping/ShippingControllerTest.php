@@ -541,6 +541,46 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame('Maarch SARL', $responseBody[0]['recipients'][0]['company']);
         $this->assertSame('Contact Maarch', $responseBody[0]['recipients'][0]['contactLabel']);
 
+        // When user doesn't exists
+        $nonExistentUserId = 99999;
+        $sendingId2 = 'sending-id-2';
+        ShippingModel::create([
+            'userId'            => $nonExistentUserId,
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'sendMode' => 'fast'
+            ]),
+            'fee'               => 2,
+            'recipientEntityId' => 13,
+            'accountId'         => 'toto',
+            'recipients'        => json_encode([]),
+            'actionId'          => 1,
+            'sendingId'         => $sendingId2
+        ]);
+
+        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
+        $this->assertSame(200, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertIsArray($responseBody);
+        $this->assertCount(2, $responseBody);
+
+        $foundSecondShipping = false;
+        foreach ($responseBody as $shipping) {
+            if ($shipping['sendingId'] === $sendingId2) {
+                $foundSecondShipping = true;
+                $this->assertSame($nonExistentUserId, $shipping['userId']);
+                $this->assertSame('', $shipping['userLabel']);
+                $this->assertNotEmpty($shipping['creationDate']);
+                $this->assertIsArray($shipping['recipients']);
+                $this->assertEmpty($shipping['recipients']);
+                break;
+            }
+        }
+        $this->assertTrue($foundSecondShipping, "Le deuxième envoi n'a pas été trouvé dans la réponse");
+
         ResModel::delete([
             'where' => ['res_id in (?)'],
             'data'  => [[self::$resId]]
