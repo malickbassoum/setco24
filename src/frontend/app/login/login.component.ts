@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -264,10 +264,6 @@ export class LoginComponent implements OnInit, OnDestroy {
      * @return {void} Nothing is returned as this method performs a redirection.
      */
     redirectToProConnect(isSingleSignOn: boolean = false): void {
-        if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-        }
-
         const state: string = this.functionsService.generateRandomBase64String(32);
         const nonce: string = this.functionsService.generateRandomBase64String(32);
 
