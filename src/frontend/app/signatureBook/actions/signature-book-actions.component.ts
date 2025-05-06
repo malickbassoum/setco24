@@ -9,7 +9,7 @@ import { SignatureBookService } from '../signature-book.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { Attachment } from "@models/attachment.model";
 import { BasketGroupListActionInterface } from "@models/actions.model";
-import { Action } from '@models/actions.model';
+import { ActionInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-maarch-sb-actions',
@@ -30,13 +30,13 @@ export class SignatureBookActionsComponent implements OnInit {
 
     loading: boolean = true;
 
-    basketGroupActions: Action[] = [];
+    basketGroupActions: ActionInterface[] = [];
 
-    refusalActions: Action[] = [];
-    validationActions: Action[] = [];
+    refusalActions: ActionInterface[] = [];
+    validationActions: ActionInterface[] = [];
 
-    selectedValidationAction: Action;
-    selectedRefusalAction: Action;
+    selectedValidationAction: ActionInterface;
+    selectedRefusalAction: ActionInterface;
 
     constructor(
         public http: HttpClient,
@@ -69,14 +69,14 @@ export class SignatureBookActionsComponent implements OnInit {
                     .map((action: BasketGroupListActionInterface) => action.id);
 
                 validationActionsIds.forEach((actionId: number) => {
-                    const action: Action = this.basketGroupActions.find((action: Action) => action.id === actionId);
+                    const action: ActionInterface = this.basketGroupActions.find((action: ActionInterface) => action.id === actionId);
                     if (!this.functions.empty(action)) {
                         this.validationActions.push(action);
                     }
                 });
 
                 refusalActionsIds.forEach((actionId: number) => {
-                    const action: Action = this.basketGroupActions.find((action: Action) => action.id === actionId);
+                    const action: ActionInterface = this.basketGroupActions.find((action: ActionInterface) => action.id === actionId);
                     if (!this.functions.empty(action)) {
                         this.refusalActions.push(action);
                     }
@@ -94,12 +94,12 @@ export class SignatureBookActionsComponent implements OnInit {
             });
     }
 
-    loadActions(): Promise<Action[]> {
+    loadActions(): Promise<ActionInterface[]> {
         return new Promise((resolve) => {
             this.actionsService
                 .getActions(this.userId, this.groupId, this.basketId, this.resId)
                 .pipe(
-                    tap((actions: Action[]) => {
+                    tap((actions: ActionInterface[]) => {
                         this.basketGroupActions = actions;
                         resolve(this.basketGroupActions);
                     }),
@@ -117,7 +117,7 @@ export class SignatureBookActionsComponent implements OnInit {
         this.openPanelSignatures.emit(true);
     }
 
-    async processAction(action: Action): Promise<void> {
+    async processAction(action: ActionInterface): Promise<void> {
         let resIds: number[] = [this.resId];
         resIds = resIds.concat(this.signatureBookService.selectedResources.map((resource: Attachment) => resource.resIdMaster));
         // Get docs to sign attached to the current resource by default if the selection is empty

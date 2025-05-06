@@ -1,5 +1,6 @@
 # docker build --file Dockerfile --tag local/courrier:dev --target app_dev --build-arg ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:main .
 # docker compose -p mc_24_dev -f compose-dev.yml up -d
+# docker exec -it mc_24_dev-app-mc-1 /bin/bash
 services:
   db-mc:
     image: postgres:16-alpine
@@ -41,7 +42,7 @@ services:
       LIBRARIES_DIR: /app/librairies
       MAARCH_TMP_DIR: /tmp
       XDEBUG_MODE: debug
-      XDEBUG_CONFIG: "client_host=172.17.0.1"
+      XDEBUG_CONFIG: "client_host=172.18.0.3"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.courrier.rule=Host(`courrier.local`)"
@@ -50,11 +51,11 @@ services:
     networks:
       - traefik
     extra_hosts:
-      - "onlyoffice.courrier.local:172.17.0.1"
-      - "parapheur.courrier.local:172.17.0.1"
+      - "onlyoffice.courrier.local:172.18.0.3"
+      - "parapheur.courrier.local:172.18.0.3"
 
   plugin-fortify:
-    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:main
+    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:preview
     restart: unless-stopped
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
@@ -67,7 +68,7 @@ services:
       - traefik
 
   plugin-pdftron:
-    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:main
+    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:preview
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
     labels:
@@ -86,7 +87,8 @@ services:
     environment:
       ALLOWED_ORIGIN: "https://courrier.local"
       VIRTUAL_HOST: "onlyoffice.courrier.local"
-      JWT_ENABLED: 'false'
+      JWT_ENABLED: 'true'
+      JWT_SECRET: 'maarch'
       ALLOW_PRIVATE_IP_ADDRESS: 'true'
       USE_UNAUTHORIZED_STORAGE: 'true' # Needed avoid ssl verification with self-signed certificate
     labels:
@@ -99,7 +101,7 @@ services:
     networks:
       - traefik
     extra_hosts:
-      - "courrier.local:172.17.0.1"
+      - "courrier.local:172.18.0.3"
 
 volumes:
   db-data:

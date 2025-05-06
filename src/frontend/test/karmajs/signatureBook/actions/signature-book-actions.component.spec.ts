@@ -16,7 +16,7 @@ import { FiltersListService } from '@service/filtersList.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
-import { Action } from '@models/actions.model';
+import { ActionInterface } from '@models/actions.model';
 import { BasketGroupListActionInterface } from "@models/actions.model";
 
 class FakeLoader implements TranslateLoader {
@@ -86,18 +86,22 @@ describe('SignatureBookActionsComponent', () => {
                 '../rest/resourcesList/users/1/groups/1/baskets/1/actions?resId=100'
             );
 
-            const mockActions: Action[] = [
+            const mockActions: ActionInterface[] = [
                 {
                     id: 100,
                     label: 'test',
                     categories: [],
                     component: 'testComponent',
+                    categoryUse: [],
+                    default: false
                 },
                 {
                     id: 101,
                     label: 'test2',
                     categories: [],
                     component: 'test2Component',
+                    categoryUse: [],
+                    default: false
                 },
             ];
 
@@ -145,36 +149,46 @@ describe('SignatureBookActionsComponent', () => {
                 `../rest/resourcesList/users/${component.userId}/groups/${component.groupId}/baskets/${component.groupId}/actions?resId=100`
             );
             component.userStamp = null;
-            const mockActions: Action[] = [
+            const mockActions: ActionInterface[] = [
                 {
                     id: 100,
                     label: 'test',
                     categories: [],
                     component: 'testComponent',
+                    categoryUse: [],
+                    default: false
                 },
                 {
                     id: 101,
                     label: 'test2',
                     categories: [],
                     component: 'test2Component',
+                    categoryUse: [],
+                    default: false
                 },
                 {
                     id: 102,
                     label: 'test3',
                     categories: [],
                     component: 'test3Component',
+                    categoryUse: [],
+                    default: false
                 },
                 {
                     id: 103,
                     label: 'test4',
                     categories: [],
                     component: 'test4Component',
+                    categoryUse: [],
+                    default: false
                 },
                 {
                     id: 104,
                     label: 'test5',
                     categories: [],
                     component: 'test5Component',
+                    categoryUse: [],
+                    default: false
                 },
             ];
             req.flush({ actions: mockActions });

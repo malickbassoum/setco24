@@ -13,7 +13,7 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ActionAdmin } from '@models/actions.model';
+import { ActionsAdminListInterface } from '@models/actions.model';
 
 @Component({
     templateUrl: 'actions-administration.component.html'
@@ -28,7 +28,7 @@ export class ActionsAdministrationComponent implements OnInit {
 
     search: string = null;
 
-    actions: ActionAdmin[] = [];
+    actions: ActionsAdminListInterface[] = [];
     titles: any[] = [];
 
     loading: boolean = true;
@@ -69,7 +69,7 @@ export class ActionsAdministrationComponent implements OnInit {
 
     }
 
-    deleteAction(action: ActionAdmin) {
+    deleteAction(action: ActionsAdminListInterface) {
         const dialogRef = this.dialog.open(ConfirmComponent,
             {
                 panelClass: 'maarch-modal',

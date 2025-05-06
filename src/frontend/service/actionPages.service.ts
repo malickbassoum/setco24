@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { ActionPages } from '@models/actions.model';
+import { ActionPagesInterface } from '@models/actions.model';
 
 
 @Injectable()
 export class ActionPagesService {
 
-    private actionPages: ActionPages[] = [
+    private actionPages: ActionPagesInterface[] = [
         {
             'id': 'redirect',
             'label': this.translate.instant('lang.redirection'),

@@ -13,7 +13,7 @@ import { FunctionsService } from '@service/functions.service';
 import { LatinisePipe } from 'ngx-pipes';
 import { PrivilegeService } from '@service/privileges.service';
 import { Router } from '@angular/router';
-import { ActionHistory} from '@models/actions.model';
+import { ActionHistoryInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-history-list',
@@ -174,10 +174,10 @@ export class HistoryComponent implements OnInit {
             this.loadingFilters = true;
             this.http.get(this.filterListUrl).pipe(
                 map((data: any) => {
-                    const deletedActions = data.actions.filter((action: ActionHistory) => action.label === null).map((action: ActionHistory) => action.id);
+                    const deletedActions = data.actions.filter((action: ActionHistoryInterface) => action.label === null).map((action: ActionHistoryInterface) => action.id);
                     const deletedUser = data.users.filter((user: any) => user.label === null).map((user: any) => user.login);
 
-                    data.actions = data.actions.filter((action: ActionHistory) => action.label !== null);
+                    data.actions = data.actions.filter((action: ActionHistoryInterface) => action.label !== null);
                     if (deletedActions.length > 0) {
                         data.actions.push({
                             id: deletedActions,
