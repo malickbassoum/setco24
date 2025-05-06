@@ -552,6 +552,9 @@ class AuthenticationController
         } elseif ($loggingMethod['id'] == 'azure_saml') {
             $disconnection = AuthenticationController::azureSamlDisconnection();
             $logoutUrl = $disconnection['logoutUrl'];
+        } elseif ($loggingMethod['id'] == 'sso') {
+            $disconnection = AuthenticationController::ssoDisconnection();
+            $logoutUrl = $disconnection['logoutUrl'];
         }
 
         HistoryController::add([
@@ -808,6 +811,28 @@ class AuthenticationController
         }
 
         return ['login' => $login];
+    }
+
+    /**
+     * @throws Exception
+     */
+    private static function ssoDisconnection(): array
+    {
+        $ssoConfiguration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_sso', 'select' => ['value']]);
+        if (empty($ssoConfiguration['value'])) {
+            return ['errors' => 'Sso configuration missing'];
+        }
+
+        $ssoConfiguration = json_decode($ssoConfiguration['value'], true);
+        $logoutUrl = $ssoConfiguration['ssoLogoutUrl'];
+
+        $logoutUrl = empty($logoutUrl) ? null : $ssoConfiguration['ssoLogoutUrl'];
+
+        if (!empty($logoutUrl) && session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+
+        return ['logoutUrl' => $logoutUrl];
     }
 
     /**
