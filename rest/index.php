@@ -464,7 +464,7 @@ $app->post('/resources/{resId}/linkedResources', \Resource\controllers\LinkContr
 $app->put('/resources/{resId}/sign', \SignatureBook\controllers\SignatureBookController::class . ':signResource');
 $app->put('/resources/{resId}/unsign', \SignatureBook\controllers\SignatureBookController::class . ':unsignResource');
 $app->get('/resources/{resId}/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':getByResId');
-$app->get('/resources/{resId}/shippings', \Shipping\controllers\ShippingController::class . ':getByResId');
+$app->get('/resources/{resId}/shippings', \Shipping\controllers\ShippingController::class . ':getMailevaShippingInfoByResId');
 $app->get('/resources/{resId}/messageExchanges', \MessageExchange\controllers\MessageExchangeController::class . ':getByResId');
 $app->get('/resources/{resId}/emailsInitialization', \Email\controllers\EmailController::class . ':getInitializationByResId');
 $app->get('/resources/{resId}/fields/{fieldId}', \Resource\controllers\ResController::class . ':getField');
@@ -539,8 +539,8 @@ $app->delete('/administration/shippings/{id}', \Shipping\controllers\ShippingTem
 $app->post('/administration/shippings/{id}/subscriptions', \Shipping\controllers\ShippingTemplateController::class . ':subscribeToNotifications');
 $app->delete('/administration/shippings/{id}/subscriptions', \Shipping\controllers\ShippingTemplateController::class . ':unsubscribeFromNotifications');
 $app->post('/administration/shippings/{id}/notifications', \Shipping\controllers\ShippingTemplateController::class . ':receiveNotification');
-$app->get('/shippings/{shippingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
-$app->get('/shippings/{shippingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
+$app->get('/shippings/{sendingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
+$app->get('/shippings/{sendingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
 
 //SignatureBook
 $app->get('/signatureBook/config', RetrieveConfigController::class . ':getConfig');
