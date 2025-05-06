@@ -171,7 +171,11 @@ export class AuthService {
             .pipe(
                 tap(async (data: any) => {
                     this.redirectAfterLogout(cleanUrl);
-                    window.location.href = data.logoutUrl;
+                    if (!this.functionsService.empty(data.logoutUrl)) {
+                        window.location.href = data.logoutUrl;
+                    } else {
+                        this.router.navigate(['/login']);
+                    }
                 })
             )
             .subscribe();
