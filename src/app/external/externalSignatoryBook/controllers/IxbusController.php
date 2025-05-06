@@ -588,9 +588,9 @@ class IxbusController
                     'userId'    => $userId,
                     'info'      => "[Ixbus api] {$folderData['error']}"
                 ]);
-            }
 
-            unset($idsToRetrieve[$version][$resId]);
+                unset($idsToRetrieve[$version][$resId]);
+            }
         }
 
         // retourner seulement les mails récupérés (validés ou refusé)
