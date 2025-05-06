@@ -143,7 +143,7 @@ export class AuthService {
     async logout(cleanUrl: boolean = true, forcePageLogin: boolean = false, history: boolean = false) {
         this.clearFilters();
         this.headerService.tiles = undefined;
-        if (['cas', 'keycloak'].indexOf(this.authMode) > -1 && !forcePageLogin) {
+        if (['cas', 'keycloak', 'sso'].indexOf(this.authMode) > -1 && !forcePageLogin) {
             this.SsoLogout(cleanUrl);
         } else {
             if (history) {
