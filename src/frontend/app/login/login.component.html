@@ -15,7 +15,7 @@
                 <div style="padding-left: 30px;padding-right: 30px;">
                     <mat-form-field *ngIf="isStandardAuthMode()" class="input-row login" appearance="outline"
                                     style="padding-bottom: 0;">
-                        <input autofocus id="login" name="login" matInput [placeholder]="'lang.id' | translate"
+                        <input #login autofocus id="login" name="login" matInput [placeholder]="'lang.id' | translate"
                                formControlName="login"
                                type="text">
                     </mat-form-field>
@@ -43,29 +43,34 @@
                      class="alert-message alert-message-info" role="alert" style="max-width: 100%;">
                     {{ 'lang.' + authService.authMode + 'Enabled' | translate }}
                 </div>
-                <button id="submit" type="submit" mat-stroked-button
-                        [disabled]="loginForm.invalid || loading"
-                        style="color: white;border-color: #24b0ed;background: #24b0ed;">
-                    {{ 'lang.LOGIN' | translate }}
-                </button>
-                <button *ngIf="isProConnectEnabled()"
-                        class="proconnect-button"
-                        type="button"
-                        [title]="'lang.loginWithProConnect' | translate"
-                        [disabled]="loading"
-                        (click)="$event.stopPropagation(); authWithProConnect()">
-                    <span class="proconnect-sr-only">{{ 'lang.loginWithProConnect' | translate }}}</span>
-                </button>
+                <div [class.login-btns]="isProConnectEnabled()">
+                    <button id="submit" type="submit" mat-stroked-button [class.standard-login]="isProConnectEnabled()"
+                            [disabled]="loginForm.invalid || loading"
+                            [title]="'lang.LOGIN' | translate"
+                            style="color: white;border-color: #24b0ed;background: #24b0ed;">
+                        {{ 'lang.LOGIN' | translate }}
+                    </button>
+                    <div>
+                        <button *ngIf="isProConnectEnabled()"
+                                class="proconnect-button"
+                                type="button"
+                                [title]="'lang.loginWithProConnect' | translate"
+                                [disabled]="loading"
+                                (click)="$event.stopPropagation(); authWithProConnect()">
+                            <span class="proconnect-sr-only">{{ 'lang.loginWithProConnect' | translate }}}</span>
+                        </button>
+                        <p *ngIf="isProConnectEnabled()" class="proconnect-description">
+                            <a href="https://www.proconnect.gouv.fr/"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               [title]="'lang.proConnectDescription' | translate"
+                            >
+                                {{ 'lang.whatIsProConnect' | translate }}
+                            </a>
+                        </p>
+                    </div>
+                </div>
             </form>
-            <p *ngIf="isProConnectEnabled()" class="proconnect-description">
-                <a href="https://www.proconnect.gouv.fr/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   [title]="'lang.proConnectDescription' | translate"
-                >
-                    {{ 'lang.whatIsProConnect' | translate }}
-                </a>
-            </p>
         </div>
         <footer style="padding: 8px; backdrop-filter: blur(8px)">
             <p style="color: white;cursor: default"

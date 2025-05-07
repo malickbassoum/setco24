@@ -1,5 +1,6 @@
 import { ResourceInformationInterface } from "@models/resource-information.model";
 import { AttachmentInterface } from "@models/attachment.model";
+import { ShippingDataInterface } from "@models/shipping.model";
 
 export interface ActionHistoryInterface {
     id: number,
@@ -85,11 +86,11 @@ export interface ActionAdminInfoInterface {
         filterAbsentUsers?: boolean,
 
         fillRequiredFields?: {
-            id: string, 
+            id: string,
             value: string
         }[],
         requiredFields?: {
-            id: string, 
+            id: string,
             value: string
         }[],
         canAddCopies?: boolean,
@@ -178,10 +179,10 @@ export class MessageAction implements MessageActionInterface {
 }
 
 export interface DatasActionSendInterface {
+    title?: string;
     resIds: number[];
     selectedRes?: number[];
     resource: ResourceInformationInterface,
-    docsToSign?: AttachmentInterface[],
     action: ActionInterface,
     userId: number,
     groupId: number,
@@ -192,5 +193,9 @@ export interface DatasActionSendInterface {
         showToggle: boolean,
         inLocalStorage: boolean,
         canGoToNextRes: boolean
-    }
+    },
+    docsToSign?: AttachmentInterface[],
+    shippingData?: ShippingDataInterface,
 }
+
+

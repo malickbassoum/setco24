@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Get Maileva Shipping Info Class
+ * @author dev@maarch.org
+ */
+
+
+namespace MaarchCourrier\ExternalExport\Application\Maileva;
+
+use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeInteger;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
+use Resource\controllers\ResController;
+use Respect\Validation\Validator;
+
+class GetMailevaShippingInfo
+{
+    private ShippingRepositoryInterface $shippingRepository;
+    private UserRepositoryInterface $userRepository;
+
+    public function __construct(
+        ShippingRepositoryInterface $shippingRepository,
+        UserRepositoryInterface $userRepository
+    ) {
+        $this->shippingRepository = $shippingRepository;
+        $this->userRepository = $userRepository;
+    }
+
+    /**
+     * @param  int  $resId
+     * @param  int  $userId
+     * @return array
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ParameterMustBeInteger
+     * @throws Exception
+     */
+    public function execute(int $resId, int $userId): array
+    {
+        if (!Validator::intVal()->validate($resId)) {
+            throw new ParameterMustBeInteger('Resource ID');
+        }
+
+        if (!ResController::hasRightByResId(['resId' => [$resId], 'userId' => $userId])) {
+            throw new MainResourceOutOfPerimeterProblem();
+        }
+
+        $shippings = $this->shippingRepository->getMailevaShippingInfoByResId($resId);
+
+        $result = [];
+
+        foreach ($shippings as $shipping) {
+            $user = $this->userRepository->getUserById($shipping->getUser()->getId());
+            $userLabel = '';
+            if (!empty($user)) {
+                $userLabel = $user->getFirstname() . ' ' . $user->getLastname();
+            }
+
+            $recipients = [];
+            foreach ($shipping->getRecipients() as $recipient) {
+                $recipients[] = [
+                    'company'      => $recipient[1] ?? '',
+                    'contactLabel' => $recipient[2] ?? ''
+                ];
+            }
+
+            $result[] = [
+                'sendingId'    => $shipping->getSendingId(),
+                'userId'       => $shipping->getUser()->getId(),
+                'userLabel'    => $userLabel,
+                'creationDate' => $shipping->getCreationDate()->format('Y-m-d H:i:s'),
+                'recipients'   => $recipients
+            ];
+        }
+
+        return $result;
+    }
+}

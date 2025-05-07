@@ -204,6 +204,7 @@ export class SentResourceListComponent implements OnInit {
                 map((data: any) => {
                     data = data.map((item: any) => ({
                         id: item.id,
+                        sendingId: item.sendingId,
                         sender: item.userLabel,
                         recipients: item.recipients,
                         creationDate: item.creationDate,
@@ -222,7 +223,7 @@ export class SentResourceListComponent implements OnInit {
                 tap((data: any) => {
                     data.forEach((element: any) => {
                         element.recipients.forEach((el: any, index: number) => {
-                            // convert object to array to use filter function
+                            // convert an object to array to use a filter function
                             el = Object.values(el);
                             element.recipients[index] = el.filter((item: any) => item !== '');
                         });

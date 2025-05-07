@@ -19,4 +19,6 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 interface ShippingRepositoryInterface
 {
     public function create(Shipping $shipping): void;
+
+    public function getMailevaShippingInfoByResId(int $resId): array;
 }

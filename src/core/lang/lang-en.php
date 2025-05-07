@@ -641,3 +641,4 @@ const _NO_UNIQUE_USER_MAIL = 'No unique user with this email';
 const _AUTHORIZATION_CODE_IS_EMPTY = 'Authorization code parameter is empty';
 const _NONCE_IS_EMPTY = 'Nonce parameter is empty';
 const _NEED_LINK_USER = 'Need to link user with ProConnect sub info';
+const _MUST_BE_INTEGER = 'must be an integer';

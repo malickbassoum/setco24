@@ -32,10 +32,10 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Folder\models\FolderModel;
 use Group\models\GroupModel;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
-use Shipping\models\ShippingModel;
 use MessageExchange\models\MessageExchangeModel;
 use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Priority\models\PriorityModel;
@@ -1276,13 +1276,10 @@ class ResourceListController
                     'data'   => [$resource['res_id']]
                 ])
             );
-            $shippings = count(
-                ShippingModel::get([
-                    'select' => [1],
-                    'where'  => ['document_id = ? and document_type = ?'],
-                    'data'   => [$resource['res_id'], 'resource']
-                ])
-            );
+
+            $shippingRepository = new ShippingRepository();
+            $shippings = count($shippingRepository->getMailevaShippingInfoByResId($resource['res_id']));
+
             $emails = count(
                 EmailModel::get([
                     'select' => [1],
