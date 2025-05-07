@@ -2177,6 +2177,8 @@
     "mappingHeaders": "Headers mapping",
     "ssoUrl": "SSO portal URL",
     "ssoUrlDesc": "Enables the application logout button to return to the SSO login portal.",
+    "ssoLogoutUrl": "SSO logout URL",
+    "ssoLogoutUrlDesc": "Enables the application's logout button to allow the user to log out of the SSO session.",
     "warning": "Warning",
     "fieldUserIdDescSso": "Allows linking the Maarch user ID with the SSO ID",
     "lifeCycle": "Life cycle",

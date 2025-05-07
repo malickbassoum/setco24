@@ -67,8 +67,8 @@ class ConfigurationController
             if ($args['privilege'] == 'admin_proconnect') {
                 return $response->withJson([
                     'configuration' => [
-                        'privilege'     => $args['privilege'],
-                        "value" => null
+                        'privilege' => $args['privilege'],
+                        "value"     => null
                     ],
                 ]);
             }
@@ -223,17 +223,24 @@ class ConfigurationController
             if (!empty($data['url']) && !Validator::stringType()->validate($data['url'])) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body url is empty or not a string']);
             }
+
+            if (!empty($data['ssoLogoutUrl']) && !filter_var($data['ssoLogoutUrl'], FILTER_VALIDATE_URL)) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body ssoLogoutUrl is not a valid URL']);
+            }
+
             if (!Validator::notEmpty()->arrayType()->validate($data['mapping'])) {
                 return $response->withStatus(400)->withJson(
                     ['errors' => 'Body mapping is empty or not an array']
                 );
             }
+
             foreach ($data['mapping'] as $key => $mapping) {
                 if (!Validator::notEmpty()->stringType()->validate($mapping['ssoId'])) {
                     return $response->withStatus(400)->withJson(
                         ['errors' => "Body mapping[$key]['ssoId'] is empty or not a string"]
                     );
                 }
+
                 if (!Validator::notEmpty()->stringType()->validate($mapping['maarchId'])) {
                     return $response->withStatus(400)->withJson(
                         ['errors' => "Body mapping[$key]['maarchId'] is empty or not a string"]
@@ -468,7 +475,7 @@ class ConfigurationController
             $data['clientId'] = !empty($data['clientId']) ?
                 PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]) :
                 "";
-            $data['clientSecret'] =  !empty($data['clientId']) ?
+            $data['clientSecret'] = !empty($data['clientId']) ?
                 PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]) :
                 "";
         }
@@ -759,7 +766,7 @@ class ConfigurationController
     }
 
     /**
-     * @param  SimpleXMLElement|bool  $simpleXMLElement
+     * @param SimpleXMLElement|bool $simpleXMLElement
      * @return false|string
      */
     public static function formatXml(SimpleXMLElement|bool $simpleXMLElement): bool|string

@@ -143,7 +143,7 @@ export class AuthService {
     async logout(cleanUrl: boolean = true, forcePageLogin: boolean = false, history: boolean = false) {
         this.clearFilters();
         this.headerService.tiles = undefined;
-        if (['cas', 'keycloak'].indexOf(this.authMode) > -1 && !forcePageLogin) {
+        if (['cas', 'keycloak', 'sso'].indexOf(this.authMode) > -1 && !forcePageLogin) {
             this.SsoLogout(cleanUrl);
         } else {
             if (history) {
@@ -171,7 +171,11 @@ export class AuthService {
             .pipe(
                 tap(async (data: any) => {
                     this.redirectAfterLogout(cleanUrl);
-                    window.location.href = data.logoutUrl;
+                    if (!this.functionsService.empty(data.logoutUrl)) {
+                        window.location.href = data.logoutUrl;
+                    } else {
+                        this.router.navigate(['/login']);
+                    }
                 })
             )
             .subscribe();
