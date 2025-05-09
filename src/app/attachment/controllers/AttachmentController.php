@@ -934,80 +934,83 @@ class AttachmentController
      * @throws Exception
      */
     public function getThumbnailContent(Request $request, Response $response, array $args): Response
-    {
-        if (!Validator::intVal()->validate($args['id'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
-        }
+        {
+            if (!Validator::intVal()->validate($args['id'])) {
+                return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
+            }
 
-        $attachment = AttachmentModel::get([
-            'select' => ['res_id', 'docserver_id', 'path', 'filename', 'res_id_master'],
-            'where'  => ['res_id = ?', 'status not in (?)'],
-            'data'   => [$args['id'], ['DEL', 'OBS']],
-            'limit'  => 1
-        ]);
-        if (empty($attachment[0])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Attachment not found']);
-        }
+            $attachment = AttachmentModel::get([
+                'select' => ['res_id', 'docserver_id', 'path', 'filename', 'res_id_master'],
+                'where'  => ['res_id = ?', 'status not in (?)'],
+                'data'   => [$args['id'], ['DEL', 'OBS']],
+                'limit'  => 1
+            ]);
+            if (empty($attachment[0])) {
+                return $response->withStatus(400)->withJson(['errors' => 'Attachment not found']);
+            }
 
-        if (
-            !ResController::hasRightByResId(['resId' => [$attachment[0]['res_id_master']], 'userId' => $GLOBALS['id']])
-        ) {
-            return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
-        }
+            if (!ResController::hasRightByResId(['resId' => [$attachment[0]['res_id_master']], 'userId' => $GLOBALS['id']])) {
+                return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
+            }
 
-        $pathToThumbnail = 'dist/assets/noThumbnail.png';
-
-        $tnlAdr = AdrModel::getTypedAttachAdrByResId([
-            'select' => ['docserver_id', 'path', 'filename'],
-            'resId'  => $args['id'],
-            'type'   => 'TNL'
-        ]);
-
-        if (empty($tnlAdr)) {
-            ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
+            $pathToThumbnail = 'dist/assets/noThumbnail.png';
 
             $tnlAdr = AdrModel::getTypedAttachAdrByResId([
                 'select' => ['docserver_id', 'path', 'filename'],
                 'resId'  => $args['id'],
                 'type'   => 'TNL'
             ]);
-        }
 
-        if (!empty($tnlAdr)) {
-            $docserver = DocserverModel::getByDocserverId(
-                ['docserverId' => $tnlAdr['docserver_id'], 'select' => ['path_template']]
-            );
-            if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
-                return $response->withStatus(400)->withJson(['errors' => 'Docserver does not exist']);
+            if (empty($tnlAdr)) {
+                try {
+                    ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
+
+                    $tnlAdr = $this->getThumbnailAddress($args['id']);
+                } catch (Exception $e) {
+                    if (strpos($e->getMessage(), 'adr_attachments_unique_key') !== false) {
+                        $tnlAdr = $this->getThumbnailAddress($args['id']);
+                    } else {
+                        throw $e;
+                    }
+                }
             }
 
-            $pathToThumbnail = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $tnlAdr['path']
-            ) . $tnlAdr['filename'];
+            if (!empty($tnlAdr)) {
+                $docserver = DocserverModel::getByDocserverId([
+                    'docserverId' => $tnlAdr['docserver_id'],
+                    'select'      => ['path_template']
+                ]);
+                if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
+                    return $response->withStatus(400)->withJson(['errors' => 'Docserver does not exist']);
+                }
+
+                $pathToThumbnail = $docserver['path_template'] . str_replace(
+                    '#',
+                    DIRECTORY_SEPARATOR,
+                    $tnlAdr['path']
+                ) . $tnlAdr['filename'];
+            }
+
+            $fileContent = file_get_contents($pathToThumbnail);
+            if ($fileContent === false) {
+                return $response->withStatus(404)->withJson(['errors' => 'Thumbnail not found on docserver']);
+            }
+
+            $mimeAndSize = CoreController::getMimeTypeAndFileSize(['path' => $pathToThumbnail]);
+            if (!empty($mimeAndSize['errors'])) {
+                return $response->withStatus(400)->withJson(['errors' => $mimeAndSize['errors']]);
+            }
+            $mimeType = $mimeAndSize['mime'];
+            $pathInfo = pathinfo($pathToThumbnail);
+
+            $response->write($fileContent);
+            $response = $response->withAddedHeader(
+                'Content-Disposition',
+                "inline; filename=maarch.{$pathInfo['extension']}"
+            );
+
+            return $response->withHeader('Content-Type', $mimeType);
         }
-
-        $fileContent = file_get_contents($pathToThumbnail);
-        if ($fileContent === false) {
-            return $response->withStatus(404)->withJson(['errors' => 'Thumbnail not found on docserver']);
-        }
-
-        $mimeAndSize = CoreController::getMimeTypeAndFileSize(['path' => $pathToThumbnail]);
-        if (!empty($mimeAndSize['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $mimeAndSize['errors']]);
-        }
-        $mimeType = $mimeAndSize['mime'];
-        $pathInfo = pathinfo($pathToThumbnail);
-
-        $response->write($fileContent);
-        $response = $response->withAddedHeader(
-            'Content-Disposition',
-            "inline; filename=maarch.{$pathInfo['extension']}"
-        );
-
-        return $response->withHeader('Content-Type', $mimeType);
-    }
 
     /**
      * @param Request $request
@@ -1888,5 +1891,14 @@ class AttachmentController
         }
 
         return true;
+    }
+
+    private function getThumbnailAddress(int $resId): array
+    {
+        return AdrModel::getTypedAttachAdrByResId([
+            'select' => ['docserver_id', 'path', 'filename'],
+            'resId'  => $resId,
+            'type'   => 'TNL'
+        ]);
     }
 }
