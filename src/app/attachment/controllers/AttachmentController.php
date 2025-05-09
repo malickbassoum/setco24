@@ -1000,7 +1000,7 @@ class AttachmentController
                     'type'   => 'TNL'
                 ]);
             } catch (Exception $e) {
-                if (strpos($e->getMessage(), 'adr_attachments_unique_key') !== false) {
+                if (str_contains($e->getMessage(), 'adr_attachments_unique_key')) {
                     $tnlAdr = AdrModel::getTypedAttachAdrByResId([
                         'select' => ['docserver_id', 'path', 'filename'],
                         'resId'  => $args['id'],
