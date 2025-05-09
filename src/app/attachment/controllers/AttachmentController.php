@@ -964,13 +964,25 @@ class AttachmentController
         ]);
 
         if (empty($tnlAdr)) {
-            ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
+            try {
+                ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
 
-            $tnlAdr = AdrModel::getTypedAttachAdrByResId([
-                'select' => ['docserver_id', 'path', 'filename'],
-                'resId'  => $args['id'],
-                'type'   => 'TNL'
-            ]);
+                $tnlAdr = AdrModel::getTypedAttachAdrByResId([
+                    'select' => ['docserver_id', 'path', 'filename'],
+                    'resId'  => $args['id'],
+                    'type'   => 'TNL'
+                ]);
+            } catch (Exception $e) {
+                if (strpos($e->getMessage(), 'adr_attachments_unique_key') !== false) {
+                    $tnlAdr = AdrModel::getTypedAttachAdrByResId([
+                        'select' => ['docserver_id', 'path', 'filename'],
+                        'resId'  => $args['id'],
+                        'type'   => 'TNL'
+                    ]);
+                } else {
+                    throw $e;
+                }
+            }
         }
 
         if (!empty($tnlAdr)) {
