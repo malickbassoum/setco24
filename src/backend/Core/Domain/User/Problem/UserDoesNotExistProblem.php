@@ -20,7 +20,7 @@ class UserDoesNotExistProblem extends Problem
 {
     public function __construct(?int $userId = null)
     {
-        $message = empty($userId) ? "User does not exist" : "User '$userId' does not exist";
+        $message = empty($userId) ? _USER . " " . _NOT_EXISTS : _USER . " '$userId' " . _NOT_EXISTS;
         parent::__construct(
             $message,
             400,

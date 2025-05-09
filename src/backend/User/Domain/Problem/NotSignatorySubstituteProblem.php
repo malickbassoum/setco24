@@ -21,7 +21,7 @@ class NotSignatorySubstituteProblem extends Problem
     public function __construct(array $context)
     {
         parent::__construct(
-            $context["signatorySubstitute"] . " is not signatory substitute user of " . $context["ownerSignatory"],
+            $context["signatorySubstitute"] . _IS_NOT_SUBSTITUTE_OF_ERROR . $context["ownerSignatory"],
             400,
             [
                 "signatorySubstitute" => $context["signatorySubstitute"],

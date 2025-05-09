@@ -46,7 +46,7 @@ class ConfigurationController
      */
     public function getByPrivilege(Request $request, Response $response, array $args): Response
     {
-        if ($args['privilege'] == 'admin_sso') {
+        if ($args['privilege'] == 'admin_sso' || $args['privilege'] == 'admin_proconnect') {
             if (
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_connections', 'userId' => $GLOBALS['id']])
             ) {
@@ -63,7 +63,16 @@ class ConfigurationController
         }
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
-        if (!$configuration['value']) {
+        if (empty($configuration['value'])) {
+            if ($args['privilege'] == 'admin_proconnect') {
+                return $response->withJson([
+                    'configuration' => [
+                        'privilege' => $args['privilege'],
+                        "value"     => null
+                    ],
+                ]);
+            }
+
             return $response->withStatus(403)->withJson(
                 ['errors' => 'Service ' . $args['privilege'] . ' is unknown']
             );
@@ -71,12 +80,29 @@ class ConfigurationController
 
         $configuration['value'] = json_decode($configuration['value'], true);
         if ($args['privilege'] == 'admin_email_server') {
-            if (!empty($configuration['value']['password'])) {
+            if ($configuration['value']['type'] == 'microsoftOAuth') {
+                $configuration['value']['tenantId'] = !empty(
+                    $configuration['value']['tenantId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['tenantId']]) : '';
+                $configuration['value']['clientId'] = !empty(
+                    $configuration['value']['clientId'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+                $configuration['value']['clientSecret'] = !empty(
+                    $configuration['value']['clientSecret'] ?? null
+                ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
+            } elseif (!empty($configuration['value']['password'])) {
                 $configuration['value']['password'] = '';
                 $configuration['value']['passwordAlreadyExists'] = true;
             } else {
                 $configuration['value']['passwordAlreadyExists'] = false;
             }
+        } elseif ($args['privilege'] == 'admin_proconnect') {
+            $configuration['value']['clientId'] = !empty(
+                $configuration['value']['clientId'] ?? null
+            ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+            $configuration['value']['clientSecret'] = !empty(
+                $configuration['value']['clientSecret'] ?? null
+            ) ? PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
         }
 
         return $response->withJson(['configuration' => $configuration]);
@@ -91,7 +117,7 @@ class ConfigurationController
      */
     public function update(Request $request, Response $response, array $args): Response
     {
-        if ($args['privilege'] == 'admin_sso') {
+        if ($args['privilege'] == 'admin_sso' || $args['privilege'] == 'admin_proconnect') {
             if (
                 !PrivilegeController::hasPrivilege(['privilegeId' => 'admin_connections', 'userId' => $GLOBALS['id']])
             ) {
@@ -114,6 +140,7 @@ class ConfigurationController
                     'admin_email_server',
                     'admin_search',
                     'admin_sso',
+                    'admin_proconnect',
                     'admin_document_editors',
                     'admin_parameters_watermark',
                     'admin_shippings',
@@ -129,16 +156,22 @@ class ConfigurationController
         $data = $request->getParsedBody();
 
         if ($args['privilege'] == 'admin_email_server') {
-            if ($data['auth'] && empty($data['password'])) {
+            if ($data['auth'] && empty($data['password']) && $data['type'] != 'microsoftOAuth') {
                 $configuration = ConfigurationModel::getByPrivilege(['privilege' => $args['privilege']]);
                 $configuration['value'] = json_decode($configuration['value'], true);
                 if (!empty($configuration['value']['password'])) {
                     $data['password'] = $configuration['value']['password'];
                 }
-            } elseif ($data['auth'] && !empty($data['password'])) {
+            } elseif ($data['auth'] && !empty($data['password']) && $data['type'] != 'microsoftOAuth') {
                 $data['password'] = PasswordController::encrypt(['dataToEncrypt' => $data['password']]);
+            } elseif ($data['auth'] && isset($data['type']) && $data['type'] == 'microsoftOAuth') {
+                $data['tenantId'] = PasswordController::encrypt(['dataToEncrypt' => $data['tenantId']]);
+                $data['clientId'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]);
+                $data['clientSecret'] = PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]);
             }
+
             $check = ConfigurationController::checkMailer($data);
+
             if (!empty($check['errors'])) {
                 $errorCode = filter_var($check['code'], FILTER_VALIDATE_INT);
                 if ($errorCode) {
@@ -190,17 +223,24 @@ class ConfigurationController
             if (!empty($data['url']) && !Validator::stringType()->validate($data['url'])) {
                 return $response->withStatus(400)->withJson(['errors' => 'Body url is empty or not a string']);
             }
+
+            if (!empty($data['ssoLogoutUrl']) && !filter_var($data['ssoLogoutUrl'], FILTER_VALIDATE_URL)) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body ssoLogoutUrl is not a valid URL']);
+            }
+
             if (!Validator::notEmpty()->arrayType()->validate($data['mapping'])) {
                 return $response->withStatus(400)->withJson(
                     ['errors' => 'Body mapping is empty or not an array']
                 );
             }
+
             foreach ($data['mapping'] as $key => $mapping) {
                 if (!Validator::notEmpty()->stringType()->validate($mapping['ssoId'])) {
                     return $response->withStatus(400)->withJson(
                         ['errors' => "Body mapping[$key]['ssoId'] is empty or not a string"]
                     );
                 }
+
                 if (!Validator::notEmpty()->stringType()->validate($mapping['maarchId'])) {
                     return $response->withStatus(400)->withJson(
                         ['errors' => "Body mapping[$key]['maarchId'] is empty or not a string"]
@@ -403,6 +443,41 @@ class ConfigurationController
             }
 
             $data = ['listDisplay' => $data['listDisplay']];
+        } elseif ($args['privilege'] == 'admin_proconnect') {
+            if (!Validator::boolType()->validate($data['enabled'] ?? null)) {
+                return $response->withStatus(400)->withJson(
+                    ['errors' => "Body enabled is not set or not a boolean"]
+                );
+            }
+
+            if (
+                $data['enabled'] &&
+                (!Validator::stringType()->validate($data['url']) || empty($data['url']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body url is empty or not a string']);
+            }
+
+            if (
+                !empty($data['url']) &&
+                (!Validator::stringType()->validate($data['clientId']) || empty($data['clientId']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body clientId is empty or not a string']);
+            }
+
+            if (
+                !empty($data['url']) &&
+                (!Validator::stringType()->validate($data['clientSecret']) || empty($data['clientSecret']))
+            ) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body clientSecret is empty or not a string']);
+            }
+
+            $data['url'] = rtrim($data['url'], '/');
+            $data['clientId'] = !empty($data['clientId']) ?
+                PasswordController::encrypt(['dataToEncrypt' => $data['clientId']]) :
+                "";
+            $data['clientSecret'] = !empty($data['clientId']) ?
+                PasswordController::encrypt(['dataToEncrypt' => $data['clientSecret']]) :
+                "";
         }
 
         $data = json_encode($data, JSON_UNESCAPED_SLASHES);
@@ -438,6 +513,8 @@ class ConfigurationController
             return ['errors' => 'Configuration from is missing or not well formatted', 'code' => 400];
         }
 
+        $check = true;
+
         if (in_array($args['type'], ['smtp', 'mail'])) {
             $check = Validator::stringType()->notEmpty()->validate($args['host']);
             $check = $check && Validator::notEmpty()->intVal()->validate($args['port']);
@@ -447,9 +524,18 @@ class ConfigurationController
                 $check = $check && Validator::stringType()->notEmpty()->validate($args['password']);
             }
             $check = $check && Validator::stringType()->validate($args['secure']);
-            if (!$check) {
-                return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
+        } elseif ($args['type'] == 'microsoftOAuth') {
+            $check = Validator::boolType()->validate($args['auth']);
+            $check = $check && Validator::stringType()->notEmpty()->validate($args['from']);
+            if ($args['auth']) {
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['tenantId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientId']);
+                $check = $check && Validator::stringType()->notEmpty()->validate($args['clientSecret']);
             }
+        }
+
+        if (!$check) {
+            return ['errors' => "Configuration data is missing or not well formatted", 'code' => 400];
         }
 
         return ['success' => 'success'];
@@ -680,7 +766,7 @@ class ConfigurationController
     }
 
     /**
-     * @param  SimpleXMLElement|bool  $simpleXMLElement
+     * @param SimpleXMLElement|bool $simpleXMLElement
      * @return false|string
      */
     public static function formatXml(SimpleXMLElement|bool $simpleXMLElement): bool|string

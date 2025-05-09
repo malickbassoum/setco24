@@ -20,6 +20,7 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
     @Input() params: JavaEditorOptionsInterface;
     @Input() hideCancelButton: boolean = false;
     @Input() primaryColor: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
 
     @Output() triggerCloseEditor = new EventEmitter<boolean>();
     @Output() triggerModifiedDocument = new EventEmitter<string>();
@@ -36,17 +37,23 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
         private notify: NotificationService,
         public headerService: HeaderService) { }
 
-    async ngOnInit() {
+    ngOnInit(): void {
         this.initJNLP();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         clearInterval(this.intervalLockFile);
     }
 
-    initJNLP() {
+    initJNLP(): void {
         this.loading = true;
-        this.http.post('../rest/jnlp', this.params).pipe(
+
+        const body = {
+            ...this.params,
+            unannotatedVersion: this.unannotatedVersion
+        };
+
+        this.http.post('../rest/jnlp', body).pipe(
             tap((data: any) => {
                 this.editInProgress = true;
                 window.location.href = '../rest/jnlp/' + data.generatedJnlp;
@@ -61,7 +68,7 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    checkLockFile(id: string, extension: string) {
+    checkLockFile(id: string, extension: string): void {
         this.intervalLockFile = setInterval(() => {
             this.http.get('../rest/jnlp/lock/' + id).pipe(
                 tap(async (data: any) => {
@@ -112,7 +119,7 @@ export class JavaEditorComponent implements OnInit, OnDestroy {
         return of(this.file);
     }
 
-    closeEditor() {
+    closeEditor(): void {
         this.triggerCloseEditor.emit(true);
     }
 }

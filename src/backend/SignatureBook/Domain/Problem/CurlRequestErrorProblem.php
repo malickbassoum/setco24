@@ -21,7 +21,7 @@ class CurlRequestErrorProblem extends Problem
     public function __construct(int $httpCode, array $content)
     {
         parent::__construct(
-            "Error during external parapheur request : " . $content['errors'],
+            _SIGNATORY_BOOK_REQUEST_FAILED . " : " . $content['errors'],
             $httpCode,
             [
                 'errors' => $content['errors']

@@ -6,8 +6,7 @@ import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
 import { NgForm } from '@angular/forms';
 import { CheckMailServerModalComponent } from './checkMailServer/check-mail-server-modal.component';
-import { catchError, tap } from 'rxjs/operators';
-import { FunctionsService } from '@service/functions.service';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
@@ -23,16 +22,23 @@ export class SendmailAdministrationComponent implements OnInit {
 
     loading: boolean = false;
 
-    sendmail: any = {
-        'type': 'smtp',
-        'host': '',
-        'auth': true,
-        'user': '',
-        'password': '',
-        'secure': 'ssl', // tls, ssl, starttls
-        'port': '465',
-        'charset': 'utf-8',
-        'from': '',
+    savingConfig: boolean = false;
+
+    sendmail: SendMailConfigInterface = {
+        type: 'smtp',
+        host: '',
+        smarthost: '',
+        auth: true,
+        user: '',
+        password: '',
+        secure: 'ssl', // tls, ssl, starttls
+        port: '465',
+        charset: 'utf-8',
+        from: '',
+        tenantId: '',
+        clientId: '',
+        clientSecret: '',
+        useSMTPAuth: false
     };
 
     smtpTypeList = [
@@ -51,6 +57,10 @@ export class SendmailAdministrationComponent implements OnInit {
         {
             id: 'mail',
             label: this.translate.instant('lang.phpmail')
+        },
+        {
+            id: 'microsoftOAuth',
+            label: this.translate.instant('lang.microsoftOAuth')
         }
     ];
     smtpSecList = [
@@ -67,7 +77,24 @@ export class SendmailAdministrationComponent implements OnInit {
             label: 'tls'
         }
     ];
-    sendmailClone: any = {};
+
+    sendmailClone: SendMailConfigInterface = {
+        type: 'smtp',
+        host: '',
+        smarthost: '',
+        auth: false,
+        user: '',
+        password: '',
+        secure: 'ssl',
+        port: '465',
+        charset: 'utf-8',
+        from: '',
+        tenantId: '',
+        clientId: '',
+        clientSecret: '',
+        useSMTPAuth: false
+    };
+
     hidePassword: boolean = true;
     serverConnectionLoading: boolean = false;
     emailSendLoading: boolean = false;
@@ -81,15 +108,14 @@ export class SendmailAdministrationComponent implements OnInit {
     passwordLabel: string = '';
 
     useSMTPAuth: boolean = false;
-    
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
-        private headerService: HeaderService,
         public appService: AppService,
         public dialog: MatDialog,
-        private functionsService: FunctionsService,
+        private notify: NotificationService,
+        private headerService: HeaderService,
         private viewContainerRef: ViewContainerRef
     ) { }
 
@@ -100,25 +126,29 @@ export class SendmailAdministrationComponent implements OnInit {
 
         this.loading = true;
 
-        this.http.get('../rest/configurations/admin_email_server')
-            .subscribe((data: any) => {
+        this.http.get('../rest/configurations/admin_email_server').pipe(
+            tap((data: any) => {
                 this.recipientTest = this.headerService.user.mail;
                 this.sendmail = data.configuration.value;
                 this.sendmailClone = JSON.parse(JSON.stringify(this.sendmail));
-
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
                 this.loading = false;
-            }, (err) => {
-                this.notify.handleErrors(err);
-            });
+                return of(false);
+            })
+        ).subscribe();
     }
 
-    cancelModification() {
+    cancelModification(): void {
         this.sendmail = JSON.parse(JSON.stringify(this.sendmailClone));
     }
 
-    onSubmit() {
+    onSubmit(): Promise<boolean> {
+        this.savingConfig = true;
         return new Promise((resolve) => {
-            this.http.put('../rest/configurations/admin_email_server', this.sendmail).pipe(
+            this.http.put('../rest/configurations/admin_email_server', this.formatSendMailConfig()).pipe(
                 tap(() => {
                     this.sendmailClone = JSON.parse(JSON.stringify(this.sendmail));
                     this.notify.success(this.translate.instant('lang.configurationUpdated'));
@@ -126,13 +156,15 @@ export class SendmailAdministrationComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleErrors(err);
+                    this.savingConfig = false;
+                    resolve(false);
                     return of(false);
                 })
             ).subscribe();
         });
     }
 
-    checkModif() {
+    checkModif(): boolean {
         return (JSON.stringify(this.sendmailClone) === JSON.stringify(this.sendmail));
     }
 
@@ -143,18 +175,55 @@ export class SendmailAdministrationComponent implements OnInit {
         this.sendmail.password = '';
     }
 
-    async openMailServerTest() {
-        await this.onSubmit();
-        this.dialog.open(CheckMailServerModalComponent, {
-            panelClass: 'maarch-modal',
-            disableClose: true,
-            width: '500px',
-            // height: '99%',
-            data: {
-                serverConf: this.sendmail,
-                recipient: this.recipientTest,
-                sender: this.emailSendResult
+    async openMailServerTest(): Promise<void> {
+        await this.onSubmit().then((data: boolean) => {
+            if (data) {
+                this.dialog.open(CheckMailServerModalComponent, {
+                    panelClass: 'maarch-modal',
+                    disableClose: true,
+                    width: '500px',
+                    // height: '99%',
+                    data: {
+                        serverConf: this.sendmail,
+                        recipient: this.recipientTest,
+                        sender: this.emailSendResult
+                    }
+                });
             }
         });
+        this.savingConfig = false;
     }
+
+    formatSendMailConfig(): SendMailConfigInterface {
+        if (this.sendmail.type === 'microsoftOAuth') {
+            delete this.sendmail.user;
+            delete this.sendmail.charset;
+            delete this.sendmail.host;
+            delete this.sendmail.smarthost;
+            delete this.sendmail.port;
+            delete this.sendmail.secure;
+            delete this.sendmail.password;
+            delete this.sendmail.passwordAlreadyExists;
+            delete this.sendmail.useSMTPAuth;
+        }
+        return this.sendmail;
+    }
+}
+
+export interface SendMailConfigInterface {
+    type: string;
+    host: string;
+    smarthost: string;
+    auth: boolean;
+    user: string;
+    password?: string;
+    secure: string;
+    port: string;
+    charset: string;
+    from: string;
+    tenantId?: string;
+    clientId?: string;
+    clientSecret?: string;
+    passwordAlreadyExists?: boolean;
+    useSMTPAuth: boolean;
 }

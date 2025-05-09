@@ -1,0 +1,141 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Maileva Api Service Fake
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Tests\Unit\ExternalExport\Fake\Maileva;
+
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToSubmitSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
+
+class MailevaApiServiceFake implements MailevaApiServiceInterface
+{
+    public bool $isConfigSet = false;
+    public bool $isUsingApiV4 = false;
+    public bool $couldFetchAuthToken = true;
+    public bool $couldCreatSending = true;
+    public bool $couldSetDocument = true;
+    public bool $couldSetRecipient = true;
+    public bool $couldSetOptions = true;
+    public bool $couldSend = true;
+    public bool $couldDeleteSending = true;
+
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
+    {
+        $this->isConfigSet = true;
+        if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {
+            $this->isUsingApiV4 = true;
+        }
+    }
+
+    /**
+     * @return void
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     */
+    public function getAuthToken(): void
+    {
+        if (!$this->couldFetchAuthToken) {
+            throw new MailevaCouldNotGetAuthTokenProblem('Api error test', 400);
+        }
+    }
+
+    /**
+     * @param array $body
+     *
+     * @return string
+     * @throws MailevaApiCouldNotCreateSendingProblem
+     */
+    public function createSending(array $body): string
+    {
+        if (!$this->couldCreatSending) {
+            throw new MailevaApiCouldNotCreateSendingProblem('Api error test', 400);
+        }
+        return 'sendingId';
+    }
+
+    /**
+     * @param string $sendingId
+     * @param string $resourceName
+     * @param string $fileContent
+     *
+     * @return void
+     * @throws MailevaApiCouldNotCreateDocumentProblem
+     */
+    public function setDocumentForSending(string $sendingId, string $resourceName, string $fileContent): void
+    {
+        if (!$this->couldSetDocument) {
+            throw new MailevaApiCouldNotCreateDocumentProblem('Api error test', 400);
+        }
+    }
+
+    /**
+     * @param string $sendingId
+     * @param array $recipient
+     *
+     * @return string[]
+     * @throws MailevaApiCouldNotAddRecipientProblem
+     */
+    public function setRecipientForSending(string $sendingId, array $recipient): array
+    {
+        if (!$this->couldSetRecipient) {
+            throw new MailevaApiCouldNotAddRecipientProblem('Api error test', 400);
+        }
+        return [
+            'recipientId' => '1234-azerty',
+        ];
+    }
+
+    /**
+     * @param string $sendingId
+     * @param array $options
+     *
+     * @return void
+     * @throws MailevaApiCouldNotSetOptionsProblem
+     */
+    public function setSendingOptions(string $sendingId, array $options): void
+    {
+        if (!$this->couldSetOptions) {
+            throw new MailevaApiCouldNotSetOptionsProblem('Api error test', 400);
+        }
+    }
+
+    /**
+     * @param string $sendingId
+     *
+     * @return void
+     * @throws MailevaApiUnableToSubmitSendingProblem
+     */
+    public function send(string $sendingId): void
+    {
+        if (!$this->couldSend) {
+            throw new MailevaApiUnableToSubmitSendingProblem('Api error test', 400);
+        }
+    }
+
+    /**
+     * Can delete a sending. Only sendings in draft status can be deleted.
+     * @throws MailevaApiUnableToDeleteSendingProblem
+     */
+    public function deleteSending(string $sendingId): void
+    {
+        if (!$this->couldDeleteSending) {
+            throw new MailevaApiUnableToDeleteSendingProblem($sendingId, 'Api error test', 400);
+        }
+    }
+}

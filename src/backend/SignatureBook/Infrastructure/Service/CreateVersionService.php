@@ -123,7 +123,7 @@ class CreateVersionService implements CreateVersionServiceInterface
             'chrono'              => $attachment->getChrono(),
             'type'                => $attachment->getType()->getType(),
             'originId'            => $originId,
-            'recipientId'         => $attachment->getRecipientId(),
+            'recipientId'         => !empty($attachment->getRecipient()) ? $attachment->getRecipient()->getId() : null,
             'recipientType'       => $attachment->getRecipientType(),
             'inSignatureBook'     => true,
             'signature_positions' => $attachment->getSignaturePositions(),

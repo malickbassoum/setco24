@@ -29,10 +29,12 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateGroupInSi
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteGroupInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\ReassignUsersToGroupInSignatoryBookFactory;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Group\GetUsersFromGroupFactory;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\controllers\PreparedClauseController;
+use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use User\controllers\UserController;
 use User\models\UserEntityModel;
@@ -262,9 +264,24 @@ class GroupController
         if ($env->isNewInternalParapheurEnabled()) {
             $groupToDelete = (new Group())
                 ->setExternalId($externalId);
+            $deleteGroup = (new DeleteGroupInSignatoryBookFactory())->create();
 
-            $deleteGroupFactory = new DeleteGroupInSignatoryBookFactory();
-            $deleteGroup = $deleteGroupFactory->create();
+            $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+            if (!empty($config['signatureBook']['userIdParapheurWS']) && !empty($externalId['internalParapheur'])) {
+                $getUsersFromGroupFactory = new GetUsersFromGroupFactory();
+                $getUsersFromGroup = $getUsersFromGroupFactory->create();
+                $users = $getUsersFromGroup->execute($groupToDelete);
+                if (!empty($users)) {
+                    foreach ($users as $user) {
+                        if ($user['email'] === $config['signatureBook']['userIdParapheurWS']) {
+                            return $response->withStatus(400)->withJson([
+                                'errors' => _ERROR_DELETION_GROUP_MP_WEBSERVICE
+                            ]);
+                        }
+                    }
+                }
+            }
+
             $deleteGroup->deleteGroup($groupToDelete);
         }
 
@@ -404,6 +421,7 @@ class GroupController
                     ->setExternalId($usersExternalId);
                 $usersToReassign[] = $user;
             }
+
             $groupExternalId = json_decode($newGroup['external_id'], true);
             $group = (new Group())->setExternalId($groupExternalId);
 

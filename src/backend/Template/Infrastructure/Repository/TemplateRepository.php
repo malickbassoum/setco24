@@ -31,4 +31,38 @@ class TemplateRepository implements TemplateRepositoryInterface
             ->setType($template['template_type'])
             ->setSignaturePositions($signaturePositions);
     }
+
+    /**
+     * @param int[] $ids
+     * @returns TemplateInterface[]
+     * @throws Exception
+     */
+    public function getByIds(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $templatesDB = TemplateModel::get([
+            'select' => ['*'],
+            'where'  => ['template_id in (?)'],
+            'data'   => [$ids]
+        ]);
+
+        $templates = [];
+
+        foreach ($templatesDB as $template) {
+            $signaturePositions = $template['signature_positions'] ?
+                json_decode($template['signature_positions'], true) :
+                [];
+
+            $templates[$template['id']] = (new Template())
+                ->setId($template['template_id'])
+                ->setLabel($template['template_label'])
+                ->setType($template['template_type'])
+                ->setSignaturePositions($signaturePositions);
+        }
+
+        return $templates;
+    }
 }

@@ -23,6 +23,7 @@ import { LocalStorageService } from '@service/local-storage.service';
 import { Office365SharepointViewerComponent } from '@plugins/office365-sharepoint/office365-sharepoint-viewer.component';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { AttachmentInterface } from '@models/attachment.model';
 
 @Component({
     selector: 'app-document-viewer',
@@ -103,6 +104,15 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() zoom: number = 1;
 
     @Input() chrono: string = '';
+
+    @Input() isAnnotated: boolean = false;
+
+    @Input() isFromInternalParaph: boolean = false;
+
+    /**
+     * To load specific attachment type in template list (to create document)
+     */
+    @Input() lastUnannotatedVersionFormat: string = null;
 
     /**
       * Event emitter
@@ -848,7 +858,11 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 (err: any) => {
                     if (err.error.errors === 'Document has no file') {
                         this.noFile = true;
-                    } else if (err.error.errors === 'Converted Document not found' || err.error.errors === 'Document can not be converted') {
+                    } else if (
+                        err.error.errors === 'Converted Document not found' ||
+                        err.error.errors === 'Document can not be converted' ||
+                        err.error.errors.startsWith('Conversion failed')
+                    ) {
                         this.file.contentMode = 'route';
                         this.file.content = `../rest/attachments/${resId}/originalContent?mode=base64`;
                         this.noConvertedFound = true;
@@ -889,8 +903,18 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         }
                     },
                     (err: any) => {
-                        this.notify.error(err.error.errors);
-                        this.noFile = true;
+                        if (
+                            err.error.errors === 'Converted Document not found' ||
+                            err.error.errors === 'Document can not be converted' ||
+                            err.error.errors.startsWith('Conversion failed')
+                        ) {
+                            this.file.contentMode = 'route';
+                            this.file.content = `../rest/resources/${resId}/originalContent?mode=base64`;
+                            this.noConvertedFound = true;
+                        } else {
+                            this.notify.error(err.error.errors);
+                            this.noFile = true;
+                        }
                         this.loading = false;
                         return of(false);
                     }
@@ -1039,15 +1063,38 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     editResource() {
         if (!this.functions.empty(this.externalId.signatureBookId)) {
             this.notify.error(this.translate.instant('lang.sendInExternalSignatoryBook'));
-        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf') {
+        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf' && !this.isAnnotated) {
             this.notify.error(this.translate.instant('lang.javaEditDenied') + ' <b>PDF</b> ' + this.translate.instant('lang.javaEditDenied2'));
         } else {
-            if (this.mode === 'attachment') {
-                this.editAttachment();
+            const isAnnotated: boolean = (this.isFromInternalParaph && this.signatureBookService.docsToSign.find((attachment: AttachmentInterface) => attachment.resId === this.resId)?.isAnnotated) || this.isAnnotated;
+            const target: string = this.mode === 'attachment' ? 'editAttachment' : 'editMainDocument';
+            if (isAnnotated) {
+                const dialogRef: MatDialogRef<ConfirmComponent, any> = this.dialog.open(ConfirmComponent, {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.warning'),
+                        msg: this.translate.instant('lang.editWithAnnotations')
+                    }
+                });
+
+                dialogRef.afterClosed().pipe(
+                    filter((data: string) => data === 'ok'),
+                    tap(() => this.editAttachmentOrMainDocument(target)),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        return of(false);
+                    })
+                ).subscribe();
             } else {
-                this.editMainDocument();
+                this.editAttachmentOrMainDocument(target);
             }
         }
+    }
+
+    editAttachmentOrMainDocument(target: string): void {
+        this[target]();
     }
 
     editAttachment() {
@@ -1345,7 +1392,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     const formatdatas = {
                         encodedFile: data.content,
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         resId: this.resId
                     };
                     return formatdatas;
@@ -1405,14 +1452,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     this.file = {
                         name: 'maarch',
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         type: 'application/pdf',
                         contentMode: 'base64',
                         content: data.content,
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnannotatedVersionFormat ?? data.format, encodedFile: data.content })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
                     this.closeEditor(true);

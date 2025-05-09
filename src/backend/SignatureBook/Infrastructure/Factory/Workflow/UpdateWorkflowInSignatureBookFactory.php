@@ -15,12 +15,14 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow;
 
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Workflow\UpdateWorkflowInSignatureBook;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\SignatureBookWorkflowService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class UpdateWorkflowInSignatureBookFactory
 {
@@ -28,7 +30,11 @@ class UpdateWorkflowInSignatureBookFactory
     {
         $templateRepository = new TemplateRepository();
         $userRepository = new UserRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
 
         return new UpdateWorkflowInSignatureBook(
             new SignatureServiceJsonConfigLoader(),
@@ -38,7 +44,8 @@ class UpdateWorkflowInSignatureBookFactory
             new AttachmentRepository(
                 $userRepository,
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             )
         );
     }

@@ -20,6 +20,6 @@ class MainResourceDoesNotExistProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Main resource doesn't exist", 400);
+        parent::__construct(_MAIN_RESOURCE_DOESNT_EXIST_ERROR, 400);
     }
 }

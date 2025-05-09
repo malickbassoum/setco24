@@ -10,6 +10,7 @@ import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { Router } from '@angular/router';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'add-user-entity-as-copy.component.html',
@@ -32,7 +33,7 @@ export class AddUserEntityAsCopyActionComponent implements OnInit {
     inLocalStorage: boolean = false;
 
     constructor (
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<AddUserEntityAsCopyActionComponent>,

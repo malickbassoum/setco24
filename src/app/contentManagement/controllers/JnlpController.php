@@ -20,6 +20,11 @@ use Docserver\models\DocserverTypeModel;
 use DomDocument;
 use DOMException;
 use Exception;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -29,6 +34,7 @@ use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use Template\models\TemplateModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class JnlpController
 {
@@ -42,6 +48,8 @@ class JnlpController
     public function generateJnlp(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+
+        $unannotatedVersion = $body['unannotatedVersion'] ?? false;
 
         $coreUrl = str_replace('rest/', '', UrlController::getCoreUrl());
         $tmpPath = CoreConfigModel::getTmpPath();
@@ -139,7 +147,6 @@ class JnlpController
         $newAttribute->value = $jarPath . '/modules/content_management/dist/lib/commons-logging-1.2.jar';
         $tagJar7->appendChild($newAttribute);
 
-
         $tagApplication = $jnlpDocument->createElement('application-desc');
         $newAttribute = $jnlpDocument->createAttribute('main-class');
         $newAttribute->value = 'com.maarch.MaarchCM';
@@ -160,7 +167,6 @@ class JnlpController
         $tagArg11 = $jnlpDocument->createElement('argument', 'false'); //OnlyConvert //Useless
         $tagArg12 = $jnlpDocument->createElement('argument', "0"); //HashFile //Useless
         $tagArg13 = $jnlpDocument->createElement('argument', $body['authToken']); //Token authentication
-
 
         $tagJnlp->appendChild($tagInformation);
         $tagInformation->appendChild($tagTitle);
@@ -196,10 +202,10 @@ class JnlpController
         $tagApplication->appendChild($tagArg13);
 
         $jnlpDocument->appendChild($tagJnlp);
-
         $jnlpDocument->save($tmpPath . $jnlpFileNameExt);
 
-        fopen($tmpPath . $jnlpFileName . '.lck', 'w+');
+        $jnlpFile = fopen($tmpPath . $jnlpFileName . '.lck', 'w+');
+        fwrite($jnlpFile, $unannotatedVersion);
 
         return $response->withJson(['generatedJnlp' => $jnlpFileNameExt, 'jnlpUniqueId' => $jnlpUniqueId]);
     }
@@ -339,12 +345,14 @@ class JnlpController
                     $response->write($xmlResponse);
                     return $response->withHeader('Content-Type', 'application/xml');
                 }
+
                 $resource = ResModel::getById(
                     [
                         'resId'  => $queryParams['objectId'],
                         'select' => ['docserver_id', 'path', 'filename', 'fingerprint']
                     ]
                 );
+
                 if (empty($resource['filename'])) {
                     $xmlResponse = JnlpController::generateResponse(
                         ['type' => 'ERROR', 'data' => ['ERROR' => "Resource has no file"]]
@@ -353,9 +361,52 @@ class JnlpController
                     return $response->withHeader('Content-Type', 'application/xml');
                 }
 
+                $tmpPath = CoreConfigModel::getTmpPath();
+                $lockFileName = $tmpPath . "{$GLOBALS['id']}_maarchCM_{$args['jnlpUniqueId']}.lck";
+
+                $lockFileContent = file_get_contents($lockFileName);
+
+                $getUnannotatedVersion = filter_var(
+                    $lockFileContent,
+                    FILTER_VALIDATE_BOOLEAN
+                );
+
+                if ($getUnannotatedVersion) {
+                    $templateRepository = new TemplateRepository();
+                    $mainResourceRepository = new MainResourceRepository(
+                        new UserRepository(),
+                        $templateRepository,
+                        new EntityRepository()
+                    );
+                    $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                        $queryParams['objectId']
+                    );
+
+                    if (!empty($notAnnotatedResourceVersion)) {
+                        $specificVersion = $notAnnotatedResourceVersion;
+                    } else {
+                        $xmlResponse = JnlpController::generateResponse(
+                            ['type' => 'ERROR', 'data' => ['ERROR' => "Not annotated version of document is not found"]]
+                        );
+                        $response->write($xmlResponse);
+                        return $response->withHeader('Content-Type', 'application/xml');
+                    }
+
+                    $document = $mainResourceRepository->getDocumentByResIdAndVersion(
+                        $queryParams['objectId'],
+                        $specificVersion
+                    );
+
+                    $resource['docserver_id'] = $document->getDocserverId();
+                    $resource['path'] = $document->getPath();
+                    $resource['filename'] = $document->getFileName();
+                    $resource['fingerprint'] = $document->getFingerprint();
+                }
+
                 $docserver = DocserverModel::getByDocserverId(
                     ['docserverId' => $resource['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
                 );
+
                 $pathToCopy = $docserver['path_template'] . str_replace(
                     '#',
                     DIRECTORY_SEPARATOR,
@@ -416,6 +467,42 @@ class JnlpController
                     return $response->withHeader('Content-Type', 'application/xml');
                 }
 
+                $tmpPath = CoreConfigModel::getTmpPath();
+                $lockFileName = $tmpPath . "{$GLOBALS['id']}_maarchCM_{$args['jnlpUniqueId']}.lck";
+
+                $lockFileContent = file_get_contents($lockFileName);
+
+                $getUnannotatedVersion = filter_var(
+                    $lockFileContent,
+                    FILTER_VALIDATE_BOOLEAN
+                );
+
+                if ($getUnannotatedVersion) {
+                    $templateRepository = new TemplateRepository();
+                    $mainResourceRepository = new MainResourceRepository(
+                        new UserRepository(),
+                        $templateRepository,
+                        new EntityRepository()
+                    );
+                    $attachmentRepository = new AttachmentRepository(
+                        new UserRepository(),
+                        $mainResourceRepository,
+                        $templateRepository,
+                        new ContactRepository()
+                    );
+
+                    $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                        $queryParams['objectId']
+                    );
+
+                    if (!empty($notAnnotatedAttachment)) {
+                        $attachment['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                        $attachment['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                        $attachment['filename'] = $notAnnotatedAttachment->getFileName();
+                        $attachment['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                    }
+                }
+
                 $docserver = DocserverModel::getByDocserverId(
                     ['docserverId' => $attachment['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
                 );
@@ -432,6 +519,7 @@ class JnlpController
                 $fingerprint = StoreController::getFingerPrint(
                     ['filePath' => $pathToCopy, 'mode' => $docserverType['fingerprint_mode']]
                 );
+
                 if (empty($attachment['fingerprint'])) {
                     AttachmentModel::update(
                         [
@@ -486,6 +574,7 @@ class JnlpController
                 'ERROR'          => '',
                 'END_MESSAGE'    => ''
             ];
+
             $xmlResponse = JnlpController::generateResponse(['type' => 'SUCCESS', 'data' => $result]);
         } elseif ($queryParams['action'] == 'saveObject') {
             if (empty($body['fileContent']) || empty($body['fileExtension'])) {

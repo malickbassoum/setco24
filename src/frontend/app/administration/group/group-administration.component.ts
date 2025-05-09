@@ -16,6 +16,7 @@ import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
 import { of } from 'rxjs';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
+import { PluginManagerService } from '@service/plugin-manager.service';
 
 @Component({
     templateUrl: 'group-administration.component.html',
@@ -53,14 +54,15 @@ export class GroupAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private route: ActivatedRoute,
-        private router: Router,
-        private notify: NotificationService,
-        private headerService: HeaderService,
         public appService: AppService,
         public privilegeService: PrivilegeService,
         public authService: AuthService,
         public functions: FunctionsService,
+        public pluginManagerService: PluginManagerService,
+        private route: ActivatedRoute,
+        private router: Router,
+        private notify: NotificationService,
+        private headerService: HeaderService,
         private dialog: MatDialog
     ) { }
 
@@ -156,6 +158,9 @@ export class GroupAdministrationComponent implements OnInit {
                                 services: services
                             });
                         });
+
+                        this.verifyAndAddPluginPrivilege('ragtime_plugin', 'maarch-plugins-ragtime');
+
                         this.headerService.setHeader(this.translate.instant('lang.groupModification'), this.group['group_desc']);
 
                         this.loading = false;
@@ -466,9 +471,32 @@ export class GroupAdministrationComponent implements OnInit {
         filterValue = filterValue.toLowerCase();
         this.usersDataSource.filter = filterValue;
     }
+
     applyBasketsFilter(filterValue: string) {
         filterValue = filterValue.trim();
         filterValue = filterValue.toLowerCase();
         this.basketsDataSource.filter = filterValue;
+    }
+
+    // Function to verify and potentially add a plugin privilege
+    verifyAndAddPluginPrivilege(privilege: string, pluginId: string): void {
+        /*
+        * Find the index of the given privilege in the group's privileges array
+        * Returns -1 if the privilege is not found
+        */
+        const privilegeIndex: number = this.group.privileges.indexOf(privilege);
+
+        // Check if the privilege does not exist and the plugin is not already loaded
+        if (privilegeIndex === -1 && !this.pluginManagerService.isPluginLoaded(pluginId)) {
+            if (privilege === 'ragtime_plugin') {
+                this.unitPrivileges.find((unit: { id: string }) => unit.id === 'application').services.push({
+                    id: 'ragtime_plugin',
+                    label: 'lang.activateRagtime',
+                    comment: 'lang.activateRagtime',
+                    unit: 'application',
+                    disabled: true
+                });
+            }
+        }
     }
 }

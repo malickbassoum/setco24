@@ -27,3 +27,5 @@
         <app-ragtime-bridge *ngIf="snavRight.opened" [snavRight]="snavRight"></app-ragtime-bridge>
     </mat-sidenav>
 </mat-sidenav-container>
+
+<app-dev-tool *ngIf="debugMode && authService.isAuth()"></app-dev-tool>

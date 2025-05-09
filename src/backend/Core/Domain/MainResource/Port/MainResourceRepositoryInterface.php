@@ -24,10 +24,13 @@ interface MainResourceRepositoryInterface
 
     public function getMainResourceByResId(int $resId): ?MainResourceInterface;
 
+    public function getMainResourcesByResIds(array $resIds): array;
+
     public function isMainResourceSigned(MainResourceInterface $mainResource): bool;
 
     public function removeSignatureBookLink(MainResourceInterface $mainResource): void;
 
     public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int;
+
     public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document;
 }

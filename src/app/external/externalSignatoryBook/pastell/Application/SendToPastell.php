@@ -84,7 +84,7 @@ class SendToPastell
 
         return [
             'sended' => [
-                'letterbox_coll' => [
+                'letterbox_coll'   => [
                     $resId => $sentResource['resource'] ?? null
                 ],
                 'attachments_coll' => $sentResource['attachments']

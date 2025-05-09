@@ -60,7 +60,7 @@ if (empty($options['c']) && empty($options['config'])) {
 
 $txt = '';
 foreach (array_keys($options) as $key) {
-    if (isset($options[$key]) && $options[$key] == false) {
+    if (isset($options[$key]) && !$options[$key]) {
         $txt .= $key . '=false,';
     } else {
         $txt .= $key . '=' . $options[$key] . ',';
@@ -131,8 +131,11 @@ try {
     Bt_myInclude($GLOBALS['MaarchDirectory'] . 'vendor/autoload.php');
 
     //On regarde la configuration du parapheur
-    if (file_exists($GLOBALS['MaarchDirectory'] . "custom/" . $GLOBALS['customId'] . "/modules/visa/xml/remoteSignatoryBooks.xml")) {
-        $path = $GLOBALS['MaarchDirectory'] . "custom/" . $GLOBALS['customId'] . "/modules/visa/xml/remoteSignatoryBooks.xml";
+    if (file_exists(
+        $GLOBALS['MaarchDirectory'] . "custom/" . $GLOBALS['customId'] . "/modules/visa/xml/remoteSignatoryBooks.xml"
+    )) {
+        $path = $GLOBALS['MaarchDirectory'] . "custom/" . $GLOBALS['customId'] .
+            "/modules/visa/xml/remoteSignatoryBooks.xml";
     } else {
         $path = $GLOBALS['MaarchDirectory'] . 'modules/visa/xml/remoteSignatoryBooks.xml';
     }
@@ -166,12 +169,16 @@ try {
     }
 
     //On inclut la classe du parapheur activé
-    if (!in_array($configRemoteSignatoryBook['id'], ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])) {
+    if (!in_array(
+        $configRemoteSignatoryBook['id'],
+        ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell']
+    )) {
         Bt_writeLog(['level' => 'ERROR', 'message' => 'No class detected']);
         exit(102);
     }
 } catch (IncludeFileError $e) {
-    Bt_writeLog(['level' => 'ERROR', 'message' => 'Problem with the php include path:' . $e . ' ' . get_include_path()]);
+    Bt_writeLog(['level' => 'ERROR', 'message' => 'Problem with the php include path:' . $e . ' ' . get_include_path()]
+    );
     exit();
 }
 
@@ -197,10 +204,30 @@ if (file_exists($GLOBALS['errorLckFile'])) {
 
 Bt_getWorkBatch();
 
-Bt_writeLog(['level' => 'INFO', 'message' => "Retrieve signed/annotated attachments from {$configRemoteSignatoryBook['id']}"]);
+Bt_writeLog(
+    ['level' => 'INFO', 'message' => "Retrieve signed/annotated attachments from {$configRemoteSignatoryBook['id']}"]
+);
 $attachments = AttachmentModel::get([
-    'select' => ['res_id', '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date', 'external_id', 'format', 'res_id_master', 'title', 'identifier', 'attachment_type', 'recipient_id', 'recipient_type', 'typist', 'origin_id', 'relation'],
-    'where'  => ['status = ?', 'external_id->>\'signatureBookId\' IS NOT NULL', 'external_id->>\'signatureBookId\' <> \'\''],
+    'select' => [
+        'res_id',
+        '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date',
+        'external_id',
+        'format',
+        'res_id_master',
+        'title',
+        'identifier',
+        'attachment_type',
+        'recipient_id',
+        'recipient_type',
+        'typist',
+        'origin_id',
+        'relation'
+    ],
+    'where'  => [
+        'status = ?',
+        'external_id->>\'signatureBookId\' IS NOT NULL',
+        'external_id->>\'signatureBookId\' <> \'\''
+    ],
     'data'   => ['FRZ']
 ]);
 
@@ -220,11 +247,17 @@ foreach ($attachments as $value) {
 if ($configRemoteSignatoryBook['id'] == 'ixbus') {
     $retrievedMails = IxbusController::retrieveSignedMails($idsToRetrieve, 'noVersion');
 } elseif ($configRemoteSignatoryBook['id'] == 'iParapheur') {
-    $retrievedMails = IParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
+    $retrievedMails = IParapheurController::retrieveSignedMails(
+        ['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']
+    );
 } elseif ($configRemoteSignatoryBook['id'] == 'fastParapheur') {
-    $retrievedMails = FastParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
+    $retrievedMails = FastParapheurController::retrieveSignedMails(
+        ['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']
+    );
 } elseif ($configRemoteSignatoryBook['id'] == 'maarchParapheur') {
-    $retrievedMails = MaarchParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']);
+    $retrievedMails = MaarchParapheurController::retrieveSignedMails(
+        ['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'noVersion']
+    );
 } elseif ($configRemoteSignatoryBook['id'] == 'pastell') {
     $retrieveFromPastell = RetrieveFromPastellFactory::create();
     $retrievedMailsFromPastell = $retrieveFromPastell->retrieve($idsToRetrieve['noVersion'], 'noVersion');
@@ -235,9 +268,19 @@ if ($configRemoteSignatoryBook['id'] == 'ixbus') {
     }
 }
 
-Bt_writeLog(['level' => 'INFO', 'message' => "Retrieve signed/annotated documents from {$configRemoteSignatoryBook['id']}"]);
+Bt_writeLog(
+    ['level' => 'INFO', 'message' => "Retrieve signed/annotated documents from {$configRemoteSignatoryBook['id']}"]
+);
 $resources = ResModel::get([
-    'select' => ['res_id', 'external_id', '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date', 'subject', 'typist', 'version', 'alt_identifier'],
+    'select' => [
+        'res_id',
+        'external_id',
+        '(external_state->>\'signatureBookWorkflow\')::jsonb->>\'fetchDate\' as external_state_fetch_date',
+        'subject',
+        'typist',
+        'version',
+        'alt_identifier'
+    ],
     'where'  => ['external_id->>\'signatureBookId\' IS NOT NULL', 'external_id->>\'signatureBookId\' <> \'\'']
 ]);
 $nbResources = count($resources);
@@ -251,28 +294,39 @@ foreach ($resources as $value) {
 
 if (!empty($idsToRetrieve['resLetterbox'])) {
     if ($configRemoteSignatoryBook['id'] == 'maarchParapheur') {
-        $retrievedLetterboxMails = MaarchParapheurController::retrieveSignedMails(['config' => $configRemoteNoteBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']);
+        $retrievedLetterboxMails = MaarchParapheurController::retrieveSignedMails(
+            ['config' => $configRemoteNoteBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']
+        );
     } elseif ($configRemoteSignatoryBook['id'] == 'fastParapheur') {
-        $retrievedLetterboxMails = FastParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']);
+        $retrievedLetterboxMails = FastParapheurController::retrieveSignedMails(
+            ['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']
+        );
     } elseif ($configRemoteSignatoryBook['id'] == 'iParapheur') {
-        $retrievedLetterboxMails = IParapheurController::retrieveSignedMails(['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']);
+        $retrievedLetterboxMails = IParapheurController::retrieveSignedMails(
+            ['config' => $configRemoteSignatoryBook, 'idsToRetrieve' => $idsToRetrieve, 'version' => 'resLetterbox']
+        );
     } elseif ($configRemoteSignatoryBook['id'] == 'ixbus') {
         $retrievedLetterboxMails = IxbusController::retrieveSignedMails($idsToRetrieve, 'resLetterbox');
     } elseif ($configRemoteSignatoryBook['id'] == 'pastell') {
         $retrieveFromPastell = RetrieveFromPastellFactory::create();
-        $retrievedLetterboxMailsFromPastell = $retrieveFromPastell->retrieve($idsToRetrieve['resLetterbox'], 'resLetterbox');
+        $retrievedLetterboxMailsFromPastell = $retrieveFromPastell->retrieve(
+            $idsToRetrieve['resLetterbox'],
+            'resLetterbox'
+        );
         $retrievedLetterboxMails['resLetterbox'] = $retrievedLetterboxMailsFromPastell['success'];
 
         if (!empty($retrievedLetterboxMailsFromPastell['error'])) {
             $retrievedLetterboxMails['error']['resLetterbox'] = $retrievedLetterboxMailsFromPastell['error'];
         }
     }
+
     $retrievedMails['resLetterbox'] = $retrievedLetterboxMails['resLetterbox'] ?? [];
     if (empty($retrievedMails['error'])) {
         $retrievedMails['error'] = [];
     } elseif (!is_array($retrievedMails['error'])) {
         $retrievedMails['error'] = [$retrievedMails['error']];
     }
+
     if (!empty($retrievedLetterboxMails['error'])) {
         if (is_array($retrievedLetterboxMails['error'])) {
             $retrievedMails['error'] = array_merge($retrievedMails['error'], $retrievedLetterboxMails['error']);
@@ -280,12 +334,21 @@ if (!empty($idsToRetrieve['resLetterbox'])) {
             $retrievedMails['error'][] = $retrievedLetterboxMails['error'];
         }
     }
-    $retrievedMails['error'] = !empty($retrievedMails['error']) ? json_encode($retrievedMails['error'], JSON_PRETTY_PRINT) : null;
+
+    $retrievedMails['error'] = !empty($retrievedMails['error']) ? json_encode(
+        $retrievedMails['error'],
+        JSON_PRETTY_PRINT
+    ) : null;
 }
 
 if (!empty($retrievedMails['error'])) {
     Bt_writeLog(['level' => 'ERROR', 'message' => $retrievedMails['error']]);
-    Bt_logInDataBase(1, 1, '[External signatory book - ' . $configRemoteSignatoryBook['id'] . '] Error during retrieval of signed mails : ' . $retrievedMails['error']);
+    Bt_logInDataBase(
+        1,
+        1,
+        '[External signatory book - ' . $configRemoteSignatoryBook['id'] .
+        '] Error during retrieval of signed mails : ' . $retrievedMails['error']
+    );
 }
 
 $validateVisaWorkflow = [];
@@ -301,7 +364,12 @@ $nbRetrievedMailsAttach = count($retrievedMails['noVersion'] ?? []);
 Bt_writeLog(['level' => 'INFO', 'message' => "{$nbRetrievedMailsAttach} attachments to process"]);
 
 foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
-    Bt_writeLog(['level' => 'INFO', 'message' => "Attachment : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"]);
+    Bt_writeLog(
+        [
+            'level'   => 'INFO',
+            'message' => "Attachment : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"
+        ]
+    );
 
     $historyIdentifier = $value['identifier'] ?? $resId . ' (res_attachments)';
     if (!empty($value['log'])) {
@@ -322,6 +390,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             Bt_writeLog(['level' => 'INFO', 'message' => "Attachment log of attachment created : {$return['id']}"]);
         }
     }
+
     $additionalHistoryInfo = '';
     if (!empty($value['workflowInfo'])) {
         $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
@@ -355,6 +424,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             } else {
                 continue;
             }
+
             AttachmentModel::update([
                 'set'     => ['status' => 'SIGN', 'in_signature_book' => 'false'],
                 'postSet' => ['external_id' => "external_id - 'signatureBookId'"],
@@ -372,7 +442,8 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                 $validateVisaWorkflow[$value['res_id_master']]['WorkflowCompleted'] = true;
             }
 
-            $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier . ' a été validée dans le parapheur externe' . $additionalHistoryInfo;
+            $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
+                ' a été validée dans le parapheur externe' . $additionalHistoryInfo;
         } else {
             Bt_writeLog(['level' => 'ERROR', 'message' => 'Signed file content is missing !']);
 
@@ -380,7 +451,8 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             Bt_history([
                 'table_name' => 'res_attachments',
                 'record_id'  => $value['res_id_master'],
-                'info'       => '[Erreur parapheur ' . $configRemoteSignatoryBook['id'] . '] Signed file content is missing (id n°' . $value['res_id'] . ') !',
+                'info'       => '[Erreur parapheur ' . $configRemoteSignatoryBook['id'] .
+                    '] Signed file content is missing (id n°' . $value['res_id'] . ') !',
                 'event_type' => 'ACTION#1',
                 'event_id'   => '1'
             ]);
@@ -394,7 +466,9 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                 'data'   => [$resId, 'PDF']
             ]);
 
-            $docserver = DocserverModel::getByDocserverId(['docserverId' => $adrPdf[0]['docserver_id'], 'select' => ['path_template']]);
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $adrPdf[0]['docserver_id'], 'select' => ['path_template']]
+            );
             $hashedOriginalFile = '';
             if (!empty($docserver['path_template']) && file_exists($docserver['path_template'])) {
                 $pathToPdf = $docserver['path_template'] . $adrPdf[0]['path'] . $adrPdf[0]['filename'];
@@ -403,6 +477,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                     $hashedOriginalFile = md5(base64_encode(file_get_contents($pathToPdf)));
                 }
             }
+
             if ($hashedOriginalFile != md5($value['encodedFile'])) {
                 $return = Bt_createAttachment([
                     'resIdMaster'     => $value['res_id_master'],
@@ -429,12 +504,14 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             'where' => ['res_id = ?', 'difflist_type = ?'],
             'data'  => [$value['res_id_master'], 'VISA_CIRCUIT']
         ]);
+
         AttachmentModel::update([
             'set'     => ['status' => 'A_TRA'],
             'postSet' => ['external_id' => "external_id - 'signatureBookId'"],
             'where'   => ['res_id = ?'],
             'data'    => [$resId]
         ]);
+
         ResModel::update([
             'set'   => ['status' => $refusedStatus],
             'where' => ['res_id = ?'],
@@ -442,8 +519,10 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
         ]);
 
         $validateVisaWorkflow[$value['res_id_master']]['WorkflowCompleted'] = false;
-        $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier . ' a été refusée dans le parapheur externe' . $additionalHistoryInfo;
+        $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
+            ' a été refusée dans le parapheur externe' . $additionalHistoryInfo;
     }
+
     if (in_array($value['status'], ['validated', 'refused'])) {
         Bt_createNote(['notes' => $value['notes'] ?? null, 'resId' => $value['res_id_master']]);
         Bt_history([
@@ -470,7 +549,12 @@ $nbRetrievedMailsDoc = count($retrievedMails['resLetterbox']);
 Bt_writeLog(['level' => 'INFO', 'message' => "{$nbRetrievedMailsDoc} documents to process"]);
 
 foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
-    Bt_writeLog(['level' => 'INFO', 'message' => "Main document : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"]);
+    Bt_writeLog(
+        [
+            'level'   => 'INFO',
+            'message' => "Main document : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"
+        ]
+    );
     $historyIdentifier = $value['alt_identifier'] ?? $resId . ' (res_letterbox)';
 
     if (!empty($value['log'])) {
@@ -498,6 +582,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             } else {
                 $typeToDelete = ['NOTE'];
             }
+
             DatabaseModel::delete([
                 'table' => 'adr_letterbox',
                 'where' => ['res_id = ?', 'type in (?)', 'version = ?'],
@@ -514,10 +599,18 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             if (empty($storeResult['errors'])) {
                 Bt_writeLog(['level' => 'INFO', 'message' => "Signed main document created : {$return['id']}"]);
             } else {
-                Bt_writeLog(['level' => 'ERROR', 'message' => "Create Signed main document failed : {$storeResult['errors']}"]);
-                Bt_logInDataBase(1, 1, '[External signatory book - ' . $configRemoteSignatoryBook['id'] . '] Create Signed main document failed : ' . $storeResult['errors']);
+                Bt_writeLog(
+                    ['level' => 'ERROR', 'message' => "Create Signed main document failed : {$storeResult['errors']}"]
+                );
+                Bt_logInDataBase(
+                    1,
+                    1,
+                    '[External signatory book - ' . $configRemoteSignatoryBook['id'] .
+                    '] Create Signed main document failed : ' . $storeResult['errors']
+                );
                 continue;
             }
+
             DatabaseModel::insert([
                 'table'         => 'adr_letterbox',
                 'columnsValues' => [
@@ -537,7 +630,8 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             Bt_history([
                 'table_name' => 'res_letterbox',
                 'record_id'  => $resId,
-                'info'       => '[Erreur parapheur ' . $configRemoteSignatoryBook['id'] . '] Contenu du fichier signé absent !',
+                'info'       => '[Erreur parapheur ' . $configRemoteSignatoryBook['id'] .
+                    '] Contenu du fichier signé absent !',
                 'event_type' => 'ACTION#1',
                 'event_id'   => '1'
             ]);
@@ -550,6 +644,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
         if (!empty($value['workflowInfo'])) {
             $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
         }
+
         if (in_array($value['status'], ['validatedNote', 'validated'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document validated']);
             $status = $validatedStatus;
@@ -561,7 +656,8 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                 $validateVisaWorkflow[$value['res_id']]['WorkflowCompleted'] = true;
             }
 
-            $history = 'Le document ' . $historyIdentifier . ' a été validé dans le parapheur externe' . $additionalHistoryInfo;
+            $history = 'Le document ' . $historyIdentifier . ' a été validé dans le parapheur externe' .
+                $additionalHistoryInfo;
         } elseif (in_array($value['status'], ['refusedNote', 'refused'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document refused']);
             $status = $refusedStatus;
@@ -569,8 +665,10 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                 $status = $refusedStatusAnnot;
             }
             $validateVisaWorkflow[$value['res_id']]['WorkflowCompleted'] = false;
-            $history = 'Le document ' . $historyIdentifier . ' a été refusé dans le parapheur externe' . $additionalHistoryInfo;
+            $history = 'Le document ' . $historyIdentifier . ' a été refusé dans le parapheur externe' .
+                $additionalHistoryInfo;
         }
+
         Bt_history([
             'table_name' => 'res_letterbox',
             'record_id'  => $resId,
@@ -578,6 +676,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'event_type' => 'ACTION#1',
             'event_id'   => '1'
         ]);
+
         Bt_createNote(['notes' => $value['notes'] ?? null, 'resId' => $resId]);
         ResModel::update([
             'set'     => ['status' => $status],
@@ -600,8 +699,16 @@ if ($configRemoteSignatoryBook['id'] == 'fastParapheur' && !empty($validateVisaW
 }
 Bt_writeLog(['level' => 'INFO', 'message' => $nbAttachRetrieved . ' attachment(s) retrieved']);
 Bt_writeLog(['level' => 'INFO', 'message' => $nbDocRetrieved . ' document(s) retrieved']);
-Bt_logInDataBase($nbAttachRetrieved, $nbAttachError, $nbAttachRetrieved . ' attachment(s) retrieved from ' . $configRemoteSignatoryBook['id']);
-Bt_logInDataBase($nbDocRetrieved, $nbDocError, $nbDocRetrieved . ' document(s) retrieved from ' . $configRemoteSignatoryBook['id']);
+Bt_logInDataBase(
+    $nbAttachRetrieved,
+    $nbAttachError,
+    $nbAttachRetrieved . ' attachment(s) retrieved from ' . $configRemoteSignatoryBook['id']
+);
+Bt_logInDataBase(
+    $nbDocRetrieved,
+    $nbDocError,
+    $nbDocRetrieved . ' document(s) retrieved from ' . $configRemoteSignatoryBook['id']
+);
 
 Bt_updateWorkBatch();
 

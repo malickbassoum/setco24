@@ -9,7 +9,7 @@ class TokenExpirationDateExceedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Token expiration date cannot exceed 1 year",
+            _TOKEN_DURATION_TOO_LONG_ERROR,
             400
         );
     }

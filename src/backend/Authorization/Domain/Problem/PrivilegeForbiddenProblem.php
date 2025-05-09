@@ -21,7 +21,7 @@ class PrivilegeForbiddenProblem extends Problem
     public function __construct(string $privilege)
     {
         parent::__construct(
-            'Privilege forbidden : ' . $privilege,
+            _PRIVILEGE_FORBIDDEN . ' : ' . $privilege,
             403,
             [
                 "privilege" => $privilege

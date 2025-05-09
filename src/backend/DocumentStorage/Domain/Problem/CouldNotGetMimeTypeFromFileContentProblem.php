@@ -20,6 +20,6 @@ class CouldNotGetMimeTypeFromFileContentProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Could not get mime type from file content", 400);
+        parent::__construct(_COULD_NOT_GET_MIMETYPE_FILE_ERROR, 400);
     }
 }

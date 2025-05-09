@@ -20,7 +20,7 @@ class UserExternalIdNotFoundProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "The user is not synchronized with the signature book",
+            _USER_NOT_SYNCHRONIZED_ERROR,
             500,
             lang: 'userGroupNotSynchronizedWithSignatureBook',
         );

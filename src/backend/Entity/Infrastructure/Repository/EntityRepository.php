@@ -19,11 +19,12 @@ use Exception;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
 use MaarchCourrier\Entity\Domain\Entity;
+use SrcCore\models\DatabaseModel;
 
 class EntityRepository implements EntityRepositoryInterface
 {
     /**
-     * @param  int  $id
+     * @param int $id
      * @return EntityInterface|null
      * @throws Exception
      */
@@ -46,7 +47,7 @@ class EntityRepository implements EntityRepositoryInterface
     }
 
     /**
-     * @param  string  $entityId
+     * @param string $entityId
      * @return EntityInterface|null
      * @throws Exception
      */
@@ -61,5 +62,32 @@ class EntityRepository implements EntityRepositoryInterface
         }
 
         return Entity::createFromArray($entity);
+    }
+
+    /**
+     * @param string[] $entityIds
+     * @return EntityInterface[]
+     * @throws Exception
+     */
+    public function getEntityByEntityIds(array $entityIds): array
+    {
+        if (empty($entityIds)) {
+            return [];
+        }
+
+        $dbEntities = DatabaseModel::select([
+            'select' => ['*'],
+            'table'  => ['entities'],
+            'where'  => ['entity_id in (?)'],
+            'data'   => [$entityIds]
+        ]);
+
+        $entities = [];
+
+        foreach ($dbEntities as $entity) {
+            $entities[$entity['entity_id']] = Entity::createFromArray($entity);
+        }
+
+        return $entities;
     }
 }

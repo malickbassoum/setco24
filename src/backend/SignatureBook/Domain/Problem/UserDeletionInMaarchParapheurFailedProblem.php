@@ -24,7 +24,7 @@ class UserDeletionInMaarchParapheurFailedProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "user deletion in maarch parapheur failed : " . $content['errors'],
+            _DELETE_USER_SIGNATORY_BOOK_FAILED . " : " . $content['errors'],
             403,
             [
                 'errors' => $content['errors']

@@ -19,6 +19,7 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
@@ -36,6 +37,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ContinueCircuitActionFactory
 {
@@ -50,21 +52,27 @@ class ContinueCircuitActionFactory
 
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
         $visaWorkflowRepository = new VisaWorkflowRepository($userRepository);
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository,
+            new ContactRepository()
+        );
+
         $updateWorkflowInSignatureBook = new UpdateWorkflowInSignatureBook(
             $signatureServiceConfigLoader,
             new SignatureBookWorkflowService(),
             $userRepository,
             $mainResourceRepository,
-            new AttachmentRepository(
-                $userRepository,
-                $mainResourceRepository,
-                $templateRepository
-            )
+            $attachmentRepository
         );
 
-        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
         $createVersionService = new CreateVersionService();
 
         $createVersionResource = new CreateAnnotatedResourceVersion(

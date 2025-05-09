@@ -21,7 +21,7 @@ class RetrieveDocumentUrlEmptyProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "URL for retrieve signed document is empty",
+            _URL_RETRIEVE_DOCUMENT_IS_EMPTY,
             400
         );
     }

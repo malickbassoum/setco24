@@ -59,7 +59,8 @@
     "platform-check": false,
     "allow-plugins": {
       "php-http/discovery": true,
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "tbachert/spi": true
     }
   },
   "require": {
@@ -85,7 +86,11 @@
     "psr/log": "3.0.2",
     "psr/cache": "3.0.0",
     "slim/psr7": "1.7.0",
-    "ext-openssl": "*"
+    "ext-openssl": "*",
+    "microsoft/microsoft-graph": "2.23.0",
+    "ext-libxml": "*",
+    "ext-fileinfo": "*",
+    "ext-mbstring": "*"
   },
   "require-dev": {
     "phpunit/phpunit": "9.6.22",

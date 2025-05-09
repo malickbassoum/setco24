@@ -9,6 +9,8 @@ import { of ,  merge } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { UntypedFormControl } from '@angular/forms';
 import { catchError, startWith, tap } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class AdministrationService {
@@ -141,6 +143,7 @@ export class AdministrationService {
             field: ''
         }
     };
+
     dataSource: MatTableDataSource<any>;
     filterColumns: string[];
     searchTerm: UntypedFormControl = new UntypedFormControl('');
@@ -151,6 +154,8 @@ export class AdministrationService {
         public headerService: HeaderService,
         public functionsService: FunctionsService,
         private localStorage: LocalStorageService,
+        private translate: TranslateService,
+        private router: Router
     ) { }
 
     setAdminId(adminId: string) {
@@ -261,5 +266,24 @@ export class AdministrationService {
         } else {
             return null;
         }
+    }
+
+    getAdminConnectionsSubMenus(): { icon: string, route: string, label: string, current: boolean }[] {
+        const adminConnectionsSubMenus: { icon: string, route: string, label: string, current: boolean }[] = [
+            {
+                icon: 'fas fa-users-cog',
+                route: '/administration/connections/sso',
+                label: this.translate.instant('lang.sso'),
+                current: this.router.url.includes('sso')
+            },
+            {
+                icon: 'fas fa-users-cog',
+                route: '/administration/connections/proconnect',
+                label: this.translate.instant('lang.proConnect'),
+                current: this.router.url.includes('proconnect')
+            }
+        ];
+
+        return adminConnectionsSubMenus;
     }
 }

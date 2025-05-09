@@ -4,6 +4,8 @@ import { RagtimeService } from './ragtime.service';
 import { MatSidenav } from "@angular/material/sidenav";
 import { HttpClient } from '@angular/common/http';
 import { HeaderService } from '@service/header.service';
+import { AuthService } from "@service/auth.service";
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-ragtime-bridge',
@@ -17,18 +19,21 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
     @Input() snavRight: MatSidenav | null;
 
     pluginInstance: any = false;
+    pluginUrl: string = '';
 
     constructor(
         private pluginManagerService: PluginManagerService,
         private headerService: HeaderService,
         private ragtimeService: RagtimeService,
-        public http: HttpClient
+        public http: HttpClient,
+        private translateService: TranslateService,
+        private authService: AuthService
     ) { }
 
-    ngOnInit() {
+    async ngOnInit() {
         this.headerService.sideNavLeft?.close();
         window.addEventListener('message', this.handlePluginMessage.bind(this), false);
-        this.initPlugin();
+        await this.initPlugin();
     }
 
     ngOnDestroy() {
@@ -38,19 +43,23 @@ export class RagtimeBridgeComponent implements OnInit, OnDestroy {
 
     handlePluginMessage(event: MessageEvent) {
         if (event.data && event.data.type === 'closeSidenav') {
-            console.debug('1-this.snavRight.toggle()');
             this.snavRight.close();
         }
     }
 
     async initPlugin() {
-        const resId = this.ragtimeService.getResId();
-        const firstname = this.ragtimeService.getFirstname();
+        const resId: string = this.ragtimeService.getResId();
+        const firstname: string = this.ragtimeService.getFirstname();
+
+        await this.pluginManagerService.fetchPlugins().then(() => {
+            this.pluginUrl = this.pluginManagerService.getPluginUrl('maarch-plugins-ragtime');
+        });
 
         const extraData: any = {
             additionalInfo: {
                 resId : resId,
-                firstName : firstname
+                firstName : firstname,
+                translate: { service: this.translateService, currentLang: this.authService.lang }
             },
         };
 

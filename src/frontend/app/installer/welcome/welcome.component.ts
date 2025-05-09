@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { NotificationService } from '@service/notification/notification.service';
 import { TranslateService } from '@ngx-translate/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import { catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AuthService } from '@service/auth.service';

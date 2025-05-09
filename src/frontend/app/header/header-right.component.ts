@@ -13,6 +13,7 @@ import { AuthService } from '@service/auth.service';
 import { RegisteredMailImportComponent } from '@appRoot/registeredMail/import/registered-mail-import.component';
 import { AboutUsComponent } from '@appRoot/about-us.component';
 import { LocalStorageService } from '@service/local-storage.service';
+import { SessionStorageService } from "@service/session-storage.service";
 
 
 @Component({
@@ -64,8 +65,10 @@ export class HeaderRightComponent implements OnInit {
         public headerService: HeaderService,
         public functions: FunctionsService,
         public privilegeService: PrivilegeService,
-        private localStorage: LocalStorageService
-    ) { }
+        private localStorage: LocalStorageService,
+        private sessionStorage: SessionStorageService
+    ) {
+    }
 
     ngOnInit(): void {
         this.menus = this.privilegeService.getCurrentUserMenus();
@@ -116,7 +119,12 @@ export class HeaderRightComponent implements OnInit {
     }
 
     goTo() {
-        this.router.navigate(['/search'], { queryParams: { target: this.selectedQuickSearchTarget, value: this.searchTarget } });
+        this.router.navigate(['/search'], {
+            queryParams: {
+                target: this.selectedQuickSearchTarget,
+                value: this.searchTarget
+            }
+        });
     }
 
     openAboutModal() {

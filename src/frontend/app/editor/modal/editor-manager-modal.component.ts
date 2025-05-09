@@ -16,6 +16,7 @@ export class EditorManagerModalComponent {
     @ViewChild('editorManager', { static: false }) editorManager: EditorManagerComponent;
 
     title: string = '';
+    unannotatedVersion: boolean = true;
 
     constructor(
         public translate: TranslateService,

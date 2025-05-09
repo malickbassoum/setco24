@@ -21,7 +21,7 @@ class NoWorkflowDefinedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "No workflow defined",
+            _NO_WORKFLOW_DEFINED,
             400,
             lang: "noWorkflowDefined"
         );

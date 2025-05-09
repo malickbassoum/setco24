@@ -21,7 +21,7 @@ class DigitalSignatureIsMandatoryProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Digital signature is mandatory on certified document",
+            _DIGITAL_SIGNATURE_IS_MANDATORY,
             400
         );
     }

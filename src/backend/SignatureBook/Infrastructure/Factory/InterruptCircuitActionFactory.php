@@ -7,6 +7,8 @@ use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\Action\Checker\SignatureBookActionPermissionChecker;
@@ -33,8 +35,17 @@ class InterruptCircuitActionFactory
     {
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
-        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository);
-        $attachmentRepository = new AttachmentRepository($userRepository, $mainResourceRepository, $templateRepository);
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository,
+            new ContactRepository()
+        );
 
         $createVersionService = new CreateVersionService();
 

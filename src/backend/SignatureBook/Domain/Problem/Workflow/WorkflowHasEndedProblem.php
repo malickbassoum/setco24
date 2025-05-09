@@ -21,7 +21,7 @@ class WorkflowHasEndedProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Workflow has ended",
+            _WORKFLOW_IS_COMPLETE,
             400,
             lang: "workflowHasEnded"
         );

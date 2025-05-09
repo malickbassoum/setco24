@@ -21,7 +21,7 @@ class InterruptWorkflowInSignatureBookProblem extends Problem
     public function __construct(string $detail)
     {
         parent::__construct(
-            "Failed to interrupt workflow in signature book : $detail",
+            _INTERRUPT_WORKFLOW_SIGNATORY_BOOK_ERROR . " : $detail",
             400,
             [
                 'error' => $detail

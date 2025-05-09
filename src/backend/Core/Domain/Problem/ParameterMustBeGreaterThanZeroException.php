@@ -19,7 +19,7 @@ class ParameterMustBeGreaterThanZeroException extends Problem
     public function __construct(string $parameterName)
     {
         parent::__construct(
-            "Parameter '$parameterName' must be greater than 0",
+            _PARAMETER . " '$parameterName' " . _MUST_GREAT_ZERO,
             400,
             [
                 'parameterName' => $parameterName

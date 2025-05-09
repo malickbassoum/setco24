@@ -16,6 +16,8 @@ import { filter } from "rxjs/operators";
 import { SelectedAttachment, StampInterface } from '@models/signature-book.model';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { DocumentViewerModalComponent } from '@appRoot/viewer/modal/document-viewer-modal.component';
+import { AuthService } from "@service/auth.service";
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 
 @Component({
     selector: 'app-maarch-sb-content',
@@ -56,12 +58,14 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         public functionsService: FunctionsService,
         public dialog: MatDialog,
         public signatureBookService: SignatureBookService,
+        public translate: TranslateService,
         private http: HttpClient,
         private actionsService: ActionsService,
         private notificationService: NotificationService,
         private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private headerService: HeaderService,
+        private authService: AuthService,
     ) {
         this.subscription = this.actionsService
             .catchActionWithData()
@@ -166,7 +170,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
             },
             userName: `${this.headerService.user.firstname} ${this.headerService.user.lastname}`,
             userId: `${userId.toString()}-${this.signatureBookService.currentUserIndex}`,
-            currentLang: this.translateService.instant('lang.language'),
+            translate: { service: this.translateService.getTranslation(this.authService.lang), currentLang: this.authService.lang },
             canEditOriginalDocument: this.signatureBookService.canUpdateResources || this.documentData.canUpdate,
             versions: this.documentData.versions,
             resId: this.documentData.resId,
@@ -203,7 +207,31 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         ).subscribe();
         this.editDocumentAction.pipe(
             tap(() => {
-                this.openDocumentEditor();
+                const currentResId: number = this.documentData.resId;
+                const isClonedAnnotation: boolean = this.signatureBookService.docsToSignClone.find((attachment: Attachment) => attachment.resId === currentResId)?.isAnnotated ?? false;
+                const isAnnotated: boolean = this.signatureBookService.docsToSign.find((attachment: Attachment) => attachment.resId === currentResId)?.isAnnotated;
+                if (isAnnotated || isClonedAnnotation) {
+                    const dialogRef: MatDialogRef<ConfirmComponent, any> = this.dialog.open(ConfirmComponent, {
+                        panelClass: 'maarch-modal',
+                        autoFocus: false,
+                        disableClose: true,
+                        data: {
+                            title: this.translate.instant('lang.warning'),
+                            msg: this.translate.instant('lang.editWithAnnotations')
+                        }
+                    });
+
+                    dialogRef.afterClosed().pipe(
+                        filter((data: string) => data === 'ok'),
+                        tap(() => this.openDocumentEditor()),
+                        catchError((err: any) => {
+                            this.notificationService.handleSoftErrors(err);
+                            return of(false);
+                        })
+                    ).subscribe();
+                } else {
+                    this.openDocumentEditor();
+                }
             })
         ).subscribe();
 
@@ -301,8 +329,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
                 resId: this.documentData.resId,
                 isAttachment: this.documentData.isAttachment,
                 typeLabel: this.documentData.type,
-                createVersion: createVersion,
-                unannotatedVersion: true
+                createVersion: createVersion
             }
         });
         dialogRef.afterClosed().pipe(

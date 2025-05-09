@@ -21,7 +21,7 @@ class ResourceIdEmptyProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "res_id parameter is missing in payload",
+            _RESID_MISSING_PAYLOAD,
             400
         );
     }

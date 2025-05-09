@@ -6,7 +6,6 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_L
 import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { MatSidenav } from '@angular/material/sidenav';
 import { MatSort } from '@angular/material/sort';
-import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
 import { UntypedFormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn, UntypedFormBuilder } from '@angular/forms';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
@@ -22,6 +21,8 @@ import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
+import { UserAdministrationAccesTokenComponent } from '@appRoot/administration/user/access-token/user-administration-access-token.component';
+import { MatLegacyTabChangeEvent as MatTabChangeEvent } from '@angular/material/legacy-tabs';
 
 declare let $: any;
 
@@ -36,6 +37,7 @@ export class UserAdministrationComponent implements OnInit {
     @ViewChild('adminMenuTemplate', { static: true }) adminMenuTemplate: TemplateRef<any>;
     @ViewChild('maarchTree', { static: false }) maarchTree: MaarchFlatTreeComponent;
     @ViewChild('appInputCorrespondentGroup', { static: false }) appInputCorrespondentGroup: InputCorrespondentGroupComponent;
+    @ViewChild('accessTokenComponent') accessTokenComponent: UserAdministrationAccesTokenComponent;
     @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
     @ViewChild(MatSort, { static: false }) sort: MatSort;
 
@@ -71,9 +73,7 @@ export class UserAdministrationComponent implements OnInit {
     selectedSignatureLabel: string = '';
     loadingSign: boolean = false;
     data: any[] = [];
-    currentYear: number = new Date().getFullYear();
-    currentMonth: number = new Date().getMonth() + 1;
-    minDate: Date = new Date();
+
     firstFormGroup: UntypedFormGroup;
     ruleText: string = '';
     otherRuleText: string;
@@ -94,8 +94,6 @@ export class UserAdministrationComponent implements OnInit {
         historyLastUse: { enabled: false, value: 0 }
     };
 
-    displayedColumns = ['event_date', 'record_id', 'info', 'remote_ip'];
-    dataSource = new MatTableDataSource(this.data);
     selectedTabIndex: number = 0;
     externalSignatoryBookConnectionStatus = true;
 
@@ -126,6 +124,8 @@ export class UserAdministrationComponent implements OnInit {
     // Redirect Baskets
     selectionBaskets = new SelectionModel<Element>(true, []);
 
+    isActiveAccesTokenTab: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -146,12 +146,6 @@ export class UserAdministrationComponent implements OnInit {
         window['angularUserAdministrationComponent'] = {
             componentAfterUpload: (base64Content: any) => this.processAfterUpload(base64Content),
         };
-    }
-
-    applyFilter(filterValue: string) {
-        filterValue = filterValue.trim();
-        filterValue = filterValue.toLowerCase();
-        this.dataSource.filter = filterValue;
     }
 
     masterToggleBaskets(event: any) {
@@ -206,9 +200,7 @@ export class UserAdministrationComponent implements OnInit {
                         if (!this.canViewPersonalDatas) {
                             this.user.phone = '****';
                         }
-                        this.data = data.history;
                         this.userId = data.user_id;
-                        this.minDate = new Date(this.currentYear + '-' + this.currentMonth + '-01');
                         this.headerService.setHeader(this.translate.instant('lang.userModification'), data.firstname + ' ' + data.lastname);
 
                         if (this.user.external_id[this.externalSignatoryBook.signatoryBookEnabled] !== undefined) {
@@ -217,11 +209,7 @@ export class UserAdministrationComponent implements OnInit {
                         }
 
                         this.loading = false;
-                        setTimeout(() => {
-                            this.dataSource = new MatTableDataSource(this.data);
-                            this.dataSource.paginator = this.paginator;
-                            this.dataSource.sort = this.sort;
-                        }, 0);
+
                     }, (err) => {
                         this.notify.handleErrors(err);
                     });
@@ -330,49 +318,20 @@ export class UserAdministrationComponent implements OnInit {
             });
     }
 
-    initService() {
+    async initService(event: MatTabChangeEvent): Promise<void> {
         if (this.maarchTree.rawData.length === 0) {
             this.maarchTree.initData(this.user.allEntities.map((ent: any) => ({
                 ...ent,
                 parent_id : ent.parent,
             })));
         }
-        /* if ($('.jstree-container-ul').length === 0) {
-            $('#jstree').jstree({
-                'checkbox': {
-                    'three_state': false // no cascade selection
-                },
-                'core': {
-                    force_text: true,
-                    'themes': {
-                        'name': 'proton',
-                        'responsive': true
-                    },
-                    'data': this.user.allEntities
-                },
-                'plugins': ['checkbox', 'search']
-            });
-            $('#jstree')
-                // listen for event
-                .on('select_node.jstree', (e: any, data: any) => {
-                    if (this.mode === '') {
-                        this.addEntity(data.node.id);
-                    }
-                }).on('deselect_node.jstree', (e: any, data: any) => {
-                    this.deleteEntity(data.node.id);
-                })
-                // create the instance
-                .jstree();
 
-            let to: any = false;
-            $('#jstree_search').keyup(function () {
-                if (to) { clearTimeout(to); }
-                to = setTimeout(function () {
-                    const v: any = $('#jstree_search').val();
-                    $('#jstree').jstree(true).search(v);
-                }, 250);
-            });
-        }*/
+        if (event.index === 1 && event.tab.ariaLabel === 'accessTokenTab') {
+            this.isActiveAccesTokenTab = true;
+        } else {
+            this.isActiveAccesTokenTab = false;
+        }
+
     }
 
     processAfterUpload(b64Content: any) {

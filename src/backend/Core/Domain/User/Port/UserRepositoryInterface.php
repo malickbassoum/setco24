@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -20,6 +20,8 @@ interface UserRepositoryInterface
 
     public function getUserById(int $userId): ?UserInterface;
 
+    public function getUsersByIds(array $userIds): array;
+
     public function getUsersWithoutLink(): array;
 
     public function updateUser(UserInterface $user, array $values): void;
@@ -29,4 +31,10 @@ interface UserRepositoryInterface
     public function addSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitutes): void;
 
     public function removeSignatorySubstitute(UserInterface $ownerSignatory, UserInterface $signatorySubstitute): void;
+
+    public function getSuperAdmin(): UserInterface;
+
+    public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array;
+
+    public function linkUserWithProConnect(UserInterface $user, array $userInfos): void;
 }

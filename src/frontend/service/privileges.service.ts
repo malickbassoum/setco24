@@ -3,6 +3,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from './header.service';
 import { FunctionsService } from './functions.service';
 import { PluginManagerService } from "@service/plugin-manager.service";
+import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, lastValueFrom, map, of } from 'rxjs';
 
 interface Menu {
     'id': string; // identifier
@@ -309,7 +311,8 @@ export class PrivilegeService {
             'route': '/administration/connections/sso',
             'unit': 'supervision',
             'style': 'fas fa-plug',
-            'hasParams': false
+            'hasParams': false,
+            "subAdminPath": 'administration/connections/proconnect'
         },
         {
             'id': 'admin_attachments',
@@ -676,10 +679,11 @@ export class PrivilegeService {
         public translate: TranslateService,
         public headerService: HeaderService,
         public functions: FunctionsService,
-        private pluginManagerService: PluginManagerService
+        private pluginManagerService: PluginManagerService,
+        public http: HttpClient
     ) { }
 
-    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard') {
+    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard', groups: any[]): Promise<any[]> {
 
         let priv: any[] = [];
 
@@ -689,7 +693,7 @@ export class PrivilegeService {
 
         priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode, true).indexOf(elem) === -1);
 
-        return priv;
+        return this.getxEcludePrivilegePlugin(priv, groups).then(privileges => privileges);
     }
 
     getAdminMenu(ids: string[] = null) {
@@ -822,7 +826,7 @@ export class PrivilegeService {
                 'groups': indexingGroups
             };
             this.shortcuts.push(indexingShortcut);
-        }
+        }        
     }
 
     getAdministrations(ids: string[] = null): Array<Administration> {
@@ -873,6 +877,34 @@ export class PrivilegeService {
         }
         return excludePriv;
     }
+
+    private async getxEcludePrivilegePlugin(priv: any[], groups: any[]): Promise<any[]> {
+        return new Promise(resolve => {
+            (async () => { 
+                const idGroups = groups.map(group => group.id);
+
+                const requestsPrivileges = idGroups.map(id =>
+                    this.http.get(`../rest/groups/${id}/details`).pipe(
+                        map((data: any) => data.group?.privileges ?? []),
+                        catchError(() => of([]))
+                    )
+                );
+
+                if (idGroups.length > 0) {
+                    const results: any[] = await lastValueFrom(forkJoin(requestsPrivileges));
+                    const privilegesGroups = [...new Set(results.reduce((acc, val) => acc.concat(val), []))];
+    
+                    if (!privilegesGroups.includes('ragtime_plugin')) {
+                        priv = priv.filter(item => item !== 'ragtime_plugin');
+                    }
+                } else {
+                    // No group No plugin
+                    priv = priv.filter(item => item !== 'ragtime_plugin');
+                }
+                resolve(priv);
+            })();
+        });
+    }    
 
     private getActivePrivileges(): Privilege[] {
         return this.privileges.filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1);

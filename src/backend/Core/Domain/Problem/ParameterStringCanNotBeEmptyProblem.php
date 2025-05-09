@@ -18,6 +18,6 @@ class ParameterStringCanNotBeEmptyProblem extends Problem
 {
     public function __construct(string $parameterName)
     {
-        parent::__construct("Parameter string '$parameterName' cannot be empty", 403);
+        parent::__construct(_PARAMETER_STRING . " '$parameterName' " . _CANNOT_BE_EMPTY, 403);
     }
 }

@@ -10,6 +10,7 @@ import { FunctionsService } from '@service/functions.service';
 import { AvisWorkflowComponent } from '../../avis/avis-workflow.component';
 import { HeaderService } from '@service/header.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'validate-avis-parallel-action.component.html',
@@ -50,7 +51,7 @@ export class ValidateAvisParallelComponent implements OnInit, AfterViewInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<ValidateAvisParallelComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private headerService: HeaderService,
         private sessionStorage: SessionStorageService
@@ -61,7 +62,7 @@ export class ValidateAvisParallelComponent implements OnInit, AfterViewInit {
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
         this.checkAvisCircuit();
-        const userId: number = parseInt(this.data.userId, 10);
+        const userId: number = parseInt(this.data.userId.toString(), 10);
         if (userId !== this.headerService.user.id && !this.noResourceToProcess) {
             this.delegation.isDelegated = true;
             this.http.get('../rest/users/' + userId).pipe(

@@ -17,12 +17,24 @@ namespace MaarchCourrier\Core\Domain\Port;
 interface EnvironmentInterface
 {
     public function isDebug(): bool;
+
     public function isNewInternalParapheurEnabled(): bool;
+
     public function getTmpDir(): string;
+
     public function getPluginLicense(string $pluginEnvName): ?string;
+
     public function getPluginsLicense(): array;
+
     public function getServerVariables(): array;
+
     public function getGlobalVariables(): array;
+
     public function setGlobalVariable(string $key, string $value): void;
+
     public function getLoggingMethod(): string;
+
+    public function isLegacyConversionEnabled(): bool;
+
+    public function getUniqueId(): string;
 }

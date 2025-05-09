@@ -30,6 +30,8 @@ use History\controllers\HistoryController;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
@@ -147,7 +149,8 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
                 'external_state',
-                'template_id'
+                'template_id',
+                'is_annotated'
             ]
         ]);
 
@@ -229,6 +232,30 @@ class AttachmentController
             $attachment['template'] = null;
         }
         unset($attachment['template_id']);
+
+        $attachment['isAnnotated'] = $attachment['is_annotated'];
+        if ($attachment['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $attachment['lastUnannotatedVersionResId'] = $notAnnotatedAttachment->getResId();
+                $attachment['lastUnannotatedVersionFormat'] =
+                    $notAnnotatedAttachment->getDocument()->getFileExtension();
+            }
+        }
+        unset($attachment['is_annotated']);
 
         return $response->withJson($attachment);
     }
@@ -1182,11 +1209,14 @@ class AttachmentController
         $document = ConvertPdfController::getConvertedPdfById(
             ['resId' => $attachment['res_id'], 'collId' => 'attachments_coll']
         );
+
         if (!empty($document['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Conversion error : ' . $document['errors']]);
+            return $response->withStatus(400)->withJson(['errors' => $document['errors']]);
         } elseif ($document['docserver_id'] == $attachment['docserver_id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Document can not be converted']);
         }
+
+        $data = $request->getQueryParams();
 
         $docserver = DocserverModel::getByDocserverId(
             ['docserverId' => $document['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
@@ -1213,8 +1243,6 @@ class AttachmentController
         if ($document['fingerprint'] != $fingerprint) {
             return $response->withStatus(400)->withJson(['errors' => 'Fingerprints do not match']);
         }
-
-        $data = $request->getQueryParams();
 
         $watermark = true;
 
@@ -1338,11 +1366,16 @@ class AttachmentController
 
         if ($unannotatedVersion) {
             $templateRepository = new TemplateRepository();
-            $mainResourceRepository = new MainResourceRepository(new UserRepository(), $templateRepository);
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
             $attachmentRepository = new AttachmentRepository(
                 new UserRepository(),
                 $mainResourceRepository,
-                $templateRepository
+                $templateRepository,
+                new ContactRepository()
             );
 
             $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);

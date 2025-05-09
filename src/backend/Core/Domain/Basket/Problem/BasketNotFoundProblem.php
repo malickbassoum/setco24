@@ -20,6 +20,6 @@ class BasketNotFoundProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct('Basket not found', 400);
+        parent::__construct(_BASKET . " " . _NOT_FOUND, 400);
     }
 }

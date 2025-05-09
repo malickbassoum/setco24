@@ -17,7 +17,11 @@ namespace MaarchCourrier\Tests\Unit\Authentication\Application;
 use Exception;
 use MaarchCourrier\Authentication\Application\AuthTokenValidator;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Tests\Unit\Core\Mock\TokenServiceMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
+use MaarchCourrier\User\Domain\User;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -25,20 +29,20 @@ class AuthTokenValidatorTest extends TestCase
 {
     public UserRepositoryMock $userRepositoryMock;
     public AuthTokenValidator $authTokenValidator;
+    public TokenServiceMock $tokenServiceMock;
+    public ApiTokenRepositoryMock $apiTokenRepositoryMock;
 
     protected function setUp(): void
     {
         $this->userRepositoryMock = new UserRepositoryMock();
-        $this->authTokenValidator = new AuthTokenValidator($this->userRepositoryMock);
-    }
+        $this->tokenServiceMock = new TokenServiceMock();
+        $this->apiTokenRepositoryMock = new ApiTokenRepositoryMock();
 
-    /**
-     * @throws Exception
-     */
-    public function testCannotValidateANullToken(): void
-    {
-        $result = $this->authTokenValidator->validate(null);
-        $this->assertNull($result);
+        $this->authTokenValidator = new AuthTokenValidator(
+            $this->userRepositoryMock,
+            $this->tokenServiceMock,
+            $this->apiTokenRepositoryMock
+        );
     }
 
     /**
@@ -46,11 +50,12 @@ class AuthTokenValidatorTest extends TestCase
      */
     public function testCannotValidateLegacyToken(): void
     {
-        $decodedToken = new stdClass();
+        /*$decodedToken = new stdClass();
         $decodedToken->user = new stdClass();
-        $decodedToken->user->iid = 99;
+        $decodedToken->user->iid = 99;*/
+        $this->tokenServiceMock->canDecodeToken = false;
 
-        $result = $this->authTokenValidator->validate($decodedToken);
+        $result = $this->authTokenValidator->validate('testToken');
 
         $this->assertNull($result);
     }
@@ -64,7 +69,10 @@ class AuthTokenValidatorTest extends TestCase
         $decodedToken->user = new stdClass();
         $decodedToken->user->id = 1;
 
-        $result = $this->authTokenValidator->validate($decodedToken);
+        $this->tokenServiceMock->decodedToken = $decodedToken;
+        $this->tokenServiceMock->canDecodeToken = true;
+
+        $result = $this->authTokenValidator->validate('testToken');
 
         $this->assertNotNull($result);
         $this->assertInstanceOf(UserInterface::class, $result);
@@ -83,8 +91,10 @@ class AuthTokenValidatorTest extends TestCase
         $decodedToken->user->id = 1;
         $decodedToken->sub->id = 1;
 
+        $this->tokenServiceMock->decodedToken = $decodedToken;
+        $this->tokenServiceMock->canDecodeToken = true;
 
-        $result = $this->authTokenValidator->validate($decodedToken);
+        $result = $this->authTokenValidator->validate('testToken');
 
         $this->assertNull($result);
     }
@@ -92,13 +102,37 @@ class AuthTokenValidatorTest extends TestCase
     /**
      * @throws Exception
      */
-    public function testCanValidateWebserviceTokenWhenBothTokenFormatAreNotPresent(): void
+    public function testCannotValidateWebserviceTokenWhenLongTimeTokenIsSendButNotSameAsUser(): void
     {
         $decodedToken = new stdClass();
         $decodedToken->sub = new stdClass();
         $decodedToken->sub->id = 1;
 
-        $result = $this->authTokenValidator->validate($decodedToken);
+        $this->tokenServiceMock->decodedToken = $decodedToken;
+        $this->tokenServiceMock->canDecodeToken = true;
+
+        $result = $this->authTokenValidator->validate('testToken');
+
+        $this->assertNull($result);
+    }
+
+    public function testCanValidateWebserviceTokenWhenLongTimeTokenIsSendAndSameAsUser(): void
+    {
+        $decodedToken = new stdClass();
+        $decodedToken->sub = new stdClass();
+        $decodedToken->sub->id = 1;
+
+        $this->tokenServiceMock->decodedToken = $decodedToken;
+        $this->tokenServiceMock->canDecodeToken = true;
+
+        $user = new User();
+        $user->setId($decodedToken->sub->id);
+
+        $this->userRepositoryMock->user = $user;
+        $this->apiTokenRepositoryMock->token = new ApiTokenMock();
+        $this->apiTokenRepositoryMock->token->setUser($user);
+
+        $result = $this->authTokenValidator->validate('fake-token');
 
         $this->assertNotNull($result);
         $this->assertInstanceOf(UserInterface::class, $result);

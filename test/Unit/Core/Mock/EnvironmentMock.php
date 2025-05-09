@@ -26,6 +26,7 @@ class EnvironmentMock implements EnvironmentInterface
     ];
     public string $loggingMethod = 'standard';
     public array $serverVariables = [];
+    public bool $isLegacyConversionEnabled = true;
 
     public function isDebug(): bool
     {
@@ -73,5 +74,15 @@ class EnvironmentMock implements EnvironmentInterface
     public function getLoggingMethod(): string
     {
         return $this->loggingMethod;
+    }
+
+    public function isLegacyConversionEnabled(): bool
+    {
+        return $this->isLegacyConversionEnabled;
+    }
+
+    public function getUniqueId(): string
+    {
+        return "random-unique-id";
     }
 }

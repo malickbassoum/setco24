@@ -16,6 +16,8 @@ namespace MaarchCourrier\Core\Domain\Attachment\Port;
 
 use DateTimeImmutable;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -57,6 +59,7 @@ interface AttachmentInterface
     public function getRelation(): int;
 
     public function getType(): AttachmentType;
+
     public function setType(AttachmentType $type): self;
 
     /**
@@ -101,10 +104,9 @@ interface AttachmentInterface
 
     public function setExternalState(array $externalState): self;
 
-    /**
-     * @return int|null
-     */
-    public function getRecipientId(): ?int;
+    public function setRecipient(ContactInterface|UserInterface|null $recipient): self;
+
+    public function getRecipient(): ContactInterface|UserInterface|null;
 
     /**
      * @return string|null
@@ -149,4 +151,10 @@ interface AttachmentInterface
     public function setIsAnnotated(bool $isAnnotated): self;
 
     public function isAnnotated(): bool;
+
+    public function getExternalId(): array;
+
+    public function setExternalId(array $value): self;
+
+    public function getDestinationFromMainResource(): ?EntityInterface;
 }

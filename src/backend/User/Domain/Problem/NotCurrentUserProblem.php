@@ -20,7 +20,7 @@ class NotCurrentUserProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Current user and signatory owner are different",
+            _CURRENT_USER_AND_SIGNATORY_DIFFERENT_ERROR,
             400
         );
     }

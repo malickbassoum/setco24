@@ -15,7 +15,11 @@ import { PluginManagerService } from '@service/plugin-manager.service';
 import { AuthService } from '@service/auth.service';
 import { HeaderService } from '@service/header.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
-import { VisaCircuitActionDataToSendInterface, VisaCircuitActionObjectInterface } from "@models/actions.model";
+import {
+    DatasActionSendInterface,
+    VisaCircuitActionDataToSendInterface,
+    VisaCircuitActionObjectInterface
+} from "@models/actions.model";
 import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
 import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
@@ -79,7 +83,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<ContinueVisaCircuitActionNewSbComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         public signatureBookService: SignatureBookService,
         private notify: NotificationService,
@@ -98,9 +102,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             for (let i = 0; i < this.data.resIds.length; i++) {
                 await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
             }
+            delete this.data?.resource?.docsToSign;
             this.data = {
                 ...this.data,
                 resource: {
+                    ...this.data.resource,
                     docsToSign: this.signatureBookService.selectedResources
                 }
             }
@@ -189,7 +195,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                             this.setVisaWorkflow(this.visaWorkflowByResource);
                         }
 
-                        if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
+                        if (this.data.resource.docsToSign.length > 0 && (this.data.resource.docsToSign).every((attachment: Attachment) => this.functions.empty(attachment.visaWorkflow))) {
                             this.isEmptyWorkflow = true;
                         }
 
@@ -305,9 +311,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     atLeastOneDocumentHasNoStamp(): boolean {
-        if (this.data.resource.length > 0) {
-            if (this.data.resource.docsToSign.length > 0) {
-                return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.stamps.length === 0);
+        if (!this.functions.empty(this.data.resource)) {
+            if (this.data.resource?.docsToSign?.length > 0) {
+                return (this.data.resource.docsToSign).some((resource: Attachment) => resource.stamps.length === 0);
             }
         }
         return false;
@@ -315,7 +321,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     atLeastOneDocumentHasDigitalSignature(): boolean {
         if (this.data.resource.docsToSign.length > 0) {
-            return (this.data.resource.docsToSign as Attachment[]).some((resource: Attachment) => resource.hasDigitalSignature === true);
+            return (this.data.resource.docsToSign).some((resource: Attachment) => resource.hasDigitalSignature === true);
         }
         return false;
     }
@@ -329,7 +335,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
             notification: this.notify,
-            translate: this.translate,
+            translate: { service: this.translate, currentLang: this.authService.lang } ,
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
                 resources: this.data.resource.docsToSign,
@@ -384,7 +390,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     hasOnlyVisaUsers(): boolean {
-        const allItemsVisa = (this.data.resource.docsToSign as Attachment[]).every((attachment: Attachment) => {
+        const allItemsVisa = (this.data.resource.docsToSign).every((attachment: Attachment) => {
             return attachment.visaWorkflow[0]?.mode === 'visa';
         });
 
@@ -393,7 +399,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     setVisaWorkflow(visaWorkflow: UserWorkflowInterface[]): void {
         Object.keys(visaWorkflow).forEach((resId: string) => {
-            (this.data.resource.docsToSign as Attachment[])
+            (this.data.resource.docsToSign)
                 .filter((attachment: Attachment) => attachment.resIdMaster === +resId)
                 .forEach((item: Attachment) => {
                     item.visaWorkflow = this.formatVisaWorkflow(visaWorkflow[resId]);
@@ -507,7 +513,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     canApplyStamp(): boolean {
-        if (this.data.resIds.length === 1 && (this.data.resource.docsToSign as Attachment[]).every((resoure: Attachment) => resoure.hasDigitalSignature)) {
+        if (this.data.resIds.length === 1 && (this.data.resource.docsToSign).every((resoure: Attachment) => resoure.hasDigitalSignature)) {
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign';
         }
         return true;

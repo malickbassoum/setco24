@@ -10,6 +10,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { SessionStorageService } from '@service/session-storage.service';
 import { of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     selector: 'app-send-to-record-management',
@@ -59,7 +60,7 @@ export class SendToRecordManagementComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<SendToRecordManagementComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) {  }

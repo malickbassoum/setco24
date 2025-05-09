@@ -19,7 +19,7 @@ class FileTypeIsNotAllowedProblem extends Problem
     public function __construct(string $mimeType)
     {
         parent::__construct(
-            "This type of file is not allowed : $mimeType",
+            _FILE_TYPE_NOT_ALLOWED . " : $mimeType",
             400,
             [
                 'fileMimeType' => $mimeType

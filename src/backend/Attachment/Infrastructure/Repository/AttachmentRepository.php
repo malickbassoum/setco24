@@ -24,6 +24,7 @@ use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Domain\AttachmentType;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\Template\Port\TemplateRepositoryInterface;
@@ -36,11 +37,13 @@ class AttachmentRepository implements AttachmentRepositoryInterface
      * @param UserRepositoryInterface $userRepository
      * @param MainResourceRepositoryInterface $mainResourceRepository
      * @param TemplateRepositoryInterface $templateRepository
+     * @param ContactRepositoryInterface $contactRepository
      */
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly TemplateRepositoryInterface $templateRepository
+        private readonly TemplateRepositoryInterface $templateRepository,
+        private readonly ContactRepositoryInterface $contactRepository
     ) {
     }
 
@@ -246,17 +249,27 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setDocserverId($data['docserver_id'])
             ->setFingerprint($data['fingerprint']);
 
-        $checkExternalDocumentId = json_decode($data['external_id'], true);
+        $externalId = json_decode($data['external_id'], true);
         $externalDocumentId = null;
 
-        if (!empty($checkExternalDocumentId)) {
-            $externalDocumentId = (int)($checkExternalDocumentId['internalParapheur']) ?? null;
+        if (!empty($externalId)) {
+            $externalDocumentId = isset($externalId['internalParapheur']) ?
+                (int)$externalId['internalParapheur'] : null;
         }
 
-        $template = (!empty($resource['template_id'])) ?
+        $template = (!empty($data['template_id'])) ?
             $this->templateRepository->getById($data['template_id']) : null;
 
         $hasDigitalSignature = json_decode($data['external_state'], true)['hasDigitalSignature'] ?? false;
+
+        $recipient = null;
+        if ($data['recipient_id'] != null) {
+            if ($data['recipient_type'] == 'user') {
+                $recipient = $this->userRepository->getUserById($data['recipient_id']);
+            } elseif ($data['recipient_type'] == 'contact') {
+                $recipient = $this->contactRepository->getById($data['recipient_id']);
+            }
+        }
 
         return (new Attachment())
             ->setResId($data['res_id'])
@@ -268,9 +281,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
             ->setType($attachmentTypes[$data['attachment_type']])
             ->setDocument($document)
             ->setExternalDocumentId($externalDocumentId)
+            ->setExternalId($externalId)
             ->setExternalState(json_decode($data['external_state'], true))
-            ->setRecipientId($data['recipient_id'])
-            ->setRecipientType($data['recipient_type'])
+            ->setRecipient($recipient)
             ->setStatus($data['status'])
             ->setOriginId($data['origin_id'])
             ->setVersion($data['relation'])
@@ -344,7 +357,7 @@ class AttachmentRepository implements AttachmentRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
+     * @param int $resId
      * @return AttachmentInterface|null
      * @throws Exception
      */
@@ -386,5 +399,53 @@ class AttachmentRepository implements AttachmentRepositoryInterface
         }
 
         return $this->mapAttachment($attachmentData, $attachmentTypes);
+    }
+
+    /**
+     * Get the sign attachment from the table res_attachments
+     *
+     * @param int $originId
+     *
+     * @return AttachmentInterface|null
+     * @throws Exception
+     */
+    public function getSignAttachmentByOriginId(int $originId): ?AttachmentInterface
+    {
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $data = AttachmentModel::get([
+            'select' => ['*'],
+            'where'  => ['origin = ?', 'status not in (?)', 'attachment_type = ?'],
+            'data'   => ["$originId,res_attachments", ['OBS', 'DEL', 'TMP', 'FRZ'], 'signed_response']
+        ]);
+
+        if (empty($data)) {
+            return null;
+        }
+
+        return $this->mapAttachment($data[0], $attachmentTypes);
+    }
+
+    /**
+     * @return AttachmentInterface[]
+     * @throws Exception
+     *
+     */
+    public function getAttachmentsForMaileva(MainResourceInterface $mainResource): array
+    {
+        $attachments = [];
+        $attachmentTypes = $this->getAttachmentTypes();
+
+        $data = AttachmentModel::get([
+            'select' => ['*'],
+            'where'  => ['res_id_master = ?', 'in_send_attach = ?', 'status not in (?)', 'attachment_type not in (?)'],
+            'data'   => [$mainResource->getResId(), true, ['OBS', 'DEL', 'TMP', 'FRZ'], ['signed_response']]
+        ]);
+
+        foreach ($data as $attachment) {
+            $attachments[] = $this->mapAttachment($attachment, $attachmentTypes, $mainResource);
+        }
+
+        return $attachments;
     }
 }

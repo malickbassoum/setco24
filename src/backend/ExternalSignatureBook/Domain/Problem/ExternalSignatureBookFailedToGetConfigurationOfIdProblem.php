@@ -21,7 +21,7 @@ class ExternalSignatureBookFailedToGetConfigurationOfIdProblem extends Problem
     public function __construct(string $id)
     {
         parent::__construct(
-            "Failed to get external signature book configuration for id '$id'",
+            _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR . " : '$id'",
             400,
             [
                 'id' => $id

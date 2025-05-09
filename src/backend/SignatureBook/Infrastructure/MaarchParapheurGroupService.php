@@ -193,4 +193,32 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
                 ['errors' => 'Error occurred during the update of the group privilege in Maarch Parapheur.'];
         }
     }
+
+    /**
+     * @param GroupInterface $group
+     * @return array|false
+     * @throws Exception
+     */
+    public function getUsersFromGroup(GroupInterface $group): array|false
+    {
+        $externalId = $group->getExternalId();
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/groups/' . $externalId['internalParapheur'],
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'    => 'GET',
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json',
+            ],
+        ]);
+
+        if ($response['code'] === 200) {
+            return $response['response']['group']['users'];
+        }
+
+        return false;
+    }
 }

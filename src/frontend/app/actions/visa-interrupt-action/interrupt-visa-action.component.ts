@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { mapVisaCircuitActionDataToSend } from '@appRoot/signatureBook/signature-book.utils';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'interrupt-visa-action.component.html',
@@ -26,7 +27,7 @@ export class InterruptVisaActionComponent implements OnInit {
     noResourceToProcess: boolean = null;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<InterruptVisaActionComponent>,
