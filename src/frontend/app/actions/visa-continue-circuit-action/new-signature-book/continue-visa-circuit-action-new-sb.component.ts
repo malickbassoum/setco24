@@ -98,7 +98,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         if (this.signatureBookService.isValidRoute()) {
             this.signatureBookService.selectedResources = [];
             for (let i = 0; i < this.data.resIds.length; i++) {
-                await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                try {
+                    await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                } catch (error) {
+                    this.dialogRef.close();
+                }
             }
             delete this.data?.resource?.docsToSign;
             this.data = {
