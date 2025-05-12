@@ -12,6 +12,7 @@ import { HeaderService } from '@service/header.service';
 import { FunctionsService } from '@service/functions.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { of } from 'rxjs';
+import { ActionInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-actions-list',
@@ -39,7 +40,7 @@ export class ActionsListComponent {
 
     contextMenuPosition = { x: '0px', y: '0px' };
     contextMenuTitle = '';
-    currentAction: any = {};
+    currentAction: ActionInterface | null = null
     basketInfo: any = {};
     contextResId = 0;
     currentLock: any = null;
@@ -86,7 +87,7 @@ export class ActionsListComponent {
         return false;
     }
 
-    launchEvent(action: any, row: any = null) {
+    launchEvent(action: ActionInterface, row: any = null) {
         this.arrRes = [];
         this.currentAction = action;
 

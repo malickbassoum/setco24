@@ -81,7 +81,9 @@ describe('SendExternalSignatoryBookActionComponent', () => {
                 component: 'sendExternalSignatoryBookAction',
                 id: 527,
                 label: 'Envoyer au parapheur externe',
-                categories: ['incoming']
+                categories: ['incoming'],
+                categoryUse: ['incoming'],
+                default: false
             },
             additionalInfo: {
                 canGoToNextRes: false,

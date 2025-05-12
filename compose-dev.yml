@@ -1,5 +1,6 @@
 # docker build --file Dockerfile --tag local/courrier:dev --target app_dev --build-arg ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:main .
 # docker compose -p mc_24_dev -f compose-dev.yml up -d
+# docker exec -it mc_24_dev-app-mc-1 /bin/bash
 services:
   db-mc:
     image: postgres:16-alpine

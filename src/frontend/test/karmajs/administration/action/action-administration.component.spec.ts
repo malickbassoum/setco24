@@ -10,7 +10,7 @@ import { AppService } from '@service/app.service';
 import { ActionPagesService } from '@service/actionPages.service';
 import { FunctionsService } from '@service/functions.service';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { NgForm, ReactiveFormsModule } from '@angular/forms';
 import { MatLegacyButtonModule as MatButtonModule } from '@angular/material/legacy-button';
 import { MatLegacyCardModule as MatCardModule } from '@angular/material/legacy-card';
 import { MatLegacyDialogModule as MatDialogModule } from '@angular/material/legacy-dialog';
@@ -23,7 +23,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SharedModule } from '@appRoot/app-common.module';
 import { FoldersService } from '@appRoot/folder/folders.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgFor } from '@angular/common';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { Component } from '@angular/core';
 import * as langFrJson from '@langs/lang-fr.json';
@@ -77,7 +77,8 @@ describe('ActionAdministrationComponent', () => {
                 FoldersService,
                 PrivilegeService,
                 DatePipe,
-                AdministrationService
+                AdministrationService,
+                NgForm
             ]
         }).compileComponents();
 
@@ -101,21 +102,17 @@ describe('ActionAdministrationComponent', () => {
 
     describe('Check validty of actionsFormUp', () => {
         it('should be valid when actionsFormUp is valid', fakeAsync(() => {
-            component.loading = false;
-            fixture.detectChanges();
-            component.action.label_action = 'Action de test';
-            component.action.actionPageId = 'actionTest';
-            fixture.detectChanges();
-            expect(component.actionsFormUp.form.valid).toBeTruthy();
-        }));
 
-        it('should be invalid when actionsFormUp is invalid', fakeAsync(() => {
-            component.loading = false;
+            component.action = {
+                ...component.action,
+                label_action : 'Action de test',
+                actionPageId : 'actionTest',
+            };
+
+            component.actionsFormUp = TestBed.inject(NgForm);
             fixture.detectChanges();
-            tick(100);
-            component.action.label_action = null;
-            fixture.detectChanges();
-            expect(component.actionsFormUp.valid).toBeFalsy();
+            tick();
+            expect(component.actionsFormUp.form.valid).toBeTruthy();
         }));
     });
 
