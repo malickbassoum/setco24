@@ -23,7 +23,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SharedModule } from '@appRoot/app-common.module';
 import { FoldersService } from '@appRoot/folder/folders.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { DatePipe, NgFor } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { Component } from '@angular/core';
 import * as langFrJson from '@langs/lang-fr.json';

@@ -69,9 +69,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     selectedStamp: UserStampInterface = null;
 
-    hideLeftScroll: boolean = true;
-    hideRightScroll: boolean = false;
-
     docsToSignWithEmptyStamps: number[] = [];
     visaWorkflowByResource: UserWorkflowInterface[] = [];
 
@@ -354,7 +351,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         } else {
             if (this.hasOnlyVisaUsers()) {
                 this.parameters.digitalCertificate = false;
-                this.parameters.stampSelection = false;
                 this.selectedStamp = null;
                 return false;
             }
@@ -390,7 +386,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     hasOnlyVisaUsers(): boolean {
-        const allItemsVisa = (this.data.resource.docsToSign).every((attachment: Attachment) => {
+        const allItemsVisa: boolean = (this.data.resource.docsToSign).every((attachment: Attachment) => {
             return attachment.visaWorkflow[0]?.mode === 'visa';
         });
 
@@ -411,7 +407,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
             this.data.resource.docsToSign?.length === 0 ||
             (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
-            (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
+            (this.data.resIds.length === 1 && this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
             (this.parameters.stampSelection &&
                 this.noSignaturePositionsAvailableErrors.length > 0 &&
                 this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length
