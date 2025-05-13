@@ -413,8 +413,12 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
     }
 
     foreach ($maarchUsers as $user) {
-        if (empty($ldapUsersLogin[$user['user_id']]) && $user['status'] != 'DEL' && $user['status'] != 'SPD' &&
-            $user['mode'] != 'rest') {
+        if (
+            empty($ldapUsersLogin[$user['user_id']]) &&
+            $user['status'] != 'DEL' &&
+            $user['status'] != 'SPD' &&
+            $user['mode'] != 'rest'
+        ) {
             $curlResponse = CurlModel::exec([
                 'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $user['id'] . '/suspend',
                 'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
