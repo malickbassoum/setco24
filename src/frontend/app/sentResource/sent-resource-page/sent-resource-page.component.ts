@@ -76,9 +76,16 @@ export class SentResourcePageComponent implements OnInit {
                 }
             }
         } else {
-            await this.appMailEditor.updateEmail();
-            this.notify.success(`${this.translate.instant('lang.sendingEmail')}...`);
-            this.dialogRef.close('success');
+            if (this.appMailEditor?.readonly) {
+                await this.appMailEditor.createEmail();
+                this.notify.success(`${this.translate.instant('lang.sendingEmail')}...`);
+                this.dialogRef.close('success')
+            }
+            else {
+                await this.appMailEditor.updateEmail();
+                this.notify.success(`${this.translate.instant('lang.sendingEmail')}...`);
+                this.dialogRef.close('success');
+            }
         }
     }
 
