@@ -2984,5 +2984,6 @@
     "nonceIsEmpty": "Nonce parameter is empty",
     "loadingAuthWithProConnect": "Connecting via ProConnect...",
     "waitingProConnectAUth": "Attempting to connect with ProConnect, please wait...",
-    "proConnectSessionExpired": "Your ProConnect session has expired. Please log in again."
+    "proConnectSessionExpired": "Your ProConnect session has expired. Please log in again.",
+    "sendAnother": "Resend email"
 }

@@ -37,6 +37,6 @@
             [disabled]="appMailEditor?.recipients.length === 0 || appMailEditor?.emailSubject.length > 256">{{ appMailEditor?.readonly ? ('lang.sendAnother' | translate) : ('lang.send' | translate) }}</button>
         <button mat-raised-button color="warn" (click)="deleteEmail()"
             *ngIf="data.emailId && data.emailType === 'email'"
-            [disabled]="headerService.user.id !== appMailEditor?.emailCreatorId || appMailEditor?.emailStatus === 'SENT'">{{'lang.delete' | translate}}</button>
+            [disabled]="headerService.user.id !== appMailEditor?.emailCreatorId || appMailEditor?.emailStatus === 'SENT' || appMailEditor?.emailStatus === 'WAITING'">{{'lang.delete' | translate}}</button>
     </div>
 </div>
