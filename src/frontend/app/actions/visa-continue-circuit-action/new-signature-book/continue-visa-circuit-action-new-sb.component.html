@@ -1,6 +1,6 @@
 <ng-container #myPlugin></ng-container>
 <div class="mat-dialog-content-container">
-    <h1 mat-dialog-title>{{data.action.label}}</h1>
+    <h1 mat-dialog-title>{{ data.action.label }}</h1>
     <div mat-dialog-content>
         <div *ngIf="loading" class="loading" style="display:flex;height:100%;">
             <mat-spinner style="margin:auto;"></mat-spinner>
@@ -8,192 +8,212 @@
         <mat-sidenav-container autosize style="height:100%;">
             <mat-sidenav-content style="background: white;padding:10px;">
                 <div *ngIf="!loading"
-                    class="digital-certificate"
-                    [attr.aria-label]="'lang.digitalCertificate' | translate">
+                     class="checkbox-container"
+                     [attr.aria-label]="'lang.digitalCertificate' | translate">
                     <mat-checkbox *ngIf="canShowDigitalCertificate()"
-                        name="digitalCertificate"
-                        color="primary"
-                        [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
-                        [disabled]="atLeastOneDocumentHasDigitalSignature()"
-                        [(ngModel)]="parameters.digitalCertificate"
-                        (change)="setVisaWorkflow(visaWorkflowByResource)">
-                        {{'lang.digitalCertificate' | translate}}
+                                  name="digitalCertificate"
+                                  color="primary"
+                                  [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
+                                  [disabled]="atLeastOneDocumentHasDigitalSignature() || parameters.applyTimestamp"
+                                  [(ngModel)]="parameters.digitalCertificate"
+                                  (change)="setVisaWorkflow(visaWorkflowByResource)">
+                        {{ 'lang.digitalCertificate' | translate }}
                     </mat-checkbox>
-
+                    <mat-checkbox *ngIf="canShowTimestamp()"
+                                  name="timestamp"
+                                  color="primary"
+                                  [title]="'lang.applyTimestamp' | translate"
+                                  [disabled]="!parameters.digitalCertificate"
+                                  [(ngModel)]="parameters.applyTimestamp"
+                                  (change)="setVisaWorkflow(visaWorkflowByResource)"
+                    >
+                        {{ 'lang.applyTimestamp' | translate }}
+                    </mat-checkbox>
                     <mat-checkbox *ngIf="docsToSignWithEmptyStamps.length > 0 && canApplyStamp()"
-                        name="applyStamp"
-                        color="primary"
-                        [(ngModel)]="parameters.stampSelection"
-                        [disabled]="signatureBookService.userStamps.length === 0"
-                        [title]="(signatureBookService.userStamps.length > 0 ? 'lang.applyStampAction': 'lang.emptyStamps') | translate"
-                        (change)="toggleSelection($event)"
+                                  name="applyStamp"
+                                  color="primary"
+                                  [(ngModel)]="parameters.stampSelection"
+                                  [disabled]="signatureBookService.userStamps.length === 0"
+                                  [title]="(signatureBookService.userStamps.length > 0 ? 'lang.applyStampAction': 'lang.emptyStamps') | translate"
+                                  (change)="toggleSelection($event)"
                     >
                         {{ 'lang.applyStampAction' | translate }}
                     </mat-checkbox>
                 </div>
                 <div *ngIf="!loading && parameters.stampSelection" class="stamps-component">
                     <button
-                        mat-icon-button
-                        *ngIf="!scrollableDirective.disableLeftScroll"
-                        class="scroll-button left"
-                        (click)="scrollableDirective.scrollLeft()">
+                            mat-icon-button
+                            *ngIf="!scrollableDirective.disableLeftScroll"
+                            class="scroll-button left"
+                            (click)="scrollableDirective.scrollLeft()">
                         <mat-icon class="fas fa-chevron-left"></mat-icon>
                     </button>
                     <div
-                        class="stamps-container"
-                        appScrollable
-                        [itemSelector]="'.stamp-button'"
-                        #scrollableDirective="appScrollable"
-                        [class.center-container]="scrollableDirective.disableLeftScroll && scrollableDirective.disableRightScroll"
-                        >
+                            class="stamps-container"
+                            appScrollable
+                            [itemSelector]="'.stamp-button'"
+                            #scrollableDirective="appScrollable"
+                            [class.center-container]="scrollableDirective.disableLeftScroll && scrollableDirective.disableRightScroll"
+                    >
                         <button
-                            *ngFor="let stamp of signatureBookService.userStamps"
-                            mat-raised-button
-                            class="stamp-button"
-                            [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
-                            [class.selected-stamp]="selectedStamp?.id === stamp.id"
-                            (click)="selectStamp(stamp)">
+                                *ngFor="let stamp of signatureBookService.userStamps"
+                                mat-raised-button
+                                class="stamp-button"
+                                [style.backgroundImage]="'url(' + (stamp.contentUrl | secureUrl | async) + ')'"
+                                [class.selected-stamp]="selectedStamp?.id === stamp.id"
+                                (click)="selectStamp(stamp)">
                         </button>
                     </div>
                     <button
-                        mat-icon-button
-                        *ngIf="!scrollableDirective.disableRightScroll"
-                        class="scroll-button right"
-                        (click)="scrollableDirective.scrollRight()">
+                            mat-icon-button
+                            *ngIf="!scrollableDirective.disableRightScroll"
+                            class="scroll-button right"
+                            (click)="scrollableDirective.scrollRight()">
                         <mat-icon class="fas fa-chevron-right"></mat-icon>
                     </button>
                 </div>
 
                 <div class="make-action-stream-icon">
                     <div class="make-action">
-                        {{'lang.makeActionOn' | translate}}
+                        {{ 'lang.makeActionOn' | translate }}
                         <b *ngIf="data.resIds.length === 0" color="primary"
-                            class="highlight">{{'lang.currentIndexingMail' | translate}}</b>
-                        <b *ngIf="data.resIds.length === 1" color="primary" class="highlight">{{data.resource.chrono}}</b>
-                        <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{data.resIds.length}}
-                            {{'lang.elements' | translate}}</b> ?
+                           class="highlight">{{ 'lang.currentIndexingMail' | translate }}</b>
+                        <b *ngIf="data.resIds.length === 1" color="primary"
+                           class="highlight">{{ data.resource.chrono }}</b>
+                        <b *ngIf="data.resIds.length > 1" color="primary" class="highlight">{{ data.resIds.length }}
+                            {{ 'lang.elements' | translate }}</b> ?
                     </div>
                     <button *ngIf="data.resIds.length === 1"
-                        mat-icon-button
-                        name="toggleVisaWorkflow"
-                        [attr.aria-hidden]="true"
-                        [title]="'lang.toggleVisaWorkflow' | translate"
-                        (click)="snav2.toggle()">
+                            mat-icon-button
+                            name="toggleVisaWorkflow"
+                            [attr.aria-hidden]="true"
+                            [title]="'lang.toggleVisaWorkflow' | translate"
+                            (click)="snav2.toggle()">
                         <mat-icon class="fa fa-stream material-icons"></mat-icon>
                     </button>
                 </div>
+                <app-maarch-message
+                        *ngIf="!loading && parameters.digitalCertificate && signatureBookService.timestampConfig.autoApply && signatureBookService.timestampConfig.enabled"
+                        [mode]="'info'"
+                        [content]="'lang.applyTimestampDesc' | translate"></app-maarch-message>
                 <app-maarch-message *ngIf="!loading && isEmptyWorkflow" mode="danger">
-                    <span>{{'lang.isEmptyWorkflow' | translate}}</span>
+                    <span>{{ 'lang.isEmptyWorkflow' | translate }}</span>
                 </app-maarch-message>
-                <app-maarch-message *ngIf="!loading && data.resIds.length > 0 && atLeastOneDocumentHasNoStamp() && canHadStampSignature()"
-                    [mode]="'warning'">
+                <app-maarch-message
+                        *ngIf="!loading && data.resIds.length > 0 && atLeastOneDocumentHasNoStamp() && canHadStampSignature()"
+                        [mode]="'warning'">
                     <div class="at-least-no-one-stamp" role="alert"
-                        [title]="'lang.atLeastOneDocumentHasNoStamp' | translate | stripTags"
-                        [innerHTML]="'lang.atLeastOneDocumentHasNoStamp' | translate">
+                         [title]="'lang.atLeastOneDocumentHasNoStamp' | translate | stripTags"
+                         [innerHTML]="'lang.atLeastOneDocumentHasNoStamp' | translate">
                     </div>
                     <div *ngIf="!parameters.digitalCertificate" class="at-least-no-one-stamp" role="alert"
-                        [attr.aria-label]="'lang.seenAsVisaUser' | translate | stripTags"
-                        [innerHTML]="'lang.seenAsVisaUser' | translate"></div>
+                         [attr.aria-label]="'lang.seenAsVisaUser' | translate | stripTags"
+                         [innerHTML]="'lang.seenAsVisaUser' | translate"></div>
                 </app-maarch-message>
-                <app-maarch-message *ngIf="data.resIds.length === 1 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() !== ''"
-                    [mode]="'info'">
+                <app-maarch-message
+                        *ngIf="data.resIds.length === 1 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() !== ''"
+                        [mode]="'info'">
                     <div class="workflow-info">
                         <div
-                            [title]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"
-                            [attr.aria-label]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"
-                            [innerHTML]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"></div>
+                                [title]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"
+                                [attr.aria-label]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"
+                                [innerHTML]="('lang.sendToDocTo' | translate) + ' <b>' + appVisaWorkflow.getNextVisaUser().labelToDisplay + '</b>'"></div>
                         <div class="show-hide-workflow"
-                            [title]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
-                            (click)="snav2.toggle()">
-                            <span>{{(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate}}</span>
+                             [title]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
+                             (click)="snav2.toggle()">
+                            <span>{{ (!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate }}</span>
                         </div>
                     </div>
                 </app-maarch-message>
-                <app-maarch-message *ngIf="data.resIds.length === 1 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() === '' && !noResourceToProcess"
-                    [mode]="'info'">
+                <app-maarch-message
+                        *ngIf="data.resIds.length === 1 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() === '' && !noResourceToProcess"
+                        [mode]="'info'">
                     <div class="workflow-info">
                         <div
-                            [title]="'lang.endWorkflow' | translate"
-                            [attr.aria-label]="'lang.endWorkflow' | translate"
-                            [innerHTML]="'lang.endWorkflow' | translate"></div>
+                                [title]="'lang.endWorkflow' | translate"
+                                [attr.aria-label]="'lang.endWorkflow' | translate"
+                                [innerHTML]="'lang.endWorkflow' | translate"></div>
                         <div class="show-hide-workflow"
-                            [title]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
-                            [attr.aria-label]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
-                            (click)="snav2.toggle()">
-                            <span>{{(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate}}</span>
+                             [title]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
+                             [attr.aria-label]="(!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate"
+                             (click)="snav2.toggle()">
+                            <span>{{ (!snav2.opened ? 'lang.showVisaWorkflow' : 'lang.hideVisaWorkflow') | translate }}</span>
                         </div>
                     </div>
                 </app-maarch-message>
                 <app-maarch-message *ngIf="resourcesErrors.length > 0"
-                    [mode]="'danger'">
+                                    [mode]="'danger'">
                     <p [title]="'lang.canNotMakeAction' | translate">
-                        {{'lang.canNotMakeAction' | translate}} :
+                        {{ 'lang.canNotMakeAction' | translate }} :
                     </p>
                     <ul>
                         <li *ngFor="let ressource of resourcesErrors"
                             [title]="ressource.alt_identifier + ' : ' + ('lang.' + ressource.reason | translate)"
                             [attr.aria-label]="ressource.alt_identifier + ' : ' + ('lang.' + ressource.reason | translate)">
-                            <b>{{ressource.alt_identifier}}</b> : {{'lang.' + ressource.reason | translate}}
+                            <b>{{ ressource.alt_identifier }}</b> : {{ 'lang.' + ressource.reason | translate }}
                         </li>
                     </ul>
                 </app-maarch-message>
                 <app-maarch-message *ngIf="resourcesWarnings.length > 0"
-                    [mode]="'info'">
-                    <ul style="margin: 0;padding-bottom: 0px;">
+                                    [mode]="'info'">
+                    <ul style="margin: 0; padding-bottom: 0;">
                         <li *ngFor="let ressource of resourcesWarnings"
                             [title]="ressource.alt_identifier + ' : ' + ('lang.' + ressource.reason | translate)"
                             [attr.aria-label]="ressource.alt_identifier + ' : ' + ('lang.' + ressource.reason | translate)">
-                            <b>{{ressource.alt_identifier}}</b> : {{'lang.' + ressource.reason | translate}}
+                            <b>{{ ressource.alt_identifier }}</b> : {{ 'lang.' + ressource.reason | translate }}
                         </li>
                     </ul>
                 </app-maarch-message>
-                <app-maarch-message *ngIf="resourcesMailing.length > 0 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() !== '' && appVisaWorkflow.getNextVisaUser().requested_signature"
-                    [mode]="'info'">
+                <app-maarch-message
+                        *ngIf="resourcesMailing.length > 0 && appVisaWorkflow !== undefined && appVisaWorkflow.getNextVisaUser() !== '' && appVisaWorkflow.getNextVisaUser().requested_signature"
+                        [mode]="'info'">
                     <p
-                        [title]="'lang.mailingActionInformations' | translate"
-                        [attr.aria-label]="'lang.mailingActionInformations' | translate">
-                            {{'lang.mailingActionInformations' | translate}}
-                        </p>
+                            [title]="'lang.mailingActionInformations' | translate"
+                            [attr.aria-label]="'lang.mailingActionInformations' | translate">
+                        {{ 'lang.mailingActionInformations' | translate }}
+                    </p>
                     <ul>
-                        <li *ngFor="let ressource of resourcesMailing" [title]="ressource.alt_identifier" [attr.aria-label]="ressource.alt_identifier">
-                            <b>{{ressource.alt_identifier}}</b>
+                        <li *ngFor="let ressource of resourcesMailing" [title]="ressource.alt_identifier"
+                            [attr.aria-label]="ressource.alt_identifier">
+                            <b>{{ ressource.alt_identifier }}</b>
                         </li>
                     </ul>
                 </app-maarch-message>
                 <div *ngIf="!loading && data.resIds.length > 0 " class="div-container">
                     <div class="docs-title"
-                        [title]="data.resource.docsToSign.length + ' ' + ('lang.docsToVisaSign' | translate)"
-                        [attr.aria-label]="data.resource.docsToSign.length + ' ' + ('lang.docsToVisaSign' | translate)">
-                        <span> {{data.resource.docsToSign.length}} {{'lang.docsToVisaSign' | translate}}</span>
+                         [title]="data.resource.docsToSign.length + ' ' + ('lang.docsToVisaSign' | translate)"
+                         [attr.aria-label]="data.resource.docsToSign.length + ' ' + ('lang.docsToVisaSign' | translate)">
+                        <span> {{ data.resource.docsToSign.length }} {{ 'lang.docsToVisaSign' | translate }}</span>
                     </div>
                     <div class="docs-container">
                         <div class="docs-to-sign">
                             <ng-container *ngIf="data.resource.docsToSign?.length > 0">
                                 <div class="content" *ngFor="let resource of data.resource.docsToSign"
-                                    [attr.aria-label]="resource.chrono + ' - ' + resource.title"
-                                    [title]="resource.chrono + ' - ' + resource.title">
+                                     [attr.aria-label]="resource.chrono + ' - ' + resource.title"
+                                     [title]="resource.chrono + ' - ' + resource.title">
                                     <div class="chrono-stamp"
-                                        [attr.aria-label]="('lang.chrono' | translate) + ' : ' + resource.chrono">
-                                        <span class="chrono" [title]="resource.chrono">{{resource.chrono}}</span>
+                                         [attr.aria-label]="('lang.chrono' | translate) + ' : ' + resource.chrono">
+                                        <span class="chrono" [title]="resource.chrono">{{ resource.chrono }}</span>
                                         <div *ngIf="resource.stamps.length === 0 && canHadStampSignature()"
-                                            class="empty-stamp-warn"
-                                            [title]="'lang.noStampDesc' | translate">
+                                             class="empty-stamp-warn"
+                                             [title]="'lang.noStampDesc' | translate">
                                             <mat-icon class="fas fa-circle-exclamation"></mat-icon>
                                             <span
-                                                [attr.aria-label]="'lang.noStamp' | translate"
-                                                class="empty-stamp">
-                                                {{'lang.noStamp' | translate}}
+                                                    [attr.aria-label]="'lang.noStamp' | translate"
+                                                    class="empty-stamp">
+                                                {{ 'lang.noStamp' | translate }}
                                             </span>
                                         </div>
                                     </div>
                                     <div class="resource-title"
-                                        [attr.aria-label]="('lang.subject' | translate) + ' : ' + resource.title">
-                                        <span [title]="resource.title">{{resource.title}}</span>
+                                         [attr.aria-label]="('lang.subject' | translate) + ' : ' + resource.title">
+                                        <span [title]="resource.title">{{ resource.title }}</span>
                                     </div>
                                 </div>
                             </ng-container>
                             <ng-container *ngIf="data.resource.docsToSign?.length === 0">
-                                <span class="empty-docs-to-sign" [title]="'lang.emptyDocsToSign' | translate">{{'lang.emptyDocsToSign' | translate}}</span>
+                                <span class="empty-docs-to-sign"
+                                      [title]="'lang.emptyDocsToSign' | translate">{{ 'lang.emptyDocsToSign' | translate }}</span>
                             </ng-container>
                         </div>
                     </div>
@@ -202,7 +222,7 @@
                     <mat-expansion-panel style="margin-top: 10px;" [expanded]="noteExpanded">
                         <mat-expansion-panel-header>
                             <mat-panel-title color="primary">
-                                {{'lang.note' | translate}}
+                                {{ 'lang.note' | translate }}
                             </mat-panel-title>
                         </mat-expansion-panel-header>
                         <ng-template matExpansionPanelContent>
@@ -212,23 +232,23 @@
                 </div>
             </mat-sidenav-content>
             <mat-sidenav *ngIf="data.resIds.length === 1" #snav2 class="visa-workflow-sidenav"
-                position='end'
-                autoFocus="false"
-                fixedTopGap="56"
-                [mode]="'side'"
-                [opened]="false"
-                [ngStyle]="{'width': '600px', 'padding': '5px'}"
-                style="overflow-x:hidden;">
+                         position='end'
+                         autoFocus="false"
+                         fixedTopGap="56"
+                         [mode]="'side'"
+                         [opened]="false"
+                         [ngStyle]="{'width': '600px', 'padding': '5px'}"
+                         style="overflow-x:hidden;">
                 <mat-toolbar color="primary" class="workflow-toolbar">
                     <mat-icon class="fas fa-list-ol"></mat-icon>
-                    <span>{{'lang.visaWorkflow' | translate}}</span>
+                    <span>{{ 'lang.visaWorkflow' | translate }}</span>
                 </mat-toolbar>
                 <app-visa-workflow
-                    [adminMode]="false"
-                    [resId]="data.resIds[0]"
-                    [target]="'action'"
-                    (workflowLoaded)="visaWorkflow = $event"
-                    #appVisaWorkflow>
+                        [adminMode]="false"
+                        [resId]="data.resIds[0]"
+                        [target]="'action'"
+                        (workflowLoaded)="visaWorkflow = $event"
+                        #appVisaWorkflow>
                 </app-visa-workflow>
             </mat-sidenav>
         </mat-sidenav-container>
@@ -236,12 +256,15 @@
     <span class="divider-modal"></span>
     <div mat-dialog-actions class="actions">
         <button
-            mat-raised-button
-            mat-button
-            color="primary"
-            [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
-            [disabled]="isNotValidAction()"
-            (click)="onSubmit()">{{'lang.validate' | translate}}</button>
-        <button mat-raised-button mat-button [disabled]="loading" (click)="isModalCanceled = true; dialogRef.close()">{{'lang.cancel' | translate}}</button>
+                mat-raised-button
+                mat-button
+                color="primary"
+                [title]="((atLeastOneDocumentHasNoStamp() && !parameters.digitalCertificate)) ? ('lang.stampIsMandatory' | translate) : ('lang.validate' | translate)"
+                [disabled]="isNotValidAction()"
+                (click)="onSubmit()">{{ 'lang.validate' | translate }}
+        </button>
+        <button mat-raised-button mat-button [disabled]="loading"
+                (click)="isModalCanceled = true; dialogRef.close()">{{ 'lang.cancel' | translate }}
+        </button>
     </div>
 </div>

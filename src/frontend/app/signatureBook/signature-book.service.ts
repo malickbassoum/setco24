@@ -7,14 +7,12 @@ import { HeaderService } from "@service/header.service";
 import { NotificationService } from "@service/notification/notification.service";
 import { catchError, map, of, tap } from "rxjs";
 import { mapAttachment } from "./signature-book.utils";
-import { SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
-import { SelectedAttachment } from "@models/signature-book.model";
+import { SelectedAttachment, SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
-import { BasketGroupListActionInterface } from "@models/actions.model";
+import { BasketGroupListActionInterface, VisaCircuitActionObjectInterface } from "@models/actions.model";
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
-import { VisaCircuitActionObjectInterface } from "@models/actions.model";
 
 @Injectable({
     providedIn: 'root'
@@ -53,9 +51,15 @@ export class SignatureBookService {
 
     currentUserIndex: number = null;
 
-    userStamps: UserStampInterface[] =  [];
+    userStamps: UserStampInterface[] = [];
 
     attachmentsTypes: any[] = [];
+
+    timestampConfig: { enabled: boolean, autoApply: boolean, using: string } = {
+        enabled: false,
+        autoApply: false,
+        using: ''
+    };
 
     constructor(
         private http: HttpClient,
@@ -64,7 +68,8 @@ export class SignatureBookService {
         private headerService: HeaderService,
         private translate: TranslateService,
         private functions: FunctionsService,
-    ) {}
+    ) {
+    }
 
     resetSelection(): void {
         this.isCurrentResourceSelected = false;
@@ -92,7 +97,10 @@ export class SignatureBookService {
         })
     }
 
-    initDocuments(userId: number, groupId: number, basketId:number, resId: number): Promise<{ resourcesToSign: Attachment[], resourcesAttached: Attachment[] } | null> {
+    initDocuments(userId: number, groupId: number, basketId: number, resId: number): Promise<{
+        resourcesToSign: Attachment[],
+        resourcesAttached: Attachment[]
+    } | null> {
         return new Promise((resolve) => {
             this.http.get(`../rest/signatureBook/users/${userId}/groups/${groupId}/baskets/${basketId}/resources/${resId}`).pipe(
                 map((data: any) => {
@@ -126,7 +134,7 @@ export class SignatureBookService {
         });
     }
 
-    getResourcesBasket(userId: number, groupId: number, basketId: number, limit: number,  page: number): Promise<ResourcesList[] | []> {
+    getResourcesBasket(userId: number, groupId: number, basketId: number, limit: number, page: number): Promise<ResourcesList[] | []> {
         return new Promise((resolve) => {
             const offset = page * limit;
             const filters: string = this.filtersListService.getUrlFilters();
@@ -201,7 +209,7 @@ export class SignatureBookService {
         ).subscribe();
     }
 
-    downloadProof(data: {resId: number, chrono: string}, isAttachment: boolean): Promise<boolean> {
+    downloadProof(data: { resId: number, chrono: string }, isAttachment: boolean): Promise<boolean> {
         const type: string = isAttachment ? 'attachments' : 'resources';
         return new Promise((resolve) => {
             this.http.get(`../rest/${type}/${data.resId}/proofSignature`, { responseType: 'blob' as 'json' })
@@ -279,7 +287,7 @@ export class SignatureBookService {
 
     getCurrentUserIndex(resId: number): void {
         this.http.get(`../rest/resources/${resId}/visaCircuit`).pipe(
-            map((data: {circuit: UserWorkflowInterface[]}) => data.circuit),
+            map((data: { circuit: UserWorkflowInterface[] }) => data.circuit),
             tap((workflow: UserWorkflowInterface[]) => {
                 const currentUser: UserWorkflowInterface[] = workflow.filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date));
                 this.currentUserIndex = currentUser[0] !== undefined ? workflow.indexOf(currentUser[0]) : null;
@@ -313,12 +321,12 @@ export class SignatureBookService {
         return new Promise<UserStampInterface[]>((resolve) => {
             this.http.get<UserStampInterface[]>(`../rest/users/${userId}/visaSignatures`).pipe(
                 map((signatures: any) => {
-                    const stamps : UserStampInterface[] = signatures.map((sign: any) => {
+                    const stamps: UserStampInterface[] = signatures.map((sign: any) => {
                         return {
                             id: sign.id,
                             userId: sign.user_serial_id,
                             title: sign.signature_label,
-                            contentUrl : `../rest/users/${userId}/signatures/${sign.id}/content`
+                            contentUrl: `../rest/users/${userId}/signatures/${sign.id}/content`
                         }
                     });
                     return stamps;
@@ -380,7 +388,7 @@ export class SignatureBookService {
         });
     }
 
-    getAttachment(resId: number): Promise<any>{
+    getAttachment(resId: number): Promise<any> {
         return new Promise((resolve) => {
             this.http.get(`../rest/attachments/${resId}`).pipe(
                 tap((data) => {
@@ -443,7 +451,10 @@ export class SignatureBookService {
         return this.selectedResources.length === 0 ? this.docsToSign : this.getAllDocsToSign();
     }
 
-    loadAttachments(userId: number, groupId: number, basketId: number, resId: number): Promise<{ resourcesToSign: Attachment[], resourcesAttached: Attachment[]}> {
+    loadAttachments(userId: number, groupId: number, basketId: number, resId: number): Promise<{
+        resourcesToSign: Attachment[],
+        resourcesAttached: Attachment[]
+    }> {
         return new Promise((resolve) => {
             this.http.get(`../rest/signatureBook/users/${userId}/groups/${groupId}/baskets/${basketId}/resources/${resId}`).pipe(
                 tap((data: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] }) => {
@@ -466,6 +477,32 @@ export class SignatureBookService {
     deleteResource(resId: number): boolean {
         this.removeFromArray(this.resourcesAttached, resId);
         return this.removeFromArray(this.docsToSign, resId);
+    }
+
+    getTimestampConfig(): Promise<{ enabled: boolean, autoApply: boolean, using: string }> {
+        return new Promise((resolve) => {
+            this.http.get(`${this.config.url}/rest/signatureModes`).pipe(
+                tap((data: any) => {
+                    const timestamp: {
+                        enabled: boolean,
+                        autoApply: boolean,
+                        using: string
+                    } = data.find((mode: {
+                        id: string,
+                        timestamp: { enabled: boolean, autoApply: boolean, using: string }
+                    }) => mode.id === 'rgs_2stars_timestamped')?.timestamp;
+                    if (!this.functions.empty(timestamp)) {
+                        this.timestampConfig = timestamp;
+                    }
+                    resolve(this.timestampConfig);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(this.timestampConfig);
+                    return of(false);
+                })
+            ).subscribe();
+        })
     }
 
     /**
