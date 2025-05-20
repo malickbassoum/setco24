@@ -16,6 +16,7 @@
                                   [title]="(atLeastOneDocumentHasDigitalSignature()) ? ('lang.digitalSignatureIsMandatory' | translate) : ('lang.digitalCertificate' | translate)"
                                   [disabled]="atLeastOneDocumentHasDigitalSignature() || parameters.applyTimestamp"
                                   [(ngModel)]="parameters.digitalCertificate"
+                                  [checked]="parameters.digitalCertificate"
                                   (change)="setVisaWorkflow(visaWorkflowByResource)">
                         {{ 'lang.digitalCertificate' | translate }}
                     </mat-checkbox>
@@ -25,6 +26,7 @@
                                   [title]="'lang.applyTimestamp' | translate"
                                   [disabled]="!parameters.digitalCertificate"
                                   [(ngModel)]="parameters.applyTimestamp"
+                                  [checked]="parameters.applyTimestamp"
                                   (change)="setVisaWorkflow(visaWorkflowByResource)"
                     >
                         {{ 'lang.applyTimestamp' | translate }}

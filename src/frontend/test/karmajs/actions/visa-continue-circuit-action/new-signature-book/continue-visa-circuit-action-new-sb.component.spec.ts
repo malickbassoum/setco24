@@ -1,19 +1,27 @@
 import { DatePipe } from "@angular/common";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing";
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from "@angular/core/testing";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { RouterTestingModule } from "@angular/router/testing";
-import { ContinueVisaCircuitActionNewSbComponent } from "@appRoot/actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component";
+import {
+    ContinueVisaCircuitActionNewSbComponent
+} from "@appRoot/actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component";
 import { AdministrationService } from "@appRoot/administration/administration.service";
 import { SharedModule } from "@appRoot/app-common.module";
 import { AttachmentsListComponent } from "@appRoot/attachments/attachments-list.component";
 import { FoldersService } from "@appRoot/folder/folders.service";
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from "@ngx-translate/core";
-import { ExternalSignatoryBookManagerService } from "@service/externalSignatoryBook/external-signatory-book-manager.service";
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 import { PrivilegeService } from "@service/privileges.service";
 import { Observable, of } from "rxjs";
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogModule as MatDialogModule , MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogModule as MatDialogModule,
+    MatLegacyDialogRef as MatDialogRef
+} from "@angular/material/legacy-dialog";
 import * as langFrJson from '@langs/lang-fr.json';
 import { FiltersListService } from "@service/filtersList.service";
 import { ChangeDetectorRef } from "@angular/core";
@@ -114,6 +122,14 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
 
             spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve(true));
             spyOn(component.signatureBookService, 'getUserSignatures').and.returnValue(Promise.resolve([]));
+            spyOn(component.signatureBookService, 'getTimestampConfig').and.returnValue(Promise.resolve({
+                using: 'timestampServer',
+                autoApply: false,
+                enabled: true
+            }));
+
+            spyOn(component, 'canShowDigitalCertificate').and.returnValue(true);
+            spyOn(component, 'canShowTimestamp').and.returnValue(true);
 
             // Ensure async operations are completed
             flush();
@@ -133,6 +149,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             expect(component.parameters.digitalCertificate).toBeTrue();
 
             fixture.detectChanges();
+            tick();
 
             // Verify DOM updates
             const nativeElement = fixture.nativeElement;
@@ -151,6 +168,24 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             expect(nativeElement.querySelector('.visa-workflow-sidenav')).toBeDefined();
             expect(nativeElement.querySelector('.show-hide-workflow').querySelector('span').innerHTML.trim()).toEqual('Voir le circuit de visa');
 
+            const timestampCheckbox = nativeElement.querySelector('mat-checkbox[name="timestamp"]');
+            const digitalCertificate = nativeElement.querySelector('mat-checkbox[name="digitalCertificate"]');
+
+            expect(timestampCheckbox).toBeDefined();
+            expect(digitalCertificate).toBeDefined();
+
+            expect(Boolean(timestampCheckbox.attributes['ng-reflect-checked'].value)).toBeTrue();
+
+            digitalCertificate.click();
+
+            fixture.detectChanges();
+            tick(300);
+
+            flush();
+            discardPeriodicTasks();
+
+            expect(Boolean(timestampCheckbox.attributes['ng-reflect-checked'].value)).toBeTrue();
+            expect(Boolean(digitalCertificate.attributes['ng-reflect-disabled'].value)).toBeTrue();
         }));
     }));
 }));
@@ -182,7 +217,13 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "resourceUrn": `rest/attachment/56/content\``,
                     "isAttachment": true,
                     "externalDocumentId": null,
-                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
                     "hasDigitalSignature": false,
                     "visaWorkflow": [],
                     "isAnnotated": false,
@@ -211,7 +252,13 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "resourceUrn": `rest/attachment/57/content\``,
                     "isAttachment": true,
                     "externalDocumentId": null,
-                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
                     "visaWorkflow": [],
                     "isAnnotated": false,
                     "canDelete": false,
@@ -232,7 +279,13 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "resourceUrn": `rest/attachment/59/content\``,
                     "isAttachment": true,
                     "externalDocumentId": null,
-                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
                     "visaWorkflow": [],
                     "isAnnotated": false,
                     "canDelete": false,
@@ -252,7 +305,13 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "resourceUrn": `rest/attachment/58/content\``,
                     "isAttachment": true,
                     "externalDocumentId": null,
-                    "fileInformation": { typistId: 19, typistLabel: "Barbara BAIN", creationDate: "22-04-2025", format: "docx", version: 1 },
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
                     "visaWorkflow": [],
                     "isAnnotated": false,
                     "canUpdate": false,
