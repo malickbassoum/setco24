@@ -95,6 +95,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string|null $cookieSession
      * @param array $resourceToSign
+     * @param array|null $mergeData
      * @return array|bool
      * @throws Exception
      */
@@ -108,7 +109,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         ?string $tmpUniqueId,
         string $accessToken,
         ?string $cookieSession,
-        array $resourceToSign
+        array $resourceToSign,
+        ?array $mergeData
     ): array|bool {
         $payloadToken = $resourceToSign;
         $payloadToken['userSerialId'] = $GLOBALS['id'];
@@ -134,7 +136,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
                 'signatureContentLength' => $signatureContentLength,
                 'signatureFieldName'     => $signatureFieldName,
                 'tmpUniqueId'            => $tmpUniqueId,
-                'webhook'                => $webhook
+                'webhook'                => $webhook,
+                'mergeData'              => $mergeData,
             ]),
         ]);
 

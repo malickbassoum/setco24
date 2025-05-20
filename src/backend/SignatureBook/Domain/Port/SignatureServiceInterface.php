@@ -51,6 +51,7 @@ interface SignatureServiceInterface
      * @param string $accessToken
      * @param string|null $cookieSession
      * @param array $resourceToSign
+     * @param array|null $mergeData
      * @return array|bool
      */
     public function applySignature(
@@ -63,7 +64,8 @@ interface SignatureServiceInterface
         ?string $tmpUniqueId,
         string $accessToken,
         ?string $cookieSession,
-        array $resourceToSign
+        array $resourceToSign,
+        ?array $mergeData
     ): array|bool;
 
     /**
