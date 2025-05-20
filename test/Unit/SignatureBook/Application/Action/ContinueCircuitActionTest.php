@@ -56,18 +56,13 @@ use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 class ContinueCircuitActionTest extends TestCase
 {
     private ContinueCircuitAction $continueCircuitAction;
-
     private CurrentUserInformationsMock $currentUserRepositoryMock;
-
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
-
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
-
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private UpdateWorkflowInSignatureBookSpy $updateWorkflowInSignatureBookSpy;
-
     private CreateVersionServiceMock $createVersionServiceMock;
 
     private array $dataMainDocument = [
