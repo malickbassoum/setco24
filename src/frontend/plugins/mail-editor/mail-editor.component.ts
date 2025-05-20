@@ -14,7 +14,17 @@ import { FunctionsService } from '@service/functions.service';
 import { HeaderService } from '@service/header.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { Observable, of } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, exhaustMap, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
+import {
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    exhaustMap,
+    filter,
+    finalize,
+    map,
+    switchMap,
+    tap
+} from 'rxjs/operators';
 
 declare let tinymce: any;
 
@@ -121,7 +131,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         public dialog: MatDialog,
         public headerService: HeaderService,
         private contactService: ContactService,
-    ) { }
+    ) {
+    }
 
     async ngOnInit() {
         if (this.readonly) {
@@ -651,7 +662,12 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             }),
             filter(value => value.length > 2),
             distinctUntilChanged(),
-            switchMap(data => this.http.get('../rest/autocomplete/correspondents', { params: { 'search': data, 'searchEmails': 'true' } })),
+            switchMap(data => this.http.get('../rest/autocomplete/correspondents', {
+                params: {
+                    'search': data,
+                    'searchEmails': 'true'
+                }
+            })),
             tap((data: any) => {
                 data = data.filter((contact: any) => !this.functions.empty(contact.email) || contact.type === 'contactGroup').map((contact: any) => {
                     let label: string;
@@ -861,7 +877,15 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             $('.tox-editor-header').show();
             tinymce.get('emailSignature').setContent(tinymce.get('emailSignature').getContent());
         } else {
-            const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.switchInPlainText'), msg: this.translate.instant('lang.confirmSwitchInPlanText') } });
+            const dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.switchInPlainText'),
+                    msg: this.translate.instant('lang.confirmSwitchInPlanText')
+                }
+            });
             dialogRef.afterClosed().pipe(
                 tap((data: string) => {
                     if (data === 'ok') {
@@ -932,7 +956,13 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     async saveSummarySheet(encodedDocument: any) {
         return new Promise(resolve => {
             const title = this.functions.getFormatedFileName(this.translate.instant('lang.summarySheet'));
-            this.http.post('../rest/attachments', { resIdMaster: this.resId, encodedFile: encodedDocument, type: 'summary_sheet', format: 'PDF', title: title })
+            this.http.post('../rest/attachments', {
+                resIdMaster: this.resId,
+                encodedFile: encodedDocument,
+                type: 'summary_sheet',
+                format: 'PDF',
+                title: title
+            })
                 .pipe(
                     tap((dataAttachment: any) => {
                         this.emailAttach['summarySheet'] = undefined;
@@ -976,10 +1006,13 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         if (this.summarySheetUnits.length !== 0) {
             await this.createSummarySheet();
         }
-
+        this.loading = true;
         return new Promise((resolve) => {
             this.http.post('../rest/emails', this.formatEmail()).pipe(
-                finalize(() => resolve(true)),
+                finalize(() => {
+                    this.loading = false;
+                    resolve(true);
+                }),
                 catchError((err) => {
                     this.notify.handleSoftErrors(err);
                     return of(false);
@@ -992,9 +1025,13 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         if (this.summarySheetUnits.length !== 0) {
             await this.createSummarySheet();
         }
+        this.loading = true;
         return new Promise((resolve) => {
             this.http.put(`../rest/emails/${this.emailId}`, this.formatEmail()).pipe(
-                finalize(() => resolve(true)),
+                finalize(() => {
+                    this.loading = false;
+                    resolve(true);
+                }),
                 catchError((err) => {
                     this.notify.handleSoftErrors(err);
                     return of(false);
@@ -1046,9 +1083,13 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         let isConverted: boolean = false;
 
         if (type === 'resources') {
-            isConverted = !this.functions.empty(this.emailAttachTool['document']['list'].find((attachment: { id: string }) => parseInt(attachment.id) === document.id).convertedDocument);
+            isConverted = !this.functions.empty(this.emailAttachTool['document']['list'].find((attachment: {
+                id: string
+            }) => parseInt(attachment.id) === document.id).convertedDocument);
         } else if (type === 'attachments') {
-            isConverted = !this.functions.empty(this.emailAttachTool[type]['list'].find((attachment: { id: string }) => parseInt(attachment.id) === document.id).convertedDocument);
+            isConverted = !this.functions.empty(this.emailAttachTool[type]['list'].find((attachment: {
+                id: string
+            }) => parseInt(attachment.id) === document.id).convertedDocument);
         }
 
         if (isConverted) {
