@@ -17,7 +17,7 @@ import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.componen
 import { InputCorrespondentGroupComponent } from '../contact/group/inputCorrespondent/input-correspondent-group.component';
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, tap, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
@@ -178,8 +178,8 @@ export class UserAdministrationComponent implements OnInit {
 
                 this.creationMode = false;
                 this.serialId = params['id'];
-                this.http.get('../rest/users/' + this.serialId + '/details')
-                    .subscribe(async (data: any) => {
+                this.http.get('../rest/users/' + this.serialId + '/details').pipe(
+                    tap((data: any) => {
                         this.user = data;
 
                         if (this.user.mode === 'rest') {
@@ -207,12 +207,13 @@ export class UserAdministrationComponent implements OnInit {
                             this.loading = true;
                             this.checkInfoExternalSignatoryBookAccount();
                         }
-
-                        this.loading = false;
-
-                    }, (err) => {
+                    }),
+                    finalize(() => this.loading = false),
+                    catchError((err: any) => {
                         this.notify.handleErrors(err);
-                    });
+                        return of(false);
+                    })
+                ).subscribe();
             }
         });
     }
@@ -306,18 +307,6 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    toogleRedirect(basket: any) {
-        $('#redirectUser_' + basket.group_id + '_' + basket.basket_id).toggle();
-
-        this.http.get('../rest/users')
-            .subscribe(() => {
-                // this.userList = data['users'];
-
-            }, (err) => {
-                this.notify.handleErrors(err);
-            });
-    }
-
     async initService(event: MatTabChangeEvent): Promise<void> {
         if (this.maarchTree.rawData.length === 0) {
             this.maarchTree.initData(this.user.allEntities.map((ent: any) => ({
@@ -377,12 +366,12 @@ export class UserAdministrationComponent implements OnInit {
         }
     }
 
-    displaySignatureEditionForm(index: number) {
+    displaySignatureEditionForm(index: number): void {
         this.selectedSignature = index;
         this.selectedSignatureLabel = this.user.signatures[index].signature_label;
     }
 
-    resendActivationNotification() {
+    resendActivationNotification(): void {
         const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: `${this.translate.instant('lang.sendActivationNotification')}`, msg: this.translate.instant('lang.confirmAction') } });
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -397,7 +386,7 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleGroup(group: any) {
+    toggleGroup(group: any): void {
         if ($('#' + group.group_id + '-input').is(':checked') === true) {
             const groupReq = {
                 'groupId': group.group_id,
@@ -598,24 +587,48 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    test(event: any) {
-        if (event.mouseEvent.dataTransfer.files && event.mouseEvent.dataTransfer.files[0]) {
-            const reader = new FileReader();
+    /**
+     * Handles the dragover event triggered when a draggable element is dragged over the target element.
+     * Prevents the default behavior and stops propagation of the event to higher-level elements.
+     * Additionally, modifies the state to visually indicate that the element is a valid drop target.
+     *
+     * @param {DragEvent} event - The dragover event object containing details about the dragged content and target element.
+     * @return {void} Does not return a value.
+     */
+    onDragOver(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.highlightMe = true;
+    }
 
-            this.signatureModel.name = event.mouseEvent.dataTransfer.files[0].name;
-            this.signatureModel.size = event.mouseEvent.dataTransfer.files[0].size;
-            this.signatureModel.type = event.mouseEvent.dataTransfer.files[0].type;
-            if (this.signatureModel.label === '') {
+    /**
+     * Handles the drag-and-drop upload of a digital signature file.
+     *
+     * @param {DragEvent} event The drag event containing the dropped files.
+     * @return {void} No return value.
+     */
+    dndUploadSignature(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
+            const reader = new FileReader();
+            this.signatureModel.name = event.dataTransfer.files[0].name;
+            this.signatureModel.size = event.dataTransfer.files[0].size;
+            this.signatureModel.type = event.dataTransfer.files[0].type;
+
+            if (this.signatureModel.label == '') {
                 this.signatureModel.label = this.signatureModel.name;
             }
 
-            reader.readAsDataURL(event.mouseEvent.dataTransfer.files[0]);
-
+            reader.readAsDataURL(event.dataTransfer.files[0]);
             reader.onload = (value: any) => {
                 window['angularUserAdministrationComponent'].componentAfterUpload(value.target.result);
                 this.submitSignature();
             };
         }
+
+        this.highlightMe = false;
     }
 
     addBasketRedirection(newUser: any) {

@@ -1,9 +1,10 @@
 <div class="uploadSignature">
     <div dnd-droppable matTooltip="{{'lang.uploadSignFileInfo' | translate}}"
-        (click)="clickOnUploader('uploadSignFile')"
-        [class.dndFileHighlighted]="highlightMe" (dragover)="highlightMe=true"
-        (dragleave)="highlightMe=false"
-        (onDropSuccess)="dndUploadSignature($event);highlightMe=false;"
+         (click)="clickOnUploader('uploadSignFile')"
+         [class.dndFileHighlighted]="highlightMe"
+         (dragover)="onDragOver($event)"
+         (dragleave)="highlightMe=false"
+         (drop)="dndUploadSignature($event)"
         class="dndFile">
         {{'lang.uploadSignFile' | translate}}
     </div>
