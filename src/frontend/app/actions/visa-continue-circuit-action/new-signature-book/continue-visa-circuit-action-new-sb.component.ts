@@ -346,9 +346,18 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
+                applyTimestamp: this.canApplyTimestamp()
             },
         };
         return data;
+    }
+
+    canApplyTimestamp(): boolean {
+        if (this.signatureBookService.timestampConfig.autoApply) {
+            return true;
+        }
+
+        return this.parameters.applyTimestamp;
     }
 
     canShowDigitalCertificate(): boolean {
