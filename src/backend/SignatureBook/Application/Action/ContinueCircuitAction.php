@@ -196,7 +196,8 @@ class ContinueCircuitAction
                             $document['certificate'],
                             $document['signatures'] ?? [],
                             $accessToken,
-                            $document['cookieSession']
+                            $document['cookieSession'],
+                            []
                         );
 
                     $document['signatureContentLength'] = $resultHash['signatureContentLength'];
@@ -210,6 +211,26 @@ class ContinueCircuitAction
                 'user'   => UserModel::getLabelledUserById(['id' => $GLOBALS['id']]),
                 'entity' => UserModel::getPrimaryEntityById(['id' => $GLOBALS['id'], 'select' => ['*']])
             ];
+
+            if (
+                $currentRole !== Mode::VISA &&
+                !empty($data['digitalCertificate'])
+            ) {
+                $resultHash = $this->signatureService
+                    ->setConfig($signatureBook)
+                    ->hashCertificateStep(
+                        $document['documentId'],
+                        $document['certificate'],
+                        $document['signatures'] ?? [],
+                        $accessToken,
+                        $document['cookieSession'],
+                        $mergeData
+                    );
+
+                $document['signatureContentLength'] = $resultHash['signatureContentLength'];
+                $document['signatureFieldName'] = $resultHash['signatureFieldName'];
+                $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
+            }
 
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;

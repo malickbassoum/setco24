@@ -40,11 +40,12 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
     }
 
     /**
-     * @param  int  $documentId
-     * @param  string  $certificate
-     * @param  array|null  $signatures
-     * @param  string  $accessToken
-     * @param  string|null  $cookieSession
+     * @param int $documentId
+     * @param string $certificate
+     * @param array|null $signatures
+     * @param string $accessToken
+     * @param string|null $cookieSession
+     * @param array|null $mergeData
      * @return array
      * @throws Exception
      */
@@ -53,7 +54,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         string $certificate,
         ?array $signatures,
         string $accessToken,
-        ?string $cookieSession
+        ?string $cookieSession,
+        ?array $mergeData
     ): array {
         $response = CurlModel::exec([
             'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/1',
@@ -67,7 +69,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
             'body'       => json_encode([
                 'signatures'  => $signatures,
                 'certificate' => $certificate,
-                'step'        => 'hashCertificate'
+                'step'        => 'hashCertificate',
+                'mergeData'   => $mergeData
             ]),
         ]);
 

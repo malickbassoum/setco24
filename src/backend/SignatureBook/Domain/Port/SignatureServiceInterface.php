@@ -25,11 +25,12 @@ interface SignatureServiceInterface
     public function setConfig(SignatureBookServiceConfig $config): SignatureServiceInterface;
 
     /**
-     * @param  int  $documentId
-     * @param  string  $certificate
-     * @param  array|null  $signatures
-     * @param  string  $accessToken
-     * @param  string|null  $cookieSession
+     * @param int $documentId
+     * @param string $certificate
+     * @param array|null $signatures
+     * @param string $accessToken
+     * @param string|null $cookieSession
+     * @param array|null $mergeData
      * @return array
      */
     public function hashCertificateStep(
@@ -37,7 +38,8 @@ interface SignatureServiceInterface
         string $certificate,
         ?array $signatures,
         string $accessToken,
-        ?string $cookieSession
+        ?string $cookieSession,
+        ?array $mergeData
     ): array;
 
     /**
