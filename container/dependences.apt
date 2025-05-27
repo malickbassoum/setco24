@@ -18,4 +18,6 @@ libpoppler-cpp-dev
 tesseract-ocr
 tesseract-ocr-fra
 uchardet
+ugrep
+libpcre++-dev
 
