@@ -420,7 +420,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->expectException(DataToBeSentToTheParapheurAreEmptyProblem::class);
         $this->expectExceptionObject(
             new DataToBeSentToTheParapheurAreEmptyProblem(
-                ['resId', 'hashSignature, signatureContentLength, signatureFieldName']
+                ['resId', 'hashSignature', 'signatureContentLength', 'signatureFieldName']
             )
         );
         $this->continueCircuitAction->execute(
