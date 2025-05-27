@@ -423,8 +423,7 @@ class ContinueCircuitActionTest extends TestCase
             "signatureContentLength" => 0,
             "signatureFieldName"     => "",
             "tmpUniqueId"            => 4,
-            'cookieSession'          => "n9dskdn94ndz23nn",
-            'mergeData'              => []
+            'cookieSession'          => "n9dskdn94ndz23nn"
         ];
         $this->expectException(DataToBeSentToTheParapheurAreEmptyProblem::class);
         $this->expectExceptionObject(
