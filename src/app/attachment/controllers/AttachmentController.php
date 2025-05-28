@@ -901,7 +901,7 @@ class AttachmentController
                 'attachment_type'
             ],
             'where'  => ['res_id_master in (?)', 'status = ?', 'attachment_type = ?', 'origin = ?'],
-            'data'   => [$attachment['res_id_master'], 'TRA', 'signed_response', "{$aArgs['id']},res_attachments"],
+            'data'   => [$attachment['res_id_master'], 'SIGN', 'signed_response', "{$aArgs['id']},res_attachments"],
         ]);
 
         if (!empty($signedAttachment)) {
