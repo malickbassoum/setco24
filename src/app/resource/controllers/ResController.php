@@ -87,18 +87,22 @@ class ResController extends ResourceControlController
 
         $body = $request->getParsedBody();
 
-        if (!empty($body['format']) && $body['format'] === 'pdf') {
-            if (empty($body['subject']) || empty($body['senders']) || empty($body['documentDate'])) {
-                $launchLadProcess = new LaunchLadProcess(new MercureService());
-                $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
-                if (empty($body['subject']) && !empty($ladResult['subject'])) {
-                    $body['subject'] = $ladResult['subject'];
-                }
-                if (empty($body['documentDate']) && !empty($ladResult['documentDate'])) {
-                    $body['documentDate'] = $ladResult['documentDate'];
-                }
-                if (empty($body['senders']) && !empty($ladResult['contactIdx'])) {
-                    $body['senders'][] = ['type' => 'contact', 'id' => $ladResult['contactIdx']];
+        if (!empty($body['format']) && strtolower($body['format']) === 'pdf') {
+            $launchLadProcess = new LaunchLadProcess(new MercureService());
+            $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
+
+            foreach ($ladResult as $ladKey => $ladValue) {
+                if ($ladKey === 'contactIdx' && empty($body['senders']) && !empty($ladValue)) {
+                    $body['senders'][] = ['type' => 'contact', 'id' => $ladValue];
+                } elseif (str_contains($ladKey, 'indexingCustomField_')) {
+                    $customField = explode('_', $ladKey);
+                    if (empty($body['customFields'][$customField[1]]) && !empty($ladValue)) {
+                        $body['customFields'][$customField[1]] = $ladValue;
+                    }
+                } elseif (empty($body[$ladKey]) && !empty($ladValue)) {
+                    {
+                        $body[$ladKey] = $ladResult;
+                    }
                 }
             }
         }
