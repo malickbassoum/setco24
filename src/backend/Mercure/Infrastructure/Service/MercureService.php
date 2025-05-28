@@ -34,8 +34,9 @@ class MercureService implements MercureServiceInterface
         }
 
         $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
-        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'];
-        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile'];
+        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'] ?? 'Mercure5';
+        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile']
+            ?? 'MERCURE5_I1_LAD_COURRIER_v5.cfg';
 
         if (!is_dir($mercureLadDirectory)) {
             return ['errors' => 'Mercure module directory does not exist'];
@@ -110,8 +111,9 @@ class MercureService implements MercureServiceInterface
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
 
         $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
-        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'];
-        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile'];
+        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'] ?? 'Mercure5';
+        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile']
+            ?? 'MERCURE5_I1_LAD_COURRIER_v5.cfg';
 
         $inputPath = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'IN' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;
