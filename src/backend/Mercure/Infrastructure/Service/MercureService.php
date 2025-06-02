@@ -34,16 +34,19 @@ class MercureService implements MercureServiceInterface
         }
 
         $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
+        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'] ?? 'Mercure5';
+        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile']
+            ?? 'MERCURE5_I1_LAD_COURRIER_v5.cfg';
 
         if (!is_dir($mercureLadDirectory)) {
             return ['errors' => 'Mercure module directory does not exist'];
         }
 
         if (
-            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5') ||
-            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . 'Mercure5')
+            !is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . $mercureLadExecutable) ||
+            !is_executable($mercureLadDirectory . DIRECTORY_SEPARATOR . $mercureLadExecutable)
         ) {
-            return ['errors' => 'Mercure5 exe is not present in the distribution or is not executable'];
+            return ['errors' => $mercureLadExecutable . ' exe is not present in the distribution or is not executable'];
         }
 
         if (
@@ -53,8 +56,12 @@ class MercureService implements MercureServiceInterface
             return ['errors' => 'ugrep exe is not present in the distribution or is not executable'];
         }
 
-        $inputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'IN';
-        $outputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'OUT';
+        if (!is_file($mercureLadDirectory . DIRECTORY_SEPARATOR . $mercureLadConfigurationFile)) {
+            return ['errors' => 'Mercure configuration file does not exist'];
+        }
+
+        $inputPath = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'IN';
+        $outputPath = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'OUT';
 
         if (!is_writable($inputPath)) {
             return ['errors' => 'LAD input path is not writable'];
@@ -103,9 +110,14 @@ class MercureService implements MercureServiceInterface
 
         $ladConfiguration = CoreConfigModel::getJsonLoaded(['path' => 'config/ladConfiguration.json']);
 
-        $inputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'IN' .
+        $mercureLadDirectory = $ladConfiguration['config']['mercureLadDirectory'];
+        $mercureLadExecutable = $ladConfiguration['config']['mercureLadExecutable'] ?? 'Mercure5';
+        $mercureLadConfigurationFile = $ladConfiguration['config']['mercureLadConfigurationFile']
+            ?? 'MERCURE5_I1_LAD_COURRIER_v5.cfg';
+
+        $inputPath = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'IN' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;
-        $outputPath = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'OUT' .
+        $outputPath = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'OUT' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR;
 
         if (!is_dir($inputPath) && !mkdir($inputPath, 0755)) {
@@ -136,12 +148,12 @@ class MercureService implements MercureServiceInterface
             'eventId'   => "Launch LAD on file {$inputPath}{$tmpFilename}.{$format}"
         ]);
 
-        $outXmlFilename = $ladConfiguration['config']['mercureLadDirectory'] . DIRECTORY_SEPARATOR . 'OUT' .
+        $outXmlFilename = $mercureLadDirectory . DIRECTORY_SEPARATOR . 'OUT' .
             DIRECTORY_SEPARATOR . $customId . DIRECTORY_SEPARATOR . $tmpFilename . '.xml';
 
-        $command = $ladConfiguration['config']['mercureLadDirectory'] . '/Mercure5 '
+        $command = $mercureLadDirectory . DIRECTORY_SEPARATOR . $mercureLadExecutable . ' '
             . $inputPath . $tmpFilename . '.' . $format . ' ' . $outXmlFilename . ' '
-            . $ladConfiguration['config']['mercureLadDirectory'] . '/MERCURE5_I1_LAD_COURRIER_v5.cfg';
+            . $mercureLadDirectory . DIRECTORY_SEPARATOR . $mercureLadConfigurationFile;
 
         exec($command . ' 2>&1', $output, $return);
 
