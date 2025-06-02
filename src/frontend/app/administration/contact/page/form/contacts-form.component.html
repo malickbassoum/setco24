@@ -84,9 +84,9 @@
                     <ng-container> <b>{{contactService.formatContact(autocompleteContactName[0])}}</b></ng-container> {{'lang.find' | translate}}
                     <a style="cursor: pointer;font-weight:bold;font-style: italic;" (click)="setContact(autocompleteContactName[0].id)">{{'lang.click' | translate}} {{'lang.here' | translate}}</a> {{!fromAdministration ? ('lang.associateContact' | translate) : ('lang.accessContact' | translate)}}
                 </div>
-                <div *ngIf="autocompleteContactName.length > 1" style="margin-bottom: -8px;">
+                <div *ngIf="autocompleteContactName.length > 1" style="margin-bottom: -8px;" [title]="'lang.showOtherContacts' | translate">
                     <mat-icon color="primary" class="fas fa-angle-right" style="font-size:16px;width:14px;"></mat-icon>
-                <a class="showAllContacts" (click)="showAllContact()">Voir les autres contacts</a>
+                <a class="showAllContacts" (click)="showAllContact()">{{ 'lang.showOtherContacts' | translate }}</a>
                 </div>
             </div>
         </div>

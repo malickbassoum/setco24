@@ -24,7 +24,7 @@ import { AdministrationService } from '@appRoot/administration/administration.se
 import { DebugElement } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import * as langFrJson from '@langs/lang-fr.json';
-import {PrivilegeService} from "@service/privileges.service";
+import { PrivilegeService } from "@service/privileges.service";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
