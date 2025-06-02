@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit } from '@angular/core';
+import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -7,8 +7,8 @@ import {
 } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../../notes/note-editor.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
-import { Subscription, of } from 'rxjs';
+import { catchError, finalize, tap } from 'rxjs/operators';
+import { of, Subscription } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { VisaWorkflowComponent } from '../../../visa/visa-workflow.component';
 import { PluginManagerService } from '@service/plugin-manager.service';
@@ -24,7 +24,6 @@ import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
 import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { StripTagsPipe } from 'ngx-pipes';
-import { Router } from '@angular/router';
 import { PrivilegeService } from "@service/privileges.service";
 import { UserStampInterface } from '@models/user-stamp.model';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
@@ -90,24 +89,27 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         private pluginManagerService: PluginManagerService,
         private authService: AuthService,
         private headerService: HeaderService,
-        private router: Router,
         private privilegeService: PrivilegeService,
     ) {
     }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
-        if (this.router.url.indexOf('basketList') > -1) {
+        if (this.signatureBookService.isValidRoute()) {
             this.signatureBookService.selectedResources = [];
             for (let i = 0; i < this.data.resIds.length; i++) {
-                await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                try {
+                    await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                } catch (error) {
+                    this.dialogRef.close();
+                }
             }
             delete this.data?.resource?.docsToSign;
             this.data = {
                 ...this.data,
                 resource: {
                     ...this.data.resource,
-                    docsToSign: this.signatureBookService.selectedResources
+                    docsToSign: this.signatureBookService.selectedResources ?? []
                 }
             }
         }
@@ -237,12 +239,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
                             const dataToSend = await this.signatureBookService.formatDataToSend(data);
-                            if (this.hasCkrCancel(dataToSend)) { 
+                            if (this.hasCkrCancel(dataToSend)) {
                                 this.loading = false;
                                 this.noteExpanded = false;
                                 this.notify.handleSoftErrors(this.translate.instant('lang.cancelAction'));
-                            }
-                            else {
+                            } else {
                                 this.executeAction(realResSelected, dataToSend);
                             }
                         } else {
@@ -335,7 +336,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
             notification: this.notify,
-            translate: { service: this.translate, currentLang: this.authService.lang } ,
+            translate: { service: this.translate, currentLang: this.authService.lang },
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
                 resources: this.data.resource.docsToSign,
