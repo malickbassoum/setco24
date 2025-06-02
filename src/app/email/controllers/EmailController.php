@@ -463,10 +463,10 @@ class EmailController
                 'info'      => _EMAIL_ADDED
             ]);
 
-            if (!empty($args['data']['document']['id'])) {
+            if (!empty($body['document']['id'])) {
                 HistoryController::add([
                     'tableName' => 'res_letterbox',
-                    'recordId'  => $args['data']['document']['id'],
+                    'recordId'  => $body['document']['id'],
                     'eventType' => 'ADD',
                     'eventId'   => 'emailCreation',
                     'info'      => _EMAIL_ADDED
@@ -487,10 +487,10 @@ class EmailController
                 'info'      => $info
             ]);
 
-            if (!empty($args['data']['document']['id'])) {
+            if (!empty($body['document']['id'])) {
                 HistoryController::add([
                     'tableName' => 'res_letterbox',
-                    'recordId'  => $args['data']['document']['id'],
+                    'recordId'  => $body['document']['id'],
                     'eventType' => 'UP',
                     'eventId'   => 'emailModification',
                     'info'      => $info
