@@ -2984,7 +2984,6 @@
   "loadingAuthWithProConnect": "Connexion en cours via ProConnect ...",
   "waitingProConnectAUth": "Tentative de connexion avec ProConnect en cours, veuillez patienter...",
   "proConnectSessionExpired": "Votre session ProConnect a expiré. Veuillez vous reconnecter.",
-  "searchByFulltext": "Rechercher par plein texte"
-  "proConnectSessionExpired": "Votre session ProConnect a expiré. Veuillez vous reconnecter.",
+  "searchByFulltext": "Rechercher par plein texte",
   "sendAnother": "Renvoyer le courriel"
 }
