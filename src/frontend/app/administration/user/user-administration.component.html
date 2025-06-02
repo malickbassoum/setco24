@@ -447,9 +447,13 @@
                             [disabled]="!canViewPersonalDatas">
                             <div *ngIf="canManagePersonalDatas" dnd-droppable
                                 matTooltip="{{'lang.uploadSignFileInfo' | translate}}"
-                                (click)="clickOnUploader('uploadSignFile')" [class.dndFileHighlighted]="highlightMe"
-                                (dragover)="highlightMe=true" (dragleave)="highlightMe=false"
-                                (onDropSuccess)="test($event);highlightMe=false;" class="dndFile">
+                                 (click)="clickOnUploader('uploadSignFile')"
+                                 [class.dndFileHighlighted]="highlightMe"
+                                 (dragover)="onDragOver($event)"
+                                 (dragleave)="highlightMe=false"
+                                 (drop)="dndUploadSignature($event)"
+                                 class="dndFile"
+                            >
                                 {{'lang.uploadSignFile' | translate}}
                             </div>
                             <div style="display: flex;align-items: flex-start;">
