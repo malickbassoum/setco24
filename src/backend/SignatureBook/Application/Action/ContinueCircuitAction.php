@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Action;
 
+use Exception;
 use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Core\Domain\Basket\Problem\BasketNotFoundProblem;
 use MaarchCourrier\Core\Domain\Group\Problem\GroupDoesNotExistProblem;
@@ -43,6 +44,7 @@ use MaarchCourrier\SignatureBook\Domain\Problem\SignatureIsMandatoryProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureNotAppliedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StampSignatureForbiddenProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookResource;
+use User\models\UserModel;
 
 class ContinueCircuitAction
 {
@@ -117,6 +119,7 @@ class ContinueCircuitAction
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
      * @throws CannotUpdateResourceContentInSignatoryBookProblem
+     * @throws Exception
      */
     public function execute(
         int $resId,
@@ -193,13 +196,40 @@ class ContinueCircuitAction
                             $document['certificate'],
                             $document['signatures'] ?? [],
                             $accessToken,
-                            $document['cookieSession']
+                            $document['cookieSession'],
+                            []
                         );
 
                     $document['signatureContentLength'] = $resultHash['signatureContentLength'];
                     $document['signatureFieldName'] = $resultHash['signatureFieldName'];
                     $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
                 }
+            }
+
+            $mergeData = [
+                'date'   => date('c'),
+                'user'   => UserModel::getLabelledUserById(['id' => $GLOBALS['id']]),
+                'entity' => UserModel::getPrimaryEntityById(['id' => $GLOBALS['id'], 'select' => ['*']])
+            ];
+
+            if (
+                $currentRole !== Mode::VISA &&
+                !empty($data['digitalCertificate'])
+            ) {
+                $resultHash = $this->signatureService
+                    ->setConfig($signatureBook)
+                    ->hashCertificateStep(
+                        $document['documentId'],
+                        $document['certificate'],
+                        $document['signatures'] ?? [],
+                        $accessToken,
+                        $document['cookieSession'],
+                        $mergeData
+                    );
+
+                $document['signatureContentLength'] = $resultHash['signatureContentLength'];
+                $document['signatureFieldName'] = $resultHash['signatureFieldName'];
+                $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
             }
 
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
@@ -246,7 +276,8 @@ class ContinueCircuitAction
                         $document['tmpUniqueId'] ?? null,
                         $accessToken,
                         $document['cookieSession'],
-                        $resourceToSign
+                        $resourceToSign,
+                        $mergeData
                     );
             } else {
                 $requiredData = [
@@ -282,7 +313,7 @@ class ContinueCircuitAction
                 }
 
                 // Update the current step from signatory to validator
-                // If user is a signatory and have no digital certificate selected
+                // If the user is a signatory and have no digital certificate selected
                 $mainResource = (new MainResource())
                     ->setResId($resId);
                 $currentStep = $this->visaWorkflowRepository->getCurrentStepByMainResource($mainResource);
@@ -294,7 +325,7 @@ class ContinueCircuitAction
                     $currentStep->isRequestedSignature() &&
                     $currentStep->getItemMode() === Mode::SIGN
                 ) {
-                    // if true : get, change and update current workflow for all documents
+                    // if true: get, change and update the current workflow for all documents
                     $workflowList = $this->visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
 
                     // only change the current step but keep the others
@@ -340,7 +371,8 @@ class ContinueCircuitAction
                             $document['tmpUniqueId'] ?? null,
                             $accessToken,
                             null,
-                            $resourceToSign
+                            $resourceToSign,
+                            $mergeData
                         );
                 }
             }
