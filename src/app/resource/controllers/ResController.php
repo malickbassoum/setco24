@@ -97,7 +97,21 @@ class ResController extends ResourceControlController
                 } elseif (str_contains($ladKey, 'indexingCustomField_')) {
                     $customField = explode('_', $ladKey);
                     if (empty($body['customFields'][$customField[1]]) && !empty($ladValue)) {
-                        $body['customFields'][$customField[1]] = $ladValue;
+                        $customFieldConfig = CustomFieldModel::getById(["id" => $customField[1]]);
+                        if (
+                            $customFieldConfig['type'] === 'date' ||
+                            $customFieldConfig['type'] === 'string' ||
+                            $customFieldConfig['type'] === 'integer'
+                        ) {
+                            $body['customFields'][$customField[1]] = $ladValue;
+                        } elseif (
+                            $customFieldConfig['type'] === 'radio' ||
+                            $customFieldConfig['type'] === 'select'
+                        ) {
+                            if (in_array($ladValue, $customFieldConfig['values'])) {
+                                $body['customFields'][$customField[1]] = $ladValue;
+                            }
+                        }
                     }
                 } elseif (empty($body[$ladKey]) && !empty($ladValue)) {
                     $body[$ladKey] = $ladResult;
