@@ -457,6 +457,7 @@ class DatabaseModel
         }
 
         $query = "WITH RECURSIVE recursive_data AS (
+        
         SELECT {$select}
         FROM {$args['table']}
         WHERE {$where}
@@ -465,7 +466,7 @@ class DatabaseModel
 
         SELECT " . implode(', ', array_map(function ($col) {
                 return "t.$col";
-            }, $args['select'])) . "
+}, $args['select'])) . "
         FROM {$args['table']} t
         INNER JOIN recursive_data rd ON {$args['recursiveKey']}
     )
