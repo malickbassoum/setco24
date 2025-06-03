@@ -7,20 +7,36 @@
             <input class="metaSearch" type="text" matInput
                    [placeholder]="(selectedQuickSearchTarget === 'searchTerm' ? 'lang.searchMails' : getTargetDesc()) | translate"
                    name="searchTarget" [(ngModel)]="searchTarget">
-            <button type="button" color="primary" style="margin-left: 5px; cursor: default;" mat-icon-button matPrefix
+            <button
+                    type="button"
+                    name="selectedQuickSearchTarget"
+                    color="primary"
+                    style="margin-left: 5px; cursor: default;" mat-icon-button
+                    matPrefix
+                    [value]="selectedQuickSearchTarget"
                     [title]="getTargetDesc()">
-                <mat-icon [class]="getTargetIcon()"
-                          style="font-size: 15px; margin-bottom: 2px; margin-left: 10px; margin-right: 10px;"></mat-icon>
+                <mat-icon
+                        [class]="getTargetIcon()"
+                        style="font-size: 15px; margin-bottom: 2px; margin-left: 10px; margin-right: 10px;">
+                </mat-icon>
             </button>
-            <button type="button" color="primary" style="margin-left: -4px; margin-right: 10px;" mat-icon-button
-                    matPrefix [matMenuTriggerFor]="target" [title]="'lang.quickSearchTargets' | translate">
+            <button
+                    type="button"
+                    color="primary"
+                    name="chevron-down"
+                    style="margin-left: -4px; margin-right: 10px;" mat-icon-button
+                    matPrefix
+                    [matMenuTriggerFor]="target"
+                    [title]="'lang.quickSearchTargets' | translate">
                 <mat-icon class="fa fa-chevron-down" style="font-size: 15px; margin-bottom: 2px;"></mat-icon>
             </button>
-            <mat-menu #target="matMenu" class="headerMaarchShortcut">
+            <mat-menu #target="matMenu" class="quickSearchTargets" style="margin-top: 10px !important;">
                 <ng-container *ngFor="let target of quickSearchTargets">
-                    <button type="button" [title]="target.desc" (click)="setTarget(target.id)"
+                    <button type="button"
                             style="height: 100px;line-height:20px;"
-                            class="col-md-4 col-xs-6" [class.isSelected]="target.id === selectedQuickSearchTarget"
+                            [title]="target.desc"
+                            (click)="setTarget(target.id)"
+                            [class.isSelected]="target.id === selectedQuickSearchTarget"
                             mat-button color="primary">
                         <mat-icon [class]="target.icon" style="margin-bottom: 5px;"></mat-icon>
                         <br/>{{ target.label | translate }}
@@ -30,8 +46,11 @@
         </mat-form-field>
     </form>
 
-    <button mat-icon-button [matMenuTriggerFor]="applications" *ngIf="!appService.getViewMode()"
-            matTooltip="{{'lang.menu' | translate}}">
+    <button *ngIf="!appService.getViewMode()"
+            mat-icon-button
+            name="menu"
+            [matMenuTriggerFor]="applications"
+            [matTooltip]="'lang.menu' | translate">
         <mat-icon class="fa fa-th" style="font-size:22px;"></mat-icon>
     </button>
     <mat-menu #applications="matMenu" class="headerMaarchShortcut">

@@ -70,3 +70,12 @@
 .isSelected {
     color: var(--maarch-color-secondary-dark);
 }
+
+::ng-deep .quickSearchTargets {
+    margin-top: 5px !important;
+    .mat-menu-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: auto;
+    }
+}

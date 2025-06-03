@@ -11,7 +11,7 @@ import { MatExpansionPanel } from '@angular/material/expansion';
 import { IndexingFieldsService } from '@service/indexing-fields.service';
 import { ActivatedRoute } from '@angular/router';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { NotificationService } from '@service/notification/notification.service';
 import { AddSearchTemplateModalComponent } from './search-template/search-template-modal.component';
 import { DatePipe } from '@angular/common';
@@ -65,7 +65,7 @@ export class CriteriaToolComponent implements OnInit {
     searchTermControl = new UntypedFormControl();
     searchCriteria = new UntypedFormControl();
 
-    infoFields: any = [
+    infoFields: { id: number, desc: string }[] = [
         {
             id: 1,
             desc: 'lang.searchInAttachmentsInfo'
@@ -80,7 +80,7 @@ export class CriteriaToolComponent implements OnInit {
         },
     ];
 
-    displayColsOrder = [
+    displayColsOrder: { id: string }[] = [
         { 'id': 'destUser' },
         { 'id': 'categoryId' },
         { 'id': 'creationDate' },
@@ -109,8 +109,7 @@ export class CriteriaToolComponent implements OnInit {
         private dialog: MatDialog,
         private notify: NotificationService,
         private datePipe: DatePipe,
-        private latinisePipe: LatinisePipe,
-        private sortPipe: SortPipe
+        private latinisePipe: LatinisePipe
     ) {
         _activatedRoute.queryParams.subscribe(
             params => {
@@ -143,6 +142,8 @@ export class CriteriaToolComponent implements OnInit {
             } else {
                 this.criteriaSearchService.updateListsPropertiesCriteria({ recipients: { type: 'autocomplete', values: [this.currentParam.value] } });
             }
+        } else if (this.currentParam?.target === 'fullText' && !this.functions.empty(this.currentParam.value)) {
+            this.criteriaSearchService.updateListsPropertiesCriteria({ fulltext: { values: this.currentParam.value } });
         }
 
         this.loaded.emit(true);
@@ -170,16 +171,16 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    isCurrentCriteriaById(criteriaIds: string[]) {
+    isCurrentCriteriaById(criteriaIds: string[]): boolean {
         return this.currentCriteria.filter((currCrit: any) => criteriaIds.indexOf(currCrit.identifier) > -1).length > 0;
     }
 
 
-    isCurrentCriteriaByType(criteriaTypes: string[]) {
+    isCurrentCriteriaByType(criteriaTypes: string[]): boolean {
         return this.currentCriteria.filter((currCrit: any) => criteriaTypes.indexOf(currCrit.type) > -1).length > 0;
     }
 
-    async addCriteria(criteria: any, openPanel: boolean = true) {
+    async addCriteria(criteria: any, openPanel: boolean = true): Promise<void> {
         if (this.functions.empty(criteria.control) || this.functions.empty(criteria.control.value)) {
             criteria.control = criteria.type === 'date' || criteria.type === 'integer' ? new UntypedFormControl({}) : new UntypedFormControl('');
         }
@@ -197,7 +198,7 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    initField(field: any) {
+    initField(field: any): void {
         try {
             const regex = /role_[.]*/g;
             if (field.identifier.match(regex) !== null) {
@@ -211,29 +212,25 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    removeCriteria(index: number) {
+    removeCriteria(index: number): void {
         this.currentCriteria.splice(index, 1);
     }
 
-    getFilterControl() {
+    getFilterControl(): UntypedFormControl {
         return this.searchCriteria;
     }
 
-    getCriterias() {
-        return this.criteria;
-    }
-
-    getFilteredCriterias() {
+    getFilteredCriterias(): Observable<string[]> {
         return this.filteredCriteria;
     }
 
-    focusFilter() {
-        setTimeout(() => {
+    focusFilter(): void {
+        setTimeout((): void => {
             this.searchCriteriaInput.nativeElement.focus();
         }, 100);
     }
 
-    getCurrentCriteriaValues() {
+    getCurrentCriteriaValues(): void {
         const objCriteria = {};
         if (!this.functions.empty(this.searchTermControl.value)) {
             objCriteria['meta'] = {
@@ -282,12 +279,16 @@ export class CriteriaToolComponent implements OnInit {
                     }
                 }
             }
+
+            if (this.currentParam.target === 'fullText') {
+                this.criteriaSearchService.updateListsPropertiesCriteria({ fulltext: { values: this.currentParam.value } });
+            }
         }
 
         this.searchUrlGenerated.emit(objCriteria);
     }
 
-    toggleTool(state: boolean) {
+    toggleTool(state: boolean): void {
         if (state) {
             this.criteriaTool.open();
         } else {
@@ -295,7 +296,7 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    getLabelValue(identifier: string, value: any) {
+    getLabelValue(identifier: string, value: any): string {
         if (this.functions.empty(value)) {
             return this.translate.instant('lang.undefined');
         } else if (typeof value === 'object') {
@@ -309,7 +310,7 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    getFormatLabel(identifier: string, value: any) {
+    getFormatLabel(identifier: string, value: any): string {
 
         if (this.criteria.filter((field: any) => field.identifier === identifier)[0].type === 'date') {
             return `${value.start !== null ? this.datePipe.transform(value.start, 'dd/MM/y') : '∞'} - ${value.end !== null ? this.datePipe.transform(value.end, 'dd/MM/y') : '∞'}`;
@@ -339,7 +340,7 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    resetAllCriteria() {
+    resetAllCriteria(): void {
         this.currentCriteria.forEach((field: any) => {
             this.resetCriteria(field.identifier, null, false);
         });
@@ -349,7 +350,7 @@ export class CriteriaToolComponent implements OnInit {
         this.getCurrentCriteriaValues();
     }
 
-    resetCriteria(criteriaId: string, value: any, refresh: boolean = true) {
+    resetCriteria(criteriaId: string, value: any, refresh: boolean = true): void {
         if (criteriaId !== 'meta') {
             const criteria = this.currentCriteria.filter((item: any) => item.identifier === criteriaId)[0];
 
@@ -385,11 +386,8 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    searchInAttachments(identifier: string) {
-        return ['subject', 'chrono', 'fulltext'].indexOf(identifier) > -1;
-    }
 
-    displayInfoSearch(infoSearchNumber: number) {
+    displayInfoSearch(infoSearchNumber: number): boolean {
         if (infoSearchNumber === 1 && (this.isCurrentCriteriaById(['subject', 'chrono', 'fulltext']))) {
             return true;
         } else if (infoSearchNumber === 2 && this.isCurrentCriteriaById(['fulltext'])) {
@@ -400,7 +398,7 @@ export class CriteriaToolComponent implements OnInit {
         return false;
     }
 
-    getBadgesInfoField(field: any) {
+    getBadgesInfoField(field: any): number[] {
         const badges = [];
 
         if (['subject', 'chrono', 'fulltext'].indexOf(field.identifier) > -1) {
@@ -415,257 +413,14 @@ export class CriteriaToolComponent implements OnInit {
         return badges;
     }
 
-    set_meta_field(value: any) {
-        this.searchTermControl.setValue(value);
-    }
-
-    set_doctype_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/doctypes').pipe(
-                tap((data: any) => {
-                    let arrValues: any[] = [];
-                    data.structure.forEach((doctype: any) => {
-                        if (doctype['doctypes_second_level_id'] === undefined) {
-                            arrValues.push({
-                                id: doctype.doctypes_first_level_id,
-                                label: doctype.doctypes_first_level_label,
-                                title: doctype.doctypes_first_level_label,
-                                disabled: true,
-                                isTitle: true,
-                                color: doctype.css_style
-                            });
-                            data.structure.filter((info: any) => info.doctypes_first_level_id === doctype.doctypes_first_level_id && info.doctypes_second_level_id !== undefined && info.description === undefined).forEach((secondDoctype: any) => {
-                                arrValues.push({
-                                    id: secondDoctype.doctypes_second_level_id,
-                                    label: '&nbsp;&nbsp;&nbsp;&nbsp;' + secondDoctype.doctypes_second_level_label,
-                                    title: secondDoctype.doctypes_second_level_label,
-                                    disabled: true,
-                                    isTitle: true,
-                                    color: secondDoctype.css_style
-                                });
-                                arrValues = arrValues.concat(data.structure.filter((infoDoctype: any) => infoDoctype.doctypes_second_level_id === secondDoctype.doctypes_second_level_id && infoDoctype.description !== undefined).map((infoType: any) => ({
-                                    id: infoType.type_id,
-                                    label: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + infoType.description,
-                                    title: infoType.description,
-                                    disabled: false,
-                                    isTitle: false,
-                                })));
-                            });
-                        }
-                    });
-                    elem.values = arrValues;
-                    elem.event = 'calcLimitDate';
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_priority_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/priorities').pipe(
-                tap((data: any) => {
-                    elem.values = data.priorities;
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_status_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/statuses').pipe(
-                tap((data: any) => {
-                    elem.values = data.statuses
-                        .filter((val: any) => val.can_be_searched === "Y")
-                        .map((val: any) => ({
-                            id: val.identifier,
-                            label: val.label_status
-                        }));
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_category_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/categories').pipe(
-                tap((data: any) => {
-                    elem.values = data.categories.map((val: any) => ({
-                        id: val.id,
-                        label: val.label
-                    }));
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_attachment_type_field(elem: any) {
-        elem.values = [];
-        return new Promise((resolve) => {
-            this.http.get('../rest/attachmentsTypes').pipe(
-                tap((data: any) => {
-                    Object.keys(data.attachmentsTypes).forEach(templateType => {
-                        elem.values.push({
-                            id: templateType,
-                            label: data.attachmentsTypes[templateType].label
-                        });
-                    });
-                    elem.values = this.sortPipe.transform(elem.values, 'label');
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_groupSign_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/groups').pipe(
-                tap((data: any) => {
-                    elem.values = data.groups.map((group: any) => ({
-                        id: group.id,
-                        label: group.group_desc
-                    }));
-                    elem.values = this.sortPipe.transform(elem.values, 'label');
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_destination_field(elem: any) {
-        elem.values = [];
-        return new Promise((resolve) => {
-            this.http.get('../rest/indexingModels/entities').pipe(
-                tap((data: any) => {
-                    let title = '';
-                    elem.values = elem.values.concat(data.entities.map((entity: any) => {
-                        title = entity.entity_label;
-
-                        for (let index = 0; index < entity.level; index++) {
-                            entity.entity_label = '&nbsp;&nbsp;&nbsp;&nbsp;' + entity.entity_label;
-                        }
-                        return {
-                            id: entity.id,
-                            title: title,
-                            label: entity.entity_label,
-                            disabled: false
-                        };
-                    }));
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_initiator_field(elem: any) {
-        elem.values = [];
-        return new Promise((resolve) => {
-            this.http.get('../rest/indexingModels/entities').pipe(
-                tap((data: any) => {
-                    let title = '';
-                    elem.values = elem.values.concat(data.entities.map((entity: any) => {
-                        title = entity.entity_label;
-
-                        for (let index = 0; index < entity.level; index++) {
-                            entity.entity_label = '&nbsp;&nbsp;&nbsp;&nbsp;' + entity.entity_label;
-                        }
-                        return {
-                            id: entity.id,
-                            title: title,
-                            label: entity.entity_label,
-                            disabled: false
-                        };
-                    }));
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_registeredMail_issuingSite_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/registeredMail/sites').pipe(
-                tap((data: any) => {
-                    elem.values = data['sites'].map((item: any) => ({
-                        id: item.id,
-                        label: `${item.label} (${item.accountNumber})`
-                    }));
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-    set_role_field(elem: any) {
+    set_role_field(elem: any): void {
         elem.type = 'selectAutocomplete';
         elem.routeDatas = ['role_dest', 'role_visa', 'role_sign', 'role_visaInProgress'].indexOf(elem.identifier) > -1 ? ['/rest/autocomplete/users?serial=serialId'] : ['/rest/autocomplete/users?serial=serialId', '/rest/autocomplete/entities?serial=serialId'];
         elem.extraModel = ['type'];
         elem.returnValue = 'object';
     }
 
-    set_senderDepartment_field(elem: any) {
-        return new Promise((resolve) => {
-            this.http.get('../rest/departments').pipe(
-                tap((data: any) => {
-                    elem.values = [];
-                    Object.keys(data.departments).forEach(key => {
-                        elem.values.push({
-                            id: key,
-                            label: `${key} - ${data.departments[key]}`
-                        });
-                    });
-                    elem.values = this.sortPipe.transform(elem.values, 'label');
-                    resolve(true);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        });
-    }
-
-
-    getSearchTemplates() {
+    getSearchTemplates(): void {
         this.http.get('../rest/searchTemplates').pipe(
             tap((data: any) => {
                 this.searchTemplates = data.searchTemplates;
@@ -675,7 +430,7 @@ export class CriteriaToolComponent implements OnInit {
         ).subscribe();
     }
 
-    saveSearchTemplate() {
+    saveSearchTemplate(): void {
         const query: any = [];
         this.currentCriteria.forEach((field: any) => {
             query.push(
@@ -713,7 +468,7 @@ export class CriteriaToolComponent implements OnInit {
         ).subscribe();
     }
 
-    deleteSearchTemplate(id: number, listFilter: any) {
+    deleteSearchTemplate(id: number, listFilter: any): void {
         const dialogRef = this.dialog.open(
             ConfirmComponent,
             {
@@ -743,7 +498,7 @@ export class CriteriaToolComponent implements OnInit {
         ).subscribe();
     }
 
-    selectSearchTemplate(searchTemplate: any, openPanel: boolean = true) {
+    selectSearchTemplate(searchTemplate: any, openPanel: boolean = true): void {
         this.currentCriteria = [];
         let index: number;
         this.criteria.forEach((element: any) => {
@@ -778,13 +533,13 @@ export class CriteriaToolComponent implements OnInit {
         }
     }
 
-    updateFilters() {
+    updateFilters(): void {
         this.listProperties.page = 0;
         this.criteriaSearchService.updateListsProperties(this.listProperties);
         this.refreshDaoResult.emit(this.listProperties);
     }
 
-    changeOrderDir() {
+    changeOrderDir(): void {
         if (this.listProperties.orderDir === 'ASC') {
             this.listProperties.orderDir = 'DESC';
         } else {
