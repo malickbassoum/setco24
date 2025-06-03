@@ -100,9 +100,7 @@ class ResController extends ResourceControlController
                         $body['customFields'][$customField[1]] = $ladValue;
                     }
                 } elseif (empty($body[$ladKey]) && !empty($ladValue)) {
-                    {
-                        $body[$ladKey] = $ladResult;
-                    }
+                    $body[$ladKey] = $ladResult;
                 }
             }
         }

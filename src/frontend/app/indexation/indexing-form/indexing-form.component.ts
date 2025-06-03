@@ -784,7 +784,7 @@ export class IndexingFormComponent implements OnInit {
             await Promise.all(this['indexingModels_' + element].map(async (elem: any) => {
                 if (elem.type === 'date' && !this.functions.empty(ladResult[elem.identifier])) {
                     this.arrFormControl[elem.identifier].setValue(new Date(ladResult[elem.identifier]));
-                } else if (elem.type === 'string' && !this.functions.empty(ladResult[elem.identifier])) {
+                } else if ((elem.type === 'string' || elem.type === 'integer') && !this.functions.empty(ladResult[elem.identifier])) {
                     this.arrFormControl[elem.identifier].setValue(ladResult[elem.identifier]);
                 } else if (elem.identifier === 'senders' && !this.functions.empty(ladResult.contactIdx)) {
                     this.http.get('../rest/contacts/' + ladResult.contactIdx).pipe(
