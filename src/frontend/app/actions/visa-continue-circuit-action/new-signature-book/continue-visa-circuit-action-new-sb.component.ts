@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, ViewContainerRef, OnDestroy, AfterViewInit } from '@angular/core';
+import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import {
@@ -7,8 +7,8 @@ import {
 } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../../notes/note-editor.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
-import { Subscription, of } from 'rxjs';
+import { catchError, finalize, tap } from 'rxjs/operators';
+import { of, Subscription } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { VisaWorkflowComponent } from '../../../visa/visa-workflow.component';
 import { PluginManagerService } from '@service/plugin-manager.service';
@@ -54,9 +54,10 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     noResourceToProcess: boolean = null;
     componentInstance: any = null;
 
-    parameters: { digitalCertificate: boolean, stampSelection: boolean } = {
+    parameters: { digitalCertificate: boolean, stampSelection: boolean, applyTimestamp: boolean } = {
         digitalCertificate: true,
-        stampSelection: false
+        stampSelection: false,
+        applyTimestamp: false
     }
 
     noteExpanded: boolean = false;
@@ -97,6 +98,9 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
+
+        await this.signatureBookService.getTimestampConfig();
+
         if (this.router.url.indexOf('basketList') > -1) {
             this.signatureBookService.selectedResources = [];
             for (let i = 0; i < this.data.resIds.length; i++) {
@@ -237,12 +241,11 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     tap(async (data: any) => {
                         if (!this.functions.empty(data) && typeof data === 'object') {
                             const dataToSend = await this.signatureBookService.formatDataToSend(data);
-                            if (this.hasCkrCancel(dataToSend)) { 
+                            if (this.hasCkrCancel(dataToSend)) {
                                 this.loading = false;
                                 this.noteExpanded = false;
                                 this.notify.handleSoftErrors(this.translate.instant('lang.cancelAction'));
-                            }
-                            else {
+                            } else {
                                 this.executeAction(realResSelected, dataToSend);
                             }
                         } else {
@@ -335,7 +338,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         const data: MaarchPluginFortifyInterface = {
             functions: this.functions,
             notification: this.notify,
-            translate: { service: this.translate, currentLang: this.authService.lang } ,
+            translate: { service: this.translate, currentLang: this.authService.lang },
             pluginUrl: this.authService.maarchUrl.replace(/\/$/, '') + '/plugins/maarch-plugins',
             additionalInfo: {
                 resources: this.data.resource.docsToSign,
@@ -343,9 +346,18 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                 externalUserId: this.headerService.user.externalId,
                 signatureBookConfig: this.signatureBookService.config,
                 digitalCertificate: this.parameters.digitalCertificate,
+                applyTimestamp: this.canApplyTimestamp()
             },
         };
         return data;
+    }
+
+    canApplyTimestamp(): boolean {
+        if (this.signatureBookService.timestampConfig.autoApply) {
+            return true;
+        }
+
+        return this.parameters.applyTimestamp;
     }
 
     canShowDigitalCertificate(): boolean {
@@ -384,9 +396,13 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     getUserMode(user: { item_mode: string }): string {
         if (this.parameters.digitalCertificate) {
-            return user.item_mode === 'sign' ? 'rgs_2stars' : 'stamp';
+            return user.item_mode === 'sign' ? this.getSignUserMode() : 'stamp';
         }
         return 'stamp';
+    }
+
+    getSignUserMode(): string {
+        return this.parameters.applyTimestamp ? 'rgs_2stars_timestamped' : 'rgs_2stars';
     }
 
     hasOnlyVisaUsers(): boolean {
@@ -517,5 +533,12 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
             return this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign';
         }
         return true;
+    }
+
+    canShowTimestamp(): boolean {
+        return !this.loading && this.canShowDigitalCertificate() &&
+            !this.functions.empty(this.signatureBookService.timestampConfig.using) &&
+            this.signatureBookService.timestampConfig.enabled &&
+            !this.signatureBookService.timestampConfig.autoApply;
     }
 }
