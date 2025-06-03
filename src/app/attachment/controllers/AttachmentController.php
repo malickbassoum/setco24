@@ -892,7 +892,7 @@ class AttachmentController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $signedAttachment = AttachmentModel::get([
+        /*$signedAttachment = AttachmentModel::get([
             'select' => [
                 'res_id',
                 'in_send_attach',
@@ -902,6 +902,21 @@ class AttachmentController
             ],
             'where'  => ['res_id_master in (?)', 'status = ?', 'attachment_type = ?', 'origin = ?'],
             'data'   => [$attachment['res_id_master'], 'SIGN', 'signed_response', "{$aArgs['id']},res_attachments"],
+        ]);*/
+
+        $signedAttachment = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'res_id',
+                'in_send_attach',
+                'res_id_master',
+                'title',
+                'attachment_type'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$aArgs['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC'],
+            'limit'        => 1
         ]);
 
         if (!empty($signedAttachment)) {
@@ -1009,10 +1024,10 @@ class AttachmentController
             }
 
             $pathToThumbnail = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $tnlAdr['path']
-            ) . $tnlAdr['filename'];
+                    '#',
+                    DIRECTORY_SEPARATOR,
+                    $tnlAdr['path']
+                ) . $tnlAdr['filename'];
         }
 
         $fileContent = file_get_contents($pathToThumbnail);
@@ -1214,10 +1229,10 @@ class AttachmentController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) . $document['filename'];
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) . $document['filename'];
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Attachment not found on docserver']);
         }
@@ -1394,10 +1409,10 @@ class AttachmentController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) . $document['filename'];
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) . $document['filename'];
 
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Attachment not found on docserver']);
@@ -1560,10 +1575,10 @@ class AttachmentController
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) . $document['filename'];
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) . $document['filename'];
         if (!file_exists($pathToDocument)) {
             return ['errors' => 'Document not found on docserver'];
         }
@@ -1679,10 +1694,10 @@ class AttachmentController
             return ['errors' => 'Docserver does not exist'];
         }
         $pathToAttachment = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $attachment['path']
-        ) . $attachment['filename'];
+                '#',
+                DIRECTORY_SEPARATOR,
+                $attachment['path']
+            ) . $attachment['filename'];
         if (!is_file($pathToAttachment)) {
             return ['errors' => 'Attachment not found on docserver'];
         }
