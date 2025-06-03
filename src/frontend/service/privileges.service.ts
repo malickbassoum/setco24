@@ -6,7 +6,7 @@ import { PluginManagerService } from "@service/plugin-manager.service";
 import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, lastValueFrom, map, of } from 'rxjs';
 
-interface Menu {
+export interface Menu {
     'id': string; // identifier
     'label': string; // title
     'comment': string; // description
