@@ -2985,5 +2985,7 @@
   "waitingProConnectAUth": "Tentative de connexion avec ProConnect en cours, veuillez patienter...",
   "proConnectSessionExpired": "Votre session ProConnect a expiré. Veuillez vous reconnecter.",
   "searchByFulltext": "Rechercher par plein texte",
-  "sendAnother": "Renvoyer le courriel"
+  "sendAnother": "Renvoyer le courriel",
+  "applyTimestamp": "Appliquer le tampon d'horodatage",
+  "applyTimestampDesc": "<b>La signature électronique inclura un horodatage via un serveur dédié.</b>"
 }
