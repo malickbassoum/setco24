@@ -819,7 +819,7 @@ export class IndexingFormComponent implements OnInit {
                 } else if ((elem.type === 'string' || elem.type === 'integer') && !this.functions.empty(ladResult[elem.identifier])) {
                     this.arrFormControl[elem.identifier].setValue(ladResult[elem.identifier]);
                 } else if ((elem.type === 'select' || elem.type === 'radio') && !this.functions.empty(ladResult[elem.identifier])) {
-                    const valueExists: boolean = elem.values.some((option: string) => option.id === ladResult[elem.identifier]);
+                    const valueExists: boolean = elem.values.some((option: any) => option.id === ladResult[elem.identifier]);
                     if (valueExists) {
                         this.arrFormControl[elem.identifier].setValue(ladResult[elem.identifier]);
                     }
