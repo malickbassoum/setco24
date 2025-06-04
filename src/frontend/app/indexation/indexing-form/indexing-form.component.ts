@@ -309,8 +309,6 @@ export class IndexingFormComponent implements OnInit {
 
     entitiesArray: any[] = [];
 
-    selectedDoctype: number = null;
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
