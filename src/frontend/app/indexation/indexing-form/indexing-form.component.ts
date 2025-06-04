@@ -309,8 +309,6 @@ export class IndexingFormComponent implements OnInit {
 
     entitiesArray: any[] = [];
 
-    selectedDoctype: number = null;
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -1376,9 +1374,7 @@ export class IndexingFormComponent implements OnInit {
                 priority: this.arrFormControl['priority']?.value
             };
 
-            console.log('field', field);
-            console.log('value', value);
-            if (this.functions.empty(this.arrFormControl['priority']?.value) || value !== this.selectedDoctype) {
+            if (this.functions.empty(this.arrFormControl['priority']?.value)) {
                 delete objToSend.priority;
             }
             if (!this.adminMode && this.arrFormControl['processLimitDate'] !== undefined) {
@@ -1386,7 +1382,6 @@ export class IndexingFormComponent implements OnInit {
                     tap((data: any) => {
                         limitDate = data.processLimitDate !== null ? new Date(data.processLimitDate) : '';
                         this.arrFormControl['processLimitDate'].setValue(limitDate);
-                        this.selectedDoctype = value;
                         if (this.functions.empty(limitDate) || this.functions.empty(this.arrFormControl['priority'])) {
                             resolve(true);
                             return;
@@ -1396,9 +1391,9 @@ export class IndexingFormComponent implements OnInit {
                     exhaustMap(() => this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } })),
                     tap((data: any) => {
                         if (!this.functions.empty(this.arrFormControl['priority'])) {
-                            // this.arrFormControl['priority'].setValue(data.priority);
+                            this.arrFormControl['priority'].setValue(data.priority);
                         }
-                        // this.setPriorityColor(null, data.priority);
+                        this.setPriorityColor(null, data.priority);
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -1425,18 +1420,12 @@ export class IndexingFormComponent implements OnInit {
                 doctype: this.arrFormControl['doctype']?.value
             };
 
-            console.log('field', field);
-            console.log('value', value);
-
             if (!this.functions.empty(objToSend.priority) && this.functions.empty(this.arrFormControl['doctype']?.value)) {
                 delete objToSend.doctype;
             } else if (this.functions.empty(objToSend.priority) && !this.functions.empty(this.arrFormControl['doctype']?.value)) {
                 delete objToSend.priority;
             }
 
-            if (this.selectedDoctype !== this.arrFormControl['doctype'].value) {
-                delete objToSend.priority;
-            }
             if (!this.adminMode && this.arrFormControl['processLimitDate'] !== undefined) {
                 this.http.get('../rest/indexing/processLimitDate', { params: objToSend }).pipe(
                     tap((data: any) => {
@@ -1474,9 +1463,9 @@ export class IndexingFormComponent implements OnInit {
         this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } }).pipe(
             tap((data: any) => {
                 if (!this.functions.empty(this.arrFormControl['priority'])) {
-                    // this.arrFormControl['priority'].setValue(data.priority);
+                    this.arrFormControl['priority'].setValue(data.priority);
                 }
-                // this.setPriorityColor(null, data.priority);
+                this.setPriorityColor(null, data.priority);
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
