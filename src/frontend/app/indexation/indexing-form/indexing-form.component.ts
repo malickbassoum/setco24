@@ -1376,7 +1376,7 @@ export class IndexingFormComponent implements OnInit {
                 priority: this.arrFormControl['priority']?.value
             };
 
-            if (this.functions.empty(this.arrFormControl['priority']?.value) || value !== this.selectedDoctype) {
+            if (this.functions.empty(this.arrFormControl['priority']?.value)) {
                 delete objToSend.priority;
             }
             if (!this.adminMode && this.arrFormControl['processLimitDate'] !== undefined) {
@@ -1384,7 +1384,6 @@ export class IndexingFormComponent implements OnInit {
                     tap((data: any) => {
                         limitDate = data.processLimitDate !== null ? new Date(data.processLimitDate) : '';
                         this.arrFormControl['processLimitDate'].setValue(limitDate);
-                        this.selectedDoctype = value;
                         if (this.functions.empty(limitDate) || this.functions.empty(this.arrFormControl['priority'])) {
                             resolve(true);
                             return;
@@ -1429,9 +1428,6 @@ export class IndexingFormComponent implements OnInit {
                 delete objToSend.priority;
             }
 
-            if (this.selectedDoctype !== this.arrFormControl['doctype'].value) {
-                delete objToSend.priority;
-            }
             if (!this.adminMode && this.arrFormControl['processLimitDate'] !== undefined) {
                 this.http.get('../rest/indexing/processLimitDate', { params: objToSend }).pipe(
                     tap((data: any) => {
