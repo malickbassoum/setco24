@@ -1376,8 +1376,6 @@ export class IndexingFormComponent implements OnInit {
                 priority: this.arrFormControl['priority']?.value
             };
 
-            console.log('field', field);
-            console.log('value', value);
             if (this.functions.empty(this.arrFormControl['priority']?.value) || value !== this.selectedDoctype) {
                 delete objToSend.priority;
             }
@@ -1396,9 +1394,9 @@ export class IndexingFormComponent implements OnInit {
                     exhaustMap(() => this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } })),
                     tap((data: any) => {
                         if (!this.functions.empty(this.arrFormControl['priority'])) {
-                            // this.arrFormControl['priority'].setValue(data.priority);
+                            this.arrFormControl['priority'].setValue(data.priority);
                         }
-                        // this.setPriorityColor(null, data.priority);
+                        this.setPriorityColor(null, data.priority);
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -1424,9 +1422,6 @@ export class IndexingFormComponent implements OnInit {
                 priority: value,
                 doctype: this.arrFormControl['doctype']?.value
             };
-
-            console.log('field', field);
-            console.log('value', value);
 
             if (!this.functions.empty(objToSend.priority) && this.functions.empty(this.arrFormControl['doctype']?.value)) {
                 delete objToSend.doctype;
@@ -1474,9 +1469,9 @@ export class IndexingFormComponent implements OnInit {
         this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } }).pipe(
             tap((data: any) => {
                 if (!this.functions.empty(this.arrFormControl['priority'])) {
-                    // this.arrFormControl['priority'].setValue(data.priority);
+                    this.arrFormControl['priority'].setValue(data.priority);
                 }
-                // this.setPriorityColor(null, data.priority);
+                this.setPriorityColor(null, data.priority);
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
