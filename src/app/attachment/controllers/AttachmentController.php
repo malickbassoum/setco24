@@ -892,16 +892,19 @@ class AttachmentController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $signedAttachment = AttachmentModel::get([
-            'select' => [
+        $signedAttachment = AttachmentModel::getWithRecursive([
+            'select'       => [
                 'res_id',
                 'in_send_attach',
                 'res_id_master',
                 'title',
                 'attachment_type'
             ],
-            'where'  => ['res_id_master in (?)', 'status = ?', 'attachment_type = ?', 'origin = ?'],
-            'data'   => [$attachment['res_id_master'], 'TRA', 'signed_response', "{$aArgs['id']},res_attachments"],
+            'where'        => ['res_id = ?'],
+            'data'         => [$aArgs['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC'],
+            'limit'        => 1
         ]);
 
         if (!empty($signedAttachment)) {

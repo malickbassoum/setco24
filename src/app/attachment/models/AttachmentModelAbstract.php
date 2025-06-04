@@ -75,12 +75,25 @@ abstract class AttachmentModelAbstract
     public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, [
-            'format', 'typist', 'creation_date', 'docserver_id', 'path',
-            'filename', 'fingerprint', 'filesize', 'status', 'relation'
+            'format',
+            'typist',
+            'creation_date',
+            'docserver_id',
+            'path',
+            'filename',
+            'fingerprint',
+            'filesize',
+            'status',
+            'relation'
         ]);
         ValidatorModel::stringType($args, [
-            'format', 'creation_date', 'docserver_id', 'path',
-            'filename', 'fingerprint', 'status'
+            'format',
+            'creation_date',
+            'docserver_id',
+            'path',
+            'filename',
+            'fingerprint',
+            'status'
         ]);
         ValidatorModel::intVal($args, ['filesize', 'relation', 'typist']);
 
@@ -295,5 +308,35 @@ abstract class AttachmentModelAbstract
         ]);
 
         return true;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public static function getWithRecursive(array $aArgs): array
+    {
+        ValidatorModel::notEmpty($aArgs, ['select', 'where', 'data', 'recursiveKey']);
+        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
+        ValidatorModel::stringType($aArgs, ['recursiveKey']);
+
+        if (!empty($aArgs['orderBy'])) {
+            ValidatorModel::arrayType($aArgs, ['orderBy']);
+        }
+
+        if (!empty($aArgs['limit'])) {
+            ValidatorModel::intType($aArgs, ['limit']);
+        }
+
+        $attachments = DatabaseModel::selectRecursive([
+            'select'       => $aArgs['select'],
+            'table'        => 'res_attachments',
+            'recursiveKey' => $aArgs['recursiveKey'],
+            'where'        => $aArgs['where'],
+            'data'         => $aArgs['data'],
+            'order_by'     => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
+            'limit'        => empty($aArgs['limit']) ? null : $aArgs['limit']
+        ]);
+
+        return $attachments;
     }
 }
