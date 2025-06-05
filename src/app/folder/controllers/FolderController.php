@@ -1420,7 +1420,7 @@ class FolderController
     public function getConfiguration(Request $request, Response $response): Response
     {
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders']);
-        $configuration = json_decode($configuration['value'], true);
+        $configuration = json_decode($configuration['value'] ?? '[]', true);
 
         return $response->withJson(['configuration' => $configuration]);
     }
