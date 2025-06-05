@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
@@ -8,7 +8,9 @@ import { FunctionsService } from '@service/functions.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ExternalVisaWorkflowComponent } from '@appRoot/visa/externalVisaWorkflow/external-visa-workflow.component';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { UserWorkflow } from '@models/user-workflow.model';
 
 @Component({
@@ -46,7 +48,8 @@ export class MaarchParaphComponent implements OnInit {
         private functions: FunctionsService,
         public dialog: MatDialog,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
@@ -60,7 +63,7 @@ export class MaarchParaphComponent implements OnInit {
     }
 
     isValidParaph(): boolean {
-        return this.externalSignatoryBookManagerService.isValidParaph(this.additionalsInfos, this.appExternalVisaWorkflow.getWorkflow(), this.resourcesToSign, this.appExternalVisaWorkflow.getUserOtpsWorkflow());
+        return this.externalSignatoryBookManagerService.isValidParaph(this.additionalsInfos, this.appExternalVisaWorkflow.getWorkflow(), this.resourcesToSign, this.appExternalVisaWorkflow.getUsersMissingInSignatureBook());
     }
 
     openSignaturePosition(resource: any) {
@@ -90,8 +93,8 @@ export class MaarchParaphComponent implements OnInit {
         return this.appExternalVisaWorkflow?.getDocumentsFromPositions().filter((document: any) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 
-    getErrorMessage(): string {
-        return `${this.translate.instant('lang.usersMissingInSignatureBook')} ${this.translate.instant('lang.' + this.externalSignatoryBookManagerService.signatoryBookEnabled)}`;
+    getUsersMissingInSignatureBookErrorMessage(): string {
+        return `${this.translate.instant('lang.usersMissingInSignatureBook')} ${this.translate.instant('lang.' + this.externalSignatoryBookManagerService.signatoryBookEnabled)} !`;
     }
 
     setWorkflow(workflow: UserWorkflow[]): void {
