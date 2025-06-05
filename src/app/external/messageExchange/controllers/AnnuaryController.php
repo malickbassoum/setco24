@@ -88,7 +88,7 @@ class AnnuaryController
             }
 
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] == 0) {
+            if ((int)$entries['count'] == 0) {
                 $info = [];
                 $info['ou'] = $organization;
                 $info['destinationIndicator'] = $siret['param_value_string'];
@@ -121,7 +121,7 @@ class AnnuaryController
             }
             $entries = ldap_get_entries($ldap, $search);
 
-            if ($entries['count'] > 0) {
+            if ((int)$entries['count'] > 0) {
                 $renamed = @ldap_rename(
                     $ldap,
                     $entries[0]['dn'],
@@ -204,7 +204,7 @@ class AnnuaryController
                 continue;
             }
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] == 0) {
+            if ((int)$entries['count'] == 0) {
                 return ['success' => 'Entity does not exist in annuary'];
             }
 
@@ -317,7 +317,7 @@ class AnnuaryController
             $search = @ldap_search($ldap, "{$annuary['baseDN']}", "(destinationIndicator={$siret})", ['ou']);
             $entries = ldap_get_entries($ldap, $search);
 
-            if ($entries['count'] > 0) {
+            if ((int)$entries['count'] > 0) {
                 $organization = $entries[0]['ou'][0];
                 $search = @ldap_search(
                     $ldap,
@@ -327,7 +327,7 @@ class AnnuaryController
                 );
 
                 $entries = ldap_get_entries($ldap, $search);
-                if ($entries['count'] > 0) {
+                if ((int)$entries['count'] > 0) {
                     return ['entryUUID' => $entries[0]['entryuuid'][0]];
                 }
             } else {
@@ -441,7 +441,7 @@ class AnnuaryController
                 continue;
             }
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] > 0) {
+            if ((int)$entries['count'] > 0) {
                 $departmentDestinationIndicator = $entries[0]['initials'][0];
                 $entryDn = $entries[0]['entrydn'][0];
                 $pathDn = explode(',', $entryDn);

@@ -34,7 +34,7 @@ abstract class MessageExchangeModelAbstract
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit', 'offset']);
 
-        $emails = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'   => empty($args['select']) ? ['*'] : $args['select'],
             'table'    => ['message_exchange'],
             'where'    => empty($args['where']) ? [] : $args['where'],
@@ -43,27 +43,25 @@ abstract class MessageExchangeModelAbstract
             'offset'   => empty($args['offset']) ? 0 : $args['offset'],
             'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
-
-        return $emails;
     }
 
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return array
      * @throws Exception
      */
-    public static function getMessageByReference(array $aArgs = []): array
+    public static function getMessageByReference(array $args = []): array
     {
-        ValidatorModel::notEmpty($aArgs, ['reference']);
-        ValidatorModel::arrayType($aArgs, ['orderBy']);
+        ValidatorModel::notEmpty($args, ['reference']);
+        ValidatorModel::arrayType($args, ['orderBy']);
 
         $aReturn = DatabaseModel::select([
-            'select'   => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
             'table'    => ['message_exchange'],
             'where'    => ['reference = ?'],
-            'data'     => [$aArgs['reference']],
-            'order_by' => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy']
+            'data'     => [$args['reference']],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy']
         ]);
 
         if (empty($aReturn[0])) {
@@ -75,20 +73,20 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return array
      * @throws Exception
      */
-    public static function getMessageByIdentifier(array $aArgs = []): array
+    public static function getMessageByIdentifier(array $args = []): array
     {
-        ValidatorModel::notEmpty($aArgs, ['messageId']);
+        ValidatorModel::notEmpty($args, ['messageId']);
 
         $aReturn = DatabaseModel::select(
             [
-                'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+                'select' => empty($args['select']) ? ['*'] : $args['select'],
                 'table'  => ['message_exchange'],
                 'where'  => ['message_id = ?'],
-                'data'   => [$aArgs['messageId']]
+                'data'   => [$args['messageId']]
             ]
         );
 
@@ -101,22 +99,22 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return bool
      * @throws Exception
      */
-    public static function updateStatusMessage(array $aArgs): bool
+    public static function updateStatusMessage(array $args): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['status', 'messageId']);
-        ValidatorModel::stringType($aArgs, ['status', 'messageId']);
+        ValidatorModel::notEmpty($args, ['status', 'messageId']);
+        ValidatorModel::stringType($args, ['status', 'messageId']);
 
         DatabaseModel::update([
             'table' => 'message_exchange',
             'set'   => [
-                'status' => $aArgs['status']
+                'status' => $args['status']
             ],
             'where' => ['message_id = ?'],
-            'data'  => [$aArgs['messageId']]
+            'data'  => [$args['messageId']]
         ]);
 
         return true;
@@ -164,21 +162,21 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return bool
      * @throws Exception
      */
-    public static function updateOperationDateMessage(array $aArgs): bool
+    public static function updateOperationDateMessage(array $args): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['operation_date', 'message_id']);
+        ValidatorModel::notEmpty($args, ['operation_date', 'message_id']);
 
         DatabaseModel::update([
             'table' => 'message_exchange',
             'set'   => [
-                'operation_date' => $aArgs['operation_date']
+                'operation_date' => $args['operation_date']
             ],
             'where' => ['message_id = ?'],
-            'data'  => [$aArgs['message_id']]
+            'data'  => [$args['message_id']]
         ]);
 
         return true;
@@ -186,21 +184,21 @@ abstract class MessageExchangeModelAbstract
 
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return bool
      * @throws Exception
      */
-    public static function updateReceptionDateMessage(array $aArgs): bool
+    public static function updateReceptionDateMessage(array $args): bool
     {
-        ValidatorModel::notEmpty($aArgs, ['reception_date', 'message_id']);
+        ValidatorModel::notEmpty($args, ['reception_date', 'message_id']);
 
         DatabaseModel::update([
             'table' => 'message_exchange',
             'set'   => [
-                'reception_date' => $aArgs['reception_date']
+                'reception_date' => $args['reception_date']
             ],
             'where' => ['message_id = ?'],
-            'data'  => [$aArgs['message_id']]
+            'data'  => [$args['message_id']]
         ]);
 
         return true;
@@ -211,18 +209,16 @@ abstract class MessageExchangeModelAbstract
      */
     public static function generateUniqueId(): string
     {
-        $parts = explode('.', microtime(true));
+        $parts = explode('.', (string)microtime(as_float: true));
         $sec = $parts[0];
         if (!isset($parts[1])) {
             $msec = 0;
         } else {
             $msec = $parts[1];
         }
-        $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT) .
-            str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT) .
-            str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
-
-        return $uniqueId;
+        return str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT) .
+            str_pad(base_convert((string)$msec, 10, 16), 4, '0', STR_PAD_LEFT) .
+            str_pad(base_convert((string)mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -234,35 +230,35 @@ abstract class MessageExchangeModelAbstract
     {
         $messageObject = $args['data'];
         $type = $args['type'];
-        $aArgs = $args['dataExtension'];
+        $args = $args['dataExtension'];
         $userId = $args['userId'];
 
         if (empty($messageObject->messageId)) {
             $messageObject->messageId = self::generateUniqueId();
         }
 
-        if (empty($aArgs['status'])) {
+        if (empty($args['status'])) {
             $status = "sent";
         } else {
-            $status = $aArgs['status'];
+            $status = $args['status'];
         }
 
-        if (empty($aArgs['fullMessageObject'])) {
+        if (empty($args['fullMessageObject'])) {
             $messageObjectToSave = $messageObject;
         } else {
-            $messageObjectToSave = $aArgs['fullMessageObject'];
+            $messageObjectToSave = $args['fullMessageObject'];
         }
 
-        if (empty($aArgs['resIdMaster'])) {
+        if (empty($args['resIdMaster'])) {
             $resIdMaster = null;
         } else {
-            $resIdMaster = $aArgs['resIdMaster'];
+            $resIdMaster = $args['resIdMaster'];
         }
 
-        if (empty($aArgs['filePath'])) {
+        if (empty($args['filePath'])) {
             $filePath = null;
         } else {
-            $filePath = $aArgs['filePath'];
+            $filePath = $args['filePath'];
             $filesize = filesize($filePath);
 
             //Store resource on docserver
@@ -305,9 +301,9 @@ abstract class MessageExchangeModelAbstract
                     'reference'                    => $messageObject->MessageIdentifier->value,
                     'account_id'                   => $userId,
                     'sender_org_identifier'        => $messageObject->TransferringAgency->Identifier->value,
-                    'sender_org_name'              => $aArgs['SenderOrgNAme'],
+                    'sender_org_name'              => $args['SenderOrgNAme'],
                     'recipient_org_identifier'     => $messageObject->ArchivalAgency->Identifier->value,
-                    'recipient_org_name'           => $aArgs['RecipientOrgNAme'],
+                    'recipient_org_name'           => $args['RecipientOrgNAme'],
                     'archival_agreement_reference' => $messageObject->ArchivalAgreement->value,
                     'reply_code'                   => $messageObject->ReplyCode ?? null,
                     'size'                         => '0',

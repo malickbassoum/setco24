@@ -14,18 +14,24 @@
 
 namespace History\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class BatchHistoryModelAbstract
 {
-    public static function get(array $args)
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $args): array
     {
         ValidatorModel::notEmpty($args, ['select']);
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intVal($args, ['offset', 'limit']);
 
-        $history = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => $args['select'],
             'table'     => ['history_batch'],
             'where'     => $args['where'] ?? [],
@@ -34,11 +40,14 @@ abstract class BatchHistoryModelAbstract
             'offset'    => $args['offset'] ?? 0,
             'limit'     => $args['limit'] ?? 0
         ]);
-
-        return $history;
     }
 
-    public static function create(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['info', 'module_name']);
         ValidatorModel::stringType($args, ['info', 'module_name']);

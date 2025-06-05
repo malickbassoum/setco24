@@ -67,12 +67,12 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return array|Exception[]|string[]
      */
-    public static function saveMessageExchange(array $aArgs = []): array
+    public static function saveMessageExchange(array $args = []): array
     {
-        $dataObject = $aArgs['dataObject'];
+        $dataObject = $args['dataObject'];
         $oData = new stdClass();
         $oData->messageId = MessageExchangeModel::generateUniqueId();
         $oData->date = $dataObject->Date;
@@ -104,20 +104,20 @@ class SendMessageExchangeController
         $aDataExtension = [
             'status'            => 'W',
             'fullMessageObject' => $dataObject,
-            'resIdMaster'       => $aArgs['res_id_master'],
+            'resIdMaster'       => $args['res_id_master'],
             'SenderOrgNAme'     => $dataObject
                 ->TransferringAgency
                 ->OrganizationDescriptiveMetadata
                 ->Contact[0]
                 ->DepartmentName,
             'RecipientOrgNAme'  => $dataObject->ArchivalAgency->OrganizationDescriptiveMetadata->Name,
-            'filePath'          => $aArgs['file_path'],
+            'filePath'          => $args['file_path'],
         ];
 
-        $user = UserModel::getByLogin(['login' => $aArgs['userId'], 'select' => ['id']]);
+        $user = UserModel::getByLogin(['login' => $args['userId'], 'select' => ['id']]);
         $messageId = MessageExchangeModel::insertMessage([
             "data"          => $oData,
-            "type"          => $aArgs['type'],
+            "type"          => $args['type'],
             "dataExtension" => $aDataExtension,
             "userId"        => $user['id']
         ]);
@@ -126,12 +126,12 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return mixed
      */
-    protected static function cleanBase64Value(array $aArgs = []): mixed
+    protected static function cleanBase64Value(array $args = []): mixed
     {
-        $dataObject = $aArgs['dataObject'];
+        $dataObject = $args['dataObject'];
         $aCleanDataObject = [];
         if (!empty($dataObject->DataObjectPackage->BinaryDataObject)) {
             foreach ($dataObject->DataObjectPackage->BinaryDataObject as $key => $value) {
@@ -239,6 +239,9 @@ class SendMessageExchangeController
             $mainDocument = $fileInfo;
             $aMergeAttachment = array_merge($fileInfo, $aAllAttachment);
         } else {
+            $mainDocument = [];
+            $firstAttachment = [];
+
             foreach ($aAllAttachment as $key => $value) {
                 if (
                     $value['res_id'] == $MainExchangeDoc['res_id'] &&
@@ -272,6 +275,8 @@ class SendMessageExchangeController
             /******** GET ARCHIVAl INFORMATIONs **************/
             $communicationType = ContactModel::getById(['select' => ['communication_means'], 'id' => $contactId]);
             $aArchivalAgencyCommunicationType = json_decode($communicationType['communication_means'], true);
+            $ArchivalAgencyCommunicationType = [];
+
             if (!empty($aArchivalAgencyCommunicationType)) {
                 if (!empty($aArchivalAgencyCommunicationType['email'])) {
                     $ArchivalAgencyCommunicationType['type'] = 'email';
@@ -374,36 +379,36 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param $aArgs
+     * @param array $args
      * @return array
      */
-    protected static function control($aArgs): array
+    protected static function control(array $args = []): array
     {
         $errors = [];
 
-        if (empty($aArgs['mainExchangeDoc'])) {
+        if (empty($args['mainExchangeDoc'])) {
             $errors[] = 'wrong format for mainExchangeDoc';
         }
 
-        if (empty($aArgs['object'])) {
+        if (empty($args['object'])) {
             $errors[] = 'Body object is empty';
         }
 
-        if (empty($aArgs['joinFile']) && empty($aArgs['joinAttachment']) && empty($aArgs['mainExchangeDoc'])) {
+        if (empty($args['joinFile']) && empty($args['joinAttachment']) && empty($args['mainExchangeDoc'])) {
             $errors[] = 'no attachment';
         }
 
-        if (empty($aArgs['contacts']) || !is_array($aArgs['contacts'])) {
+        if (empty($args['contacts']) || !is_array($args['contacts'])) {
             $errors[] = 'Body contacts is empty or not an array';
         }
-        foreach ($aArgs['contacts'] as $key => $contact) {
+        foreach ($args['contacts'] as $key => $contact) {
             if (empty($contact)) {
                 $errors[] = "Body contacts[{$key}] is empty";
                 break;
             }
         }
 
-        if (empty($aArgs['senderEmail'])) {
+        if (empty($args['senderEmail'])) {
             $errors[] = 'Body senderEmail is empty';
         }
 
@@ -411,38 +416,38 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return array
      * @throws Exception
      */
-    protected static function generateComments(array $aArgs = []): array
+    protected static function generateComments(array $args = []): array
     {
         $aReturn = [];
 
         $oBody = new stdClass();
-        if (!empty($aArgs['body'])) {
+        if (!empty($args['body'])) {
             $entityRoot = EntityModel::getEntityRootById(
-                ['entityId' => $aArgs['TransferringAgencyInformations']['entity_id']]
+                ['entityId' => $args['TransferringAgencyInformations']['entity_id']]
             );
             $userInfo = UserModel::getById(['id' => $GLOBALS['id'], 'select' => ['firstname', 'lastname', 'mail']]);
             $headerNote = $userInfo['firstname'] . ' ' . $userInfo['lastname'] . ' (' . $entityRoot['entity_label'] .
-                ' - ' . $aArgs['TransferringAgencyInformations']['entity_label'] . ' - ' . $userInfo['mail'] . ') : ';
-            $oBody->value = $headerNote . ' ' . $aArgs['body'];
+                ' - ' . $args['TransferringAgencyInformations']['entity_label'] . ' - ' . $userInfo['mail'] . ') : ';
+            $oBody->value = $headerNote . ' ' . $args['body'];
         } else {
             $oBody->value = '';
         }
         $aReturn[] = $oBody;
 
-        if (!empty($aArgs['notes'])) {
+        if (!empty($args['notes'])) {
             $notes = NoteModel::getByUserIdForResource([
                 'select' => ['id', 'user_id', 'creation_date', 'note_text'],
-                'resId'  => $aArgs['resId'],
+                'resId'  => $args['resId'],
                 'userId' => $GLOBALS['id']
             ]);
 
             if (!empty($notes)) {
                 foreach ($notes as $value) {
-                    if (!in_array($value['id'], $aArgs['notes'])) {
+                    if (!in_array($value['id'], $args['notes'])) {
                         continue;
                     }
 
@@ -473,16 +478,16 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return stdClass
      * @throws Exception
      */
-    public static function generateMessageObject(array $aArgs = []): stdClass
+    public static function generateMessageObject(array $args = []): stdClass
     {
         $date = new DateTime();
 
         $messageObject = new stdClass();
-        $messageObject->Comment = $aArgs['Comment'];
+        $messageObject->Comment = $args['Comment'];
         $messageObject->Date = $date->format(DateTime::ATOM);
 
         $messageObject->MessageIdentifier = new stdClass();
@@ -491,33 +496,33 @@ class SendMessageExchangeController
 
         /********* BINARY DATA OBJECT PACKAGE *********/
         $messageObject->DataObjectPackage = new stdClass();
-        $messageObject->DataObjectPackage->BinaryDataObject = self::getBinaryDataObject($aArgs['attachment']);
+        $messageObject->DataObjectPackage->BinaryDataObject = self::getBinaryDataObject($args['attachment']);
 
         /********* DESCRIPTIVE META DATA *********/
-        $messageObject->DataObjectPackage->DescriptiveMetadata = self::getDescriptiveMetaDataObject($aArgs);
+        $messageObject->DataObjectPackage->DescriptiveMetadata = self::getDescriptiveMetaDataObject($args);
 
         /********* ARCHIVAL AGENCY *********/
-        $messageObject->ArchivalAgency = self::getArchivalAgencyObject(['ArchivalAgency' => $aArgs['ArchivalAgency']]);
+        $messageObject->ArchivalAgency = self::getArchivalAgencyObject(['ArchivalAgency' => $args['ArchivalAgency']]);
 
         /********* TRANSFERRING AGENCY *********/
         $channelType = $messageObject->ArchivalAgency->OrganizationDescriptiveMetadata->Communication[0]->Channel;
         $messageObject->TransferringAgency = self::getTransferringAgencyObject(
-            ['TransferringAgency' => $aArgs['TransferringAgency'], 'ChannelType' => $channelType]
+            ['TransferringAgency' => $args['TransferringAgency'], 'ChannelType' => $channelType]
         );
 
         return $messageObject;
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return array
      * @throws Exception
      */
-    public static function getBinaryDataObject(array $aArgs = []): array
+    public static function getBinaryDataObject(array $args = []): array
     {
         $aReturn = [];
 
-        foreach ($aArgs as $key => $value) {
+        foreach ($args as $key => $value) {
             if (!empty($value['filename'])) {
                 if (!empty($value['tablenameExchangeMessage'])) {
                     $binaryDataObjectId = $value['tablenameExchangeMessage'] . "_" . $key . "_" . $value['res_id'];
@@ -558,10 +563,10 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return stdClass
      */
-    public static function getDescriptiveMetaDataObject(array $aArgs = []): stdClass
+    public static function getDescriptiveMetaDataObject(array $args = []): stdClass
     {
         $DescriptiveMetadataObject = new stdClass();
         $DescriptiveMetadataObject->ArchiveUnit = [];
@@ -571,17 +576,17 @@ class SendMessageExchangeController
 
         $documentArchiveUnit->Content = self::getContent([
             'DescriptionLevel'                       => 'File',
-            'Title'                                  => $aArgs['res'][0]['Title'],
-            'OriginatingSystemId'                    => $aArgs['res'][0]['res_id'],
-            'OriginatingAgencyArchiveUnitIdentifier' => $aArgs['res'][0]['OriginatingAgencyArchiveUnitIdentifier'],
-            'DocumentType'                           => $aArgs['res'][0]['DocumentType'],
-            'Status'                                 => $aArgs['res'][0]['status'],
-            'Writer'                                 => $aArgs['res'][0]['typist'],
-            'CreatedDate'                            => $aArgs['res'][0]['creation_date'],
+            'Title'                                  => $args['res'][0]['Title'],
+            'OriginatingSystemId'                    => $args['res'][0]['res_id'],
+            'OriginatingAgencyArchiveUnitIdentifier' => $args['res'][0]['OriginatingAgencyArchiveUnitIdentifier'],
+            'DocumentType'                           => $args['res'][0]['DocumentType'],
+            'Status'                                 => $args['res'][0]['status'],
+            'Writer'                                 => $args['res'][0]['typist'],
+            'CreatedDate'                            => $args['res'][0]['creation_date'],
         ]);
 
         $documentArchiveUnit->ArchiveUnit = [];
-        foreach ($aArgs['attachment'] as $key => $value) {
+        foreach ($args['attachment'] as $key => $value) {
             $attachmentArchiveUnit = new stdClass();
             $attachmentArchiveUnit->id = 'archiveUnit_' . $value['tablenameExchangeMessage'] . "_" . $key . "_" .
                 $value['res_id'];
@@ -608,27 +613,29 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return stdClass
      */
-    public static function getContent(array $aArgs = []): stdClass
+    public static function getContent(array $args = []): stdClass
     {
         $contentObject = new stdClass();
-        $contentObject->DescriptionLevel = $aArgs['DescriptionLevel'];
-        $contentObject->Title = [$aArgs['Title']];
-        $contentObject->OriginatingSystemId = $aArgs['OriginatingSystemId'];
-        $contentObject->OriginatingAgencyArchiveUnitIdentifier = $aArgs['OriginatingAgencyArchiveUnitIdentifier'];
-        $contentObject->DocumentType = $aArgs['DocumentType'];
-        $contentObject->Status = StatusModel::getById(['id' => $aArgs['Status']])['label_status'];
+        $contentObject->DescriptionLevel = $args['DescriptionLevel'];
+        $contentObject->Title = [$args['Title']];
+        $contentObject->OriginatingSystemId = $args['OriginatingSystemId'];
+        $contentObject->OriginatingAgencyArchiveUnitIdentifier = $args['OriginatingAgencyArchiveUnitIdentifier'];
+        $contentObject->DocumentType = $args['DocumentType'];
+        $contentObject->Status = StatusModel::getById(['id' => $args['Status']])['label_status'];
 
-        if (!empty($aArgs['Writer'])) {
-            if (is_numeric($aArgs['Writer'])) {
-                $userInfos = UserModel::getById(['id' => $aArgs['Writer'], 'select' => ['firstname', 'lastname']]);
+        if (!empty($args['Writer'])) {
+            if (is_numeric($args['Writer'])) {
+                $userInfos = UserModel::getById(['id' => $args['Writer'], 'select' => ['firstname', 'lastname']]);
             } else {
                 $userInfos = UserModel::getByLogin(
-                    ['login' => $aArgs['Writer'], 'select' => ['firstname', 'lastname']]
+                    ['login' => $args['Writer'], 'select' => ['firstname', 'lastname']]
                 );
             }
+        } else {
+            $userInfos = ['firstname' => '', 'lastname' => ''];
         }
 
         $writer = new stdClass();
@@ -636,34 +643,34 @@ class SendMessageExchangeController
         $writer->BirthName = $userInfos['lastname'];
         $contentObject->Writer = [$writer];
 
-        $contentObject->CreatedDate = date("Y-m-d", strtotime($aArgs['CreatedDate']));
+        $contentObject->CreatedDate = date("Y-m-d", strtotime($args['CreatedDate']));
 
         return $contentObject;
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return stdClass
      */
-    public static function getArchivalAgencyObject(array $aArgs = []): stdClass
+    public static function getArchivalAgencyObject(array $args = []): stdClass
     {
         $archivalAgencyObject = new stdClass();
         $archivalAgencyObject->Identifier = new stdClass();
-        $externalId = json_decode($aArgs['ArchivalAgency']['ContactInformations']['external_id'], true);
+        $externalId = json_decode($args['ArchivalAgency']['ContactInformations']['external_id'], true);
         $archivalAgencyObject->Identifier->value = $externalId['m2m'];
 
         $archivalAgencyObject->OrganizationDescriptiveMetadata = new stdClass();
         $archivalAgencyObject->OrganizationDescriptiveMetadata->Name = trim(
-            $aArgs['ArchivalAgency']['ContactInformations']['company'] . ' ' .
-            $aArgs['ArchivalAgency']['ContactInformations']['lastname'] . ' ' .
-            $aArgs['ArchivalAgency']['ContactInformations']['firstname']
+            $args['ArchivalAgency']['ContactInformations']['company'] . ' ' .
+            $args['ArchivalAgency']['ContactInformations']['lastname'] . ' ' .
+            $args['ArchivalAgency']['ContactInformations']['firstname']
         );
 
-        if (isset($aArgs['ArchivalAgency']['CommunicationType']['type'])) {
+        if (isset($args['ArchivalAgency']['CommunicationType']['type'])) {
             $arcCommunicationObject = new stdClass();
-            $arcCommunicationObject->Channel = $aArgs['ArchivalAgency']['CommunicationType']['type'];
-            $arcCommunicationObject->value = $aArgs['ArchivalAgency']['CommunicationType']['value'];
-            if ($aArgs['ArchivalAgency']['CommunicationType']['type'] == 'url') {
+            $arcCommunicationObject->Channel = $args['ArchivalAgency']['CommunicationType']['type'];
+            $arcCommunicationObject->value = $args['ArchivalAgency']['CommunicationType']['value'];
+            if ($args['ArchivalAgency']['CommunicationType']['type'] == 'url') {
                 $postUrl = '/rest/saveNumericPackage';
                 $arcCommunicationObject->value .= $postUrl;
             }
@@ -672,26 +679,26 @@ class SendMessageExchangeController
         }
 
         $contactObject = new stdClass();
-        $contactObject->DepartmentName = $aArgs['ArchivalAgency']['ContactInformations']['department'];
-        $contactObject->PersonName = $aArgs['ArchivalAgency']['ContactInformations']['lastname'] . " " .
-            $aArgs['ArchivalAgency']['ContactInformations']['firstname'];
+        $contactObject->DepartmentName = $args['ArchivalAgency']['ContactInformations']['department'];
+        $contactObject->PersonName = $args['ArchivalAgency']['ContactInformations']['lastname'] . " " .
+            $args['ArchivalAgency']['ContactInformations']['firstname'];
 
         $addressObject = new stdClass();
-        $addressObject->CityName = $aArgs['ArchivalAgency']['ContactInformations']['address_town'];
-        $addressObject->Country = $aArgs['ArchivalAgency']['ContactInformations']['address_country'];
-        $addressObject->Postcode = $aArgs['ArchivalAgency']['ContactInformations']['address_postcode'];
-        $addressObject->PostOfficeBox = $aArgs['ArchivalAgency']['ContactInformations']['address_number'];
-        $addressObject->StreetName = $aArgs['ArchivalAgency']['ContactInformations']['address_street'];
+        $addressObject->CityName = $args['ArchivalAgency']['ContactInformations']['address_town'];
+        $addressObject->Country = $args['ArchivalAgency']['ContactInformations']['address_country'];
+        $addressObject->Postcode = $args['ArchivalAgency']['ContactInformations']['address_postcode'];
+        $addressObject->PostOfficeBox = $args['ArchivalAgency']['ContactInformations']['address_number'];
+        $addressObject->StreetName = $args['ArchivalAgency']['ContactInformations']['address_street'];
 
         $contactObject->Address = [$addressObject];
 
         $communicationContactPhoneObject = new stdClass();
         $communicationContactPhoneObject->Channel = 'phone';
-        $communicationContactPhoneObject->value = $aArgs['ArchivalAgency']['ContactInformations']['phone'];
+        $communicationContactPhoneObject->value = $args['ArchivalAgency']['ContactInformations']['phone'];
 
         $communicationContactEmailObject = new stdClass();
         $communicationContactEmailObject->Channel = 'email';
-        $communicationContactEmailObject->value = $aArgs['ArchivalAgency']['ContactInformations']['email'];
+        $communicationContactEmailObject->value = $args['ArchivalAgency']['ContactInformations']['email'];
 
         $contactObject->Communication = [$communicationContactPhoneObject, $communicationContactEmailObject];
 
@@ -701,25 +708,25 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return stdClass
      * @throws Exception
      */
-    public static function getTransferringAgencyObject(array $aArgs = []): stdClass
+    public static function getTransferringAgencyObject(array $args = []): stdClass
     {
         $TransferringAgencyObject = new stdClass();
         $TransferringAgencyObject->Identifier = new stdClass();
         $TransferringAgencyObject->Identifier->value =
-            $aArgs['TransferringAgency']['EntitiesInformations']['business_id'];
+            $args['TransferringAgency']['EntitiesInformations']['business_id'];
 
         $TransferringAgencyObject->OrganizationDescriptiveMetadata = new stdClass();
 
         $entityRoot = EntityModel::getEntityRootById(
-            ['entityId' => $aArgs['TransferringAgency']['EntitiesInformations']['entity_id']]
+            ['entityId' => $args['TransferringAgency']['EntitiesInformations']['entity_id']]
         );
         $TransferringAgencyObject->OrganizationDescriptiveMetadata->LegalClassification = $entityRoot['entity_label'];
         $TransferringAgencyObject->OrganizationDescriptiveMetadata->Name =
-            $aArgs['TransferringAgency']['EntitiesInformations']['entity_label'];
+            $args['TransferringAgency']['EntitiesInformations']['entity_label'];
         $TransferringAgencyObject->OrganizationDescriptiveMetadata->UserIdentifier = $GLOBALS['login'];
 
         $traCommunicationObject = new stdClass();
@@ -728,19 +735,19 @@ class SendMessageExchangeController
 
         // If communication_type is an url, and there is a separate field for login and password,
         // we recreate the url with the login and password
-        if (filter_var($aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']], FILTER_VALIDATE_URL)) {
+        if (filter_var($aDefaultConfig['m2m_communication_type'][$args['ChannelType']], FILTER_VALIDATE_URL)) {
             if (!empty($aDefaultConfig['m2m_login']) && !empty($aDefaultConfig['m2m_password'])) {
                 $prefix = '';
                 if (
                     strrpos(
-                        $aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']],
+                        $aDefaultConfig['m2m_communication_type'][$args['ChannelType']],
                         "http://"
                     ) !== false
                 ) {
                     $prefix = "http://";
                 } elseif (
                     strrpos(
-                        $aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']],
+                        $aDefaultConfig['m2m_communication_type'][$args['ChannelType']],
                         "https://"
                     ) !==
                     false
@@ -750,18 +757,18 @@ class SendMessageExchangeController
                 $url = str_replace(
                     $prefix,
                     '',
-                    $aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']]
+                    $aDefaultConfig['m2m_communication_type'][$args['ChannelType']]
                 );
                 $login = $aDefaultConfig['m2m_login'][0] ?? '';
                 $password = $aDefaultConfig['m2m_password'][0] ?? '';
-                $aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']] = $prefix . $login . ':' . $password .
+                $aDefaultConfig['m2m_communication_type'][$args['ChannelType']] = $prefix . $login . ':' . $password .
                     '@' . $url;
             }
         }
 
-        $traCommunicationObject->Channel = $aArgs['ChannelType'];
+        $traCommunicationObject->Channel = $args['ChannelType'];
         $traCommunicationObject->value = rtrim(
-            $aDefaultConfig['m2m_communication_type'][$aArgs['ChannelType']],
+            $aDefaultConfig['m2m_communication_type'][$args['ChannelType']],
             "/"
         );
 
@@ -773,7 +780,7 @@ class SendMessageExchangeController
         ]);
 
         $contactUserObject = new stdClass();
-        $contactUserObject->DepartmentName = $aArgs['TransferringAgency']['EntitiesInformations']['entity_label'];
+        $contactUserObject->DepartmentName = $args['TransferringAgency']['EntitiesInformations']['entity_label'];
         $contactUserObject->PersonName = $userInfo['firstname'] . " " . $userInfo['lastname'];
 
         $communicationUserPhoneObject = new stdClass();
@@ -792,30 +799,30 @@ class SendMessageExchangeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return true
      * @throws Exception
      */
-    public static function saveUnitIdentifier(array $aArgs = []): bool
+    public static function saveUnitIdentifier(array $args = []): bool
     {
-        foreach ($aArgs['attachment'] as $key => $value) {
+        foreach ($args['attachment'] as $key => $value) {
             $disposition = "attachment";
             if ($key == 0) {
                 $disposition = "body";
             }
 
             MessageExchangeModel::insertUnitIdentifier([
-                'messageId'   => $aArgs['messageId'],
+                'messageId'   => $args['messageId'],
                 'tableName'   => $value['tablenameExchangeMessage'],
                 'resId'       => $value['res_id'],
                 'disposition' => $disposition
             ]);
         }
 
-        if (!empty($aArgs['notes'])) {
-            foreach ($aArgs['notes'] as $value) {
+        if (!empty($args['notes'])) {
+            foreach ($args['notes'] as $value) {
                 MessageExchangeModel::insertUnitIdentifier([
-                    'messageId'   => $aArgs['messageId'],
+                    'messageId'   => $args['messageId'],
                     'tableName'   => "notes",
                     'resId'       => $value,
                     'disposition' => "note"

@@ -2,12 +2,18 @@
 
 namespace Folder\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class UserPinnedFolderModel
 {
-    public static function create(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['folder_id', 'user_id']);
         ValidatorModel::intVal($args, ['entity_id', 'user_id']);
@@ -23,12 +29,17 @@ class UserPinnedFolderModel
         return true;
     }
 
-    public static function getById(array $args = [])
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getById(array $args = []): array
     {
         ValidatorModel::notEmpty($args, ['user_id']);
         ValidatorModel::intVal($args, ['user_id']);
 
-        $pinnedFolders = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($args['select']) ? ['*'] : $args['select'],
             'table'     => ['users_pinned_folders', 'folders'],
             'left_join' => ['users_pinned_folders.folder_id = folders.id'],
@@ -36,23 +47,29 @@ class UserPinnedFolderModel
             'data'      => [$args['user_id']],
             'order_by'  => empty($args['orderBy']) ? ['label'] : $args['orderBy']
         ]);
-
-        return $pinnedFolders;
     }
 
-    public static function get(array $aArgs)
+    /**
+     * @param array $aArgs
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs): array
     {
-        $folders = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['users_pinned_folders'],
             'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
             'data'      => empty($aArgs['data']) ? [] : $aArgs['data'],
         ]);
-
-        return $folders;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

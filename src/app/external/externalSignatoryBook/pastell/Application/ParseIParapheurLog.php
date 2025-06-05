@@ -69,22 +69,22 @@ class ParseIParapheurLog
             $status = $historyLog->status;
             if ($status == $this->pastellStates->getSignState()) {
                 $return = $this->handleValidate($resId, $idFolder, true);
-                $return['signatory'] = (string)$historyLog->nom ?? '';
-                $annotation = (string)$historyLog->annotation ?? '';
+                $return['signatory'] = isset($historyLog->nom) ? (string)$historyLog->nom : '';
+                $annotation = isset($historyLog->annotation) ? (string)$historyLog->annotation : '';
                 $return['notes'] = [['content' => $return['signatory'] . ' : ' . $annotation]];
                 break;
             } elseif ($status == $this->pastellStates->getVisaState()) {
                 $return = $this->handleValidate($resId, $idFolder, false);
-                $return['signatory'] = (string)$historyLog->nom ?? '';
-                $annotation = (string)$historyLog->annotation ?? '';
+                $return['signatory'] = isset($historyLog->nom) ? (string)$historyLog->nom : '';
+                $annotation = isset($historyLog->annotation) ? (string)$historyLog->annotation : '';
                 $return['notes'] = [['content' => $return['signatory'] . ' : ' . $annotation]];
                 break;
             } elseif (
                 $status == $this->pastellStates->getRefusedSign() ||
                 $status == $this->pastellStates->getRefusedVisa()
             ) {
-                $nom = (string)$historyLog->nom ?? '';
-                $annotation = (string)$historyLog->annotation ?? '';
+                $nom = isset($historyLog->nom) ? (string)$historyLog->nom : '';
+                $annotation = isset($historyLog->annotation) ? (string)$historyLog->annotation : '';
                 $return = $this->handleRefused($nom, $annotation);
                 $return['signatory'] = $nom;
                 $return['notes'] = [['content' => $return['content']]];

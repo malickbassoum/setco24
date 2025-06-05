@@ -1049,10 +1049,10 @@ class MultigestController
     }
 
     /**
-     * @param $field
+     * @param string $field
      * @return int
      */
-    private static function fieldNameToIndex($field): int
+    private static function fieldNameToIndex(string $field): int
     {
         $fieldParts = explode($field, '_');
         if (count($fieldParts) > 1) {

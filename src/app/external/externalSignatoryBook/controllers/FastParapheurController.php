@@ -313,18 +313,16 @@ class FastParapheurController
             return $response->withStatus($curlReturn['code'])->withJson($curlReturn['errors']);
         }
 
-        if (!empty($curlReturn)) {
-            $fastParapheurUsers = FastParapheurController::getUsers([
-                'config' => [
-                    'subscriberId' => $subscriberId,
-                    'url'          => $url,
-                    'certPath'     => $certPath,
-                    'certPass'     => $certPass,
-                    'certType'     => $certType
-                ]
-            ]);
-            $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
-        }
+        $fastParapheurUsers = FastParapheurController::getUsers([
+            'config' => [
+                'subscriberId' => $subscriberId,
+                'url'          => $url,
+                'certPath'     => $certPath,
+                'certPass'     => $certPass,
+                'certType'     => $certType
+            ]
+        ]);
+        $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
 
         $externalWorkflow = [];
         $order = 0;
@@ -1184,10 +1182,10 @@ class FastParapheurController
         $zip->addFile($attachmentFilePath, $attachmentFileName);
 
         if (!empty($args['annexes']['letterbox'][0]['filePath'])) {
-                $zip->addFile(
-                    $args['annexes']['letterbox'][0]['filePath'],
-                    'document_principal.' . $args['annexes']['letterbox'][0]['format']
-                ) ?? null;
+            $zip->addFile(
+                $args['annexes']['letterbox'][0]['filePath'],
+                'document_principal.' . $args['annexes']['letterbox'][0]['format']
+            );
         }
 
         if (isset($args['annexes']['attachments'])) {
@@ -1717,7 +1715,7 @@ class FastParapheurController
                 'comment'    => $comment
             ];
 
-            $externalState = json_decode($resource['external_state'] ?? '{}', true);
+            $externalState = json_decode($mainResource['external_state'] ?? '{}', true);
             $externalState['signatureBookWorkflow']['workflow'] = $workflowSteps;
             ResModel::update([
                 'where'   => ['res_id = ?'],
@@ -1750,7 +1748,7 @@ class FastParapheurController
                 'content'  => file_get_contents($args['document']['doc']['path'])
             ],
             'annexes' => ['subvalues' => $args['document']['appendices']],
-            'circuit' => json_encode($args['circuit'], true)
+            'circuit' => json_encode($args['circuit'], JSON_PRETTY_PRINT)
         ];
 
         if (!empty($args['document']['pictograms'] ?? null)) {
@@ -1786,7 +1784,7 @@ class FastParapheurController
                 'moduleId'  => json_encode([
                     'response' => $curlReturn['response'],
                     'errors' => $curlReturn['errors']
-                ], true),
+                ], JSON_PRETTY_PRINT),
             ]);
             return ['code' => $curlReturn['code'], 'error' => $curlReturn['response']['userFriendlyMessage']];
         }
@@ -1979,6 +1977,12 @@ class FastParapheurController
             }
 
             // Determine type and role based on action
+            $type = '';
+            $role = '';
+            $validActionByRole = '';
+            $roleDate = '';
+            $stampIndex = 0;
+
             if ($step['action'] === 'sign') {
                 $type = 'pictogramme-signature';
                 $role = 'SIGNATAIRE';

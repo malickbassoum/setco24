@@ -1382,13 +1382,13 @@ class FolderController
     }
 
     /**
-     * @param $parentId
-     * @param $levelParent
-     * @param $folderOwner
+     * @param int $parentId
+     * @param int $levelParent
+     * @param int $folderOwner
      * @return void
      * @throws Exception
      */
-    private static function updateChildren($parentId, $levelParent, $folderOwner): void
+    private static function updateChildren(int $parentId, int $levelParent, int $folderOwner): void
     {
         $folderChild = FolderModel::getChild(['id' => $parentId]);
         if (!empty($folderChild)) {
@@ -1415,6 +1415,7 @@ class FolderController
      * @param Response $response
      *
      * @return Response
+     * @throws Exception
      */
     public function getConfiguration(Request $request, Response $response): Response
     {
