@@ -23,15 +23,12 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
     public array|bool $applySignature = true;
     public array|bool $refuseSignature = false;
     public bool $revertVisaStep = false;
-
     public ?array $version = null;
-
     public array $returnFromParapheur = [
         'encodedDocument' => 'Contenu du fichier',
         'mimetype'        => "application/pdf",
         'filename'        => "PDF_signature.pdf"
     ];
-
     public array $returnFromHashStep = [
         'dataToSign'             => 'contentDataToSign',
         'signatureContentLength' => 30000,
@@ -50,7 +47,8 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
         string $certificate,
         ?array $signatures,
         string $accessToken,
-        ?string $cookieSession
+        ?string $cookieSession,
+        ?array $mergeData
     ): array {
         return $this->returnFromHashStep;
     }
@@ -66,6 +64,7 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
      * @param string $accessToken
      * @param string|null $cookieSession
      * @param array $resourceToSign
+     * @param array|null $mergeData
      * @return array|bool
      */
     public function applySignature(
@@ -78,7 +77,8 @@ class MaarchParapheurSignatureServiceMock implements SignatureServiceInterface
         ?string $tmpUniqueId,
         string $accessToken,
         ?string $cookieSession,
-        array $resourceToSign
+        array $resourceToSign,
+        ?array $mergeData
     ): array|bool {
         return $this->applySignature;
     }
