@@ -56,13 +56,18 @@ use MaarchCourrier\SignatureBook\Application\Action\ContinueCircuitAction;
 class ContinueCircuitActionTest extends TestCase
 {
     private ContinueCircuitAction $continueCircuitAction;
+
     private CurrentUserInformationsMock $currentUserRepositoryMock;
+
     private SignatureServiceJsonConfigLoaderMock $configLoaderMock;
+
     private MaarchParapheurSignatureServiceMock $signatureServiceMock;
+
     private MainResourceRepositoryMock $mainResourceRepositoryMock;
     private AttachmentRepositoryMock $attachmentRepositoryMock;
     private VisaWorkflowRepositoryMock $visaWorkflowRepositoryMock;
     private UpdateWorkflowInSignatureBookSpy $updateWorkflowInSignatureBookSpy;
+
     private CreateVersionServiceMock $createVersionServiceMock;
 
     private array $dataMainDocument = [
@@ -220,7 +225,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws NoDocumentsInSignatureBookForThisId
      */
     public function testCannotSignIfThereIsNotDocumentInDataForSelectedResId(): void
     {
@@ -245,7 +249,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws MainResourceDoesNotExistProblem
      */
     public function testCannotSignIfMainResourceDoesNotExist(): void
     {
@@ -271,7 +274,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
      */
     public function testCannotSignWhenConnectedUserIsNotTheCurrentUserStepInWorkflow(): void
     {
@@ -297,7 +299,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws ConnectedUserCannotPerformActionInBasketProblem
      */
     public function testCannotSignInAMonitoringBasketIfTheConnectedUserNotTheCurrentUserStepInWorkflow(): void
     {
@@ -324,7 +325,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws BasketNotFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws SignatureBookNoConfigFoundProblem
      */
     public function testCannotSignIfTheSignatureBookConfigIsNotFound(): void
     {
@@ -350,7 +350,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws CurrentTokenIsNotFoundProblem
      */
     public function testCannotSignIfNoTokenIsFound(): void
     {
@@ -376,7 +375,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws SignatureNotAppliedProblem
      */
     public function testCannotSignIfDuringTheApplicationOfTheSignatureAnErrorOccurred(): void
     {
@@ -409,7 +407,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws DataToBeSentToTheParapheurAreEmptyProblem
      */
     public function testCannotSignIfMandatoryDataIsEmpty(): void
     {
@@ -428,7 +425,7 @@ class ContinueCircuitActionTest extends TestCase
         $this->expectException(DataToBeSentToTheParapheurAreEmptyProblem::class);
         $this->expectExceptionObject(
             new DataToBeSentToTheParapheurAreEmptyProblem(
-                ['resId', 'hashSignature']
+                ['resId', 'hashSignature, signatureContentLength, signatureFieldName']
             )
         );
         $this->continueCircuitAction->execute(
@@ -456,7 +453,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws SignatureIsMandatoryProblem
      */
     public function testCannotExecuteActionAsSignatoryWithoutStampAndWithoutCertificate(): void
     {
@@ -487,7 +483,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws ResourceDoesNotExistProblem
      * @throws SignatureBookNoConfigFoundProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws DigitalSignatureIsMandatoryProblem
      */
     public function testCannotExecuteActionAsSignatoryWithoutCertificateOnCertifiedDocument(): void
     {
@@ -521,7 +516,6 @@ class ContinueCircuitActionTest extends TestCase
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
      * @throws CannotCreateNewResourceVersionProblem
-     * @throws StampSignatureForbiddenProblem
      */
     public function testCannotExecuteActionAsVisaUserWithStampOnCertifiedDocument(): void
     {

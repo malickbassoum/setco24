@@ -56,7 +56,7 @@ class TemplateRepository implements TemplateRepositoryInterface
                 json_decode($template['signature_positions'], true) :
                 [];
 
-            $templates[$template['template_id']] = (new Template())
+            $templates[$template['id']] = (new Template())
                 ->setId($template['template_id'])
                 ->setLabel($template['template_label'])
                 ->setType($template['template_type'])

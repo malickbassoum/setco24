@@ -40,12 +40,11 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
     }
 
     /**
-     * @param int $documentId
-     * @param string $certificate
-     * @param array|null $signatures
-     * @param string $accessToken
-     * @param string|null $cookieSession
-     * @param array|null $mergeData
+     * @param  int  $documentId
+     * @param  string  $certificate
+     * @param  array|null  $signatures
+     * @param  string  $accessToken
+     * @param  string|null  $cookieSession
      * @return array
      * @throws Exception
      */
@@ -54,8 +53,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         string $certificate,
         ?array $signatures,
         string $accessToken,
-        ?string $cookieSession,
-        ?array $mergeData
+        ?string $cookieSession
     ): array {
         $response = CurlModel::exec([
             'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/1',
@@ -69,8 +67,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
             'body'       => json_encode([
                 'signatures'  => $signatures,
                 'certificate' => $certificate,
-                'step'        => 'hashCertificate',
-                'mergeData'   => $mergeData
+                'step'        => 'hashCertificate'
             ]),
         ]);
 
@@ -98,7 +95,6 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string|null $cookieSession
      * @param array $resourceToSign
-     * @param array|null $mergeData
      * @return array|bool
      * @throws Exception
      */
@@ -112,8 +108,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         ?string $tmpUniqueId,
         string $accessToken,
         ?string $cookieSession,
-        array $resourceToSign,
-        ?array $mergeData
+        array $resourceToSign
     ): array|bool {
         $payloadToken = $resourceToSign;
         $payloadToken['userSerialId'] = $GLOBALS['id'];
@@ -139,8 +134,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
                 'signatureContentLength' => $signatureContentLength,
                 'signatureFieldName'     => $signatureFieldName,
                 'tmpUniqueId'            => $tmpUniqueId,
-                'webhook'                => $webhook,
-                'mergeData'              => $mergeData,
+                'webhook'                => $webhook
             ]),
         ]);
 
