@@ -58,7 +58,7 @@ class EncryptedResourceTest extends CourrierTestCase
         $this->assertSame('txt', $resourceInfo['information']['format']);
         $this->assertNotEmpty($resourceInfo['information']['docserverPathFile']);
         $this->assertIsString($resourceInfo['information']['docserverPathFile']);
-        $this->assertStringContainsString(self::$encryptedDocserverId, $resourceInfo['information']['docserverPathFile']);
+        $this->assertStringContainsString('ENCRYPTED_FASTHD_MAN', $resourceInfo['information']['docserverPathFile']);
     }
 
     public function testCanRetrieveOriginalResourceContentFromEncryptedDocserver(): void
