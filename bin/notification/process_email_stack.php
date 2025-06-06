@@ -106,21 +106,16 @@ try {
 
     $adminUser = (new UserRepository())->getSuperAdmin();
     $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
-    $sendEmail = SendEmailFactory::create($logger);
-    $sendEmail->setEmailServerConfig($serverEmailConfig);
 
     foreach ($notificationEmails as $notificationEmail) {
+        $sendEmail = SendEmailFactory::create($logger);
+        $sendEmail->setEmailServerConfig($serverEmailConfig);
+
         //prepare body
         $body = str_replace('#and#', '&', $notificationEmail->getBody());
         $body = str_replace("\''", "'", $body);
         $body = str_replace("\'", "'", $body);
         $body = str_replace("''", "'", $body);
-
-        //prepare any attachments
-        /**
-         * Ex: 'path/file.pdf,path/file.docx'
-         */
-        $attachments = explode(',', $notificationEmail->getAttachments() ?? '');
 
         $tmpEmailObj = (new Email())
             ->setUser($adminUser)
@@ -130,7 +125,7 @@ try {
             ->setObject($notificationEmail->getSubject())
             ->setIsHtml($notificationEmail->isBodyHtml())
             ->setBody($body)
-            ->setDocuments(['filePaths' => $attachments]);
+            ->setDocuments(['filePaths' => $notificationEmail->getAttachments() ?? []]);
 
         $didEmailSent = $sendEmail->execute($tmpEmailObj);
 
