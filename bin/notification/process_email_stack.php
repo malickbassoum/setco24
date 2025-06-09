@@ -106,11 +106,10 @@ try {
 
     $adminUser = (new UserRepository())->getSuperAdmin();
     $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
+    $sendEmail = SendEmailFactory::create($logger);
+    $sendEmail->setEmailServerConfig($serverEmailConfig);
 
     foreach ($notificationEmails as $notificationEmail) {
-        $sendEmail = SendEmailFactory::create($logger);
-        $sendEmail->setEmailServerConfig($serverEmailConfig);
-
         //prepare body
         $body = str_replace('#and#', '&', $notificationEmail->getBody());
         $body = str_replace("\''", "'", $body);
