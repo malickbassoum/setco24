@@ -35,6 +35,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     public function __construct(private readonly LoggerInterface $logger)
     {
         $this->phpMailer = new PHPMailer();
+        $this->phpMailer->XMailer = null; // To remove the header X-Mailer
     }
 
     /**
