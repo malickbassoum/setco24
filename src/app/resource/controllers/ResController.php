@@ -2075,10 +2075,8 @@ class ResController extends ResourceControlController
         ]);
 
         if (!empty($resource['docserver_id'])) {
-            $docserver = DocserverModel::getByDocserverId(
-                ['docserverId' => $resource['docserver_id'], 'select' => ['path_template']]
-            );
-            $resource['docserverPathFile'] = $docserver['path_template'] . $resource['path'];
+            $resource['docserverPathFile'] = "{" . $resource['docserver_id'] . "}" .
+                DIRECTORY_SEPARATOR . $resource['path'];
             $resource['docserverPathFile'] = str_replace('//', '/', $resource['docserverPathFile']);
             $resource['docserverPathFile'] = str_replace('#', '/', $resource['docserverPathFile']);
         }
