@@ -119,7 +119,6 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
         $this->phpMailer->clearAllRecipients(); //Clears all recipients assigned in the TO, CC, and BCC arrays.
         $this->phpMailer->clearAttachments(); //Clears all previously set filesystem, string, and binary attachments.
         $this->phpMailer->clearCustomHeaders(); //Clears all custom headers.
-        $this->phpMailer->Subject = '';
     }
 
     /**
