@@ -137,7 +137,9 @@
                                             <input matInput type="text" id="lastname" name="lastname"
                                                 title="{{'lang.lastname' | translate}}"
                                                 placeholder="{{'lang.lastname' | translate}}"
-                                                [(ngModel)]="user.lastname" required>
+                                                [(ngModel)]="user.lastname" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                     <div class="col-sm-5" style="font-weight:bold;">
@@ -145,7 +147,9 @@
                                             <input matInput type="text" id="firstname" name="firstname"
                                                 title="{{'lang.firstname' | translate}}"
                                                 placeholder="{{'lang.firstname' | translate}}"
-                                                [(ngModel)]="user.firstname" required>
+                                                [(ngModel)]="user.firstname" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                     <div class="col-sm-2" style="font-style:italic;">
@@ -153,7 +157,9 @@
                                             <input matInput type="text" id="initials" name="initials"
                                                 title="{{'lang.initials' | translate}}"
                                                 placeholder="{{'lang.initials' | translate}}"
-                                                [(ngModel)]="user.initials">
+                                                [(ngModel)]="user.initials"
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -163,7 +169,9 @@
                                             <input matInput type="tel" id="phone" name="phone"
                                                 title="{{'lang.phoneNumber' | translate}}"
                                                 placeholder="{{'lang.phoneNumber' | translate}}"
-                                                [(ngModel)]="user.phone" pattern="\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$">
+                                                [(ngModel)]="user.phone" pattern="\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$"
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -173,7 +181,9 @@
                                             <input matInput type="email" id="mail" name="mail"
                                                 title="{{'lang.email' | translate}}"
                                                 placeholder="{{'lang.email' | translate}}" [(ngModel)]="user.mail"
-                                                pattern="(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)" required>
+                                                pattern="(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
