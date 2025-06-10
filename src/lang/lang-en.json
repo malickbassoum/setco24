@@ -2988,5 +2988,6 @@
   "searchByFulltext": "Full-text search",
   "sendAnother": "Resend email",
   "applyTimestamp": "Apply timestamp stamp",
-  "applyTimestampDesc": "<b>The electronic signature will include a timestamp via a dedicated server.</b>"
+  "applyTimestampDesc": "<b>The electronic signature will include a timestamp via a dedicated server.</b>",
+  "unableToFindTheElectronicSignatureWatermarkConfig": "Unable to find the electronic signature watermark configuration."
 }

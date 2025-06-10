@@ -2988,5 +2988,6 @@
   "searchByFulltext": "Rechercher par plein texte",
   "sendAnother": "Renvoyer le courriel",
   "applyTimestamp": "Appliquer le tampon d'horodatage",
-  "applyTimestampDesc": "<b>La signature électronique inclura un horodatage via un serveur dédié.</b>"
+  "applyTimestampDesc": "<b>La signature électronique inclura un horodatage via un serveur dédié.</b>",
+  "unableToFindTheElectronicSignatureWatermarkConfig": "Impossible de trouver la configuration du filigrane de signature électronique."
 }

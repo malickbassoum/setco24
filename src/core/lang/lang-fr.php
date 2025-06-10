@@ -663,3 +663,4 @@ const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";
 const _NEED_LINK_USER = "Nécessité de lier l'utilisateur avec l'info sub de ProConnect";
 const _MUST_BE_INTEGER = "doit être un entier";
 const _LANG_ISO = "fr-FR";
+const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Impossible de trouver la configuration du filigrane de signature électronique.";
