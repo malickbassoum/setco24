@@ -32,7 +32,7 @@ class ErrorHandler implements ErrorHandlerInterface
 {
     public function __construct(
         private ?EnvironmentInterface $environnement = null,
-        ?LoggerInterface $logger = null
+        private ?LoggerInterface $logger = null
     ) {
         if ($this->environnement === null) {
             $this->environnement = new Environment();
