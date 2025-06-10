@@ -22,18 +22,23 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
 use Slim\Interfaces\ErrorHandlerInterface;
+use Slim\Logger;
 use SrcCore\http\Response;
 use Throwable;
 
 class ErrorHandler implements ErrorHandlerInterface
 {
     public function __construct(
-        private ?EnvironmentInterface $environnement = null
+        private ?EnvironmentInterface $environnement = null,
+        private ?LoggerInterface $logger = null
     ) {
         if ($this->environnement === null) {
             $this->environnement = new Environment();
         }
+
+        $this->logger = $logger ?: $this->getDefaultLogger();
     }
 
     public function __invoke(
@@ -54,8 +59,25 @@ class ErrorHandler implements ErrorHandlerInterface
 
         $payload = $problem->jsonSerialize($debug);
 
+        if ($logErrors) {
+            $this->writeToErrorLog($problem, $payload);
+        }
+
         return $response
             ->withStatus($problem->getStatus())
             ->withJson($payload);
+    }
+
+    /**
+     * Returns a default logger implementation.
+     */
+    private function getDefaultLogger(): LoggerInterface
+    {
+        return new Logger();
+    }
+
+    private function writeToErrorLog(Throwable $throwable, array $throwableContext): void
+    {
+        $this->logger->error($throwable->getMessage(), $throwableContext);
     }
 }

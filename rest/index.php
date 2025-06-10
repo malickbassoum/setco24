@@ -13,6 +13,7 @@
  */
 
 use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
+use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
@@ -789,7 +790,8 @@ $logConfig = LogsController::getLogConfig();
 $logTypeInfo = LogsController::getLogType('logTechnique');
 $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, 'Slim');
 
-$app->addErrorMiddleware(true, true, true, $logger);
+$errorMiddleware = $app->addErrorMiddleware(true, true, true, $logger);
+$errorMiddleware->setDefaultErrorHandler(new ErrorHandler(logger: $logger));
 
 // Get the default error handler and register my custom error renderer.
 //$errorHandler = $errorMiddleware->getDefaultErrorHandler();
