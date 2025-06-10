@@ -1005,6 +1005,13 @@ class UserController
         $user['regroupedBaskets'] = BasketModel::getRegroupedBasketsByUserId(['userId' => $user['user_id']]);
         $user['passwordRules'] = PasswordModel::getEnabledRules();
         $user['canModifyPassword'] = true;
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id' => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $user['canModifyInformations'] = $paramCanUpdateInformations ||
+            PrivilegeController::hasPrivilege(['userId' => $user['id'], 'privilegeId' => 'admin_users']);
+
         $user['privileges'] = PrivilegeController::getPrivilegesByUser(['userId' => $user['id']]);
         $user['lockAdvancedPrivileges'] = PrivilegeController::isAdvancedPrivilegesLocked();
         $userFollowed = UserFollowedResourceModel::get(
