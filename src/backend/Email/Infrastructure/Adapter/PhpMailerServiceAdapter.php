@@ -35,6 +35,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     public function __construct(private readonly LoggerInterface $logger)
     {
         $this->phpMailer = new PHPMailer();
+        $this->phpMailer->XMailer = null; // To remove the header X-Mailer
     }
 
     /**
@@ -50,6 +51,8 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
     public function initialize(ConfigurationInterface $config, UserInterface $sendByUser): void
     {
         $this->sendByUser = $sendByUser;
+
+        $this->clearAllMailerData();
 
         if (in_array($config->getValue()['type'], ['smtp', 'mail'])) {
             if ($config->getValue()['type'] == 'smtp') {
@@ -106,6 +109,17 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
                 ]);
             }
         };
+    }
+
+    private function clearAllMailerData(): void
+    {
+        $this->phpMailer->clearAddresses(); //Clears all recipients assigned in the TO array.
+        $this->phpMailer->clearCCs(); //Clears all recipients assigned in the CC array.
+        $this->phpMailer->clearBCCs(); //Clears all recipients assigned in the BCC array.
+        $this->phpMailer->clearReplyTos(); //Clears all recipients assigned in the ReplyTo array.
+        $this->phpMailer->clearAllRecipients(); //Clears all recipients assigned in the TO, CC, and BCC arrays.
+        $this->phpMailer->clearAttachments(); //Clears all previously set filesystem, string, and binary attachments.
+        $this->phpMailer->clearCustomHeaders(); //Clears all custom headers.
     }
 
     /**

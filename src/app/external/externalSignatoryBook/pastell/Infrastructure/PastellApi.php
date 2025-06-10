@@ -421,7 +421,7 @@ class PastellApi implements PastellApiInterface
     /**
      * @param PastellConfig $config
      * @param string $idFolder
-     * @return object|array
+     * @return object
      * @throws Exception
      */
     public function getXmlDetail(PastellConfig $config, string $idFolder): object

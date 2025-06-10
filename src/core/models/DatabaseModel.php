@@ -431,4 +431,57 @@ class DatabaseModel
 
         return $rowset;
     }
+
+    /**
+     * @throws Exception
+     */
+    public static function selectRecursive(array $args): array
+    {
+        ValidatorModel::notEmpty($args, ['select', 'table', 'recursiveKey', 'where', 'data']);
+        ValidatorModel::arrayType($args, ['select', 'where', 'data']);
+        ValidatorModel::stringType($args, ['table', 'recursiveKey']);
+
+        $select = implode(', ', $args['select']);
+        $where = implode(' AND ', $args['where']);
+
+        $orderBy = '';
+        if (!empty($args['order_by'])) {
+            ValidatorModel::arrayType($args, ['order_by']);
+            $orderBy = ' ORDER BY ' . implode(', ', $args['order_by']);
+        }
+
+        $limit = '';
+        if (!empty($args['limit'])) {
+            ValidatorModel::intType($args, ['limit']);
+            $limit = " LIMIT {$args['limit']}";
+        }
+
+        $query = "WITH RECURSIVE recursive_data AS (
+        
+        SELECT {$select}
+        FROM {$args['table']}
+        WHERE {$where}
+
+        UNION ALL
+
+        SELECT " . implode(', ', array_map(function ($col) {
+                return "t.$col";
+}, $args['select'])) . "
+        FROM {$args['table']} t
+        INNER JOIN recursive_data rd ON {$args['recursiveKey']}
+    )
+    SELECT {$select}
+    FROM recursive_data
+    {$orderBy}{$limit}";
+
+        $db = new DatabasePDO();
+        $stmt = $db->query($query, $args['data']);
+
+        $rowset = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rowset[] = $row;
+        }
+
+        return $rowset;
+    }
 }

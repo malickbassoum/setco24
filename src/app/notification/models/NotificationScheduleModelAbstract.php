@@ -49,7 +49,7 @@ abstract class NotificationScheduleModelAbstract
 
         $output = '';
 
-        if (isset($file)) {
+        if (!empty($file)) {
             foreach ($file as $l) {
                 $output .= "$l\n";
             }
@@ -119,8 +119,18 @@ abstract class NotificationScheduleModelAbstract
             if ($cronLine[0] == '@') {
                 $explodeCronLine = explode(' ', $cronLine, 2);
                 $cmd = $explodeCronLine[1];
+                $m = '*';
+                $h = '*';
+                $dom = '*';
+                $mon = '*';
+                $dow = '*';
             } else {
-                list($m, $h, $dom, $mon, $dow, $cmd) = explode(' ', $cronLine, 6);
+                $parts = explode(' ', $cronLine, 6);
+                if (count($parts) >= 6) {
+                    list($m, $h, $dom, $mon, $dow, $cmd) = $parts;
+                } else {
+                    continue;
+                }
             }
 
             if ($customId != '') {

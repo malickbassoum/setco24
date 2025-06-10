@@ -24,7 +24,6 @@ import { MatSidenav } from "@angular/material/sidenav";
 import { Attachment } from "@models/attachment.model";
 import { MaarchPluginFortifyInterface, WorkflowItemsInterface } from '@models/maarch-plugin-fortify-model';
 import { StripTagsPipe } from 'ngx-pipes';
-import { Router } from '@angular/router';
 import { PrivilegeService } from "@service/privileges.service";
 import { UserStampInterface } from '@models/user-stamp.model';
 import { UserWorkflowInterface } from '@models/user-workflow.model';
@@ -70,9 +69,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
 
     selectedStamp: UserStampInterface = null;
 
-    hideLeftScroll: boolean = true;
-    hideRightScroll: boolean = false;
-
     docsToSignWithEmptyStamps: number[] = [];
     visaWorkflowByResource: UserWorkflowInterface[] = [];
 
@@ -91,27 +87,28 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         private pluginManagerService: PluginManagerService,
         private authService: AuthService,
         private headerService: HeaderService,
-        private router: Router,
         private privilegeService: PrivilegeService,
     ) {
     }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
-
         await this.signatureBookService.getTimestampConfig();
-
-        if (this.router.url.indexOf('basketList') > -1) {
+        if (this.signatureBookService.isValidRoute()) {
             this.signatureBookService.selectedResources = [];
             for (let i = 0; i < this.data.resIds.length; i++) {
-                await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                try {
+                    await this.signatureBookService.toggleSelection(true, this.data.userId, this.data.groupId, this.data.basketId, this.data.resIds[i]);
+                } catch (error) {
+                    this.dialogRef.close();
+                }
             }
             delete this.data?.resource?.docsToSign;
             this.data = {
                 ...this.data,
                 resource: {
                     ...this.data.resource,
-                    docsToSign: this.signatureBookService.selectedResources
+                    docsToSign: this.signatureBookService.selectedResources ?? []
                 }
             }
         }
@@ -366,7 +363,6 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         } else {
             if (this.hasOnlyVisaUsers()) {
                 this.parameters.digitalCertificate = false;
-                this.parameters.stampSelection = false;
                 this.selectedStamp = null;
                 return false;
             }
@@ -406,7 +402,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
     }
 
     hasOnlyVisaUsers(): boolean {
-        const allItemsVisa = (this.data.resource.docsToSign).every((attachment: Attachment) => {
+        const allItemsVisa: boolean = (this.data.resource.docsToSign).every((attachment: Attachment) => {
             return attachment.visaWorkflow[0]?.mode === 'visa';
         });
 
@@ -427,7 +423,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
             this.data.resource.docsToSign?.length === 0 ||
             (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
-            (this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
+            (this.data.resIds.length === 1 && this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
             (this.parameters.stampSelection &&
                 this.noSignaturePositionsAvailableErrors.length > 0 &&
                 this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length

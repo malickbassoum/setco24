@@ -13,6 +13,8 @@ import { BasketGroupListActionInterface, VisaCircuitActionObjectInterface } from
 import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
+import { VisaCircuitActionObjectInterface } from "@models/actions.model";
+import { Router } from '@angular/router';
 
 @Injectable({
     providedIn: 'root'
@@ -55,6 +57,11 @@ export class SignatureBookService {
 
     attachmentsTypes: any[] = [];
 
+    readonly VALID_ROUTES = {
+        BASKET_LIST: 'basketList',
+        PROCESS_USERS: '/process/users'
+    } as const;
+
     timestampConfig: { enabled: boolean, autoApply: boolean, using: string } = {
         enabled: false,
         autoApply: false,
@@ -68,6 +75,7 @@ export class SignatureBookService {
         private headerService: HeaderService,
         private translate: TranslateService,
         private functions: FunctionsService,
+        private router: Router,
     ) {
     }
 
@@ -477,6 +485,16 @@ export class SignatureBookService {
     deleteResource(resId: number): boolean {
         this.removeFromArray(this.resourcesAttached, resId);
         return this.removeFromArray(this.docsToSign, resId);
+    }
+
+    /**
+     * Checks if the current route matches one of the defined valid routes.
+     *
+     * @return {boolean} True if the current route matches a valid route, otherwise false.
+     */
+    isValidRoute(): boolean {
+        return this.router.url.includes(this.VALID_ROUTES.BASKET_LIST) ||
+            this.router.url.includes(this.VALID_ROUTES.PROCESS_USERS);
     }
 
     getTimestampConfig(): Promise<{ enabled: boolean, autoApply: boolean, using: string }> {

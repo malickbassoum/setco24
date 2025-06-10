@@ -75,6 +75,7 @@ class RetrieveFromPastell
             ];
         }
         $errors = [];
+        $type = $documentType == 'resLetterbox' ? 'resource' : 'attachment';
 
         foreach ($idsToRetrieve as $key => $value) {
             $externalId = json_decode($value['external_id'] ?? '{}', true);
@@ -96,7 +97,6 @@ class RetrieveFromPastell
                     "Le document {$value['external_id']} n'appartient pas à l'entité {$this->config->getEntity()}"
                 ) {
                     try {
-                        $type = $documentType == 'resLetterbox' ? 'resource' : 'attachment';
                         $title = $documentType == 'resLetterbox' ? $value['subject'] : $value['title'];
                         $this->documentLink->removeExternalLink($value['res_id'], $title, $type, $value['external_id']);
                     } catch (Throwable $th) {
@@ -128,17 +128,14 @@ class RetrieveFromPastell
                 $result = $this->parseIParapheurLog->parseLogIparapheur($resId, $value['external_id']);
                 $this->resourceData->updateDocumentExternalStateSignatoryUser(
                     $value['res_id'],
-                    $documentType == 'resLetterbox' ? 'resource' : 'attachment',
+                    $type,
                     $result['signatory'] ?? ''
                 );
 
                 if (!empty($result['error'])) {
                     $errors[$key] = $result['error'];
 
-                    $resultError = (is_array($result['error'])) ? implode(
-                        '-',
-                        $result['error']
-                    ) : $result['error'];
+                    $resultError = implode('-', (array)$result['error']);
                     $this->historyRepository->addLogInHistory($resId, $resultError);
                     unset($idsToRetrieve[$key]);
                     continue;

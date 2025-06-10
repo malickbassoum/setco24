@@ -1035,8 +1035,8 @@ class IndexingModelController
         }
 
         $indexingModelsEntities = IndexingModelsEntitiesModel::getByModelId(['model_id' => $args['id']]);
-        $entityIds = array_column($indexingModelsEntities ?? [], 'entity_id');
-        $keywords = array_column($indexingModelsEntities ?? [], 'keyword');
+        $entityIds = array_column($indexingModelsEntities, 'entity_id');
+        $keywords = array_column($indexingModelsEntities, 'keyword');
 
         $entities = EntityModel::getAllowedEntitiesByUserId(['root' => true]);
 

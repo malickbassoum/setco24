@@ -1,17 +1,18 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { FunctionsService } from '@service/functions.service';
-import { tap, catchError } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { UntypedFormControl } from '@angular/forms';
 import { ScanPipe } from 'ngx-pipes';
-import { Observable, of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { CreateExternalUserComponent } from './createExternalUser/create-external-user.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
 import { AuthService } from '@service/auth.service';
 import { SignaturePositionInterface } from '@models/signature-position.model';
@@ -32,20 +33,11 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     @Output() workflowUpdated = new EventEmitter<any>();
 
     visaWorkflowClone: any = [];
-    visaTemplates: any = {
-        private: [],
-        public: []
-    };
-
-    signVisaUsers: any = [];
-    filteredPrivateModels: Observable<string[]>;
 
     loading: boolean = false;
     data: any;
 
     searchVisaSignUser = new UntypedFormControl();
-
-    loadedInConstructor: boolean = false;
 
     otpConfig: number = 0;
 
@@ -63,10 +55,11 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         public authService: AuthService,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService,
         private notify: NotificationService
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<any> {
-        this.workflowDetails();
+        await this.workflowDetails();
 
         if (this.externalSignatoryBookManagerService.canAddExternalUser()) {
             const data: any = await this.externalSignatoryBookManagerService?.getOtpConfig();
@@ -96,10 +89,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    canMoveUserExtParaph(ev: any) {
+    canMoveUserExtParaph(ev: any): boolean {
         const newWorkflow = this.arrayMove(this.visaWorkflow.items.slice(), ev.currentIndex, ev.previousIndex);
-        const res = this.isValidExtWorkflow(newWorkflow);
-        return res;
+        return this.isValidExtWorkflow(newWorkflow);
     }
 
     arrayMove(arr: any, oldIndex: number, newIndex: number) {
@@ -125,9 +117,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    async loadListModel(entityId: number) {
+    async loadListModel(entityId: number): Promise<void> {
         this.loading = true;
-        this.workflowDetails();
+        await this.workflowDetails();
         const listModel: any = await this.externalSignatoryBookManagerService?.loadListModel(entityId);
         if (!this.functions.empty(listModel)) {
             if (listModel.listTemplates[0]) {
@@ -156,7 +148,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         this.loading = false;
     }
 
-    async loadExternalWorkflow(attachmentId: number, type: string) {
+    async loadExternalWorkflow(attachmentId: number, type: string): Promise<void> {
         this.loading = true;
         const data: any = await this.externalSignatoryBookManagerService?.loadWorkflow(attachmentId, type);
         if (!this.functions.empty(data.workflow)) {
@@ -190,14 +182,10 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         this.loading = false;
     }
 
-    deleteItem(index: number) {
+    deleteItem(index: number): void {
         this.visaWorkflow.items.splice(index, 1);
         this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
-    }
-
-    getVisaCount(): number {
-        return this.visaWorkflow.items.length;
     }
 
     getWorkflow(): UserWorkflow[] {
@@ -215,18 +203,6 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    getFirstVisaUser() {
-        return !this.functions.empty(this.visaWorkflow.items[0]) && this.visaWorkflow.items[0].isValid ? this.visaWorkflow.items[0] : '';
-    }
-
-    getNextVisaUser() {
-        let index = this.getCurrentVisaUserIndex();
-        index = index + 1;
-        const realIndex = this.getRealIndex(index);
-
-        return !this.functions.empty(this.visaWorkflow.items[realIndex]) ? this.visaWorkflow.items[realIndex] : '';
-    }
-
     getLastVisaUser(): UserWorkflow | null {
         const arrOnlyProcess = this.visaWorkflow.items.filter((item: any) => !this.functions.empty(item.process_date) && item.isValid);
         return !this.functions.empty(arrOnlyProcess[arrOnlyProcess.length - 1]) ? arrOnlyProcess[arrOnlyProcess.length - 1] : null;
@@ -239,50 +215,15 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         return index;
     }
 
-    getUserOtpsWorkflow(): string[] {
-        return this.visaWorkflow.items.filter((item: any) => this.functions.empty(item.externalId) || item?.externalInformations !== undefined).map((item: any) => item.labelToDisplay);
+    getUsersMissingInSignatureBook(): string[] {
+        return this.visaWorkflow.items.filter((item: {
+            externalId: number,
+            item_type: string,
+            labelToDisplay: string
+        }) => this.functions.empty(item.externalId) && !item.item_type.toLowerCase().includes('otp')).map((item: any) => item.labelToDisplay);
     }
 
-    saveVisaWorkflow(resIds: number[] = [this.resId]) {
-        return new Promise((resolve) => {
-            if (this.visaWorkflow.items.length === 0) {
-                this.http.delete(`../rest/resources/${resIds[0]}/circuits/visaCircuit`).pipe(
-                    tap(() => {
-                        this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
-                        this.notify.success(this.translate.instant('lang.visaWorkflowDeleted'));
-                        resolve(true);
-                    }),
-                    catchError((err: any) => {
-                        this.notify.handleSoftErrors(err);
-                        resolve(false);
-                        return of(false);
-                    })
-                ).subscribe();
-            } else if (this.isValidWorkflow()) {
-                const arrVisa = resIds.map(resId => ({
-                    resId: resId,
-                    listInstances: this.visaWorkflow.items
-                }));
-                this.http.put('../rest/circuits/visaCircuit', { resources: arrVisa }).pipe(
-                    tap(() => {
-                        this.visaWorkflowClone = JSON.parse(JSON.stringify(this.visaWorkflow.items));
-                        this.notify.success(this.translate.instant('lang.visaWorkflowUpdated'));
-                        resolve(true);
-                    }),
-                    catchError((err: any) => {
-                        this.notify.handleSoftErrors(err);
-                        resolve(false);
-                        return of(false);
-                    })
-                ).subscribe();
-            } else {
-                this.notify.error(this.getError());
-                resolve(false);
-            }
-        });
-    }
-
-    addItemToWorkflow(item: any) {
+    addItemToWorkflow(item: any): Promise<unknown> {
         item = this.externalSignatoryBookManagerService.setExternalInformation(item);
         return new Promise((resolve) => {
             const user: UserWorkflowInterface = {
@@ -295,7 +236,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 signatory: !this.functions.empty(item.signatory) ? item.signatory : false,
                 hasPrivilege: true,
                 isValid: true,
-                availableRoles : [... new Set(['visa'].concat(item.signatureModes))],
+                availableRoles: [...new Set(['visa'].concat(item.signatureModes))],
                 role: item.signatureModes[item.signatureModes.length - 1]
             };
             this.visaWorkflow.items.push(user);
@@ -310,19 +251,15 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         });
     }
 
-    resetWorkflow() {
+    resetWorkflow(): void {
         this.visaWorkflow.items = [];
     }
 
     isValidWorkflow(): boolean {
-        if ((this.visaWorkflow.items.filter((item: any) => item.requested_signature).length > 0 && this.visaWorkflow.items.filter((item: any) => (!item.hasPrivilege || !item.isValid) && (item.process_date === null || this.functions.empty(item.process_date))).length === 0) && this.visaWorkflow.items.length > 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return (this.visaWorkflow.items.filter((item: any) => item.requested_signature).length > 0 && this.visaWorkflow.items.filter((item: any) => (!item.hasPrivilege || !item.isValid) && (item.process_date === null || this.functions.empty(item.process_date))).length === 0) && this.visaWorkflow.items.length > 0;
     }
 
-    getError() {
+    getError(): string {
         if (this.visaWorkflow.items.filter((item: any) => item.requested_signature).length === 0) {
             return this.translate.instant('lang.signUserRequired');
         } else if (this.visaWorkflow.items.filter((item: any) => !item.hasPrivilege).length > 0) {
@@ -332,19 +269,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    emptyWorkflow(): boolean {
-        return this.visaWorkflow.items.length === 0;
-    }
-
-    workflowEnd(): boolean {
-        if (this.visaWorkflow.items.filter((item: any) => !this.functions.empty(item.process_date)).length === this.visaWorkflow.items.length) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    async getUserAvatar(externalId: any = null, key: number) {
+    async getUserAvatar(externalId: any = null, key: number): Promise<void> {
         this.visaWorkflow.items[key].picture = await this.externalSignatoryBookManagerService?.getUserAvatar(externalId);
     }
 
@@ -366,7 +291,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    openCreateUserOtp(item: any = null) {
+    openCreateUserOtp(item: any = null): void {
         if (this.adminMode && (item === null || (item && item.item_id === null))) {
             const objToSend: any = item === null || (item && item.item_id) !== null ? null : {
                 firstname: item.externalInformations.firstname,
@@ -383,7 +308,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 panelClass: 'maarch-modal',
                 disableClose: true,
                 width: '500px',
-                data: { otpInfo : objToSend, resId : this.resId }
+                data: { otpInfo: objToSend, resId: this.resId }
             });
             dialogRef.afterClosed().pipe(
                 tap(async (data: any) => {
@@ -416,20 +341,20 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    updateVisaWorkflow(user: any) {
+    updateVisaWorkflow(user: any): void {
         this.visaWorkflow.items.push(user);
         this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
 
-    setPositionsWorkflow(resource: any, positions: any) {
+    setPositionsWorkflow(resource: any, positions: any): void {
         this.clearOldPositionsFromResource(resource);
 
         if (positions.signaturePositions !== undefined) {
             Object.keys(positions.signaturePositions).forEach(key => {
                 const objPos = {
                     ...positions.signaturePositions[key],
-                    mainDocument : resource.mainDocument,
+                    mainDocument: resource.mainDocument,
                     resId: resource.resId
                 };
                 this.visaWorkflow.items[positions.signaturePositions[key].sequence].signaturePositions.push(objPos);
@@ -439,7 +364,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             Object.keys(positions.datePositions).forEach(key => {
                 const objPos = {
                     ...positions.datePositions[key],
-                    mainDocument : resource.mainDocument,
+                    mainDocument: resource.mainDocument,
                     resId: resource.resId
                 };
                 this.visaWorkflow.items[positions.datePositions[key].sequence].datePositions.push(objPos);
@@ -447,7 +372,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    clearOldPositionsFromResource(resource: any) {
+    clearOldPositionsFromResource(resource: any): void {
         this.visaWorkflow.items.forEach((user: any) => {
 
             if (user.signaturePositions === undefined) {
@@ -480,16 +405,16 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         });
     }
 
-    getDocumentsFromPositions() {
-        const documents: any[] = [];
+    getDocumentsFromPositions(): { resId: number, mainDocument: boolean }[] {
+        const documents: { resId: number, mainDocument: boolean }[] = [];
         this.visaWorkflow.items.forEach((user: any) => {
-            user.signaturePositions?.forEach(element => {
+            user.signaturePositions?.forEach((element: { resId: any; mainDocument: any; }) => {
                 documents.push({
                     resId: element.resId,
                     mainDocument: element.mainDocument
                 });
             });
-            user.datePositions?.forEach(element => {
+            user.datePositions?.forEach((element: { resId: any; mainDocument: any; }) => {
                 documents.push({
                     resId: element.resId,
                     mainDocument: element.mainDocument
@@ -513,7 +438,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         return [this.externalSignatoryBookManagerService.getAutocompleteUsersRoute()];
     }
 
-    getWorkflowTypeLabel(workflowType: string) {
+    getWorkflowTypeLabel(workflowType: string): string {
         return this.workflowTypes.find((item: any) => item.id === workflowType).label;
     }
 

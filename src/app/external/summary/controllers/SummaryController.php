@@ -88,8 +88,10 @@ class SummaryController
         foreach ($maarch2ged as $key => $value) {
             if (!empty($value['account_id'])) {
                 $userInfo = UserModel::getById(['select' => ['firstname', 'lastname'], 'id' => $value['account_id']]);
+                $maarch2ged[$key]['userInfo'] = $userInfo['firstname'] . ' ' . $userInfo['lastname'];
+            } else {
+                $maarch2ged[$key]['userInfo'] = '';
             }
-            $maarch2ged[$key]['userInfo'] = $userInfo['firstname'] . ' ' . $userInfo['lastname'];
             $maarch2ged[$key]['object']   = '';
             $maarch2ged[$key]['status']   = 'SENT';
             unset($maarch2ged[$key]['account_id']);

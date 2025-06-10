@@ -22,7 +22,7 @@ class TransferController
     /**
      * @throws Exception
      */
-    public static function transfer(string $target, int|string $messageId, $type = null): bool|array
+    public static function transfer(string $target, int|string $messageId, ?string $type = null): bool|array
     {
         $config = ConfigurationModel::getByPrivilege(['privilege' => 'admin_export_seda']);
         $config = !empty($config['value']) ? json_decode($config['value'], true) : [];

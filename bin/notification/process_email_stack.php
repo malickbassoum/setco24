@@ -116,12 +116,6 @@ try {
         $body = str_replace("\'", "'", $body);
         $body = str_replace("''", "'", $body);
 
-        //prepare any attachments
-        /**
-         * Ex: 'path/file.pdf,path/file.docx'
-         */
-        $attachments = explode(',', $notificationEmail->getAttachments() ?? '');
-
         $tmpEmailObj = (new Email())
             ->setUser($adminUser)
             ->setStatus(EmailStatus::EXPRESS)
@@ -130,7 +124,7 @@ try {
             ->setObject($notificationEmail->getSubject())
             ->setIsHtml($notificationEmail->isBodyHtml())
             ->setBody($body)
-            ->setDocuments(['filePaths' => $attachments]);
+            ->setDocuments(['filePaths' => $notificationEmail->getAttachments() ?? []]);
 
         $didEmailSent = $sendEmail->execute($tmpEmailObj);
 

@@ -1,16 +1,21 @@
-import { Component, OnInit, Inject, ViewChild, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { MaarchParaphComponent } from './maarch-paraph/maarch-paraph.component';
 import { IParaphComponent } from './i-paraph/i-paraph.component';
 import { IxbusParaphComponent } from './ixbus-paraph/ixbus-paraph.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SessionStorageService } from '@service/session-storage.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
 import { FastParaphComponent } from './fast-paraph/fast-paraph.component';
 import { AuthService } from '@service/auth.service';
@@ -186,7 +191,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
                 this.additionalsInfos,
                 this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getWorkflow(),
                 this.resourcesToSign,
-                this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getUserOtpsWorkflow()
+                this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getUsersMissingInSignatureBook()
             );
         } else {
             if (this[this.authService.externalSignatoryBook?.id] !== undefined) {
@@ -267,7 +272,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         return this.translate.instant('lang.sendToExternalSignatoryBook');
     }
 
-    async afterAttachmentToggle(data: {id: string, attachments: any[]}) {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }) {
         await this.checkExternalSignatureBook();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
         if (data.id === 'setInSignatureBook') {
