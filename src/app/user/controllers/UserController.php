@@ -1066,6 +1066,19 @@ class UserController
     {
         $body = $request->getParsedBody();
 
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id' => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $adminUserPrivilege =
+            PrivilegeController::hasPrivilege(['userId' => $GLOBALS['id'], 'privilegeId' => 'admin_users']);
+
+        if (!$paramCanUpdateInformations && !$adminUserPrivilege) {
+            return $response->withStatus(403)->withJson([
+                'errors' => 'Profile information modification is forbidden'
+            ]);
+        }
+
         if (!Validator::stringType()->notEmpty()->validate($body['firstname'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body firstname is empty or not a string']);
         } elseif (!Validator::stringType()->notEmpty()->validate($body['lastname'])) {
