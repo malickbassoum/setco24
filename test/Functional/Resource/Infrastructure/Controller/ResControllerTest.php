@@ -1,10 +1,21 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Res Controller Test
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\Tests\Functional\Resource\Infrastructure\Controller;
 
 use Convert\models\AdrModel;
 use Exception;
-use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
