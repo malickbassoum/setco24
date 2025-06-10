@@ -44,7 +44,7 @@ class TileModel
     /**
      * @throws Exception
      */
-    public static function getById(array $args)
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);

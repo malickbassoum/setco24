@@ -570,13 +570,13 @@ class TileController
 
     /**
      * @param array $tile
-     * @param $allResources
+     * @param array $allResources
      * @param string $order
      *
      * @return void
      * @throws Exception
      */
-    private static function getResourcesDetails(array &$tile, $allResources, string $order = ''): void
+    private static function getResourcesDetails(array &$tile, array $allResources, string $order = ''): void
     {
         $allResources = array_column($allResources, 'res_id');
         if ($tile['view'] == 'summary') {

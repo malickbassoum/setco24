@@ -1,6 +1,6 @@
 <?php
 
-/*
+/**
  * Copyright (C) 2015 Maarch
  *
  * This file is part of dependency xml.
@@ -17,6 +17,14 @@
  *
  * You should have received a copy of the GNU Lesser General Public License
  * along with dependency xml.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * PHP version 8.1
+ *
+ * @category XML
+ * @package  ExportSeda
+ * @author   Cyril Vazquez <cyril.vazquez@maarch.org>
+ * @license  GNU Lesser General Public License
+ * @link     http://www.maarch.org
  */
 
 /**
@@ -27,58 +35,97 @@
 
 namespace ExportSeda\controllers;
 
-class DOMTemplateProcessorController extends \DOMXPath
+use ArrayAccess;
+use Iterator;
+use DOMDocument;
+use DOMNode;
+use DOMXPath;
+use Exception;
+use SplObjectStorage;
+
+use StdClass;
+
+use const JSON_PRETTY_PRINT;
+use const XML_ATTRIBUTE_NODE;
+use const XML_ELEMENT_NODE;
+use const XML_TEXT_NODE;
+
+/**
+ * Class DOMTemplateProcessorController
+ *
+ * This class extends DOMXPath to process XML templates
+ *  with custom processing instructions.
+ * It handles merging of data into templates,
+ * processing includes, and managing form elements.
+ *
+ * @category XML
+ * @package  ExportSeda\controllers
+ * @author   Cyril Vazquez <cyril.vazquez@maarch.org>
+ * @license  GNU Lesser General Public License
+ * @link     http://www.maarch.org
+ */
+class DOMTemplateProcessorController extends DOMXPath
 {
     /**
      * The array of parsed processing instructions
+     *
      * @var array
      */
-    protected $parsedPis = array();
+    protected array $parsedPis = array();
 
     /**
      * The array of parsed text instructions
+     *
      * @var array
      */
-    protected $parsedTexts = array();
+    protected array $parsedTexts = array();
 
     /**
      * The storage of already merged nodes
-     * @var array
+     *
+     * @var array|SplObjectStorage
      */
-    protected $mergedNodes;
+    protected array|SplObjectStorage $mergedNodes;
 
     /**
      * The storage of already merged form nodes
-     * @var array
+     *
+     * @var array|SplObjectStorage
      */
-    protected $mergedForms;
+    protected array|SplObjectStorage $mergedForms;
 
     /**
      * The data sources
+     *
      * @var array
      */
-    protected $sources = array();
+    protected array $sources = array();
 
     /**
      * The variables
+     *
      * @var array
      */
-    protected $variables = array();
+    protected array $variables = array();
 
     /**
      * Constructor
-     * @param DOMDocument $document
+     *
+     * @param  DOMDocument  $document  The document to process
+     *
+     * @throws Exception
      */
-    public function __construct($document)
+    public function __construct(DOMDocument $document)
     {
         parent::__construct($document);
 
+        // In some xml files from src/app/external/exportSeda/resources, the property xinclude exists 4 times
         $this->xinclude();
         $this->xinclude();
         $this->xinclude();
         $this->xinclude();
-        $this->mergedNodes = new \SplObjectStorage();
-        $this->mergedForms = new \SplObjectStorage();
+        $this->mergedNodes = new SplObjectStorage();
+        $this->mergedForms = new SplObjectStorage();
 
         $this->bindVariable("_SESSION", $_SESSION);
         $this->bindVariable("_SERVER", $_SERVER);
@@ -90,17 +137,30 @@ class DOMTemplateProcessorController extends \DOMXPath
 
     /**
      * Process xinclude processing instructions
-     * @param DOMNode $node The context node. If omitted the method processes the entire document tree.
+     *
+     * @param  null  $node  The context node. If omitted the method processes
+     *                       the entire document tree.
+     *
+     * @return void
+     * @throws Exception
      */
-    protected function xinclude($node = null)
+    protected function xinclude($node = null): void
     {
-        $pis = $this->query("descendant-or-self::processing-instruction('xinclude')", $node);
+        $pis = $this->query(
+            "descendant-or-self::processing-instruction('xinclude')",
+            $node
+        );
         if ($pis) {
             foreach ($pis as $pi) {
                 $includeFragment = $this->document->createDocumentFragment();
-                $source = file_get_contents('src/app/external/exportSeda' . trim($pi->data));
+                $source = file_get_contents(
+                    'src/app/external/exportSeda' . trim($pi->data)
+                );
                 if (!$source) {
-                    throw new \Exception("Error including Xml fragment: fragment '$pi->data' could not be parsed");
+                    throw new Exception(
+                        "Error including Xml fragment: fragment '" .
+                        $pi->data . "' could not be parsed"
+                    );
                 }
 
                 $includeFragment->appendXML($source);
@@ -112,36 +172,46 @@ class DOMTemplateProcessorController extends \DOMXPath
 
     /**
      * Bind a variable
-     * @param string $name The name of the variable
-     * @param string &$variable The reference of the value
+     *
+     * @param  string  $name     The name of the variable
+     * @param  array  $variable The reference of the value
+     *
+     * @return void
      */
-    public function bindVariable($name, &$variable)
+    public function bindVariable(string $name, array &$variable): void
     {
         $this->variables[$name] = &$variable;
     }
 
     /**
      * Set a source for merge
-     * @param string $name The name of the data source
-     * @param string $value The value
+     *
+     * @param  string  $name  The name of the data source
+     * @param  string  $value The value
+     *
+     * @return void
      */
-    public function setSource($name, $value)
+    public function setSource(string $name, string $value): void
     {
         $this->sources[$name] = $value;
     }
 
     /**
      * Remove empty elements and attributes
-     * @param DOMNode $node The context node. If omitted the entire document will be processed.
+     *
+     * @param  DOMNode|null  $node The context node. If omitted the entire document
+     *                       will be processed.
+     *
+     * @return void
      */
-    public function removeEmptyNodes($node = null)
+    public function removeEmptyNodes(DOMNode $node = null): void
     {
         if (!$node) {
             $node = $this->document->documentElement;
         }
 
         switch ($node->nodeType) {
-            case \XML_ELEMENT_NODE:
+            case XML_ELEMENT_NODE:
                 $childNodeList = $node->childNodes;
                 for ($i = $childNodeList->length - 1; $i >= 0; $i--) {
                     $this->removeEmptyNodes($childNodeList->item($i));
@@ -153,13 +223,13 @@ class DOMTemplateProcessorController extends \DOMXPath
                 }
                 break;
 
-            case \XML_ATTRIBUTE_NODE:
+            case XML_ATTRIBUTE_NODE:
                 if (empty($node->value)) {
                     $node->parentNode->removeChild($node);
                 }
                 break;
 
-            case \XML_TEXT_NODE:
+            case XML_TEXT_NODE:
                 if (ctype_space($node->nodeValue)) {
                     $node->nodeValue = trim($node->nodeValue);
                 }
@@ -173,18 +243,23 @@ class DOMTemplateProcessorController extends \DOMXPath
     /**
      * Merges the processing instructions on the given node and its chil nodes.
      *
-     * @param string $node The context node. If omitted the entire document will be processed.
-     * @param string $source The data source. If omitted, all merge instruction path must be existing sources
+     * @param  DOMNode|null  $node  The context node. If omitted the entire document
+     *                       will be processed.
+     * @param  string|null  $source  The data source. If omitted, all merge instruction
+     *                       path must be existing sources
+     *
+     * @return void
+     * @throws Exception
      */
-    public function merge($node = null, $source = null)
+    public function merge(DOMNode $node = null, string $source = null): void
     {
         // Avoid garbage nodes merge
         if (!isset($this->mergedNodes)) {
-            $this->mergedNodes = new \SplObjectStorage();
+            $this->mergedNodes = new SplObjectStorage();
         }
 
         if (!isset($this->mergedForms)) {
-            $this->mergedForms = new \SplObjectStorage();
+            $this->mergedForms = new SplObjectStorage();
         }
 
         if ($node && $this->mergedNodes->contains($node)) {
@@ -205,7 +280,9 @@ class DOMTemplateProcessorController extends \DOMXPath
             switch ($mergeNode->nodeType) {
                 case XML_PI_NODE:
                     if (!isset($this->parsedPis[$mergeNode->data])) {
-                        $this->parsedPis[$mergeNode->data] = $this->parse($mergeNode->data);
+                        $this->parsedPis[$mergeNode->data] = $this->parse(
+                            $mergeNode->data
+                        );
                     }
                     $instr = $this->parsedPis[$mergeNode->data];
 
@@ -235,7 +312,17 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
     }
 
-    protected function mergePi($pi, $instr, $source = null)
+    /**
+     * Merge a processing instruction
+     *
+     * @param  DOMNode  $pi     The processing instruction node
+     * @param  object  $instr  The parsed instruction
+     * @param  mixed|null  $source The data source
+     *
+     * @return bool True if the processing instruction was merged, false otherwise
+     * @throws Exception
+     */
+    protected function mergePi(DOMNode $pi, object $instr, mixed $source = null): bool
     {
         // Get value by reference
         $value = &$this->getData($instr, $source);
@@ -275,37 +362,61 @@ class DOMTemplateProcessorController extends \DOMXPath
                 switch (true) {
                     // Object merged with a form
                     // phpcs:ignore
-                    case ($targetForm = $this->query("following-sibling::form", $pi)->item(0)):
-                        $this->mergedForms->attach($targetForm, array($pi, $instr, $value));
+                    case ($targetForm = $this->query(
+                        "following-sibling::form",
+                        $pi
+                    )->item(0)):
+                        $this->mergedForms->attach(
+                            $targetForm,
+                            array($pi, $instr, $value)
+                        );
                         break;
 
                     // ArrayObject -> merge array
-                    case ($value instanceof \ArrayAccess && $value instanceof \Iterator):
+                    case ($value instanceof ArrayAccess && $value instanceof Iterator):
                         return $this->mergeArray($pi, $instr, $value);
 
                     // DOMNode -> merge as xml
-                    case $value instanceof \DOMNode:
-                        return $this->mergeNode($pi, $instr, $value);
+                    case $value instanceof DOMNode:
+                        return $this->mergeNode($pi, $value);
 
                     // If value is an object but no form : merge string version if possible
                     case method_exists($value, '__toString'):
-                        return $this->mergeText($pi, $instr, (string)$value);
+                        return $this->mergeText(
+                            $pi,
+                            $instr,
+                            (string)$value
+                        );
                 }
         }
+
+        return false;
     }
 
-    protected function addVar($name, &$var)
+    /**
+     * Add a variable
+     *
+     * @param mixed $name The name of the variable
+     * @param mixed $var  The variable value
+     *
+     * @return void
+     */
+    protected function addVar(mixed $name, mixed &$var): void
     {
         $this->variables[$name] = $var;
     }
 
-    protected function mergeForms()
+    /**
+     * Merge forms
+     *
+     * @return void
+     */
+    protected function mergeForms(): void
     {
         $this->mergedForms->rewind();
         while ($this->mergedForms->valid()) {
-            $index  = $this->mergedForms->key();
             $targetForm = $this->mergedForms->current();
-            list($pi, $instr, $object) = $this->mergedForms->getInfo();
+            list(, $instr, $object) = $this->mergedForms->getInfo();
 
             $params = $instr->params;
 
@@ -313,17 +424,30 @@ class DOMTemplateProcessorController extends \DOMXPath
                 $this->setSource($params['source'], $object);
             }
 
-            $this->mergeObjectProperties($targetForm, $object, $params, $oname = false);
+            $this->mergeObjectProperties(
+                $targetForm,
+                $object
+            );
             //$pi->parentNode->removeChild($pi);
 
             $this->mergedForms->next();
         }
     }
 
-    protected function mergeTextNodes($node = null, $source = null)
+    /**
+     * Merge text nodes with processing instructions
+     *
+     * @param  DOMNode|null  $node   The context node. If omitted the entire document
+     *                         will be processed.
+     * @param  mixed|null  $source The data source to merge with
+     *
+     * @return void
+     */
+    protected function mergeTextNodes(DOMNode $node = null, mixed $source = null): void
     {
         $textNodes = $this->query(
-            "descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]",
+            "descendant-or-self::text()[contains(., '[?merge')] | " .
+            "descendant-or-self::*/@*[contains(., '[?merge')]",
             $node
         );
 
@@ -333,14 +457,27 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
     }
 
-    protected function mergeTextNode($textNode, $source = null)
+    /**
+     * Merge text nodes
+     *
+     * @param  DOMNode  $textNode  The text node to merge
+     * @param  mixed|null  $source  The data source
+     *
+     * @return void
+     * @throws Exception
+     */
+    protected function mergeTextNode(DOMNode $textNode, mixed $source = null): void
     {
-        //$nodeXml = $this->saveXml($textNode);
         $nodeValue = $textNode->nodeValue;
         if (isset($this->parsedTexts[$nodeValue])) {
             $instructions = $this->parsedTexts[$nodeValue];
         } else {
-            preg_match_all("#(?<pi>\[\?merge (?<instr>(?:(?!\?\]).)*)\?\])#", $nodeValue, $pis, PREG_SET_ORDER);
+            preg_match_all(
+                "#(?<pi>\[\?merge (?<instr>(?:(?!\?\]).)*)\?\])#",
+                $nodeValue,
+                $pis,
+                PREG_SET_ORDER
+            );
             $instructions = array();
             foreach ($pis as $i => $pi) {
                 $instructions[$pi['pi']] = $this->parse($pi['instr']);
@@ -350,20 +487,44 @@ class DOMTemplateProcessorController extends \DOMXPath
 
         foreach ($instructions as $pi => $instr) {
             $value = $this->getData($instr, $source);
-            if (is_scalar($value) || is_null($value) || (is_object($value) && method_exists($value, '__toString'))) {
-                $mergedValue = str_replace($pi, (string)$value, $textNode->nodeValue);
+            if (
+                is_scalar($value) || is_null($value)
+                || (is_object($value) && method_exists($value, '__toString'))
+            ) {
+                $mergedValue = str_replace(
+                    $pi,
+                    (string)$value,
+                    $textNode->nodeValue
+                );
                 $mergedValue = htmlentities($mergedValue);
-                $textNode->nodeValue = str_replace($pi, $value, $mergedValue);
+                $textNode->nodeValue = str_replace(
+                    $pi,
+                    $value,
+                    $mergedValue
+                );
             }
         }
 
-        // If text is in an attribute that is empty, remove attribute
-        if ($textNode->nodeType == XML_ATTRIBUTE_NODE && empty($textNode->value)) {
+        // If a text is in an attribute that is empty, remove the attribute
+        if (
+            $textNode->nodeType == XML_ATTRIBUTE_NODE
+            && empty($textNode->value)
+        ) {
             $textNode->parentNode->removeAttribute($textNode->name);
         }
     }
 
-    protected function mergeText($pi, $instr, $value)
+    /**
+     * Merge text
+     *
+     * @param  DOMNode  $pi  The processing instruction node
+     * @param  object  $instr  The parsed instruction
+     * @param  mixed  $value  The value to merge
+     *
+     * @return bool True if the text was merged, false otherwise
+     * @throws Exception
+     */
+    protected function mergeText(DOMNode $pi, object $instr, mixed $value): bool
     {
         $params = $instr->params;
         switch (true) {
@@ -397,7 +558,17 @@ class DOMTemplateProcessorController extends \DOMXPath
         return true;
     }
 
-    protected function mergeArray($pi, $instr, &$array)
+    /**
+     * Merge an array into the document
+     *
+     * @param  DOMNode  $pi  The processing instruction node
+     * @param  object  $instr  The parsed instruction
+     * @param  array|object  $array  The array or object with an instanceof ArrayAccess and Iterator to merge
+     *
+     * @return bool True
+     * @throws Exception
+     */
+    protected function mergeArray(DOMNode $pi, object $instr, array|object &$array): bool
     {
         $params = $instr->params;
 
@@ -445,7 +616,16 @@ class DOMTemplateProcessorController extends \DOMXPath
         return true;
     }
 
-    protected function mergeObject($pi, $instr, $object)
+    /**
+     * Merge an object
+     *
+     * @param  DOMNode  $pi     The processing instruction node
+     * @param  object  $instr  The parsed instruction
+     * @param mixed    $object The object to merge
+     *
+     * @return bool True if the object was merged, false otherwise
+     */
+    protected function mergeObject(DOMNode $pi, object $instr, mixed $object): bool
     {
         $params = $instr->params;
         $targetNode = $this->query("following-sibling::*", $pi)->item(0);
@@ -457,32 +637,54 @@ class DOMTemplateProcessorController extends \DOMXPath
             $this->setSource($params['source'], $object);
         }
 
-        $this->mergeObjectProperties($targetNode, $object, $params, $oname = false);
+        $this->mergeObjectProperties($targetNode, $object);
 
         return true;
     }
 
-    protected function mergeObjectProperties($targetNode, $object, $params, $oname = false)
-    {
+    /**
+     * Summary of mergeObjectProperties
+     *
+     * @param DOMNode $targetNode The target node
+     * @param object $object The object to merge
+     * @param ?string $oname The object name prefix
+     */
+    protected function mergeObjectProperties(
+        DOMNode $targetNode,
+        object $object,
+        ?string $oname = null
+    ): void {
         foreach ($object as $pname => $pvalue) {
-            if ($oname) {
+            if (!empty($oname)) {
                 $pname = $oname . "." . $pname;
             }
 
-            if (is_scalar($pvalue) || (is_object($pvalue) && method_exists($pvalue, '__toString'))) {
-                $this->mergeObjectProperty($targetNode, $pvalue, $params, $pname);
+            if (
+                is_scalar($pvalue)
+                || (is_object($pvalue) && method_exists($pvalue, '__toString'))
+            ) {
+                $this->mergeObjectProperty(
+                    $targetNode,
+                    $pvalue,
+                    $pname
+                );
             }
-            /*elseif (is_object($pvalue))
-                $this->mergeObjectProperties($targetNode, $pvalue, $params, $pname);
-            elseif (is_array($pvalue))
-                foreach ($pvalue as $key => $item)
-                    $this->mergeObjectProperties($targetNode, $pvalue, $params, $pname . "[$key]");*/
         }
     }
 
-    protected function mergeObjectProperty($targetNode, $value, $params, $name)
+    /**
+     * Summary of mergeObjectProperty
+     *
+     * @param DOMNode $targetNode The target node
+     * @param mixed $value The value to merge
+     * @param string $name The property name
+     */
+    protected function mergeObjectProperty(DOMNode $targetNode, mixed $value, string $name): void
     {
-        $elements = $this->query("descendant-or-self::*[@name='$name']", $targetNode);
+        $elements = $this->query(
+            "descendant-or-self::*[@name='$name']",
+            $targetNode
+        );
         for ($i = 0, $l = $elements->length; $i < $l; $i++) {
             $element = $elements->item($i);
             switch (strtolower($element->nodeName)) {
@@ -522,7 +724,10 @@ class DOMTemplateProcessorController extends \DOMXPath
                 // Select
                 case 'select':
                     $value = $this->quote($value);
-                    $option = $this->query(".//option[@value=" . $value . "]", $element)->item(0);
+                    $option = $this->query(
+                        ".//option[@value=" . $value . "]",
+                        $element
+                    )->item(0);
                     if ($option) {
                         $option->setAttribute('selected', 'true');
                         $optGroup = $this->query("parent::optgroup", $option)->item(0);
@@ -541,18 +746,18 @@ class DOMTemplateProcessorController extends \DOMXPath
     }
 
     /**
-     * Merge a boolean
-     * @param DOMNode $pi
-     * @param string $instr
-     * @param boolean $bool
+     * Summary of mergeBool
      *
-     * @return bool
+     * @param mixed $pi    The processing instruction node
+     * @param mixed $instr The parsed instruction
+     * @param bool $bool  The boolean value
+     *
+     * @return bool True if the boolean was merged, false otherwise
      */
-    protected function mergeBool($pi, $instr, $bool)
+    protected function mergeBool(mixed $pi, mixed $instr, bool $bool): bool
     {
         $params = $instr->params;
         if (isset($params['include'])) {
-            $res = $params['include'];
             $targetNode = $this->document->createDocumentFragment();
             // phpcs:ignore
         } elseif (!$targetNode = $this->query("following-sibling::*", $pi)->item(0)) {
@@ -560,7 +765,7 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
 
         if (isset($params['attr'])) {
-            if ($bool == false) {
+            if (!$bool) {
                 $targetNode->removeAttribute($params['attr']);
             } else {
                 $targetNode->setAttribute($params['attr'], $params['attr']);
@@ -569,7 +774,7 @@ class DOMTemplateProcessorController extends \DOMXPath
             if (isset($params['source'])) {
                 $this->setSource($params['source'], $bool);
             }
-            if ($bool == false) {
+            if (!$bool) {
                 if ($targetNode->parentNode) {
                     $parentNode = $targetNode->parentNode;
                     $targetNode = $parentNode->removeChild($targetNode);
@@ -584,14 +789,14 @@ class DOMTemplateProcessorController extends \DOMXPath
     }
 
     /**
-     * Merge a node
-     * @param DOMNode $pi
-     * @param string $instr
-     * @param DOMNode $DOMNode
+     * Summary of mergeNode
      *
-     * @return bool
+     * @param DOMNode $pi      The processing instruction node
+     * @param DOMNode $DOMNode The DOM node to merge
+     *
+     * @return bool True if the node was merged, false otherwise
      */
-    public function mergeNode($pi, $instr, $DOMNode)
+    public function mergeNode(DOMNode $pi, DOMNode $DOMNode): bool
     {
         $pi->parentNode->insertBefore($DOMNode, $pi);
 
@@ -601,7 +806,16 @@ class DOMTemplateProcessorController extends \DOMXPath
     /* ------------------------------------------------------------------------
         Data sources management
     ------------------------------------------------------------------------ */
-    protected function &getData($instr, $source = null)
+    /**
+     * Summary of getData
+     *
+     * @param mixed $instr The instruction object to process
+     * @param mixed|null $source The data source to get data from
+     *
+     * @return mixed Reference to the data
+     * @throws Exception
+     */
+    protected function &getData(mixed $instr, mixed $source = null): mixed
     {
         $value = null;
 
@@ -645,7 +859,16 @@ class DOMTemplateProcessorController extends \DOMXPath
         return $value;
     }
 
-    protected function &stepData($step, $source)
+    /**
+     * Summary of stepData
+     *
+     * @param  mixed  $step  The step data to process
+     * @param  mixed  $source  The data source to step through
+     *
+     * @return mixed Reference to the data at the step
+     * @throws Exception
+     */
+    protected function &stepData(mixed $step, mixed $source): mixed
     {
         $value = null;
         switch ($step[0]) {
@@ -670,7 +893,17 @@ class DOMTemplateProcessorController extends \DOMXPath
         return $value;
     }
 
-    protected function &stepFunc($name, $params = array(), $source = null)
+    /**
+     * Summary of stepFunc
+     *
+     * @param  string  $name  The name of the function to call
+     * @param  array  $params  The parameters to pass to the function
+     * @param  mixed|null  $source  The data source to work with
+     *
+     * @return mixed Reference to the result of the function call
+     * @throws Exception
+     */
+    protected function &stepFunc(string $name, array $params = array(), mixed $source = null): mixed
     {
         $value = null;
         foreach ($params as $i => $param) {
@@ -852,13 +1085,14 @@ class DOMTemplateProcessorController extends \DOMXPath
                 $value = ($source <= $params[0]);
                 break;
             case 'contains':
-                $value = (strpos($source, $params[0]) !== false);
+                $value = (str_contains($source, $params[0]));
                 break;
             case 'starts-with':
-                $value = (strpos($source, $params[0]) === 0);
+                $value = (str_starts_with($source, $params[0]));
                 break;
             case 'ends-with':
-                $value = (strrpos($source, $params[0]) === (strlen($source) - strlen($params[0]) + 1));
+                $value = (strrpos($source, $params[0]) ===
+                    (strlen($source) - strlen($params[0]) + 1));
                 break;
             case 'bit':
                 $value = ($source & (int)$params[0]) > 0;
@@ -929,7 +1163,7 @@ class DOMTemplateProcessorController extends \DOMXPath
                 break;
             case 'json':
                 if (isset($params[0])) {
-                    $options = \JSON_PRETTY_PRINT;
+                    $options = JSON_PRETTY_PRINT;
                 } else {
                     $options = 0;
                 }
@@ -960,19 +1194,8 @@ class DOMTemplateProcessorController extends \DOMXPath
                 $value = @ob_get_clean();
                 break;
             case 'translate':
-                if (is_string($source) && $this->translator) {
-                    $catalog = null;
-                    if (isset($params[0])) {
-                        $catalog = $params[0];
-                    }
-                    $context = null;
-                    if (isset($params[1])) {
-                        $context = $params[1];
-                    }
-                    $value = $this->translator->getText($source, $context, $catalog);
-                } else {
-                    $value = $source;
-                }
+                //delete initial translate function because used service translate is not found
+                $value = $source;
                 break;
 
             // Number functions
@@ -993,7 +1216,16 @@ class DOMTemplateProcessorController extends \DOMXPath
         return $value;
     }
 
-    protected function &getParamValue($param, $source = null)
+    /**
+     * Summary of getParamValue
+     *
+     * @param  mixed  $param  The parameter value to process
+     * @param  mixed|null  $source  The data source context
+     *
+     * @return mixed Reference to the resolved parameter value
+     * @throws Exception
+     */
+    protected function &getParamValue(mixed $param, mixed $source = null): mixed
     {
         if ($param[0] == "'" || $param[0] == '"') {
             $value = substr($param, 1, -1);
@@ -1010,15 +1242,28 @@ class DOMTemplateProcessorController extends \DOMXPath
     /* ------------------------------------------------------------------------
         Merge instructions parser
     ------------------------------------------------------------------------ */
-    protected function parse($instructionString, $sep = " ")
+    /**
+     * Summary of parse
+     *
+     * @param string $instructionString The instruction string to parse
+     * @param string $sep               The separator character for splitting
+     *                                 the instruction string
+     *
+     * @return StdClass
+     * @throws Exception
+     */
+    protected function parse(string $instructionString, string $sep = " "): StdClass
     {
         $args = $this->explode(trim($instructionString), $sep);
 
         if (!count($args)) {
-            throw new \Exception("Invalid Template instruction : no main argument provided in $instructionString");
+            throw new Exception(
+                "Invalid Template instruction : no main argument provided in " .
+                "$instructionString"
+            );
         }
 
-        $parser = new \StdClass();
+        $parser = new StdClass();
         $parser->path = array_shift($args);
         $parser->source = $this->getSource($parser->path);
 
@@ -1029,8 +1274,14 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
 
         foreach ($args as $arg) {
-            if (preg_match('#^(?<name>\w+)\s*(=(["\'])(?<value>(?:[^\3\\\\]|\\\\.)*)\3)$#', $arg, $pair)) {
-                $parser->params[$pair['name']] = isset($pair['value']) ? $pair['value'] : null;
+            if (
+                preg_match(
+                    '#^(?<name>\w+)\s*(=(["\'])(?<value>(?:[^\3\\\\]|\\\\.)*)\3)$#',
+                    $arg,
+                    $pair
+                )
+            ) {
+                $parser->params[$pair['name']] = $pair['value'] ?? null;
             } elseif ($arg[0] == "@") {
                 $parser->params["attr"] = substr($arg, 1);
             } elseif ($arg[0] == "$") {
@@ -1045,7 +1296,15 @@ class DOMTemplateProcessorController extends \DOMXPath
         return $parser;
     }
 
-    protected function getSource($data)
+    /**
+     * Summary of getSource
+     *
+     * @param  ?string  $data  The data to parse into a source
+     *
+     * @return array<array> Array of source data
+     * @throws Exception
+     */
+    protected function getSource(?string $data): array
     {
         $source = array();
         $steps = $this->tokenize($data);
@@ -1078,11 +1337,19 @@ class DOMTemplateProcessorController extends \DOMXPath
                     $source[] = array('func', $func['name'], $params);
                     break;
 
-                case preg_match('#^\[(?<name>(?<enc>["\'])?[^\2]*\2?)\]$#', $step, $offset):
+                case preg_match(
+                    '#^\[(?<name>(?<enc>["\'])?[^\2]*\2?)\]$#',
+                    $step,
+                    $offset
+                ):
                     $source[] = array('offset', $offset['name']);
                     break;
 
-                case preg_match('#^\/(?<name>[^(]+)\((?<params>.*)?\)$#', $step, $method):
+                case preg_match(
+                    '#^\/(?<name>[^(]+)\((?<params>.*)?\)$#',
+                    $step,
+                    $method
+                ):
                     $params = $this->explode($method['params'], ",");
                     $source[] = array('method', $method['name'], $params);
                     break;
@@ -1099,7 +1366,16 @@ class DOMTemplateProcessorController extends \DOMXPath
         return $source;
     }
 
-    protected function explode($str, $sep)
+    /**
+     * Summary of explode
+     *
+     * @param mixed $str The string to explode
+     * @param mixed $sep The separator
+     *
+     * @throws Exception If the string has an unexpected end
+     * @return string[] The resulting tokens
+     */
+    protected function explode($str, $sep): array
     {
         $l = strlen($str);
         $o = 0;
@@ -1171,14 +1447,28 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
 
         if ($sq || $dq || $br || $sbr || $esc) {
-            throw new \Exception("Invalid string: unexpected end of string at offset $i");
+            throw new Exception(
+                "Invalid string: unexpected end of string at offset $i"
+            );
         }
 
         return $tok;
     }
 
-    protected function tokenize($str)
+    /**
+     * Tokenize a string into steps
+     *
+     * @param ?string $str The string to tokenize
+     *
+     * @throws Exception If the string has an unexpected end
+     * @return string[] Array of tokens extracted from the string
+     */
+    protected function tokenize(?string $str): array
     {
+        if (empty($str)) {
+            return [];
+        }
+
         $l = strlen($str);
         $o = 0;
         $esc = false;
@@ -1187,7 +1477,6 @@ class DOMTemplateProcessorController extends \DOMXPath
         $br = 0;
         $sbr = false;
         $steps = array();
-        $step = false;
 
         // Function
         for ($i = 0; $i < $l; $i++) {
@@ -1210,7 +1499,9 @@ class DOMTemplateProcessorController extends \DOMXPath
 
                 // Add token enclosed by square brackets
                 if ($str[$i] == "]" && $sbr) {
-                    $steps[] = trim(substr($str, $o - 1, $i - $o + 2));
+                    $steps[] = trim(
+                        substr($str, $o - 1, $i - $o + 2)
+                    );
                     $o = $i + 1;
                     $sbr = false;
                     continue;
@@ -1260,7 +1551,9 @@ class DOMTemplateProcessorController extends \DOMXPath
         }
 
         if ($sq || $dq || $br || $sbr || $esc) {
-            throw new \Exception("Invalid string: unexpected end of string at offset $i");
+            throw new Exception(
+                "Invalid string: unexpected end of string at offset $i"
+            );
         }
 
         return $steps;
