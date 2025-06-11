@@ -1006,7 +1006,7 @@ class UserController
         $user['passwordRules'] = PasswordModel::getEnabledRules();
         $user['canModifyPassword'] = true;
         $paramCanUpdateInformations = ParameterModel::getById([
-                'id' => 'canUpdateProfile',
+                'id'     => 'canUpdateProfile',
                 'select' => ['param_value_int']
             ])['param_value_int'] === 1;
         $user['canModifyInformations'] = $paramCanUpdateInformations ||
@@ -1067,11 +1067,12 @@ class UserController
         $body = $request->getParsedBody();
 
         $paramCanUpdateInformations = ParameterModel::getById([
-                'id' => 'canUpdateProfile',
+                'id'     => 'canUpdateProfile',
                 'select' => ['param_value_int']
             ])['param_value_int'] === 1;
-        $adminUserPrivilege =
-            PrivilegeController::hasPrivilege(['userId' => $GLOBALS['id'], 'privilegeId' => 'admin_users']);
+        $adminUserPrivilege = PrivilegeController::hasPrivilege(
+            ['userId' => $GLOBALS['id'], 'privilegeId' => 'admin_users']
+        );
 
         if (!$paramCanUpdateInformations && !$adminUserPrivilege) {
             return $response->withStatus(403)->withJson([
@@ -2258,7 +2259,7 @@ class UserController
                     //Liste des res_id ayant un conflit pour le rôle copy
                     $conflitResIds = ListInstanceModel::get([
                         'select' => ['DISTINCT res_id'],
-                        'where' => [
+                        'where'  => [
                             "res_id IN (?)",
                             "item_id = ?",
                             "item_mode = 'cc'",
@@ -2286,7 +2287,7 @@ class UserController
                                 "item_mode = 'cc'",
                                 "process_date IS NULL"
                             ],
-                            'data' => [$conflitResIds, $data['newUser']['serialId']]
+                            'data'  => [$conflitResIds, $data['newUser']['serialId']]
                         ]);
                     }
 

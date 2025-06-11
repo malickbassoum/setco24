@@ -29,6 +29,9 @@ class UserControllerTest extends CourrierTestCase
     private static bool $canUpdateProfileInformations = false;
     private static bool $hasAdminUsersPrivilege = false;
 
+    /**
+     * @throws Exception
+     */
     public static function setUpBeforeClass(): void
     {
         self::$canUpdateProfileInformations = ParameterModel::getById([
@@ -292,7 +295,6 @@ class UserControllerTest extends CourrierTestCase
         $this->assertSame($infosProfile['mail'], 'mail@updated.com');
         $this->assertSame($infosProfile['phone'], '0600000000');
         $this->assertSame($infosProfile['initials'], 'BB');
-
     }
 
     /**
