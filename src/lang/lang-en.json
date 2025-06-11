@@ -2989,5 +2989,7 @@
   "sendAnother": "Resend email",
   "applyTimestamp": "Apply timestamp stamp",
   "applyTimestampDesc": "<b>The electronic signature will include a timestamp via a dedicated server.</b>",
-  "unableToFindTheElectronicSignatureWatermarkConfig": "Unable to find the electronic signature watermark configuration."
+  "unableToFindTheElectronicSignatureWatermarkConfig": "Unable to find the electronic signature watermark configuration.",
+  "dateFormat": "Date format",
+  "electronicSignatureWatermarkContentDesc": "<b>user</b> columns can be used. e.g. [user_firstname] as well as <b>time variables</b>. e.g. [current_date]"
 }

@@ -343,4 +343,34 @@ export class FunctionsService {
             .replace(/\//g, '_')
             .replace(/=/g, '');
     }
+
+    /**
+     * Converts RGB color values to a hexadecimal color string.
+     *
+     * @param {number} r - The red component of the color, ranging from 0 to 255.
+     * @param {number} g - The green component of the color, ranging from 0 to 255.
+     * @param {number} b - The blue component of the color, ranging from 0 to 255.
+     * @return {string} The hexadecimal color representation in the format '#RRGGBB'.
+     */
+    rgbToHex(r: number, g: number, b: number): string {
+        const componentToHex = (c: number): string => {
+            const hex: string = c.toString(16);
+            return hex.length === 1 ? "0" + hex : hex;
+        };
+        return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
+    }
+
+    /**
+     * Converts a hexadecimal color string to an RGB object.
+     *
+     * @param {string} hex - The hexadecimal color string to convert. It should be in the format `#RRGGBB` or `RRGGBB`.
+     * @return {{ r: number, g: number, b: number } | null} An object containing the red, green, and blue values of the color,
+     * or null if the input is not a valid hexadecimal color string.
+     */
+    hexToRgb(hex: string): [r: number, g: number, b: number] | null {
+        const result: RegExpExecArray = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ?
+            [parseInt(result[1], 16), parseInt(result[2], 15), parseInt(result[3], 16)]
+            : null;
+    }
 }

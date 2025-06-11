@@ -14,6 +14,7 @@ import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
 import { Router } from '@angular/router';
+import { filter } from "rxjs/operators";
 
 @Injectable({
     providedIn: 'root'
@@ -516,6 +517,21 @@ export class SignatureBookService {
                 catchError((err: any) => {
                     this.notifications.handleSoftErrors(err);
                     resolve(this.timestampConfig);
+                    return of(false);
+                })
+            ).subscribe();
+        })
+    }
+
+    getMaarchParapheurApiInfo(): Promise<{ version: string, time: string }> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/signatureBook/version').pipe(
+                filter((res: any) => res),
+                tap((res: any) => {
+                    resolve(res);
+                }),
+                catchError(() => {
+                    resolve(null);
                     return of(false);
                 })
             ).subscribe();

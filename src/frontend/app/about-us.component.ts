@@ -10,6 +10,7 @@ import { PluginManagerService } from "@service/plugin-manager.service";
 import { catchError, of, tap } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { filter } from "rxjs/operators";
+import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 
 @Component({
     templateUrl: 'about-us.component.html',
@@ -35,6 +36,7 @@ export class AboutUsComponent implements OnInit {
         public dialogRef: MatDialogRef<AboutUsComponent>,
         private translateService: TranslateService,
         private datePipe: DatePipe,
+        private signatureBookService: SignatureBookService,
         iconReg: MatIconRegistry,
         sanitizer: DomSanitizer,
     ) {
@@ -50,20 +52,15 @@ export class AboutUsComponent implements OnInit {
         this.loading = false;
     }
 
-    getMaarchParapheurApiInfo(): void {
-        this.http.get('../rest/signatureBook/version').pipe(
-            filter((res: any) => res),
-            tap((res: any) => {
-                this.plugins.push({
-                    name: 'maarch-parapheur-api',
-                    version: res.version ? res.version : this.translateService.instant('lang.undefined'),
-                    build: res.time ? `(BUILD ${this.datePipe.transform(res.time, 'dd-MM-yyyy HH:mm')})` : ''
-                })
-            }),
-            catchError(() => {
-                return of(false);
+    async getMaarchParapheurApiInfo(): Promise<void> {
+        const res: { version: string, time: string } = await this.signatureBookService.getMaarchParapheurApiInfo();
+        if (res !== null) {
+            this.plugins.push({
+                name: 'maarch-parapheur-api',
+                version: res.version ? res.version : this.translateService.instant('lang.undefined'),
+                build: res.time ? `(BUILD ${this.datePipe.transform(res.time, 'dd-MM-yyyy HH:mm')})` : ''
             })
-        ).subscribe();
+        }
     }
 
     async getPluginsInfo(): Promise<void> {
