@@ -18,11 +18,12 @@ use Exception;
 use Group\models\PrivilegeModel;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Parameter\models\ParameterModel;
+use SrcCore\http\Response;
+use User\controllers\UserController;
 use User\models\UserModel;
 
 class UserControllerTest extends CourrierTestCase
 {
-    private int $connectedUser;
     private static string $groupId;
 
     private static bool $canUpdateProfileInformations = false;
@@ -55,8 +56,7 @@ class UserControllerTest extends CourrierTestCase
     protected function setUp(): void
     {
         $this->connectAsUser('bbain');
-        $this->connectedUser = $GLOBALS['id'];
-        self::$groupId = UserModel::getGroupsById(['id' => $this->connectedUser])[0]['group_id'];
+        self::$groupId = UserModel::getGroupsById(['id' => $GLOBALS['id']])[0]['group_id'];
 
         self::$hasAdminUsersPrivilege = PrivilegeModel::groupHasPrivilege([
             'groupId'     => self::$groupId,
@@ -117,5 +117,78 @@ class UserControllerTest extends CourrierTestCase
             'id'              => 'canUpdateProfile',
             'param_value_int' => $canUpdateProfile ? 1 : 0
         ]);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetInfosProfileUpdatableIfParameterIsTrueAndPrivilegeIsFalse(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(true);
+        $this->removeAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        $request = $this->createRequest('GET');
+        $response = $userController->getProfile($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['canModifyInformations']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetInfosProfileUpdatableIfParameterIsTrueAndPrivilegeIsTrue(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(true);
+        $this->addAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        $request = $this->createRequest('GET');
+        $response = $userController->getProfile($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['canModifyInformations']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetInfosProfileUpdatableIfParameterIsFalseAndPrivilegeIsTrue(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(false);
+        $this->addAdminUsersPrivilege();
+
+        $userController = new UserController();
+        $request = $this->createRequest('GET');
+        $response = $userController->getProfile($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($responseBody['canModifyInformations']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testGetInfosProfileNotUpdatableIfParameterIsFalseAndPrivilegeIsFalse(): void {
+        $this->setCanUpdateProfileInformationsParameter(false);
+        $this->removeAdminUsersPrivilege();
+
+        $userController = new UserController();
+        $request = $this->createRequest('GET');
+        $response = $userController->getProfile($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($responseBody['canModifyInformations']);
     }
 }
