@@ -1005,6 +1005,13 @@ class UserController
         $user['regroupedBaskets'] = BasketModel::getRegroupedBasketsByUserId(['userId' => $user['user_id']]);
         $user['passwordRules'] = PasswordModel::getEnabledRules();
         $user['canModifyPassword'] = true;
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id'     => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $user['canModifyInformations'] = $paramCanUpdateInformations ||
+            PrivilegeController::hasPrivilege(['userId' => $user['id'], 'privilegeId' => 'admin_users']);
+
         $user['privileges'] = PrivilegeController::getPrivilegesByUser(['userId' => $user['id']]);
         $user['lockAdvancedPrivileges'] = PrivilegeController::isAdvancedPrivilegesLocked();
         $userFollowed = UserFollowedResourceModel::get(
@@ -1058,6 +1065,20 @@ class UserController
     public function updateProfile(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id'     => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $adminUserPrivilege = PrivilegeController::hasPrivilege(
+            ['userId' => $GLOBALS['id'], 'privilegeId' => 'admin_users']
+        );
+
+        if (!$paramCanUpdateInformations && !$adminUserPrivilege) {
+            return $response->withStatus(403)->withJson([
+                'errors' => 'Profile information modification is forbidden'
+            ]);
+        }
 
         if (!Validator::stringType()->notEmpty()->validate($body['firstname'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body firstname is empty or not a string']);
@@ -2238,7 +2259,7 @@ class UserController
                     //Liste des res_id ayant un conflit pour le rôle copy
                     $conflitResIds = ListInstanceModel::get([
                         'select' => ['DISTINCT res_id'],
-                        'where' => [
+                        'where'  => [
                             "res_id IN (?)",
                             "item_id = ?",
                             "item_mode = 'cc'",
@@ -2266,7 +2287,7 @@ class UserController
                                 "item_mode = 'cc'",
                                 "process_date IS NULL"
                             ],
-                            'data' => [$conflitResIds, $data['newUser']['serialId']]
+                            'data'  => [$conflitResIds, $data['newUser']['serialId']]
                         ]);
                     }
 
