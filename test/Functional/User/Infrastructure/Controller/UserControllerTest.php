@@ -25,7 +25,7 @@ use User\models\UserModel;
 class UserControllerTest extends CourrierTestCase
 {
     private static string $groupId;
-
+    private static array $backupProfile = [];
     private static bool $canUpdateProfileInformations = false;
     private static bool $hasAdminUsersPrivilege = false;
 
@@ -62,6 +62,8 @@ class UserControllerTest extends CourrierTestCase
             'groupId'     => self::$groupId,
             'privilegeId' => 'admin_users',
         ]);
+
+        self::$backupProfile = $this->getProfileInformations();
     }
 
     /**
@@ -80,6 +82,8 @@ class UserControllerTest extends CourrierTestCase
         } elseif (!$currentPrivilege && self::$hasAdminUsersPrivilege) {
             $this->addAdminUsersPrivilege();
         }
+
+        $this->resetProfileInformations();
     }
 
     /**
@@ -116,6 +120,40 @@ class UserControllerTest extends CourrierTestCase
         ParameterModel::update([
             'id'              => 'canUpdateProfile',
             'param_value_int' => $canUpdateProfile ? 1 : 0
+        ]);
+    }
+
+    /**
+     * @return array
+     * @throws Exception
+     */
+    private function getProfileInformations(): array
+    {
+        return UserModel::getById([
+            'select' => ['firstname', 'lastname', 'mail', 'phone', 'initials'],
+            'id'     => $GLOBALS['id']
+        ]);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function resetProfileInformations(): void
+    {
+        $set = [
+            'firstname' => self::$backupProfile['firstname'],
+            'lastname'  => self::$backupProfile['lastname'],
+            'mail'      => self::$backupProfile['mail'],
+            'phone'     => self::$backupProfile['phone'],
+            'initials'  => self::$backupProfile['initials']
+        ];
+
+
+        UserModel::update([
+            'set'   => $set,
+            'where' => ['id = ?'],
+            'data'  => [$GLOBALS['id']]
         ]);
     }
 
@@ -179,7 +217,8 @@ class UserControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testGetInfosProfileNotUpdatableIfParameterIsFalseAndPrivilegeIsFalse(): void {
+    public function testGetInfosProfileNotUpdatableIfParameterIsFalseAndPrivilegeIsFalse(): void
+    {
         $this->setCanUpdateProfileInformationsParameter(false);
         $this->removeAdminUsersPrivilege();
 
@@ -190,5 +229,133 @@ class UserControllerTest extends CourrierTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertFalse($responseBody['canModifyInformations']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanUpdateProfileIfParameterIsTrueAndPrivilegeIsTrue(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(true);
+        $this->addAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        //  UPDATE
+        $args = [
+            'firstname' => 'Barbara',
+            'lastname'  => 'BAINUPDATED',
+            'mail'      => 'mail@updated.com',
+            'phone'     => '0600000000',
+            'initials'  => 'BB'
+        ];
+        $fullRequest = $this->createRequestWithBody('PUT', $args);
+
+        $response = $userController->updateProfile($fullRequest, new Response());
+        $this->assertSame(204, $response->getStatusCode());
+
+        $infosProfile = $this->getProfileInformations();
+        $this->assertSame($infosProfile['firstname'], 'Barbara');
+        $this->assertSame($infosProfile['lastname'], 'BAINUPDATED');
+        $this->assertSame($infosProfile['mail'], 'mail@updated.com');
+        $this->assertSame($infosProfile['phone'], '0600000000');
+        $this->assertSame($infosProfile['initials'], 'BB');
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanUpdateProfileIfParameterIsTrueAndPrivilegeIsFalse(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(true);
+        $this->removeAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        $args = [
+            'firstname' => 'Barbara',
+            'lastname'  => 'BAINUPDATED',
+            'mail'      => 'mail@updated.com',
+            'phone'     => '0600000000',
+            'initials'  => 'BB'
+        ];
+        $fullRequest = $this->createRequestWithBody('PUT', $args);
+
+        $response = $userController->updateProfile($fullRequest, new Response());
+        $this->assertSame(204, $response->getStatusCode());
+
+        $infosProfile = $this->getProfileInformations();
+        $this->assertSame($infosProfile['firstname'], 'Barbara');
+        $this->assertSame($infosProfile['lastname'], 'BAINUPDATED');
+        $this->assertSame($infosProfile['mail'], 'mail@updated.com');
+        $this->assertSame($infosProfile['phone'], '0600000000');
+        $this->assertSame($infosProfile['initials'], 'BB');
+
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanUpdateProfileIfParameterIsFalseAndPrivilegeIsTrue(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(false);
+        $this->addAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        $args = [
+            'firstname' => 'Barbara',
+            'lastname'  => 'BAINUPDATED',
+            'mail'      => 'mail@updated.com',
+            'phone'     => '0600000000',
+            'initials'  => 'BB'
+        ];
+        $fullRequest = $this->createRequestWithBody('PUT', $args);
+
+        $response = $userController->updateProfile($fullRequest, new Response());
+        $this->assertSame(204, $response->getStatusCode());
+
+        $infosProfile = $this->getProfileInformations();
+        $this->assertSame($infosProfile['firstname'], 'Barbara');
+        $this->assertSame($infosProfile['lastname'], 'BAINUPDATED');
+        $this->assertSame($infosProfile['mail'], 'mail@updated.com');
+        $this->assertSame($infosProfile['phone'], '0600000000');
+        $this->assertSame($infosProfile['initials'], 'BB');
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateProfileIfParameterIsFalseAndPrivilegeIsFalse(): void
+    {
+        $this->setCanUpdateProfileInformationsParameter(false);
+        $this->removeAdminUsersPrivilege();
+
+        $userController = new UserController();
+
+        $args = [
+            'firstname' => 'Barbara',
+            'lastname'  => 'BAINUPDATED',
+            'mail'      => 'mail@updated.com',
+            'phone'     => '0600000000',
+            'initials'  => 'BB'
+        ];
+        $fullRequest = $this->createRequestWithBody('PUT', $args);
+
+        $response = $userController->updateProfile($fullRequest, new Response());
+        $this->assertSame(403, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Profile information modification is forbidden', $responseBody['errors']);
+
+        $infosProfile = $this->getProfileInformations();
+        $this->assertSame($infosProfile['firstname'], self::$backupProfile['firstname']);
+        $this->assertSame($infosProfile['lastname'], self::$backupProfile['lastname']);
+        $this->assertSame($infosProfile['mail'], self::$backupProfile['mail']);
+        $this->assertSame($infosProfile['phone'], self::$backupProfile['phone']);
+        $this->assertSame($infosProfile['initials'], self::$backupProfile['initials']);
     }
 }
