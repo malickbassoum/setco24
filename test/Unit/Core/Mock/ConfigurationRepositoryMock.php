@@ -23,6 +23,8 @@ class ConfigurationRepositoryMock implements ConfigurationRepositoryInterface
 {
     public bool $doesExist = true;
     public array $configurationValue = [];
+    public bool $isCreated = false;
+    public bool $isUpdated = false;
 
     public function getByPrivilege(PrivilegeInterface $privilege): ?ConfigurationInterface
     {
@@ -34,5 +36,15 @@ class ConfigurationRepositoryMock implements ConfigurationRepositoryInterface
             ->setId(1)
             ->setPrivilege($privilege->getName())
             ->setValue($this->configurationValue);
+    }
+
+    public function createByPrivilege(PrivilegeInterface $privilege, array $value): void
+    {
+        $this->isCreated = true;
+    }
+
+    public function updateByPrivilege(PrivilegeInterface $privilege, array $value): void
+    {
+        $this->isUpdated = true;
     }
 }

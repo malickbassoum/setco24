@@ -156,8 +156,8 @@ $app->put('/configurations/{privilege}', \Configuration\controllers\Configuratio
 
 $app->get('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':getM2MConfiguration');
 $app->put('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':updateM2MConfiguration');
-$app->get('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':getWatermarkConfiguration');
-$app->put('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':updateWatermarkConfiguration');
+$app->get('/watermark/configuration', \MaarchCourrier\Watermark\Infrastructure\WatermarkController::class . ':getWatermarkConfiguration');
+$app->put('/watermark/configuration', \MaarchCourrier\Watermark\Infrastructure\WatermarkController::class . ':updateWatermarkConfiguration');
 $app->get('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':getSedaExportConfiguration');
 $app->put('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':updateSedaExportConfiguration');
 

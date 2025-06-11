@@ -1,0 +1,95 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Create Or Update Watermark Configuration
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Watermark\Application;
+
+use MaarchCourrier\Authorization\Domain\Privilege\AdminParameterPrivilege;
+use MaarchCourrier\Authorization\Domain\Privilege\AdminWatermarkParametersPrivilege;
+use MaarchCourrier\Authorization\Domain\Problem\ServiceForbiddenProblem;
+use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
+use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
+use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
+use MaarchCourrier\Core\Domain\Problem\InvalidRgbColorArrayProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterIsEmptyOrNotATypeProblem;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+
+class CreateOrUpdateWatermarkConfiguration
+{
+    public function __construct(
+        private readonly PrivilegeCheckerInterface $privilegeChecker,
+        private readonly CurrentUserInterface $currentUser,
+        private readonly ConfigurationRepositoryInterface $configurationRepository
+    ) {
+    }
+
+    /**
+     * @param array $body
+     * @return array
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     */
+    private function fieldControl(array $body): array
+    {
+        if(empty($body)) {
+            throw new ParameterCanNotBeEmptyProblem('body');
+        } elseif (empty($body['text'] ?? null) || !is_string($body['text'])) {
+            throw new ParameterIsEmptyOrNotATypeProblem('text', 'string');
+        } elseif (empty($body['font'] ?? null) || !is_string($body['font'])) {
+            throw new ParameterIsEmptyOrNotATypeProblem('font', 'string');
+        } elseif (empty($body['color'] ?? null) || !is_array($body['color']) || count($body['color']) != 3) {
+            throw new InvalidRgbColorArrayProblem();
+        }
+
+        foreach (['posX', 'posY', 'angle', 'opacity', 'size'] as $field) {
+            if (!isset($body[$field]) || !is_numeric($body[$field])) {
+                throw new InvalidNumericProblem($field);
+            }
+        }
+
+        $body['enabled'] = $body['enabled'] ?? false;
+
+        $allowedFields = ['enabled', 'posX', 'posY', 'angle', 'opacity', 'size', 'text', 'font', 'color'];
+        return array_intersect_key($body, array_flip($allowedFields));
+    }
+
+    /**
+     * @param array $body
+     * @return void
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ServiceForbiddenProblem
+     */
+    public function execute(array $body): void
+    {
+        if (
+            !$this->privilegeChecker->hasPrivilege($this->currentUser->getCurrentUser(), new AdminParameterPrivilege())
+        ) {
+            throw new ServiceForbiddenProblem();
+        }
+
+        $body = $this->fieldControl($body);
+
+        $configuration = $this->configurationRepository->getByPrivilege(new AdminWatermarkParametersPrivilege());
+        if (empty($configuration)) {
+            $this->configurationRepository->createByPrivilege(new AdminWatermarkParametersPrivilege(), $body);
+        } else {
+            $this->configurationRepository->updateByPrivilege(new AdminWatermarkParametersPrivilege(), $body);
+        }
+    }
+}
