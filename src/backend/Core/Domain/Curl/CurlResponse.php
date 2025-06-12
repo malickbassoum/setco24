@@ -15,10 +15,11 @@
 namespace MaarchCourrier\Core\Domain\Curl;
 
 use JsonSerializable;
+use SimpleXMLElement;
 
 class CurlResponse implements JsonSerializable
 {
-    public function __construct(private int $httpCode, private array $contentReturn)
+    public function __construct(private int $httpCode, private string|array|SimpleXMLElement $contentReturn)
     {
     }
 
@@ -32,12 +33,12 @@ class CurlResponse implements JsonSerializable
         $this->httpCode = $httpCode;
     }
 
-    public function getContentReturn(): array
+    public function getContentReturn(): string|array|SimpleXMLElement
     {
         return $this->contentReturn;
     }
 
-    public function setContentReturn(array $contentReturn): void
+    public function setContentReturn(string|array|SimpleXMLElement $contentReturn): void
     {
         $this->contentReturn = $contentReturn;
     }

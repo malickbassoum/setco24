@@ -648,3 +648,4 @@ const _SERVICE_FORBIDDEN = "Service Forbidden";
 const _NOT_EMPTY_OR_NOT_A_TYPE = "not empty or not a type";
 const _INVALID_RGB_COLOR_ARRAY = "Invalid RGB color array";
 const _INVALID_NUMERIC_VALUE = "Invalid numeric value";
+const _CURL_REQUEST_FAILED = "The curl request failed";

@@ -19,7 +19,7 @@ use Firebase\JWT\JWT;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\CurlRequestErrorProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookCurlRequestErrorProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
@@ -161,7 +161,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string $urlRetrieveDoc
      * @return array
-     * @throws CurlRequestErrorProblem
+     * @throws SignatureBookCurlRequestErrorProblem
      */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array
     {
@@ -175,7 +175,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         $curlService = new CurlService();
         $curlRequest = $curlService->call($curlRequest);
         if ($curlRequest->getCurlResponse()->getHttpCode() >= 300) {
-            throw new CurlRequestErrorProblem(
+            throw new SignatureBookCurlRequestErrorProblem(
                 $curlRequest->getCurlResponse()->getHttpCode(),
                 $curlRequest->getCurlResponse()->getContentReturn()
             );

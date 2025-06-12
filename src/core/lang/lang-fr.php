@@ -667,3 +667,4 @@ const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Impossible de
 const _SERVICE_FORBIDDEN = "Accès interdit au service";
 const _NOT_EMPTY_OR_NOT_A_TYPE = "pas vide ou pas du type";
 const _INVALID_RGB_COLOR_ARRAY = "Tableau de couleurs RGB invalide";
+const _CURL_REQUEST_FAILED = "La requête curl a échoué";

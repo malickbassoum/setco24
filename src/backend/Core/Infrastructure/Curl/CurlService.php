@@ -23,20 +23,25 @@ class CurlService implements CurlServiceInterface
 {
     public function call(CurlRequest $curlRequest): CurlRequest
     {
-        $response = CurlModel::exec([
+        $bearerAuth = empty($curlRequest->getAuthBearer()) ? null : ['token' => $curlRequest->getAuthBearer()];
+
+        $params = [
             'url'        => $curlRequest->getUrl(),
             'method'     => $curlRequest->getMethod(),
-            'bearerAuth' => ['token' => $curlRequest->getAuthBearer()],
-            'header'     => [
-                'content-type: application/json',
-                'Accept: application/json'
-            ],
+            'headers'    => $curlRequest->getHeaders(),
+            'basicAuth'  => $curlRequest->getBasicAuth(),
+            'bearerAuth' => $bearerAuth,
             'body'       => http_build_query($curlRequest->getBody())
-        ]);
+        ];
 
-        $responseContent = $response['response'];
-        if (empty($response['response']) && !empty($response['errors'])) {
+        $response = CurlModel::exec($params);
+
+        if (!empty($response['response'])) {
+            $responseContent = $response['response'];
+        } elseif (!empty($response['errors'])) {
             $responseContent = ['errors' => $response['errors']];
+        } else {
+            $responseContent = $response['raw'];
         }
 
         $curlResponse = new CurlResponse($response['code'], $responseContent);
