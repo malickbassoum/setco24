@@ -414,17 +414,19 @@ export class OtherParametersComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get('../rest/watermark/configuration').pipe(
                 tap((data: any) => {
-                    if (!this.functions.empty(data.configuration.documents)) {
+                    const documentsWatermark = data.configuration.electronicSignature;
+
+                    if (!this.functions.empty(documentsWatermark.documents)) {
                         this.documentWatermark = {
-                            enabled: new UntypedFormControl(data.configuration.enabled),
-                            text: new UntypedFormControl(data.configuration.text),
-                            posX: new UntypedFormControl(data.configuration.posX),
-                            posY: new UntypedFormControl(data.configuration.posY),
-                            angle: new UntypedFormControl(data.configuration.angle),
-                            opacity: new UntypedFormControl(data.configuration.opacity),
-                            font: new UntypedFormControl(data.configuration.font),
-                            size: new UntypedFormControl(data.configuration.size),
-                            color: new UntypedFormControl(data.configuration.color),
+                            enabled: new UntypedFormControl(documentsWatermark.enabled),
+                            text: new UntypedFormControl(documentsWatermark.text),
+                            posX: new UntypedFormControl(documentsWatermark.posX),
+                            posY: new UntypedFormControl(documentsWatermark.posY),
+                            angle: new UntypedFormControl(documentsWatermark.angle),
+                            opacity: new UntypedFormControl(documentsWatermark.opacity),
+                            font: new UntypedFormControl(documentsWatermark.font),
+                            size: new UntypedFormControl(documentsWatermark.size),
+                            color: new UntypedFormControl(documentsWatermark.color),
                         };
                     }
                     this.documentWatermark['color'].setValue(this.functions.rgbToHex(this.documentWatermark.color.value[0], this.documentWatermark.color.value[1], this.documentWatermark.color.value[2]));
