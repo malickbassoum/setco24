@@ -57,141 +57,111 @@
                 {{'lang.documentsWatermark' | translate}}
             </mat-panel-title>
         </mat-expansion-panel-header>
+        <!-- Reusable watermark component -->
+        <ng-template #watermarkForm
+                     let-watermark="watermark"
+                     let-showDateFormat="showDateFormat"
+                     let-contentHint="contentHint">
+            <mat-slide-toggle
+                    style="height:40px;"
+                    color="primary"
+                    [formControl]="watermark.enabled">
+                {{(watermark.enabled.value ? 'lang.enabled' : 'lang.disabled') | translate}}
+            </mat-slide-toggle>
+
+            <mat-form-field appearance="outline">
+                <mat-label>{{'lang.content' | translate}}</mat-label>
+                <input
+                        matInput
+                        type="text"
+                        [formControl]="watermark.text">
+                <mat-hint
+                        align="end"
+                        [innerHTML]="contentHint | translate">
+                </mat-hint>
+            </mat-form-field>
+            <div *ngIf="showDateFormat" style="padding-top: 1.25em; width: 100%;">
+                <app-plugin-select-search
+                        [id]="'dateFormat'"
+                        [label]="'lang.dateFormat' | translate"
+                        [class]="''"
+                        [placeholderLabel]="'lang.chooseTimeFormat' | translate"
+                        [formControlSelect]="electronicSignatureWatermark.dateFormat"
+                        [datas]="dateFormats"
+                        [showLabel]="true"
+                        style="width:100%;">
+                </app-plugin-select-search>
+            </div>
+            <div class="formType" style="margin-top: 20px;">
+                <div class="formType-title">
+                    {{'lang.style' | translate}}
+                </div>
+                <div class="watermark-style">
+                    <app-plugin-select-search
+                            [id]="'font'"
+                            [label]="'lang.font' | translate" [class]="''"
+                            [placeholderLabel]="'lang.chooseValue' | translate"
+                            [formControlSelect]="documentWatermark.font"
+                            [datas]="fonts" [showLabel]="true" style="width:100%;">
+                    </app-plugin-select-search>
+
+                    <mat-form-field>
+                        <mat-label>{{'lang.size' | translate}}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.size">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>{{'lang.color' | translate}}</mat-label>
+                        <input matInput type="color" [title]="'lang.chooseColor' | translate" [formControl]="watermark.color">
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="formType" style="margin-top: 20px;">
+                <div class="formType-title">
+                    {{'lang.position' | translate}}
+                </div>
+                <div class="watermark-position">
+                    <mat-form-field>
+                        <mat-label>{{'lang.xAxe' | translate}}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.posX">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{'lang.yAxe' | translate}}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.posY">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{'lang.angle' | translate}}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.angle">
+                        <span matSuffix class="input-suffix">deg</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{'lang.opacity' | translate}}</mat-label>
+                        <input matInput type="number" step="0.1" min="0" lang="en" [formControl]="watermark.opacity">
+                    </mat-form-field>
+                </div>
+            </div>
+        </ng-template>
+
+        <!-- Template usage -->
         <mat-tab-group>
             <mat-tab [label]="'lang.mainDocument' | translate">
-                <mat-slide-toggle style="height:40px;" color="primary" [formControl]="documentWatermark.enabled">
-                    {{(documentWatermark.enabled.value ? 'lang.enabled' : 'lang.disabled') | translate}}
-                </mat-slide-toggle>
-                <mat-form-field appearance="outline">
-                    <mat-label>{{'lang.content' | translate}}</mat-label>
-                    <input matInput type="text" [formControl]="documentWatermark.text">
-                    <mat-hint align="end" [innerHTML]="'lang.watermarkContentDesc' | translate"></mat-hint>
-                </mat-form-field>
-                <div class="formType" style="margin-top: 20px;">
-                    <div class="formType-title">
-                        {{'lang.style' | translate}}
-                    </div>
-                    <div
-                        class="watermark-style">
-                        <app-plugin-select-search [id]="'font'" [label]="'lang.font' | translate" [class]="''"
-                            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="documentWatermark.font"
-                            [datas]="fonts" [showLabel]="true" style="width:100%;">
-                        </app-plugin-select-search>
-                        <mat-form-field>
-                            <mat-label>{{'lang.size' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="documentWatermark.size">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.color' | translate}}</mat-label>
-                            <input matInput
-                                   type="color"
-                                   [title]="'lang.chooseColor' | translate"
-                                   [formControl]="documentWatermark.color"
-                            >
-
-                        </mat-form-field>
-                    </div>
-                </div>
-                <div class="formType" style="margin-top: 20px;">
-                    <div class="formType-title">
-                        {{'lang.position' | translate}}
-                    </div>
-                    <div class="watermark-position">
-                        <mat-form-field>
-                            <mat-label>{{'lang.xAxe' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="documentWatermark.posX">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.yAxe' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="documentWatermark.posY">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.angle' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="documentWatermark.angle">
-                            <span matSuffix class="input-suffix">deg</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.opacity' | translate}}</mat-label>
-                            <input matInput type="number" step="0.1" min="0" lang="en" [formControl]="documentWatermark.opacity">
-                        </mat-form-field>
-                    </div>
-                </div>
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: documentWatermark,
+                    showDateFormat: false,
+                    contentHint: 'lang.watermarkContentDesc'
+                    }">
+                </ng-container>
             </mat-tab>
             <mat-tab [label]="'lang.electronicSignature' | translate" [disabled]="!canConfigureElectronicSignatureWatermark()">
-                <mat-slide-toggle style="height:40px;" color="primary" [formControl]="electronicSignatureWatermark.enabled">
-                    {{(electronicSignatureWatermark.enabled.value ? 'lang.enabled' : 'lang.disabled') | translate}}
-                </mat-slide-toggle>
-                <mat-form-field appearance="outline">
-                    <mat-label>{{'lang.content' | translate}}</mat-label>
-                    <input matInput type="text" [formControl]="electronicSignatureWatermark.text">
-                    <mat-hint align="end" [innerHTML]="'lang.electronicSignatureWatermarkContentDesc' | translate"></mat-hint>
-                </mat-form-field>
-                <div style="padding-top: 1.25em;width: 100%;">
-                    <app-plugin-select-search
-                            [id]="'dateFormat'"
-                            [label]="'lang.dateFormat' | translate"
-                            [class]="''"
-                            [placeholderLabel]="'lang.chooseTimeFormat' | translate"
-                            [formControlSelect]="electronicSignatureWatermark.dateFormat"
-                            [datas]="dateFormats"
-                            [showLabel]="true"
-                            style="width:100%;">
-                    </app-plugin-select-search>
-                </div>
-                <div class="formType" style="margin-top: 20px;">
-                    <div class="formType-title">
-                        {{'lang.style' | translate}}
-                    </div>
-                    <div class="watermark-style">
-                        <app-plugin-select-search [id]="'font'" [label]="'lang.font' | translate" [class]="''"
-                                                  [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="electronicSignatureWatermark.font"
-                                                  [datas]="fonts" [showLabel]="true" style="width:100%;">
-                        </app-plugin-select-search>
-                        <mat-form-field>
-                            <mat-label>{{'lang.size' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="electronicSignatureWatermark.size">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.color' | translate}}</mat-label>
-                            <input matInput
-                                   type="color"
-                                   [title]="'lang.chooseColor' | translate"
-                                   [formControl]="electronicSignatureWatermark.color"
-                            >
-
-                        </mat-form-field>
-                    </div>
-                </div>
-                <div class="formType" style="margin-top: 20px;">
-                    <div class="formType-title">
-                        {{'lang.position' | translate}}
-                    </div>
-                    <div class="watermark-position">
-                        <mat-form-field>
-                            <mat-label>{{'lang.xAxe' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="electronicSignatureWatermark.posX">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.yAxe' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="electronicSignatureWatermark.posY">
-                            <span matSuffix class="input-suffix">px</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.angle' | translate}}</mat-label>
-                            <input matInput type="number" [formControl]="electronicSignatureWatermark.angle">
-                            <span matSuffix class="input-suffix">deg</span>
-                        </mat-form-field>
-                        <mat-form-field>
-                            <mat-label>{{'lang.opacity' | translate}}</mat-label>
-                            <input matInput type="number" step="0.1" min="0" lang="en" [formControl]="electronicSignatureWatermark.opacity">
-                        </mat-form-field>
-                    </div>
-                </div>
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: electronicSignatureWatermark,
+                    showDateFormat: true,
+                    contentHint: 'lang.electronicSignatureWatermarkContentDesc'
+                    }">
+                </ng-container>
             </mat-tab>
         </mat-tab-group>
     </mat-expansion-panel>

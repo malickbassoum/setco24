@@ -35,6 +35,7 @@ import {
 } from "@appRoot/profile/other-plugin/configuration/addin-outlook-configuration-modal.component";
 import { AuthService } from "@service/auth.service";
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { WatermarkConfig, WatermarkInterface } from "@models/watermark.model";
 
 @Component({
     selector: 'app-other-parameters',
@@ -79,30 +80,30 @@ export class OtherParametersComponent implements OnInit {
         version: new UntypedFormControl('Exchange2016')
     };
 
-    documentWatermark = {
-        enabled: new UntypedFormControl(true),
-        text: new UntypedFormControl('Copie conforme de [alt_identifier] le [date_now] [hour_now]'),
-        posX: new UntypedFormControl(30),
-        posY: new UntypedFormControl(35),
-        angle: new UntypedFormControl(0),
-        opacity: new UntypedFormControl(0.5),
-        font: new UntypedFormControl('helvetica'),
-        size: new UntypedFormControl(10),
-        color: new UntypedFormControl([20, 192, 30]),
-    };
+    documentWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Copie conforme de [alt_identifier] le [date_now] [hour_now]',
+        posX: 30,
+        posY: 35,
+        angle: 0,
+        opacity: 0.5,
+        font: 'helvetica',
+        size: 10,
+        color: [20, 192, 30]
+    });
 
-    electronicSignatureWatermark: WatermarkInterface = {
-        enabled: new UntypedFormControl(true),
-        text: new UntypedFormControl('Signé électroniquement par délégation par [user_firstname] [user_lastname] le [current_date]'),
-        posX: new UntypedFormControl(70),
-        posY: new UntypedFormControl(8),
-        angle: new UntypedFormControl(0),
-        opacity: new UntypedFormControl(0.8),
-        font: new UntypedFormControl('helvetica'),
-        size: new UntypedFormControl(10),
-        color: new UntypedFormControl('#c11010'),
-        dateFormat: new UntypedFormControl('DD/MM/YYYY HH:mm:ss')
-    };
+    electronicSignatureWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Signé électroniquement par délégation par [user_firstname] [user_lastname] le [current_date]',
+        posX: 70,
+        posY: 8,
+        angle: 0,
+        opacity: 0.8,
+        font: 'helvetica',
+        size: 10,
+        color: '#c11010',
+        dateFormat: 'DD/MM/YYYY HH:mm:ss'
+    });
 
     saeConfig = {
         maarchRM: {
@@ -946,18 +947,30 @@ export class OtherParametersComponent implements OnInit {
     canConfigureElectronicSignatureWatermark(): boolean {
         return this.signatureBookService.config.isNewInternalParaph && !this.functions.empty(this.mpAPiPlugin);
     }
-}
 
+    /**
+     * Creates a watermark configuration object based on the provided settings.
+     *
+     * @param {WatermarkConfig} config - The configuration object containing settings for the watermark.
+     * @return {WatermarkInterface} The initialized watermark object with specified or default properties.
+     */
+    private createWatermark(config: WatermarkConfig): WatermarkInterface {
+        const watermark: WatermarkInterface = {
+            enabled: new UntypedFormControl(config.enabled ?? true),
+            text: new UntypedFormControl(config.text ?? ''),
+            posX: new UntypedFormControl(config.posX ?? 0),
+            posY: new UntypedFormControl(config.posY ?? 0),
+            angle: new UntypedFormControl(config.angle ?? 0),
+            opacity: new UntypedFormControl(config.opacity ?? 1),
+            font: new UntypedFormControl(config.font ?? 'helvetica'),
+            size: new UntypedFormControl(config.size ?? 12),
+            color: new UntypedFormControl(config.color ?? '#000000')
+        };
 
-export interface WatermarkInterface {
-    enabled: UntypedFormControl;
-    text: UntypedFormControl;
-    posX: UntypedFormControl;
-    posY: UntypedFormControl;
-    angle: UntypedFormControl;
-    opacity: UntypedFormControl;
-    font: UntypedFormControl;
-    size: UntypedFormControl;
-    color: UntypedFormControl;
-    dateFormat?: UntypedFormControl;
+        if (!this.functions.empty(config.dateFormat)) {
+            watermark.dateFormat = new UntypedFormControl(config.dateFormat);
+        }
+
+        return watermark;
+    }
 }
