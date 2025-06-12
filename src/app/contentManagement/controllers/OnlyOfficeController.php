@@ -641,7 +641,8 @@ class OnlyOfficeController
             'key'        => CoreConfigModel::uniqueId(),
             'outputtype' => 'pdf',
             'title'      => $docInfo['filename'] . 'pdf',
-            'url'        => $docUrl
+            'url'        => $docUrl,
+            'region'     => _LANG_ISO
         ];
 
         $serverSecret = $configuration['onlyoffice']['token'];
