@@ -414,9 +414,9 @@ export class OtherParametersComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get('../rest/watermark/configuration').pipe(
                 tap((data: any) => {
-                    const documentsWatermark = data.configuration.electronicSignature;
+                    const documentsWatermark = data.configuration.documents;
 
-                    if (!this.functions.empty(documentsWatermark.documents)) {
+                    if (!this.functions.empty(documentsWatermark)) {
                         this.documentWatermark = {
                             enabled: new UntypedFormControl(documentsWatermark.enabled),
                             text: new UntypedFormControl(documentsWatermark.text),
