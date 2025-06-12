@@ -7,9 +7,7 @@ import { MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dia
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { PluginManagerService } from "@service/plugin-manager.service";
-import { catchError, of, tap } from "rxjs";
 import { DatePipe } from "@angular/common";
-import { filter } from "rxjs/operators";
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 
 @Component({
