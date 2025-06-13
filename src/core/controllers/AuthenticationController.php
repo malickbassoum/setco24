@@ -832,6 +832,22 @@ class AuthenticationController
             session_destroy();
         }
 
+        // Delete user refresh-tokens
+        if (!empty($GLOBALS['id'])) {
+            UserModel::update([
+                'set'   => [
+                    'refresh_token' => json_encode([])
+                ],
+                'where' => ['id = ?'],
+                'data'  => [$GLOBALS['id']]
+            ]);
+        }
+
+        if (!empty($_COOKIE['mod_auth_openidc_session'])) {
+            setcookie('mod_auth_openidc_session', '', time() - 3600, '/', '', true, true);
+            unset($_COOKIE['mod_auth_openidc_session']);
+        }
+
         return ['logoutUrl' => $logoutUrl];
     }
 
