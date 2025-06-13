@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENCE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -25,7 +25,6 @@ class MailevaConfiguration
     public const MAILEVA_PRODUCTION_URI = 'https://api.maileva.com';
     public const MAILEVA_PRODUCTION_CLIENT_ID = 'MAARCH';
     public const MAILEVA_PRODUCTION_CLIENT_SECRET = 'Rh28hvVp3xKWVBE5nxyuTMOKschpwwyj';
-
     public const MAILEVA_SANDBOX_URI = 'https://api.sandbox.maileva.net';
     public const MAILEVA_SANDBOX_CLIENT_ID = 'MAARCH-sandbox';
     public const MAILEVA_SANDBOX_CLIENT_SECRET = 'LDgZbqrqSp4dQx4HBA5lamvPh6bvVvjs';
