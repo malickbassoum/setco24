@@ -14,8 +14,6 @@
 
 namespace MaarchCourrier\Core\Domain\Problem;
 
-use MaarchCourrier\Core\Domain\Problem\Problem;
-
 class InvalidHexColorProblem extends Problem
 {
     public function __construct(string $parameterName = "")
