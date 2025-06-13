@@ -86,6 +86,7 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
             'headers'   => [
+                'Content-Type: application/json',
                 'Accept: application/json'
             ],
             'body'      => $config

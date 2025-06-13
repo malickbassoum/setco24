@@ -24,6 +24,7 @@ class CurlService implements CurlServiceInterface
     public function call(CurlRequest $curlRequest): CurlRequest
     {
         $bearerAuth = empty($curlRequest->getAuthBearer()) ? null : ['token' => $curlRequest->getAuthBearer()];
+        $body = empty($curlRequest->getBody()) ? null : json_encode($curlRequest->getBody());
 
         $params = [
             'url'        => $curlRequest->getUrl(),
@@ -31,7 +32,7 @@ class CurlService implements CurlServiceInterface
             'headers'    => $curlRequest->getHeaders(),
             'basicAuth'  => $curlRequest->getBasicAuth(),
             'bearerAuth' => $bearerAuth,
-            'body'       => json_encode($curlRequest->getBody())
+            'body'       => $body
         ];
 
         $response = CurlModel::exec($params);
