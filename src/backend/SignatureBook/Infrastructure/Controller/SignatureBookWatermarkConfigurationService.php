@@ -27,7 +27,7 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
     public function __construct(
         private readonly SignatureServiceConfigLoaderInterface $signatureServiceConfigLoader,
         private readonly CurlServiceInterface $curlService
-    ){
+    ) {
     }
 
     private SignatureBookServiceConfig $config;

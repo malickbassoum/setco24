@@ -38,7 +38,7 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
      */
     private function fieldControl(array $body): array
     {
-        if(empty($body)) {
+        if (empty($body)) {
             throw new ParameterCanNotBeEmptyProblem(_ELECTRONIC_SIGNATURE . '-> body');
         } elseif (empty($body['text'] ?? null) || !is_string($body['text'])) {
             throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> text', 'string');

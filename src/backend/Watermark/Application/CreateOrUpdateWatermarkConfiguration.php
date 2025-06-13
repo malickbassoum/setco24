@@ -48,7 +48,7 @@ class CreateOrUpdateWatermarkConfiguration
      */
     private function fieldControl(array $body): array
     {
-        if(empty($body)) {
+        if (empty($body)) {
             throw new ParameterCanNotBeEmptyProblem('body');
         } elseif (empty($body['text'] ?? null) || !is_string($body['text'])) {
             throw new ParameterIsEmptyOrNotATypeProblem('text', 'string');
