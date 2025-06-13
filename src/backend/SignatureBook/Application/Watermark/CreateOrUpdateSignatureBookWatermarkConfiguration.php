@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Create Or Update SignatureBook Watermark Configuration
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\SignatureBook\Application\Watermark;
+
+use MaarchCourrier\Core\Domain\Problem\InvalidHexColorProblem;
+use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
+use MaarchCourrier\Core\Domain\Problem\InvalidRgbColorArrayProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterIsEmptyOrNotATypeProblem;
+use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkConfigurationServiceInterface;
+
+class CreateOrUpdateSignatureBookWatermarkConfiguration
+{
+    public function __construct(
+        private readonly SignatureBookWatermarkConfigurationServiceInterface $electronicWatermarkConfigurationService
+    ) {
+    }
+
+    /**
+     * @param array $body
+     * @return array
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     */
+    private function fieldControl(array $body): array
+    {
+        if(empty($body)) {
+            throw new ParameterCanNotBeEmptyProblem(_ELECTRONIC_SIGNATURE . '-> body');
+        } elseif (empty($body['text'] ?? null) || !is_string($body['text'])) {
+            throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> text', 'string');
+        } elseif (empty($body['font'] ?? null) || !is_string($body['font'])) {
+            throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> font', 'string');
+        } elseif (empty($body['dateFormat'] ?? null) || !is_string($body['dateFormat'])) {
+            throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> dateFormat', 'string');
+        } elseif (
+            empty($body['color'] ?? null) || !is_string($body['color']) ||
+            !filter_var($body['color'], FILTER_VALIDATE_REGEXP, ['options' => ['regexp' => '/^#[0-9A-Fa-f]{6}$/']])
+        ) {
+            throw new InvalidHexColorProblem(_ELECTRONIC_SIGNATURE);
+        }
+
+        foreach (['posX', 'posY', 'angle', 'opacity', 'size'] as $field) {
+            if (!isset($body[$field]) || !is_numeric($body[$field])) {
+                throw new InvalidNumericProblem(_ELECTRONIC_SIGNATURE . " -> $field");
+            }
+        }
+
+        $body['enabled'] = $body['enabled'] ?? false;
+
+        $allowedFields = ['enabled', 'posX', 'posY', 'angle', 'opacity', 'size', 'text', 'font', 'color', 'dateFormat'];
+        return array_intersect_key($body, array_flip($allowedFields));
+    }
+
+    /**
+     * @param array $body
+     * @return void
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     */
+    public function execute(array $body): void
+    {
+        $body = $this->fieldControl($body);
+        $this->electronicWatermarkConfigurationService->loadConfig();
+        $this->electronicWatermarkConfigurationService->update($body);
+    }
+}

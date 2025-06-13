@@ -16,10 +16,11 @@ namespace MaarchCourrier\Core\Domain\Problem;
 
 class InvalidRgbColorArrayProblem extends Problem
 {
-    public function __construct()
+    public function __construct(string $parameterName = "")
     {
+        $info = !empty($parameterName) ? " : From '$parameterName' parameter" : "";
         parent::__construct(
-            _INVALID_RGB_COLOR_ARRAY,
+            _INVALID_RGB_COLOR_ARRAY . $info,
             400,
             lang: 'invalidRgbColorArray'
         );

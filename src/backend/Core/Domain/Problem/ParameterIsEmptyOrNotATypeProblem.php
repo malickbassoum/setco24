@@ -19,7 +19,7 @@ class ParameterIsEmptyOrNotATypeProblem extends Problem
     public function __construct(string $parameterName, string $type)
     {
         parent::__construct(
-            _PARAMETER . " '$parameterName' " . _NOT_EMPTY_OR_NOT_A_TYPE . " '$type'",
+            _PARAMETER . " '$parameterName' " . _IS_EMPTY_OR_NOT_A_TYPE . " '$type'",
             400
         );
     }

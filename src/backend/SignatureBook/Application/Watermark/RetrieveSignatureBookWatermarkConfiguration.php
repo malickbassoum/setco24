@@ -19,14 +19,13 @@ use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkCon
 class RetrieveSignatureBookWatermarkConfiguration
 {
     public function __construct(
-        private readonly SignatureBookWatermarkConfigurationServiceInterface $watermarkConfigurationService
+        private readonly SignatureBookWatermarkConfigurationServiceInterface $electronicWatermarkConfigurationService
     ) {
     }
 
     public function execute(): array
     {
-        $this->watermarkConfigurationService->loadConfig();
-        $config = $this->watermarkConfigurationService->fetchWatermarkConfiguration();
-        return $config['configuration'] ?? [];
+        $this->electronicWatermarkConfigurationService->loadConfig();
+        return $this->electronicWatermarkConfigurationService->fetch();
     }
 }

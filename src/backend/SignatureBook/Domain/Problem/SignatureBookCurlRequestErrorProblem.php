@@ -27,6 +27,9 @@ class SignatureBookCurlRequestErrorProblem extends Problem
                 $info = " : $content";
             } elseif (!empty($content['errors'] ?? null)) {
                 $info = " : {$content['errors']}";
+            } elseif (!empty($content['message'] ?? null) && !empty($content['exception'] ?? null)) {
+                $info = " : {$content['message']}";
+                $content['context']['exception'] = $content['exception'];
             }
         }
 

@@ -2992,5 +2992,7 @@
   "unableToFindTheElectronicSignatureWatermarkConfig": "Unable to find the electronic signature watermark configuration.",
   "serviceForbidden": "Service Forbidden",
   "dateFormat": "Date format",
-  "electronicSignatureWatermarkContentDesc": "<b>user</b> columns can be used. e.g. [user_firstname] as well as <b>time variables</b>. e.g. [current_date]"
+  "electronicSignatureWatermarkContentDesc": "<b>user</b> columns can be used. e.g. [user_firstname] as well as <b>time variables</b>. e.g. [current_date]",
+  "invalidRgbColorArray": "Invalid RGB color array",
+  "invalidHexColorString": "Invalid HEX color string"
 }

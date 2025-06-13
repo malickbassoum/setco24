@@ -32,6 +32,10 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
 
     private SignatureBookServiceConfig $config;
 
+    /**
+     * @return SignatureBookWatermarkConfigurationServiceInterface
+     * @throws SignatureBookNoConfigFoundProblem
+     */
     public function loadConfig(): SignatureBookWatermarkConfigurationServiceInterface
     {
         $signatureBook = $this->signatureServiceConfigLoader->getSignatureServiceConfig();
@@ -44,11 +48,11 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
         return $this;
     }
 
-    public function fetchWatermarkConfiguration(): array
+    public function fetch(): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/customization/watermark',
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
             'method'     => 'GET',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
@@ -71,8 +75,29 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
         return $curlRequest->getCurlResponse()->getContentReturn();
     }
 
-    public function UpdateWatermarkConfiguration(array $config): bool|array
+    public function update(array $config): void
     {
-        // TODO: Implement UpdateWatermarkConfiguration() method.
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
+            'method'     => 'PUT',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'headers'   => [
+                'Accept: application/json'
+            ],
+            'body'      => $config
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() >= 400) {
+            throw new SignatureBookCurlRequestErrorProblem(
+                $curlRequest->getCurlResponse()->getHttpCode(),
+                $curlRequest->getCurlResponse()->getContentReturn()
+            );
+        }
     }
 }

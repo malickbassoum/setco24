@@ -2992,5 +2992,7 @@
   "unableToFindTheElectronicSignatureWatermarkConfig": "Impossible de trouver la configuration du filigrane de signature électronique.",
   "serviceForbidden": "Accès interdit au service",
   "electronicSignatureWatermarkContentDesc": "Les colonnes de <b>users</b> peuvent être utilisées. ex: [user_firstname] ainsi que les <b>variables de temps</b>. ex : [current_date]",
-  "dateFormat": "Format de la date"
+  "dateFormat": "Format de la date",
+  "invalidRgbColorArray": "Tableau de couleur RGB invalide",
+  "invalidHexColorString": "Chaîne de couleur HEX non valide"
 }
