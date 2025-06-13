@@ -77,6 +77,21 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
     {
         $body = $this->fieldControl($body);
         $this->electronicWatermarkConfigurationService->loadConfig();
+
+        $body['fontColor'] = $body['color'];
+        $body['fontSize'] = $body['size'];
+        $body['fontOpacity'] = $body['opacity'];
+        $body['xPosition'] = $body['posX'];
+        $body['yPosition'] = $body['posY'];
+
+        unset(
+            $body['color'],
+            $body['size'],
+            $body['opacity'],
+            $body['posX'],
+            $body['posY']
+        );
+
         $this->electronicWatermarkConfigurationService->update($body);
     }
 }

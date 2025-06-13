@@ -26,6 +26,22 @@ class RetrieveSignatureBookWatermarkConfiguration
     public function execute(): array
     {
         $this->electronicWatermarkConfigurationService->loadConfig();
-        return $this->electronicWatermarkConfigurationService->fetch();
+        $config = $this->electronicWatermarkConfigurationService->fetch();
+
+        $config['color'] = $config['fontColor'];
+        $config['size'] = $config['fontSize'];
+        $config['opacity'] = $config['fontOpacity'];
+        $config['posX'] = $config['xPosition'];
+        $config['posY'] = $config['yPosition'];
+
+        unset(
+            $config['fontColor'],
+            $config['fontSize'],
+            $config['fontOpacity'],
+            $config['xPosition'],
+            $config['yPosition']
+        );
+
+        return $config;
     }
 }
