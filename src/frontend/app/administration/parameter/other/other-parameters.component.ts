@@ -102,7 +102,7 @@ export class OtherParametersComponent implements OnInit {
         font: 'helvetica',
         size: 10,
         color: '#c11010',
-        dateFormat: 'DD/MM/YYYY HH:mm:ss'
+        dateFormat: 'd/m/Y à H:i:s'
     });
 
     saeConfig = {
@@ -294,12 +294,12 @@ export class OtherParametersComponent implements OnInit {
     ];
 
     dateFormats: { id: string, label: string }[] = [
-        { id: 'DD/MM/YYYY HH:mm:ss', label: 'DD/MM/YYYY HH:mm:ss' },
-        { id: 'MM/DD/YYYY HH:mm:ss', label: 'MM/DD/YYYY HH:mm:ss' },
-        { id: 'YYYY-MM-DD HH:mm:ss', label: 'YYYY-MM-DD HH:mm:ss' },
-        { id: 'DD-MM-YYYY HH:mm', label: 'DD-MM-YYYY HH:mm' },
-        { id: 'MM-DD-YYYY HH:mm', label: 'MM-DD-YYYY HH:mm' },
-        { id: 'YYYY/MM/DD HH:mm', label: 'YYYY/MM/DD HH:mm' }
+        { id: 'dd/mm/yyyy hh:mm:ss', label: 'dd/mm/yyyy hh:mm:ss' },
+        { id: 'mm/dd/yyyy hh:mm:ss', label: 'mm/dd/yyyy hh:mm:ss' },
+        { id: 'yyyy-mm-dd hh:mm:ss', label: 'yyyy-mm-dd hh:mm:ss' },
+        { id: 'dd-mm-yyyy hh:mm', label: 'dd-mm-yyyy hh:mm' },
+        { id: 'mm-dd-yyyy hh:mm', label: 'mm-dd-yyyy hh:mm' },
+        { id: 'yyyy/mm/dd hh:mm', label: 'yyyy/mm/dd hh:mm' }
     ];
 
     retentionRules: any[] = [
@@ -343,8 +343,6 @@ export class OtherParametersComponent implements OnInit {
 
     exportSedaUrl: string = this.functions.getDocBaseUrl() + '/guat/guat_exploitation/Seda_send.html';
 
-    mpAPiPlugin: { version: string, time: string } = null;
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -366,7 +364,7 @@ export class OtherParametersComponent implements OnInit {
         await this.getEditorsConfiguration();
         await this.getAddinOutlookConfConfiguration();
         await this.getSaeConfig();
-        this.mpAPiPlugin = await this.signatureBookService.getMaarchParapheurApiInfo();
+        await this.signatureBookService.getMaarchParapheurApiInfo();
 
         Object.keys(this.editorsConf).forEach(editorId => {
             Object.keys(this.editorsConf[editorId]).forEach((elementId: any) => {
@@ -445,7 +443,7 @@ export class OtherParametersComponent implements OnInit {
                             font: new UntypedFormControl(electronicSignatureWatermark.font ?? 'helvetica'),
                             size: new UntypedFormControl(electronicSignatureWatermark.size ?? 10),
                             color: new UntypedFormControl(electronicSignatureWatermark.color),
-                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'DD/MM/YYYY HH:mm:ss'),
+                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'dd/mm/yyyy hh:mm:ss'),
                         }
                     }
                     resolve(true);
@@ -953,7 +951,7 @@ export class OtherParametersComponent implements OnInit {
     }
 
     canConfigureElectronicSignatureWatermark(): boolean {
-        return this.signatureBookService.config.isNewInternalParaph && !this.functions.empty(this.mpAPiPlugin);
+        return this.signatureBookService.config.isNewInternalParaph && !this.functions.empty(this.signatureBookService.mpAPiPlugin);
     }
 
     /**

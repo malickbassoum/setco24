@@ -5,7 +5,7 @@ import { ResourcesList } from "@models/resources-list.model";
 import { FiltersListService } from "@service/filtersList.service";
 import { HeaderService } from "@service/header.service";
 import { NotificationService } from "@service/notification/notification.service";
-import { catchError, map, of, tap } from "rxjs";
+import { catchError, filter, map, of, tap } from "rxjs";
 import { mapAttachment } from "./signature-book.utils";
 import { SelectedAttachment, SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
@@ -14,7 +14,6 @@ import { FunctionsService } from "@service/functions.service";
 import { UserWorkflowInterface } from "@models/user-workflow.model";
 import { UserStampInterface } from "@models/user-stamp.model";
 import { Router } from '@angular/router';
-import { filter } from "rxjs/operators";
 
 @Injectable({
     providedIn: 'root'
@@ -67,6 +66,8 @@ export class SignatureBookService {
         autoApply: false,
         using: ''
     };
+
+    mpAPiPlugin: { version: string, time: string } = null;
 
     constructor(
         private http: HttpClient,
@@ -528,6 +529,7 @@ export class SignatureBookService {
             this.http.get('../rest/signatureBook/version').pipe(
                 filter((res: any) => res),
                 tap((res: any) => {
+                    this.mpAPiPlugin = res;
                     resolve(res);
                 }),
                 catchError(() => {
