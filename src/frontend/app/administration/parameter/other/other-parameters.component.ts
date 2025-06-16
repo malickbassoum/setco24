@@ -353,7 +353,8 @@ export class OtherParametersComponent implements OnInit {
         public functions: FunctionsService,
         private notify: NotificationService,
         private authService: AuthService
-    ) { }
+    ) {
+    }
 
     async ngOnInit() {
         this.getStatuses();
@@ -437,14 +438,14 @@ export class OtherParametersComponent implements OnInit {
                         this.electronicSignatureWatermark = {
                             enabled: new UntypedFormControl(electronicSignatureWatermark.enabled),
                             text: new UntypedFormControl(electronicSignatureWatermark.text),
-                            posX: new UntypedFormControl(electronicSignatureWatermark.posX),
-                            posY: new UntypedFormControl(electronicSignatureWatermark.posY),
-                            angle: new UntypedFormControl(electronicSignatureWatermark.angle),
-                            opacity: new UntypedFormControl(electronicSignatureWatermark.opacity),
-                            font: new UntypedFormControl(electronicSignatureWatermark.font),
-                            size: new UntypedFormControl(electronicSignatureWatermark.size),
+                            posX: new UntypedFormControl(electronicSignatureWatermark.posX ?? 10),
+                            posY: new UntypedFormControl(electronicSignatureWatermark.posY ?? 8),
+                            angle: new UntypedFormControl(electronicSignatureWatermark.angle ?? 0),
+                            opacity: new UntypedFormControl(electronicSignatureWatermark.opacity ?? 0.8),
+                            font: new UntypedFormControl(electronicSignatureWatermark.font ?? 'helvetica'),
+                            size: new UntypedFormControl(electronicSignatureWatermark.size ?? 10),
                             color: new UntypedFormControl(electronicSignatureWatermark.color),
-                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat),
+                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'DD/MM/YYYY HH:mm:ss'),
                         }
                     }
                     resolve(true);
@@ -516,7 +517,12 @@ export class OtherParametersComponent implements OnInit {
     }
 
     removeEditor(index: number) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+        });
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -807,7 +813,7 @@ export class OtherParametersComponent implements OnInit {
         Object.keys(this.saeConfig).forEach(elemId => {
             if (elemId === 'maarchRM') {
                 Object.keys(this.saeConfig[elemId]).forEach((item: any) => {
-                    maarchRM[item] =  item !== 'M2M' ? this.saeConfig[elemId][item].value : { gec: this.saeConfig[elemId][item].value };
+                    maarchRM[item] = item !== 'M2M' ? this.saeConfig[elemId][item].value : { gec: this.saeConfig[elemId][item].value };
                 });
             } else {
                 Object.keys(this.saeConfig[elemId]).forEach((item: any) => {
@@ -826,7 +832,7 @@ export class OtherParametersComponent implements OnInit {
             }
         });
         objToSend = {
-            ... maarchRM,
+            ...maarchRM,
             externalSAE: externalSAE
         };
         return objToSend;
@@ -908,9 +914,9 @@ export class OtherParametersComponent implements OnInit {
             return saeKeys.filter((element: any) => ['certificateSSL', 'M2M'].indexOf(element) === -1).every((item: any) => !this.functions.empty(this.saeConfig['maarchRM'][item].value));
         } else {
             return this.retentionRules.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    this.archiveEntities.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    this.archivalAgreements.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    !this.functions.empty(this.saeConfig['maarchRM']['sae'].value);
+                this.archiveEntities.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
+                this.archivalAgreements.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
+                !this.functions.empty(this.saeConfig['maarchRM']['sae'].value);
 
         }
     }
@@ -932,7 +938,7 @@ export class OtherParametersComponent implements OnInit {
 
     setMaarchUrl(): void {
         this.http.get('../rest/authenticationInformations').pipe(
-            tap((data: { maarchUrl: string})=> {
+            tap((data: { maarchUrl: string }) => {
                 this.authService.maarchUrl = data.maarchUrl;
             }),
             catchError((err: any) => {
