@@ -24,7 +24,7 @@ use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidRgbColorArrayProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterIsEmptyOrNotATypeProblem;
-use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateOrUpdateSignatureBookWatermarkConfigurationFactoryInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 class CreateOrUpdateWatermarkConfiguration
@@ -34,7 +34,7 @@ class CreateOrUpdateWatermarkConfiguration
         private readonly CurrentUserInterface $currentUser,
         private readonly ConfigurationRepositoryInterface $configurationRepository,
         private readonly EnvironmentInterface $environment,
-        private readonly CreateOrUpdateSignatureBookWatermarkConfigurationFactoryInterface $createOrUpdateSignatureBookWatermarkConfigFactory
+        private readonly CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface $createOrUpdateSBWCFactory
     ) {
     }
 
@@ -108,7 +108,7 @@ class CreateOrUpdateWatermarkConfiguration
             $this->environment->isNewInternalParapheurEnabled() &&
             isset($body['electronicSignature'])
         ) {
-            $instance = $this->createOrUpdateSignatureBookWatermarkConfigFactory::create();
+            $instance = $this->createOrUpdateSBWCFactory::create();
             $instance->execute($body['electronicSignature']);
         }
     }

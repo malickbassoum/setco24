@@ -20,7 +20,7 @@ use MaarchCourrier\Authorization\Domain\Problem\ServiceForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
-use MaarchCourrier\Core\Domain\SignatureBook\Port\RetrieveSignatureBookWatermarkConfigurationFactoryInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\RetrieveSignatureBookWatermarkConfigFactoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 
 class RetrieveWatermarkConfiguration
@@ -30,7 +30,7 @@ class RetrieveWatermarkConfiguration
         private readonly CurrentUserInterface $currentUser,
         private readonly ConfigurationRepositoryInterface $configurationRepository,
         private readonly EnvironmentInterface $environment,
-        private readonly RetrieveSignatureBookWatermarkConfigurationFactoryInterface $retrieveSBWatermarkConfigFactory
+        private readonly RetrieveSignatureBookWatermarkConfigFactoryInterface $retrieveSBWatermarkConfigFactory
     ) {
     }
 

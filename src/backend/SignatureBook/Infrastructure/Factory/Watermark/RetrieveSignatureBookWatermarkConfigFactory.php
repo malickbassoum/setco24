@@ -14,13 +14,13 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Factory\Watermark;
 
-use MaarchCourrier\Core\Domain\SignatureBook\Port\RetrieveSignatureBookWatermarkConfigurationFactoryInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\RetrieveSignatureBookWatermarkConfigFactoryInterface;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Application\Watermark\RetrieveSignatureBookWatermarkConfiguration;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\SignatureBookWatermarkConfigurationService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
 
-class RetrieveSignatureBookWatermarkConfigurationFactory implements RetrieveSignatureBookWatermarkConfigurationFactoryInterface
+class RetrieveSignatureBookWatermarkConfigFactory implements RetrieveSignatureBookWatermarkConfigFactoryInterface
 {
     public static function create(): RetrieveSignatureBookWatermarkConfiguration
     {

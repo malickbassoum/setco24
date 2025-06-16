@@ -16,7 +16,7 @@ namespace MaarchCourrier\Core\Domain\SignatureBook\Port;
 
 use MaarchCourrier\SignatureBook\Application\Watermark\CreateOrUpdateSignatureBookWatermarkConfiguration;
 
-interface CreateOrUpdateSignatureBookWatermarkConfigurationFactoryInterface
+interface CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface
 {
     public static function create(): CreateOrUpdateSignatureBookWatermarkConfiguration;
 }

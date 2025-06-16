@@ -17,8 +17,8 @@ namespace MaarchCourrier\Watermark\Infrastructure;
 use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Watermark\CreateOrUpdateSignatureBookWatermarkConfigurationFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\Watermark\RetrieveSignatureBookWatermarkConfigurationFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Watermark\CreateOrUpdateSignatureBookWatermarkConfigFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Watermark\RetrieveSignatureBookWatermarkConfigFactory;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\Watermark\Application\CreateOrUpdateWatermarkConfiguration;
 use MaarchCourrier\Watermark\Application\RetrieveWatermarkConfiguration;
@@ -34,7 +34,7 @@ class WatermarkController
             new CurrentUserInformations(),
             new ConfigurationRepository(),
             new Environment(),
-            new RetrieveSignatureBookWatermarkConfigurationFactory()
+            new RetrieveSignatureBookWatermarkConfigFactory()
         ))->get();
 
         return $response->withJson($result);
@@ -49,7 +49,7 @@ class WatermarkController
             new CurrentUserInformations(),
             new ConfigurationRepository(),
             new Environment(),
-            new CreateOrUpdateSignatureBookWatermarkConfigurationFactory()
+            new CreateOrUpdateSignatureBookWatermarkConfigFactory()
         ))->execute($body);
 
         return $response->withStatus(204);

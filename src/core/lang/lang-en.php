@@ -643,7 +643,8 @@ const _NONCE_IS_EMPTY = 'Nonce parameter is empty';
 const _NEED_LINK_USER = 'Need to link user with ProConnect sub info';
 const _MUST_BE_INTEGER = 'must be an integer';
 const _LANG_ISO = "en-US";
-const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Unable to find the electronic signature watermark configuration.";
+const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Unable to find the electronic signature 
+watermark configuration.";
 const _SERVICE_FORBIDDEN = "Service Forbidden";
 const _IS_EMPTY_OR_NOT_A_TYPE = "is empty or not a type";
 const _INVALID_RGB_COLOR_ARRAY = "Invalid RGB color array";
