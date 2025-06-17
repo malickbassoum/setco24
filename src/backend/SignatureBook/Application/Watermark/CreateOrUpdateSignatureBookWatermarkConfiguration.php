@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Application\Watermark;
 
+use MaarchCourrier\Core\Domain\Problem\InvalidDateFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidHexColorProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
@@ -22,6 +23,15 @@ use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkCon
 
 class CreateOrUpdateSignatureBookWatermarkConfiguration
 {
+    protected const DATE_FORMAT = [
+        'd/m/y h:m:s',
+        'm/d/y h:m:s',
+        'y-m-d h:m:s',
+        'd-m-y h:m',
+        'm-d-y h:m',
+        'y/m/d h:m',
+    ];
+
     public function __construct(
         private readonly SignatureBookWatermarkConfigurationServiceInterface $electronicWatermarkConfigurationService
     ) {
@@ -30,9 +40,11 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
     /**
      * @param array $body
      * @return array
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
      * @throws InvalidNumericProblem
      * @throws ParameterCannotBeEmptyProblem
-     * @throws ParameterIsEmptyOrNotATypeProblem|InvalidHexColorProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
      */
     private function fieldControl(array $body): array
     {
@@ -44,6 +56,8 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
             throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> font', 'string');
         } elseif (empty($body['dateFormat'] ?? null) || !is_string($body['dateFormat'])) {
             throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> dateFormat', 'string');
+        } elseif (!in_array(strtolower($body['dateFormat']), self::DATE_FORMAT)) {
+            throw new InvalidDateFormatProblem($body['dateFormat'], self::DATE_FORMAT);
         } elseif (
             empty($body['color'] ?? null) || !is_string($body['color']) ||
             !filter_var($body['color'], FILTER_VALIDATE_REGEXP, ['options' => ['regexp' => '/^#[0-9A-Fa-f]{6}$/']])
@@ -66,10 +80,11 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
     /**
      * @param array $body
      * @return void
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
      * @throws InvalidNumericProblem
      * @throws ParameterCannotBeEmptyProblem
      * @throws ParameterIsEmptyOrNotATypeProblem
-     * @throws InvalidHexColorProblem
      */
     public function execute(array $body): void
     {

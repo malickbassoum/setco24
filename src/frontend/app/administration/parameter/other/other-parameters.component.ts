@@ -294,12 +294,12 @@ export class OtherParametersComponent implements OnInit {
     ];
 
     dateFormats: { id: string, label: string }[] = [
-        { id: 'dd/mm/yyyy hh:mm:ss', label: 'dd/mm/yyyy hh:mm:ss' },
-        { id: 'mm/dd/yyyy hh:mm:ss', label: 'mm/dd/yyyy hh:mm:ss' },
-        { id: 'yyyy-mm-dd hh:mm:ss', label: 'yyyy-mm-dd hh:mm:ss' },
-        { id: 'dd-mm-yyyy hh:mm', label: 'dd-mm-yyyy hh:mm' },
-        { id: 'mm-dd-yyyy hh:mm', label: 'mm-dd-yyyy hh:mm' },
-        { id: 'yyyy/mm/dd hh:mm', label: 'yyyy/mm/dd hh:mm' }
+        { id: 'd/m/y h:m:s', label: 'd/m/y h:m:s' },
+        { id: 'm/d/y h:m:s', label: 'm/d/y h:m:s' },
+        { id: 'y-m-d h:m:s', label: 'y-m-d h:m:s' },
+        { id: 'd-m-y h:m', label: 'd-m-y h:m' },
+        { id: 'm-d-y h:m', label: 'm-d-y h:m' },
+        { id: 'y/m/d h:m', label: 'y/m/d h:m' }
     ];
 
     retentionRules: any[] = [
