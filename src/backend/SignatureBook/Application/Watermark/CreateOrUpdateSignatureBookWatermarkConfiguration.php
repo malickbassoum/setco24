@@ -56,7 +56,7 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
             throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> font', 'string');
         } elseif (empty($body['dateFormat'] ?? null) || !is_string($body['dateFormat'])) {
             throw new ParameterIsEmptyOrNotATypeProblem(_ELECTRONIC_SIGNATURE . '-> dateFormat', 'string');
-        } elseif (!in_array(strtolower($body['dateFormat']), self::DATE_FORMAT)) {
+        } elseif (!in_array($body['dateFormat'], self::DATE_FORMAT)) {
             throw new InvalidDateFormatProblem($body['dateFormat'], self::DATE_FORMAT);
         } elseif (
             empty($body['color'] ?? null) || !is_string($body['color']) ||
