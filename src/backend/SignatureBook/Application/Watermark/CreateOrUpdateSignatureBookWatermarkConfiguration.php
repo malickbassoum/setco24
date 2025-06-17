@@ -16,7 +16,6 @@ namespace MaarchCourrier\SignatureBook\Application\Watermark;
 
 use MaarchCourrier\Core\Domain\Problem\InvalidHexColorProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
-use MaarchCourrier\Core\Domain\Problem\InvalidRgbColorArrayProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterIsEmptyOrNotATypeProblem;
 use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkConfigurationServiceInterface;
