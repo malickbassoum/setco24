@@ -13,6 +13,7 @@
  */
 
 namespace MaarchCourrier\Core\Domain\Problem;
+
 class ParameterCannotBeEmptyProblem extends Problem
 {
     public function __construct(string $parameterName)

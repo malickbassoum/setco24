@@ -48,12 +48,15 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
         return $this;
     }
 
+    /**
+     * @throws SignatureBookCurlRequestErrorProblem
+     */
     public function fetch(): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
-            'method'     => 'GET',
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
+            'method'    => 'GET',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
@@ -75,12 +78,15 @@ class SignatureBookWatermarkConfigurationService implements SignatureBookWaterma
         return $curlRequest->getCurlResponse()->getContentReturn();
     }
 
+    /**
+     * @throws SignatureBookCurlRequestErrorProblem
+     */
     public function update(array $config): void
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
-            'method'     => 'PUT',
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/customization/electronicWatermark',
+            'method'    => 'PUT',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),

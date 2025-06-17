@@ -18,6 +18,10 @@ class InvalidNumericProblem extends Problem
 {
     public function __construct(string $parameterName)
     {
-        parent::__construct(_INVALID_NUMERIC_VALUE . " : $parameterName", 400, ['parameterName' => $parameterName]);
+        parent::__construct(
+            _INVALID_NUMERIC_VALUE . " : $parameterName",
+            400,
+            ['parameterName' => $parameterName]
+        );
     }
 }

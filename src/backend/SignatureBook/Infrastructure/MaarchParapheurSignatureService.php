@@ -162,6 +162,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $urlRetrieveDoc
      * @return array
      * @throws SignatureBookCurlRequestErrorProblem
+     * @throws Exception
      */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array
     {
@@ -186,6 +187,9 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return ['response' => $curlResponseContent];
     }
 
+    /**
+     * @throws Exception
+     */
     public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool
     {
         $response = CurlModel::exec([
@@ -215,6 +219,9 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function revertLastStep(string $accessToken, int $documentId): array|bool
     {
         $response = CurlModel::exec([
@@ -243,18 +250,21 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function getVersion(): ?array
     {
         $response = CurlModel::exec([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/version',
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/version',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'headers'    => [
+            'headers'   => [
                 'Accept: application/json'
             ],
-            'method'     => 'GET'
+            'method'    => 'GET'
         ]);
 
         return $response['response'] ?? ['errors' => 'No response from Parapheur'];

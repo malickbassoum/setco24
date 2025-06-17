@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Core\Infrastructure\Curl;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Domain\Curl\CurlResponse;
 use MaarchCourrier\Core\Domain\Port\CurlServiceInterface;
@@ -21,6 +22,9 @@ use SrcCore\models\CurlModel;
 
 class CurlService implements CurlServiceInterface
 {
+    /**
+     * @throws Exception
+     */
     public function call(CurlRequest $curlRequest): CurlRequest
     {
         $bearerAuth = empty($curlRequest->getAuthBearer()) ? null : ['token' => $curlRequest->getAuthBearer()];

@@ -17,6 +17,8 @@ namespace MaarchCourrier\SignatureBook\Domain\Watermark\Port;
 interface SignatureBookWatermarkConfigurationServiceInterface
 {
     public function loadConfig(): self;
+
     public function fetch(): array;
+
     public function update(array $config): void;
 }

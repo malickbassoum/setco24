@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
@@ -37,6 +38,7 @@ class MaarchParapheurProofService implements SignatureBookProofServiceInterface
      * @param string $mode
      * @return array
      * @throws SignatureBookCurlRequestErrorProblem
+     * @throws Exception
      */
     public function retrieveProofFileFromApi(int $documentId, string $accessToken, string $mode = 'base64'): array
     {

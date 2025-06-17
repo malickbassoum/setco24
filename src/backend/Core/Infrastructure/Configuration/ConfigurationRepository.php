@@ -45,6 +45,9 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
             ->setValue(json_decode($configuration[0]['value'], true));
     }
 
+    /**
+     * @throws Exception
+     */
     public function createByPrivilege(PrivilegeInterface $privilege, array $value): void
     {
         DatabaseModel::insert([
@@ -56,13 +59,16 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function updateByPrivilege(PrivilegeInterface $privilege, array $value): void
     {
         DatabaseModel::update([
-            'table'   => 'configurations',
-            'set'     => ['value' => json_encode($value)],
-            'where'   => ['privilege = ?'],
-            'data'    => [$privilege->getName()]
+            'table' => 'configurations',
+            'set'   => ['value' => json_encode($value)],
+            'where' => ['privilege = ?'],
+            'data'  => [$privilege->getName()]
         ]);
     }
 }

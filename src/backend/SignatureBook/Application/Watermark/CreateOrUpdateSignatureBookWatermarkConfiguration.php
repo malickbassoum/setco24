@@ -32,9 +32,8 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
      * @param array $body
      * @return array
      * @throws InvalidNumericProblem
-     * @throws InvalidRgbColorArrayProblem
      * @throws ParameterCannotBeEmptyProblem
-     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem|InvalidHexColorProblem
      */
     private function fieldControl(array $body): array
     {
@@ -69,9 +68,9 @@ class CreateOrUpdateSignatureBookWatermarkConfiguration
      * @param array $body
      * @return void
      * @throws InvalidNumericProblem
-     * @throws InvalidRgbColorArrayProblem
      * @throws ParameterCannotBeEmptyProblem
      * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws InvalidHexColorProblem
      */
     public function execute(array $body): void
     {

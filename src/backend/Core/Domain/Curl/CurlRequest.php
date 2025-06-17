@@ -108,7 +108,6 @@ class CurlRequest implements JsonSerializable
         $this->authBearer = $authBearer;
     }
 
-
     public function getCurlResponse(): ?CurlResponse
     {
         return $this->curlResponse;
