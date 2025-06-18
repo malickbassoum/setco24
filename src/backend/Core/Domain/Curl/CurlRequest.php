@@ -79,7 +79,7 @@ class CurlRequest implements JsonSerializable
     }
 
     /**
-     * @param array{user: string, password: string} $auth
+     * @param array{user?: string, password?: string} $auth
      * @return void
      */
     public function setBasicAuth(array $auth): void

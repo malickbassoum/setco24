@@ -20,6 +20,7 @@ use MaarchCourrier\Authorization\Domain\Problem\ServiceForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
+use MaarchCourrier\Core\Domain\Problem\InvalidDateFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidHexColorProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidNumericProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidRgbColorArrayProblem;
@@ -78,7 +79,7 @@ class CreateOrUpdateWatermarkConfiguration
      * @throws InvalidRgbColorArrayProblem
      * @throws ParameterCannotBeEmptyProblem
      * @throws ParameterIsEmptyOrNotATypeProblem
-     * @throws ServiceForbiddenProblem|InvalidHexColorProblem
+     * @throws ServiceForbiddenProblem|InvalidHexColorProblem|InvalidDateFormatProblem
      */
     public function execute(array $body): void
     {
