@@ -443,7 +443,7 @@ export class OtherParametersComponent implements OnInit {
                             font: new UntypedFormControl(electronicSignatureWatermark.font ?? 'helvetica'),
                             size: new UntypedFormControl(electronicSignatureWatermark.size ?? 10),
                             color: new UntypedFormControl(electronicSignatureWatermark.color),
-                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'dd/mm/yyyy hh:mm:ss'),
+                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'd/m/Y H:i:s'),
                         }
                     }
                     resolve(true);

@@ -24,12 +24,12 @@ use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkCon
 class CreateOrUpdateSignatureBookWatermarkConfiguration
 {
     protected const DATE_FORMAT = [
-        'd/m/y h:m:s',
-        'm/d/y h:m:s',
-        'y-m-d h:m:s',
-        'd-m-y h:m',
-        'm-d-y h:m',
-        'y/m/d h:m',
+        'd/m/Y H:i:s',
+        'm/d/Y H:i:s',
+        'Y-m-d H:i:s',
+        'd-m-Y H:i',
+        'm-d-Y H:i',
+        'Y/m/d H:i',
     ];
 
     public function __construct(
