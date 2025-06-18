@@ -84,8 +84,13 @@ class CurlRequest implements JsonSerializable
      */
     public function setBasicAuth(array $auth): void
     {
-        $this->basicAuth['user'] = $auth['user'] ?? '';
-        $this->basicAuth['password'] = $auth['password'] ?? '';
+        if (isset($auth['user'])) {
+            $this->basicAuth['user'] = $auth['user'];
+        }
+
+        if (!empty($auth['user'] ?? null) && isset($auth['password'])) {
+            $this->basicAuth['password'] = $auth['password'];
+        }
     }
 
     public function getBody(): array
