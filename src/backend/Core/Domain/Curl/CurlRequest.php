@@ -88,7 +88,7 @@ class CurlRequest implements JsonSerializable
             $this->basicAuth['user'] = $auth['user'];
         }
 
-        if (!empty($auth['user'] ?? null) && isset($auth['password'])) {
+        if (isset($this->basicAuth['user']) && isset($auth['password'])) {
             $this->basicAuth['password'] = $auth['password'];
         }
     }
