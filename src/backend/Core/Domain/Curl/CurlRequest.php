@@ -20,6 +20,8 @@ class CurlRequest implements JsonSerializable
 {
     private string $url = "";
     private string $method = "";
+    private array $headers = [];
+    private array $basicAuth = [];
     private ?string $authBearer = null;
     private array $body = [];
     private ?CurlResponse $curlResponse;
@@ -30,6 +32,8 @@ class CurlRequest implements JsonSerializable
 
         $request->setUrl($array['url']);
         $request->setMethod($array['method']);
+        $request->setHeaders($array['headers'] ?? []);
+        $request->setBasicAuth($array['basicAuth'] ?? []);
         (!empty($array['authBearer'])) ? $request->setAuthBearer($array['authBearer']) : $request->setAuthBearer(null);
         (!empty($array['body'])) ? $request->setBody($array['body']) : $request->setBody([]);
 
@@ -56,6 +60,39 @@ class CurlRequest implements JsonSerializable
         $this->method = $method;
     }
 
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+
+    public function setHeaders(array $headers): void
+    {
+        $this->headers = $headers;
+    }
+
+    /**
+     * @return array{}|array{user: string, password: string}
+     */
+    public function getBasicAuth(): array
+    {
+        return $this->basicAuth;
+    }
+
+    /**
+     * @param array{user?: string, password?: string} $auth
+     * @return void
+     */
+    public function setBasicAuth(array $auth): void
+    {
+        if (isset($auth['user'])) {
+            $this->basicAuth['user'] = $auth['user'];
+        }
+
+        if (isset($this->basicAuth['user']) && isset($auth['password'])) {
+            $this->basicAuth['password'] = $auth['password'];
+        }
+    }
+
     public function getBody(): array
     {
         return $this->body;
@@ -75,7 +112,6 @@ class CurlRequest implements JsonSerializable
     {
         $this->authBearer = $authBearer;
     }
-
 
     public function getCurlResponse(): ?CurlResponse
     {

@@ -5,7 +5,7 @@ import { ResourcesList } from "@models/resources-list.model";
 import { FiltersListService } from "@service/filtersList.service";
 import { HeaderService } from "@service/header.service";
 import { NotificationService } from "@service/notification/notification.service";
-import { catchError, map, of, tap } from "rxjs";
+import { catchError, filter, map, of, tap } from "rxjs";
 import { mapAttachment } from "./signature-book.utils";
 import { SelectedAttachment, SignatureBookConfig, SignatureBookConfigInterface } from "@models/signature-book.model";
 import { TranslateService } from "@ngx-translate/core";
@@ -66,6 +66,8 @@ export class SignatureBookService {
         autoApply: false,
         using: ''
     };
+
+    mpAPiPlugin: { version: string, time: string } = null;
 
     constructor(
         private http: HttpClient,
@@ -516,6 +518,22 @@ export class SignatureBookService {
                 catchError((err: any) => {
                     this.notifications.handleSoftErrors(err);
                     resolve(this.timestampConfig);
+                    return of(false);
+                })
+            ).subscribe();
+        })
+    }
+
+    getMaarchParapheurApiInfo(): Promise<{ version: string, time: string }> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/signatureBook/version').pipe(
+                filter((res: any) => res),
+                tap((res: any) => {
+                    this.mpAPiPlugin = res;
+                    resolve(res);
+                }),
+                catchError(() => {
+                    resolve(null);
                     return of(false);
                 })
             ).subscribe();

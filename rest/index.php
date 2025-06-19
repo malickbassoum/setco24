@@ -21,6 +21,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigControl
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
 use MaarchCourrier\User\Infrastructure\Controller\ApiTokenController;
 use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
+use MaarchCourrier\Watermark\Infrastructure\WatermarkController;
 use SrcCore\controllers\LogsController;
 use Template\controllers\TemplateController;
 
@@ -156,8 +157,8 @@ $app->put('/configurations/{privilege}', \Configuration\controllers\Configuratio
 
 $app->get('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':getM2MConfiguration');
 $app->put('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':updateM2MConfiguration');
-$app->get('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':getWatermarkConfiguration');
-$app->put('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':updateWatermarkConfiguration');
+$app->get('/watermark/configuration', WatermarkController::class . ':getWatermarkConfiguration');
+$app->put('/watermark/configuration', WatermarkController::class . ':updateWatermarkConfiguration');
 $app->get('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':getSedaExportConfiguration');
 $app->put('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':updateSedaExportConfiguration');
 

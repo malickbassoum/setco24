@@ -19,7 +19,7 @@ use Firebase\JWT\JWT;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\CurlRequestErrorProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookCurlRequestErrorProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
@@ -161,7 +161,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string $urlRetrieveDoc
      * @return array
-     * @throws CurlRequestErrorProblem
+     * @throws SignatureBookCurlRequestErrorProblem
+     * @throws Exception
      */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array
     {
@@ -175,7 +176,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         $curlService = new CurlService();
         $curlRequest = $curlService->call($curlRequest);
         if ($curlRequest->getCurlResponse()->getHttpCode() >= 300) {
-            throw new CurlRequestErrorProblem(
+            throw new SignatureBookCurlRequestErrorProblem(
                 $curlRequest->getCurlResponse()->getHttpCode(),
                 $curlRequest->getCurlResponse()->getContentReturn()
             );
@@ -186,6 +187,9 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return ['response' => $curlResponseContent];
     }
 
+    /**
+     * @throws Exception
+     */
     public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool
     {
         $response = CurlModel::exec([
@@ -215,6 +219,9 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function revertLastStep(string $accessToken, int $documentId): array|bool
     {
         $response = CurlModel::exec([
@@ -243,18 +250,21 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function getVersion(): ?array
     {
         $response = CurlModel::exec([
-            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/version',
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/version',
             'basicAuth' => [
                 'user'     => $this->config->getUserWebService()->getLogin(),
                 'password' => $this->config->getUserWebService()->getPassword(),
             ],
-            'headers'    => [
+            'headers'   => [
                 'Accept: application/json'
             ],
-            'method'     => 'GET'
+            'method'    => 'GET'
         ]);
 
         return $response['response'] ?? ['errors' => 'No response from Parapheur'];

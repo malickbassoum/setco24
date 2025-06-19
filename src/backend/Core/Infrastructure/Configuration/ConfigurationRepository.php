@@ -44,4 +44,31 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
             ->setPrivilege($privilege->getName())
             ->setValue(json_decode($configuration[0]['value'], true));
     }
+
+    /**
+     * @throws Exception
+     */
+    public function createByPrivilege(PrivilegeInterface $privilege, array $value): void
+    {
+        DatabaseModel::insert([
+            'table'         => 'configurations',
+            'columnsValues' => [
+                'privilege' => $privilege->getName(),
+                'value'     => json_encode($value)
+            ]
+        ]);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function updateByPrivilege(PrivilegeInterface $privilege, array $value): void
+    {
+        DatabaseModel::update([
+            'table' => 'configurations',
+            'set'   => ['value' => json_encode($value)],
+            'where' => ['privilege = ?'],
+            'data'  => [$privilege->getName()]
+        ]);
+    }
 }

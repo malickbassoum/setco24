@@ -101,7 +101,7 @@ class WatermarkController
                         $matches
                     );
                     foreach ($matches[0] as $key => $matrix) {
-                        $d = (float) $matches[4][$key];
+                        $d = (float)$matches[4][$key];
                         $canvas->saveGraphicState();
                         if ($d < 0) { // Axe Y inversé
                             $canvas->translate(0, 842);
@@ -263,7 +263,7 @@ class WatermarkController
             $color = count($rawColor) == 3 ? $rawColor : $color;
         }
 
-        $font = ['helvetica', '10']; //Familly Size
+        $font = ['helvetica', '10']; //Family Size
         if (!empty($watermark['font'])) {
             $rawFont = explode(',', $watermark['font']);
             $font = count($rawFont) == 2 ? $rawFont : $font;
@@ -303,7 +303,7 @@ class WatermarkController
                         $matches
                     );
                     foreach ($matches[0] as $key => $matrix) {
-                        $d = (float) $matches[4][$key];
+                        $d = (float)$matches[4][$key];
                         $canvas->saveGraphicState();
                         if ($d < 0) { // Axe Y inversé
                             $canvas->translate(0, 842);

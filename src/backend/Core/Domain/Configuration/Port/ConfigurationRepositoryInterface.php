@@ -19,4 +19,6 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 interface ConfigurationRepositoryInterface
 {
     public function getByPrivilege(PrivilegeInterface $privilege): ?ConfigurationInterface;
+    public function createByPrivilege(PrivilegeInterface $privilege, array $value): void;
+    public function updateByPrivilege(PrivilegeInterface $privilege, array $value): void;
 }

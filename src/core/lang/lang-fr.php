@@ -663,3 +663,11 @@ const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";
 const _NEED_LINK_USER = "Nécessité de lier l'utilisateur avec l'info sub de ProConnect";
 const _MUST_BE_INTEGER = "doit être un entier";
 const _LANG_ISO = "fr-FR";
+const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Impossible de trouver la configuration du filigrane 
+de signature électronique.";
+const _SERVICE_FORBIDDEN = "Accès interdit au service";
+const _IS_EMPTY_OR_NOT_A_TYPE = "est vide ou pas du type";
+const _INVALID_RGB_COLOR_ARRAY = "Tableau de couleur RGB invalide";
+const _CURL_REQUEST_FAILED = "La requête curl a échoué";
+const _ELECTRONIC_SIGNATURE = "Signature électronique";
+const _INVALID_HEX_COLOR_STRING = "Chaîne de couleur HEX non valide";

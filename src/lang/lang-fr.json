@@ -2391,7 +2391,7 @@
   "yAxe": "Axe y",
   "angle": "Angle",
   "opacity": "Opacité",
-  "documentsWatermark": "Filigrane des documents",
+  "documentsWatermark": "Filigrane des documents et signature électronique",
   "style": "Style",
   "position": "Position",
   "watermarkContentDesc": "Les colonnes de <b>res_letterbox</b> peuvent être utilisées. ex: [alt_identifier] ainsi que les <b>variables de temps</b>. ex : [date_now] ou [hour_now]",
@@ -2988,5 +2988,11 @@
   "searchByFulltext": "Rechercher par plein texte",
   "sendAnother": "Renvoyer le courriel",
   "applyTimestamp": "Appliquer le tampon d'horodatage",
-  "applyTimestampDesc": "<b>La signature électronique inclura un horodatage via un serveur dédié.</b>"
+  "applyTimestampDesc": "<b>La signature électronique inclura un horodatage via un serveur dédié.</b>",
+  "unableToFindTheElectronicSignatureWatermarkConfig": "Impossible de trouver la configuration du filigrane de signature électronique.",
+  "serviceForbidden": "Accès interdit au service",
+  "electronicSignatureWatermarkContentDesc": "Les colonnes de <b>users</b> peuvent être utilisées. ex: [user_firstname] ainsi que les <b>variables de temps</b>. ex : [current_date]",
+  "dateFormat": "Format de la date",
+  "invalidRgbColorArray": "Tableau de couleur RGB invalide",
+  "invalidHexColorString": "Chaîne de couleur HEX non valide"
 }
