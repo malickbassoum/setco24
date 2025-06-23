@@ -148,11 +148,11 @@ class UserModel
         ValidatorModel::arrayType($args, ['set', 'postSet', 'where', 'data']);
 
         DatabaseModel::update([
-            'table' => 'users',
-            'set'   => $args['set'] ?? null,
+            'table'   => 'users',
+            'set'     => $args['set'] ?? null,
             'postSet' => $args['postSet'] ?? null,
-            'where' => $args['where'],
-            'data'  => $args['data']
+            'where'   => $args['where'],
+            'data'    => $args['data']
         ]);
 
         return true;
@@ -174,7 +174,7 @@ class UserModel
                 'status' => 'DEL',
             ],
             'postSet' => [
-                'external_id' => 'external_id - \'maarchParapheur\' - \'internalParapheur\''
+                'external_id' => 'COALESCE(external_id - \'maarchParapheur\' - \'internalParapheur\', \'{}\'::jsonb)'
             ],
             'where'   => ['id = ?'],
             'data'    => [$args['id']]

@@ -351,6 +351,7 @@ class UserController
 
         if (!empty($existingUser) && $existingUser['status'] == 'DEL') {
             $body = $existingUser;
+            $externalId = '{}';
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $user = (new User())
@@ -363,16 +364,14 @@ class UserController
                 $createUserFactory = new CreateAndUpdateUserInSignatoryBookFactory();
                 $createUser = $createUserFactory->create();
                 $user = $createUser->createAndUpdateUser($user);
-                $user = [
-                    'external_id' => json_encode($user->getExternalId()),
-                ];
+                $externalId = json_encode($user->getExternalId());
             }
 
             UserModel::update([
                 'set'   => [
                     'status'      => 'OK',
                     'password'    => AuthenticationModel::getPasswordHash(AuthenticationModel::generatePassword()),
-                    'external_id' => $user['external_id']
+                    'external_id' => $externalId
                 ],
                 'where' => ['id = ?'],
                 'data'  => [$existingUser['id']]
@@ -2238,7 +2237,7 @@ class UserController
                     //Liste des res_id ayant un conflit pour le rôle copy
                     $conflitResIds = ListInstanceModel::get([
                         'select' => ['DISTINCT res_id'],
-                        'where' => [
+                        'where'  => [
                             "res_id IN (?)",
                             "item_id = ?",
                             "item_mode = 'cc'",
@@ -2266,7 +2265,7 @@ class UserController
                                 "item_mode = 'cc'",
                                 "process_date IS NULL"
                             ],
-                            'data' => [$conflitResIds, $data['newUser']['serialId']]
+                            'data'  => [$conflitResIds, $data['newUser']['serialId']]
                         ]);
                     }
 
