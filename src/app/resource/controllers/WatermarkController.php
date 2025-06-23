@@ -22,8 +22,21 @@ use SetaPDF_Core_Document;
 use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
-use SetaPDF_Core_Font_Standard_Helvetica;
 use SetaPDF_Core_Font;
+use SetaPDF_Core_Font_Standard_Courier;
+use SetaPDF_Core_Font_Standard_CourierBold;
+use SetaPDF_Core_Font_Standard_CourierBoldOblique;
+use SetaPDF_Core_Font_Standard_CourierOblique;
+use SetaPDF_Core_Font_Standard_Helvetica;
+use SetaPDF_Core_Font_Standard_HelveticaBold;
+use SetaPDF_Core_Font_Standard_HelveticaBoldOblique;
+use SetaPDF_Core_Font_Standard_HelveticaOblique;
+use SetaPDF_Core_Font_Standard_Symbol;
+use SetaPDF_Core_Font_Standard_TimesBold;
+use SetaPDF_Core_Font_Standard_TimesBoldItalic;
+use SetaPDF_Core_Font_Standard_TimesItalic;
+use SetaPDF_Core_Font_Standard_TimesRoman;
+use SetaPDF_Core_Font_Standard_ZapfDingbats;
 use SetaPDF_Core_Resource_ExtGState;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
@@ -110,12 +123,29 @@ class WatermarkController
                         break;
                     }
 
+                    $font = $watermark['font'] ?? 'helvetica';
                     $fontSize = $watermark['size'] ?? 8;
                     $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
                     $opacity = $watermark['opacity'] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $font = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+                    $font = match ($font) {
+                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
+                        'courierbold' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
+                        'courierboldoblique' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
+                        'courieroblique' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
+                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                        'helveticabold' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
+                        'helveticaboldoblique' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
+                        'helveticaoblique' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
+                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
+                        'timesbold' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
+                        'timesbolditalic' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
+                        'timesitalic' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
+                        'timesroman' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
+                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
+                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                    };
 
                     $extGState = new SetaPDF_Core_Resource_ExtGState(
                         SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
@@ -312,11 +342,28 @@ class WatermarkController
                         break;
                     }
 
+                    $fontFamily = $font[0] ?? 'helvetica';
                     $fontSize = $font[1] ?? 8;
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $fontObject = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+                    $fontObject = match ($fontFamily) {
+                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
+                        'courierbold' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
+                        'courierboldoblique' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
+                        'courieroblique' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
+                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                        'helveticabold' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
+                        'helveticaboldoblique' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
+                        'helveticaoblique' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
+                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
+                        'timesbold' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
+                        'timesbolditalic' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
+                        'timesitalic' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
+                        'timesroman' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
+                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
+                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                    };
 
                     $extGState = new SetaPDF_Core_Resource_ExtGState(
                         SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
