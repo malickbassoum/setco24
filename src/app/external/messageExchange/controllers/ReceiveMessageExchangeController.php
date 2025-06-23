@@ -285,7 +285,6 @@ class ReceiveMessageExchangeController
         foreach ($Communication as $value) {
             if ($value->Channel == 'email') {
                 $email = $value->value;
-                $destUser[] = $value->value;
                 break;
             }
         }

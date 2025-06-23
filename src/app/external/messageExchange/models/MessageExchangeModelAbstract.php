@@ -230,35 +230,35 @@ abstract class MessageExchangeModelAbstract
     {
         $messageObject = $args['data'];
         $type = $args['type'];
-        $args = $args['dataExtension'];
+        $argsData = $args['dataExtension'];
         $userId = $args['userId'];
 
         if (empty($messageObject->messageId)) {
             $messageObject->messageId = self::generateUniqueId();
         }
 
-        if (empty($args['status'])) {
+        if (empty($argsData['status'])) {
             $status = "sent";
         } else {
-            $status = $args['status'];
+            $status = $argsData['status'];
         }
 
-        if (empty($args['fullMessageObject'])) {
+        if (empty($argsData['fullMessageObject'])) {
             $messageObjectToSave = $messageObject;
         } else {
-            $messageObjectToSave = $args['fullMessageObject'];
+            $messageObjectToSave = $argsData['fullMessageObject'];
         }
 
-        if (empty($args['resIdMaster'])) {
+        if (empty($argsData['resIdMaster'])) {
             $resIdMaster = null;
         } else {
-            $resIdMaster = $args['resIdMaster'];
+            $resIdMaster = $argsData['resIdMaster'];
         }
 
-        if (empty($args['filePath'])) {
+        if (empty($argsData['filePath'])) {
             $filePath = null;
         } else {
-            $filePath = $args['filePath'];
+            $filePath = $argsData['filePath'];
             $filesize = filesize($filePath);
 
             //Store resource on docserver
@@ -301,9 +301,9 @@ abstract class MessageExchangeModelAbstract
                     'reference'                    => $messageObject->MessageIdentifier->value,
                     'account_id'                   => $userId,
                     'sender_org_identifier'        => $messageObject->TransferringAgency->Identifier->value,
-                    'sender_org_name'              => $args['SenderOrgNAme'],
+                    'sender_org_name'              => $argsData['SenderOrgNAme'],
                     'recipient_org_identifier'     => $messageObject->ArchivalAgency->Identifier->value,
-                    'recipient_org_name'           => $args['RecipientOrgNAme'],
+                    'recipient_org_name'           => $argsData['RecipientOrgNAme'],
                     'archival_agreement_reference' => $messageObject->ArchivalAgreement->value,
                     'reply_code'                   => $messageObject->ReplyCode ?? null,
                     'size'                         => '0',
