@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Watermark\Application;
 
 use MaarchCourrier\Authorization\Domain\Privilege\AdminParameterPrivilege;
+use MaarchCourrier\Authorization\Domain\Privilege\AdminWatermarkAttachmentParametersPrivilege;
 use MaarchCourrier\Authorization\Domain\Privilege\AdminWatermarkParametersPrivilege;
 use MaarchCourrier\Authorization\Domain\Problem\ServiceForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
@@ -103,6 +104,25 @@ class CreateOrUpdateWatermarkConfiguration
                     new AdminWatermarkParametersPrivilege(),
                     $documentsWatermarkConfig
                 );
+            }
+        }
+
+        if (!empty($body['attachments'])) {
+            $attachmentsWatermarkConfig = $this->fieldControl($body['attachments'] ?? []);
+            if (!empty($attachmentsWatermarkConfig)) {
+                $configuration = $this->configurationRepository
+                    ->getByPrivilege(new AdminWatermarkAttachmentParametersPrivilege());
+                if (empty($configuration)) {
+                    $this->configurationRepository->createByPrivilege(
+                        new AdminWatermarkAttachmentParametersPrivilege(),
+                        $attachmentsWatermarkConfig
+                    );
+                } else {
+                    $this->configurationRepository->updateByPrivilege(
+                        new AdminWatermarkAttachmentParametersPrivilege(),
+                        $attachmentsWatermarkConfig
+                    );
+                }
             }
         }
 
