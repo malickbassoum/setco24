@@ -110,6 +110,17 @@
                                         <span matSuffix>&nbsp;€</span>
                                     </mat-form-field>
                                 </div>
+                                <div class="priceContent">
+                                    <label class="priceContent-label" for="ereSendingPrice">
+                                        {{'lang.maileva_ereSendingPrice' | translate}}
+                                    </label>
+                                    <mat-form-field appearance="outline">
+                                        <input matInput [(ngModel)]="shipping.fee.ereSendingPrice" required name="ereSendingPrice"
+                                               id="ereSendingPrice" title="{{'lang.maileva_ereSendingPrice' | translate}}" type="number"
+                                               maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
+                                        <span matSuffix>&nbsp;€</span>
+                                    </mat-form-field>
+                                </div>
                             </div>
                             <div class="formType ratio-1" style="flex-direction: column; justify-content: center;">
                                 <div class="formType-title">

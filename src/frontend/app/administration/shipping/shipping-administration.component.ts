@@ -33,6 +33,7 @@ export class ShippingAdministrationComponent implements OnInit {
             firstPagePrice: 0,
             nextPagePrice: 0,
             postagePrice: 0,
+            ereSendingPrice: 0,
         },
         account: {
             id: '',
@@ -56,7 +57,8 @@ export class ShippingAdministrationComponent implements OnInit {
         'digital_registered_mail',
         'digital_registered_mail_with_AR',
         'fast',
-        'economic'
+        'economic',
+        'ere'
     ];
     hidePassword: boolean = true;
 
@@ -214,7 +216,7 @@ export interface ShippingInterface {
     label: string;
     description: string;
     options: { shapingOptions: string[], sendMode: string };
-    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number };
+    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number, ereSendingPrice: number };
     account: { id: string, password: string };
     entities: any[];
     subscribed?: boolean;
