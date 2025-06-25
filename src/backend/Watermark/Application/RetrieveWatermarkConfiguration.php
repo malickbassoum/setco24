@@ -32,8 +32,7 @@ class RetrieveWatermarkConfiguration
         private readonly ConfigurationRepositoryInterface $configurationRepository,
         private readonly EnvironmentInterface $environment,
         private readonly RetrieveSignatureBookWatermarkConfigFactoryInterface $retrieveSBWatermarkConfigFactory
-    )
-    {
+    ) {
     }
 
     /**
