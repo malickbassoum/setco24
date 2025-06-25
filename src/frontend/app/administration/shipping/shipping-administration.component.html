@@ -77,7 +77,7 @@
                                 <div class="formType-title">
                                     {{'lang.pricesInformations' | translate}}
                                 </div>
-                                <div class="priceContent">
+                                <div class="priceContent" *ngIf="shipping.options.sendMode !== 'ere'">
                                     <label class="priceContent-label" for="firstPagePrice">
                                         {{'lang.maileva_firstPagePrice' | translate}}
                                     </label>
@@ -88,7 +88,7 @@
                                         <span matSuffix>&nbsp;€</span>
                                     </mat-form-field>
                                 </div>
-                                <div class="priceContent">
+                                <div class="priceContent" *ngIf="shipping.options.sendMode !== 'ere'">
                                     <label class="priceContent-label" for="nextPagePrice">
                                         {{'lang.maileva_nextPagePrice' | translate}}
                                     </label>
@@ -99,7 +99,7 @@
                                         <span matSuffix>&nbsp;€</span>
                                     </mat-form-field>
                                 </div>
-                                <div class="priceContent">
+                                <div class="priceContent" *ngIf="shipping.options.sendMode !== 'ere'">
                                     <label class="priceContent-label" for="postagePrice">
                                         {{'lang.maileva_postagePrice' | translate}}
                                     </label>
@@ -110,7 +110,7 @@
                                         <span matSuffix>&nbsp;€</span>
                                     </mat-form-field>
                                 </div>
-                                <div class="priceContent">
+                                <div class="priceContent" *ngIf="shipping.options.sendMode === 'ere'">
                                     <label class="priceContent-label" for="ereSendingPrice">
                                         {{'lang.maileva_ereSendingPrice' | translate}}
                                     </label>

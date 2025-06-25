@@ -900,6 +900,19 @@ class ShippingTemplateController
             $errors[] = 'fee must be an array with positive values';
         }
 
+        if ($args['options']['sendMode'] === 'ere') {
+            if (!empty($args['fee'])) {
+                foreach ($args['fee'] as $key => $fee) {
+                    if ($key != 'ereSendingPrice' && $fee != 0) {
+                        $errors[] = 'Only ereSendingPrice can be set for ERE mode';
+                    }
+                }
+            }
+
+            if (!empty($args['options']['shapingOptions'])) {
+                $errors[] = 'Shaping options are not available for ERE mode';
+            }
+        }
         return $errors;
     }
 

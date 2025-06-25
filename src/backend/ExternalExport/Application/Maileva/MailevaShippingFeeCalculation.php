@@ -141,13 +141,17 @@ class MailevaShippingFeeCalculation
         int $totalPliPageCount,
         int $totalPliSheetCount
     ): float {
-        $firstPagePrice = (float)($template->getFee()['firstPagePrice'] ?? 0.0);
-        $nextPagePrice  = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
-        $postagePrice   = (float)($template->getFee()['postagePrice'] ?? 0.0);
+        if ($template->getOptions()['sendMode'] === 'ere') {
+            return (float)($template->getFee()['ereSendingPrice'] ?? 0.0);
+        } else {
+            $firstPagePrice = (float)($template->getFee()['firstPagePrice'] ?? 0.0);
+            $nextPagePrice  = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
+            $postagePrice   = (float)($template->getFee()['postagePrice'] ?? 0.0);
 
-        $additionalPages = max(0, $totalPliPageCount - 1);
-        $postageCost = $postagePrice * ceil($totalPliSheetCount / 4);
+            $additionalPages = max(0, $totalPliPageCount - 1);
+            $postageCost = $postagePrice * ceil($totalPliSheetCount / 4);
 
-        return $firstPagePrice + ($nextPagePrice * $additionalPages) + $postageCost;
+            return $firstPagePrice + ($nextPagePrice * $additionalPages) + $postageCost;
+        }
     }
 }
