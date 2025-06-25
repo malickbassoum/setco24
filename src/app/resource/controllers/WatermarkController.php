@@ -402,7 +402,7 @@ class WatermarkController
                     );
 
                     $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPosX'], $newPositions['actualPosY'])
-                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
+                        ->showText($fontObject->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
                     $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
