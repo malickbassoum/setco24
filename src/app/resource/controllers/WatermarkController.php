@@ -373,7 +373,7 @@ class WatermarkController
 
                     $newPositions = WatermarkController::computeWatermarkPosition(
                         $watermarkText,
-                        $font,
+                        $fontObject,
                         $fontSize,
                         $position[0],
                         $position[1],
@@ -383,8 +383,8 @@ class WatermarkController
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
                     $canvas->rotate(
-                        $newPositions['actualPositionX'],
-                        $newPositions['actualPositionY'],
+                        $newPositions['actualPosX'],
+                        $newPositions['actualPosY'],
                         $position[2]
                     ); // rotation autour du point (pivot)
 
@@ -401,7 +401,7 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPositionX'], $newPositions['actualPositionY'])
+                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPosX'], $newPositions['actualPosY'])
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
