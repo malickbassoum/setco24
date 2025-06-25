@@ -912,6 +912,10 @@ class ShippingTemplateController
             if (!empty($args['options']['shapingOptions'])) {
                 $errors[] = 'Shaping options are not available for ERE mode';
             }
+
+            if ($args['subscribed']) {
+                $errors[] = 'Subscribed mode is not available for ERE mode';
+            }
         }
         return $errors;
     }
