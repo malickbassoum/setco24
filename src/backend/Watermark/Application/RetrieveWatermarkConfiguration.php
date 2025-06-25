@@ -32,7 +32,8 @@ class RetrieveWatermarkConfiguration
         private readonly ConfigurationRepositoryInterface $configurationRepository,
         private readonly EnvironmentInterface $environment,
         private readonly RetrieveSignatureBookWatermarkConfigFactoryInterface $retrieveSBWatermarkConfigFactory
-    ) {
+    )
+    {
     }
 
     /**
@@ -59,14 +60,11 @@ class RetrieveWatermarkConfiguration
         $watermarkAttachmentConfigurations = $this->configurationRepository->getByPrivilege(
             new AdminWatermarkAttachmentParametersPrivilege()
         );
-        if (empty($watermarkAttachmentConfigurations)) {
-            return ['configuration' => null];
-        }
 
         $configuration['attachments'] = $watermarkAttachmentConfigurations->getValue();
 
         if ($this->environment->isNewInternalParapheurEnabled()) {
-            $sbElectronicWatermarkConfig = ($this->retrieveSBWatermarkConfigFactory::create())->execute();
+            $sbElectronicWatermarkConfig = ($this->retrieveSBWatermarkConfigFactory->create())->execute();
             $configuration['electronicSignature'] = $sbElectronicWatermarkConfig;
         }
 
