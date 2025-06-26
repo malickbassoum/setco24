@@ -16,16 +16,21 @@ namespace MaarchCourrier\Tests\Unit\SignatureBook\Infrastructure\Factory\Waterma
 
 use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface;
 use MaarchCourrier\SignatureBook\Application\Watermark\CreateOrUpdateSignatureBookWatermarkConfiguration;
+use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkConfigurationServiceInterface;
 use MaarchCourrier\Tests\Unit\SignatureBook\Spy\SignatureBookWatermarkConfigurationServiceSpy;
 
 class CreateOrUpdateSignatureBookWatermarkConfigFactoryMock implements
     CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface
 {
+    public function __construct(
+        private readonly SignatureBookWatermarkConfigurationServiceInterface $signatureBookWatermarkConfigurationService,
+    ) {
+    }
 
-    public static function create(): CreateOrUpdateSignatureBookWatermarkConfiguration
+    public function create(): CreateOrUpdateSignatureBookWatermarkConfiguration
     {
         return new CreateOrUpdateSignatureBookWatermarkConfiguration(
-            new SignatureBookWatermarkConfigurationServiceSpy()
+            $this->signatureBookWatermarkConfigurationService
         );
     }
 }

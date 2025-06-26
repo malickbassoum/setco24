@@ -18,5 +18,5 @@ use MaarchCourrier\SignatureBook\Application\Watermark\CreateOrUpdateSignatureBo
 
 interface CreateOrUpdateSignatureBookWatermarkConfigFactoryInterface
 {
-    public static function create(): CreateOrUpdateSignatureBookWatermarkConfiguration;
+    public function create(): CreateOrUpdateSignatureBookWatermarkConfiguration;
 }

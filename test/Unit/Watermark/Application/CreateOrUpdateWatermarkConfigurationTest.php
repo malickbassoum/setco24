@@ -25,6 +25,7 @@ use MaarchCourrier\Tests\Unit\Authorization\Mock\PrivilegeCheckerMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\EnvironmentMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Infrastructure\Factory\Watermark\CreateOrUpdateSignatureBookWatermarkConfigFactoryMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Spy\SignatureBookWatermarkConfigurationServiceSpy;
 use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use MaarchCourrier\Watermark\Application\CreateOrUpdateWatermarkConfiguration;
 use PHPUnit\Framework\TestCase;
@@ -34,21 +35,26 @@ class CreateOrUpdateWatermarkConfigurationTest extends TestCase
     private CreateOrUpdateWatermarkConfiguration $createOrUpdateWatermarkConfiguration;
     private EnvironmentMock $environment;
     private PrivilegeCheckerMock $privilegeChecker;
+    private ConfigurationRepositoryMock $configurationRepository;
+    private SignatureBookWatermarkConfigurationServiceSpy $signatureBookWatermarkConfigurationService;
 
     private array $configuration = [];
 
     protected function setUp(): void
     {
-        $configurationRepository = new ConfigurationRepositoryMock();
+        $this->configurationRepository = new ConfigurationRepositoryMock();
         $currentUserInformations = new CurrentUserInformationsMock();
-        $createOrUpdateSBWatermarkConfigFactory = new CreateOrUpdateSignatureBookWatermarkConfigFactoryMock();
         $this->environment = new EnvironmentMock();
         $this->privilegeChecker = new PrivilegeCheckerMock();
+        $this->signatureBookWatermarkConfigurationService = new SignatureBookWatermarkConfigurationServiceSpy();
+        $createOrUpdateSBWatermarkConfigFactory = new CreateOrUpdateSignatureBookWatermarkConfigFactoryMock(
+            $this->signatureBookWatermarkConfigurationService
+        );
 
         $this->createOrUpdateWatermarkConfiguration = new CreateOrUpdateWatermarkConfiguration(
             $this->privilegeChecker,
             $currentUserInformations,
-            $configurationRepository,
+            $this->configurationRepository,
             $this->environment,
             $createOrUpdateSBWatermarkConfigFactory
         );
@@ -220,18 +226,58 @@ class CreateOrUpdateWatermarkConfigurationTest extends TestCase
         $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
     }
 
-    /*public function testCanSaveWatermarkConfigurationIfConfigurationIsValid()
+    /**
+     * @return void
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ServiceForbiddenProblem
+     */
+    public function testCanSaveWatermarkConfigurationIfConfigurationIsValid()
     {
         $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
+
+        $this->assertTrue($this->configurationRepository->isUpdated);
     }
 
+    /**
+     * @return void
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ServiceForbiddenProblem
+     */
     public function testElectronicSignatureWatermarkIsNotSavedIfSignatureBookIsDisabled()
     {
         $this->environment->isNewInternalParapheurEnabled = false;
+        $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
+
+        $this->assertTrue($this->configurationRepository->isUpdated);
+        $this->assertFalse($this->signatureBookWatermarkConfigurationService->isUpdate);
     }
 
+    /**
+     * @return void
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ServiceForbiddenProblem
+     */
     public function testElectronicSignatureWatermarkIsSavedIfSignatureBookIsEnabled()
     {
         $this->environment->isNewInternalParapheurEnabled = true;
-    }*/
+        $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
+
+        $this->assertTrue($this->configurationRepository->isUpdated);
+        $this->assertTrue($this->signatureBookWatermarkConfigurationService->isUpdate);
+    }
 }

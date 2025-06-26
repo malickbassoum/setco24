@@ -130,7 +130,7 @@ class CreateOrUpdateWatermarkConfiguration
             $this->environment->isNewInternalParapheurEnabled() &&
             isset($body['electronicSignature'])
         ) {
-            $instance = $this->createOrUpdateSBWCFactory::create();
+            $instance = $this->createOrUpdateSBWCFactory->create();
             $instance->execute($body['electronicSignature']);
         }
     }

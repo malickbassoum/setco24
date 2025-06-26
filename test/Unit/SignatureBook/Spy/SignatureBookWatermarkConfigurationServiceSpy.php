@@ -18,6 +18,7 @@ use MaarchCourrier\SignatureBook\Domain\Watermark\Port\SignatureBookWatermarkCon
 
 class SignatureBookWatermarkConfigurationServiceSpy implements SignatureBookWatermarkConfigurationServiceInterface
 {
+    public bool $isUpdate = false;
 
     public function loadConfig(): SignatureBookWatermarkConfigurationServiceInterface
     {
@@ -42,6 +43,6 @@ class SignatureBookWatermarkConfigurationServiceSpy implements SignatureBookWate
 
     public function update(array $config): void
     {
-        // TODO: Implement update() method.
+        $this->isUpdate = true;
     }
 }
