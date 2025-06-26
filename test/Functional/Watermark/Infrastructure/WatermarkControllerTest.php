@@ -266,14 +266,28 @@ class WatermarkControllerTest extends CourrierTestCase
     {
         $configurationRepository = new ConfigurationRepository();
 
-        $configurationRepository->updateByPrivilege(
-            new AdminWatermarkParametersPrivilege(),
-            $this->configuration['documents']
-        );
+        if (!empty(self::$backupWatermarkDocuments)) {
+            $configurationRepository->updateByPrivilege(
+                new AdminWatermarkParametersPrivilege(),
+                $this->configuration['documents']
+            );
+        } else {
+            $configurationRepository->createByPrivilege(
+                new AdminWatermarkParametersPrivilege(),
+                $this->configuration['documents']
+            );
+        }
 
-        $configurationRepository->updateByPrivilege(
-            new AdminWatermarkAttachmentParametersPrivilege(),
-            $this->configuration['attachments']
-        );
+        if (!empty(self::$backupWatermarkDocuments)) {
+            $configurationRepository->updateByPrivilege(
+                new AdminWatermarkAttachmentParametersPrivilege(),
+                $this->configuration['attachments']
+            );
+        } else {
+            $configurationRepository->createByPrivilege(
+                new AdminWatermarkAttachmentParametersPrivilege(),
+                $this->configuration['attachments']
+            );
+        }
     }
 }
