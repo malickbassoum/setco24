@@ -43,13 +43,19 @@ class WatermarkControllerTest extends CourrierTestCase
     {
         $configurationRepository = new ConfigurationRepository();
 
-        self::$backupWatermarkDocuments = $configurationRepository->getByPrivilege(
+        $bckDocuments = $configurationRepository->getByPrivilege(
             new AdminWatermarkParametersPrivilege()
-        )->getValue();
+        );
+        if (!empty($bckDocuments)) {
+            self::$backupWatermarkDocuments = $bckDocuments->getValue();
+        }
 
-        self::$backupWatermarkAttachments = $configurationRepository->getByPrivilege(
+        $bckAttachments = $configurationRepository->getByPrivilege(
             new AdminWatermarkAttachmentParametersPrivilege()
-        )->getValue();
+        );
+        if (!empty($bckAttachments)) {
+            self::$backupWatermarkAttachments = $bckAttachments->getValue();
+        }
     }
 
     /**
@@ -60,15 +66,23 @@ class WatermarkControllerTest extends CourrierTestCase
     {
         $configurationRepository = new ConfigurationRepository();
 
-        $configurationRepository->updateByPrivilege(
-            new AdminWatermarkParametersPrivilege(),
-            self::$backupWatermarkDocuments
-        );
+        if (!empty(self::$backupWatermarkDocuments)) {
+            $configurationRepository->updateByPrivilege(
+                new AdminWatermarkParametersPrivilege(),
+                self::$backupWatermarkDocuments
+            );
+        } else {
+            $configurationRepository->deleteByPrivilege(new AdminWatermarkParametersPrivilege());
+        }
 
-        $configurationRepository->updateByPrivilege(
-            new AdminWatermarkAttachmentParametersPrivilege(),
-            self::$backupWatermarkAttachments
-        );
+        if (!empty(self::$backupWatermarkAttachments)) {
+            $configurationRepository->updateByPrivilege(
+                new AdminWatermarkAttachmentParametersPrivilege(),
+                self::$backupWatermarkAttachments
+            );
+        } else {
+            $configurationRepository->deleteByPrivilege(new AdminWatermarkAttachmentParametersPrivilege());
+        }
     }
 
     protected function setUp(): void
@@ -128,6 +142,8 @@ class WatermarkControllerTest extends CourrierTestCase
      */
     public function testCanGetWatermarkConfigurationIfPrivilegeOK(): void
     {
+        $this->fillConfigurationWithMock();
+
         $this->connectAsUser('superadmin');
         $watermarkController = new WatermarkController();
         $request = $this->createRequest('GET');
@@ -143,8 +159,25 @@ class WatermarkControllerTest extends CourrierTestCase
         $this->assertArrayHasKey('documents', $configuration);
         $this->assertArrayHasKey('attachments', $configuration);
 
-        $this->assertSame(self::$backupWatermarkDocuments, $configuration['documents']);
-        $this->assertSame(self::$backupWatermarkAttachments, $configuration['attachments']);
+        $this->assertSame($this->configuration['documents']['text'], $configuration['documents']['text']);
+        $this->assertSame($this->configuration['documents']['posX'], $configuration['documents']['posX']);
+        $this->assertSame($this->configuration['documents']['posY'], $configuration['documents']['posY']);
+        $this->assertSame($this->configuration['documents']['enabled'], $configuration['documents']['enabled']);
+        $this->assertSame($this->configuration['documents']['angle'], $configuration['documents']['angle']);
+        $this->assertSame($this->configuration['documents']['opacity'], $configuration['documents']['opacity']);
+        $this->assertSame($this->configuration['documents']['font'], $configuration['documents']['font']);
+        $this->assertSame($this->configuration['documents']['size'], $configuration['documents']['size']);
+        $this->assertSame($this->configuration['documents']['color'], $configuration['documents']['color']);
+
+        $this->assertSame($this->configuration['attachments']['text'], $configuration['attachments']['text']);
+        $this->assertSame($this->configuration['attachments']['posX'], $configuration['attachments']['posX']);
+        $this->assertSame($this->configuration['attachments']['posY'], $configuration['attachments']['posY']);
+        $this->assertSame($this->configuration['attachments']['enabled'], $configuration['attachments']['enabled']);
+        $this->assertSame($this->configuration['attachments']['angle'], $configuration['attachments']['angle']);
+        $this->assertSame($this->configuration['attachments']['opacity'], $configuration['attachments']['opacity']);
+        $this->assertSame($this->configuration['attachments']['font'], $configuration['attachments']['font']);
+        $this->assertSame($this->configuration['attachments']['size'], $configuration['attachments']['size']);
+        $this->assertSame($this->configuration['attachments']['color'], $configuration['attachments']['color']);
     }
 
     /**
@@ -223,5 +256,24 @@ class WatermarkControllerTest extends CourrierTestCase
         )->getValue();
 
         return $configuration;
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function fillConfigurationWithMock(): void
+    {
+        $configurationRepository = new ConfigurationRepository();
+
+        $configurationRepository->updateByPrivilege(
+            new AdminWatermarkParametersPrivilege(),
+            $this->configuration['documents']
+        );
+
+        $configurationRepository->updateByPrivilege(
+            new AdminWatermarkAttachmentParametersPrivilege(),
+            $this->configuration['attachments']
+        );
     }
 }
