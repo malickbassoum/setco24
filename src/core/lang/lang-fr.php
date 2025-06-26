@@ -668,6 +668,7 @@ de signature électronique.";
 const _SERVICE_FORBIDDEN = "Accès interdit au service";
 const _IS_EMPTY_OR_NOT_A_TYPE = "est vide ou pas du type";
 const _INVALID_RGB_COLOR_ARRAY = "Tableau de couleur RGB invalide";
+const _INVALID_NUMERIC_VALUE = "Invalid numeric value";
 const _CURL_REQUEST_FAILED = "La requête curl a échoué";
 const _ELECTRONIC_SIGNATURE = "Signature électronique";
 const _INVALID_HEX_COLOR_STRING = "Chaîne de couleur HEX non valide";
