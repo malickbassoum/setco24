@@ -22,8 +22,21 @@ use SetaPDF_Core_Document;
 use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
-use SetaPDF_Core_Font_Standard_Helvetica;
 use SetaPDF_Core_Font;
+use SetaPDF_Core_Font_Standard_Courier;
+use SetaPDF_Core_Font_Standard_CourierBold;
+use SetaPDF_Core_Font_Standard_CourierBoldOblique;
+use SetaPDF_Core_Font_Standard_CourierOblique;
+use SetaPDF_Core_Font_Standard_Helvetica;
+use SetaPDF_Core_Font_Standard_HelveticaBold;
+use SetaPDF_Core_Font_Standard_HelveticaBoldOblique;
+use SetaPDF_Core_Font_Standard_HelveticaOblique;
+use SetaPDF_Core_Font_Standard_Symbol;
+use SetaPDF_Core_Font_Standard_TimesBold;
+use SetaPDF_Core_Font_Standard_TimesBoldItalic;
+use SetaPDF_Core_Font_Standard_TimesItalic;
+use SetaPDF_Core_Font_Standard_TimesRoman;
+use SetaPDF_Core_Font_Standard_ZapfDingbats;
 use SetaPDF_Core_Resource_ExtGState;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
@@ -110,12 +123,29 @@ class WatermarkController
                         break;
                     }
 
+                    $font = $watermark['font'] ?? 'helvetica';
                     $fontSize = $watermark['size'] ?? 8;
                     $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
                     $opacity = $watermark['opacity'] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $font = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+                    $font = match ($font) {
+                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
+                        'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
+                        'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
+                        'courierI' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
+                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                        'helveticaB' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
+                        'helveticaBI' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
+                        'helveticaI' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
+                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
+                        'timesB' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
+                        'timesBI' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
+                        'timesI' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
+                        'times' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
+                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
+                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                    };
 
                     $extGState = new SetaPDF_Core_Resource_ExtGState(
                         SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
@@ -312,11 +342,28 @@ class WatermarkController
                         break;
                     }
 
+                    $fontFamily = $font[0] ?? 'helvetica';
                     $fontSize = $font[1] ?? 8;
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $fontObject = SetaPDF_Core_Font_Standard_Helvetica::create($document);
+                    $fontObject = match ($fontFamily) {
+                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
+                        'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
+                        'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
+                        'courierI' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
+                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                        'helveticaB' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
+                        'helveticaBI' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
+                        'helveticaI' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
+                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
+                        'timesB' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
+                        'timesBI' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
+                        'timesI' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
+                        'times' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
+                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
+                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+                    };
 
                     $extGState = new SetaPDF_Core_Resource_ExtGState(
                         SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
@@ -326,7 +373,7 @@ class WatermarkController
 
                     $newPositions = WatermarkController::computeWatermarkPosition(
                         $watermarkText,
-                        $font,
+                        $fontObject,
                         $fontSize,
                         $position[0],
                         $position[1],
@@ -336,8 +383,8 @@ class WatermarkController
 
                     $canvas->saveGraphicState(); // Toujours avant toute transformation
                     $canvas->rotate(
-                        $newPositions['actualPositionX'],
-                        $newPositions['actualPositionY'],
+                        $newPositions['actualPosX'],
+                        $newPositions['actualPosY'],
                         $position[2]
                     ); // rotation autour du point (pivot)
 
@@ -354,8 +401,8 @@ class WatermarkController
                         )
                     );
 
-                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPositionX'], $newPositions['actualPositionY'])
-                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
+                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPosX'], $newPositions['actualPosY'])
+                        ->showText($fontObject->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
                     $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
