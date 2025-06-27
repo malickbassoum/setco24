@@ -142,19 +142,28 @@ class SendToMaileva
         $this->mailevaApiService->getAuthToken();
 
         $isRegisteredMail = false;
+        $isEre = false;
         if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
             $isRegisteredMail = true;
+        } elseif (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
+            $isEre = true;
         }
 
-        $senderAddress = $this->afnorContactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
-        // Checking the validity of $senderAddress
-        $isSenderAddressValid = !(empty($senderAddress[1]) || empty($senderAddress[2]) || empty($senderAddress[6]) ||
-            !preg_match("/^\d{5}\s/", $senderAddress[6]));
+        $senderAddress = null;
+        $isSenderAddressValid = false;
 
-        if (!$isSenderAddressValid) {
-            $info = 'The Sender primary entity address is not filled enough. It won’t be added to all sendings.';
-            $this->logWarning($return, $info);
-            $senderAddress = null;
+        if (!$isEre) {
+            $senderAddress = $this->afnorContactService->getAfnorByCurrentUserPrimaryEntity($this->currentUser);
+            // Checking the validity of $senderAddress
+            $isSenderAddressValid = !(empty($senderAddress[1]) || empty($senderAddress[2]) ||
+                empty($senderAddress[6]) ||
+                !preg_match("/^\d{5}\s/", $senderAddress[6]));
+
+            if (!$isSenderAddressValid) {
+                $info = 'The Sender primary entity address is not filled enough. It won’t be added to all sendings.';
+                $this->logWarning($return, $info);
+                $senderAddress = null;
+            }
         }
 
         foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $recipientContacts) {
@@ -225,9 +234,7 @@ class SendToMaileva
                         explode('|', $recipientContactAfnorAddress)
                     );
                     $return['sendDocs'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['sendDocs'][$envelopeName][$sendingId][
-                        'contactAfnorAddress'
-                    ] = $recipientContactAfnorAddress;
+                    $return['sendDocs'][$envelopeName][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
