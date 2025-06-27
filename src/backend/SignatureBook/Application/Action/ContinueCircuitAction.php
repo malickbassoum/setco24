@@ -212,7 +212,7 @@ class ContinueCircuitAction
                 'entity' => UserModel::getPrimaryEntityById(['id' => $GLOBALS['id'], 'select' => ['*']])
             ];
 
-            if (
+            /*if (
                 $currentRole !== Mode::VISA &&
                 !empty($data['digitalCertificate'])
             ) {
@@ -230,7 +230,7 @@ class ContinueCircuitAction
                 $document['signatureContentLength'] = $resultHash['signatureContentLength'];
                 $document['signatureFieldName'] = $resultHash['signatureFieldName'];
                 $document['tmpUniqueId'] = $resultHash['tmpUniqueId'];
-            }
+            }*/
 
             if ($currentRole !== Mode::VISA && !empty($data['digitalCertificate'])) {
                 $isUserSignatory = true;
