@@ -234,7 +234,9 @@ class SendToMaileva
                         explode('|', $recipientContactAfnorAddress)
                     );
                     $return['sendDocs'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['sendDocs'][$envelopeName][$sendingId]['contactAfnorAddress'] = $recipientContactAfnorAddress;
+                    $return['sendDocs'][$envelopeName][$sendingId][
+                        'contactAfnorAddress'
+                    ] = $recipientContactAfnorAddress;
 
                     //Set any options
                     $body = [
