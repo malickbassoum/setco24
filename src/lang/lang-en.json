@@ -1700,6 +1700,7 @@
   "warnLockResInProgress": "This mail is being processed by",
   "warnMaxDataList": "The maximum number of elements displayed has been reached",
   "warnShapingOption": "<b>Warning!</b> The address will be 'embedded' on the first page of sent mails",
+  "warnShapingEre": "<b>Warning!</b> No layout option for ERE mailing",
   "warnTooMuchSelect": "only the first 500 elements will be taken into account if an action is launched",
   "webserviceAccount": "Webservice account",
   "webserviceAccountDesc": "If enabled, this account cannot be used to graphically connect to the application.",

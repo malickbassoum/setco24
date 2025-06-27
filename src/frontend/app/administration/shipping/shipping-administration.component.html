@@ -50,19 +50,20 @@
                                             color="primary"
                                             [name]="option"
                                             [checked]="shipping.options.shapingOptions.indexOf(option) > -1"
-                                            [disabled]="option === 'envelopeWindowsType' && ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(shipping.options.sendMode) > -1"
+                                            [disabled]="shouldDisableToggle(option)"
                                             (change)="toggleShapingOption(option)">
                                             {{'lang.maileva_' + option | translate}}
                                         </mat-slide-toggle>
                                     </mat-list-item>
-                                    <div *ngIf="shipping.options.shapingOptions.indexOf('addressPage') === -1" class="alert-message alert-message-danger" role="alert" style="margin-top: 30px;max-width: none;" [innerHTML]="'lang.warnShapingOption' | translate"></div>
+                                    <div *ngIf="shipping.options.shapingOptions.indexOf('addressPage') === -1" class="alert-message alert-message-danger" role="alert" style="margin-top: 30px;max-width: none;" [innerHTML]="getShapingWarning() | translate"></div>
                                 </mat-list>
                             </div>
                             <div class="formType ratio-1 col-sm-12">
                                 <div class="formType-title">
                                     {{'lang.sendModes' | translate}}
                                 </div>
-                                <mat-radio-group class="radio-group" name="sendMode" [(ngModel)]="shipping.options.sendMode">
+                                <mat-radio-group class="radio-group" name="sendMode" [(ngModel)]="shipping.options.sendMode"
+                                (ngModelChange)="onSendModeChange($event)">
                                     <mat-radio-button *ngFor="let mode of sendModes"
                                         [name]="mode"
                                         [value]="mode" color="primary"

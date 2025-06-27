@@ -1700,6 +1700,7 @@
   "warnLockResInProgress": "Ce courrier est en cours de traitement par",
   "warnMaxDataList": "Le nombre maximal d'éléments affichés a été atteint",
   "warnShapingOption": "<b>Attention !</b> L'adresse sera 'incrustée' sur la première page des courriers envoyés",
+  "warnShapingEre": "<b>Attention !</b> Pas d'option de mise en page pour l'envoi ERE",
   "warnTooMuchSelect": "seul les 500 premiers éléments seront pris en compte si une action est lancée",
   "webserviceAccount": "Compte de webservice",
   "webserviceAccountDesc": "Si activé, ce compte ne pourra pas être utilisé pour se connecter graphiquement à l'application.",

@@ -64,7 +64,7 @@ export class ShippingAdministrationComponent implements OnInit {
 
     shippingAvailable: boolean = false;
 
-
+    backupFee: any = {};
 
     constructor(
         public translate: TranslateService,
@@ -146,6 +146,14 @@ export class ShippingAdministrationComponent implements OnInit {
 
     onSubmit() {
         this.loading = true;
+
+        if (this.shipping.options.sendMode === 'ere') {
+            this.backupFeePrice();
+            this.shipping.fee.firstPagePrice = 0;
+            this.shipping.fee.nextPagePrice = 0;
+            this.shipping.fee.postagePrice = 0;
+        }
+
         if (this.creationMode) {
             this.http.post('../rest/administration/shippings', this.getShipping()).pipe(
                 tap(() => {
@@ -154,6 +162,7 @@ export class ShippingAdministrationComponent implements OnInit {
                     this.router.navigate(['/administration/shippings']);
                 }),
                 catchError((err: any) => {
+                    this.restoreFeePriceFromBackup();
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
@@ -166,12 +175,27 @@ export class ShippingAdministrationComponent implements OnInit {
                     this.router.navigate(['/administration/shippings']);
                 }),
                 catchError((err: any) => {
+                    this.restoreFeePriceFromBackup();
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
             ).subscribe();
         }
         this.loading = false;
+    }
+
+    backupFeePrice() {
+        this.backupFee = {
+            firstPagePrice: this.shipping.fee.firstPagePrice,
+            nextPagePrice: this.shipping.fee.nextPagePrice,
+            postagePrice: this.shipping.fee.postagePrice,
+        };
+    }
+
+    restoreFeePriceFromBackup(): void {
+        this.shipping.fee.firstPagePrice = this.backupFee.firstPagePrice;
+        this.shipping.fee.nextPagePrice = this.backupFee.nextPagePrice;
+        this.shipping.fee.postagePrice = this.backupFee.postagePrice;
     }
 
     checkModif() {
@@ -185,6 +209,30 @@ export class ShippingAdministrationComponent implements OnInit {
         } else {
             this.shipping.options.shapingOptions.push(option);
         }
+        this.backupFee.shapingOptions = [...this.shipping.options.shapingOptions];
+    }
+
+    getShapingWarning(): string {
+        if (this.shipping.options.sendMode === 'ere') {
+            return 'lang.warnShapingEre';
+        }
+        return 'lang.warnShapingOption';
+    }
+
+    shouldDisableToggle(option: string): boolean {
+        if (this.shipping.options.sendMode === 'ere') {
+            this.shipping.options.shapingOptions = [];
+            return true;
+        }
+
+        if (
+            (option === 'envelopeWindowsType') &&
+            ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(this.shipping.options.sendMode) > -1
+        ) {
+            return true;
+        }
+
+        return false;
     }
 
     cancelModification() {
@@ -208,6 +256,15 @@ export class ShippingAdministrationComponent implements OnInit {
          */
         this.changeSendMode(this.shipping.options.sendMode, 'envelopeWindowsType');
         return this.shipping;
+    }
+
+    onSendModeChange(newMode: string): void {
+        if (newMode !== 'ere') {
+            if (this.backupFee?.shapingOptions.length > 0) {
+                this.shipping.options.shapingOptions = [...this.backupFee.shapingOptions];
+                this.backupFee.shapingOptions = [];
+            }
+        }
     }
 }
 
