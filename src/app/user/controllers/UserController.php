@@ -351,6 +351,7 @@ class UserController
 
         if (!empty($existingUser) && $existingUser['status'] == 'DEL') {
             $body = $existingUser;
+            $externalId = '{}';
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $user = (new User())
@@ -363,16 +364,14 @@ class UserController
                 $createUserFactory = new CreateAndUpdateUserInSignatoryBookFactory();
                 $createUser = $createUserFactory->create();
                 $user = $createUser->createAndUpdateUser($user);
-                $user = [
-                    'external_id' => json_encode($user->getExternalId()),
-                ];
+                $externalId = json_encode($user->getExternalId());
             }
 
             UserModel::update([
                 'set'   => [
                     'status'      => 'OK',
                     'password'    => AuthenticationModel::getPasswordHash(AuthenticationModel::generatePassword()),
-                    'external_id' => $user['external_id']
+                    'external_id' => $externalId
                 ],
                 'where' => ['id = ?'],
                 'data'  => [$existingUser['id']]
