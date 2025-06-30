@@ -105,6 +105,7 @@ class CreateOrUpdateWatermarkConfigurationTest extends TestCase
         ];
 
         $this->privilegeChecker->hasPrivilege = true;
+        $this->configurationRepository->doesExist = true;
     }
 
     /**
