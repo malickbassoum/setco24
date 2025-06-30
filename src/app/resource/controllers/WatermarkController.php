@@ -106,10 +106,9 @@ class WatermarkController
 
                 for ($i = 1; $i <= $nbPages; $i++) {
                     $page = $pages->getPage($i);
-                    $canvas = $page->getCanvas();
                     $pageHeight = $page->getHeight();
 
-                    WatermarkController::neutralizeCurrentTransformationMatrix($canvas, $page);
+                    $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
                     $font = $watermark['font'] ?? 'helvetica';
                     $fontSize = $watermark['size'] ?? 8;
@@ -486,30 +485,32 @@ class WatermarkController
     }
 
     /**
-     * Neutralizes the current transformation matrix (CTM) on the given canvas,
-     * then handles any potential Y-axis inversion detected in the page content.
+     * Acquire the page canvas, neutralizes its current transformation matrix (CTM),
+     * and handles any detected Y-axis inversion in the page’s content stream.
      *
      * This method:
-     * 1. Saves the current graphic state (saveGraphicState).
-     * 2. Resets the CTM to the identity matrix (equivalent to `1 0 0 1 0 0 cm`).
-     * 3. Parses all "cm" operators in the page content stream to detect a flipped Y-axis
-     *    and applies an inversion transformation if needed.
+     * 1. Retrieves the canvas from the given page.
+     * 2. Saves the current graphic state (saveGraphicState).
+     * 3. Resets the CTM to the identity matrix (via addCurrentTransformationMatrix(1, 0, 0, 1, 0, 0)).
+     * 4. Scans all "cm" operators in the page content to detect a flipped Y-axis
+     *    and applies a translate+scale inversion if needed.
      *
-     * @param SetaPDF_Core_Canvas            $canvas The canvas on which to neutralize the CTM.
-     * @param SetaPDF_Core_Document_Page     $page   The PDF page from which to read existing transformations.
-     * @return SetaPDF_Core_Canvas                   The same canvas instance with CTM neutralized.
+     * @param SetaPDF_Core_Document_Page $page The PDF page whose canvas and CTM should be reset.
+     * @return SetaPDF_Core_Canvas             The canvas instance with CTM neutralized and Y-axis corrected.
      */
-    private static function neutralizeCurrentTransformationMatrix(
-        SetaPDF_Core_Canvas $canvas,
+    private static function resetCanvasTransformationMatrix(
         SetaPDF_Core_Document_Page $page
     ): SetaPDF_Core_Canvas {
-        // 1) Save the global graphic state
+        // 1) Get the page canvas
+        $canvas = $page->getCanvas();
+
+        // 2) Save the global graphic state
         $canvas->saveGraphicState();
 
-        // 2) Reset the transformation matrix to identity ("1 0 0 1 0 0 cm")
+        // 3) Reset the transformation matrix to identity ("1 0 0 1 0 0 cm")
         $canvas = $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, 0, 0);
 
-        // 3) Handle potential Y-axis inversion
+        // 4) Handle potential Y-axis inversion
         $contents = $page->getContents()->getStream();
         preg_match_all(
             '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
