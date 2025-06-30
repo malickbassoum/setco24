@@ -239,8 +239,24 @@ class CreateOrUpdateWatermarkConfigurationTest extends TestCase
     public function testCanSaveWatermarkConfigurationIfConfigurationIsValid()
     {
         $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
-
         $this->assertTrue($this->configurationRepository->isUpdated);
+    }
+
+    /**
+     * @return void
+     * @throws InvalidDateFormatProblem
+     * @throws InvalidHexColorProblem
+     * @throws InvalidNumericProblem
+     * @throws InvalidRgbColorArrayProblem
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws ParameterIsEmptyOrNotATypeProblem
+     * @throws ServiceForbiddenProblem
+     */
+    public function testConfigurationsAreCreatedIfTheyAreNotPresent()
+    {
+        $this->configurationRepository->doesExist = false;
+        $this->createOrUpdateWatermarkConfiguration->execute($this->configuration);
+        $this->assertTrue($this->configurationRepository->isCreated);
     }
 
     /**
