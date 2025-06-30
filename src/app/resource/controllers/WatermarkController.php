@@ -18,7 +18,10 @@ use Attachment\models\AttachmentModel;
 use Configuration\models\ConfigurationModel;
 use Exception;
 use Resource\models\ResModel;
+use SetaPDF_Core_Canvas;
 use SetaPDF_Core_Document;
+use SetaPDF_Core_Document_Page;
+use SetaPDF_Core_Geometry_Matrix;
 use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
@@ -105,23 +108,8 @@ class WatermarkController
                     $page = $pages->getPage($i);
                     $canvas = $page->getCanvas();
                     $pageHeight = $page->getHeight();
-                    $canvas->saveGraphicState();
 
-                    $contents = $page->getContents()->getStream();
-                    preg_match_all(
-                        '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
-                        $contents,
-                        $matches
-                    );
-                    foreach ($matches[0] as $key => $matrix) {
-                        $d = (float)$matches[4][$key];
-                        $canvas->saveGraphicState();
-                        if ($d < 0) { // Axe Y inversé
-                            $canvas->translate(0, 842);
-                            $canvas->scale(1, -1);
-                        }
-                        break;
-                    }
+                    WatermarkController::neutralizeCurrentTransformationMatrix($canvas, $page);
 
                     $font = $watermark['font'] ?? 'helvetica';
                     $fontSize = $watermark['size'] ?? 8;
@@ -163,7 +151,6 @@ class WatermarkController
                         $pageHeight
                     );
 
-                    $canvas->saveGraphicState(); // Toujours avant toute transformation
                     $canvas->rotate(
                         $computedPositions['actualPosX'],
                         $computedPositions['actualPosY'],
@@ -187,7 +174,7 @@ class WatermarkController
                         ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
-                    $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
+                    $canvas->restoreGraphicState(); // return the initial canvas state for the PDF page
                 }
 
                 $document->save()->finish();
@@ -496,5 +483,48 @@ class WatermarkController
             'actualPosX' => $actualPosX,
             'actualPosY' => $actualPosY
         ];
+    }
+
+    /**
+     * Neutralizes the current transformation matrix (CTM) on the given canvas,
+     * then handles any potential Y-axis inversion detected in the page content.
+     *
+     * This method:
+     * 1. Saves the current graphic state (saveGraphicState).
+     * 2. Resets the CTM to the identity matrix (equivalent to `1 0 0 1 0 0 cm`).
+     * 3. Parses all "cm" operators in the page content stream to detect a flipped Y-axis
+     *    and applies an inversion transformation if needed.
+     *
+     * @param SetaPDF_Core_Canvas            $canvas The canvas on which to neutralize the CTM.
+     * @param SetaPDF_Core_Document_Page     $page   The PDF page from which to read existing transformations.
+     * @return SetaPDF_Core_Canvas                   The same canvas instance with CTM neutralized.
+     */
+    private static function neutralizeCurrentTransformationMatrix(
+        SetaPDF_Core_Canvas $canvas,
+        SetaPDF_Core_Document_Page $page
+    ): SetaPDF_Core_Canvas {
+        // 1) Save the global graphic state
+        $canvas->saveGraphicState();
+
+        // 2) Reset the transformation matrix to identity ("1 0 0 1 0 0 cm")
+        $canvas = $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, 0, 0);
+
+        // 3) Handle potential Y-axis inversion
+        $contents = $page->getContents()->getStream();
+        preg_match_all(
+            '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
+            $contents,
+            $matches
+        );
+        foreach ($matches[0] as $key => $matrix) {
+            $d = (float)$matches[4][$key];
+            if ($d < 0) { // Y-axis inverted
+                $canvas->translate(0, 842);
+                $canvas->scale(1, -1);
+            }
+            break;
+        }
+
+        return $canvas;
     }
 }
