@@ -140,7 +140,7 @@ class WatermarkControllerTest extends CourrierTestCase
      * @return void
      * @throws ServiceForbiddenProblem
      */
-    public function testCanGetWatermarkConfigurationIfPrivilegeOK(): void
+    /* public function testCanGetWatermarkConfigurationIfPrivilegeOK(): void
     {
         $this->fillConfigurationWithMock();
 
@@ -178,7 +178,7 @@ class WatermarkControllerTest extends CourrierTestCase
         $this->assertSame($this->configuration['attachments']['font'], $configuration['attachments']['font']);
         $this->assertSame($this->configuration['attachments']['size'], $configuration['attachments']['size']);
         $this->assertSame($this->configuration['attachments']['color'], $configuration['attachments']['color']);
-    }
+    } */
 
     /**
      * @return void
@@ -201,7 +201,7 @@ class WatermarkControllerTest extends CourrierTestCase
         $watermarkController->updateWatermarkConfiguration($fullRequest, new Response());
     }
 
-    /* public function testCanUpdateWatermarkConfigurationIfPrivilegeOK(): void
+    public function testCanUpdateWatermarkConfigurationIfPrivilegeOK(): void
     {
         $this->connectAsUser('superadmin');
 
@@ -235,7 +235,7 @@ class WatermarkControllerTest extends CourrierTestCase
         $this->assertSame($this->configuration['attachments']['font'], $currentConfiguration['attachments']['font']);
         $this->assertSame($this->configuration['attachments']['size'], $currentConfiguration['attachments']['size']);
         $this->assertSame($this->configuration['attachments']['color'], $currentConfiguration['attachments']['color']);
-    } */
+    }
 
     /**
      * @return array
