@@ -53,6 +53,8 @@ export class ShippingAdministrationComponent implements OnInit {
         'envelopeWindowsType',
     ];
 
+    shapingOptionsClone : string[] = [];
+
     sendModes: string[] = [
         'digital_registered_mail',
         'digital_registered_mail_with_AR',
@@ -63,8 +65,6 @@ export class ShippingAdministrationComponent implements OnInit {
     hidePassword: boolean = true;
 
     shippingAvailable: boolean = false;
-
-    backupFee: any = {};
 
     constructor(
         public translate: TranslateService,
@@ -104,6 +104,7 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
                     }),
                     catchError((err: any) => {
@@ -123,6 +124,7 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
                     }),
                     catchError((err: any) => {
@@ -148,10 +150,12 @@ export class ShippingAdministrationComponent implements OnInit {
         this.loading = true;
 
         if (this.shipping.options.sendMode === 'ere') {
-            this.backupFeePrice();
             this.shipping.fee.firstPagePrice = 0;
             this.shipping.fee.nextPagePrice = 0;
             this.shipping.fee.postagePrice = 0;
+        }
+        else {
+            this.shipping.fee.ereSendingPrice = 0;
         }
 
         if (this.creationMode) {
@@ -162,7 +166,6 @@ export class ShippingAdministrationComponent implements OnInit {
                     this.router.navigate(['/administration/shippings']);
                 }),
                 catchError((err: any) => {
-                    this.restoreFeePriceFromBackup();
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
@@ -175,27 +178,12 @@ export class ShippingAdministrationComponent implements OnInit {
                     this.router.navigate(['/administration/shippings']);
                 }),
                 catchError((err: any) => {
-                    this.restoreFeePriceFromBackup();
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
             ).subscribe();
         }
         this.loading = false;
-    }
-
-    backupFeePrice() {
-        this.backupFee = {
-            firstPagePrice: this.shipping.fee.firstPagePrice,
-            nextPagePrice: this.shipping.fee.nextPagePrice,
-            postagePrice: this.shipping.fee.postagePrice,
-        };
-    }
-
-    restoreFeePriceFromBackup(): void {
-        this.shipping.fee.firstPagePrice = this.backupFee.firstPagePrice;
-        this.shipping.fee.nextPagePrice = this.backupFee.nextPagePrice;
-        this.shipping.fee.postagePrice = this.backupFee.postagePrice;
     }
 
     checkModif() {
@@ -209,7 +197,7 @@ export class ShippingAdministrationComponent implements OnInit {
         } else {
             this.shipping.options.shapingOptions.push(option);
         }
-        this.backupFee.shapingOptions = [...this.shipping.options.shapingOptions];
+        this.shapingOptionsClone = [...this.shipping.options.shapingOptions];
     }
 
     getShapingWarning(): string {
@@ -260,10 +248,7 @@ export class ShippingAdministrationComponent implements OnInit {
 
     onSendModeChange(newMode: string): void {
         if (newMode !== 'ere') {
-            if (this.backupFee?.shapingOptions.length > 0) {
-                this.shipping.options.shapingOptions = [...this.backupFee.shapingOptions];
-                this.backupFee.shapingOptions = [];
-            }
+            this.shipping.options.shapingOptions = [...this.shapingOptionsClone];
         }
     }
 }
