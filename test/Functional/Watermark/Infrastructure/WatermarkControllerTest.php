@@ -278,7 +278,7 @@ class WatermarkControllerTest extends CourrierTestCase
             );
         }
 
-        if (!empty(self::$backupWatermarkDocuments)) {
+        if (!empty(self::$backupWatermarkAttachments)) {
             $configurationRepository->updateByPrivilege(
                 new AdminWatermarkAttachmentParametersPrivilege(),
                 $this->configuration['attachments']
