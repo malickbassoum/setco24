@@ -307,25 +307,9 @@ class WatermarkController
 
                 for ($i = 1; $i <= $nbPages; $i++) {
                     $page = $pages->getPage($i);
-                    $canvas = $page->getCanvas();
                     $pageHeight = $page->getHeight();
-                    $canvas->saveGraphicState();
 
-                    $contents = $page->getContents()->getStream();
-                    preg_match_all(
-                        '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
-                        $contents,
-                        $matches
-                    );
-                    foreach ($matches[0] as $key => $matrix) {
-                        $d = (float)$matches[4][$key];
-                        $canvas->saveGraphicState();
-                        if ($d < 0) { // Axe Y inversé
-                            $canvas->translate(0, 842);
-                            $canvas->scale(1, -1);
-                        }
-                        break;
-                    }
+                    $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
                     $fontFamily = $font[0] ?? 'helvetica';
                     $fontSize = $font[1] ?? 8;
@@ -366,7 +350,6 @@ class WatermarkController
                         $pageHeight
                     );
 
-                    $canvas->saveGraphicState(); // Toujours avant toute transformation
                     $canvas->rotate(
                         $newPositions['actualPosX'],
                         $newPositions['actualPosY'],
@@ -390,7 +373,7 @@ class WatermarkController
                         ->showText($fontObject->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
-                    $canvas->restoreGraphicState(); // annule la rotation pour le reste du PDF
+                    $canvas->restoreGraphicState(); // return the initial canvas state for the PDF page
                 }
 
                 $document->save()->finish();
