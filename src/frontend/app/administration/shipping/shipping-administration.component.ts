@@ -103,6 +103,7 @@ export class ShippingAdministrationComponent implements OnInit {
                         );
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
+                        this.addMissingPriceFields();
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                         this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
@@ -123,6 +124,7 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.entities = data['entities'];
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
+                        this.addMissingPriceFields();
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
                         this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
@@ -142,6 +144,17 @@ export class ShippingAdministrationComponent implements OnInit {
         this.maarchTree.initData(entities);
     }
 
+    addMissingPriceFields() {
+        if (this.shipping.options.sendMode === 'ere') {
+            this.shipping.fee.firstPagePrice = 0;
+            this.shipping.fee.nextPagePrice = 0;
+            this.shipping.fee.postagePrice = 0;
+        }
+        else {
+            this.shipping.fee.ereSendingPrice = 0;
+        }
+    }
+
     updateSelectedEntities() {
         this.shipping.entities = this.maarchTree.getSelectedNodes().map(ent => ent.id);
     }
@@ -150,12 +163,14 @@ export class ShippingAdministrationComponent implements OnInit {
         this.loading = true;
 
         if (this.shipping.options.sendMode === 'ere') {
-            this.shipping.fee.firstPagePrice = 0;
-            this.shipping.fee.nextPagePrice = 0;
-            this.shipping.fee.postagePrice = 0;
+            this.shipping.subscribed = false;
+
+            delete this.shipping.fee.firstPagePrice;
+            delete this.shipping.fee.nextPagePrice;
+            delete this.shipping.fee.postagePrice;
         }
         else {
-            this.shipping.fee.ereSendingPrice = 0;
+            delete this.shipping.fee.ereSendingPrice;
         }
 
         if (this.creationMode) {
