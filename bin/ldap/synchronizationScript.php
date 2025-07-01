@@ -337,7 +337,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
 {
     $maarchUsersLogin = [];
     foreach ($maarchUsers as $maarchUser) {
-        $maarchUsersLogin[$maarchUser['user_id']] = $maarchUser;
+        $maarchUsersLogin[strtolower($maarchUser['user_id'])] = $maarchUser;
     }
     $ldapUsersLogin = [];
     foreach ($ldapUsers as $ldapUser) {
@@ -350,7 +350,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
             if ($maarchUsersLogin[$user['userId']]['status'] == 'SPD') {
                 $curlResponse = CurlModel::exec([
                     'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' .
-                        $maarchUsersLogin[$user['user_id']]['id'] . '/status',
+                        $maarchUsersLogin[$user['userId']]['id'] . '/status',
                     'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
                     'headers'   => ['content-type:application/json'],
                     'method'    => 'PUT',
@@ -358,20 +358,20 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
                 ]);
                 if ($curlResponse['code'] != 200) {
                     writeLog(
-                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['user_id']]['user_id']}] status failed : {$curlResponse['response']['errors']}"]
+                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['userId']]['user_id']}] status failed : {$curlResponse['response']['errors']}"]
                     );
                     continue;
                 }
             }
-            if ($user['firstname'] != $maarchUsersLogin[$user['user_id']]['firstname']
-                || $user['lastname'] != $maarchUsersLogin[$user['user_id']]['lastname']
-                || $user['phone'] != $maarchUsersLogin[$user['user_id']]['phone']
-                || $user['mail'] != $maarchUsersLogin[$user['user_id']]['mail']
+            if ($user['firstname'] != $maarchUsersLogin[$user['userId']]['firstname']
+                || $user['lastname'] != $maarchUsersLogin[$user['userId']]['lastname']
+                || $user['phone'] != $maarchUsersLogin[$user['userId']]['phone']
+                || $user['mail'] != $maarchUsersLogin[$user['userId']]['mail']
             ) {
-                $user['external_id'] = $maarchUsersLogin[$user['user_id']]['external_id'];
+                $user['external_id'] = $maarchUsersLogin[$user['userId']]['external_id'];
                 $curlResponse = CurlModel::exec([
                     'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' .
-                        $maarchUsersLogin[$user['user_id']]['id'],
+                        $maarchUsersLogin[$user['userId']]['id'],
                     'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
                     'headers'   => ['content-type:application/json'],
                     'method'    => 'PUT',
@@ -379,17 +379,17 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
                 ]);
                 if ($curlResponse['code'] != 204) {
                     writeLog(
-                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$curlResponse['response']['errors']}"]
+                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['userId']]['user_id']}] failed : {$curlResponse['response']['errors']}"]
                     );
                     continue;
                 }
-                userAddEntity($maarchUsersLogin[$user['user_id']]['id'], $user);
+                userAddEntity($maarchUsersLogin[$user['userId']]['id'], $user);
             }
         } else {
             $control = controlUser($user);
             if (!empty($control['errors'])) {
                 writeLog(
-                    ['message' => "[ERROR] Control create user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$control['errors']}"]
+                    ['message' => "[ERROR] Control create user [{$user['user_id']}] failed : {$control['errors']}"]
                 );
                 continue;
             }
@@ -403,7 +403,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
             ]);
             if ($curlResponse['code'] != 200) {
                 writeLog(
-                    ['message' => "[ERROR] Create user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$curlResponse['response']['errors']}"]
+                    ['message' => "[ERROR] Create user [{$user['user_id']}] failed : {$curlResponse['response']['errors']}"]
                 );
                 continue;
             }
@@ -413,8 +413,9 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
     }
 
     foreach ($maarchUsers as $user) {
+        $userIdLower = strtolower($user['user_id']);
         if (
-            empty($ldapUsersLogin[$user['user_id']]) &&
+            empty($ldapUsersLogin[$userIdLower]) &&
             $user['status'] != 'DEL' &&
             $user['status'] != 'SPD' &&
             $user['mode'] != 'rest'
@@ -427,7 +428,7 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
             ]);
             if ($curlResponse['code'] != 204) {
                 writeLog(
-                    ['message' => "[ERROR] Suspend user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed  : {$curlResponse['response']['errors']}"]
+                    ['message' => "[ERROR] Suspend user [{$user['user_id']}] failed  : {$curlResponse['response']['errors']}"]
                 );
             }
         }
