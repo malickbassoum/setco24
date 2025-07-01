@@ -21,7 +21,6 @@ use Resource\models\ResModel;
 use SetaPDF_Core_Canvas;
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Document_Page;
-use SetaPDF_Core_Geometry_Matrix;
 use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
