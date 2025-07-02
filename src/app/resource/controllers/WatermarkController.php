@@ -113,7 +113,7 @@ class WatermarkController
 
                     $font = $watermark['font'] ?? 'helvetica';
                     $originalFontSize = $watermark['size'] ?? 8;
-                    $fontSize = WatermarkController::getResponsiveFontSize($page, $originalFontSize);
+                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, $originalFontSize);
                     $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
                     $opacity = $watermark['opacity'] ?? 0.5;
 
@@ -146,8 +146,8 @@ class WatermarkController
                         $watermarkText,
                         $font,
                         $fontSize,
-                        $watermark['posX'],
-                        $watermark['posY'],
+                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posX']),
+                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posY']),
                         $watermark['angle'],
                         $pageHeight
                     );
@@ -315,7 +315,7 @@ class WatermarkController
 
                     $fontFamily = $font[0] ?? 'helvetica';
                     $originalFontSize = $font[1] ?? 8;
-                    $fontSize = WatermarkController::getResponsiveFontSize($page, $originalFontSize);
+                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, $originalFontSize);
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
@@ -347,8 +347,8 @@ class WatermarkController
                         $watermarkText,
                         $fontObject,
                         $fontSize,
-                        $position[0],
-                        $position[1],
+                        WatermarkController::calculateResponsiveNumericValue($page, $position[0]),
+                        WatermarkController::calculateResponsiveNumericValue($page, $position[1]),
                         $position[2],
                         $pageHeight
                     );
@@ -535,14 +535,14 @@ class WatermarkController
     }
 
     /**
-     * Calculate a responsive font size based on the current page dimensions.
+     * Calculate a responsive numeric value scaled to the current page dimensions.
      *
-     * Scales an original font size—designed for a reference (base) page format—to the
-     * actual width and height of the given page, ensuring the text will fit without
-     * overflowing either dimension.
+     *  Scales an original numeric value—designed for a reference (base) page format—to the
+     *  actual width and height of the given page, ensuring the value adapts proportionally
+     *  without exceeding either dimension.
      *
      * @param SetaPDF_Core_Document_Page    $page             The page whose size will be used for scaling.
-     * @param float                         $originalFontSize The font size in points intended for the base format.
+     * @param float                         $originalValue    The numeric value intended for the base format.
      * @param string                        $baseFormat       A page format constant
      *                                                        (e.g. SetaPDF_Core_PageFormats::A4). Defaults to A4.
      * @param string                        $baseOrientation  (Optional) One of
@@ -554,9 +554,9 @@ class WatermarkController
      *
      * @throws Exception If the specified base format or orientation is invalid.
      */
-    private static function getResponsiveFontSize(
+    private static function calculateResponsiveNumericValue(
         SetaPDF_Core_Document_Page $page,
-        float $originalFontSize,
+        float $originalValue,
         string $baseFormat        = SetaPDF_Core_PageFormats::A4,
         string $baseOrientation   = SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
     ): float {
@@ -577,6 +577,6 @@ class WatermarkController
         $scale = min($pageWidth / $baseWidth, $pageHeight / $baseHeight);
 
         // 4) Return the scaled font size
-        return $originalFontSize * $scale;
+        return $originalValue * $scale;
     }
 }
