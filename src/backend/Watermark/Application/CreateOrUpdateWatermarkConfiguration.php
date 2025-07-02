@@ -108,7 +108,7 @@ class CreateOrUpdateWatermarkConfiguration
         }
 
         if (!empty($body['attachments'])) {
-            $attachmentsWatermarkConfig = $this->fieldControl($body['attachments'] ?? []);
+            $attachmentsWatermarkConfig = $this->fieldControl($body['attachments']);
             if (!empty($attachmentsWatermarkConfig)) {
                 $configuration = $this->configurationRepository
                     ->getByPrivilege(new AdminWatermarkAttachmentParametersPrivilege());
