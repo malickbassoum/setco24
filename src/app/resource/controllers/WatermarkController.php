@@ -21,6 +21,7 @@ use Resource\models\ResModel;
 use SetaPDF_Core_Canvas;
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Document_Page;
+use SetaPDF_Core_Document_Page_Contents;
 use SetaPDF_Core_Reader_File;
 use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_DataStructure_Color_Rgb;
@@ -40,6 +41,8 @@ use SetaPDF_Core_Font_Standard_TimesItalic;
 use SetaPDF_Core_Font_Standard_TimesRoman;
 use SetaPDF_Core_Font_Standard_ZapfDingbats;
 use SetaPDF_Core_Resource_ExtGState;
+use SetaPDF_Core_PageBoundaries;
+use SetaPDF_Core_PageFormats;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
@@ -106,11 +109,11 @@ class WatermarkController
                 for ($i = 1; $i <= $nbPages; $i++) {
                     $page = $pages->getPage($i);
                     $pageHeight = $page->getHeight();
-
                     $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
                     $font = $watermark['font'] ?? 'helvetica';
-                    $fontSize = $watermark['size'] ?? 8;
+                    $originalFontSize = $watermark['size'] ?? 8;
+                    $fontSize = WatermarkController::getResponsiveFontSize($page, $originalFontSize);
                     $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
                     $opacity = $watermark['opacity'] ?? 0.5;
 
@@ -308,11 +311,11 @@ class WatermarkController
                 for ($i = 1; $i <= $nbPages; $i++) {
                     $page = $pages->getPage($i);
                     $pageHeight = $page->getHeight();
-
                     $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
                     $fontFamily = $font[0] ?? 'helvetica';
-                    $fontSize = $font[1] ?? 8;
+                    $originalFontSize = $font[1] ?? 8;
+                    $fontSize = WatermarkController::getResponsiveFontSize($page, $originalFontSize);
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
@@ -431,6 +434,26 @@ class WatermarkController
         return $fileContent;
     }
 
+    /**
+     * Compute the absolute position for a rotated watermark text.
+     *
+     * Calculates the corrected X and Y coordinates so that a watermark string,
+     * when rotated by a given angle around a pivot point, will remain within
+     * the visible page bounds and not be clipped on the left edge.
+     *
+     * @param string                  $text       The watermark text.
+     * @param SetaPDF_Core_Font       $font       The font used to render the text.
+     * @param float                   $fontSize   The font size in points.
+     * @param float                   $posX       The X coordinate of the rotation pivot (user space units, from left).
+     * @param float                   $posY       The Y coordinate of the rotation pivot (user space units, from bottom).
+     * @param float                   $angle      Rotation angle in degrees (clockwise).
+     * @param float                   $pageHeight The total page height in points,
+     *                                            used to convert from bottom‐based to top‐based coordinates.
+     *
+     * @return float[] An associative array with:
+     *                 - 'actualPosX' => float, The corrected X coordinate for text placement.
+     *                 - 'actualPosY' => float, The corrected Y coordinate for text placement.
+     */
     private static function computeWatermarkPosition(
         string $text,
         SetaPDF_Core_Font $font,
@@ -509,5 +532,51 @@ class WatermarkController
         }
 
         return $canvas;
+    }
+
+    /**
+     * Calculate a responsive font size based on the current page dimensions.
+     *
+     * Scales an original font size—designed for a reference (base) page format—to the
+     * actual width and height of the given page, ensuring the text will fit without
+     * overflowing either dimension.
+     *
+     * @param SetaPDF_Core_Document_Page    $page             The page whose size will be used for scaling.
+     * @param float                         $originalFontSize The font size in points intended for the base format.
+     * @param string                        $baseFormat       A page format constant
+     *                                                        (e.g. SetaPDF_Core_PageFormats::A4). Defaults to A4.
+     * @param string                        $baseOrientation  (Optional) One of
+     *                                                        SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
+     *                                                        or SetaPDF_Core_PageFormats::ORIENTATION_LANDSCAPE.
+     *                                                        Defaults to portrait.
+     *
+     * @return float The computed font size in points, scaled to the page.
+     *
+     * @throws Exception If the specified base format or orientation is invalid.
+     */
+    private static function getResponsiveFontSize(
+        SetaPDF_Core_Document_Page $page,
+        float $originalFontSize,
+        string $baseFormat        = SetaPDF_Core_PageFormats::A4,
+        string $baseOrientation   = SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
+    ): float {
+        // 1) Get the current page size (width, height) in user‐space units
+        list($pageWidth, $pageHeight) = $page->getWidthAndHeight(
+            SetaPDF_Core_PageBoundaries::CROP_BOX,
+            true
+        );
+
+        // 2) Resolve the base format into [width, height]
+        $baseSize = SetaPDF_Core_PageFormats::getFormat(
+            $baseFormat,
+            $baseOrientation
+        );
+        list($baseWidth, $baseHeight) = $baseSize;
+
+        // 3) Compute a uniform scale factor so the text never overflows either dimension
+        $scale = min($pageWidth / $baseWidth, $pageHeight / $baseHeight);
+
+        // 4) Return the scaled font size
+        return $originalFontSize * $scale;
     }
 }
