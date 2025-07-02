@@ -203,7 +203,6 @@ export class SignatureBookComponent implements OnDestroy {
 
     goToNextUnlockedResource(): void {
         const index: number = this.signatureBookService.resourcesListIds.indexOf(this.resId);
-        this.unlockResource();
         const c: number = this.signatureBookService.resourcesListIds.length;
 
         const tabRemainResources: number[] = [];
@@ -226,6 +225,7 @@ export class SignatureBookComponent implements OnDestroy {
                 } else {
                     this.backToBasket();
                 }
+                this.unlockResource();
             }),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
