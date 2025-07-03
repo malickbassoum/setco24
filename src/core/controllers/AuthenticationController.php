@@ -388,6 +388,8 @@ class AuthenticationController
             }
         }
 
+        $ssoIdentity = null;
+
         if ($loggingMethod['id'] == 'standard' && !$proConnectAuthentication) {
             $login = strtolower($body['login']);
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
@@ -429,6 +431,7 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
             }
@@ -439,6 +442,7 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = $authenticated['login'];
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
@@ -448,6 +452,7 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
@@ -457,6 +462,7 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
@@ -484,6 +490,10 @@ class AuthenticationController
         $GLOBALS['id'] = $user['id'];
         $GLOBALS['login'] = $user['user_id'];
 
+        if ($ssoIdentity !== null) {
+            $GLOBALS['sso_identity'] = $ssoIdentity;
+        }
+
         $user['refresh_token'] = json_decode($user['refresh_token'], true);
         foreach ($user['refresh_token'] as $key => $refreshToken) {
             $headers = new stdClass();
@@ -492,7 +502,7 @@ class AuthenticationController
             $jwtKey = new Key($encryptKey, 'HS256');
             try {
                 JWT::decode($refreshToken, $jwtKey, $headers);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 unset($user['refresh_token'][$key]);
             }
         }
@@ -681,34 +691,36 @@ class AuthenticationController
         if (!in_array($version, ['CAS_VERSION_2_0', 'CAS_VERSION_3_0'])) {
             return ['errors' => 'Cas version not supported'];
         }
-        $logConfig = LogsController::getLogConfig();
-        $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger(
-            $logConfig,
-            $logTypeInfo,
-            false,
-            CoreConfigModel::getCustomId()
-        );
+        if (!phpCAS::isInitialized()) {
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
 
-        phpCAS::setLogger($logger);
+            phpCAS::setLogger($logger);
 
-        if (!empty($logTypeInfo['errors'])) {
-            return ['errors' => 'Cas configuration missing : ' . $logTypeInfo['errors']];
+            if (!empty($logTypeInfo['errors'])) {
+                return ['errors' => 'Cas configuration missing : ' . $logTypeInfo['errors']];
+            }
+
+            if ($logTypeInfo['level'] == 'DEBUG') {
+                phpCAS::setVerbose(true);
+            }
+
+            phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
+
+            if (!empty($certificate)) {
+                phpCAS::setCasServerCACert($certificate);
+            } else {
+                phpCAS::setNoCasServerValidation();
+            }
+            phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
+            phpCAS::setNoClearTicketsFromUrl();
         }
-
-        if ($logTypeInfo['level'] == 'DEBUG') {
-            phpCAS::setVerbose(true);
-        }
-
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
-
-        if (!empty($certificate)) {
-            phpCAS::setCasServerCACert($certificate);
-        } else {
-            phpCAS::setNoCasServerValidation();
-        }
-        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
-        phpCAS::setNoClearTicketsFromUrl();
         if (!phpCAS::isAuthenticated()) {
             return ['errors' => 'Cas authentication failed'];
         }
@@ -729,15 +741,8 @@ class AuthenticationController
      */
     private static function casDisconnection(): array
     {
-        $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
-
         $casConfiguration = CoreConfigModel::getXmlLoaded(['path' => 'config/cas_config.xml']);
 
-        $version = (string)$casConfiguration->CAS_VERSION;
-        $hostname = (string)$casConfiguration->WEB_CAS_URL;
-        $port = (string)$casConfiguration->WEB_CAS_PORT;
-        $uri = (string)$casConfiguration->WEB_CAS_CONTEXT;
         $certificate = (string)$casConfiguration->PATH_CERTIFICATE;
 
 
@@ -759,7 +764,6 @@ class AuthenticationController
             phpCAS::setVerbose(true);
         }
 
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
 
         if (!empty($certificate)) {
             phpCAS::setCasServerCACert($certificate);
@@ -810,7 +814,26 @@ class AuthenticationController
             return ['errors' => 'Authentication Failed : login not present in header'];
         }
 
-        return ['login' => $login];
+        // Récupération de l'identité SSO pour la correspondance JWT
+        $ssoIdentity = $login; // Par défaut, utilise le login
+
+        // Si un mapping spécifique pour l'identité SSO existe dans la configuration
+        if (!empty($mapping['sso_identity'])) {
+            if (!empty($_SERVER['HTTP_' . strtoupper($mapping['sso_identity'])])) {
+                $ssoIdentity = $_SERVER['HTTP_' . strtoupper($mapping['sso_identity'])];
+            } else {
+                $ssoIdentity = $_SERVER[$mapping['sso_identity']] ?? null;
+            }
+
+            if (empty($ssoIdentity)) {
+                $ssoIdentity = $headers[strtoupper($mapping['sso_identity'])] ?? $login;
+            }
+        }
+
+        return [
+            'login'        => $login,
+            'sso_identity' => $ssoIdentity
+        ];
     }
 
     /**
@@ -993,7 +1016,7 @@ class AuthenticationController
         $key = new Key($encryptKey, 'HS256');
         try {
             $jwt = JWT::decode($queryParams['refreshToken'], $key, $headers);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
         }
 
@@ -1060,6 +1083,9 @@ class AuthenticationController
             'user' => $user
         ];
 
+        if (!empty($GLOBALS['sso_identity'])) {
+            $token['sso_identity'] = $GLOBALS['sso_identity'];
+        }
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
@@ -1083,6 +1109,9 @@ class AuthenticationController
             ]
         ];
 
+        if (!empty($GLOBALS['sso_identity'])) {
+            $token['sso_identity'] = $GLOBALS['sso_identity'];
+        }
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
