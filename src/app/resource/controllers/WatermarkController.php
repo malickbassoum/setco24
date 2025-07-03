@@ -440,14 +440,14 @@ class WatermarkController
      * when rotated by a given angle around a pivot point, will remain within
      * the visible page bounds and not be clipped on the left edge.
      *
-     * @param string                  $text       The watermark text.
-     * @param SetaPDF_Core_Font       $font       The font used to render the text.
-     * @param float                   $fontSize   The font size in points.
-     * @param float                   $posX       The X coordinate of the rotation pivot (user space units, from left).
-     * @param float                   $posY       The Y coordinate of the rotation pivot (user space units, from bottom).
-     * @param float                   $angle      Rotation angle in degrees (clockwise).
-     * @param float                   $pageHeight The total page height in points,
-     *                                            used to convert from bottom‐based to top‐based coordinates.
+     * @param string             $text       The watermark text.
+     * @param SetaPDF_Core_Font  $font       The font used to render the text.
+     * @param float              $fontSize   The font size in points.
+     * @param float              $posX       The X coordinate of the rotation pivot (user space units, from left).
+     * @param float              $posY       The Y coordinate of the rotation pivot (user space units, from bottom).
+     * @param float              $angle      Rotation angle in degrees (clockwise).
+     * @param float              $pageHeight The total page height in points,
+     *                                       used to convert from bottom‐based to top‐based coordinates.
      *
      * @return float[] An associative array with:
      *                 - 'actualPosX' => float, The corrected X coordinate for text placement.
@@ -556,8 +556,8 @@ class WatermarkController
     private static function calculateResponsiveNumericValue(
         SetaPDF_Core_Document_Page $page,
         float $originalValue,
-        string $baseFormat        = SetaPDF_Core_PageFormats::A4,
-        string $baseOrientation   = SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
+        string $baseFormat = SetaPDF_Core_PageFormats::A4,
+        string $baseOrientation = SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
     ): float {
         // 1) Get the current page size (width, height) in user‐space units
         list($pageWidth, $pageHeight) = $page->getWidthAndHeight(
