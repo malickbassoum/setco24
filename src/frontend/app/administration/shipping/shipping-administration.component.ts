@@ -144,7 +144,7 @@ export class ShippingAdministrationComponent implements OnInit {
         this.maarchTree.initData(entities);
     }
 
-    addMissingPriceFields() {
+    addMissingPriceFields(): void {
         if (this.shipping.options.sendMode === 'ere') {
             this.shipping.fee.firstPagePrice = 0;
             this.shipping.fee.nextPagePrice = 0;
