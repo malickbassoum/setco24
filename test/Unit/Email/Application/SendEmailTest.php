@@ -312,14 +312,32 @@ class SendEmailTest extends TestCase
         );
     }
 
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws CouldNotFindNotesProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws EmailServerConfigurationNotFoundProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testSendEmailWithAllOtherAttachments(): void
     {
         $this->email->setDocuments([
-            'isLinked'    => true,
-            'id'          => 1,
-            'original'    => true,
+            'isLinked' => true,
+            'id'       => 1,
+            'original' => true,
             //'attachments' => [['id' => 1, 'original' => true]],
-            'notes'       => [1]
+            'notes'    => [1]
         ]);
         $sendMailConfig = (new Configuration())
             ->setId(1)
@@ -330,7 +348,10 @@ class SendEmailTest extends TestCase
         $this->sendEmail->execute($this->email);
 
         $expected = [
-            ['fileContent' => 'original file content', 'filename' => "Maarch Courrier Test.pdf"],
+            [
+                'path'     => 'install/samples/resources/2021/03/0001/0001_960655724.pdf',
+                'filename' => "Maarch Courrier Test.pdf"
+            ],
             ['fileContent' => 'ZW5jb2RlZFBkZg==', 'filename' => "notes.pdf"]
         ];
         $this->assertSame($expected, $this->emailServiceAdapterFake->pastAttachments);
