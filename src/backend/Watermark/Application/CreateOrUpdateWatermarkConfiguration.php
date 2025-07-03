@@ -61,6 +61,12 @@ class CreateOrUpdateWatermarkConfiguration
             throw new InvalidRgbColorArrayProblem();
         }
 
+        foreach ($body['color'] as $position => $color) {
+            if (!is_numeric($color)) {
+                throw new InvalidNumericProblem("color at position " . ($position + 1));
+            }
+        }
+
         foreach (['posX', 'posY', 'angle', 'opacity', 'size'] as $field) {
             if (!isset($body[$field]) || !is_numeric($body[$field])) {
                 throw new InvalidNumericProblem($field);
