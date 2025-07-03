@@ -172,11 +172,10 @@ class SendEmail
                     $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id'], false);
                 }
                 $name = "{$mainResourceFileInfo->getFormatFilename()}.{$mainResourceFileInfo->getOriginalFormat()}";
-                $path = $mainResourceFileInfo->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
-                    $mainResourceFileInfo->getPathInfo()['basename'];
+
                 $attachments[] = [
-                    'path'     => $path,
-                    'filename' => $name
+                    'fileContent' => $mainResourceFileInfo->getFileContent(),
+                    'filename'    => $name
                 ];
             }
             if (!empty($email->getDocuments()['attachments'] ?? null)) {

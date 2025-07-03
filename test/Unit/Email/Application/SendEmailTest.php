@@ -348,10 +348,7 @@ class SendEmailTest extends TestCase
         $this->sendEmail->execute($this->email);
 
         $expected = [
-            [
-                'path'     => 'install/samples/resources/2021/03/0001/0001_960655724.pdf',
-                'filename' => "Maarch Courrier Test.pdf"
-            ],
+            ['fileContent' => 'original file content', 'filename' => "Maarch Courrier Test.pdf"],
             ['fileContent' => 'ZW5jb2RlZFBkZg==', 'filename' => "notes.pdf"]
         ];
         $this->assertSame($expected, $this->emailServiceAdapterFake->pastAttachments);
