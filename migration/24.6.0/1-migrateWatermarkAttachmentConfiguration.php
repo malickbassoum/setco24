@@ -51,8 +51,11 @@ class MigrateWatermarkAttachmentConfiguration implements AutoUpdateInterface
     public function update(): void
     {
         try {
-            $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/attachments/xml/config.xml']);
+            $pathXml = 'modules/attachments/xml/config.xml';
+            $loadedXml = CoreConfigModel::getXmlLoaded(['path' => $pathXml]);
             if (!empty($loadedXml)) {
+                $currentCustom = CoreConfigModel::getCustomId();
+
                 $watermark = (array)$loadedXml->CONFIG->watermark;
 
                 if (!empty($watermark['position'])) {
@@ -81,6 +84,10 @@ class MigrateWatermarkAttachmentConfiguration implements AutoUpdateInterface
                 ];
 
                 $this->setWatermarkInDatabase($configWatermark);
+
+                if (is_file("custom/{$currentCustom}/{$pathXml}")) {
+                    $this->deleteFileAndEmptyParents("custom/{$currentCustom}/{$pathXml}");
+                }
             }
         } catch (Throwable $th) {
             throw new Exception($th->getMessage() . ". Trace : " . $th->getTraceAsString());
@@ -134,6 +141,30 @@ class MigrateWatermarkAttachmentConfiguration implements AutoUpdateInterface
             'where' => ['privilege = ?'],
             'data'  => ['admin_parameters_watermark_attachment']
         ]);
+    }
+
+    private function deleteFileAndEmptyParents(string $filePath): void
+    {
+        if (!file_exists($filePath)) {
+            return;
+        }
+
+        // Supprimer le fichier
+        unlink($filePath);
+
+        // Supprimer récursivement les répertoires vides
+        $dir = dirname($filePath);
+
+        while (is_dir($dir)) {
+            $items = scandir($dir);
+
+            if ($items === false || count($items) > 2) {
+                break; // Le dossier n'est pas vide ou erreur
+            }
+
+            rmdir($dir); // Le dossier est vide
+            $dir = dirname($dir); // Remonter d'un cran
+        }
     }
 }
 
