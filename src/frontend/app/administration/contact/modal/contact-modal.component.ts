@@ -1,5 +1,9 @@
-import { Component, Inject, ViewChild, Renderer2, OnInit } from '@angular/core';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { Component, Inject, OnInit, Renderer2, ViewChild } from '@angular/core';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { PrivilegeService } from '@service/privileges.service';
@@ -9,6 +13,8 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { catchError, exhaustMap, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
+import { Router } from "@angular/router";
+import { FunctionsService } from "@service/functions.service";
 
 
 declare let $: any;
@@ -17,7 +23,7 @@ declare let $: any;
     templateUrl: 'contact-modal.component.html',
     styleUrls: ['contact-modal.component.scss'],
 })
-export class ContactModalComponent implements OnInit{
+export class ContactModalComponent implements OnInit {
 
     @ViewChild('drawer', { static: true }) drawer: MatSidenav;
 
@@ -36,7 +42,10 @@ export class ContactModalComponent implements OnInit{
         public headerService: HeaderService,
         public dialog: MatDialog,
         public notify: NotificationService,
-        private renderer: Renderer2) {
+        private renderer: Renderer2,
+        private router: Router,
+        private functions: FunctionsService
+    ) {
     }
 
     ngOnInit(): void {
@@ -53,7 +62,15 @@ export class ContactModalComponent implements OnInit{
                 $('.maarch-modal').css({ 'height': '99vh' });
                 $('.maarch-modal').css({ 'width': '99vw' });
             }
-            if (this.headerService.getLastLoadedFile() !== null) {
+            if (this.router.url.includes('indexing')) {
+                this.headerService.resIdMaster = null;
+            }
+
+            if (this.headerService.resIdMaster !== null) {
+                this.headerService.base64 = null;
+            }
+
+            if (this.headerService.getLastLoadedFile() !== null || !this.functions.empty(this.headerService.resIdMaster)) {
                 this.drawer.toggle();
                 setTimeout(() => {
                     this.loadedDocument = true;
@@ -70,7 +87,15 @@ export class ContactModalComponent implements OnInit{
             $('.maarch-modal').css({ 'width': '99vw' });
         }
 
-        if (this.headerService.getLastLoadedFile() !== null) {
+        if (this.router.url.includes('indexing')) {
+            this.headerService.resIdMaster = null;
+        }
+
+        if (this.headerService.resIdMaster !== null) {
+            this.headerService.base64 = null;
+        }
+
+        if (this.headerService.getLastLoadedFile() !== null || !this.functions.empty(this.headerService.resIdMaster)) {
             this.drawer.toggle();
             setTimeout(() => {
                 this.loadedDocument = true;
@@ -80,7 +105,8 @@ export class ContactModalComponent implements OnInit{
 
     linkContact(contactId: any) {
         const dialogRef = this.dialog.open(ConfirmComponent,
-            { panelClass: 'maarch-modal',
+            {
+                panelClass: 'maarch-modal',
                 autoFocus: false, disableClose: true,
                 data: {
                     title: this.translate.instant('lang.linkContact'),

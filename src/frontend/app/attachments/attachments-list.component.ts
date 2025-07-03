@@ -1,11 +1,11 @@
-import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { tap, finalize, catchError, filter, exhaustMap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { AttachmentPageComponent } from './attachments-page/attachment-page.component';
 import { AttachmentCreateComponent } from './attachment-create/attachment-create.component';
 import { ConfirmComponent } from '../../plugins/modal/confirm.component';
@@ -13,7 +13,9 @@ import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
 import { VisaWorkflowModalComponent } from '../visa/modal/visa-workflow-modal.component';
 import { AppService } from '@service/app.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
 import { ActivatedRoute } from '@angular/router';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
@@ -57,10 +59,15 @@ export class AttachmentsListComponent implements OnInit {
     @Input() isFromInternalParaph = false;
 
     @Output() reloadBadgeAttachments = new EventEmitter<string>();
-    @Output() afterActionAttachment = new EventEmitter<string | {id: string, attachments: any[]}>();
+    @Output() afterActionAttachment = new EventEmitter<string | { id: string, attachments: any[] }>();
     @Output() attachmentsCreationSb = new EventEmitter<{ resId: number, type: string, signable: boolean }[]>();
     @Output() attachmentsDeletionSb = new EventEmitter<number>();
-    @Output() attachmentsModificationSb = new EventEmitter<{ resId: number, isDocModified: boolean, isNewVersion: boolean, newResId: number }>();
+    @Output() attachmentsModificationSb = new EventEmitter<{
+        resId: number,
+        isDocModified: boolean,
+        isNewVersion: boolean,
+        newResId: number
+    }>();
 
     integrationTargets: any[] = [
         {
@@ -117,7 +124,8 @@ export class AttachmentsListComponent implements OnInit {
         private notify: NotificationService,
         private headerService: HeaderService,
         private route: ActivatedRoute
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         await this.loadAttachmentTypes();
@@ -140,7 +148,7 @@ export class AttachmentsListComponent implements OnInit {
                         this.mailevaEnabled = data.mailevaEnabled;
                         this.attachments = data.attachments;
                         this.attachments = this.attachments.map((attachment: any) => ({
-                            ... attachment,
+                            ...attachment,
                             signable: this.attachmentTypes.find((type: any) => type.typeId === attachment.type).signable
                         }));
                         this.attachments.forEach((element: any) => {
@@ -182,7 +190,7 @@ export class AttachmentsListComponent implements OnInit {
                     this.mailevaEnabled = data.mailevaEnabled;
                     this.attachments = data.attachments;
                     this.attachments = this.attachments.map((attachment: any) => ({
-                        ... attachment,
+                        ...attachment,
                         signable: this.attachmentTypes.find((type: any) => type.typeId === attachment.type).signable
                     }));
                     this.attachments.forEach((element: any) => {
@@ -260,13 +268,13 @@ export class AttachmentsListComponent implements OnInit {
             panelClass: 'attachment-modal-container',
             disableClose: true,
             data:
-            {
-                resId: attachment.resId,
-                editMode : (attachment.canUpdate && this.canModify),
-                isFromInternalParaph: this.isFromInternalParaph,
-                groupId: this.groupId,
-                basketId: this.basketId
-            }
+                {
+                    resId: attachment.resId,
+                    editMode: (attachment.canUpdate && this.canModify),
+                    isFromInternalParaph: this.isFromInternalParaph,
+                    groupId: this.groupId,
+                    basketId: this.basketId
+                }
         });
 
         this.dialogRef.afterClosed().pipe(
@@ -293,17 +301,30 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     createAttachment() {
-        this.dialogRef = this.dialog.open(AttachmentCreateComponent, { disableClose: true, panelClass: 'attachment-modal-container', height: '90vh', width: this.appService.getViewMode() ? '99vw' : '90vw', maxWidth: this.appService.getViewMode() ? '99vw' : '90vw', data: {
-            resIdMaster: this.resId,
-            isFromInternalParaph: this.isFromInternalParaph
-        } });
+        this.headerService.setResIdMaster(this.resId);
+        console.log('ici', this.resId)
+        this.dialogRef = this.dialog.open(AttachmentCreateComponent, {
+            disableClose: true,
+            panelClass: 'attachment-modal-container',
+            height: '90vh',
+            width: this.appService.getViewMode() ? '99vw' : '90vw',
+            maxWidth: this.appService.getViewMode() ? '99vw' : '90vw',
+            data: {
+                resIdMaster: this.resId,
+                isFromInternalParaph: this.isFromInternalParaph
+            }
+        });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'success'),
             tap(() => {
                 this.loadAttachments(this.resId);
                 if (this.isFromInternalParaph) {
-                    const attachments: { resId: number, type: string, signable: boolean }[] = this.dialogRef.componentInstance.attachmentDetails;
+                    const attachments: {
+                        resId: number,
+                        type: string,
+                        signable: boolean
+                    }[] = this.dialogRef.componentInstance.attachmentDetails;
                     this.attachmentsCreationSb.emit(attachments)
                 }
                 this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
@@ -316,7 +337,12 @@ export class AttachmentsListComponent implements OnInit {
     }
 
     deleteAttachment(attachment: any) {
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+        });
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.delete(`../rest/attachments/${attachment.resId}`)),
@@ -406,8 +432,14 @@ export class AttachmentsListComponent implements OnInit {
         this.filterAttachTypes = filterAttachTypesClone.filter((element: any) => attachTypes.indexOf(element.id) > -1);
     }
 
-    canDownloadProof(attachment: { status: string, type: string, external_id: { internalParapheur: number } }): boolean {
-        const attachmentType : { signedByDefault: boolean } = this.attachmentTypes.find((type: any) => type.typeId === attachment.type);
+    canDownloadProof(attachment: {
+        status: string,
+        type: string,
+        external_id: { internalParapheur: number }
+    }): boolean {
+        const attachmentType: {
+            signedByDefault: boolean
+        } = this.attachmentTypes.find((type: any) => type.typeId === attachment.type);
         if (attachmentType.signedByDefault) {
             return false;
         }
