@@ -8,7 +8,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { animate, style, transition, trigger } from '@angular/animations';
 import { AttachmentPageComponent } from './attachments-page/attachment-page.component';
 import { AttachmentCreateComponent } from './attachment-create/attachment-create.component';
-import { ConfirmComponent } from '../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
 import { VisaWorkflowModalComponent } from '../visa/modal/visa-workflow-modal.component';
@@ -302,7 +302,7 @@ export class AttachmentsListComponent implements OnInit {
 
     createAttachment() {
         this.headerService.setResIdMaster(this.resId);
-        console.log('ici', this.resId)
+        
         this.dialogRef = this.dialog.open(AttachmentCreateComponent, {
             disableClose: true,
             panelClass: 'attachment-modal-container',

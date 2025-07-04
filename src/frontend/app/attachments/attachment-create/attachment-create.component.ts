@@ -18,6 +18,7 @@ import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
 import { HeaderService } from "@service/header.service";
+import { Router } from "@angular/router";
 
 @Component({
     templateUrl: 'attachment-create.component.html',
@@ -78,7 +79,8 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
         public dialog: MatDialog,
         public functions: FunctionsService,
         private contactService: ContactService,
-        private headerService: HeaderService
+        private headerService: HeaderService,
+        private router: Router
     ) {
     }
 
@@ -100,7 +102,9 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.headerService.resetBase64AndResId();
+        if (!['process/users', '/resources'].some(path => this.router.url.includes(path))) {
+            this.headerService.resetBase64AndResId();
+        }
     }
 
     loadAttachmentTypes() {

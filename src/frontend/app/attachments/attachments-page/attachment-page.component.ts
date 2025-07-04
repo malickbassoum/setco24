@@ -10,13 +10,14 @@ import {
     MatLegacyDialogRef as MatDialogRef
 } from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
-import { SortPipe } from '../../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { DocumentViewerComponent } from '../../viewer/document-viewer.component';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
+import { Router } from "@angular/router";
 
 @Component({
     selector: 'app-attachment-page',
@@ -75,7 +76,8 @@ export class AttachmentPageComponent implements OnInit, OnDestroy {
         public privilegeService: PrivilegeService,
         public functions: FunctionsService,
         private notify: NotificationService,
-        private sortPipe: SortPipe
+        private sortPipe: SortPipe,
+        private router: Router
     ) {
     }
 
@@ -93,7 +95,9 @@ export class AttachmentPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.headerService.resetBase64AndResId();
+        if (!['process/users', '/resources'].some(path => this.router.url.includes(path))) {
+            this.headerService.resetBase64AndResId();
+        }
     }
 
     loadAttachmentTypes() {
