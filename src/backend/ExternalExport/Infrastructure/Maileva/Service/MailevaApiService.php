@@ -321,7 +321,7 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function getSenders(): array
+    public function getEreSenders(): array
     {
         if (empty($this->token)) {
             $this->getAuthToken();

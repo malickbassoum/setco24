@@ -21,7 +21,7 @@ use Exception;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaGetSendersList;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
@@ -132,7 +132,7 @@ class ShippingController
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
      */
-    public function getMailevaSenders(Request $request, Response $response, array $args): Response
+    public function getMailevaEreSenders(Request $request, Response $response, array $args): Response
     {
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
@@ -153,7 +153,7 @@ class ShippingController
             $mailevaAuthentication['password'] = $queryParams['accountPassword'];
         }
 
-        $senders = (new MailevaGetSendersList(
+        $senders = (new MailevaEreGetSendersList(
             new MailevaConfiguration($configurationRepository),
             new MailevaApiService($logger),
             new MailevaTemplateRepository()

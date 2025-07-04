@@ -147,7 +147,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
      * @return array[]
      * @throws MailevaApiCouldNotRetrieveSendersProblem
      */
-    public function getSenders(): array
+    public function getEreSenders(): array
     {
         if (!$this->couldRetrieveSenders) {
             throw new MailevaApiCouldNotRetrieveSendersProblem('Api error test', 400);

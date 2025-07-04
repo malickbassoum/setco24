@@ -15,7 +15,7 @@
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaGetSendersList;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotRetrieveSendersProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
@@ -26,12 +26,12 @@ use MaarchCourrier\Tests\Unit\ExternalExport\Fake\Maileva\MailevaApiServiceFake;
 use MaarchCourrier\Tests\Unit\ExternalExport\Mock\Maileva\MailevaTemplateRepositoryMock;
 use PHPUnit\Framework\TestCase;
 
-class MailevaGetSendersListTest extends TestCase
+class MailevaEreGetSendersListTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepositoryMock;
     public MailevaTemplateRepositoryMock $mailevaTemplateRepositoryMock;
     public MailevaApiServiceFake $mailevaApiServiceFake;
-    public MailevaGetSendersList $mailevaGetSendersList;
+    public MailevaEreGetSendersList $mailevaGetSendersList;
 
     public int $templateId;
     public array $accountMaileva;
@@ -42,7 +42,7 @@ class MailevaGetSendersListTest extends TestCase
         $this->mailevaTemplateRepositoryMock = new MailevaTemplateRepositoryMock();
         $this->mailevaApiServiceFake = new MailevaApiServiceFake();
 
-        $this->mailevaGetSendersList = new MailevaGetSendersList(
+        $this->mailevaGetSendersList = new MailevaEreGetSendersList(
             new MailevaConfiguration($this->configurationRepositoryMock),
             $this->mailevaApiServiceFake,
             $this->mailevaTemplateRepositoryMock

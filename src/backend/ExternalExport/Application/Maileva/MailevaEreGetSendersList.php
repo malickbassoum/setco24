@@ -21,7 +21,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthT
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 
-class MailevaGetSendersList
+class MailevaEreGetSendersList
 {
     public function __construct(
         private readonly MailevaConfiguration $mailevaConfiguration,
@@ -64,7 +64,7 @@ class MailevaGetSendersList
             $this->mailevaApiService->getAuthToken($templateAccount['id'], $templateAccount['password']);
         }
 
-        $senders = $this->mailevaApiService->getSenders();
+        $senders = $this->mailevaApiService->getEreSenders();
 
         return array_map(function ($sender) {
             return [
