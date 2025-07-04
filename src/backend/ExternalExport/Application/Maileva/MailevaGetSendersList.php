@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Maileva Get Senders List class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\ExternalExport\Application\Maileva;
+
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
+use Psr\Log\LoggerInterface;
+
+class MailevaGetSendersList
+{
+    public function __construct(
+        private readonly MailevaConfiguration $mailevaConfiguration,
+        private readonly MailevaApiServiceInterface $mailevaApiService,
+        private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository
+    )
+    {
+    }
+
+    /**
+     * @param int|null $shippingTemplateId
+     * @param array|null $templateAccount
+     * @return array
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaIsDisabledProblem
+     */
+    public function execute(?int $shippingTemplateId, ?array $templateAccount): array
+    {
+        if (empty($templateAccount) && empty($shippingTemplateId)) {
+            return [];
+        }
+
+        $config = $this->mailevaConfiguration->getMailevaConfiguration();
+        $template = null;
+
+        if ($shippingTemplateId) {
+            $template = $this->mailevaTemplateRepository->getById($shippingTemplateId);
+            if ($template === null) {
+                throw new MailevaTemplateNotFoundProblem();
+            }
+        }
+
+        $this->mailevaApiService->setConfig($config, $template);
+
+        if (!empty($templateAccount['id']) && !empty($templateAccount['password'])) {
+            $this->mailevaApiService->getAuthToken($templateAccount['id'], $templateAccount['password']);
+        }
+
+        $senders = $this->mailevaApiService->getSenders();
+
+        return array_map(function ($sender) {
+            return [
+                'id'        => $sender['id'],
+                'lastname'  => $sender['last_name'],
+                'firstname' => $sender['first_name'],
+                'company'   => $sender['company_name'],
+                'email'     => $sender['email'],
+            ];
+        }, $senders);
+    }
+}

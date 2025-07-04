@@ -543,6 +543,7 @@ $app->delete('/administration/shippings/{id}/subscriptions', \Shipping\controlle
 $app->post('/administration/shippings/{id}/notifications', \Shipping\controllers\ShippingTemplateController::class . ':receiveNotification');
 $app->get('/shippings/{sendingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
 $app->get('/shippings/{sendingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
+$app->get('/shippings/senders', \Shipping\controllers\ShippingController::class . ':getMailevaSenders');
 
 //SignatureBook
 $app->get('/signatureBook/config', RetrieveConfigController::class . ':getConfig');

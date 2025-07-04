@@ -20,6 +20,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotRetrieveSendersProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToSubmitSendingProblem;
@@ -44,16 +45,19 @@ class MailevaApiService implements MailevaApiServiceInterface
     {
     }
 
-    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
+    public function setConfig(array $mailevaConfig, ?MailevaTemplate $template): void
     {
         $this->connectionUri = $mailevaConfig['connectionUri'];
         $this->clientId = $mailevaConfig['clientId'];
         $this->clientSecret = $mailevaConfig['clientSecret'];
         $this->baseApiUri = $mailevaConfig['uri'];
-        $this->template = $template;
 
-        if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
-            $this->urlComplement = 'registered_mail/v4';
+        if (!empty($template)) {
+            $this->template = $template;
+
+            if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
+                $this->urlComplement = 'registered_mail/v4';
+            }
         }
     }
 
@@ -61,12 +65,17 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function getAuthToken(): void
+    public function getAuthToken(?string $accountId, ?string $accountPassword): void
     {
+        if (!empty($this->template)) {
+            $accountId = $this->template->getAccount()['id'];
+            $accountPassword = PasswordController::decrypt(['encryptedData' => $this->template->getAccount()['password']]);
+        }
+
         $data = [
             'grant_type' => 'password',
-            'username'   => $this->template->getAccount()['id'],
-            'password'   => PasswordController::decrypt(['encryptedData' => $this->template->getAccount()['password']]),
+            'username'   => $accountId,
+            'password'   => $accountPassword,
         ];
 
         $body = http_build_query($data);
@@ -302,6 +311,45 @@ class MailevaApiService implements MailevaApiServiceInterface
                 $curlResponse['errors'],
                 $curlResponse['code']
             );
+        }
+    }
+
+    /**
+     * @return array
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
+     */
+    public function getSenders(): array
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $curlResponse = CurlModel::exec([
+            'url'        => "$this->baseApiUri/electronic_mail_emitter/v1/senders?start_index=1&count=20",
+            'bearerAuth' => ['token' => $this->token],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET',
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $errors = $curlResponse['errors'] ?? '';
+            if ($curlResponse['code'] == 400) {
+                foreach ($curlResponse['response']['errors'] as $error) {
+                    $errors = "$errors. {$error['code']} : {$error['message']}.";
+                }
+            }
+
+            $this->logger->error(
+                'Maileva delete sending failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiCouldNotRetrieveSendersProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        } else {
+            return $curlResponse['response']['senders'] ?? [];
         }
     }
 }
