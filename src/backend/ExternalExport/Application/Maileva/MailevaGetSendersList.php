@@ -17,6 +17,7 @@ namespace MaarchCourrier\ExternalExport\Application\Maileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 
@@ -33,14 +34,18 @@ class MailevaGetSendersList
      * @param int|null $shippingTemplateId
      * @param array|null $templateAccount
      * @return array
-     * @throws MailevaTemplateNotFoundProblem
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
      */
     public function execute(?int $shippingTemplateId, ?array $templateAccount): array
     {
-        if (empty($templateAccount) && empty($shippingTemplateId)) {
-            return [];
+        if (
+            empty($shippingTemplateId) &&
+            (empty($templateAccount) || empty($templateAccount['id']) || empty($templateAccount['password']))
+        ) {
+            throw new MailevaCouldNotGetAuthTokenProblem('templateId or templateAccount must be set');
         }
 
         $config = $this->mailevaConfiguration->getMailevaConfiguration();
