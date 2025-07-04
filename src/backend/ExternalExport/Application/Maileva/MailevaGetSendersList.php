@@ -19,7 +19,6 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryI
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
-use Psr\Log\LoggerInterface;
 
 class MailevaGetSendersList
 {
@@ -27,8 +26,7 @@ class MailevaGetSendersList
         private readonly MailevaConfiguration $mailevaConfiguration,
         private readonly MailevaApiServiceInterface $mailevaApiService,
         private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository
-    )
-    {
+    ) {
     }
 
     /**
