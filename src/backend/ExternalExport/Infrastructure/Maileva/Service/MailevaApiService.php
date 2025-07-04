@@ -65,7 +65,7 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function getAuthToken(?string $accountId, ?string $accountPassword): void
+    public function getAuthToken(?string $accountId = null, ?string $accountPassword = null): void
     {
         if (!empty($this->template)) {
             $accountId = $this->template->getAccount()['id'];
