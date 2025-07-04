@@ -69,7 +69,9 @@ class MailevaApiService implements MailevaApiServiceInterface
     {
         if (!empty($this->template)) {
             $accountId = $this->template->getAccount()['id'];
-            $accountPassword = PasswordController::decrypt(['encryptedData' => $this->template->getAccount()['password']]);
+            $accountPassword = PasswordController::decrypt([
+                'encryptedData' => $this->template->getAccount()['password']
+            ]);
         }
 
         $data = [

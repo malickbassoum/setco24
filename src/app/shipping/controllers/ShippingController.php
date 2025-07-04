@@ -22,6 +22,9 @@ use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaGetSendersList;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
@@ -120,6 +123,15 @@ class ShippingController
         return $response->withJson($result);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     */
     public function getMailevaSenders(Request $request, Response $response, array $args): Response
     {
         $logConfig = LogsController::getLogConfig();
@@ -147,7 +159,7 @@ class ShippingController
             new MailevaTemplateRepository()
         ))->execute(
             $queryParams['templateId'] ?? null,
-                $mailevaAuthentication
+            $mailevaAuthentication
         );
 
         return $response->withJson($senders);
