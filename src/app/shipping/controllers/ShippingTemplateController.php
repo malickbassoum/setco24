@@ -323,6 +323,9 @@ class ShippingTemplateController
             $alreadySubscribed = ShippingTemplateController::isSubscribed(['accountId' => $body['account']['id']]);
         }
         unset($shippingInfo);
+        if (!empty($body['senders'])) {
+            unset($body['senders']);
+        }
 
         $body['options'] = !empty($body['options']) ? json_encode($body['options']) : '{}';
         $body['fee'] = !empty($body['fee']) ? json_encode($body['fee']) : '{}';
