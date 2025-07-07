@@ -323,10 +323,10 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
      * @return {void} No value is returned from this method.
      */
     getShippingSenders(accountChanged: boolean): void {
-        if (this.shipping.options.sendMode === 'ere' && !this.functions.empty(this.shipping.account.id) && !this.functions.empty(this.shipping.account.password)) {
+        if (this.shipping.options.sendMode === 'ere') {
             let params: HttpParams = new HttpParams();
 
-            if (this.creationMode || accountChanged) {
+            if (!this.functions.empty(this.shipping.account.id) && !this.functions.empty(this.shipping.account.password) && (this.creationMode || accountChanged)) {
                 params = params
                     .set('accountId', this.shipping.account.id)
                     .set('accountPassword', this.shipping.account.password);
