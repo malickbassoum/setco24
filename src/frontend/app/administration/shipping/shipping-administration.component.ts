@@ -1,20 +1,22 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppService } from '@service/app.service';
-import { catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { catchError, debounceTime, finalize, tap } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
 import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.component';
+import { ShippingInterface, ShippingSendersInterface } from "@models/shipping.model";
+import { FunctionsService } from "@service/functions.service";
 
 @Component({
     templateUrl: 'shipping-administration.component.html',
     styleUrls: ['shipping-administration.component.scss']
 })
-export class ShippingAdministrationComponent implements OnInit {
+export class ShippingAdministrationComponent implements OnInit, OnDestroy {
 
     @ViewChild('snav2', { static: true }) public sidenavRight: MatSidenav;
     @ViewChild('maarchTree', { static: true }) maarchTree: MaarchFlatTreeComponent;
@@ -28,6 +30,7 @@ export class ShippingAdministrationComponent implements OnInit {
         options: {
             shapingOptions: ['addressPage'],
             sendMode: 'fast',
+            senderId: ''
         },
         fee: {
             firstPagePrice: 0,
@@ -39,12 +42,13 @@ export class ShippingAdministrationComponent implements OnInit {
             id: '',
             password: ''
         },
-        entities: []
+        entities: [],
+        senders: []
     };
 
     entities: any[] = [];
     entitiesClone: any = null;
-    shippingClone: any = null;
+    shippingClone: ShippingInterface = null;
 
     shapingOptions: string[] = [
         'color',
@@ -62,23 +66,31 @@ export class ShippingAdministrationComponent implements OnInit {
         'economic',
         'ere'
     ];
-    hidePassword: boolean = true;
 
+    hidePassword: boolean = true;
     shippingAvailable: boolean = false;
+
+    templateId: number = null;
+
+    subscription: any;
+
+    private accountChange$ = new Subject<void>();
 
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private route: ActivatedRoute,
+        public appService: AppService,
+        public functions: FunctionsService,
+        public route: ActivatedRoute,
         private router: Router,
         private notify: NotificationService,
         private headerService: HeaderService,
-        public appService: AppService
     ) {
     }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         this.loading = true;
+
         this.http.get('../rest/externalConnectionsEnabled').pipe(
             tap((data: any) => {
                 this.shippingAvailable = data.connection.maileva === true;
@@ -90,7 +102,7 @@ export class ShippingAdministrationComponent implements OnInit {
             })
         ).subscribe();
 
-        this.route.params.subscribe(params => {
+        this.route.params.subscribe(async params => {
             if (typeof params['id'] === 'undefined') {
                 this.headerService.setHeader(this.translate.instant('lang.shippingCreation'));
 
@@ -104,13 +116,9 @@ export class ShippingAdministrationComponent implements OnInit {
                                 id: parseInt(item.id)
                             })
                         );
-                        this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
-                        this.initEntitiesTree(this.entities);
-                        this.addMissingPriceFields();
-                        this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
-                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
-                        this.loading = false;
+                        this.cloneValuesAndAddMissingPriceFields();
                     }),
+                    finalize(() => this.loading = false),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
                         this.loading = false;
@@ -118,29 +126,74 @@ export class ShippingAdministrationComponent implements OnInit {
                     })
                 ).subscribe()
             } else {
+                this.templateId = parseInt(params['id']);
                 this.headerService.setHeader(this.translate.instant('lang.shippingModification'));
                 this.creationMode = false;
-
-                this.http.get('../rest/administration/shippings/' + params['id']).pipe(
+                this.http.get(`../rest/administration/shippings/${this.templateId}`).pipe(
                     tap((data: any) => {
                         this.shipping = data['shipping'];
+                        this.shipping['senders'] = this.formatSenders(data['shipping']['senders'] ?? []);
+                        this.shipping.options.senderId = data['shipping']['options']?.senderId ?? '';
+
                         this.entities = data['entities'];
-                        this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
-                        this.initEntitiesTree(this.entities);
-                        this.addMissingPriceFields();
-                        this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
-                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
-                        this.loading = false;
+
+                        this.cloneValuesAndAddMissingPriceFields();
+
+                        this.getShippingSenders(false);
                     }),
+                    finalize(() => this.loading = false),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
-                        this.loading = false;
                         return of(false);
                     })
                 ).subscribe();
 
             }
+
+            /**
+             * A property that holds the subscription details.
+             * Typically used to manage the subscription details of a user
+             * or a component's state related to subscriptions.
+             */
+            this.subscription = this.accountChange$
+                .pipe(debounceTime(400))
+                .subscribe(() => {
+                    const idFilled: boolean = !this.functions.empty(this.shipping.account.id);
+                    const pwdFilled: boolean = !this.functions.empty(this.shipping.account.password);
+
+                    if (idFilled && pwdFilled) {
+                        this.getShippingSenders(false);
+                    }
+                });
         });
+    }
+
+    /**
+     * Clones the current entities and shipping data, ensuring that all missing price-related fields are added.
+     * The method performs the following tasks:
+     * - Creates a deep clone of the `entities` array and assigns it to `entitiesClone`.
+     * - Initializes the entity tree structure based on the cloned entities.
+     * - Adds any missing price-related fields to the entities.
+     * - Clones the `shipping` object and updates the `shapingOptionsClone` with the cloned shaping options.
+     *
+     * @return {void} No return value.
+     */
+    cloneValuesAndAddMissingPriceFields(): void {
+        this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
+        this.initEntitiesTree(this.entities);
+
+        this.addMissingPriceFields();
+
+        this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
+    }
+
+    ngOnDestroy(): void {
+        this.subscription?.unsubscribe();
+    }
+
+    onAccountFieldChanged(): void {
+        this.accountChange$.next();
     }
 
     initEntitiesTree(entities: any): void {
@@ -158,7 +211,7 @@ export class ShippingAdministrationComponent implements OnInit {
     }
 
     updateSelectedEntities(): void {
-        this.shipping.entities = this.maarchTree.getSelectedNodes().map(ent => ent.id);
+        this.shipping.entities = this.maarchTree.getSelectedNodes().map((ent: { id: any; }) => ent.id);
     }
 
     onSubmit(): void {
@@ -172,34 +225,25 @@ export class ShippingAdministrationComponent implements OnInit {
             delete this.shipping.fee.postagePrice;
         } else {
             delete this.shipping.fee.ereSendingPrice;
+            delete this.shipping.options.senderId;
+            delete this.shipping.senders;
         }
 
-        if (this.creationMode) {
-            this.http.post('../rest/administration/shippings', this.getShipping()).pipe(
-                tap(() => {
-                    this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
-                    this.notify.success(this.translate.instant('lang.shippingAdded'));
-                    this.router.navigate(['/administration/shippings']);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else {
-            this.http.put('../rest/administration/shippings/' + this.shipping.id, this.getShipping()).pipe(
-                tap(() => {
-                    this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
-                    this.notify.success(this.translate.instant('lang.shippingUpdated'));
-                    this.router.navigate(['/administration/shippings']);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        }
-        this.loading = false;
+        const url: string = this.creationMode ? '../rest/administration/shippings' : '../rest/administration/shippings/' + this.shipping.id;
+        const method: string = this.creationMode ? 'post' : 'put';
+        this.http[method](url, this.getShipping()).pipe(
+            tap(() => {
+                const message: string = this.creationMode ? 'lang.shippingAdded' : 'lang.shippingUpdated';
+                this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+                this.notify.success(this.translate.instant(message));
+                this.router.navigate(['/administration/shippings']);
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     checkModif(): boolean {
@@ -259,17 +303,68 @@ export class ShippingAdministrationComponent implements OnInit {
     onSendModeChange(newMode: string): void {
         if (newMode !== 'ere') {
             this.shipping.options.shapingOptions = [...this.shapingOptionsClone];
+        } else {
+            /**
+             * On mode change, verify if the account has changed to get the sender list
+             * by passing the account credentials to the API or by using the template id
+             */
+            let accountChanged: boolean = false;
+            if (!this.creationMode && (this.shipping.account.id !== this.shippingClone.account.id || this.shipping.account.password !== this.shippingClone.account.password)) {
+                accountChanged = true;
+            }
+
+            this.getShippingSenders(accountChanged);
         }
     }
-}
 
-export interface ShippingInterface {
-    id?: number;
-    label: string;
-    description: string;
-    options: { shapingOptions: string[], sendMode: string };
-    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number, ereSendingPrice: number };
-    account: { id: string, password: string };
-    entities: any[];
-    subscribed?: boolean;
+    /**
+     * Retrieves the list of shipping senders based on the current shipping configuration and mode.
+     * Performs an HTTP request to fetch senders, formats the sender data, and updates the sender list.
+     * Handles conditions for both account and template-based retrieval.
+     *
+     * @param {boolean} accountChanged - Indicates whether the account has changed, which determines the parameters for the request.
+     * @return {void} No value is returned from this method.
+     */
+    getShippingSenders(accountChanged: boolean): void {
+        if (this.shipping.options.sendMode === 'ere') {
+            let params: HttpParams = new HttpParams();
+
+            if (this.creationMode || accountChanged) {
+                params = params
+                    .set('accountId', this.shipping.account.id)
+                    .set('accountPassword', this.shipping.account.password);
+            } else {
+                params = params.set('templateId', this.templateId);
+            }
+
+            this.http.get('../rest/shippings/senders', { params }).pipe(
+                tap((data: ShippingSendersInterface[]) => {
+                    this.shipping.senders = this.formatSenders(data);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    this.shipping.options.senderId = '';
+                    this.shipping.senders = [];
+                    return of(false);
+                })
+            ).subscribe();
+        } else {
+            this.shipping.options.senderId = '';
+            this.shipping.senders = [];
+        }
+    }
+
+    /**
+     * Formats a list of shipping senders into an array of objects containing id and label properties.
+     * The label is a concatenation of the sender's first name, last name, and email within parentheses.
+     *
+     * @param {ShippingSendersInterface[]} senders - An array of sender objects containing details such as id, firstname, lastname, and email.
+     * @return {{ id: string, label: string }[]} An array of formatted sender objects where each object includes an id and a concatenated label.
+     */
+    formatSenders(senders: ShippingSendersInterface[]): { id: string, label: string }[] {
+        return senders.map((sender) => ({
+            id: sender.id,
+            label: `${sender.firstname} ${sender.lastname} (${sender.email})`
+        }));
+    }
 }
