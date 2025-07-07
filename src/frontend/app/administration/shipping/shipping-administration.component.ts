@@ -224,7 +224,9 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
 
         const url: string = this.creationMode ? '../rest/administration/shippings' : '../rest/administration/shippings/' + this.shipping.id;
         const method: string = this.creationMode ? 'post' : 'put';
-        this.http[method](url, this.getShipping()).pipe(
+        const objToSend: ShippingInterface = this.getShipping();
+        delete objToSend.senders;
+        this.http[method](url, objToSend).pipe(
             tap(() => {
                 const message: string = this.creationMode ? 'lang.shippingAdded' : 'lang.shippingUpdated';
                 this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
@@ -298,7 +300,7 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
             this.shipping.options.shapingOptions = [...this.shapingOptionsClone];
             this.shipping.fee.firstPagePrice = this.shipping.fee.nextPagePrice = this.shipping.fee.postagePrice = 0;
         } else {
-            this.shipping.fee.firstPagePrice = this.shipping.fee.nextPagePrice = this.shipping.fee.postagePrice = null;
+            this.shipping.fee.firstPagePrice = this.shipping.fee.nextPagePrice = this.shipping.fee.postagePrice = 0;
             /**
              * On mode change, verify if the account has changed to get the sender list
              * by passing the account credentials to the API or by using the template id
