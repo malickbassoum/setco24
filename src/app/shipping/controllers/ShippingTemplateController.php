@@ -17,6 +17,11 @@ use Exception;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use Respect\Validation\Validator;
 use SrcCore\models\CurlModel;
 use Resource\models\ResModel;
@@ -143,6 +148,27 @@ class ShippingTemplateController
                 ShippingTemplateController::isSubscribed(['accountId' => $shippingInfo['account']['id']]));
         unset($shippingInfo['subscriptions']);
 
+        if ($shippingInfo['options']['sendMode'] == 'ere') {
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
+
+            $configurationRepository = new ConfigurationRepository();
+            $senders = (new MailevaEreGetSendersList(
+                new MailevaConfiguration($configurationRepository),
+                new MailevaApiService($logger),
+                new MailevaTemplateRepository()
+            ))->execute(
+                $args['id'], []
+            );
+        }
+
         $allEntities = EntityModel::get([
             'select'    => ['e1.id', 'e1.entity_id', 'e1.entity_label', 'e2.id as parent_id'],
             'table'     => ['entities e1', 'entities e2'],
@@ -169,6 +195,13 @@ class ShippingTemplateController
             $allEntities[$key]['text'] = $value['entity_label'];
         }
 
+        if ($shippingInfo['options']['sendMode'] == 'ere') {
+            return $response->withJson([
+                'shipping' => $shippingInfo,
+                'entities' => $allEntities,
+                'senders'  => $senders
+            ]);
+        }
         return $response->withJson(['shipping' => $shippingInfo, 'entities' => $allEntities]);
     }
 
@@ -915,6 +948,10 @@ class ShippingTemplateController
 
             if ($args['subscribed']) {
                 $errors[] = 'Subscribed mode is not available for ERE mode';
+            }
+
+            if (empty($args['options']['senderId'])) {
+                $errors[] = 'senderId is mandatory for ERE mode';
             }
         }
         return $errors;
