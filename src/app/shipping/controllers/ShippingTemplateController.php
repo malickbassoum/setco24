@@ -164,9 +164,7 @@ class ShippingTemplateController
                 new MailevaConfiguration($configurationRepository),
                 new MailevaApiService($logger),
                 new MailevaTemplateRepository()
-            ))->execute(
-                $args['id'], []
-            );
+            ))->execute($args['id'], []);
         }
 
         $allEntities = EntityModel::get([
