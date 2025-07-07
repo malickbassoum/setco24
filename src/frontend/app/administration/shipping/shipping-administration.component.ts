@@ -132,14 +132,12 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
                 this.http.get(`../rest/administration/shippings/${this.templateId}`).pipe(
                     tap((data: any) => {
                         this.shipping = data['shipping'];
-                        this.shipping['senders'] = this.formatSenders(data['shipping']['senders'] ?? []);
+                        this.shipping['senders'] = this.formatSenders(data['senders'] ?? []);
                         this.shipping.options.senderId = data['shipping']['options']?.senderId ?? '';
 
                         this.entities = data['entities'];
 
                         this.cloneValuesAndAddMissingPriceFields();
-
-                        this.getShippingSenders(false);
                     }),
                     finalize(() => this.loading = false),
                     catchError((err: any) => {
