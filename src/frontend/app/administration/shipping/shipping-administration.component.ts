@@ -158,12 +158,7 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
             this.subscription = this.accountChange$
                 .pipe(debounceTime(400))
                 .subscribe(() => {
-                    const idFilled: boolean = !this.functions.empty(this.shipping.account.id);
-                    const pwdFilled: boolean = !this.functions.empty(this.shipping.account.password);
-
-                    if (idFilled && pwdFilled) {
-                        this.getShippingSenders(false);
-                    }
+                    this.getShippingSenders(true);
                 });
         });
     }
@@ -303,7 +298,9 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
     onSendModeChange(newMode: string): void {
         if (newMode !== 'ere') {
             this.shipping.options.shapingOptions = [...this.shapingOptionsClone];
+            this.shipping.fee.firstPagePrice = this.shipping.fee.nextPagePrice = this.shipping.fee.postagePrice = 0;
         } else {
+            this.shipping.fee.firstPagePrice = this.shipping.fee.nextPagePrice = this.shipping.fee.postagePrice = null;
             /**
              * On mode change, verify if the account has changed to get the sender list
              * by passing the account credentials to the API or by using the template id
@@ -326,7 +323,7 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
      * @return {void} No value is returned from this method.
      */
     getShippingSenders(accountChanged: boolean): void {
-        if (this.shipping.options.sendMode === 'ere') {
+        if (this.shipping.options.sendMode === 'ere' && !this.functions.empty(this.shipping.account.id) && !this.functions.empty(this.shipping.account.password)) {
             let params: HttpParams = new HttpParams();
 
             if (this.creationMode || accountChanged) {
@@ -366,5 +363,9 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
             id: sender.id,
             label: `${sender.firstname} ${sender.lastname} (${sender.email})`
         }));
+    }
+
+    isEreMode(): boolean {
+        return this.shipping.options.sendMode === 'ere';
     }
 }
