@@ -33,8 +33,8 @@
     position: absolute;
     top: -7px;
     left: 10px;
-    padding: 0px;
-    margin: 0px;
+    padding: 0;
+    margin: 0;
     color: #135f7f;
   }
 
@@ -126,4 +126,13 @@ label {
 .ignorePrice {
   opacity: 0.2;
   cursor: not-allowed;
+}
+
+.sender-required {
+  color: var(--maarch-color-danger);
+  font-weight: bold;
+}
+
+::ng-deep .mat-slide-toggle.mat-disabled .mat-slide-toggle-label {
+  cursor: not-allowed !important;
 }

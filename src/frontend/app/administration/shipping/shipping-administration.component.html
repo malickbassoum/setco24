@@ -58,6 +58,10 @@
                                         {{ sender.label }}
                                     </mat-option>
                                 </mat-select>
+                                <mat-hint *ngIf="!loadingSenders && shipping.senders.length === 0"
+                                          class="sender-required">
+                                    {{ 'lang.senderRequired' | translate }}
+                                </mat-hint>
                             </mat-form-field>
                         </div>
                         <div class="form-group" style="flex-direction: row; flex-wrap: wrap;">

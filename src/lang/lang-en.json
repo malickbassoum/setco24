@@ -2967,6 +2967,7 @@
   "mailevaApiCouldNotAddRecipientProblem": "Could not add recipient from Maileva API",
   "mailevaApiCouldNotSetOptionsProblem": "Unable to add one or more options to a Maileva shipment",
   "mailevaApiUnableToSubmitSending": "Unable to submit Maileva shipment",
+  "mailevaApiCouldNotRetrieveSenders": "Unable to retrieve Maileva senders list",
   "editWithAnnotations": "You will lose your annotations, do you really want to continue?",
   "proConnectConnections": "ProConnect connections",
   "cancelAction": "Action canceled by user",
@@ -3002,5 +3003,6 @@
   "showOtherContacts": "See other contacts",
   "inconsistentPluginMsg": "We have detected that some installed plugins are incompatible with Maarch Courrier",
   "inconsistentPluginsWarning": "This may affect the proper functioning of the applications. <br><br><i>Please contact your technical administrator to update your application.</i>",
-  "ignoreWarning": "Do not show this message again"
+  "ignoreWarning": "Do not show this message again",
+  "senderRequired": "The Maileva account must have a registered sender."
 }

@@ -23,6 +23,7 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
 
     loading: boolean = false;
     creationMode: boolean = true;
+    loadingSenders: boolean = false;
 
     shipping: ShippingInterface = {
         label: '',
@@ -134,6 +135,10 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
                         this.shipping = data['shipping'];
                         this.shipping['senders'] = this.formatSenders(data['senders'] ?? []);
                         this.shipping.options.senderId = data['shipping']['options']?.senderId ?? '';
+
+                        if (this.shipping.senders.length === 1) {
+                            this.shipping.options.senderId = this.shipping.senders[0].id;
+                        }
 
                         this.entities = data['entities'];
 
@@ -334,10 +339,13 @@ export class ShippingAdministrationComponent implements OnInit, OnDestroy {
                 params = params.set('templateId', this.templateId);
             }
 
+            this.loadingSenders = true;
+
             this.http.get('../rest/shippings/senders', { params }).pipe(
                 tap((data: ShippingSendersInterface[]) => {
                     this.shipping.senders = this.formatSenders(data);
                 }),
+                finalize(() => this.loadingSenders = false),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
                     this.shipping.options.senderId = '';

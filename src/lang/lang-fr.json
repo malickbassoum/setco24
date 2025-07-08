@@ -3003,5 +3003,6 @@
   "invalidHexColorString": "Chaîne de couleur HEX non valide",
   "inconsistentPluginMsg": "Nous avons détecté que certains plugins installés sont incompatibles avec Maarch Courrier",
   "inconsistentPluginsWarning": "Cela peut affecter le bon fonctionnement des applications. <br><br><i>Veuillez contacter votre administrateur technique afin de mettre à jour votre application.</i>",
-  "ignoreWarning": "Ne plus afficher ce message"
+  "ignoreWarning": "Ne plus afficher ce message",
+  "senderRequired": "Le compte Maileva doit disposer d’un expéditeur enregistré."
 }
