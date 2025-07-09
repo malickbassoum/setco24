@@ -8,7 +8,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AppService } from '@service/app.service';
 import { catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.component';
+import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.component';
 
 @Component({
     templateUrl: 'shipping-administration.component.html',
@@ -33,6 +33,7 @@ export class ShippingAdministrationComponent implements OnInit {
             firstPagePrice: 0,
             nextPagePrice: 0,
             postagePrice: 0,
+            ereSendingPrice: 0,
         },
         account: {
             id: '',
@@ -52,17 +53,18 @@ export class ShippingAdministrationComponent implements OnInit {
         'envelopeWindowsType',
     ];
 
+    shapingOptionsClone: string[] = [];
+
     sendModes: string[] = [
         'digital_registered_mail',
         'digital_registered_mail_with_AR',
         'fast',
-        'economic'
+        'economic',
+        'ere'
     ];
     hidePassword: boolean = true;
 
     shippingAvailable: boolean = false;
-
-
 
     constructor(
         public translate: TranslateService,
@@ -72,15 +74,18 @@ export class ShippingAdministrationComponent implements OnInit {
         private notify: NotificationService,
         private headerService: HeaderService,
         public appService: AppService
-    ) { }
+    ) {
+    }
 
     ngOnInit(): void {
+        this.loading = true;
         this.http.get('../rest/externalConnectionsEnabled').pipe(
             tap((data: any) => {
                 this.shippingAvailable = data.connection.maileva === true;
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
+                this.loading = false;
                 return of(false);
             })
         ).subscribe();
@@ -96,12 +101,14 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.entities = data['entities'].map(
                             (item: any) => ({
                                 ...item,
-                                id : parseInt(item.id)
+                                id: parseInt(item.id)
                             })
                         );
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
+                        this.addMissingPriceFields();
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
                     }),
                     catchError((err: any) => {
@@ -120,7 +127,9 @@ export class ShippingAdministrationComponent implements OnInit {
                         this.entities = data['entities'];
                         this.entitiesClone = JSON.parse(JSON.stringify(this.entities));
                         this.initEntitiesTree(this.entities);
+                        this.addMissingPriceFields();
                         this.shippingClone = JSON.parse(JSON.stringify(this.shipping));
+                        this.shapingOptionsClone = [...this.shippingClone.options.shapingOptions];
                         this.loading = false;
                     }),
                     catchError((err: any) => {
@@ -134,16 +143,37 @@ export class ShippingAdministrationComponent implements OnInit {
         });
     }
 
-    initEntitiesTree(entities: any) {
+    initEntitiesTree(entities: any): void {
         this.maarchTree.initData(entities);
     }
 
-    updateSelectedEntities() {
+    addMissingPriceFields(): void {
+        if (this.shipping.options.sendMode === 'ere') {
+            this.shipping.fee.firstPagePrice = 0;
+            this.shipping.fee.nextPagePrice = 0;
+            this.shipping.fee.postagePrice = 0;
+        } else {
+            this.shipping.fee.ereSendingPrice = 0;
+        }
+    }
+
+    updateSelectedEntities(): void {
         this.shipping.entities = this.maarchTree.getSelectedNodes().map(ent => ent.id);
     }
 
-    onSubmit() {
+    onSubmit(): void {
         this.loading = true;
+
+        if (this.shipping.options.sendMode === 'ere') {
+            this.shipping.subscribed = false;
+
+            delete this.shipping.fee.firstPagePrice;
+            delete this.shipping.fee.nextPagePrice;
+            delete this.shipping.fee.postagePrice;
+        } else {
+            delete this.shipping.fee.ereSendingPrice;
+        }
+
         if (this.creationMode) {
             this.http.post('../rest/administration/shippings', this.getShipping()).pipe(
                 tap(() => {
@@ -172,20 +202,38 @@ export class ShippingAdministrationComponent implements OnInit {
         this.loading = false;
     }
 
-    checkModif() {
+    checkModif(): boolean {
         return (JSON.stringify(this.shippingClone) === JSON.stringify(this.shipping));
     }
 
-    toggleShapingOption(option: string) {
+    toggleShapingOption(option: string): void {
         const index = this.shipping.options.shapingOptions.indexOf(option);
         if (index > -1) {
             this.shipping.options.shapingOptions.splice(index, 1);
         } else {
             this.shipping.options.shapingOptions.push(option);
         }
+        this.shapingOptionsClone = [...this.shipping.options.shapingOptions];
     }
 
-    cancelModification() {
+    getShapingWarning(): string {
+        if (this.shipping.options.sendMode === 'ere') {
+            return 'lang.warnShapingEre';
+        }
+        return 'lang.warnShapingOption';
+    }
+
+    shouldDisableToggle(option: string): boolean {
+        if (this.shipping.options.sendMode === 'ere') {
+            this.shipping.options.shapingOptions = [];
+            return true;
+        }
+
+        return (option === 'envelopeWindowsType') &&
+            ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(this.shipping.options.sendMode) > -1;
+    }
+
+    cancelModification(): void {
         this.shipping = JSON.parse(JSON.stringify(this.shippingClone));
         this.entities = JSON.parse(JSON.stringify(this.entitiesClone));
         this.initEntitiesTree(this.entities);
@@ -207,6 +255,12 @@ export class ShippingAdministrationComponent implements OnInit {
         this.changeSendMode(this.shipping.options.sendMode, 'envelopeWindowsType');
         return this.shipping;
     }
+
+    onSendModeChange(newMode: string): void {
+        if (newMode !== 'ere') {
+            this.shipping.options.shapingOptions = [...this.shapingOptionsClone];
+        }
+    }
 }
 
 export interface ShippingInterface {
@@ -214,7 +268,7 @@ export interface ShippingInterface {
     label: string;
     description: string;
     options: { shapingOptions: string[], sendMode: string };
-    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number };
+    fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number, ereSendingPrice: number };
     account: { id: string, password: string };
     entities: any[];
     subscribed?: boolean;

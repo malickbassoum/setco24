@@ -50,19 +50,20 @@
                                             color="primary"
                                             [name]="option"
                                             [checked]="shipping.options.shapingOptions.indexOf(option) > -1"
-                                            [disabled]="option === 'envelopeWindowsType' && ['digital_registered_mail', 'digital_registered_mail_with_AR'].indexOf(shipping.options.sendMode) > -1"
+                                            [disabled]="shouldDisableToggle(option)"
                                             (change)="toggleShapingOption(option)">
                                             {{'lang.maileva_' + option | translate}}
                                         </mat-slide-toggle>
                                     </mat-list-item>
-                                    <div *ngIf="shipping.options.shapingOptions.indexOf('addressPage') === -1" class="alert-message alert-message-danger" role="alert" style="margin-top: 30px;max-width: none;" [innerHTML]="'lang.warnShapingOption' | translate"></div>
+                                    <div *ngIf="shipping.options.shapingOptions.indexOf('addressPage') === -1" class="alert-message alert-message-danger" role="alert" style="margin-top: 30px;max-width: none;" [innerHTML]="getShapingWarning() | translate"></div>
                                 </mat-list>
                             </div>
                             <div class="formType ratio-1 col-sm-12">
                                 <div class="formType-title">
                                     {{'lang.sendModes' | translate}}
                                 </div>
-                                <mat-radio-group class="radio-group" name="sendMode" [(ngModel)]="shipping.options.sendMode">
+                                <mat-radio-group class="radio-group" name="sendMode" [(ngModel)]="shipping.options.sendMode"
+                                (ngModelChange)="onSendModeChange($event)">
                                     <mat-radio-button *ngFor="let mode of sendModes"
                                         [name]="mode"
                                         [value]="mode" color="primary"
@@ -77,35 +78,48 @@
                                 <div class="formType-title">
                                     {{'lang.pricesInformations' | translate}}
                                 </div>
-                                <div class="priceContent">
-                                    <label class="priceContent-label" for="firstPagePrice">
-                                        {{'lang.maileva_firstPagePrice' | translate}}
-                                    </label>
-                                    <mat-form-field appearance="outline">
-                                        <input matInput [(ngModel)]="shipping.fee.firstPagePrice" required name="firstPagePrice"
-                                               id="firstPagePrice" title="{{'lang.maileva_firstPagePrice' | translate}}" type="number"
-                                               maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
-                                        <span matSuffix>&nbsp;€</span>
-                                    </mat-form-field>
+                                <div *ngIf="shipping.options.sendMode !== 'ere'" class="priceContent" style="flex-direction: row; flex-wrap: wrap;">
+                                    <div class="priceContent">
+                                        <label class="priceContent-label" for="firstPagePrice">
+                                            {{'lang.maileva_firstPagePrice' | translate}}
+                                        </label>
+                                        <mat-form-field appearance="outline">
+                                            <input matInput [(ngModel)]="shipping.fee.firstPagePrice" required name="firstPagePrice"
+                                                id="firstPagePrice" title="{{'lang.maileva_firstPagePrice' | translate}}" type="number"
+                                                maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
+                                            <span matSuffix>&nbsp;€</span>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="priceContent">
+                                        <label class="priceContent-label" for="nextPagePrice">
+                                            {{'lang.maileva_nextPagePrice' | translate}}
+                                        </label>
+                                        <mat-form-field appearance="outline">
+                                            <input matInput [(ngModel)]="shipping.fee.nextPagePrice" required name="nextPagePrice"
+                                                id="nextPagePrice" title="{{'lang.maileva_nextPagePrice' | translate}}" type="number"
+                                                maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
+                                            <span matSuffix>&nbsp;€</span>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="priceContent">
+                                        <label class="priceContent-label" for="postagePrice">
+                                            {{'lang.maileva_postagePrice' | translate}}
+                                        </label>
+                                        <mat-form-field appearance="outline">
+                                            <input matInput [(ngModel)]="shipping.fee.postagePrice" required name="postagePrice"
+                                                id="postagePrice" title="{{'lang.maileva_postagePrice' | translate}}" type="number"
+                                                maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
+                                            <span matSuffix>&nbsp;€</span>
+                                        </mat-form-field>
+                                    </div>
                                 </div>
-                                <div class="priceContent">
-                                    <label class="priceContent-label" for="nextPagePrice">
-                                        {{'lang.maileva_nextPagePrice' | translate}}
+                                <div class="priceContent" *ngIf="shipping.options.sendMode === 'ere'">
+                                    <label class="priceContent-label" for="ereSendingPrice">
+                                        {{'lang.maileva_ereSendingPrice' | translate}}
                                     </label>
                                     <mat-form-field appearance="outline">
-                                        <input matInput [(ngModel)]="shipping.fee.nextPagePrice" required name="nextPagePrice"
-                                               id="nextPagePrice" title="{{'lang.maileva_nextPagePrice' | translate}}" type="number"
-                                               maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
-                                        <span matSuffix>&nbsp;€</span>
-                                    </mat-form-field>
-                                </div>
-                                <div class="priceContent">
-                                    <label class="priceContent-label" for="postagePrice">
-                                        {{'lang.maileva_postagePrice' | translate}}
-                                    </label>
-                                    <mat-form-field appearance="outline">
-                                        <input matInput [(ngModel)]="shipping.fee.postagePrice" required name="postagePrice"
-                                               id="postagePrice" title="{{'lang.maileva_postagePrice' | translate}}" type="number"
+                                        <input matInput [(ngModel)]="shipping.fee.ereSendingPrice" required name="ereSendingPrice"
+                                               id="ereSendingPrice" title="{{'lang.maileva_ereSendingPrice' | translate}}" type="number"
                                                maxlength="255" min="0" step="0.1" pattern="^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$">
                                         <span matSuffix>&nbsp;€</span>
                                     </mat-form-field>
@@ -130,7 +144,7 @@
                                                   class="fa fa-2x" [ngClass]="[hidePassword ? 'fa-eye-slash' : 'fa-eye']"></mat-icon>
                                     </mat-form-field>
                                 </div>
-                                <div class="form-group col-sm-12" style="text-align:center;">
+                                <div class="form-group col-sm-12" style="text-align:center;" *ngIf="shipping.options.sendMode !== 'ere'">
                                     <mat-slide-toggle name="subscribed" [title]="'lang.shippingSubscriptionDesc' | translate"
                                         id="subscribed" color="primary" [(ngModel)]="shipping.subscribed"
                                         [checked]="shipping.subscribed">
