@@ -51,6 +51,7 @@ class ResourceContactsRepositoryMock implements ResourceContactsRepositoryInterf
                         ->setAddressPostcode('75000')
                         ->setAddressTown('Paris')
                         ->setAddressCountry('France')
+                        ->setEmail('john.doe@maarch.com')
                 )
                 ->setMode(ResourceContactMode::RECIPIENT)
                 ->setType(ResourceContactType::CONTACT);

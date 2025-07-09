@@ -29,7 +29,7 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
@@ -80,6 +80,7 @@ trait MailevaShippingTrait
      */
     public static function sendMailevaShippingAction(array $args): array
     {
+        $environment = new Environment();
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
         $logger = LogsController::initMonologLogger(
@@ -105,7 +106,7 @@ trait MailevaShippingTrait
         );
 
         $afnorContactService = new AfnorContactService();
-        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(
+        $mailevaContactExporter = new MailevaContactExporter(
             $logger,
             $afnorContactService
         );
@@ -115,12 +116,12 @@ trait MailevaShippingTrait
         $fileSystemService = new FileSystemService();
 
         $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
-            new Environment(),
+            $environment,
             $logger,
             $mainResourceRepository,
             $attachmentRepository,
             new ResourceContactsRepository(),
-            $mailevaAfnorAddressBuilder,
+            $mailevaContactExporter,
             $retrieveMainResourceFileFactory,
             $attachmentFileRetrieverFactory,
             $fileSystemService
@@ -133,11 +134,12 @@ trait MailevaShippingTrait
         );
 
         $potentialWarnings = (new SendToMaileva(
+            $environment,
             $logger,
             new MailevaConfiguration($configurationRepository),
             new MailevaTemplateRepository(),
             $mailevaDocumentToSendPreparation,
-            new MailevaApiService($logger),
+            new MailevaApiService($logger, $mailevaContactExporter),
             $afnorContactService,
             new ExternalFieldUpdaterService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),

@@ -18,8 +18,10 @@ use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Contact\Port\AfnorContactServiceInterface;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
@@ -29,6 +31,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaEreSenderNotFoundInTemplateProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
@@ -45,6 +48,7 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class SendToMaileva
 {
     public function __construct(
+        private readonly EnvironmentInterface $environment,
         private readonly LoggerInterface $logger,
         private readonly MailevaConfiguration $mailevaConfiguration,
         private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository,
@@ -131,23 +135,28 @@ class SendToMaileva
             throw new MailevaTemplateNotFoundProblem();
         }
 
-        $preparedDocuments = $this->mailevaDocumentToSendPreparation->prepareDocuments($data);
-        if (!empty($preparedDocuments['errors'] ?? null)) {
-            $return['warnings'] = $preparedDocuments['errors'];
-        }
-        $documentsByContactAfnorByEnvelopeName = $preparedDocuments['documentByContactAfnor'];
-
-        $this->mailevaApiService->setConfig($config, $template);
-
-        $this->mailevaApiService->getAuthToken();
-
         $isRegisteredMail = false;
         $isEre = false;
+
         if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
             $isRegisteredMail = true;
         } elseif (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
             $isEre = true;
+            if (empty($template->getOptions()['senderId'] ?? null)) {
+                throw new MailevaEreSenderNotFoundInTemplateProblem($template);
+            }
         }
+
+        $preparedDocuments = $this->mailevaDocumentToSendPreparation->prepareDocuments($data, $isEre);
+        if (!empty($preparedDocuments['errors'] ?? null)) {
+            $return['warnings'] = $preparedDocuments['errors'];
+        }
+        $documentsByContactAfnorByEnvelopeName = $preparedDocuments['documentByContact'];
+        $recipientContactsFromPreparedDocuments = $preparedDocuments['contacts'];
+
+        $this->mailevaApiService->setConfig($config, $template);
+
+        $this->mailevaApiService->getAuthToken();
 
         $senderAddress = null;
         $isSenderAddressValid = false;
@@ -167,7 +176,7 @@ class SendToMaileva
         }
 
         foreach ($documentsByContactAfnorByEnvelopeName as $envelopeName => $recipientContacts) {
-            foreach ($recipientContacts as $recipientContactAfnorAddress => $documents) {
+            foreach ($recipientContacts as $recipientContactId => $documents) {
                 try {
                     //Create sending
                     $body = [
@@ -187,6 +196,11 @@ class SendToMaileva
                     if ($isRegisteredMail) {
                         $body['acknowledgement_of_receipt'] = $template->getOptions()['sendMode'] ==
                             'digital_registered_mail_with_AR';
+                    } elseif ($isEre) {
+                        $body = array_merge($body, [
+                            'sender_id' => $template->getOptions()['senderId'],
+                            'notification_language' => strtoupper($this->environment->getLanguageType())
+                        ]);
                     }
 
                     $sendingId = $this->mailevaApiService->createSending($body);
@@ -229,43 +243,44 @@ class SendToMaileva
 
                 try {
                     //Set recipients
+                    $recipientContact = $recipientContactsFromPreparedDocuments[$recipientContactId];
                     $recipientOfSending = $this->mailevaApiService->setRecipientForSending(
                         $sendingId,
-                        explode('|', $recipientContactAfnorAddress)
+                        $recipientContact
                     );
                     $return['sendDocs'][$envelopeName][$sendingId]['recipientOfSending'] = $recipientOfSending;
-                    $return['sendDocs'][$envelopeName][$sendingId][
-                        'contactAfnorAddress'
-                    ] = $recipientContactAfnorAddress;
+                    $return['sendDocs'][$envelopeName][$sendingId]['contactInfo'] = $recipientContact;
 
                     //Set any options
-                    $body = [
-                        'color_printing'         => in_array(
-                            'color',
-                            $template->getOptions()['shapingOptions'] ?? []
-                        ),
-                        'duplex_printing'        => in_array(
-                            'duplexPrinting',
-                            $template->getOptions()['shapingOptions'] ?? []
-                        ),
-                        'optional_address_sheet' => in_array(
-                            'addressPage',
-                            $template->getOptions()['shapingOptions'] ?? []
-                        ),
-                        'envelope_windows_type'  => in_array(
-                            'envelopeWindowsType',
-                            $template->getOptions()['shapingOptions'] ?? []
-                        ),
-                    ];
-                    if (!$isRegisteredMail) {
-                        $body['postage_type'] = strtoupper($template->getOptions()['sendMode'] ?? 'FAST');
+                    if (!$isEre) {
+                        $body = [
+                            'color_printing'         => in_array(
+                                'color',
+                                $template->getOptions()['shapingOptions'] ?? []
+                            ),
+                            'duplex_printing'        => in_array(
+                                'duplexPrinting',
+                                $template->getOptions()['shapingOptions'] ?? []
+                            ),
+                            'optional_address_sheet' => in_array(
+                                'addressPage',
+                                $template->getOptions()['shapingOptions'] ?? []
+                            ),
+                            'envelope_windows_type'  => in_array(
+                                'envelopeWindowsType',
+                                $template->getOptions()['shapingOptions'] ?? []
+                            ),
+                        ];
+                        if (!$isRegisteredMail) {
+                            $body['postage_type'] = strtoupper($template->getOptions()['sendMode'] ?? 'FAST');
+                        }
+                        if ($body['envelope_windows_type']) {
+                            $body['envelope_windows_type'] = 'DOUBLE';
+                        } else {
+                            $body['envelope_windows_type'] = 'SIMPLE';
+                        }
+                        $this->mailevaApiService->setSendingOptions($sendingId, $body);
                     }
-                    if ($body['envelope_windows_type']) {
-                        $body['envelope_windows_type'] = 'DOUBLE';
-                    } else {
-                        $body['envelope_windows_type'] = 'SIMPLE';
-                    }
-                    $this->mailevaApiService->setSendingOptions($sendingId, $body);
 
                     //Send to Maileva
                     $this->mailevaApiService->send($sendingId);
@@ -313,7 +328,7 @@ class SendToMaileva
                             ->setRecipientEntity($theProcessingEntityOfMainDocument)
                             ->setAccountId($template->getAccount()['id'])
                             ->setRecipients(
-                                [array_merge(explode('|', $info['contactAfnorAddress']), $info['recipientOfSending'])]
+                                [array_merge(['contactInfo' => $info['contactInfo']], $info['recipientOfSending'])]
                             )
                             ->setActionId($actionId);
                         $this->shippingRepository->create($shipping);

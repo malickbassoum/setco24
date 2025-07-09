@@ -3004,5 +3004,10 @@
   "inconsistentPluginMsg": "We have detected that some installed plugins are incompatible with Maarch Courrier",
   "inconsistentPluginsWarning": "This may affect the proper functioning of the applications. <br><br><i>Please contact your technical administrator to update your application.</i>",
   "ignoreWarning": "Do not show this message again",
-  "senderRequired": "The Maileva account must have a registered sender."
+  "senderRequired": "The Maileva account must have a registered sender.",
+  "mailevaEreSenderNotFoundInTemplate": "Maileva ERE sender not found in template",
+  "contactPostalAddressIsNotCompleteEnough": "Contact postal address of {{contactFirstname}} {{contactLastname}} is not complete enough",
+  "contactPostalAddressIsNotInFrance": "Contact postal address of {{contactFirstname}} {{contactLastname}} is not in France",
+  "theContactEmailAddressIsRequired": "The contact's email address of {{contactFirstname}} {{contactLastname}} is required",
+  "theContactEmailAddressIsInvalid": "The contact's email address of {{contactFirstname}} {{contactLastname}} is required"
 }

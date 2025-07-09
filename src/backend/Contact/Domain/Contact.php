@@ -15,9 +15,10 @@
 namespace MaarchCourrier\Contact\Domain;
 
 use DateTimeImmutable;
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 
-class Contact implements ContactInterface
+class Contact implements ContactInterface, JsonSerializable
 {
     private int $id;
     private ?int $civility = null;
@@ -405,5 +406,25 @@ class Contact implements ContactInterface
     {
         $this->ladIndexation = $ladIndexation;
         return $this;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id'                    => $this->id,
+            'civility'              => $this->civility,
+            'firstname'             => $this->firstname,
+            'lastname'              => $this->lastname,
+            'company'               => $this->company,
+            'function'              => $this->function,
+            'address_number'        => $this->addressNumber,
+            'address_street'        => $this->addressStreet,
+            'address_additional1'   => $this->addressAdditional1,
+            'address_additional2'   => $this->addressAdditional2,
+            'address_postcode'      => $this->addressPostcode,
+            'address_town'          => $this->addressTown,
+            'address_country'       => $this->addressCountry,
+            'email'                 => $this->email
+        ];
     }
 }

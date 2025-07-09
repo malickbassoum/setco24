@@ -83,4 +83,9 @@ class EnvironmentMock implements EnvironmentInterface
     {
         return 'random-unique-id';
     }
+
+    public function getLanguageType(): string
+    {
+        return "fr";
+    }
 }

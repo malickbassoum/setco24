@@ -22,7 +22,7 @@ use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Document;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\MainResource\Domain\Integration;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -64,7 +64,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
             $this->mainResourceRepositoryMock,
             $this->attachmentRepositoryMock,
             $this->resourceContactsRepositoryMock,
-            new MailevaAfnorAddressBuilder(
+            new MailevaContactExporter(
                 new NullLogger(),
                 new AfnorContactServiceMock()
             ),
@@ -78,9 +78,9 @@ class MailevaDocumentToSendPreparationTest extends TestCase
     {
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([]);
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(0, $result['documentByContactAfnor']);
+        $this->assertCount(0, $result['documentByContact']);
         $this->assertCount(0, $result['errors']);
     }
 
@@ -105,9 +105,9 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertEmpty($result['documentByContactAfnor']);
+        $this->assertEmpty($result['documentByContact']);
         $this->assertNotEmpty($result['errors']);
         $this->assertEquals(
             "MainResource 'MAARCH/2025/D/10' : Fingerprints do not match. Won't be send, skip.",
@@ -166,21 +166,77 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(1, $result['documentByContactAfnor']);
+        $this->assertCount(1, $result['documentByContact']);
         $this->assertCount(1, $result['errors']);
         $this->assertIsArray($result['errors']);
         $this->assertIsString($result['errors'][0]);
+        $expected = _CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
-            "MainResource MAARCH/2021/D/10 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
+            "MainResource MAARCH/2021/D/10 won't be send : $expected. Skip.",
+            $result['errors'][0]
+        );
+    }
+
+    public function testSkipPreparingInEreModeWithAMainResourceDocumentAndAnInvalidRecipientEmail(): void
+    {
+        $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
+            ->setResId(100)
+            ->setChrono('MAARCH/2021/D/10')
+            ->setSubject('Test subject')
+            ->setIntegration((new Integration())->setInMailevaShipping(true));
+
+        $this->resourceContactsRepositoryMock->resourceContacts = [
+            (new ResourceContact())
+                ->setId(1)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
+                ->setItem(
+                    (new Contact())
+                        ->setId(1)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('John')
+                        ->setLastName('Doe')
+                        ->setEmail('test@example.com')
+                )
+                ->setMode(ResourceContactMode::RECIPIENT)
+                ->setType(ResourceContactType::CONTACT),
+            (new ResourceContact())
+                ->setId(2)
+                ->setMainResource($this->mainResourceRepositoryMock->mainResources[0])
+                ->setItem(
+                    (new Contact())
+                        ->setId(2)
+                        ->setCompany('Maarch')
+                        ->setCivility(1)
+                        ->setFirstName('MyFirstName')
+                        ->setLastName('MyLastName')
+                        ->setEmail('test@@example.com')
+                )
+                ->setMode(ResourceContactMode::RECIPIENT)
+                ->setType(ResourceContactType::CONTACT)
+        ];
+
+        $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1], true);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('documentByContact', $result);
+        $this->assertArrayHasKey('errors', $result);
+        $this->assertCount(1, $result['documentByContact']);
+        $this->assertCount(1, $result['errors']);
+        $this->assertIsArray($result['errors']);
+        $this->assertIsString($result['errors'][0]);
+        $expected = _THE_CONTACT_EMAIL . " " . _OF . " 'MyFirstName MyLastName' " . _IS_INVALID;
+        $this->assertEquals(
+            "MainResource MAARCH/2021/D/10 won't be send : $expected. Skip.",
             $result['errors'][0]
         );
     }
 
     public function testPrepareDocumentsWithValidMainResource(): void
     {
-        $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
+        $expectedRecipientContactId = 1;
         $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2021/D/10')
@@ -191,25 +247,25 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
         // Vérification de la structure du résultat
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
 
         // Vérification des contenus principaux
-        $this->assertCount(1, $result['documentByContactAfnor']);
+        $this->assertCount(1, $result['documentByContact']);
         $this->assertEmpty($result['errors']);
-        $this->assertNotEmpty($result['documentByContactAfnor']);
+        $this->assertNotEmpty($result['documentByContact']);
 
         $documentKey = 'MAARCH/2021/D/10 - Test subject';
-        $this->assertArrayHasKey($documentKey, $result['documentByContactAfnor']);
-        $this->assertCount(1, $result['documentByContactAfnor'][$documentKey]);
+        $this->assertArrayHasKey($documentKey, $result['documentByContact']);
+        $this->assertCount(1, $result['documentByContact'][$documentKey]);
 
-        $documentDetails = $result['documentByContactAfnor'][$documentKey];
+        $documentDetails = $result['documentByContact'][$documentKey];
 
         // Vérification des informations du destinataire
-        $this->assertArrayHasKey($recipientAfnorAddress, $documentDetails);
-        $this->assertCount(1, $documentDetails[$recipientAfnorAddress]);
+        $this->assertArrayHasKey($expectedRecipientContactId, $documentDetails);
+        $this->assertCount(1, $documentDetails[$expectedRecipientContactId]);
 
-        $documentResource = $documentDetails[$recipientAfnorAddress][0];
+        $documentResource = $documentDetails[$expectedRecipientContactId][0];
 
         // Vérification des détails de la ressource
         $this->assertArrayHasKey('resource', $documentResource);
@@ -255,9 +311,9 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertCount(0, $result['documentByContactAfnor']);
+        $this->assertCount(0, $result['documentByContact']);
         $this->assertNotEmpty($result['errors']);
         $this->assertStringContainsString(
             "Attachment 'MAARCH/2025/D/1' won't be sent. Invalid recipient.",
@@ -298,12 +354,13 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertNotEmpty($result['documentByContactAfnor']);
+        $this->assertNotEmpty($result['documentByContact']);
         $this->assertNotEmpty($result['errors']);
+        $expected = _CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
-            "Attachment MAARCH/2025/D/1 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
+            "Attachment MAARCH/2025/D/1 won't be send : $expected. Skip.",
             $result['errors'][0]
         );
     }
@@ -342,9 +399,9 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $result = $this->mailevaDocumentToSendPreparation->prepareDocuments([1]);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
-        $this->assertNotEmpty($result['documentByContactAfnor']);
+        $this->assertNotEmpty($result['documentByContact']);
         $this->assertNotEmpty($result['errors']);
         $this->assertEquals(
             "Attachment 'MAARCH/2025/D/1' won't be sent. " . _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR . ".",
@@ -354,7 +411,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
     public function testPrepareDocumentsWithValidAttachment(): void
     {
-        $recipientAfnorAddress = 'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France';
+        $expectedRecipientContactId = 1;
         $this->mainResourceRepositoryMock->mainResources[] = (new MainResource())
             ->setResId(100)
             ->setChrono('MAARCH/2025/D/10')
@@ -420,26 +477,26 @@ class MailevaDocumentToSendPreparationTest extends TestCase
 
         // Vérification de la structure du résultat
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('documentByContactAfnor', $result);
+        $this->assertArrayHasKey('documentByContact', $result);
         $this->assertArrayHasKey('errors', $result);
 
         // Vérification des contenus principaux
-        $this->assertCount(1, $result['documentByContactAfnor']);
+        $this->assertCount(1, $result['documentByContact']);
         $this->assertEmpty($result['errors']);
-        $this->assertNotEmpty($result['documentByContactAfnor']);
+        $this->assertNotEmpty($result['documentByContact']);
 
         $documentKey = 'MAARCH/2025/D/10 - Test subject';
-        $this->assertArrayHasKey($documentKey, $result['documentByContactAfnor']);
-        $this->assertCount(1, $result['documentByContactAfnor'][$documentKey]);
+        $this->assertArrayHasKey($documentKey, $result['documentByContact']);
+        $this->assertCount(1, $result['documentByContact'][$documentKey]);
 
-        $documentDetails = $result['documentByContactAfnor'][$documentKey];
+        $documentDetails = $result['documentByContact'][$documentKey];
 
         // Vérification des informations du destinataire
-        $this->assertArrayHasKey($recipientAfnorAddress, $documentDetails);
-        $this->assertCount(2, $documentDetails[$recipientAfnorAddress]);
+        $this->assertArrayHasKey($expectedRecipientContactId, $documentDetails);
+        $this->assertCount(2, $documentDetails[$expectedRecipientContactId]);
 
-        $MainResourceDocument = $documentDetails[$recipientAfnorAddress][0];
-        $AttachmentDocument = $documentDetails[$recipientAfnorAddress][1];
+        $MainResourceDocument = $documentDetails[$expectedRecipientContactId][0];
+        $AttachmentDocument = $documentDetails[$expectedRecipientContactId][1];
 
         // Vérification des détails de la ressource
         $this->assertArrayHasKey('resource', $MainResourceDocument);
