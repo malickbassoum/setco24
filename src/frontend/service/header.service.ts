@@ -1,4 +1,11 @@
-import { Injectable, ComponentFactoryResolver, Injector, ApplicationRef, ViewContainerRef, TemplateRef } from '@angular/core';
+import {
+    ApplicationRef,
+    ComponentFactoryResolver,
+    Injectable,
+    Injector,
+    TemplateRef,
+    ViewContainerRef
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs/operators';
@@ -34,10 +41,20 @@ export class HeaderService {
     headerMessageIcon: string = '';
     headerMessage: string = '';
     subHeaderMessage: string = '';
-    user: any = { firstname: '', lastname: '', groups: [], privileges: [], preferences: [], featureTour: [], externalId: null };
+    user: any = {
+        firstname: '',
+        lastname: '',
+        groups: [],
+        privileges: [],
+        preferences: [],
+        featureTour: [],
+        externalId: null
+    };
     nbResourcesFollowed: number = 0;
     plugins: PluginConfigInterface[] = [];
     base64: string = null;
+
+    resIdMaster: number = null;
 
     private portalHost: DomPortalOutlet;
 
@@ -48,7 +65,8 @@ export class HeaderService {
         private componentFactoryResolver: ComponentFactoryResolver,
         private injector: Injector,
         private appRef: ApplicationRef,
-    ) { }
+    ) {
+    }
 
     resfreshCurrentUser() {
         return new Promise((resolve) => {
@@ -89,6 +107,10 @@ export class HeaderService {
         this.base64 = base64;
     }
 
+    setResIdMaster(resId: number) {
+        this.resIdMaster = resId;
+    }
+
     setHeader(maintTitle: string, subTitle: any = '', icon = '') {
         this.headerMessage = maintTitle;
         this.subHeaderMessage = subTitle;
@@ -109,6 +131,11 @@ export class HeaderService {
         this.sideBarAdmin = false;
         this.sideBarButton = null;
         this.hideSideBar = true;
+    }
+
+    resetBase64AndResId() {
+        this.base64 = null;
+        this.resIdMaster = null;
     }
 
     injectInSideBarLeft(template: TemplateRef<any>, viewContainerRef: ViewContainerRef, id: string = 'adminMenu', mode: string = '') {

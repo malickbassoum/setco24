@@ -79,7 +79,7 @@ class SendEmail
         // 'cc' must not include addresses from 'recipients'
         $hierarchyMail = [
             'cci' => ['recipients', 'cc'],
-            'cc' => ['recipients']
+            'cc'  => ['recipients']
         ];
 
         // Iterate over each low-priority email field
@@ -172,6 +172,7 @@ class SendEmail
                     $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id'], false);
                 }
                 $name = "{$mainResourceFileInfo->getFormatFilename()}.{$mainResourceFileInfo->getOriginalFormat()}";
+
                 $attachments[] = [
                     'fileContent' => $mainResourceFileInfo->getFileContent(),
                     'filename'    => $name

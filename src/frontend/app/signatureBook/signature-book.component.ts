@@ -225,6 +225,7 @@ export class SignatureBookComponent implements OnDestroy {
                 } else {
                     this.backToBasket();
                 }
+                this.unlockResource();
             }),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);

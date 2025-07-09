@@ -312,14 +312,32 @@ class SendEmailTest extends TestCase
         );
     }
 
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws CouldNotFindNotesProblem
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws EmailServerConfigurationNotFoundProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testSendEmailWithAllOtherAttachments(): void
     {
         $this->email->setDocuments([
-            'isLinked'    => true,
-            'id'          => 1,
-            'original'    => true,
+            'isLinked' => true,
+            'id'       => 1,
+            'original' => true,
             //'attachments' => [['id' => 1, 'original' => true]],
-            'notes'       => [1]
+            'notes'    => [1]
         ]);
         $sendMailConfig = (new Configuration())
             ->setId(1)
