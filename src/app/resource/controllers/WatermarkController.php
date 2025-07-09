@@ -278,7 +278,7 @@ class WatermarkController
         }
 
         $font = $watermark['font'] ?? 'helvetica';
-        $fontSize = $watermark['size'] ?? 8;
+        $originalFontSize = $watermark['size'] ?? 8;
         $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
         $opacity = $watermark['opacity'] ?? 0.5;
 
@@ -302,13 +302,11 @@ class WatermarkController
                     $pageHeight = $page->getHeight();
                     $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
-                    $fontFamily = $font[0] ?? 'helvetica';
-                    $originalFontSize = $font[1] ?? 8;
-                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, $originalFontSize);
+                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, (float)$originalFontSize);
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $font = match ($fontFamily) {
+                    $font = match ($font) {
                         'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
                         'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
                         'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
