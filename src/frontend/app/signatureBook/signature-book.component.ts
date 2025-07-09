@@ -1,10 +1,9 @@
-import { Component, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '@service/notification/notification.service';
-import { filter, tap, catchError, of } from 'rxjs';
-import { Subscription } from 'rxjs';
+import { catchError, filter, of, Subscription, tap } from 'rxjs';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Attachment } from '@models/attachment.model';
 import { MessageActionInterface } from '@models/actions.model';
@@ -18,6 +17,10 @@ import { SignatureBookActionsComponent } from "@appRoot/signatureBook/actions/si
 import { MaarchSbContentComponent } from '@appRoot/signatureBook/content/signature-book-content.component';
 import { mapAttachment } from './signature-book.utils';
 import { MaarchSbTabsComponent } from './tabs/signature-book-tabs.component';
+import { AlertComponent } from "@plugins/modal/alert.component";
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
+import { PluginManagerService } from "@service/plugin-manager.service";
+import { environment } from '@environments/environment';
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -32,6 +35,7 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('signatureBookContent', { static: false }) signatureBookContent: MaarchSbContentComponent;
     @ViewChild('maarchSbTabsLeft', { static: false }) maarchSbTabsLeft: MaarchSbTabsComponent;
     @ViewChild('maarchSbTabsRight', { static: false }) maarchSbTabsRight: MaarchSbTabsComponent;
+    @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -54,15 +58,19 @@ export class SignatureBookComponent implements OnDestroy {
     canGoToPrevious: boolean = false;
     hidePanel: boolean = true;
 
+    dialogRef: MatDialogRef<AlertComponent>;
+
     constructor(
         public http: HttpClient,
         public signatureBookService: SignatureBookService,
         public translate: TranslateService,
         public functions: FunctionsService,
+        public dialog: MatDialog,
         private route: ActivatedRoute,
         private router: Router,
         private notify: NotificationService,
         private actionsService: ActionsService,
+        private pluginService: PluginManagerService
     ) {
 
         this.initParams();
@@ -80,7 +88,7 @@ export class SignatureBookComponent implements OnDestroy {
         });
     }
 
-    @HostListener('window:unload', [ '$event' ])
+    @HostListener('window:unload', ['$event'])
     async unloadHandler(): Promise<void> {
         this.unlockResource();
         this.signatureBookService.resetSelection();
@@ -127,7 +135,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.subscription?.unsubscribe();
     }
 
-    async initDocuments(event = null): Promise<void>{
+    async initDocuments(event = null): Promise<void> {
         await this.signatureBookService.initDocuments(this.userId, this.groupId, this.basketId, this.resId).then((data: SignatureBookDataReturnInterface) => {
             this.signatureBookService.canUpdateResources = data.canUpdateResources;
             this.signatureBookService.canAddAttachments = data.canAddAttachments;
@@ -152,6 +160,17 @@ export class SignatureBookComponent implements OnDestroy {
             this.loadingAttachments = false;
             this.loadingDocsToSign = false;
             this.loading = false;
+        }).then(async () => {
+            try {
+                if (this.signatureBookService.canCheckInconsistentPlugin && sessionStorage.getItem('ignorePluginsWarning') !== 'true') {
+                    await this.getPluginsInfo();
+                }
+                if (!this.functions.empty(this.signatureBookService.pluginsVersionsWarning) && sessionStorage.getItem('ignorePluginsWarning') !== 'true') {
+                    this.showPluginVersionWarning();
+                }
+            } catch (err) {
+                this.notify.handleSoftErrors(err);
+            }
         });
     }
 
@@ -212,7 +231,7 @@ export class SignatureBookComponent implements OnDestroy {
         this.http.put(`../rest/resourcesList/users/${this.userId}/groups/${this.groupId}/baskets/${this.basketId}/locked`, { resources: tabRemainResources }).pipe(
             tap((data: any) => {
                 let nextResId: number = -1;
-                for (let j= 0; j < tabRemainResources.length; j++) {
+                for (let j = 0; j < tabRemainResources.length; j++) {
                     if (data.resourcesToProcess.includes(tabRemainResources[j])) {
                         nextResId = tabRemainResources[j];
                         break;
@@ -246,7 +265,7 @@ export class SignatureBookComponent implements OnDestroy {
 
         // Load the latest attachments from the service
         const loadedAttachments: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] } =
-        await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
+            await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
 
         if (!this.functions.empty(loadedAttachments)) {
             // Separate attachments into signable and non-signable groups
@@ -349,9 +368,14 @@ export class SignatureBookComponent implements OnDestroy {
      * Handles attachment modification based on the updated resource lists.
      * It moves attachments between `docsToSign` and `attachments` if necessary or updates their details.
      *
-     * @param resId - The ID of the modified attachment.
+     * @param data
      */
-    async handleAttachmentModification(data: { resId: number, isDocModified: boolean, isNewVersion: boolean, newResId: number }) {
+    async handleAttachmentModification(data: {
+        resId: number,
+        isDocModified: boolean,
+        isNewVersion: boolean,
+        newResId: number
+    }) {
         this.loading = true;
 
         let resId: number = data.resId;
@@ -375,7 +399,7 @@ export class SignatureBookComponent implements OnDestroy {
         }
         // Fetch updated lists of attachments
         const updatedResources: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] } =
-        await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
+            await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
 
         if (!this.functions.empty(updatedResources)) {
             // Extract the updated lists
@@ -456,5 +480,42 @@ export class SignatureBookComponent implements OnDestroy {
         this.loading = false;
     }
 
+    async getPluginsInfo(): Promise<void> {
+        await this.signatureBookService.getMaarchParapheurApiInfo();
+        const plugins = await this.pluginService.getPluginsInfo(this.myPlugin);
+        this.myPlugin.detach();
+        this.signatureBookService.checkVersionsConsistency(environment.FULL_VERSION, {
+            fortify: plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-fortify').version,
+            pdftron: plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-pdftron').version,
+            mpApi: this.signatureBookService.mpAPiPlugin.version
+        });
+    }
 
+    /**
+     * Displays a warning dialog about plugin version inconsistencies.
+     * The dialog includes a message and two options: ignoring the warning or addressing the issue.
+     * If the "ignoreWarning" option is selected, the decision is stored in session storage.
+     * Otherwise, the warning state in the related service is reset.
+     *
+     * @return {void} This method does not return any value.
+     */
+    showPluginVersionWarning(): void {
+        this.dialogRef = this.dialog.open(AlertComponent, {
+            panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: {
+                title: this.translate.instant('lang.warning') + ' !',
+                msg: this.signatureBookService.pluginsVersionsWarning,
+                ignoreButton: this.translate.instant('lang.ignoreWarning'),
+
+            }
+        });
+
+        this.dialogRef.afterClosed().subscribe(result => {
+            if (result === 'ignoreWarning') {
+                sessionStorage.setItem('ignorePluginsWarning', 'true');
+            } else {
+                this.signatureBookService.canCheckInconsistentPlugin = false;
+                this.signatureBookService.pluginsVersionsWarning = '';
+            }
+        });
+    }
 }

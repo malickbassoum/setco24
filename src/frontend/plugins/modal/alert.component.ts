@@ -1,5 +1,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
@@ -10,6 +13,7 @@ import { FunctionsService } from '@service/functions.service';
 })
 export class AlertComponent implements OnInit {
     public authService: AuthService;
+
     constructor(
         public translate: TranslateService,
         public dialogRef: MatDialogRef<AlertComponent>,
@@ -40,7 +44,7 @@ export class AlertComponent implements OnInit {
         }
     }
 
-    close() {
-        this.dialogRef.close(this.data?.isCounter !== undefined ? 'resetTimer' : '');
+    close(message: string = '') {
+        this.dialogRef.close(this.data?.isCounter !== undefined ? 'resetTimer' : message);
     }
 }

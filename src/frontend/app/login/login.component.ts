@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -24,6 +24,9 @@ import { ProConnectService } from "@service/proconnect.service";
     providers: [TimeLimitPipe]
 })
 export class LoginComponent implements OnInit, OnDestroy {
+
+    @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
+
     loginForm: UntypedFormGroup;
 
     loading: boolean = false;
@@ -124,7 +127,7 @@ export class LoginComponent implements OnInit, OnDestroy {
                 }
                 await lastValueFrom(this.authService.getCurrentUserInfo());
                 await this.signatureBookService.getInternalSignatureBookConfig();
-                await this.pluginManagerService.fetchPlugins()
+                await this.pluginManagerService.fetchPlugins();
                 if (this.authService.getCachedUrl()) {
                     this.router.navigateByUrl(this.authService.getCachedUrl());
                     this.authService.cleanCachedUrl();

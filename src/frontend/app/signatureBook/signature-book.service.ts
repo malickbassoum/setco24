@@ -69,6 +69,10 @@ export class SignatureBookService {
 
     mpAPiPlugin: { version: string, time: string } = null;
 
+    pluginsVersionsWarning: string = '';
+
+    canCheckInconsistentPlugin: boolean = true;
+
     constructor(
         private http: HttpClient,
         private notifications: NotificationService,
@@ -498,6 +502,14 @@ export class SignatureBookService {
             this.router.url.includes(this.VALID_ROUTES.PROCESS_USERS);
     }
 
+    /**
+     * Retrieves the configuration for the timestamp functionality.
+     *
+     * The method fetches the settings related to timestamping, including whether it is enabled,
+     * whether it is applied automatically, and the method used for timestamping.
+     *
+     * @return {Promise<{ enabled: boolean, autoApply: boolean, using: string }>} A promise that resolves to an object containing timestamp settings.
+     */
     getTimestampConfig(): Promise<{ enabled: boolean, autoApply: boolean, using: string }> {
         return new Promise((resolve) => {
             this.http.get(`${this.config.url}/rest/signatureModes`).pipe(
@@ -524,6 +536,11 @@ export class SignatureBookService {
         })
     }
 
+    /**
+     * Fetches the Maarch Parapheur API information, including its version and timestamp.
+     *
+     * @return {Promise<{ version: string, time: string }>} A promise that resolves to an object containing the API version and time. If an error occurs, resolves to null.
+     */
     getMaarchParapheurApiInfo(): Promise<{ version: string, time: string }> {
         return new Promise((resolve) => {
             this.http.get('../rest/signatureBook/version').pipe(
@@ -538,6 +555,121 @@ export class SignatureBookService {
                 })
             ).subscribe();
         })
+    }
+
+    /**
+     * Checks the consistency of plugin versions against a specified Maarch Courrier version.
+     *
+     * @param {string} mcVersion - The Maarch Courrier version to compare against, formatted as "major.minor".
+     * @param {Object} pluginVersions - An object containing versions of various plugins.
+     * @param {string} [pluginVersions.fortify] - The version of the Fortify plugin, formatted as "major.minor".
+     * @param {string} [pluginVersions.pdftron] - The version of the PDFTron plugin, formatted as "major.minor".
+     * @param {string} [pluginVersions.mpApi] - The version of the MP API plugin, formatted as "major.minor".
+     * @return {Object} An object containing the consistency result.
+     * @return {boolean} return.isConsistent - Indicates whether all plugin versions are consistent with the Maarch Courrier version.
+     * @return {string} return.maarchVersion - The Maarch Courrier version provided for comparison.
+     * @return {Object} return.inconsistentPlugins - A record of plugins with inconsistent versions.
+     * @return {Object.<string, { version: string, reason: string }>} return.inconsistentPlugins - The key is the plugin name, and the value contains the plugin's version and the reason for inconsistency.
+     * @throws {Error} If the Maarch Courrier version is not provided or improperly formatted.
+     */
+    checkVersionsConsistency(mcVersion: string, pluginVersions: {
+        fortify?: string,
+        pdftron?: string,
+        mpApi?: string
+    }): {
+            isConsistent: boolean,
+            maarchVersion: string,
+            inconsistentPlugins: Record<string, { version: string, reason: string }>
+        } {
+
+        if (!mcVersion || typeof mcVersion !== 'string') {
+            throw new Error('Maarch Courrier version required');
+        }
+
+        // Extraction des versions majeure et mineure de Maarch Courrier
+        const mcParts = mcVersion.split('.');
+        if (mcParts.length < 2) {
+            throw new Error('Maarch Courrier version invalid');
+        }
+
+        const mcMajor: string = mcParts[0];
+        const mcMinor: string = mcParts[1];
+
+        // Objet pour stocker les plugins avec des versions incohérentes
+        const inconsistentPlugins: Record<string, { version: string, reason: string }> = {};
+
+        // Vérification pour chaque plugin
+        Object.entries(pluginVersions).forEach(([pluginName, version]) => {
+            if (!version || version === this.translate.instant('lang.undefined')) return;
+
+            const pluginParts = version.split('.');
+
+            if (pluginParts.length < 2) return;
+
+            const pluginMajor = pluginParts[0];
+            const pluginMinor = pluginParts[1];
+
+            // Vérifier si les versions majeure et mineure correspondent
+            if (pluginMajor !== mcMajor || pluginMinor !== mcMinor) {
+                inconsistentPlugins[pluginName] = {
+                    version,
+                    reason: `${this.translate.instant('lang.inconsistentPluginMsg')} ${mcVersion}`
+                };
+            }
+        });
+
+        const result: {
+            isConsistent: boolean,
+            maarchVersion: string,
+            inconsistentPlugins: Record<string, { version: string, reason: string }>
+        } = {
+            isConsistent: Object.keys(inconsistentPlugins).length === 0,
+            maarchVersion: mcVersion,
+            inconsistentPlugins
+        };
+
+        this.displayVersionWarning(result);
+
+        return result;
+    }
+
+    /**
+     * Displays a version warning message if plugin versions are not consistent.
+     *
+     * @param {Object} versionCheckResult The result of the version check.
+     * @param {boolean} versionCheckResult.isConsistent Indicates whether all plugins are consistent with the expected version.
+     * @param {string} versionCheckResult.maarchVersion The version of the base application (Maarch).
+     * @param {Object} versionCheckResult.inconsistentPlugins A record of plugins with inconsistent versions. Each entry contains the plugin name as the key and an object with the plugin version and the reason for inconsistency.
+     * @return {void} Does not return a value. Updates the `pluginsVersionsWarning` property with the generated warning message or clears it if the plugin versions are consistent.
+     */
+    displayVersionWarning(versionCheckResult: {
+        isConsistent: boolean;
+        maarchVersion: string;
+        inconsistentPlugins: Record<string, { version: string; reason: string }>;
+    }): void {
+        this.pluginsVersionsWarning = '';
+
+        if (versionCheckResult.isConsistent) {
+            this.pluginsVersionsWarning = '';
+            sessionStorage.removeItem('ignorePluginsWarning');
+            return;
+        }
+
+        let message = `<b>${this.translate.instant('lang.inconsistentPluginMsg')} ${versionCheckResult.maarchVersion} :</b><br><br>`;
+
+        Object.entries(versionCheckResult.inconsistentPlugins).forEach(([pluginName, info]) => {
+            const readableName = {
+                'fortify': 'Fortify',
+                'pdftron': 'PDFTRON (Apryse)',
+                'mpApi': 'MP API'
+            }[pluginName] || pluginName;
+
+            message += `- ${readableName} :  ${info.version}<br>`;
+        });
+
+        message += `<br>${this.translate.instant('lang.inconsistentPluginsWarning')}`;
+
+        this.pluginsVersionsWarning = message;
     }
 
     /**

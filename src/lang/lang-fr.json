@@ -2998,5 +2998,8 @@
   "electronicSignatureWatermarkContentDesc": "Les colonnes de <b>users</b> peuvent être utilisées. ex: [user_firstname] ainsi que les <b>variables de temps</b>. ex : [current_date]",
   "dateFormat": "Format de la date",
   "invalidRgbColorArray": "Tableau de couleur RGB invalide",
-  "invalidHexColorString": "Chaîne de couleur HEX non valide"
+  "invalidHexColorString": "Chaîne de couleur HEX non valide",
+  "inconsistentPluginMsg": "Nous avons détecté que certains plugins installés sont incompatibles avec Maarch Courrier",
+  "inconsistentPluginsWarning": "Cela peut affecter le bon fonctionnement des applications. <br><br><i>Veuillez contacter votre administrateur technique afin de mettre à jour votre application.</i>",
+  "ignoreWarning": "Ne plus afficher ce message"
 }
