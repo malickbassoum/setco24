@@ -18,24 +18,14 @@ use Attachment\models\AttachmentModel;
 use DateTime;
 use Entity\models\EntityModel;
 use Exception;
-use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
-use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
-use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
-use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
 use Slim\Psr7\Request;
-use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
-use SrcCore\models\CoreConfigModel;
 use User\models\UserModel;
 
 class ShippingController
@@ -121,48 +111,6 @@ class ShippingController
         $result = $useCase->execute((int)$args['resId'], $GLOBALS['id']);
 
         return $response->withJson($result);
-    }
-
-    /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
-     * @throws MailevaConfigNotFoundProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws MailevaTemplateNotFoundProblem
-     */
-    public function getMailevaEreSenders(Request $request, Response $response, array $args): Response
-    {
-        $logConfig = LogsController::getLogConfig();
-        $logTypeInfo = LogsController::getLogType('logTechnique');
-
-        $logger = LogsController::initMonologLogger(
-            $logConfig,
-            $logTypeInfo,
-            false,
-            CoreConfigModel::getCustomId()
-        );
-
-        $configurationRepository = new ConfigurationRepository();
-
-        $queryParams = $request->getQueryParams();
-        $mailevaAuthentication = [];
-        if (!empty($queryParams['accountId']) && !empty($queryParams['accountPassword'])) {
-            $mailevaAuthentication['id'] = $queryParams['accountId'];
-            $mailevaAuthentication['password'] = $queryParams['accountPassword'];
-        }
-
-        $senders = (new MailevaEreGetSendersList(
-            new MailevaConfiguration($configurationRepository),
-            new MailevaApiService($logger),
-            new MailevaTemplateRepository()
-        ))->execute(
-            $queryParams['templateId'] ?? null,
-            $mailevaAuthentication
-        );
-
-        return $response->withJson($senders);
     }
 
     /**
