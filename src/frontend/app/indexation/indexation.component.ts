@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewContainerRef, TemplateRef, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -11,7 +11,7 @@ import { FiltersListService } from '@service/filtersList.service';
 import { Overlay } from '@angular/cdk/overlay';
 import { AppService } from '@service/app.service';
 import { IndexingFormComponent } from './indexing-form/indexing-form.component';
-import { tap, finalize, catchError, map, filter, take } from 'rxjs/operators';
+import { catchError, filter, finalize, map, take, tap } from 'rxjs/operators';
 import { DocumentViewerComponent } from '../viewer/document-viewer.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ActionsService } from '../actions/actions.service';
@@ -19,7 +19,9 @@ import { SortPipe } from '@plugins/sorting.pipe';
 import { FunctionsService } from '@service/functions.service';
 import { of, Subscription } from 'rxjs';
 import { SelectIndexingModelComponent } from './select-indexing-model/select-indexing-model.component';
-import { IndexationAttachmentsListComponent } from '@appRoot/attachments/indexation/indexation-attachments-list.component';
+import {
+    IndexationAttachmentsListComponent
+} from '@appRoot/attachments/indexation/indexation-attachments-list.component';
 import { LadService } from '@service/lad.service';
 import { ActionInterface } from '@models/actions.model';
 
@@ -55,7 +57,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
         label: '',
         component: '',
         default: false,
-        categories:[],
+        categories: [],
         categoryUse: []
     };
     tmpFilename: string = '';
@@ -100,7 +102,8 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
             if (this.resourceToLink.length > 0) {
                 this.http.post(`../rest/resources/${resIds[0]}/linkedResources`, { linkedResources: this.resourceToLink }).pipe(
-                    tap(() => {}),
+                    tap(() => {
+                    }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
                         return of(false);
@@ -129,7 +132,11 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu', 'form');
-        this.headerService.sideBarButton = { icon: 'fa fa-home', label: this.translate.instant('lang.backHome'), route: '/home' };
+        this.headerService.sideBarButton = {
+            icon: 'fa fa-home',
+            label: this.translate.instant('lang.backHome'),
+            route: '/home'
+        };
 
         this.fetchData();
     }
@@ -271,6 +278,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
+        this.headerService.resetBase64AndResId();
     }
 
     showActionInCurrentCategory(action: any) {
@@ -285,7 +293,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                     label: '',
                     component: '',
                     default: false,
-                    categories:[],
+                    categories: [],
                     categoryUse: []
                 };
             }
@@ -301,14 +309,14 @@ export class IndexationComponent implements OnInit, OnDestroy {
         }
     }
 
-    setLoadedForm(){
+    setLoadedForm() {
         this.loadedForm = true;
     }
 
     async refreshDatas(event: string) {
-        if (event === 'launchLad' && this.currentIndexingModel.ladProcessing && await this.ladService.isEnabled()){
+        if (event === 'launchLad' && this.currentIndexingModel.ladProcessing && await this.ladService.isEnabled()) {
             // Attendre que le formulaire soit chargé pour pouvoir lancer la LAD
-            if (this.loadedForm){
+            if (this.loadedForm) {
                 this.ladService.initLad();
                 const res = await this.ladService.launchLadProcess(this.appDocumentViewer.file);
                 if (res) {
@@ -323,7 +331,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
         this.appDocumentViewer.setDatas(this.indexingForm.formatDatas(this.indexingForm.getDatas()));
     }
 
-    sleep(ms: number){
+    sleep(ms: number) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 }

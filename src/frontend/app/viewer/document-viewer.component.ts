@@ -1,12 +1,12 @@
-import { Component, OnInit, Input, ViewChild, EventEmitter, Output, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
-import { tap, catchError, filter, map, exhaustMap, take, finalize } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, map, take, tap } from 'rxjs/operators';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { AlertComponent } from '@plugins/modal/alert.component';
 import { SortPipe } from '@plugins/sorting.pipe';
 import { PluginSelectSearchComponent } from '@plugins/select-search/select-search.component';
@@ -21,7 +21,9 @@ import { CollaboraOnlineViewerComponent } from '@plugins/collabora-online/collab
 import { AuthService } from '@service/auth.service';
 import { LocalStorageService } from '@service/local-storage.service';
 import { Office365SharepointViewerComponent } from '@plugins/office365-sharepoint/office365-sharepoint-viewer.component';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { AttachmentInterface } from '@models/attachment.model';
 
@@ -115,8 +117,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() lastUnannotatedVersionFormat: string = null;
 
     /**
-      * Event emitter
-      */
+     * Event emitter
+     */
     @Output() triggerEvent = new EventEmitter<string>();
     @Output() triggerFullScreen = new EventEmitter<void>();
 
@@ -230,7 +232,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
          *
          * It is important to configure the `workerSrc` path to point to this `.mjs` file
          * in projects using `pdfjs-dist` version 4.x and above.
-        **/
+         **/
         (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.mjs';
     }
 
@@ -368,9 +370,9 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     uploadTrigger(fileInput: any) {
         if (fileInput.target.files && fileInput.target.files[0] && this.isExtensionAllowed(fileInput.target.files[0])) {
             const fileData: any = {
-                name : fileInput.target.files[0].name,
-                type : fileInput.target.files[0].type,
-                format : fileInput.target.files[0].name.split('.').pop(),
+                name: fileInput.target.files[0].name,
+                type: fileInput.target.files[0].type,
+                format: fileInput.target.files[0].name.split('.').pop(),
                 content: null
             };
             // CHECK IF WE ARE UPLOADING NEW VERSION FOR DOCUMENT
@@ -645,7 +647,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     cleanFile(confirm: boolean = true) {
         if (confirm) {
-            this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+            this.dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+            });
 
             this.dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),
@@ -674,6 +681,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         this.docToUploadValue = '';
         this.templateId = null;
         this.headerService.base64 = null;
+        this.headerService.resIdMaster = null;
         this.triggerEvent.emit('cleanFile');
     }
 
@@ -713,7 +721,10 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         return data;
                     }),
                     filter((data: any) => !this.functions.empty(data.content)),
-                    exhaustMap((data: any) => this.http.post('../rest/convertedFile', { name: `${data.name}.${data.format}`, base64: `${data.content}` })),
+                    exhaustMap((data: any) => this.http.post('../rest/convertedFile', {
+                        name: `${data.name}.${data.format}`,
+                        base64: `${data.content}`
+                    })),
                     tap((data: any) => {
                         resolve(data.encodedResource);
                     })
@@ -747,10 +758,26 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         const allowedExtensions = this.resourceDatas?.inMailing ? this.allowedExtensions.filter(ext => this.allowedExtensionsMailing.indexOf(ext.extension.replace('.', '')) > -1) : this.allowedExtensions;
 
         if (allowedExtensions.filter(ext => (ext.mimeType === file.type || (this.functions.empty(ext.mimeType) && this.functions.empty(file.type))) && ext.extension === fileExtension).length === 0) {
-            this.dialog.open(AlertComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.notAllowedExtension') + ' !', msg: this.translate.instant('lang.file') + ' : <b>' + file.name + '</b>, ' + this.translate.instant('lang.type') + ' : <b>' + file.type + '</b><br/><br/><u>' + this.translate.instant('lang.allowedExtensions') + '</u> : <br/>' + allowedExtensions.map(ext => ext.extension).filter((elem: any, index: any, self: any) => index === self.indexOf(elem)).join(', ') } });
+            this.dialog.open(AlertComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.notAllowedExtension') + ' !',
+                    msg: this.translate.instant('lang.file') + ' : <b>' + file.name + '</b>, ' + this.translate.instant('lang.type') + ' : <b>' + file.type + '</b><br/><br/><u>' + this.translate.instant('lang.allowedExtensions') + '</u> : <br/>' + allowedExtensions.map(ext => ext.extension).filter((elem: any, index: any, self: any) => index === self.indexOf(elem)).join(', ')
+                }
+            });
             return false;
         } else if (file.size > this.maxFileSize && this.maxFileSize > 0) {
-            this.dialog.open(AlertComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.maxFileSizeReached') + ' ! ', msg: this.translate.instant('lang.maxFileSize') + ' : ' + this.maxFileSizeLabel } });
+            this.dialog.open(AlertComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.maxFileSizeReached') + ' ! ',
+                    msg: this.translate.instant('lang.maxFileSize') + ' : ' + this.maxFileSizeLabel
+                }
+            });
             return false;
         } else {
             return true;
@@ -798,7 +825,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     openPdfInTab() {
         let src = '';
-        if (this.file.contentMode === 'route'){
+        if (this.file.contentMode === 'route') {
             this.http.get(this.file.contentView, { responseType: 'json' }).pipe(
                 tap((data: any) => {
                     const contentBlob = this.b64toBlob(data.encodedDocument, data.mimeType);
@@ -890,7 +917,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                     (data: any) => {
                         if (data.encodedDocument) {
                             this.isSigned = this.file.subinfos.signedDocVersions;
-                            const fileToDownload: string = this.file.subinfos.signedDocVersions || this.file.subinfos.commentedDocVersions ? 'originalContent?signedVersion=true&mode=base64' : 'originalContent?mode=base64';                            this.file.contentMode = 'route';
+                            const fileToDownload: string = this.file.subinfos.signedDocVersions || this.file.subinfos.commentedDocVersions ? 'originalContent?signedVersion=true&mode=base64' : 'originalContent?mode=base64';
+                            this.file.contentMode = 'route';
                             this.file.name = `${data.filename}`;
                             this.file.format = data.originalFormat;
                             this.file.signatoryId = data.signatoryId;
@@ -987,7 +1015,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         } else {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmSecond');
         }
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { idModal: 'confirmEditTemplate', title: this.translate.instant('lang.templateEdition'), msg: confirmMsg } });
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                idModal: 'confirmEditTemplate',
+                title: this.translate.instant('lang.templateEdition'),
+                msg: confirmMsg
+            }
+        });
 
         this.dialogRef.afterClosed().pipe(
             tap((data: string) => {
@@ -1222,7 +1259,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             return this.onlyofficeViewer !== undefined;
         } else if (this.editor.mode === 'collaboraOnline') {
             return this.collaboraOnlineViewer !== undefined;
-        }  else if (this.editor.mode === 'office365sharepoint') {
+        } else if (this.editor.mode === 'office365sharepoint') {
             return this.officeSharepointViewer !== undefined;
         } else {
             return this.editInProgress;
@@ -1277,7 +1314,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                 this.listTemplates = arrValues;
             })
-
         ).subscribe();
     }
 
@@ -1307,7 +1343,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         });
                         this.listTemplates = arrValues;
                     })
-
                 ).subscribe();
             } else {
                 let arrTypes: any = [];
@@ -1353,7 +1388,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                         this.listTemplates = arrValues;
                     })
-
                 ).subscribe();
             }
         }
@@ -1459,7 +1493,10 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: this.lastUnannotatedVersionFormat ?? data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', {
+                    format: this.lastUnannotatedVersionFormat ?? data.format,
+                    encodedFile: data.content
+                })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
                     this.closeEditor(true);
@@ -1517,7 +1554,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     unsignMainDocument() {
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.UNSIGN'), msg: this.translate.instant('lang.confirmAction') } });
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.UNSIGN'), msg: this.translate.instant('lang.confirmAction') }
+        });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -1648,9 +1690,9 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     canDownloadProof(): boolean {
         return this.resId !== null &&
-                !this.functions.empty(this.externalId?.internalParapheur) &&
-                this.file?.subinfos?.signedDocVersions &&
-                this.signatureBookService.config.isNewInternalParaph &&
-                this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+            !this.functions.empty(this.externalId?.internalParapheur) &&
+            this.file?.subinfos?.signedDocVersions &&
+            this.signatureBookService.config.isNewInternalParaph &&
+            this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
     }
 }

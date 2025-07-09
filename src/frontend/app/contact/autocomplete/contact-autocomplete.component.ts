@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -8,7 +8,7 @@ import { AppService } from '@service/app.service';
 import { SortPipe } from '../../../plugins/sorting.pipe';
 import { UntypedFormControl } from '@angular/forms';
 import { Observable, of } from 'rxjs';
-import { debounceTime, filter, tap, switchMap, catchError, finalize, map } from 'rxjs/operators';
+import { catchError, debounceTime, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { LatinisePipe } from 'ngx-pipes';
 import { PrivilegeService } from '@service/privileges.service';
 import { ContactModalComponent } from '../../administration/contact/modal/contact-modal.component';
@@ -68,7 +68,7 @@ export class ContactAutocompleteComponent implements OnInit {
     filteredOptions: Observable<string[]>;
     options: any;
     valuesToDisplay: DisplayContactList = {
-        contact : {},
+        contact: {},
         user: {},
         entity: {}
     };
@@ -180,7 +180,7 @@ export class ContactAutocompleteComponent implements OnInit {
 
     initFormValue() {
         this.controlAutocomplete.value.forEach((contact: any) => {
-            if (!this.functions.empty(contact) && typeof contact === 'object'){
+            if (!this.functions.empty(contact) && typeof contact === 'object') {
                 this.valuesToDisplay[contact.type][contact.id] = {
                     type: '',
                     firstname: '',
@@ -346,7 +346,8 @@ export class ContactAutocompleteComponent implements OnInit {
                 data: {
                     editMode: this.canUpdate,
                     contactId: contact !== null ? contact.id : null,
-                    contactType: contact !== null ? contact.type : null }
+                    contactType: contact !== null ? contact.type : null
+                }
             }
         );
 
@@ -380,7 +381,7 @@ export class ContactAutocompleteComponent implements OnInit {
         this.controlAutocomplete.setValue([]);
         this.removeContactEvent.emit(false);
         this.valuesToDisplay = {
-            contact : {},
+            contact: {},
             user: {},
             entity: {}
         };
