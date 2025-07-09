@@ -209,7 +209,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
         foreach ($attachments as $attachment) {
             if (!empty($attachment['fileContent'] ?? null) && !empty($attachment['filename'] ?? null)) {
                 $this->phpMailer->addStringAttachment(
-                    base64_encode($attachment['fileContent']),
+                    $attachment['fileContent'],
                     $attachment['filename']
                 );
             } elseif (!empty($attachment['path'] ?? null)) {
