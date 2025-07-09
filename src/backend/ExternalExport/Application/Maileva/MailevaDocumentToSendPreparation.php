@@ -109,10 +109,6 @@ class MailevaDocumentToSendPreparation
         ContactInterface $contact,
         MainResourceInterface|AttachmentInterface $resource
     ): ContactInterface|array {
-        $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
-        $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
-        $contactName = trim("{$contact->getFirstname()} {$contact->getLastname()}");
-
         try {
             if (!$this->isEre) {
                 $this->mailevaContactExporter->buildAfnorAddress($contact);
@@ -120,7 +116,8 @@ class MailevaDocumentToSendPreparation
                 $this->mailevaContactExporter->getEmailAddress($contact);
             }
         } catch (Exception $e) {
-            $errorHeader = "$resourceType $chrono won't be send : Contact $contactName won't be send.";
+            $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
+            $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
             return ['error' => "$resourceType $chrono won't be send : {$e->getMessage()}. Skip."];
         }
 
