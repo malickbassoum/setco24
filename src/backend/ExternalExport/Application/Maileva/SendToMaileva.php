@@ -250,7 +250,7 @@ class SendToMaileva
                     $recipientContactsFromPreparedDocuments[$contactId],
                     $return
                 );
-                if (empty($success)) {
+                if (!$success) {
                     $this->deleteSending($sendingId, $return);
                     continue;
                 }
@@ -263,14 +263,20 @@ class SendToMaileva
                     $isEre,
                     $return
                 );
-
                 if (!$success) {
                     $this->deleteSending($sendingId, $return);
                     continue;
                 }
 
                 //Send to Maileva
-                $this->mailevaApiService->send($sendingId);
+                try {
+                    $this->mailevaApiService->send($sendingId);
+                } catch (Exception $e) {
+                    $this->logWarning($return, $e->getMessage(), $e->getTrace());
+                    $this->deleteSending($sendingId, $return);
+                    unset($return['sendDocs'][$envelopeName][$sendingId]);
+                    continue;
+                }
             }
         }
 
