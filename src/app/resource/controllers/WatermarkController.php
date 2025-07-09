@@ -248,12 +248,15 @@ class WatermarkController
         ValidatorModel::intVal($args, ['attachmentId']);
         ValidatorModel::stringType($args, ['path']);
 
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/attachments/xml/config.xml']);
-        if (empty($loadedXml)) {
+        $configuration = ConfigurationModel::getByPrivilege([
+            'select'    => ['value'],
+            'privilege' => 'admin_parameters_watermark_attachment'
+        ]);
+        if (empty($configuration)) {
             return null;
         }
 
-        $watermark = (array)$loadedXml->CONFIG->watermark;
+        $watermark = json_decode($configuration['value'], true);
         if ($watermark['enabled'] != 'true') {
             return null;
         } elseif (empty($watermark['text'])) {
@@ -274,23 +277,10 @@ class WatermarkController
             $watermarkText = str_replace("[{$value}]", $tmp, $watermarkText);
         }
 
-        $color = ['192', '192', '192']; //RGB
-        if (!empty($watermark['text_color'])) {
-            $rawColor = explode(',', $watermark['text_color']);
-            $color = count($rawColor) == 3 ? $rawColor : $color;
-        }
-
-        $font = ['helvetica', '10']; //Family Size
-        if (!empty($watermark['font'])) {
-            $rawFont = explode(',', $watermark['font']);
-            $font = count($rawFont) == 2 ? $rawFont : $font;
-        }
-
-        $position = [30, 35, 0, 0.5]; //X Y Angle Opacity
-        if (!empty($watermark['position'])) {
-            $rawPosition = explode(',', $watermark['position']);
-            $position = count($rawPosition) == 4 ? $rawPosition : $position;
-        }
+        $font = $watermark['font'] ?? 'helvetica';
+        $originalFontSize = $watermark['size'] ?? 8;
+        $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
+        $opacity = $watermark['opacity'] ?? 0.5;
 
         $watermarkFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" . rand() . "_watermark.pdf";
         file_put_contents($watermarkFile, file_get_contents($args['path']));
@@ -312,13 +302,11 @@ class WatermarkController
                     $pageHeight = $page->getHeight();
                     $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
-                    $fontFamily = $font[0] ?? 'helvetica';
-                    $originalFontSize = $font[1] ?? 8;
-                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, $originalFontSize);
+                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, (float)$originalFontSize);
                     $opacity = $position[3] ?? 0.5;
 
                     // Définir les options de police et de couleur pour le texte du filigrane
-                    $fontObject = match ($fontFamily) {
+                    $font = match ($font) {
                         'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
                         'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
                         'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
@@ -344,35 +332,35 @@ class WatermarkController
 
                     $newPositions = WatermarkController::computeWatermarkPosition(
                         $watermarkText,
-                        $fontObject,
+                        $font,
                         $fontSize,
-                        WatermarkController::calculateResponsiveNumericValue($page, $position[0]),
-                        WatermarkController::calculateResponsiveNumericValue($page, $position[1]),
-                        $position[2],
+                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posX']),
+                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posY']),
+                        $watermark['angle'],
                         $pageHeight
                     );
 
                     $canvas->rotate(
                         $newPositions['actualPosX'],
                         $newPositions['actualPosY'],
-                        $position[2]
+                        $watermark['angle']
                     ); // rotation autour du point (pivot)
 
                     // Création du texte
                     $text = $canvas->text();
-                    $text->begin()->setFont($fontObject, $fontSize);
+                    $text->begin()->setFont($font, $fontSize);
 
                     // Couleur
                     $text->setNonStrokingColor(
                         new SetaPDF_Core_DataStructure_Color_Rgb(
-                            $color[0] / 255,
-                            $color[1] / 255,
-                            $color[2] / 255
+                            $fontColor[0] / 255,
+                            $fontColor[1] / 255,
+                            $fontColor[2] / 255
                         )
                     );
 
                     $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPosX'], $newPositions['actualPosY'])
-                        ->showText($fontObject->getCharCodes($watermarkText, 'UTF-8'))
+                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
                         ->end();
 
                     $canvas->restoreGraphicState(); // return the initial canvas state for the PDF page
@@ -407,12 +395,12 @@ class WatermarkController
                     $size = $pdf->getTemplateSize($page);
                     $pdf->AddPage($size['orientation'], $size);
                     $pdf->useImportedPage($page);
-                    $pdf->SetFont($font[0], '', $font[1]);
-                    $pdf->SetTextColor($color[0], $color[1], $color[2]);
-                    $pdf->SetAlpha($position[3]);
+                    $pdf->SetFont($font, '', $fontSize);
+                    $pdf->SetTextColor($fontColor[0], $fontColor[1], $fontColor[2]);
+                    $pdf->SetAlpha((float)$opacity);
                     $pdf->StartTransform();
-                    $pdf->Rotate($position[2], $position[0], $position[1]);
-                    $pdf->Text($position[0], $position[1], $watermarkText);
+                    $pdf->Rotate($watermark['angle'], $watermark['posX'], $watermark['posY']);
+                    $pdf->Text($watermark['posX'], $watermark['posY'], $watermarkText);
                     $pdf->StopTransform();
                 }
                 $fileContent = $pdf->Output('', 'S');

@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Watermark\Application;
 
 use MaarchCourrier\Authorization\Domain\Privilege\AdminParameterPrivilege;
+use MaarchCourrier\Authorization\Domain\Privilege\AdminWatermarkAttachmentParametersPrivilege;
 use MaarchCourrier\Authorization\Domain\Privilege\AdminWatermarkParametersPrivilege;
 use MaarchCourrier\Authorization\Domain\Problem\ServiceForbiddenProblem;
 use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeCheckerInterface;
@@ -55,8 +56,14 @@ class RetrieveWatermarkConfiguration
 
         $configuration = ['documents' => $watermarkConfigurations->getValue()];
 
+        $watermarkAttachmentConfigurations = $this->configurationRepository->getByPrivilege(
+            new AdminWatermarkAttachmentParametersPrivilege()
+        );
+
+        $configuration['attachments'] = $watermarkAttachmentConfigurations->getValue();
+
         if ($this->environment->isNewInternalParapheurEnabled()) {
-            $sbElectronicWatermarkConfig = ($this->retrieveSBWatermarkConfigFactory::create())->execute();
+            $sbElectronicWatermarkConfig = ($this->retrieveSBWatermarkConfigFactory->create())->execute();
             $configuration['electronicSignature'] = $sbElectronicWatermarkConfig;
         }
 

@@ -71,4 +71,18 @@ class ConfigurationRepository implements ConfigurationRepositoryInterface
             'data'  => [$privilege->getName()]
         ]);
     }
+
+    /**
+     * @param PrivilegeInterface $privilege
+     * @return void
+     * @throws Exception
+     */
+    public function deleteByPrivilege(PrivilegeInterface $privilege): void
+    {
+        DatabaseModel::delete([
+            'table' => 'configurations',
+            'where' => ['privilege = ?'],
+            'data'  => [$privilege->getName()]
+        ]);
+    }
 }

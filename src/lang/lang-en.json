@@ -2398,6 +2398,7 @@
   "style": "Style",
   "position": "Position",
   "watermarkContentDesc": "Columns from <b>res_letterbox</b> can be used. e.g: [alt_identifier] as well as <b>time variables</b>. e.g: [date_now] or [hour_now]",
+  "watermarkPJContentDesc": "Columns from <b>res_attachments</b> can be used. e.g: [identifier] as well as <b>time variables</b>. e.g: [date_now] or [hour_now]",
   "configureNewEditor": "Configure a new editor",
   "disableEditor": "Disable editor",
   "documentsEditors": "Document editors",

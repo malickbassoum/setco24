@@ -92,6 +92,18 @@ export class OtherParametersComponent implements OnInit {
         color: [20, 192, 30]
     });
 
+    attachmentWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Copie conforme de [identifier] le [date_now] [hour_now]',
+        posX: 30,
+        posY: 35,
+        angle: 0,
+        opacity: 0.5,
+        font: 'helvetica',
+        size: 10,
+        color: [20, 192, 30]
+    });
+
     electronicSignatureWatermark: WatermarkInterface = this.createWatermark({
         enabled: true,
         text: 'Signé électroniquement par délégation par [user_firstname] [user_lastname] le [current_date]',
@@ -388,6 +400,16 @@ export class OtherParametersComponent implements OnInit {
                 ).subscribe();
         });
 
+        Object.keys(this.attachmentWatermark).forEach(elemId => {
+            this.attachmentWatermark[elemId].valueChanges
+                .pipe(
+                    debounceTime(1000),
+                    tap(() => {
+                        this.saveWatermarkConf();
+                    }),
+                ).subscribe();
+        });
+
         Object.keys(this.addinOutlookConf).forEach(elemId => {
             this.addinOutlookConf[elemId].valueChanges
                 .pipe(
@@ -429,6 +451,24 @@ export class OtherParametersComponent implements OnInit {
                         };
                     }
                     this.documentWatermark['color'].setValue(this.functions.rgbToHex(this.documentWatermark.color.value[0], this.documentWatermark.color.value[1], this.documentWatermark.color.value[2]));
+
+                    const attachmentsWatermark = data.configuration.attachments;
+
+                    if (!this.functions.empty(attachmentsWatermark)) {
+                        this.attachmentWatermark = {
+                            enabled: new UntypedFormControl(attachmentsWatermark.enabled),
+                            text: new UntypedFormControl(attachmentsWatermark.text),
+                            posX: new UntypedFormControl(attachmentsWatermark.posX),
+                            posY: new UntypedFormControl(attachmentsWatermark.posY),
+                            angle: new UntypedFormControl(attachmentsWatermark.angle),
+                            opacity: new UntypedFormControl(attachmentsWatermark.opacity),
+                            font: new UntypedFormControl(attachmentsWatermark.font),
+                            size: new UntypedFormControl(attachmentsWatermark.size),
+                            color: new UntypedFormControl(attachmentsWatermark.color),
+                        };
+                    }
+                    this.attachmentWatermark['color'].setValue(this.functions.rgbToHex(this.attachmentWatermark.color.value[0], this.attachmentWatermark.color.value[1], this.attachmentWatermark.color.value[2]));
+
 
                     const electronicSignatureWatermark = data.configuration.electronicSignature;
 
@@ -592,6 +632,7 @@ export class OtherParametersComponent implements OnInit {
 
     formatWatermarkConfig() {
         const documents = {};
+        const attachments = {};
         const electronicSignature = {};
 
         Object.keys(this.documentWatermark).forEach((elemId: string) => {
@@ -599,6 +640,14 @@ export class OtherParametersComponent implements OnInit {
                 documents[elemId] = this.functions.hexToRgb(this.documentWatermark[elemId].value);
             } else {
                 documents[elemId] = this.documentWatermark[elemId].value;
+            }
+        });
+
+        Object.keys(this.attachmentWatermark).forEach((elemId: string) => {
+            if (elemId === 'color') {
+                attachments[elemId] = this.functions.hexToRgb(this.attachmentWatermark[elemId].value);
+            } else {
+                attachments[elemId] = this.attachmentWatermark[elemId].value;
             }
         });
 
@@ -610,7 +659,7 @@ export class OtherParametersComponent implements OnInit {
             electronicSignature['enabled'] = false;
         }
 
-        return { documents: documents, electronicSignature: electronicSignature };
+        return { documents: documents, attachments: attachments, electronicSignature: electronicSignature };
     }
 
     formatEditorsConfig() {

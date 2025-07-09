@@ -158,6 +158,14 @@
                     }">
                 </ng-container>
             </mat-tab>
+            <mat-tab [label]="'lang.attachment' | translate">
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: attachmentWatermark,
+                    showDateFormat: false,
+                    contentHint: 'lang.watermarkPJContentDesc'
+                    }">
+                </ng-container>
+            </mat-tab>
             <mat-tab [label]="'lang.electronicSignature' | translate"
                      [disabled]="!canConfigureElectronicSignatureWatermark()">
                 <ng-container *ngTemplateOutlet="watermarkForm; context: {

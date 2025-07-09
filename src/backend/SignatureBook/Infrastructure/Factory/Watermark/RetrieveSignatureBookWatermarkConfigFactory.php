@@ -22,7 +22,7 @@ use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader
 
 class RetrieveSignatureBookWatermarkConfigFactory implements RetrieveSignatureBookWatermarkConfigFactoryInterface
 {
-    public static function create(): RetrieveSignatureBookWatermarkConfiguration
+    public function create(): RetrieveSignatureBookWatermarkConfiguration
     {
         return new RetrieveSignatureBookWatermarkConfiguration(
             new SignatureBookWatermarkConfigurationService(

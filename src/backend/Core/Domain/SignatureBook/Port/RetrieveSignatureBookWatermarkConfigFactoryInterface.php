@@ -18,5 +18,5 @@ use MaarchCourrier\SignatureBook\Application\Watermark\RetrieveSignatureBookWate
 
 interface RetrieveSignatureBookWatermarkConfigFactoryInterface
 {
-    public static function create(): RetrieveSignatureBookWatermarkConfiguration;
+    public function create(): RetrieveSignatureBookWatermarkConfiguration;
 }
