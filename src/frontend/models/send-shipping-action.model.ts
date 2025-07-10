@@ -5,6 +5,8 @@ export interface ShippingConfigInterface {
     options: {
         shapingOptions: string[];
         sendMode: string;
+        senderId?: string;
+        senderLabel?: string;
     };
     fee: {
         totalShippingFee: number
