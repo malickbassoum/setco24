@@ -25,6 +25,7 @@ use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTempl
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use SrcCore\controllers\LogsController;
 use Slim\Psr7\Request;
+use SrcCore\controllers\PasswordController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 
@@ -58,7 +59,9 @@ class MailevaController
         $mailevaAuthentication = [];
         if (!empty($queryParams['accountId']) && !empty($queryParams['accountPassword'])) {
             $mailevaAuthentication['id'] = $queryParams['accountId'];
-            $mailevaAuthentication['password'] = $queryParams['accountPassword'];
+            $mailevaAuthentication['password'] = PasswordController::encrypt([
+                'dataToEncrypt' => $queryParams['accountPassword']
+            ]);
         }
 
         $senders = (new MailevaEreGetSendersList(
