@@ -58,7 +58,8 @@ describe('ShippingAdministrationComponent', () => {
         options: {
             shapingOptions: ['addressPage', 'color'],
             sendMode: 'fast',
-            senderId: 'ERES100'
+            senderId: 'ERES100',
+            senderLabel: 'Barbara BAIN (bbain@maarch.com)'
         },
         fee: {
             firstPagePrice: 1.5,

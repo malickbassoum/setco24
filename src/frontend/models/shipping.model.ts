@@ -2,7 +2,7 @@ export interface ShippingInterface {
     id?: number;
     label: string;
     description: string;
-    options: { shapingOptions: string[], sendMode: string, senderId?: string };
+    options: { shapingOptions: string[], sendMode: string, senderId?: string, senderLabel?: string };
     fee: { firstPagePrice: number, nextPagePrice: number, postagePrice: number, ereSendingPrice: number };
     account: { id: string, password: string };
     entities: any[];
