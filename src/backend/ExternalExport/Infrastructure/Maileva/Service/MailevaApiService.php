@@ -350,6 +350,45 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
+    public function getEreSenderDetailById(string $id): array
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $curlResponse = CurlModel::exec([
+            'url'        => "$this->baseApiUri/electronic_mail_emitter/v1/senders/$id",
+            'bearerAuth' => ['token' => $this->token],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET',
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $errors = $curlResponse['errors'] ?? '';
+            if ($curlResponse['code'] == 400) {
+                foreach ($curlResponse['response']['errors'] as $error) {
+                    $errors = "$errors. {$error['code']} : {$error['message']}.";
+                }
+            }
+
+            $this->logger->error(
+                'Maileva delete sending failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiCouldNotRetrieveSendersProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        } else {
+            return $curlResponse['response'] ?? [];
+        }
+    }
+
+    /**
+     * @return array
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
+     */
     public function getEreSenders(): array
     {
         if (empty($this->token)) {

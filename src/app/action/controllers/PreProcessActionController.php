@@ -39,13 +39,18 @@ use MaarchCourrier\Attachment\Domain\Attachment;
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
 use MaarchCourrier\MainResource\Domain\MainResource;
@@ -69,6 +74,7 @@ use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
 use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\controllers\PasswordController;
 use SrcCore\controllers\PreparedClauseController;
 use SrcCore\http\Response;
@@ -1069,11 +1075,38 @@ class PreProcessActionController
 
             $templates = (new MailevaTemplateRepository())->getByEntityIds($entitiesId);
 
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
+
+            $afnorContactService = new AfnorContactService();
+            $mailevaContactExporter = new MailevaContactExporter(
+                $logger,
+                $afnorContactService
+            );
+
+            $mailevaConfig = (new MailevaConfiguration(new ConfigurationRepository()))->getMailevaConfiguration();
+            $mailevaApiService = new MailevaApiService($logger, $mailevaContactExporter);
+
             $hasRegisteredMail = false;
             foreach ($templates as $template) {
                 if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
                     $hasRegisteredMail = true;
                     break;
+                } elseif (str_contains($template->getOptions()['sendMode'], 'ere')) {
+                    $options = $template->getOptions();
+
+                    $mailevaApiService->setConfig($mailevaConfig, $template);
+                    $result = $mailevaApiService->getEreSenderDetailById($options['senderId']);
+
+                    $options['senderLabel'] = "{$result['last_name']} {$result['first_name']} ({$result['email']})";
+
+                    $template->setOptions($options);
                 }
             }
         }

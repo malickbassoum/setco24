@@ -681,3 +681,4 @@ const _IS_NOT_COMPLETE_ENOUGH = "n'est pas assez complet";
 const _THE_CONTACT_EMAIL = "L'adresse e-mail du contact";
 const _IS_REQUIRED = "is required";
 const _IS_INVALID = "est invalide";
+const _MAILEVA_API_COULD_NOT_RETRIEVE_SENDERS_ = "Impossible de récupérer la liste des expéditeurs Maileva";
