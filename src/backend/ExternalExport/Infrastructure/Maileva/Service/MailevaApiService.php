@@ -190,7 +190,8 @@ class MailevaApiService implements MailevaApiServiceInterface
     private function prepareRecipientForSendingBody(ContactInterface $recipient): array
     {
         if (!$this->isEreMode) {
-            $recipientAddress = $this->mailevaContactExporter->getEmailAddress($recipient);
+            $recipientAddress = $this->mailevaContactExporter->buildAfnorAddress($recipient);
+            $recipientAddress = explode('|', $recipientAddress);
             return [
                 "address_line_1" => $recipientAddress[1],
                 "address_line_2" => $recipientAddress[2],
