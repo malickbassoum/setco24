@@ -67,14 +67,18 @@ class GetMailevaShippingInfo
 
             $recipients = [];
             foreach ($shipping->getRecipients() as $recipient) {
+                $recipientInfos = $recipient['contactInfo'];
                 $recipients[] = [
-                    'company'      => $recipient[1] ?? '',
-                    'contactLabel' => $recipient[2] ?? ''
+                    'company'      => $recipientInfos['company'] ?? '',
+                    'contactLabel' => (!empty($recipientInfos['firstname']) || !empty($recipientInfos['lastname'])) ?
+                        $recipientInfos['firstname'] . ' ' . $recipientInfos['lastname'] : '',
+                    'recipientId'  => $recipient['recipientId'],
                 ];
             }
 
             $result[] = [
                 'sendingId'    => $shipping->getSendingId(),
+                'sendMode'     => $shipping->getOptions()['sendMode'],
                 'userId'       => $shipping->getUser()->getId(),
                 'userLabel'    => $userLabel,
                 'creationDate' => $shipping->getCreationDate()->format('Y-m-d H:i:s'),
