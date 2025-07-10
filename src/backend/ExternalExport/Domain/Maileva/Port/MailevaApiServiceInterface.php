@@ -18,9 +18,9 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 
 interface MailevaApiServiceInterface
 {
-    public function setConfig(array $mailevaConfig, ?MailevaTemplate $template): void;
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void;
 
-    public function getAuthToken(?string $accountId, ?string $accountPassword): void;
+    public function getAuthToken(): void;
 
     public function createSending(array $body): string;
 

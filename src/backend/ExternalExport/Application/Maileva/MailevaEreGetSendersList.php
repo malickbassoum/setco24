@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Application\Maileva;
 
+use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
@@ -49,21 +50,21 @@ class MailevaEreGetSendersList
         }
 
         $config = $this->mailevaConfiguration->getMailevaConfiguration();
-        $template = null;
 
         if ($shippingTemplateId) {
             $template = $this->mailevaTemplateRepository->getById($shippingTemplateId);
             if ($template === null) {
                 throw new MailevaTemplateNotFoundProblem();
             }
+        } else {
+            $template = (new MailevaTemplate())
+                ->setId(-1)
+                ->setOptions([])
+                ->setAccount($templateAccount);
         }
 
         $this->mailevaApiService->setConfig($config, $template);
-
-        if (!empty($templateAccount['id']) && !empty($templateAccount['password'])) {
-            $this->mailevaApiService->getAuthToken($templateAccount['id'], $templateAccount['password']);
-        }
-
+        $this->mailevaApiService->getAuthToken();
         $senders = $this->mailevaApiService->getEreSenders();
 
         return array_map(function ($sender) {

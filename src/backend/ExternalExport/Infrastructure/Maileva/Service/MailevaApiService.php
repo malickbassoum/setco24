@@ -45,19 +45,17 @@ class MailevaApiService implements MailevaApiServiceInterface
     {
     }
 
-    public function setConfig(array $mailevaConfig, ?MailevaTemplate $template): void
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
         $this->connectionUri = $mailevaConfig['connectionUri'];
         $this->clientId = $mailevaConfig['clientId'];
         $this->clientSecret = $mailevaConfig['clientSecret'];
         $this->baseApiUri = $mailevaConfig['uri'];
 
-        if (!empty($template)) {
-            $this->template = $template;
+        $this->template = $template;
 
-            if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
-                $this->urlComplement = 'registered_mail/v4';
-            }
+        if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
+            $this->urlComplement = 'registered_mail/v4';
         }
     }
 
@@ -65,19 +63,14 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function getAuthToken(?string $accountId = null, ?string $accountPassword = null): void
+    public function getAuthToken(): void
     {
-        if (!empty($this->template)) {
-            $accountId = $this->template->getAccount()['id'];
-            $accountPassword = PasswordController::decrypt([
-                'encryptedData' => $this->template->getAccount()['password']
-            ]);
-        }
-
         $data = [
             'grant_type' => 'password',
-            'username'   => $accountId,
-            'password'   => $accountPassword,
+            'username'   => $this->template->getAccount()['id'],
+            'password'   => PasswordController::decrypt([
+                'encryptedData' => $this->template->getAccount()['password']
+            ]),
         ];
 
         $body = http_build_query($data);

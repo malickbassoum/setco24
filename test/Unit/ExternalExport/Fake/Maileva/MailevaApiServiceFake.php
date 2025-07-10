@@ -38,13 +38,11 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public bool $couldDeleteSending = true;
     public bool $couldRetrieveSenders = true;
 
-    public function setConfig(array $mailevaConfig, ?MailevaTemplate $template): void
+    public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
         $this->isConfigSet = true;
-        if ($template) {
-            if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {
-                $this->isUsingApiV4 = true;
-            }
+        if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {
+            $this->isUsingApiV4 = true;
         }
     }
 
@@ -52,7 +50,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
      * @return void
      * @throws MailevaCouldNotGetAuthTokenProblem
      */
-    public function getAuthToken(?string $accountId = null, ?string $accountPassword = null): void
+    public function getAuthToken(): void
     {
         if (!$this->couldFetchAuthToken) {
             throw new MailevaCouldNotGetAuthTokenProblem('Api error test', 400);
