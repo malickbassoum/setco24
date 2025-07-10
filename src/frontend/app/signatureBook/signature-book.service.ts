@@ -74,11 +74,11 @@ export class SignatureBookService {
     canCheckInconsistentPlugin: boolean = true;
 
     constructor(
+        public translate: TranslateService,
         private http: HttpClient,
         private notifications: NotificationService,
         private filtersListService: FiltersListService,
         private headerService: HeaderService,
-        private translate: TranslateService,
         private functions: FunctionsService,
         private router: Router,
     ) {
