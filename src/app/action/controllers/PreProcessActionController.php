@@ -1255,13 +1255,15 @@ class PreProcessActionController
 
                         if (
                             $sendMode == 'ere' &&
-                            empty($contact['email'] ?? null) ||
-                            filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                            (
+                                empty($contact['email'] ?? null) ||
+                                filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                            )
                         ) {
                             $canNotSend[] = [
-                                'resId'                => $valueResId,
-                                'chrono'               => $attachment['chrono'],
-                                'reason'               => 'theContactEmailAddressIsInvalid',
+                                'resId' => $valueResId,
+                                'chrono' => $attachment['chrono'],
+                                'reason' => 'theContactEmailAddressIsInvalid',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
@@ -1403,6 +1405,7 @@ class PreProcessActionController
                                                     'chrono' => $resInfo['chrono'],
                                                     'reason' => 'noFranceContact'
                                                 ];
+                                                continue;
                                             } else {
                                                 $afnorAddress = ContactController::getContactAfnor($contact);
                                                 if (
@@ -1415,18 +1418,24 @@ class PreProcessActionController
                                                         'chrono' => $resInfo['chrono'],
                                                         'reason' => 'incompleteAddressForPostal'
                                                     ];
+                                                    continue;
                                                 }
                                             }
-                                        } elseif (
+                                        }
+
+                                        if (
                                             $sendMode == 'ere' &&
-                                            empty($contact['email'] ?? null) ||
-                                            filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                                            (
+                                                empty($contact['email'] ?? null) ||
+                                                filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                                            )
                                         ) {
                                             $canNotSend[] = [
                                                 'resId'                => $valueResId,
                                                 'chrono'               => $resInfo['chrono'],
                                                 'reason'               => 'theContactEmailAddressIsInvalid'
                                             ];
+                                            continue;
                                         }
                                     }
                                 }

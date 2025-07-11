@@ -3006,8 +3006,8 @@
   "ignoreWarning": "Ne plus afficher ce message",
   "senderRequired": "Le compte Maileva doit disposer d’un expéditeur enregistré.",
   "mailevaEreSenderNotFoundInTemplate": "L'expéditeur ERE de Maileva est introuvable dans le modèle",
-  "contactPostalAddressIsNotCompleteEnough": "Adresse postale de contact de {{contactFirstname}} {{contactLastname}} n'est pas assez complet",
-  "contactPostalAddressIsNotInFrance": "Adresse postale de contact de {{contactFirstname}} {{contactLastname}} n'est pas en France",
-  "theContactEmailAddressIsRequired": "L'adresses e-mail du contact de {{contactFirstname}} {{contactLastname}} est requis",
-  "theContactEmailAddressIsInvalid": "L'adresses e-mail du contact de {{contactFirstname}} {{contactLastname}} est invalide"
+  "contactPostalAddressIsNotCompleteEnough": "L'adresse postale du contact n'est pas assez complet",
+  "contactPostalAddressIsNotInFrance": "L'adresse postale du contact n'est pas en France",
+  "theContactEmailAddressIsRequired": "L'adresses e-mail du contact est requis",
+  "theContactEmailAddressIsInvalid": "L'adresses e-mail du contact est invalide"
 }

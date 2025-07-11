@@ -22,7 +22,7 @@ class ContactPostalAddressIsNotInFranceProblem extends Problem
     public function __construct(ContactInterface $contact)
     {
         parent::__construct(
-            _CONTACT_POSTAL_ADDRESS . " " . _OF .
+            _THE_CONTACT_POSTAL_ADDRESS . " " . _OF .
             " '{$contact->getId()} {$contact->getFirstname()} {$contact->getLastname()}' " .
             _IS_NOT_IN_FRANCE,
             404,

@@ -314,7 +314,7 @@ class SendToMailevaTest extends TestCase
         $this->assertCount(1, $result['warnings']);
         $this->assertIsArray($result['warnings']);
         $this->assertIsString($result['warnings'][0]);
-        $expected = _CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
+        $expected = _THE_CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
             "MainResource MAARCH/2025/D/10 won't be send : $expected. Skip.",
             $result['warnings'][0]

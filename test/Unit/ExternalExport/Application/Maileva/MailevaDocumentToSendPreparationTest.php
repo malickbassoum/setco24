@@ -172,7 +172,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertCount(1, $result['errors']);
         $this->assertIsArray($result['errors']);
         $this->assertIsString($result['errors'][0]);
-        $expected = _CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
+        $expected = _THE_CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
             "MainResource MAARCH/2021/D/10 won't be send : $expected. Skip.",
             $result['errors'][0]
@@ -358,7 +358,7 @@ class MailevaDocumentToSendPreparationTest extends TestCase
         $this->assertArrayHasKey('errors', $result);
         $this->assertNotEmpty($result['documentByContact']);
         $this->assertNotEmpty($result['errors']);
-        $expected = _CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
+        $expected = _THE_CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
             "Attachment MAARCH/2025/D/1 won't be send : $expected. Skip.",
             $result['errors'][0]
