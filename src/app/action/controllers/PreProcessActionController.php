@@ -48,6 +48,7 @@ use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
@@ -56,6 +57,7 @@ use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetri
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
@@ -1029,7 +1031,11 @@ class PreProcessActionController
 
         if (!Validator::arrayType()->notEmpty()->validate($data['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
+        } elseif (isset($data['sendMode']) && !Validator::stringType()->validate($data['sendMode'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Body sendMode is empty or not a string']);
         }
+
+        $sendMode = $data['sendMode'] ?? '';
 
         $data['resources'] = array_slice($data['resources'], 0, 500);
         if (!ResController::hasRightByResId(['resId' => $data['resources'], 'userId' => $GLOBALS['id']])) {
@@ -1075,6 +1081,9 @@ class PreProcessActionController
 
             $templates = (new MailevaTemplateRepository())->getByEntityIds($entitiesId);
 
+            // use the sendMode from the first template, if not use from $body higher up
+            $sendMode = empty($sendMode) ? $templates[0]->getOptions()['sendMode'] : $sendMode;
+
             $logConfig = LogsController::getLogConfig();
             $logTypeInfo = LogsController::getLogType('logTechnique');
             $logger = LogsController::initMonologLogger(
@@ -1111,7 +1120,7 @@ class PreProcessActionController
             }
         }
         $invalidEntityAddress = false;
-        if (!empty($hasRegisteredMail)) {
+        if (!empty($hasRegisteredMail) && $sendMode != 'ere') {
             $addressEntity = UserModel::getPrimaryEntityById([
                 'id'     => $GLOBALS['id'],
                 'select' => [
@@ -1243,7 +1252,23 @@ class PreProcessActionController
                             unset($aAttachments[$key]);
                             continue;
                         }
-                        if (strtoupper(trim($contact['address_country'])) != 'FRANCE') {
+
+                        if (
+                            $sendMode == 'ere' &&
+                            empty($contact['email'] ?? null) ||
+                            filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                        ) {
+                            $canNotSend[] = [
+                                'resId'                => $valueResId,
+                                'chrono'               => $attachment['chrono'],
+                                'reason'               => 'theContactEmailAddressIsInvalid',
+                                'attachmentIdentifier' => $attachment['chrono']
+                            ];
+                            unset($aAttachments[$key]);
+                            continue;
+                        }
+
+                        if ($sendMode != 'ere' && strtoupper(trim($contact['address_country'])) != 'FRANCE') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
                                 'chrono'               => $attachment['chrono'],
@@ -1255,6 +1280,7 @@ class PreProcessActionController
                         }
                         $afnorAddress = ContactController::getContactAfnor($contact);
                         if (
+                            $sendMode != 'ere' &&
                             (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
                             empty($afnorAddress[6]) ||
                             !preg_match("/^\d{5}\s/", $afnorAddress[6])
@@ -1357,34 +1383,50 @@ class PreProcessActionController
                                         $contact = ContactModel::getById(
                                             ['select' => ['*'], 'id' => $resourceContact['item_id']]
                                         );
+
                                         if (empty($contact)) {
                                             $canNotSend[] = [
                                                 'resId'  => $valueResId,
                                                 'chrono' => $resInfo['chrono'],
                                                 'reason' => 'noMailContact'
                                             ];
-                                        } elseif (
-                                            !empty($contact['address_country']) &&
-                                            strtoupper(trim($contact['address_country'])) != 'FRANCE'
-                                        ) {
-                                            $canNotSend[] = [
-                                                'resId'  => $valueResId,
-                                                'chrono' => $resInfo['chrono'],
-                                                'reason' => 'noFranceContact'
-                                            ];
-                                        } else {
-                                            $afnorAddress = ContactController::getContactAfnor($contact);
+                                            continue;
+                                        }
+
+                                        if ($sendMode != 'ere') {
                                             if (
-                                                (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
-                                                empty($afnorAddress[6]) ||
-                                                !preg_match("/^\d{5}\s/", $afnorAddress[6])
+                                                !empty($contact['address_country']) &&
+                                                strtoupper(trim($contact['address_country'])) != 'FRANCE'
                                             ) {
                                                 $canNotSend[] = [
                                                     'resId'  => $valueResId,
                                                     'chrono' => $resInfo['chrono'],
-                                                    'reason' => 'incompleteAddressForPostal'
+                                                    'reason' => 'noFranceContact'
                                                 ];
+                                            } else {
+                                                $afnorAddress = ContactController::getContactAfnor($contact);
+                                                if (
+                                                    (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
+                                                    empty($afnorAddress[6]) ||
+                                                    !preg_match("/^\d{5}\s/", $afnorAddress[6])
+                                                ) {
+                                                    $canNotSend[] = [
+                                                        'resId'  => $valueResId,
+                                                        'chrono' => $resInfo['chrono'],
+                                                        'reason' => 'incompleteAddressForPostal'
+                                                    ];
+                                                }
                                             }
+                                        } elseif (
+                                            $sendMode == 'ere' &&
+                                            empty($contact['email'] ?? null) ||
+                                            filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                                        ) {
+                                            $canNotSend[] = [
+                                                'resId'                => $valueResId,
+                                                'chrono'               => $resInfo['chrono'],
+                                                'reason'               => 'theContactEmailAddressIsInvalid'
+                                            ];
                                         }
                                     }
                                 }
