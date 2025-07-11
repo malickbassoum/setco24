@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatSort } from '@angular/material/sort';
 import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
-import { map, catchError, filter, tap } from 'rxjs/operators';
+import { catchError, filter, map, tap } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { SentResourcePageComponent } from './sent-resource-page/sent-resource-page.component';
@@ -44,14 +44,14 @@ export class SentResourceListComponent implements OnInit {
     filterTypes: any[] = [];
 
 
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
         private notify: NotificationService,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        public privilegeService: PrivilegeService) { }
+        public privilegeService: PrivilegeService) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loadList();
@@ -206,7 +206,9 @@ export class SentResourceListComponent implements OnInit {
                         id: item.id,
                         sendingId: item.sendingId,
                         sender: item.userLabel,
+                        sendMode: item.sendMode ?? '',
                         recipients: item.recipients,
+                        recipientId: item.recipients[0].recipientId,
                         creationDate: item.creationDate,
                         sendDate: item.creationDate,
                         type: 'shipping',
@@ -223,6 +225,7 @@ export class SentResourceListComponent implements OnInit {
                 tap((data: any) => {
                     data.forEach((element: any) => {
                         element.recipients.forEach((el: any, index: number) => {
+                            delete el.recipientId;
                             // convert an object to array to use a filter function
                             el = Object.values(el);
                             element.recipients[index] = el.filter((item: any) => item !== '');
@@ -324,7 +327,12 @@ export class SentResourceListComponent implements OnInit {
         }
 
         if (row.canManage || row.id === null) {
-            const dialogRef = this.dialog.open(SentNumericPackagePageComponent, { panelClass: 'maarch-modal', width: '60vw', disableClose: true, data: { title: title, resId: this.resId, emailId: row.id } });
+            const dialogRef = this.dialog.open(SentNumericPackagePageComponent, {
+                panelClass: 'maarch-modal',
+                width: '60vw',
+                disableClose: true,
+                data: { title: title, resId: this.resId, emailId: row.id }
+            });
 
             dialogRef.afterClosed().pipe(
                 filter((data: any) => data.state === 'success' || data === 'success'),

@@ -3010,4 +3010,8 @@
   "contactPostalAddressIsNotInFrance": "The contact postal address is not in France",
   "theContactEmailAddressIsRequired": "The contact's email address is required",
   "theContactEmailAddressIsInvalid": "The contact's email address is required"
+  "downloadDepositProof": "Download proof of deposit",
+  "downloadProofOfReceipt": "Download the proof of receipt",
+  "contactInformationAndDate": "Contact information and dates",
+  "proofsOfShipment": "Proof of sending"
 }

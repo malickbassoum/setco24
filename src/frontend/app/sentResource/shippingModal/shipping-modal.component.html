@@ -1,11 +1,12 @@
 <div class="mat-dialog-content-container">
     <h1 mat-dialog-title>
         <span style="flex: 1;">
-            {{data.title}}
+            {{ data.title }}
         </span>
         <button [title]="'lang.saveAndClose' | translate" mat-icon-button (click)="dialogRef.close()">
             <mat-icon class="fa fa-times"></mat-icon>
-        </button></h1>
+        </button>
+    </h1>
     <mat-dialog-content class="modal-container">
         <div *ngIf="loading" class="loading">
             <mat-spinner style="margin:auto;"></mat-spinner>
@@ -13,13 +14,14 @@
         <ng-container *ngIf="!loading">
             <div class="formType" style="margin-top: 20px;">
                 <div class="formType-title">
-                    Informations contacts et dates
+                    {{ 'lang.contactInformationAndDate' | translate }}
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <div class="col-md-4">
                             <mat-form-field>
-                                <mat-label [title]="'lang.sender' | translate">{{ 'lang.sender' | translate }}</mat-label>
+                                <mat-label [title]="'lang.sender' | translate">{{ 'lang.sender' | translate }}
+                                </mat-label>
                                 <input matInput disabled
                                        id="sender"
                                        [title]="data.shippingData.sender"
@@ -29,22 +31,29 @@
                         </div>
                         <div class="col-md-4">
                             <mat-form-field>
-                                <mat-label [title]="'lang.creationDate' | translate">{{ 'lang.creationDate' | translate }}</mat-label>
-                                <input matInput disabled [title]="creationDate" [(ngModel)]="creationDate" [placeholder]="'lang.creationDate' | translate">
+                                <mat-label
+                                        [title]="'lang.creationDate' | translate">{{ 'lang.creationDate' | translate }}
+                                </mat-label>
+                                <input matInput disabled [title]="creationDate" [(ngModel)]="creationDate"
+                                       [placeholder]="'lang.creationDate' | translate">
                             </mat-form-field>
                         </div>
                         <div class="col-md-4">
                             <mat-form-field>
-                                <mat-label [title]="'lang.sendDate' | translate">{{ 'lang.sendDate' | translate }}</mat-label>
-                                <input matInput disabled [title]="sendDate" [(ngModel)]="sendDate" [placeholder]="'lang.sendDate' | translate">
+                                <mat-label [title]="'lang.sendDate' | translate">{{ 'lang.sendDate' | translate }}
+                                </mat-label>
+                                <input matInput disabled [title]="sendDate" [(ngModel)]="sendDate"
+                                       [placeholder]="'lang.sendDate' | translate">
                             </mat-form-field>
                         </div>
                     </div>
                 </div>
                 <div class="row recipients">
-                    <mat-label>{{ 'lang.recipient' | translate }}</mat-label><br>
+                    <mat-label>{{ 'lang.recipient' | translate }}</mat-label>
+                    <br>
                     <mat-chip-list style="margin: 5px; padding: 5px;">
-                        <mat-chip *ngFor="let recipient of data.shippingData.recipients; let i = index" class="matChip" [title]="recipient">
+                        <mat-chip *ngFor="let recipient of data.shippingData.recipients; let i = index" class="matChip"
+                                  [title]="recipient">
                             <div [innerHTML]="recipient" style="white-space: pre-wrap;"></div>
                         </mat-chip>
                     </mat-chip-list>
@@ -53,37 +62,45 @@
             <br>
             <div class="row">
                 <div *ngIf="!functions.empty(depositProof)" class="col-md-6">
-                    <mat-label class="typeFileTitle">{{'lang.depositProof' | translate}}</mat-label><br>
+                    <mat-label class="typeFileTitle">{{ 'lang.depositProof' | translate }}</mat-label>
+                    <br>
                     <mat-chip-list class="mat-chip-list-stacked itemChip" style="margin-top: 2px; padding: 5px;">
                         <mat-chip [title]="'lang.depositProofShipping' | translate"
-                            class="listAutocomplete">
+                                  class="listAutocomplete">
                             <span style="display: flex;flex: 1;align-items: center;">
-                                <i class="fa fa-box" style="padding-right:5px;"></i>&nbsp;{{'lang.depositProof' | translate}}
+                                <i class="fa fa-box"
+                                   style="padding-right:5px;"></i>&nbsp;{{ 'lang.depositProof' | translate }}
                             </span>
-                            <mat-icon class="fas fa-download" style="margin-top: 8px; cursor: pointer;" color="primary" [title]="'lang.downloadFile' | translate" (click)="downloadFile(this.depositProof.resId)"></mat-icon>
-                    </mat-chip>
+                            <mat-icon class="fas fa-download" style="margin-top: 8px; cursor: pointer;" color="primary"
+                                      [title]="'lang.downloadFile' | translate"
+                                      (click)="downloadFile(this.depositProof.resId)"></mat-icon>
+                        </mat-chip>
                     </mat-chip-list>
                 </div>
                 <div *ngIf="shippingAttachments.length > 0" class="col-md-6">
-                    <mat-label class="typeFileTitle">{{ 'lang.attachments' | translate }}</mat-label><br>
+                    <mat-label class="typeFileTitle">{{ 'lang.attachments' | translate }}</mat-label>
+                    <br>
                     <mat-chip-list class="mat-chip-list-stacked itemChip" style="margin-top: 2px; padding: 5px;">
-                        <mat-chip *ngFor="let attachment of shippingAttachments; let i = index" 
-                            class="listAutocomplete" [title]="attachment.title">
+                        <mat-chip *ngFor="let attachment of shippingAttachments; let i = index"
+                                  class="listAutocomplete" [title]="attachment.title">
                             <span style="display: flex;flex: 1;align-items: center;" [title]="attachment.title">
-                                <i class="fa fa-paperclip" style="padding-right:5px;"></i>&nbsp;{{attachment.title}}&nbsp; <span class="fileSize">({{functions.formatBytes(attachment.filesize)}})</span> 
+                                <i class="fa fa-paperclip" style="padding-right:5px;"></i>&nbsp;{{ attachment.title }}&nbsp; <span
+                                    class="fileSize">({{ functions.formatBytes(attachment.filesize) }})</span>
                             </span>
-                            <mat-icon class="fas fa-download" style="margin-top: 8px; cursor: pointer;" color="primary" [title]="'lang.downloadFile' | translate" (click)="$event.stopPropagation(); downloadFile(attachment.resId)"></mat-icon>
+                            <mat-icon class="fas fa-download" style="margin-top: 8px; cursor: pointer;" color="primary"
+                                      [title]="'lang.downloadFile' | translate"
+                                      (click)="$event.stopPropagation(); downloadFile(attachment.resId)"></mat-icon>
                         </mat-chip>
                     </mat-chip-list>
                 </div>
             </div>
             <br>
-            <mat-divider></mat-divider>
-            <div class="row">
+            <div class="row" *ngIf="data.shippingData?.sendMode !== 'ere'">
+                <mat-divider></mat-divider>
                 <mat-expansion-panel style="box-shadow: none;">
                     <mat-expansion-panel-header>
                         <mat-panel-title color="primary">
-                            {{'lang.showShippingHistory' | translate}}
+                            {{ 'lang.showShippingHistory' | translate }}
                         </mat-panel-title>
                     </mat-expansion-panel-header>
                     <ng-template matExpansionPanelContent>
@@ -92,20 +109,22 @@
                                 <mat-list>
                                     <div class="dateTitle">
                                         <div mat-subheader class="primary" [title]="setStatus(history.status)">
-                                            {{'lang.status' | translate }}:&nbsp;<b>{{setStatus(history.status)}}</b>
+                                            {{ 'lang.status' | translate }}:&nbsp;<b>{{ setStatus(history.status) }}</b>
                                         </div>
                                         <mat-divider></mat-divider>
                                     </div>
-                                    <mat-list-item disableRipple  class="history">
+                                    <mat-list-item disableRipple class="history">
                                         <mat-icon class="fas fa-2x fa-shipping-fast" mat-list-icon color="primary">
                                         </mat-icon>
                                         <div mat-line class="historyLine">
                                             <div class="historyLineContainer">
-                                                <div class="historyLineLabel" [title]="'lang.' + history.eventType | translate">
-                                                    <b>{{'lang.' + history.eventType | translate}}</b>
+                                                <div class="historyLineLabel"
+                                                     [title]="'lang.' + history.eventType | translate">
+                                                    <b>{{ 'lang.' + history.eventType | translate }}</b>
                                                 </div>
-                                                <div class="historyLineSubLabel" [title]="formatDate(history.eventDate)">
-                                                    <b>{{formatDate(history.eventDate)}}</b>
+                                                <div class="historyLineSubLabel"
+                                                     [title]="formatDate(history.eventDate)">
+                                                    <b>{{ formatDate(history.eventDate) }}</b>
                                                 </div>
                                             </div>
                                         </div>
@@ -114,12 +133,41 @@
                             </ng-container>
                             <ng-container *ngIf="shippingHistory.length === 0">
                                 <div mat-line class="historyLine" style="font-style: italic; color: gray;">
-                                    {{'lang.emptyShippingHistory' | translate}}
+                                    {{ 'lang.emptyShippingHistory' | translate }}
                                 </div>
                             </ng-container>
                         </ng-container>
                     </ng-template>
                 </mat-expansion-panel>
+            </div>
+            <div *ngIf="data.shippingData?.sendMode === 'ere'" class="formType"
+                 style="margin-top: -15px; margin-bottom: 15px;">
+                <div class="formType-title">
+                    {{ 'lang.proofsOfShipment' | translate }}
+                </div>
+                <div class="download-proofs">
+                    <button mat-button color="primary"
+                            name="downloadDepositProof"
+                            [title]="'lang.downloadDepositProof' | translate"
+                            [disabled]="downloadingProofs"
+                            (click)="downloadProof('depositProof')">
+                        <mat-icon class="fa fa-download" style="height:auto"></mat-icon>
+                        {{ 'lang.downloadDepositProof' | translate }}
+                    </button>
+                    <button mat-button color="primary"
+                            name="downloadProofOfReceipt"
+                            [title]="'lang.downloadProofOfReceipt' | translate"
+                            [disabled]="downloadingProofs"
+                            (click)="downloadProof('proofOfReceipt')">
+                        <mat-icon class="fa fa-download" style="height:auto"></mat-icon>
+                        {{ 'lang.downloadProofOfReceipt' | translate }}
+                    </button>
+                </div>
+            </div>
+            <div mat-dialog-actions class="actions">
+                <button mat-raised-button mat-button [disabled]="loading"
+                        [mat-dialog-close]="">{{ 'lang.close' | translate }}
+                </button>
             </div>
         </ng-container>
     </mat-dialog-content>

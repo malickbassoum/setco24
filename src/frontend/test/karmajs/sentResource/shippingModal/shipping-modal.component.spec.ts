@@ -1,8 +1,11 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
-import { MatLegacyDialogModule as MatDialogModule } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogModule as MatDialogModule,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { MatLegacyChipsModule as MatChipsModule } from '@angular/material/legacy-chips';
 import { MatLegacyInputModule as MatInputModule } from '@angular/material/legacy-input';
 import { MatIconModule } from '@angular/material/icon';
@@ -354,5 +357,59 @@ describe('ShippingModalComponent', () => {
         // Verify empty elements were filtered
         expect(component.data.shippingData.recipients[0]).not.toContain('');
         expect(component.data.shippingData.recipients[1]).not.toContain('');
+    }));
+
+    it('should display proofs for ere send mode', fakeAsync(() => {
+        component.data = {
+            ...component.data,
+            shippingData: {
+                ...mockDialogData.shippingData,
+                sendMode: 'ere',
+                recipientId: '6ebf058c-66ca-4b07-90bc'
+            }
+        };
+
+        spyOn(component, 'getShippingHistory');
+        spyOn(component, 'getStatus');
+        spyOn(component, 'getAttachments');
+
+        fixture.detectChanges();
+        tick();
+
+        expect(component.getShippingHistory).not.toHaveBeenCalled();
+        expect(component.getStatus).not.toHaveBeenCalled();
+        expect(component.getAttachments).not.toHaveBeenCalled();
+
+        const nativeElement = fixture.nativeElement;
+        const downloadProofs = nativeElement.querySelector('.download-proofs');
+        const downloadDepositProof = downloadProofs.querySelector('button[name="downloadDepositProof"]');
+        const downloadProofOfReceipt = downloadProofs.querySelector('button[name="downloadProofOfReceipt"]');
+
+        expect(downloadProofs).toBeDefined();
+
+        downloadDepositProof.click();
+
+        fixture.detectChanges();
+        tick();
+
+        const req = httpTestingController.expectOne(`../rest/shippings/${component.data.shippingData.sendingId}/recipient/${component.data.shippingData.recipientId}/downloadDepositProof`);
+        expect(req.request.method).toBe('GET');
+        req.flush({});
+
+        flush();
+
+        fixture.detectChanges();
+        tick();
+
+        downloadProofOfReceipt.click();
+
+        fixture.detectChanges();
+        tick();
+
+        const req2 = httpTestingController.expectOne(`../rest/shippings/${component.data.shippingData.sendingId}/recipient/${component.data.shippingData.recipientId}/downloadProofOfReceipt`);
+        expect(req2.request.method).toBe('GET');
+        req2.flush({});
+
+        flush();
     }));
 });
