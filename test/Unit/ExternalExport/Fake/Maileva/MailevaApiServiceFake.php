@@ -174,4 +174,14 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
             ]
         ];
     }
+
+    public function downloadDepositProof(string $sendingId, string $recipientId): array
+    {
+        return [];
+    }
+
+    public function downloadProofOfReceipt(string $sendingId, string $recipientId): array
+    {
+        return [];
+    }
 }

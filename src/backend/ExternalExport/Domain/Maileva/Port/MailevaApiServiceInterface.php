@@ -34,5 +34,10 @@ interface MailevaApiServiceInterface
     public function send(string $sendingId): void;
 
     public function deleteSending(string $sendingId): void;
+
     public function getEreSenders(): array;
+
+    public function downloadDepositProof(string $sendingId, string $recipientId): array;
+
+    public function downloadProofOfReceipt(string $sendingId, string $recipientId): array;
 }

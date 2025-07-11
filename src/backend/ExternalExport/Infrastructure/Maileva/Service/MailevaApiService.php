@@ -24,6 +24,8 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotDownloadDepositProofProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotDownloadProofOfReceiptProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotRetrieveSendersProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
@@ -58,7 +60,6 @@ class MailevaApiService implements MailevaApiServiceInterface
         $this->clientId = $mailevaConfig['clientId'];
         $this->clientSecret = $mailevaConfig['clientSecret'];
         $this->baseApiUri = $mailevaConfig['uri'];
-
         $this->template = $template;
 
         if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
@@ -66,6 +67,10 @@ class MailevaApiService implements MailevaApiServiceInterface
         } elseif (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
             $this->urlComplement = 'secured_electronic_mail/v1';
             $this->isEreMode = true;
+        }
+
+        if (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
+            $this->urlComplement = 'electronic_mail_emitter/v1';
         }
     }
 
@@ -421,5 +426,71 @@ class MailevaApiService implements MailevaApiServiceInterface
         } else {
             return $curlResponse['response']['senders'] ?? [];
         }
+    }
+
+    /**
+     * @param string $sendingId
+     * @param string $recipientId
+     * @return string[]
+     * @throws MailevaApiCouldNotDownloadDepositProofProblem
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     */
+    public function downloadDepositProof(string $sendingId, string $recipientId): array
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $url = "$this->baseApiUri/secured_electronic_mail/v1" .
+            "/sendings/$sendingId/recipients/$recipientId/download_deposit_proof";
+        $curlResponse = CurlModel::exec([
+            'url'        => $url,
+            'bearerAuth' => ['token' => $this->token],
+            'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                'Maileva retrieve deposit proof failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiCouldNotDownloadDepositProofProblem($curlResponse['errors'], $curlResponse['code']);
+        }
+
+        return $curlResponse;
+    }
+
+    /**
+     * @param string $sendingId
+     * @param string $recipientId
+     * @return array
+     * @throws MailevaApiCouldNotDownloadProofOfReceiptProblem
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     */
+    public function downloadProofOfReceipt(string $sendingId, string $recipientId): array
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $url = "$this->baseApiUri/secured_electronic_mail/v1" .
+            "/sendings/$sendingId/recipients/$recipientId/download_delivery_proof";
+        $curlResponse = CurlModel::exec([
+            'url'        => $url,
+            'bearerAuth' => ['token' => $this->token],
+            'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                'Maileva retrieve proof of receipt failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiCouldNotDownloadProofOfReceiptProblem($curlResponse['errors'], $curlResponse['code']);
+        }
+
+        return $curlResponse;
     }
 }
