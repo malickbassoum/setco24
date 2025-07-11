@@ -151,10 +151,13 @@ export class SendShippingActionComponent implements OnInit {
         }
     }
 
-    checkShipping(): Promise<boolean> {
+    checkShipping(sendMode: string = ''): Promise<boolean> {
         this.loading = true;
         return new Promise((resolve) => {
-            this.http.post(`../rest/resourcesList/users/${this.data.userId}/groups/${this.data.groupId}/baskets/${this.data.basketId}/actions/${this.data.action.id}/checkShippings`, { resources: this.data.resIds }).pipe(
+            this.http.post(`../rest/resourcesList/users/${this.data.userId}/groups/${this.data.groupId}/baskets/${this.data.basketId}/actions/${this.data.action.id}/checkShippings`, {
+                resources: this.data.resIds,
+                sendMode: sendMode
+            }).pipe(
                 tap((data: any) => {
                     if (!this.functions.empty(data.fatalError)) {
                         this.fatalError = data;
@@ -309,5 +312,12 @@ export class SendShippingActionComponent implements OnInit {
     getDigitalPackageLength(): number {
         return Object.values(this.attachList)
             .reduce((totalCount, contactMap) => totalCount + Object.keys(contactMap).length, 0);
+    }
+
+    async onShippingChange(value: ShippingConfigInterface) {
+        const sendMode: string = value?.options?.sendMode ?? '';
+        await this.checkShipping(sendMode).then(() => {
+            this.currentShipping = this.shippings.find(shipping => shipping.id === value.id);
+        });
     }
 }
