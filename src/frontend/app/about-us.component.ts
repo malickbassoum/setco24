@@ -9,6 +9,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { PluginManagerService } from "@service/plugin-manager.service";
 import { DatePipe } from "@angular/common";
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { NotificationService } from "@service/notification/notification.service";
 
 @Component({
     templateUrl: 'about-us.component.html',
@@ -35,6 +36,7 @@ export class AboutUsComponent implements OnInit {
         private translateService: TranslateService,
         private datePipe: DatePipe,
         private signatureBookService: SignatureBookService,
+        private notificationService: NotificationService,
         iconReg: MatIconRegistry,
         sanitizer: DomSanitizer,
     ) {
@@ -62,17 +64,10 @@ export class AboutUsComponent implements OnInit {
     }
 
     async getPluginsInfo(): Promise<void> {
-        for (let i: number = 0; i < Object.keys(this.pluginManagerService.plugins).length; i++) {
-            const pluginName: string = Object.keys(this.pluginManagerService.plugins)[i];
-            const res: { description: string; version: string } | false = await this.pluginManagerService.showPluginVersion(
-                pluginName,
-                this.myPlugin
-            );
-            this.plugins.push({
-                name: Object.keys(this.pluginManagerService.plugins)[i],
-                version: res ? res.version : this.translateService.instant('lang.undefined'),
-                build: res ? res.description : ''
-            })
+        try {
+            this.plugins = await this.pluginManagerService.getPluginsInfo(this.myPlugin);
+        } catch (err) {
+            this.notificationService.handleSoftErrors(err);
         }
         this.myPlugin.detach();
     }

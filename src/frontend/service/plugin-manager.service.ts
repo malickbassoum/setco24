@@ -5,6 +5,7 @@ import { NotificationService } from './notification/notification.service';
 import { HeaderService } from "@service/header.service";
 import { catchError, tap } from "rxjs/operators";
 import { of } from "rxjs";
+import { TranslateService } from "@ngx-translate/core";
 
 export interface PluginConfigInterface {
     id: string;
@@ -17,11 +18,14 @@ export interface PluginConfigInterface {
 })
 export class PluginManagerService {
     plugins: any = {};
+
     constructor(
         private httpClient: HttpClient,
         private headerService: HeaderService,
-        private notificationService: NotificationService
-    ) {}
+        private notificationService: NotificationService,
+        private translate: TranslateService
+    ) {
+    }
 
     get http(): HttpClient {
         return this.httpClient;
@@ -84,7 +88,10 @@ export class PluginManagerService {
         }
     }
 
-    async showPluginVersion(pluginName: string, containerRef: ViewContainerRef): Promise<{ description: string; version: string } | false> {
+    async showPluginVersion(pluginName: string, containerRef: ViewContainerRef): Promise<{
+        description: string;
+        version: string
+    } | false> {
         if (!this.plugins[pluginName]) {
             return false;
         }
@@ -100,7 +107,7 @@ export class PluginManagerService {
         }
     }
 
-    isPluginLoaded(idPlugin: string) : boolean {
+    isPluginLoaded(idPlugin: string): boolean {
         return this.plugins[idPlugin] !== undefined;
     }
 
@@ -124,5 +131,32 @@ export class PluginManagerService {
 
     getPluginUrl(idPlugin: string): string {
         return this.headerService.plugins.find((plugin) => plugin.id === idPlugin)?.url;
+    }
+
+    /**
+     * Retrieves information about available plugins, including their name, version, and build details.
+     *
+     * @param {ViewContainerRef} myPlugin - The reference to the container view for dynamically rendering the plugins.
+     * @return {Promise<{name: string, version: string, build: string}[]>} A promise that resolves to an array of objects containing the name, version, and build information of each plugin.
+     */
+    async getPluginsInfo(myPlugin: ViewContainerRef): Promise<{ name: string, version: string, build: string }[]> {
+        const plugins: { name: string, version: string, build: string }[] = [];
+        for (let i: number = 0; i < Object.keys(this.plugins).length; i++) {
+            const pluginName: string = Object.keys(this.plugins)[i];
+            const res: {
+                description: string;
+                version: string
+            } | false = await this.showPluginVersion(
+                pluginName,
+                myPlugin
+            );
+            plugins.push({
+                name: Object.keys(this.plugins)[i],
+                version: res ? res.version : this.translate.instant('lang.undefined'),
+                build: res ? res.description : ''
+            })
+        }
+        myPlugin.detach();
+        return plugins;
     }
 }

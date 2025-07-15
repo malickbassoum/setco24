@@ -3,5 +3,6 @@ export const environment = {
     VERSION: require('../../../package.json').version,
     BASE_VERSION: require('../../../package.json').version.split('.')[0],
     AUTHOR: require('../../../package.json').author,
-    APP_DESC: require('../../../package.json').description
+    APP_DESC: require('../../../package.json').description,
+    FULL_VERSION: require('../../../package.json').version
 };

@@ -118,7 +118,7 @@ export class CoreDialogComponent implements OnInit {
                 .pipe(
                     tap(async () => {
                         await this.signatureBookService.getInternalSignatureBookConfig();
-                        await this.pluginManagerService.fetchPlugins()
+                        await this.pluginManagerService.fetchPlugins();
                         resolve(true);
                     }),
                     catchError((err: any) => {
