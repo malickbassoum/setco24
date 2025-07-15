@@ -133,17 +133,18 @@ trait MailevaShippingTrait
             $fileSystemService
         );
 
+        $mailevaTemplateRepository = new MailevaTemplateRepository();
         $potentialWarnings = (new SendToMaileva(
             $environment,
             $logger,
             new MailevaConfiguration($configurationRepository),
-            new MailevaTemplateRepository(),
+            $mailevaTemplateRepository,
             $mailevaDocumentToSendPreparation,
             new MailevaApiService($logger, $mailevaContactExporter),
             $afnorContactService,
             new ExternalFieldUpdaterService($mainResourceRepository, $attachmentRepository),
             new CurrentUserInformations(),
-            new ShippingRepository(),
+            new ShippingRepository($mailevaTemplateRepository),
             $mailevaShippingFeeCalculation
         ))->send($args['action']['id'], $args['data']['shippingTemplateId'], $args['resources']);
 
