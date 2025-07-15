@@ -166,11 +166,11 @@ export class ShippingModalComponent implements OnInit {
         this.downloadingProofs = true;
         const target: string = proof === 'depositProof' ? 'downloadDepositProof' : 'downloadProofOfReceipt';
         this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/recipient/${this.data.shippingData.recipientId}/${target}`).pipe(
-            tap((data: { encodedDocument: string }) => {
+            tap((data: { encodedDocument: string, filename: string }) => {
                 if (!this.functions.empty(data.encodedDocument)) {
                     const downloadLink = document.createElement('a');
                     downloadLink.href = `data:application/pdf;base64,${data.encodedDocument}`;
-                    downloadLink.setAttribute('download', `${this.data.resource.chrono}_${proof}.pdf`);
+                    downloadLink.setAttribute('download', `${data.filename}.pdf`);
                     document.body.appendChild(downloadLink);
                     downloadLink.click();
                 }
