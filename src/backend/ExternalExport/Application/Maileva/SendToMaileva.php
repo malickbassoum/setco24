@@ -463,7 +463,8 @@ class SendToMaileva
                             ->setRecipients(
                                 [array_merge(['contactInfo' => $info['contactInfo']], $info['recipientOfSending'])]
                             )
-                            ->setActionId($actionId);
+                            ->setActionId($actionId)
+                            ->setMailevaTemplate($template);
                         $this->shippingRepository->create($shipping);
                     }
                 }

@@ -35,6 +35,7 @@ class Shipping
     private ?string $sendingId = null;
     private array $attachments = [];
     private int $actionId;
+    private ?MailevaTemplate $mailevaTemplate = null;
 
     // Getters
     public function getId(): ?int
@@ -105,6 +106,11 @@ class Shipping
     public function getActionId(): int
     {
         return $this->actionId;
+    }
+
+    public function getMailevaTemplate(): ?MailevaTemplate
+    {
+        return $this->mailevaTemplate;
     }
 
     // Setters
@@ -183,6 +189,12 @@ class Shipping
     public function setActionId(int $actionId): self
     {
         $this->actionId = $actionId;
+        return $this;
+    }
+
+    public function setMailevaTemplate(?MailevaTemplate $mailevaTemplate): self
+    {
+        $this->mailevaTemplate = $mailevaTemplate;
         return $this;
     }
 }
