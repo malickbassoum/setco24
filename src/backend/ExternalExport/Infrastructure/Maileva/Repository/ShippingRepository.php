@@ -161,9 +161,9 @@ class ShippingRepository implements ShippingRepositoryInterface
             $shipping->setHistory(json_decode($shippingData['history'] ?? '[]', true));
             $shipping->setActionId($shippingData['action_id']);
 
-            if (!empty($shippingData['shipping_template_id'])) {
+            if (!empty($shippingData['maileva_template_id'])) {
                 $shipping->setMailevaTemplate(
-                    $this->mailevaTemplateRepository->getById($shippingData['shipping_template_id'])
+                    $this->mailevaTemplateRepository->getById($shippingData['maileva_template_id'])
                 );
             }
 

@@ -32,6 +32,7 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Folder\models\FolderModel;
 use Group\models\GroupModel;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
@@ -1277,7 +1278,7 @@ class ResourceListController
                 ])
             );
 
-            $shippingRepository = new ShippingRepository();
+            $shippingRepository = new ShippingRepository(new MailevaTemplateRepository());
             $shippings = count($shippingRepository->getMailevaShippingInfoByResId($resource['res_id']));
 
             $emails = count(
