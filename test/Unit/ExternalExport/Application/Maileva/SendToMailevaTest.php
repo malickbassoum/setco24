@@ -129,7 +129,7 @@ class SendToMailevaTest extends TestCase
             ->setId(1)
             ->setLabel('Test template')
             ->setDescription('Test description')
-            ->setOptions([])
+            ->setOptions(['shapingOptions' => [], 'sendMode' => 'fast'])
             ->setFee([])
             ->setEntities(null)
             ->setAccount(['id' => 'account-id'])

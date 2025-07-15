@@ -19,6 +19,7 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotRetrieveSendersProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToSubmitSendingProblem;
@@ -35,6 +36,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public bool $couldSetOptions = true;
     public bool $couldSend = true;
     public bool $couldDeleteSending = true;
+    public bool $couldRetrieveSenders = true;
 
     public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
@@ -137,5 +139,38 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
         if (!$this->couldDeleteSending) {
             throw new MailevaApiUnableToDeleteSendingProblem($sendingId, 'Api error test', 400);
         }
+    }
+
+    /**
+     * @return array[]
+     * @throws MailevaApiCouldNotRetrieveSendersProblem
+     */
+    public function getEreSenders(): array
+    {
+        if (!$this->couldRetrieveSenders) {
+            throw new MailevaApiCouldNotRetrieveSendersProblem('Api error test', 400);
+        }
+
+        return [
+            [
+                'id' => '1234-azerty',
+                'last_name' => 'DUPONT',
+                'first_name' => 'Jessica',
+                'legal_status' => 'PROFESSIONAL',
+                'email' => 'test1@azerty.com',
+                'company_name' => 'MAARCH',
+                'country' => 'FR'
+
+            ],
+            [
+                'id' => '5678-qwerty',
+                'last_name' => 'MARTIN',
+                'first_name' => 'Jacques',
+                'legal_status' => 'INDIVIDUAL',
+                'email' => 'test2@qwerty.com',
+                'company_name' => '',
+                'country' => 'DE'
+            ]
+        ];
     }
 }

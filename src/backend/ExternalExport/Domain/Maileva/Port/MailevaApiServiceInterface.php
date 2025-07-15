@@ -33,4 +33,5 @@ interface MailevaApiServiceInterface
     public function send(string $sendingId): void;
 
     public function deleteSending(string $sendingId): void;
+    public function getEreSenders(): array;
 }

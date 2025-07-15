@@ -935,6 +935,7 @@
   "maileva_registered_mail": "Recommandé",
   "maileva_registered_mail_ar": "Recommandé AR",
   "maileva_ereSendingPrice": "Frais envoi ERE",
+  "maileva_ereSendingPrice": "Frais envoi ERE",
   "mailing": "Publiposter",
   "mailingActionInformations": "Les courriers suivants contiennent des pièces jointes pour publipostage, celui-ci s'effectuera dès la validation de cette action :",
   "mailingMsg": "Publipostage activé<br><br>Dans ce mode, une pièce jointe sera générée pour chaque contact associé au courrier. <br><br>Pour les créer immédiatement, cliquer sur <b>\"Publiposter\"</b> ({{nbContacts}} pièces jointes seront créées)<br><br>Cliquer sur <b>\"Valider\"</b> si vous souhaitez qu'elles ne soient créées qu'au moment de la transmission au premier signataire du circuit de visa.",
@@ -2965,6 +2966,7 @@
   "mailevaApiCouldNotAddRecipientProblem": "Impossible d'ajouter un destinataire Maileva",
   "mailevaApiCouldNotSetOptionsProblem": "Impossible d'ajouter une ou plusieurs options à un envoi Maileva",
   "mailevaApiUnableToSubmitSending": "Impossible de soumettre l'envoi Maileva",
+  "mailevaApiCouldNotRetrieveSenders": "Impossible de récupérer la liste des expéditeurs Maileva",
   "microsoftOAuth": "Microsoft (OAuth)",
   "editWithAnnotations": "Vous allez perdre vos annotations, voulez-vous vraiment continuer ?",
   "cancelAction": "Action annulée par l’utilisateur",
@@ -3001,5 +3003,6 @@
   "invalidHexColorString": "Chaîne de couleur HEX non valide",
   "inconsistentPluginMsg": "Nous avons détecté que certains plugins installés sont incompatibles avec Maarch Courrier",
   "inconsistentPluginsWarning": "Cela peut affecter le bon fonctionnement des applications. <br><br><i>Veuillez contacter votre administrateur technique afin de mettre à jour votre application.</i>",
-  "ignoreWarning": "Ne plus afficher ce message"
+  "ignoreWarning": "Ne plus afficher ce message",
+  "senderRequired": "Le compte Maileva doit disposer d’un expéditeur enregistré."
 }

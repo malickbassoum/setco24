@@ -1,7 +1,10 @@
-import { Component, OnInit, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { catchError, finalize, tap } from 'rxjs/operators';
@@ -26,6 +29,7 @@ export class SendShippingActionComponent implements OnInit {
         options: {
             shapingOptions: [],
             sendMode: '',
+            senderLabel: ''
         },
         fee: {
             totalShippingFee: 0
@@ -43,59 +47,59 @@ export class SendShippingActionComponent implements OnInit {
     /**
      * Ex :
      * {
-        100{
-            1: [
-                {
-                    res_id: 100,
-                    chrono: 'MAARCH/2025A/24',
-                    title: 'PV',
-                    type: 'mail',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                },
-                {
-                    res_id: 200,
-                    res_id_master: 100,
-                    chrono: 'MAARCH/2025A/25',
-                    title: 'Document 1',
-                    type: 'attachment',
-                    docserver_id: 'FASTHD_DOC1',
-                    integrations: { inShipping: false }
-                }
-            ],
-            2: [
-                {
-                    res_id: 201,
-                    res_id_master: 101,
-                    chrono: 'MAARCH/2025A/27',
-                    title: 'Document 2',
-                    type: 'attachment',
-                    docserver_id: 'FASTHD_ATTACH3',
-                    integrations: { inShipping: true }
-                },
-                {
-                    res_id: 202,
-                    res_id_master: 101,
-                    chrono: 'MAARCH/2025A/29',
-                    title: 'Document 3',
-                    type: 'attachment',
-                    docserver_id: 'FASTHD_ATTACH3',
-                    integrations: { inShipping: true }
-                },
-            ],
-            3: [
-                {
-                    res_id: 102,
-                    chrono: 'MAARCH/2025A/30',
-                    title: 'Courrier de test',
-                    type: 'mail',
-                    docserver_id: 'FASTHD_MAN',
-                    integrations: { inShipping: true }
-                }
-            ]
-        }
-    };
-    */
+     100{
+     1: [
+     {
+     res_id: 100,
+     chrono: 'MAARCH/2025A/24',
+     title: 'PV',
+     type: 'mail',
+     docserver_id: 'FASTHD_MAN',
+     integrations: { inShipping: true }
+     },
+     {
+     res_id: 200,
+     res_id_master: 100,
+     chrono: 'MAARCH/2025A/25',
+     title: 'Document 1',
+     type: 'attachment',
+     docserver_id: 'FASTHD_DOC1',
+     integrations: { inShipping: false }
+     }
+     ],
+     2: [
+     {
+     res_id: 201,
+     res_id_master: 101,
+     chrono: 'MAARCH/2025A/27',
+     title: 'Document 2',
+     type: 'attachment',
+     docserver_id: 'FASTHD_ATTACH3',
+     integrations: { inShipping: true }
+     },
+     {
+     res_id: 202,
+     res_id_master: 101,
+     chrono: 'MAARCH/2025A/29',
+     title: 'Document 3',
+     type: 'attachment',
+     docserver_id: 'FASTHD_ATTACH3',
+     integrations: { inShipping: true }
+     },
+     ],
+     3: [
+     {
+     res_id: 102,
+     chrono: 'MAARCH/2025A/30',
+     title: 'Courrier de test',
+     type: 'mail',
+     docserver_id: 'FASTHD_MAN',
+     integrations: { inShipping: true }
+     }
+     ]
+     }
+     };
+     */
 
     attachList: AttachListInterface = {};
 
@@ -127,7 +131,8 @@ export class SendShippingActionComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
@@ -190,7 +195,9 @@ export class SendShippingActionComponent implements OnInit {
                     realResSelected.push(
                         ...this.attachList[resIdMaster][contactId]
                             .filter((attachment: AttachListProperties) => {
-                                const integrations = this.functions.safeParseJson(attachment.integrations) as { inShipping: boolean };
+                                const integrations = this.functions.safeParseJson(attachment.integrations) as {
+                                    inShipping: boolean
+                                };
                                 return attachment.type === 'mail' && integrations?.inShipping;
                             })
                             .map((item: AttachListProperties) => item.res_id)
@@ -201,7 +208,7 @@ export class SendShippingActionComponent implements OnInit {
                     realResSelected.push(
                         ...this.attachList[resIdMaster][contactId]
                             .filter((attachment: AttachListProperties) =>
-                            // Only include proper attachment types with a valid res_id_master
+                                // Only include proper attachment types with a valid res_id_master
                                 attachment.type === 'attachment' && attachment.res_id_master)
                             .map((item: AttachListProperties) => item.res_id_master)
                     );
@@ -230,7 +237,10 @@ export class SendShippingActionComponent implements OnInit {
     }
 
     toggleIntegration(integrationId: string): void {
-        this.http.put('../rest/resourcesList/integrations', { resources: this.data.resIds, integrations: { [integrationId]: !this.data.resource.integrations[integrationId] } }).pipe(
+        this.http.put('../rest/resourcesList/integrations', {
+            resources: this.data.resIds,
+            integrations: { [integrationId]: !this.data.resource.integrations[integrationId] }
+        }).pipe(
             tap(async () => {
                 this.data.resource.integrations[integrationId] = !this.data.resource.integrations[integrationId];
                 this.currentShipping = null;
@@ -272,7 +282,9 @@ export class SendShippingActionComponent implements OnInit {
                     // Filter documents with inShipping=true for the recipients
                     const inShippingDocs = this.attachList[resIdMaster][contactId].filter(
                         (attachment: AttachListProperties) => {
-                            const integrations = this.functions.safeParseJson(attachment.integrations) as { inShipping: boolean };
+                            const integrations = this.functions.safeParseJson(attachment.integrations) as {
+                                inShipping: boolean
+                            };
                             return integrations?.inShipping === true;
                         }
                     )
