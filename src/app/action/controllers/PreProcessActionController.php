@@ -48,7 +48,6 @@ use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
@@ -57,7 +56,6 @@ use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetri
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
-use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsRepository;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
