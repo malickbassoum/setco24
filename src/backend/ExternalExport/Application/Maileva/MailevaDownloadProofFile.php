@@ -21,39 +21,35 @@ class MailevaDownloadProofFile
     /**
      * @param string $sendingId
      * @param string $recipientId
-     * @return array
+     * @return string
      * @throws MailevaConfigNotFoundProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaShippingNotFoundProblem
      * @throws ParameterStringCanNotBeEmptyProblem
      */
-    public function downloadDepositProof(string $sendingId, string $recipientId): array
+    public function downloadDepositProof(string $sendingId, string $recipientId): string
     {
         $this->checkPrerequisites($sendingId, $recipientId);
 
         $curlResponse = $this->mailevaApiService->downloadDepositProof($sendingId, $recipientId);
-        return [
-            'encodedContent' => base64_encode($curlResponse['response'])
-        ];
+        return base64_encode($curlResponse['response']);
     }
 
     /**
      * @param string $sendingId
      * @param string $recipientId
-     * @return array
+     * @return string
      * @throws MailevaConfigNotFoundProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaShippingNotFoundProblem
      * @throws ParameterStringCanNotBeEmptyProblem
      */
-    public function downloadProofOfReceipt(string $sendingId, string $recipientId): array
+    public function downloadProofOfReceipt(string $sendingId, string $recipientId): string
     {
         $this->checkPrerequisites($sendingId, $recipientId);
 
         $curlResponse = $this->mailevaApiService->downloadProofOfReceipt($sendingId, $recipientId);
-        return [
-            'encodedContent' => base64_encode($curlResponse['response'])
-        ];
+        return base64_encode($curlResponse['response']);
     }
 
     /**

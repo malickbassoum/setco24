@@ -112,7 +112,7 @@ class MailevaController
 
         $configurationRepository = new ConfigurationRepository();
 
-        $filename = 'depositProof_' . $args['recipientId'] . '.pdf';
+        $filename = 'depositProof_' . $args['sendingId'] . "_" . $args['recipientId'] . '.pdf';
         $document = (new MailevaDownloadProofFile(
             new MailevaConfiguration($configurationRepository),
             new MailevaApiService($logger),
@@ -125,13 +125,39 @@ class MailevaController
         ]);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaShippingNotFoundProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     */
     public function downloadProofOfReceipt(Request $request, Response $response, array $args): Response
     {
-        $fileContent = '';
-        $filename = '';
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $configurationRepository = new ConfigurationRepository();
+
+        $filename = 'proofOfReceipt_' . $args['sendingId'] . "_" . $args['recipientId'] . '.pdf';
+        $document = (new MailevaDownloadProofFile(
+            new MailevaConfiguration($configurationRepository),
+            new MailevaApiService($logger),
+            new ShippingRepository()
+        ))->downloadProofOfReceipt($args['sendingId'], $args['recipientId']);
 
         return $response->withJson([
-            'encodedDocument'   => base64_encode($fileContent),
+            'encodedDocument'   => $document,
             'filename'          => $filename
         ]);
     }
