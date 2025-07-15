@@ -1112,6 +1112,7 @@ history jsonb DEFAULT '[]',
 attachments jsonb DEFAULT '[]',
 sending_id character varying(64),
 action_id INTEGER,
+maileva_template_id INTEGER DEFAULT NULL,
 CONSTRAINT shippings_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
