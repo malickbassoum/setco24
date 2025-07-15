@@ -19,6 +19,7 @@ use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
@@ -29,7 +30,7 @@ use SrcCore\models\DatabaseModel;
 class ShippingRepository implements ShippingRepositoryInterface
 {
     public function __construct(
-        private readonly MailevaTemplateRepository $mailevaTemplateRepository
+        private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository
     ) {
     }
 

@@ -134,6 +134,7 @@ trait MailevaShippingTrait
         );
 
         $mailevaTemplateRepository = new MailevaTemplateRepository();
+
         $potentialWarnings = (new SendToMaileva(
             $environment,
             $logger,
