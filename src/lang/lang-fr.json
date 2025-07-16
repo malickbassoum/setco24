@@ -3011,7 +3011,7 @@
   "contactPostalAddressIsNotCompleteEnough": "L'adresse postale du contact n'est pas assez complet",
   "contactPostalAddressIsNotInFrance": "L'adresse postale du contact n'est pas en France",
   "theContactEmailAddressIsRequired": "L'adresses e-mail du contact est requis",
-  "theContactEmailAddressIsInvalid": "L'adresses e-mail du contact est invalide"
+  "theContactEmailAddressIsInvalid": "L'adresses e-mail du contact est invalide",
   "downloadDepositProof": "Télécharger le preuve de dépôt",
   "downloadProofOfReceipt": "Télécharger le justificatif de réception",
   "contactInformationAndDate": "Informations contacts et dates",
