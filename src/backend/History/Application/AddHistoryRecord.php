@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Add History Record
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\History\Application;
+
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\History\Domain\HistoryRecord;
+use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
+
+class AddHistoryRecord
+{
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly HistoryRepositoryInterface $historyRepository,
+        private readonly NotificationsEventsServieInterface $notificationsEventsService
+    ) {
+    }
+
+    public function add(
+        string $tableName,
+        string $recordId,
+        string $eventId,
+        string $eventType,
+        string $info,
+        ?string $moduleId = null,
+        ?string $logLevel = null
+    ): void {
+        $record = (new HistoryRecord())
+            ->setTableName($tableName)
+            ->setRecordId($recordId)
+            ->setEventId($eventId)
+            ->setEventType($eventType)
+            ->setModuleId($moduleId)
+            ->setInfo($info);
+
+        if ($logLevel === null) {
+            $logLevel = LogLevel::DEBUG;
+        } else {
+            $logLevel = match (strtolower($logLevel)) {
+                LogLevel::EMERGENCY => LogLevel::EMERGENCY,
+                LogLevel::ALERT     => LogLevel::ALERT,
+                LogLevel::CRITICAL  => LogLevel::CRITICAL,
+                LogLevel::ERROR     => LogLevel::ERROR,
+                LogLevel::WARNING   => LogLevel::WARNING,
+                LogLevel::NOTICE    => LogLevel::NOTICE,
+                LogLevel::INFO      => LogLevel::INFO,
+                default             => LogLevel::DEBUG
+            };
+        }
+
+        $this->logger->$logLevel($info, $record);
+
+        $this->historyRepository->save($record);
+        $this->notificationsEventsService->create($record);
+    }
+}
