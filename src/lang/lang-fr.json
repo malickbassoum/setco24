@@ -3015,5 +3015,6 @@
   "downloadDepositProof": "Télécharger le preuve de dépôt",
   "downloadProofOfReceipt": "Télécharger le justificatif de réception",
   "contactInformationAndDate": "Informations contacts et dates",
-  "proofsOfShipment": "Justificatifs d'envoi"
+  "proofsOfShipment": "Justificatifs d'envoi",
+  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva"
 }

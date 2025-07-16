@@ -684,3 +684,5 @@ const _IS_NOT_COMPLETE_ENOUGH = "n'est pas assez complet";
 const _THE_CONTACT_EMAIL = "L'adresse e-mail du contact";
 const _IS_REQUIRED = "is required";
 const _IS_INVALID = "est invalide";
+const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant dans l'enregistrement 
+d'envoi ERE Maileva";

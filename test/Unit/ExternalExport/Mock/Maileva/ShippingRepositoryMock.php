@@ -25,12 +25,22 @@ use MaarchCourrier\User\Domain\User;
 class ShippingRepositoryMock implements ShippingRepositoryInterface
 {
     public bool $shippingDoesExist = true;
+    public bool $isEreShipping = false;
+    public array $recipients = [
+        ['1', 'Company A', 'Contact 1'],
+        ['2', 'Company B', 'Contact 2']
+    ];
+
     public function create(Shipping $shipping): void
     {
     }
 
     public function getMailevaShippingInfoByResId(int $resId): array
     {
+        if (!$this->shippingDoesExist) {
+            return [];
+        }
+
         $shipping = $this->buildNewShipping();
 
         return [$shipping];
@@ -61,9 +71,11 @@ class ShippingRepositoryMock implements ShippingRepositoryInterface
         $entity->setEntityLabel('Entity 1');
 
         $mailevaTemplate = new MailevaTemplate();
+
+        $sendMode = ($this->isEreShipping) ? 'ere' : 'economic';
         $mailevaTemplate
             ->setId(1)
-            ->setOptions(['option1' => 'value1'])
+            ->setOptions(['option1' => 'value1', 'sendMode' => $sendMode])
             ->setLabel('Template 1');
 
         $shipping = new Shipping();
@@ -71,13 +83,11 @@ class ShippingRepositoryMock implements ShippingRepositoryInterface
         $shipping->setSendingId('MOCK_SENDING_ID_123');
         $shipping->setUser($user);
         $shipping->setResource($resource);
-        $shipping->setOptions(['option1' => 'value1']);
+        $shipping->setOptions(['option1' => 'value1', 'sendMode' => $sendMode]);
         $shipping->setFee(10.5);
         $shipping->setRecipientEntity($entity);
-        $shipping->setRecipients([
-            ['1', 'Company A', 'Contact 1'],
-            ['2', 'Company B', 'Contact 2']
-        ]);
+        $shipping->setRecipients($this->recipients);
+
         $shipping->setAccountId('ACCOUNT_123');
         $shipping->setCreationDate(new DateTimeImmutable('2023-05-20 10:00:00'));
         $shipping->setHistory([]);

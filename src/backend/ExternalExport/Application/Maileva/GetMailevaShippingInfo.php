@@ -20,8 +20,7 @@ use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProble
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeInteger;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
-use Resource\controllers\ResController;
-use Respect\Validation\Validator;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaMustHaveRecipientIdForEreShippingProblem;
 
 class GetMailevaShippingInfo
 {
@@ -46,14 +45,6 @@ class GetMailevaShippingInfo
      */
     public function execute(int $resId, int $userId): array
     {
-        if (!Validator::intVal()->validate($resId)) {
-            throw new ParameterMustBeInteger('Resource ID');
-        }
-
-        if (!ResController::hasRightByResId(['resId' => [$resId], 'userId' => $userId])) {
-            throw new MainResourceOutOfPerimeterProblem();
-        }
-
         $shippings = $this->shippingRepository->getMailevaShippingInfoByResId($resId);
 
         $result = [];
@@ -67,14 +58,22 @@ class GetMailevaShippingInfo
 
             $recipients = [];
             foreach ($shipping->getRecipients() as $recipient) {
-                $recipientInfos = $recipient['contactInfo'];
+                $recipientInfos = [];
+                if (!empty($recipient['contactInfo'])) {
+                    $recipientInfos = $recipient['contactInfo'];
+                }
+
+                if (empty($recipient['recipientId']) && $shipping->getOptions()['sendMode'] === 'ere') {
+                    throw new MailevaMustHaveRecipientIdForEreShippingProblem($shipping->getId());
+                }
+
                 $recipients[] = [
                     'company'      => $recipientInfos['company'] ?? $recipient[1] ?? '',
                     'contactLabel' => implode(' ', array_filter([
                         $recipientInfos['firstname'] ?? '',
                         $recipientInfos['lastname'] ?? ''
                     ])) ?: ($recipient[2] ?? ''),
-                    'recipientId'  => $recipient['recipientId'],
+                    'recipientId'  => $recipient['recipientId'] ?? null,
                 ];
             }
 
