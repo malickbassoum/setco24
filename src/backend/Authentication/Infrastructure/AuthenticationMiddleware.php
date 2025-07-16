@@ -353,6 +353,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
      */
     private static function getKeycloakIdentity(): ?string
     {
+        session_start();
         return $_SESSION['keycloak_identity'] ?? null;
     }
 

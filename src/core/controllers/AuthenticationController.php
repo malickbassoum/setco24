@@ -436,6 +436,7 @@ class AuthenticationController
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
             }
         } elseif ($loggingMethod['id'] == 'keycloak') {
+            session_start();
             $queryParams = $request->getQueryParams();
             $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code']]);
             if (!empty($authenticated['errors'])) {
@@ -446,6 +447,7 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+            $_SESSION['keycloak_identity'] = $ssoIdentity;
         } elseif ($loggingMethod['id'] == 'sso') {
             $authenticated = AuthenticationController::ssoConnection();
             if (!empty($authenticated['errors'])) {
