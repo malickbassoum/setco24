@@ -20,6 +20,8 @@ use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateDocumentProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotCreateSendingProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotDownloadDepositProofProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotDownloadProofOfReceiptProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotRetrieveSendersProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotSetOptionsProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiUnableToDeleteSendingProblem;
@@ -30,6 +32,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
 {
     public bool $isConfigSet = false;
     public bool $isUsingApiV4 = false;
+    public bool $isUsingApiEre = false;
     public bool $couldFetchAuthToken = true;
     public bool $couldCreatSending = true;
     public bool $couldSetDocument = true;
@@ -38,12 +41,17 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
     public bool $couldSend = true;
     public bool $couldDeleteSending = true;
     public bool $couldRetrieveSenders = true;
+    public bool $couldDownloadDepositProof = true;
+    public bool $couldDownloadProofOfReceipt = true;
 
     public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
     {
         $this->isConfigSet = true;
         if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'digital_registered_mail')) {
             $this->isUsingApiV4 = true;
+        }
+        if (str_contains(($template->getOptions()['sendMode'] ?? ''), 'ere')) {
+            $this->isUsingApiEre = true;
         }
     }
 
@@ -175,13 +183,43 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
         ];
     }
 
+    /**
+     * @param string $sendingId
+     * @param string $recipientId
+     * @return array
+     * @throws MailevaApiCouldNotDownloadDepositProofProblem
+     */
     public function downloadDepositProof(string $sendingId, string $recipientId): array
     {
-        return [];
+        if (!$this->couldDownloadDepositProof) {
+            throw new MailevaApiCouldNotDownloadDepositProofProblem(
+                'Impossible de télécharger la preuve de dépôt',
+                500
+            );
+        }
+
+        return [
+            'response' => 'Contenu de la preuve de dépôt'
+        ];
     }
 
+    /**
+     * @param string $sendingId
+     * @param string $recipientId
+     * @return string[]
+     * @throws MailevaApiCouldNotDownloadProofOfReceiptProblem
+     */
     public function downloadProofOfReceipt(string $sendingId, string $recipientId): array
     {
-        return [];
+        if (!$this->couldDownloadProofOfReceipt) {
+            throw new MailevaApiCouldNotDownloadProofOfReceiptProblem(
+                'Impossible de télécharger la preuve de réception',
+                500
+            );
+        }
+
+        return [
+            'response' => 'Contenu de la preuve de réception'
+        ];
     }
 }
