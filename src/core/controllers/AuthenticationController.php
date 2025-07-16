@@ -436,7 +436,6 @@ class AuthenticationController
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
             }
         } elseif ($loggingMethod['id'] == 'keycloak') {
-            session_start();
             $queryParams = $request->getQueryParams();
             $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code']]);
             if (!empty($authenticated['errors'])) {
@@ -447,6 +446,7 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+            session_start();
             $_SESSION['keycloak_identity'] = $ssoIdentity;
         } elseif ($loggingMethod['id'] == 'sso') {
             $authenticated = AuthenticationController::ssoConnection();
@@ -468,6 +468,8 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+            session_start();
+            $_SESSION['azure_saml_identity'] = $ssoIdentity;
         } elseif ($proConnectAuthentication) {
             $authorizationCode = $body['code'];
             $nonce = $body['nonce'];
@@ -952,6 +954,7 @@ class AuthenticationController
 
         $url = $provider->getLogoutUrl(['client_id' => $keycloakConfig['clientId'], 'refresh_token' => $accessToken]);
 
+        session_destroy();
         return ['logoutUrl' => $url];
     }
 
@@ -995,6 +998,7 @@ class AuthenticationController
         $as = new Simple('default-sp');
         $url = $as->getLogoutURL();
 
+        session_destroy();
         return ['logoutUrl' => $url];
     }
 

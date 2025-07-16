@@ -362,6 +362,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
      */
     private static function getAzureSamlIdentity(): ?string
     {
+        session_start();
         return $_SESSION['azure_saml_identity'] ?? null;
     }
 }
