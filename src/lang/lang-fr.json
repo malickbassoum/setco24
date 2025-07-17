@@ -3031,5 +3031,9 @@
   "signingMode": "Mode de signature",
   "strictCertificateControl": "Contrôle strict au certificat",
   "allowOrganization": "Autoriser les destinataires à signer pour une organisation",
-  "keystoreTypes": "Types de keystore"
+  "keystoreTypes": "Types de keystore",
+  "senderRequired": "Le compte Maileva doit disposer d’un expéditeur enregistré.",
+  "missingGoodflagConfig": "Configuration Goodflag non trouvée",
+  "goodflagApiCouldNotRetrieveSignatureProfiles": "Impossible de récupérer les profils de signature Goodflag",
+  "goodflagApiCouldNotRetrieveConsentPages": "Impossible de récupérer les pages de consentement Goodflag"
 }

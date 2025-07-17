@@ -665,3 +665,6 @@ const _THE_CONTACT_EMAIL = "The contact's email address";
 const _IS_REQUIRED = "is required";
 const _IS_INVALID = "is invalid";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "recipientId is missing in record of Maileva ERE shipping";
+const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages from Goodflag API";

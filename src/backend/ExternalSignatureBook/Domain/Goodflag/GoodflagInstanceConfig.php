@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Goodflag Instance Configuration class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag;
+
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
+
+class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface
+{
+    private string $id;
+    private string $label;
+    private string $description;
+    private string $signatureProfileId;
+    private string $consentPageId;
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function setId(string $id): GoodflagInstanceConfigInterface
+    {
+        $this->id = $id;
+        return $this;
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label;
+    }
+
+    public function setLabel(string $label): GoodflagInstanceConfigInterface
+    {
+        $this->label = $label;
+        return $this;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(string $description): GoodflagInstanceConfigInterface
+    {
+        $this->description = $description;
+        return $this;
+    }
+
+    public function getSignatureProfileId(): string
+    {
+        return $this->signatureProfileId;
+    }
+
+    public function setSignatureProfileId(string $signatureProfileId): GoodflagInstanceConfigInterface
+    {
+        $this->signatureProfileId = $signatureProfileId;
+        return $this;
+    }
+
+    public function getConsentPageId(): string
+    {
+        return $this->consentPageId;
+    }
+
+    public function setConsentPageId(string $consentPageId): GoodflagInstanceConfigInterface
+    {
+        $this->consentPageId = $consentPageId;
+        return $this;
+    }
+}
