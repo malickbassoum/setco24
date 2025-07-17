@@ -29,6 +29,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
     public bool $userUpdated = false;
+    public array $updatedValues = [];
     public bool $signatorySubstituteAdded = false;
     public bool $signatorySubstituteRemoved = false;
     public string $signatorySubstitutes = '[]';
@@ -42,6 +43,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $multiUsersWithSameEmail = false;
     public ?UserInterface $user;
     public UserMode $userMode = UserMode::STANDARD;
+    public bool $isMaarchCourrierMobileEnabled = false;
 
     public function getByLogin(string $login): ?UserInterface
     {
@@ -80,15 +82,24 @@ class UserRepositoryMock implements UserRepositoryInterface
             'lastName'              => 'last',
             'mail'                  => 'test@test.com',
             'phone'                 => '0712345678',
-            'external_id'           => '[]',
+            'external_id'           => [],
             'signature_substitutes' => $this->signatorySubstitutes,
             'mode'                  => $this->userMode->value
         ];
 
 
         if ($this->doesInternalParapheurExist) {
-            $this->userArray['external_id'] = '{"internalParapheur": 1}';
+            $this->userArray['external_id']['internalParapheur'] = 1;
         }
+
+        if ($this->isMaarchCourrierMobileEnabled) {
+            $this->userArray['external_id'] = [
+                'tokenMCM'              => ['token1', 'token2'],
+                'preferenceNotifMCM'    => ['bannette1', 'bannette2']
+            ];
+        }
+
+        $this->userArray['external_id'] = json_encode($this->userArray['external_id']);
 
         return User::createFromArray($this->userArray);
     }
@@ -121,6 +132,7 @@ class UserRepositoryMock implements UserRepositoryInterface
      */
     public function updateUser(UserInterface $user, array $values): void
     {
+        $this->updatedValues = $values;
         $this->userUpdated = true;
     }
 

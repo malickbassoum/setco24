@@ -14,7 +14,7 @@
 
 namespace MaarchCourrier\History\Application;
 
-use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationsEventsServiceInterface;
 use MaarchCourrier\History\Domain\HistoryRecord;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 use Psr\Log\LoggerInterface;
@@ -25,7 +25,7 @@ class AddHistoryRecord
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly HistoryRepositoryInterface $historyRepository,
-        private readonly NotificationsEventsServieInterface $notificationsEventsService
+        private readonly NotificationsEventsServiceInterface $notificationsEventsService
     ) {
     }
 
@@ -39,6 +39,7 @@ class AddHistoryRecord
         ?string $logLevel = null
     ): void {
         $record = (new HistoryRecord())
+            ->setId(-1)
             ->setTableName($tableName)
             ->setRecordId($recordId)
             ->setEventId($eventId)
@@ -61,9 +62,9 @@ class AddHistoryRecord
             };
         }
 
-        $this->logger->$logLevel($info, $record);
+        $this->logger->$logLevel($info, $record->jsonSerialize());
 
         $this->historyRepository->save($record);
-        $this->notificationsEventsService->create($record);
+        $this->notificationsEventsService->fillEventStack($record->jsonSerialize());
     }
 }

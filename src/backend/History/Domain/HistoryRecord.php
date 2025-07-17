@@ -14,7 +14,7 @@
 
 namespace MaarchCourrier\History\Domain;
 
-use DateTimeInterface;
+use DateTimeImmutable;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
@@ -27,9 +27,14 @@ class HistoryRecord implements JsonSerializable
     private string $moduleId = 'admin';
     private ?string $recordId = null;
     private ?UserInterface $user = null;
-    private DateTimeInterface $eventDate;
+    private DateTimeImmutable $eventDate;
     private ?string $info = null;
     private ?string $remoteIp = null;
+
+    public function __construct()
+    {
+        $this->eventDate = new DateTimeImmutable();
+    }
 
     public function getId(): int
     {
@@ -86,12 +91,12 @@ class HistoryRecord implements JsonSerializable
         return $this;
     }
 
-    public function getEventDate(): DateTimeInterface
+    public function getEventDate(): DateTimeImmutable
     {
         return $this->eventDate;
     }
 
-    public function setEventDate(DateTimeInterface $eventDate): self
+    public function setEventDate(DateTimeImmutable $eventDate): self
     {
         $this->eventDate = $eventDate;
         return $this;
@@ -113,9 +118,9 @@ class HistoryRecord implements JsonSerializable
         return $this->moduleId;
     }
 
-    public function setModuleId(string $moduleId): self
+    public function setModuleId(?string $moduleId): self
     {
-        $this->moduleId = $moduleId;
+        $this->moduleId = ($moduleId === null ? 'admin' : $moduleId);
         return $this;
     }
 
@@ -154,12 +159,12 @@ class HistoryRecord implements JsonSerializable
             'recordId'    => $this->getRecordId(),
             'eventType'   => $this->getEventType(),
             'moduleId'    => $this->getModuleId(),
-            'userId'      => $this->getUser()->getId(),
+            'userId'      => $this->getUser()?->getId(),
             'eventDate'   => $this->getEventDate(),
             'info'        => $this->getInfo()
         ];
 
-        if ($isConfidential) {
+        if (!$isConfidential) {
             $return['remoteIp'] = $this->getRemoteIp();
         }
 

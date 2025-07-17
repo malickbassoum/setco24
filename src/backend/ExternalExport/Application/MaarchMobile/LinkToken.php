@@ -8,30 +8,39 @@
  */
 
 /**
- * @brief Link Token Maarch Mobile Controller
+ * @brief Link Token
  * @author dev@maarch.org
  */
 
 namespace MaarchCourrier\ExternalExport\Application\MaarchMobile;
 
-use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use Psr\Log\LoggerInterface;
 
-class LinkTokenMaarchCourrierMobile
+class LinkToken
 {
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly AddHistoryRecord $addHistoryRecord,
         private readonly UserRepositoryInterface $userRepository
     ) {
-
     }
 
+    /**
+     * @param int $userId
+     * @param array $tokens
+     * @param array $preferenceNotifMCM
+     * @return void
+     * @throws UserDoesNotExistProblem
+     */
     public function execute(int $userId, array $tokens, array $preferenceNotifMCM): void
     {
         $user = $this->userRepository->getUserById($userId);
+        if ($user === null) {
+            throw new UserDoesNotExistProblem($userId);
+        }
 
         $externalId = $user->getExternalId();
 
@@ -48,20 +57,21 @@ class LinkTokenMaarchCourrierMobile
         }
 
         if (!empty($externalId)) {
-            $this->logger->debug(
-                'Update user with external', ['userId' => $user->getId(), 'externalId' => $externalId]
-            );
             $this->userRepository->updateUser($user, ['external_id' => json_encode($externalId)]);
+            $this->logger->debug(
+                'Update user with external',
+                ['userId' => $user->getId(), 'externalId' => $externalId]
+            );
         }
 
-        $this->addHistoryRecord->add();
+        $info = "User linked to Maarch Courrier Mobile with tokens and preferences";
 
-        HistoryController::add([
-            'tableName' => 'users',
-            'recordId'  => $user->getId(),
-            'eventType' => 'ADD',
-            'eventId'   => 'userUpdate',
-            'info'      => "User linked to Maarch Courrier Mobile with tokens and preferences"
-        ]);
+        $this->addHistoryRecord->add(
+            tableName: 'users',
+            recordId: $user->getId(),
+            eventId: 'userUpdate',
+            eventType: 'ADD',
+            info: $info
+        );
     }
 }
