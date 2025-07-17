@@ -3016,5 +3016,20 @@
   "downloadProofOfReceipt": "Télécharger le justificatif de réception",
   "contactInformationAndDate": "Informations contacts et dates",
   "proofsOfShipment": "Justificatifs d'envoi",
-  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva"
+  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva",
+  "adminGoodflag": "GoodFlag",
+  "goodflagUrl": "Adresse de l'API GoodFlag",
+  "goodflagCreation": "Création du modèle de circuit GoodFlag",
+  "goodflagModification": "Modification du modèle de circuit GoodFlag",
+  "consentPage": "Page de consentement",
+  "signatureProfile": "Profil de signature",
+  "generalSection": "Général",
+  "consent": "Consentement",
+  "updateDate": "Date de la dernière modification",
+  "stepType": "Type d'étape",
+  "authenticateUser": "Limités aux utilisateurs authentifiés",
+  "signingMode": "Mode de signature",
+  "strictCertificateControl": "Contrôle strict au certificat",
+  "allowOrganization": "Autoriser les destinataires à signer pour une organisation",
+  "keystoreTypes": "Types de keystore"
 }

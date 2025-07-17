@@ -349,6 +349,15 @@ export class PrivilegeService {
             'unit': 'supervision',
             'style': 'fa fa-folder',
             'hasParams': false
+        },
+        {
+            'id': 'admin_goodflag',
+            'label': 'lang.adminGoodflag',
+            'comment': 'lang.GoodflagDesc',
+            'route': '/administration/goodflag',
+            'unit': 'supervision',
+            'style': 'goodflag',
+            'hasParams': false
         }
     ];
 
@@ -681,7 +690,8 @@ export class PrivilegeService {
         public functions: FunctionsService,
         private pluginManagerService: PluginManagerService,
         public http: HttpClient
-    ) { }
+    ) {
+    }
 
     getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard', groups: any[]): Promise<any[]> {
 
@@ -724,7 +734,7 @@ export class PrivilegeService {
 
 
     getPrivilegesByUnit(unit: string): Array<Privilege> {
-        return this.getActivePrivileges().filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1).filter(elem => elem.unit === unit);
+        return this.getActivePrivileges().filter((privilege) => this.getExcludePrivilege(false, 'standard').indexOf(privilege.id) === -1).filter(elem => elem.unit === unit);
     }
 
     getMenus(ids: string[] = null): Array<Menu> {
@@ -826,7 +836,7 @@ export class PrivilegeService {
                 'groups': indexingGroups
             };
             this.shortcuts.push(indexingShortcut);
-        }        
+        }
     }
 
     getAdministrations(ids: string[] = null): Array<Administration> {
@@ -860,7 +870,7 @@ export class PrivilegeService {
         } else {
             privileges = this.headerService.user.privileges;
         }
-        return privileges.filter((privilegeId) => this.getExcludePrivilege(true,'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
+        return privileges.filter((privilegeId) => this.getExcludePrivilege(true, 'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
     private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string, initAllPrivileges: boolean = false) {
@@ -880,7 +890,7 @@ export class PrivilegeService {
 
     private async getxEcludePrivilegePlugin(priv: any[], groups: any[]): Promise<any[]> {
         return new Promise(resolve => {
-            (async () => { 
+            (async () => {
                 const idGroups = groups.map(group => group.id);
 
                 const requestsPrivileges = idGroups.map(id =>
@@ -893,7 +903,7 @@ export class PrivilegeService {
                 if (idGroups.length > 0) {
                     const results: any[] = await lastValueFrom(forkJoin(requestsPrivileges));
                     const privilegesGroups = [...new Set(results.reduce((acc, val) => acc.concat(val), []))];
-    
+
                     if (!privilegesGroups.includes('ragtime_plugin')) {
                         priv = priv.filter(item => item !== 'ragtime_plugin');
                     }
@@ -904,9 +914,9 @@ export class PrivilegeService {
                 resolve(priv);
             })();
         });
-    }    
+    }
 
     private getActivePrivileges(): Privilege[] {
-        return this.privileges.filter((privilege) => this.getExcludePrivilege(false,'standard').indexOf(privilege.id) === -1);
+        return this.privileges.filter((privilege) => this.getExcludePrivilege(false, 'standard').indexOf(privilege.id) === -1);
     }
 }

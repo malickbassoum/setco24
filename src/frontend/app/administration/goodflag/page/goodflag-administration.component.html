@@ -1,0 +1,101 @@
+<mat-sidenav-container autosize class="maarch-container">
+    <mat-sidenav-content>
+        <div class="bg-head">
+            <div class="bg-head-title" [class.customContainerRight]="appService.getViewMode()">
+                <div class="bg-head-title-label">
+                    <app-header-left></app-header-left>
+                </div>
+                <div class="bg-head-title-tool">
+                    <app-header-right></app-header-right>
+                </div>
+            </div>
+            <div class="bg-head-content" [class.fullContainer]="appService.getViewMode()">
+            </div>
+        </div>
+        <div class="container" [class.fullContainer]="appService.getViewMode()">
+            <div class="container-content">
+                <div *ngIf="loading" style="display:flex;height:100%;">
+                    <mat-spinner style="margin:auto;"></mat-spinner>
+                </div>
+                <mat-card *ngIf="!loading" class="card-app-content">
+                    <form (ngSubmit)="onSubmit()" #alfrescoForm="ngForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <mat-form-field>
+                                    <input matInput
+                                           required
+                                           name="label"
+                                           id="label"
+                                           type="text"
+                                           [title]="'lang.label' | translate"
+                                           [(ngModel)]="goodflagTemplate.label"
+                                           placeholder="{{'lang.label' | translate}}">
+                                </mat-form-field>
+                            </div>
+                            <div class="col-md-6">
+                                <mat-form-field>
+                                    <input matInput
+                                           required
+                                           name="description"
+                                           id="description"
+                                           type="text"
+                                           [title]="'lang.description' | translate"
+                                           [(ngModel)]="goodflagTemplate.description"
+                                           [placeholder]="'lang.description' | translate">
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="flex-direction: row; flex-wrap: wrap;">
+                            <div class="formType ratio-2 col-sm-12">
+                                <div class="formType-title">
+                                    {{ 'lang.consentPage' | translate }}
+                                </div>
+                                <div style="width: 100%;text-align: center;">
+                                    <mat-form-field>
+                                        <mat-label>{{ 'lang.consentPage' | translate }}</mat-label>
+                                        <mat-select
+                                                required
+                                                name="currentShipping"
+                                                [(ngModel)]="currentConsentPage">
+                                            <mat-option *ngFor="let page of consentPages" [value]="page.id">
+                                                {{ page.label }}
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                    <app-consent-page></app-consent-page>
+                                </div>
+                            </div>
+                            <div class="formType ratio-1 col-sm-12">
+                                <div class="formType-title">
+                                    {{ 'lang.signatureProfile' | translate }}
+                                </div>
+                                <div style="width: 100%;text-align: center;">
+                                    <mat-form-field>
+                                        <mat-label>{{ 'lang.signatureProfile' | translate }}</mat-label>
+                                        <mat-select
+                                                required
+                                                name="currentSignatureProfile"
+                                                [(ngModel)]="currentSignatureProfile">
+                                            <mat-option *ngFor="let profile of signatureProfiles" [value]="profile.id">
+                                                {{ profile.label }}
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 text-center" style="padding:10px;">
+                            <button mat-raised-button type="submit" color="primary"
+                                    [disabled]="!alfrescoForm.valid">{{ 'lang.save' | translate }}
+                            </button>
+                            <button mat-raised-button type="button">
+                                {{ 'lang.cancel' | translate }}
+                            </button>
+                        </div>
+                    </form>
+                </mat-card>
+            </div>
+        </div>
+    </mat-sidenav-content>
+</mat-sidenav-container>

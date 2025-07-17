@@ -373,4 +373,9 @@ export class FunctionsService {
             [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
             : null;
     }
+
+    booleanToYesNo(value: boolean | null): string {
+        if (this.empty(value)) return '';
+        return value ? this.translate.instant('lang.yes') : this.translate.instant('lang.no');
+    }
 }
