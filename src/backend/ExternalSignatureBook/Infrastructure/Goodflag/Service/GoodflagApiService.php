@@ -32,7 +32,6 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      */
     public function __construct(private readonly LoggerInterface $logger)
     {
-
     }
 
     /**
