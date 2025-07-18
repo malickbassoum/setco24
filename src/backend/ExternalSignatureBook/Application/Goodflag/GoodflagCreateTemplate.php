@@ -116,8 +116,7 @@ class GoodflagCreateTemplate
         string $label,
         string $consentPageId,
         string $signatureProfileId
-    ): string
-    {
+    ): string {
         // Normaliser le label (garder seulement les premiers mots)
         $normalizedLabel = strtolower(preg_replace('/[^a-zA-Z0-9]/', '_', $label));
         $shortLabel = substr($normalizedLabel, 0, 20); // Limiter la longueur

@@ -3038,6 +3038,7 @@
   "goodflagApiCouldNotRetrieveConsentPages": "Impossible de récupérer les pages de consentement Goodflag",
   "goodflagConsentPageIdNotFound": "L'identifiant de page de consentement n'existe pas sur Goodflag",
   "goodflagSignatureProfileIdNotFound": "L'identifiant du profil de signature n'existe pas sur Goodflag",
+  "goodflagTemplateIdNotFound": "Template ID Goodflag non trouvé",
   "documentType": "Type de document",
   "signatureType": "Type de signature",
   "forceScrollDocument": "Forcer à parcourir le document",

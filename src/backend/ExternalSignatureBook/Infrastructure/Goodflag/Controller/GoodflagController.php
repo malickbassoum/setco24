@@ -25,6 +25,8 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateConf
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsentPageInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagCreateOrUpdateTemplateFactory;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
@@ -93,48 +95,46 @@ class GoodflagController
     {
         $body = $request->getParsedBody();
         if (!empty($body)) {
-            $configurationRepository = new ConfigurationRepository();
-            $logConfig = LogsController::getLogConfig();
-            $logTypeInfo = LogsController::getLogType('logTechnique');
-
-            $logger = LogsController::initMonologLogger(
-                $logConfig,
-                $logTypeInfo,
-                false,
-                CoreConfigModel::getCustomId()
-            );
-
-            $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($configurationRepository);
-            $goodflagApiService = new GoodflagApiService($logger);
-
-            $getSignaturesProfiles = new GoodflagGetSignatureProfiles(
-                $goodflagRetrieveConfiguration,
-                $goodflagApiService
-            );
-
-            $getConsentPages = new GoodflagGetConsentPages(
-                $goodflagRetrieveConfiguration,
-                $goodflagApiService
-            );
-
-            (new GoodflagCreateTemplate(
-                $configurationRepository,
-                $getSignaturesProfiles,
-                $getConsentPages
-            ))->execute($body);
+            $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('create');
+            $goodflagCreateTemplate->execute($body);
         }
         return $response->withStatus(204);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     */
     public function getTemplateById(Request $request, Response $response, array $args): Response
     {
-        //TODO
-        return $response->withJson([]);
+        $template = (new GoodflagRetrieveConfiguration(
+            new ConfigurationRepository()
+        ))->retrieveTemplateConfiguration($args['id']);
+        return $response->withJson($template);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagConsentPageInvalidProblem
+     * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws GoodflagTemplateIdNotFound
+     */
     public function updateTemplate(Request $request, Response $response, array $args): Response
     {
-        //TODO
+        $body = $request->getParsedBody();
+        if (!empty($body)) {
+            $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('update');
+            $goodflagCreateTemplate->execute($body, $args['id'] ?? null);
+        }
         return $response->withStatus(204);
     }
 

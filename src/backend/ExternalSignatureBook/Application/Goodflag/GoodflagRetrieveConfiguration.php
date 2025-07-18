@@ -19,6 +19,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 
 class GoodflagRetrieveConfiguration
 {
@@ -69,5 +70,23 @@ class GoodflagRetrieveConfiguration
             }
         }
         return $listGoodflagTemplates;
+    }
+
+    /**
+     * @param string $id
+     * @return GoodflagInstanceConfig
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     */
+    public function retrieveTemplateConfiguration(string $id): GoodflagInstanceConfig
+    {
+        $listGoodflagTemplates = $this->retrieveListTemplates();
+        foreach ($listGoodflagTemplates as $template) {
+            if ($template->getId() === $id) {
+                return $template;
+            }
+        }
+
+        throw new GoodflagTemplateIdNotFound($id);
     }
 }

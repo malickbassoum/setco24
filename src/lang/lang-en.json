@@ -3021,5 +3021,6 @@
   "goodflagApiCouldNotRetrieveSignatureProfiles": "Could not retrieve signature profiles from Goodflag API",
   "goodflagApiCouldNotRetrieveConsentPages": "Could not retrieve consent pages from Goodflag API",
   "goodflagConsentPageIdNotFound": "This consent page ID does not exist in Goodflag API",
-  "goodflagSignatureProfileIdNotFound": "This signature profile ID does not exist in Goodflag API"
+  "goodflagSignatureProfileIdNotFound": "This signature profile ID does not exist in Goodflag API",
+  "goodflagTemplateIdNotFound": "Goodflag template ID not found"
 }
