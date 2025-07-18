@@ -37,4 +37,6 @@ interface EnvironmentInterface
     public function isLegacyConversionEnabled(): bool;
 
     public function getUniqueId(): string;
+
+    public function getLanguageType(): string;
 }

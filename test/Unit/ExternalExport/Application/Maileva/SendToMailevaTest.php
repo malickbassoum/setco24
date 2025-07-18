@@ -25,7 +25,7 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\Entity\Domain\Entity;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPreparation;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
@@ -77,6 +77,7 @@ class SendToMailevaTest extends TestCase
     public function setUp(): void
     {
         $logger = new NullLogger();
+        $environment = new EnvironmentMock();
         $this->mainResourceRepositoryMock = new MainResourceRepositoryMock();
         $this->configurationRepositoryMock = new ConfigurationRepositoryMock();
         $this->mailevaTemplateRepositoryMock = new MailevaTemplateRepositoryMock();
@@ -86,15 +87,15 @@ class SendToMailevaTest extends TestCase
         $this->mailevaApiServiceFake = new MailevaApiServiceFake();
         $this->externalExportServiceSpy = new ExternalFieldUpdaterServiceSpy();
 
-        $mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder($logger, $this->afnorContactServiceMock);
+        $mailevaContactExporter = new MailevaContactExporter($logger, $this->afnorContactServiceMock);
 
         $mailevaDocumentToSendPreparation = new MailevaDocumentToSendPreparation(
-            new EnvironmentMock(),
+            $environment,
             new NullLogger(),
             $this->mainResourceRepositoryMock,
             $this->attachmentRepositoryMock,
             $this->resourceContactsRepositoryMock,
-            $mailevaAfnorAddressBuilder,
+            $mailevaContactExporter,
             new RetrieveMainResourceFileFactoryMock(),
             new AttachmentFileRetrieverFactoryMock(),
             new FileSystemServiceMock()
@@ -107,6 +108,7 @@ class SendToMailevaTest extends TestCase
         );
 
         $this->sendToMaileva = new SendToMaileva(
+            $environment,
             $logger,
             new MailevaConfiguration($this->configurationRepositoryMock),
             $this->mailevaTemplateRepositoryMock,
@@ -312,8 +314,9 @@ class SendToMailevaTest extends TestCase
         $this->assertCount(1, $result['warnings']);
         $this->assertIsArray($result['warnings']);
         $this->assertIsString($result['warnings'][0]);
+        $expected = _THE_CONTACT_POSTAL_ADDRESS . " " . _OF . " '2 MyFirstName MyLastName' " . _IS_NOT_IN_FRANCE;
         $this->assertEquals(
-            "MainResource MAARCH/2025/D/10 won't be send : Contact country of '2 MyFirstName MyLastName' is not in France. Skip.",
+            "MainResource MAARCH/2025/D/10 won't be send : $expected. Skip.",
             $result['warnings'][0]
         );
     }

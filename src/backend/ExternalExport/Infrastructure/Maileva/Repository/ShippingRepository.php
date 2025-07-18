@@ -19,6 +19,7 @@ use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaTemplateRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\ShippingRepositoryInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Shipping;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
@@ -28,6 +29,11 @@ use SrcCore\models\DatabaseModel;
 
 class ShippingRepository implements ShippingRepositoryInterface
 {
+    public function __construct(
+        private readonly MailevaTemplateRepositoryInterface $mailevaTemplateRepository
+    ) {
+    }
+
     /**
      * @param Shipping $shipping
      *
@@ -50,6 +56,7 @@ class ShippingRepository implements ShippingRepositoryInterface
                 'account_id'          => $shipping->getAccountId(),
                 'creation_date'       => 'CURRENT_TIMESTAMP',
                 'action_id'           => $shipping->getActionId(),
+                'maileva_template_id' => $shipping->getMailevaTemplate()->getId() ?? null
             ]
         ]);
     }
@@ -93,7 +100,8 @@ class ShippingRepository implements ShippingRepositoryInterface
                 'account_id',
                 'creation_date',
                 'history',
-                'action_id'
+                'action_id',
+                'maileva_template_id'
             ],
             'table'  => ['shippings'],
             'where'  => [$where],
@@ -153,6 +161,12 @@ class ShippingRepository implements ShippingRepositoryInterface
             $shipping->setCreationDate(new DateTimeImmutable($shippingData['creation_date']));
             $shipping->setHistory(json_decode($shippingData['history'] ?? '[]', true));
             $shipping->setActionId($shippingData['action_id']);
+
+            if (!empty($shippingData['maileva_template_id'])) {
+                $shipping->setMailevaTemplate(
+                    $this->mailevaTemplateRepository->getById($shippingData['maileva_template_id'])
+                );
+            }
 
             $shippings[] = $shipping;
         }

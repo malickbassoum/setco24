@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Domain\Maileva\Port;
 
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 
 interface MailevaApiServiceInterface
@@ -26,7 +27,7 @@ interface MailevaApiServiceInterface
 
     public function setDocumentForSending(string $sendingId, string $resourceName, string $fileContent): void;
 
-    public function setRecipientForSending(string $sendingId, array $recipient): array;
+    public function setRecipientForSending(string $sendingId, ContactInterface $recipient): array;
 
     public function setSendingOptions(string $sendingId, array $options): void;
 

@@ -15,6 +15,10 @@
 namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsInvalidProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsRequiredProblem;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
@@ -40,9 +44,12 @@ class MailevaApiService implements MailevaApiServiceInterface
     private string $baseApiUri;
     private string $urlComplement = 'mail/v2';
     private int $documentPosition = 1;
+    private bool $isEreMode = false;
 
-    public function __construct(private readonly LoggerInterface $logger)
-    {
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly MailevaContactExporter $mailevaContactExporter
+    ) {
     }
 
     public function setConfig(array $mailevaConfig, MailevaTemplate $template): void
@@ -56,6 +63,9 @@ class MailevaApiService implements MailevaApiServiceInterface
 
         if (str_contains($template->getOptions()['sendMode'] ?? '', 'digital_registered_mail')) {
             $this->urlComplement = 'registered_mail/v4';
+        } elseif (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
+            $this->urlComplement = 'secured_electronic_mail/v1';
+            $this->isEreMode = true;
         }
     }
 
@@ -172,6 +182,38 @@ class MailevaApiService implements MailevaApiServiceInterface
     }
 
     /**
+     * @param ContactInterface $recipient
+     * @return array
+     * @throws ContactEmailAddressIsInvalidProblem
+     * @throws ContactEmailAddressIsRequiredProblem
+     */
+    private function prepareRecipientForSendingBody(ContactInterface $recipient): array
+    {
+        if (!$this->isEreMode) {
+            $recipientAddress = $this->mailevaContactExporter->buildAfnorAddress($recipient);
+            $recipientAddress = explode('|', $recipientAddress);
+            return [
+                "address_line_1" => $recipientAddress[1],
+                "address_line_2" => $recipientAddress[2],
+                "address_line_3" => $recipientAddress[3],
+                "address_line_4" => $recipientAddress[4],
+                "address_line_5" => $recipientAddress[5],
+                "address_line_6" => $recipientAddress[6],
+                "country_code"   => 'FR'
+            ];
+        } else {
+            $recipientEmail = $this->mailevaContactExporter->getEmailAddress($recipient);
+            return [
+                "legal_status"  => 'INDIVIDUAL',
+                "first_name"    => $recipient->getFirstName(),
+                "last_name"     => $recipient->getLastName(),
+                "email"         => $recipientEmail,
+                "company"       => $recipient->getCompany() ?? ''
+            ];
+        }
+    }
+
+    /**
      * @return array
      *  ['recipientId' => "Recipient id", 'acknowledgement_of_receipt_url' => "acknowledgement url of recipient"]
      *
@@ -179,26 +221,20 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
-    public function setRecipientForSending(string $sendingId, array $recipient): array
+    public function setRecipientForSending(string $sendingId, ContactInterface $recipient): array
     {
         if (empty($this->token)) {
             $this->getAuthToken();
         }
+
+        $body = $this->prepareRecipientForSendingBody($recipient);
 
         $curlResponse = CurlModel::exec([
             'url'        => "$this->baseApiUri/$this->urlComplement/sendings/$sendingId/recipients",
             'bearerAuth' => ['token' => $this->token],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
-            'body'       => json_encode([
-                "address_line_1" => $recipient[1],
-                "address_line_2" => $recipient[2],
-                "address_line_3" => $recipient[3],
-                "address_line_4" => $recipient[4],
-                "address_line_5" => $recipient[5],
-                "address_line_6" => $recipient[6],
-                "country_code"   => 'FR'
-            ])
+            'body'       => json_encode($body)
         ]);
 
         if ($curlResponse['code'] != 201) {
@@ -260,7 +296,7 @@ class MailevaApiService implements MailevaApiServiceInterface
             'method'     => 'POST',
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        if (!in_array($curlResponse['code'], [200, 202], true)) {
             $this->logger->error(
                 'Maileva submit sending failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
@@ -306,6 +342,45 @@ class MailevaApiService implements MailevaApiServiceInterface
                 $curlResponse['errors'],
                 $curlResponse['code']
             );
+        }
+    }
+
+    /**
+     * @return array
+     * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
+     */
+    public function getEreSenderDetailById(string $id): array
+    {
+        if (empty($this->token)) {
+            $this->getAuthToken();
+        }
+
+        $curlResponse = CurlModel::exec([
+            'url'        => "$this->baseApiUri/electronic_mail_emitter/v1/senders/$id",
+            'bearerAuth' => ['token' => $this->token],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET',
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $errors = $curlResponse['errors'] ?? '';
+            if ($curlResponse['code'] == 400) {
+                foreach ($curlResponse['response']['errors'] as $error) {
+                    $errors = "$errors. {$error['code']} : {$error['message']}.";
+                }
+            }
+
+            $this->logger->error(
+                'Maileva delete sending failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new MailevaApiCouldNotRetrieveSendersProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        } else {
+            return $curlResponse['response'] ?? [];
         }
     }
 

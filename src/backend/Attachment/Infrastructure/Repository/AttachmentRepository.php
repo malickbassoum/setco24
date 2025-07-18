@@ -438,8 +438,8 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
         $data = AttachmentModel::get([
             'select' => ['*'],
-            'where'  => ['res_id_master = ?', 'in_send_attach = ?', 'status not in (?)', 'attachment_type not in (?)'],
-            'data'   => [$mainResource->getResId(), true, ['OBS', 'DEL', 'TMP', 'FRZ'], ['signed_response']]
+            'where'  => ['res_id_master = ?', 'in_send_attach = ?', 'status not in (?)'],
+            'data'   => [$mainResource->getResId(), true, ['OBS', 'DEL', 'TMP', 'FRZ']]
         ]);
 
         foreach ($data as $attachment) {

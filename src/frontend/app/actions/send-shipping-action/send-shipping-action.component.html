@@ -46,7 +46,8 @@
                             <mat-select
                                     required
                                     name="currentShipping"
-                                    [(ngModel)]="currentShipping">
+                                    [(ngModel)]="currentShipping"
+                                    (ngModelChange)="onShippingChange($event)">
                                 <mat-option *ngFor="let shipping of shippings" [value]="shipping">
                                     {{ shipping.label }}
                                 </mat-option>

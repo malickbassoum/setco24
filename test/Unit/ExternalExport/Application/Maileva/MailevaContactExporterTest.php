@@ -16,22 +16,26 @@ namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
-use MaarchCourrier\ExternalExport\Application\Maileva\MailevaAfnorAddressBuilder;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsInvalidProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsRequiredProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactPostalAddressIsNotCompleteEnoughProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactPostalAddressIsNotInFranceProblem;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\Tests\Unit\Contact\Mock\AfnorContactServiceMock;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-class MailevaAfnorAddressBuilderTest extends TestCase
+class MailevaContactExporterTest extends TestCase
 {
     public AfnorContactServiceMock $afnorContactServiceMock;
-    public MailevaAfnorAddressBuilder $mailevaAfnorAddressBuilder;
+    public MailevaContactExporter $mailevaContactExporter;
     public ContactInterface $contact;
 
     protected function setUp(): void
     {
         $this->initContact();
         $this->afnorContactServiceMock = new AfnorContactServiceMock();
-        $this->mailevaAfnorAddressBuilder = new MailevaAfnorAddressBuilder(
+        $this->mailevaContactExporter = new MailevaContactExporter(
             new NullLogger(),
             $this->afnorContactServiceMock
         );
@@ -56,29 +60,15 @@ class MailevaAfnorAddressBuilderTest extends TestCase
     public function testCannotBuildAddressIfContactCountryIsEmpty(): void
     {
         $this->contact = $this->contact->setAddressCountry(null);
-
-        $address = $this->mailevaAfnorAddressBuilder->buildAddress($this->contact);
-
-        $this->assertIsArray($address);
-        $this->assertArrayHasKey('error', $address);
-        $this->assertEquals(
-            "Contact country of '{$this->contact->getId()} {$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
-            $address['error']
-        );
+        $this->expectExceptionObject(new ContactPostalAddressIsNotInFranceProblem($this->contact));
+        $this->mailevaContactExporter->buildAfnorAddress($this->contact);
     }
 
     public function testCannotBuildAddressThatIsNotInFrance(): void
     {
         $this->contact = $this->contact->setAddressCountry('Belgium');
-
-        $address = $this->mailevaAfnorAddressBuilder->buildAddress($this->contact);
-
-        $this->assertIsArray($address);
-        $this->assertArrayHasKey('error', $address);
-        $this->assertEquals(
-            "Contact country of '{$this->contact->getId()} {$this->contact->getFirstname()} {$this->contact->getLastname()}' is not in France.",
-            $address['error']
-        );
+        $this->expectExceptionObject(new ContactPostalAddressIsNotInFranceProblem($this->contact));
+        $this->mailevaContactExporter->buildAfnorAddress($this->contact);
     }
 
     public function contactProvider(): array
@@ -102,26 +92,61 @@ class MailevaAfnorAddressBuilderTest extends TestCase
      */
     public function testCannotBuildAddressThatIsNotCompleteEnough(ContactInterface $contact): void
     {
-        $contactFullName = "{$contact->getFirstname()} {$contact->getLastname()}";
-
-        $address = $this->mailevaAfnorAddressBuilder->buildAddress($contact);
-
-        $this->assertIsArray($address);
-        $this->assertArrayHasKey('error', $address);
-        $this->assertEquals(
-            "Contact address of '$contactFullName' is not complete enough.",
-            $address['error']
-        );
+        $this->expectExceptionObject(new ContactPostalAddressIsNotCompleteEnoughProblem($contact));
+        $this->mailevaContactExporter->buildAfnorAddress($contact);
     }
 
     public function testCanBuildAddress(): void
     {
-        $address = $this->mailevaAfnorAddressBuilder->buildAddress($this->contact);
+        $address = $this->mailevaContactExporter->buildAfnorAddress($this->contact);
         $this->assertIsString($address);
         $this->assertStringContainsString('|', $address);
         $this->assertEquals(
             'Afnor|Maarch|1 John Doe|Département R&D|12 Boulevard de Maarch||75000 Paris|France',
             $address
         );
+    }
+
+    public function testCannotGetAnEmptyEmailExpectProblem(): void
+    {
+        $this->expectExceptionObject(new ContactEmailAddressIsRequiredProblem($this->contact));
+        $this->mailevaContactExporter->getEmailAddress($this->contact);
+    }
+
+    public function invalidEmailContactsProvider(): array
+    {
+        $this->initContact();
+        return [
+            'null email' => [
+                'contact' => $this->contact->setEmail(null),
+            ],
+            'empty email' => [
+                'contact' => $this->contact->setEmail(''),
+            ],
+            'invalid format' => [
+                'contact' => $this->contact->setEmail('test.example.com'),
+            ],
+            'missing domain' => [
+                'contact' => $this->contact->setEmail('test@'),
+            ],
+            'multiple @ symbols' => [
+                'contact' => $this->contact->setEmail('test@@example.com'),
+            ],
+            'special characters' => [
+                'contact' => $this->contact->setEmail('test!@example.com'),
+            ],
+            'missing username' => [
+                'contact' => $this->contact->setEmail('@example.com'),
+            ]
+        ];
+    }
+
+    /**
+     * @dataProvider invalidEmailContactsProvider
+     */
+    public function testCannotGetAnInvalidEmailExpectProblem(ContactInterface $contact): void
+    {
+        $this->expectExceptionObject(new ContactEmailAddressIsInvalidProblem($contact));
+        $this->mailevaContactExporter->getEmailAddress($contact);
     }
 }

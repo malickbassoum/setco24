@@ -32,13 +32,15 @@ use Psr\Log\LoggerInterface;
 
 class MailevaDocumentToSendPreparation
 {
+    private bool $isEre = false;
+
     public function __construct(
         public readonly EnvironmentInterface $environment,
         public readonly LoggerInterface $logger,
         public readonly MainResourceRepositoryInterface $mainResourceRepository,
         public readonly AttachmentRepositoryInterface $attachmentRepository,
         public readonly ResourceContactsRepositoryInterface $resourceContactsRepository,
-        public readonly MailevaAfnorAddressBuilder $mailevaAfnorAddressBuilder,
+        public readonly MailevaContactExporter $mailevaContactExporter,
         public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
         public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
         public readonly FileSystemServiceInterface $fileSystemService
@@ -49,6 +51,7 @@ class MailevaDocumentToSendPreparation
      * Prepares the documents and records errors associated with each main resource to be sent.
      *
      * @param int[] $mainResourceIds List of main resource IDs to process.
+     * @param bool $isEre
      *
      * @return array Returns an array with the following structure:
      *  - `documentByContactAfnor`:
@@ -58,10 +61,12 @@ class MailevaDocumentToSendPreparation
      *          - `fileContent`: The file content associated with the resource.
      *  - `errors`: List of errors encountered, represented as strings.
      */
-    public function prepareDocuments(array $mainResourceIds): array
+    public function prepareDocuments(array $mainResourceIds, bool $isEre = false): array
     {
         $errors = [];
         $documents = [];
+        $contacts = [];
+        $this->isEre = $isEre;
 
         $mainResources = $this->mainResourceRepository->getMainResourcesByResIds($mainResourceIds);
 
@@ -69,61 +74,69 @@ class MailevaDocumentToSendPreparation
             $envelopeName = $this->generateEnvelopeName($mainResource);
 
             if ($mainResource->isInMailevaShipping()) {
-                $this->processMainResource($mainResource, $envelopeName, $documents, $errors);
+                $this->processMainResource($mainResource, $envelopeName, $documents, $contacts, $errors);
             }
 
             $attachments = $this->attachmentRepository->getAttachmentsForMaileva($mainResource);
 
             foreach ($attachments as $attachment) {
-                $this->processAttachment($attachment, $envelopeName, $documents, $errors);
+                $this->processAttachment($attachment, $envelopeName, $documents, $contacts, $errors);
             }
         }
 
-        return ['documentByContactAfnor' => $documents, 'errors' => $errors];
+        return ['documentByContact' => $documents, 'contacts' => $contacts, 'errors' => $errors];
     }
 
     /**
-     * Formats a contact's AFNOR-compliant address as a string or returns an error array.
-     * @param ContactInterface $contact The contact to be formatted into an AFNOR address.
-     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment
-     *  associated with the contact.
+     * Check whether a contact is eligible for sending based on the given resource.
      *
-     * @return array|string Returns:
-     *  - A formatted AFNOR address as a string when the contact's information meets the requirements.
+     * If ERE mode is disabled, this will validate the contact’s AFNOR address;
+     *  otherwise it will validate their email address.
+     *  On failure, a warning is logged and an error array is returned.
+     *
+     * @param ContactInterface $contact The contact to validate.
+     * @param MainResourceInterface|AttachmentInterface $resource The main resource or attachment
+     *   associated with the contact.
+     *
+     * @return ContactInterface|array Returns:
+     *  - The original ContactInterface on success.
      *  - An array with an `error` key (containing the reason as a string) if the contact does not meet criteria.
      *
-     * Logging:
-     *  - Warnings are logged when the method determines that the contact's address is invalid for sending.
-     * @see MailevaAfnorAddressBuilder For full behavior logic
-     *
+     * @see MailevaContactExporter::buildAfnorAddress()  For the AFNOR address validation logic.
+     * @see MailevaContactExporter::getEmailAddress()    For the email validation logic.
      */
-    private function prepareAfnorAddressString(
+    private function checkRecipient(
         ContactInterface $contact,
-        MainResourceInterface|AttachmentInterface $resource,
-    ): array|string {
-        $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
-        $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
-
-        $address = $this->mailevaAfnorAddressBuilder->buildAddress($contact);
-
-        if (!empty($address['error'] ?? null)) {
-            $info = "$resourceType $chrono won't be send : {$address['error']} Skip.";
-            $this->logger->warning($info);
-            return ['error' => $info];
+        MainResourceInterface|AttachmentInterface $resource
+    ): ContactInterface|array {
+        try {
+            if (!$this->isEre) {
+                $this->mailevaContactExporter->buildAfnorAddress($contact);
+            } else {
+                $this->mailevaContactExporter->getEmailAddress($contact);
+            }
+        } catch (Exception $e) {
+            $resourceType = $resource instanceof MainResourceInterface ? 'MainResource' : 'Attachment';
+            $chrono = !empty($resource->getChrono()) ? $resource->getChrono() : '';
+            return ['error' => "$resourceType $chrono won't be send : {$e->getMessage()}. Skip."];
         }
 
-        return $address;
+        return $contact;
     }
 
     private function processMainResource(
         MainResourceInterface $mainResource,
         string $envelopeName,
         array &$documents,
+        array &$contacts,
         array &$errors
     ): void {
         $resourceContacts = $this->resourceContactsRepository->getRecipientContactsFromMainResource($mainResource);
         if (empty($resourceContacts)) {
-            $this->logError($errors, "MainResource '{$mainResource->getChrono()}' won't be sent. No recipients found.");
+            $this->logError(
+                $errors,
+                "MainResource '{$mainResource->getChrono()}' won't be sent. No recipients found."
+            );
             return;
         }
 
@@ -147,6 +160,7 @@ class MailevaDocumentToSendPreparation
                     $envelopeName,
                     $resourceFileInfo->getFileContent(),
                     $documents,
+                    $contacts,
                     $errors
                 );
             }
@@ -157,17 +171,16 @@ class MailevaDocumentToSendPreparation
         AttachmentInterface $attachment,
         string $envelopeName,
         array &$documents,
+        array &$contacts,
         array &$errors
     ): void {
         if (empty($attachment->getRecipient()) || $attachment->getRecipientType() !== 'contact') {
             $this->logError($errors, "Attachment '{$attachment->getChrono()}' won't be sent. Invalid recipient.");
             return;
         }
-
-        $afnorAddress = $this->prepareAfnorAddressString($attachment->getRecipient(), $attachment);
-
-        if (is_array($afnorAddress) && !empty($afnorAddress['error'])) {
-            $errors[] = $afnorAddress['error'];
+        $recipient = $this->checkRecipient($attachment->getRecipient(), $attachment);
+        if (is_array($recipient) && !empty($recipient['error'])) {
+            $errors[] = $recipient['error'];
             return;
         }
 
@@ -179,7 +192,9 @@ class MailevaDocumentToSendPreparation
             return;
         }
 
-        $documents[$envelopeName][$afnorAddress][] = [
+        $contacts[$recipient->getId()] = $recipient;
+
+        $documents[$envelopeName][$recipient->getId()][] = [
             'resource'    => $attachment,
             'fileContent' => $fileContent
         ];
@@ -191,16 +206,18 @@ class MailevaDocumentToSendPreparation
         string $envelopeName,
         string $fileContent,
         array &$documents,
+        array &$contacts,
         array &$errors
     ): void {
-        $afnorAddress = $this->prepareAfnorAddressString($resourceContact->getItem(), $mainResource);
-
-        if (is_array($afnorAddress) && !empty($afnorAddress['error'])) {
-            $errors[] = $afnorAddress['error'];
+        $recipient = $this->checkRecipient($resourceContact->getItem(), $mainResource);
+        if (is_array($recipient) && !empty($recipient['error'])) {
+            $errors[] = $recipient['error'];
             return;
         }
 
-        $documents[$envelopeName][$afnorAddress][] = [
+        $contacts[$recipient->getId()] = $recipient;
+
+        $documents[$envelopeName][$recipient->getId()][] = [
             'resource'    => $mainResource,
             'fileContent' => $fileContent
         ];

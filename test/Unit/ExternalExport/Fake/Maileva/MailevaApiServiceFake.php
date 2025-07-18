@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalExport\Fake\Maileva;
 
+use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaApiCouldNotAddRecipientProblem;
@@ -93,7 +94,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
      * @return string[]
      * @throws MailevaApiCouldNotAddRecipientProblem
      */
-    public function setRecipientForSending(string $sendingId, array $recipient): array
+    public function setRecipientForSending(string $sendingId, ContactInterface $recipient): array
     {
         if (!$this->couldSetRecipient) {
             throw new MailevaApiCouldNotAddRecipientProblem('Api error test', 400);

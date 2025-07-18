@@ -1,16 +1,32 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ */
+
+/**
+ * @brief Lang Service
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\Core\Infrastructure;
 
+use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Port\LangServiceInterface;
 use SrcCore\controllers\LanguageController;
-use SrcCore\models\CoreConfigModel;
 
 class LangService implements LangServiceInterface
 {
+    public function __construct(
+        private readonly EnvironmentInterface $environment
+    ) {
+    }
+
     public function getLanguage(): array
     {
-        $lang = CoreConfigModel::getLanguage();
+        $lang = $this->environment->getLanguageType();
         return LanguageController::getLanguage(['language' => $lang]);
     }
 }

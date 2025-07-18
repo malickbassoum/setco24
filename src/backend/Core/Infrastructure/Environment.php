@@ -120,4 +120,9 @@ class Environment implements EnvironmentInterface
     {
         return CoreConfigModel::uniqueId();
     }
+
+    public function getLanguageType(): string
+    {
+        return CoreConfigModel::getLanguage();
+    }
 }

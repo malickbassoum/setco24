@@ -17,8 +17,10 @@ use Exception;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
@@ -159,10 +161,16 @@ class ShippingTemplateController
                 CoreConfigModel::getCustomId()
             );
 
+            $afnorContactService = new AfnorContactService();
+            $mailevaContactExporter = new MailevaContactExporter(
+                $logger,
+                $afnorContactService
+            );
+
             $configurationRepository = new ConfigurationRepository();
             $senders = (new MailevaEreGetSendersList(
                 new MailevaConfiguration($configurationRepository),
-                new MailevaApiService($logger),
+                new MailevaApiService($logger, $mailevaContactExporter),
                 new MailevaTemplateRepository()
             ))->execute($args['id'], []);
         }

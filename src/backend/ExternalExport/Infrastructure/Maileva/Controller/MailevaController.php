@@ -14,8 +14,10 @@
 
 namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller;
 
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
@@ -64,9 +66,15 @@ class MailevaController
             ]);
         }
 
+        $afnorContactService = new AfnorContactService();
+        $mailevaContactExporter = new MailevaContactExporter(
+            $logger,
+            $afnorContactService
+        );
+
         $senders = (new MailevaEreGetSendersList(
             new MailevaConfiguration($configurationRepository),
-            new MailevaApiService($logger),
+            new MailevaApiService($logger, $mailevaContactExporter),
             new MailevaTemplateRepository()
         ))->execute(
             $queryParams['templateId'] ?? null,
