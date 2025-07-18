@@ -18,7 +18,7 @@ import { of } from 'rxjs';
 export class GoodflagAdministrationComponent implements OnInit {
 
     loading: boolean = false;
-    creationMode: boolean = false;
+    creationMode: boolean = true;
 
     goodflagTemplate: GoodFlagTemplateInterface = {
         id: null,
