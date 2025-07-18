@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Retrive Ixbus Config class
+ * @brief Retrieve Goodflag Config class
  * @author dev@maarch.org
  */
 

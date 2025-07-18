@@ -668,3 +668,4 @@ const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "recipientId is missing in re
 const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles from Goodflag API";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages from Goodflag API";
+const _INVALID_URL_VALUE = "This parameter must have a valid URL value";

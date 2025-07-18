@@ -690,3 +690,4 @@ const _GOODFLAG_CONFIG_NOT_FOUND_ = "Configuration Goodflag non trouvée";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Impossible de récupérer les profils de signature
  Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Impossible de récupérer les pages de consentement Goodflag";
+const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";

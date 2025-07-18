@@ -704,6 +704,7 @@ $app->get('/externalSummary/{resId}', \ExternalSummary\controllers\SummaryContro
 $app->get('/externalSignatureBook/ixbus/instance/{instanceId}/natures', IxbusNaturesController::class . ':get');
 $app->get('/ixbus/natureDetails/{natureId}', IxbusNaturesController::class . ':getById');
 $app->get('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConfiguration');
+$app->put('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateConfiguration');
 $app->get('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplates');
 $app->get('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplateById');
 $app->get('/goodflag/consentPages', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConsentPages');

@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
@@ -39,6 +40,18 @@ class GoodflagController
             new ConfigurationRepository()
         ))->retrieveAccountConfiguration();
         return $response->withJson($retrieveGoodflagConfiguration);
+    }
+
+    public function updateConfiguration(Request $request, Response $response): Response
+    {
+        $body = $request->getParsedBody();
+        if (!empty($body)) {
+            (new GoodflagUpdateConfiguration(
+                new ConfigurationRepository()
+            ))->execute($body);
+        }
+
+        return $response->withStatus(204);
     }
 
     /**
