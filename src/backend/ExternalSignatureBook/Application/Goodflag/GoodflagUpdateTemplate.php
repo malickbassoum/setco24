@@ -55,6 +55,10 @@ class GoodflagUpdateTemplate
                     $data['templates'][$idx]['label'] = $body['label'];
                     $data['templates'][$idx]['consentPageId'] = $body['consentPageId'];
                     $data['templates'][$idx]['signatureProfileId'] = $body['signatureProfileId'];
+                    $data['templates'][$idx]['description'] = $body['description'] ?? '';
+                    if (empty($data['templates'][$idx]['description'])) {
+                        unset($data['templates'][$idx]['description']);
+                    }
                     break;
                 }
             }
