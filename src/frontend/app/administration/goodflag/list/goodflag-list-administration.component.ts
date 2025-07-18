@@ -33,7 +33,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
     displayedColumns: string[] = ['label', 'description', 'actions'];
     filterColumns: string[] = ['label', 'description'];
 
-    accounts: GoodFlagTemplateInterface[] = [];
+    templates: GoodFlagTemplateInterface[] = [];
 
     dialogRef: MatDialogRef<ConfirmComponent>;
 
@@ -74,12 +74,12 @@ export class GoodflagListAdministrationComponent implements OnInit {
     getTemplates(): Promise<GoodFlagTemplateInterface[]> {
         return new Promise((resolve) => {
             this.http.get('../rest/goodflag/templates').pipe(
-                tap((accounts: GoodFlagTemplateInterface[]) => {
-                    this.accounts = accounts ?? [];
+                tap((templates: GoodFlagTemplateInterface[]) => {
+                    this.templates = templates ?? [];
                     setTimeout(() => {
-                        this.adminService.setDataSource('admin_goodflag', this.accounts, this.sort, this.paginator, this.filterColumns);
+                        this.adminService.setDataSource('admin_goodflag', this.templates, this.sort, this.paginator, this.filterColumns);
                     }, 0);
-                    resolve(this.accounts);
+                    resolve(this.templates);
                 }),
                 finalize(() => this.loading = false),
                 catchError((err: any) => {
@@ -112,13 +112,13 @@ export class GoodflagListAdministrationComponent implements OnInit {
         });
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
-            exhaustMap(() => this.http.delete('../rest/goodflag/accounts/' + id)),
+            exhaustMap(() => this.http.delete('../rest/goodflag/templates/' + id)),
             tap(() => {
-                this.accounts = this.accounts.filter((account: any) => account.id !== id);
+                this.templates = this.templates.filter((account: any) => account.id !== id);
                 setTimeout(() => {
-                    this.adminService.setDataSource('admin_goodflag', this.accounts, this.sort, this.paginator, this.filterColumns);
+                    this.adminService.setDataSource('admin_goodflag', this.templates, this.sort, this.paginator, this.filterColumns);
                 }, 0);
-                this.notifications.success(this.translate.instant('lang.accountDeleted'));
+                this.notifications.success(this.translate.instant('lang.modelDeleted'));
             }),
             catchError((err: any) => {
                 this.notifications.handleSoftErrors(err);

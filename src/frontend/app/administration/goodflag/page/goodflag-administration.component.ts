@@ -58,11 +58,13 @@ export class GoodflagAdministrationComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
+        await Promise.all([this.getConsentPages(), this.getSignatureProfiles()]);
         this.route.params.subscribe(async params => {
             if (typeof params['id'] === 'undefined') {
                 this.headerService.setHeader(this.translate.instant('lang.goodflagCreation'));
                 this.goodflagTemplateClone = JSON.parse(JSON.stringify(this.goodflagTemplate));
                 this.creationMode = true;
+                this.loading = false;
             } else {
                 this.goodflagTemplate.id = params['id'];
                 this.headerService.setHeader(this.translate.instant('lang.goodflagModification'));
@@ -71,9 +73,12 @@ export class GoodflagAdministrationComponent implements OnInit {
                     tap((data: GoodFlagTemplateInterface) => {
                         if (!this.functions.empty(data)) {
                             this.goodflagTemplate = data;
+                            this.selectedSignatureProfile = this.signatureProfiles.find(profile => profile.id === this.goodflagTemplate.signatureProfileId);
+                            this.selectedConentPage = this.consentPages.find(page => page.id === this.goodflagTemplate.consentPageId);
                         }
                         this.goodflagTemplateClone = JSON.parse(JSON.stringify(this.goodflagTemplate));
                     }),
+                    finalize(() => this.loading = false),
                     catchError((err: any) => {
                         this.notifications.handleErrors(err);
                         return of(false);
@@ -81,8 +86,6 @@ export class GoodflagAdministrationComponent implements OnInit {
                 ).subscribe();
             }
         });
-
-        await Promise.all([this.getConsentPages(), this.getSignatureProfiles()]).finally(() => this.loading = false);
     }
 
     getConsentPages(): Promise<void> {
