@@ -58,24 +58,22 @@ export class GoodflagAdministrationComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
-        await this.getConsentPages();
-        await this.getSignatureProfiles();
         this.route.params.subscribe(async params => {
             if (typeof params['id'] === 'undefined') {
                 this.headerService.setHeader(this.translate.instant('lang.goodflagCreation'));
                 this.goodflagTemplateClone = JSON.parse(JSON.stringify(this.goodflagTemplate));
                 this.creationMode = true;
-                this.loading = false;
             } else {
                 this.goodflagTemplate.id = params['id'];
                 this.headerService.setHeader(this.translate.instant('lang.goodflagModification'));
                 this.creationMode = false;
                 this.http.get(`../rest/goodflag/templates/${params['id']}`).pipe(
                     tap((data: GoodFlagTemplateInterface) => {
-                        this.goodflagTemplate = data;
+                        if (!this.functions.empty(data)) {
+                            this.goodflagTemplate = data;
+                        }
                         this.goodflagTemplateClone = JSON.parse(JSON.stringify(this.goodflagTemplate));
                     }),
-                    finalize(() => this.loading = false),
                     catchError((err: any) => {
                         this.notifications.handleErrors(err);
                         return of(false);
@@ -83,19 +81,20 @@ export class GoodflagAdministrationComponent implements OnInit {
                 ).subscribe();
             }
         });
+
+        await Promise.all([this.getConsentPages(), this.getSignatureProfiles()]).finally(() => this.loading = false);
     }
 
     getConsentPages(): Promise<void> {
-        this.loading = true;
         return new Promise((resolve) => {
             this.http.get('../rest/goodflag/consentPages').pipe(
                 tap((data: ConsentPageInterface[]) => {
                     this.consentPages = Object.values(data) ?? [];
-                    if (this.consentPages.length > 0) {
+                    if (this.consentPages.length > 0 && this.creationMode) {
                         this.selectedConentPage = this.consentPages[0];
                         this.goodflagTemplate.consentPageId = this.selectedConentPage.id;
-                        this.consentPagesClone = JSON.parse(JSON.stringify(this.consentPages));
                     }
+                    this.consentPagesClone = JSON.parse(JSON.stringify(this.consentPages));
                     resolve();
                 }),
                 catchError((err: any) => {
@@ -109,16 +108,15 @@ export class GoodflagAdministrationComponent implements OnInit {
     }
 
     getSignatureProfiles(): Promise<void> {
-        this.loading = true;
         return new Promise((resolve) => {
             this.http.get('../rest/goodflag/signatureProfiles').pipe(
                 tap((data: SignatureProfileInterface[]) => {
                     this.signatureProfiles = Object.values(data) ?? [];
-                    if (this.signatureProfiles.length > 0) {
+                    if (this.signatureProfiles.length > 0 && this.creationMode) {
                         this.selectedSignatureProfile = this.signatureProfiles[0];
                         this.goodflagTemplate.signatureProfileId = this.selectedSignatureProfile.id;
-                        this.signatureProfilesClone = JSON.parse(JSON.stringify(this.signatureProfiles));
                     }
+                    this.signatureProfilesClone = JSON.parse(JSON.stringify(this.signatureProfiles));
                     resolve();
                 }),
                 catchError((err: any) => {

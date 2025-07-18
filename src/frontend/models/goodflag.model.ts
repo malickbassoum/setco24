@@ -1,5 +1,5 @@
 export interface GoodFlagTemplateInterface {
-    id: number;
+    id: string;
     label: string;
     description: string;
     signatureProfileId: string;

@@ -4,7 +4,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { HeaderService } from "@service/header.service";
 import { HttpClient } from "@angular/common/http";
 import { NotificationService } from "@service/notification/notification.service"
-import { catchError, finalize, map, of, tap } from "rxjs";
+import { catchError, finalize, of, tap } from "rxjs";
 import { AdministrationService } from "@appRoot/administration/administration.service";
 import { MatLegacyPaginator as MatPaginator } from "@angular/material/legacy-paginator";
 import { MatSort } from "@angular/material/sort";
@@ -53,8 +53,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
         this.loading = true;
         this.headerService.setHeader(`${this.translate.instant('lang.administration')} ${this.translate.instant('lang.adminGoodflag')}`);
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
-        await this.getConfiguration();
-        await this.getAccounts();
+        await Promise.all([this.getConfiguration(), this.getTemplates()]).finally(() => this.loading = false);
     }
 
     getConfiguration(): Promise<void> {
@@ -64,7 +63,6 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     this.goodflagConfig = res;
                     resolve();
                 }),
-                finalize(() => this.loading = false),
                 catchError((err: any) => {
                     this.notifications.handleSoftErrors(err);
                     return of(false);
@@ -73,10 +71,9 @@ export class GoodflagListAdministrationComponent implements OnInit {
         });
     }
 
-    getAccounts(): Promise<GoodFlagTemplateInterface[]> {
+    getTemplates(): Promise<GoodFlagTemplateInterface[]> {
         return new Promise((resolve) => {
             this.http.get('../rest/goodflag/templates').pipe(
-                map((res: { accounts: GoodFlagTemplateInterface[] }) => res.accounts),
                 tap((accounts: GoodFlagTemplateInterface[]) => {
                     this.accounts = accounts ?? [];
                     setTimeout(() => {
