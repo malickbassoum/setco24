@@ -232,6 +232,8 @@ class CurlModel
             }
         } elseif (in_array('Accept: application/zip', $args['headers'])) {
             $formatedResponse = trim($response);
+        } elseif (in_array('Accept: application/pdf', $args['headers'])) {
+            $formatedResponse = trim($response);
         } elseif ($isJwt || in_array('Accept: application/jwt', $args['headers'])) {
             $formatedResponse = trim($response);
         } elseif (empty($args['fileResponse'])) {

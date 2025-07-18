@@ -173,4 +173,66 @@ class ShippingRepository implements ShippingRepositoryInterface
 
         return $shippings;
     }
+
+    /**
+     * @param string $sendingId
+     * @return Shipping|null
+     * @throws Exception
+     */
+    public function getMailevaShippingBySendingId(string $sendingId): ?Shipping
+    {
+        $shipping = DatabaseModel::select([
+            'select' => [
+                '*'
+            ],
+            'table'  => ['shippings'],
+            'where'  => ['sending_id = ?'],
+            'data'   => [$sendingId]
+        ]);
+
+        if (empty($shipping[0])) {
+            return null;
+        }
+
+        return $this->buildShipping($shipping[0]);
+    }
+
+    /**
+     * @param array $data
+     * @return Shipping
+     * @throws Exception
+     */
+    private function buildShipping(array $data): Shipping
+    {
+        $userRepository = new UserRepository();
+        $templateRepository = new TemplateRepository();
+        $entityRepository = new EntityRepository();
+        $mainResourceRepository = new MainResourceRepository($userRepository, $templateRepository, $entityRepository);
+        $attachmentRepository = new AttachmentRepository(
+            $userRepository,
+            $mainResourceRepository,
+            $templateRepository,
+            new ContactRepository()
+        );
+
+
+        if ($data['document_type'] === 'resource') {
+            $resource = $mainResourceRepository->getMainResourceByResId($data['document_id']);
+        } else {
+            $resource = $attachmentRepository->getAttachmentByResId($data['document_id']);
+        }
+
+        return (new Shipping())
+            ->setId($data['id'])
+            ->setSendingId($data['sending_id'])
+            ->setUser($userRepository->getUserById($data['user_id']))
+            ->setResource($resource)
+            ->setOptions(json_decode($data['options'], true) ?? [])
+            ->setFee((float)$data['fee'])
+            ->setRecipientEntity($entityRepository->getEntityById($data['recipient_entity_id']))
+            ->setMailevaTemplate($this->mailevaTemplateRepository->getById($data['maileva_template_id']))
+            ->setRecipients(json_decode($data['recipients'], true) ?? [])
+            ->setAccountId($data['account_id'])
+            ->setActionId($data['action_id']);
+    }
 }

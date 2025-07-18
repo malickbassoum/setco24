@@ -544,6 +544,8 @@ $app->post('/administration/shippings/{id}/notifications', \Shipping\controllers
 $app->get('/shippings/{sendingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
 $app->get('/shippings/{sendingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
 $app->get('/shippings/senders', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':getMailevaEreSenders');
+$app->get('/shippings/{sendingId}/recipient/{recipientId}/downloadDepositProof', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':downloadDepositProof');
+$app->get('/shippings/{sendingId}/recipient/{recipientId}/downloadProofOfReceipt', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':downloadProofOfReceipt');
 
 //SignatureBook
 $app->get('/signatureBook/config', RetrieveConfigController::class . ':getConfig');

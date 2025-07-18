@@ -1,9 +1,13 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MatLegacyDialog as MatDialog, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
-import { catchError, map, tap } from 'rxjs/operators';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { AppService } from '@service/app.service';
@@ -24,6 +28,7 @@ import { DatasActionSendInterface } from "@models/actions.model";
 export class ShippingModalComponent implements OnInit {
 
     loading: boolean = true;
+    downloadingProofs: boolean = false;
 
     shippingAttachments: ShippingAttachmentInterface [] = [];
     shippingHistory: ShippingHistoryInterface[] = [];
@@ -50,24 +55,34 @@ export class ShippingModalComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private fullDate: FullDatePipe,
         private sortPipe: SortPipe
-    ) {}
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
-        await Promise.all([
-            this.getStatus(),
-            this.getAttachments(),
-            this.getShippingHistory(),
-        ]).then(() => {
-            this.creationDate = this.formatDate(this.data.shippingData.creationDate);
-            this.sendDate = this.formatDate(this.data.shippingData.sendDate);
-            this.data.shippingData.recipients.forEach((element: any, index: number) => {
-                this.data.shippingData.recipients[index] = element.filter((item: any) => item !== '');
-            });
+        if (this.data.shippingData?.sendMode !== 'ere') {
+            await Promise.all([
+                this.getStatus(),
+                this.getAttachments(),
+                this.getShippingHistory(),
+            ]).then(() => {
+                this.setValues();
+                this.loading = false;
+            }).catch((err) => {
+                this.notify.handleSoftErrors(err);
+                this.loading = false;
+            })
+        } else {
+            this.setValues();
             this.loading = false;
-        }).catch((err) => {
-            this.notify.handleSoftErrors(err);
-            this.loading = false;
-        })
+        }
+    }
+
+    setValues(): void {
+        this.creationDate = this.formatDate(this.data.shippingData.creationDate);
+        this.sendDate = this.formatDate(this.data.shippingData.sendDate);
+        this.data.shippingData.recipients.forEach((element: any, index: number) => {
+            this.data.shippingData.recipients[index] = element.filter((item: any) => item !== '');
+        });
     }
 
     getAttachments(): Promise<boolean> {
@@ -145,5 +160,26 @@ export class ShippingModalComponent implements OnInit {
 
     formatDate(date: string): string {
         return this.fullDate.transform(new Date(date).toString());
+    }
+
+    downloadProof(proof: string): void {
+        this.downloadingProofs = true;
+        const target: string = proof === 'depositProof' ? 'downloadDepositProof' : 'downloadProofOfReceipt';
+        this.http.get(`../rest/shippings/${this.data.shippingData.sendingId}/recipient/${this.data.shippingData.recipientId}/${target}`).pipe(
+            tap((data: { encodedDocument: string, filename: string }) => {
+                if (!this.functions.empty(data.encodedDocument)) {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = `data:application/pdf;base64,${data.encodedDocument}`;
+                    downloadLink.setAttribute('download', `${data.filename}.pdf`);
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                }
+            }),
+            finalize(() => this.downloadingProofs = false),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 }

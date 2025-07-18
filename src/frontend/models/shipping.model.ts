@@ -17,6 +17,8 @@ export interface ShippingDataInterface {
     sendDate: string;
     recipients: string[][];
     sender: string;
+    sendMode?: string;
+    recipientId?: string;
 }
 
 export interface ShippingHistoryInterface {
