@@ -14,9 +14,10 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag;
 
+use JsonSerializable;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 
-class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface
+class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSerializable
 {
     private string $id;
     private string $label;
@@ -76,5 +77,16 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface
     {
         $this->consentPageId = $consentPageId;
         return $this;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id'                 => $this->getId(),
+            'label'              => $this->getLabel(),
+            'description'        => $this->getDescription(),
+            'signatureProfileId' => $this->getSignatureProfileId(),
+            'consentPageId'      => $this->getConsentPageId()
+        ];
     }
 }

@@ -15,10 +15,14 @@
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller;
 
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
+use SrcCore\models\CoreConfigModel;
 
 class GoodflagController
 {
@@ -32,16 +36,55 @@ class GoodflagController
     {
         $retrieveGoodflagConfiguration = (new GoodflagRetrieveConfiguration(
             new ConfigurationRepository()
-        ))->execute();
+        ))->retrieveAccountConfiguration();
         return $response->withJson($retrieveGoodflagConfiguration);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function getTemplates(Request $request, Response $response): Response
+    {
+        $retrieveGoodflagTemplates = (new GoodflagRetrieveConfiguration(
+            new ConfigurationRepository()
+        ))->retrieveListTemplates();
+        return $response->withJson($retrieveGoodflagTemplates);
+    }
+
+    public function getTemplateById(Request $request, Response $response, array $args): Response
     {
         return $response->withJson([]);
     }
 
-    public function getTemplateById(Request $request, Response $response, array $args): Response
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     */
+    public function getConsentPages(Request $request, Response $response): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $retrieveGoodflagConsentPages = (new GoodflagGetConsentPages(
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
+            new GoodflagApiService($logger)
+        ))->execute();
+        return $response->withJson($retrieveGoodflagConsentPages);
+    }
+
+    public function getSignatureProfiles(Request $request, Response $response): Response
     {
         return $response->withJson([]);
     }

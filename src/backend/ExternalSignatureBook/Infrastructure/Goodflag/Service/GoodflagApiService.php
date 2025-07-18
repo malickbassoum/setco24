@@ -48,11 +48,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     }
 
     /**
-     * @param GoodflagConfigInterface $goodflagConfig
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
      */
-    public function retrieveSignatureProfiles(GoodflagConfigInterface $goodflagConfig): CurlErrorInterface|array
+    public function retrieveSignatureProfiles(): CurlErrorInterface|array
     {
         $curlResponse = CurlModel::exec([
             'url'        => $this->goodflagConfig->getUrl() . "/api/signatureProfiles",
@@ -75,7 +74,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $curlResponse['response']['items'];
     }
 
-    public function retrieveConsentPages(GoodflagConfigInterface $goodflagConfig): CurlErrorInterface|array
+    /**
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
+     */
+    public function retrieveConsentPages(): CurlErrorInterface|array
     {
         $curlResponse = CurlModel::exec([
             'url'        => $this->goodflagConfig->getUrl() . "/api/consentPages",
