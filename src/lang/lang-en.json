@@ -3019,5 +3019,7 @@
   "mailevaMissingRecipientIdForEreShipping": "recipientId is missing in record of Maileva ERE shipping",
   "missingGoodflagConfig": "Goodflag configuration does not exist",
   "goodflagApiCouldNotRetrieveSignatureProfiles": "Could not retrieve signature profiles from Goodflag API",
-  "goodflagApiCouldNotRetrieveConsentPages": "Could not retrieve consent pages from Goodflag API"
+  "goodflagApiCouldNotRetrieveConsentPages": "Could not retrieve consent pages from Goodflag API",
+  "goodflagConsentPageIdNotFound": "This consent page ID does not exist in Goodflag API",
+  "goodflagSignatureProfileIdNotFound": "This signature profile ID does not exist in Goodflag API"
 }

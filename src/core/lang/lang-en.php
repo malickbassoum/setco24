@@ -669,3 +669,5 @@ const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles from Goodflag API";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages from Goodflag API";
 const _INVALID_URL_VALUE = "This parameter must have a valid URL value";
+const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "This consent page ID does not exist in Goodflag API";
+const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "This signature profile ID does not exist in Goodflag API";

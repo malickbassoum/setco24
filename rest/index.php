@@ -706,7 +706,9 @@ $app->get('/ixbus/natureDetails/{natureId}', IxbusNaturesController::class . ':g
 $app->get('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConfiguration');
 $app->put('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateConfiguration');
 $app->get('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplates');
+$app->post('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':createTemplate');
 $app->get('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplateById');
+$app->put('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateTemplate');
 $app->get('/goodflag/consentPages', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConsentPages');
 $app->get('/goodflag/signatureProfiles', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getSignatureProfiles');
 

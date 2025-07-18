@@ -22,7 +22,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
 class GoodflagUpdateConfiguration
 {
     public function __construct(
-        public ConfigurationRepositoryInterface $configurationRepository
+        private readonly ConfigurationRepositoryInterface $configurationRepository
     ) {
     }
 

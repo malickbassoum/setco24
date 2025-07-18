@@ -23,7 +23,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagRetrieveConfiguration
 {
     public function __construct(
-        public ConfigurationRepositoryInterface $configurationRepository
+        private readonly ConfigurationRepositoryInterface $configurationRepository
     ) {
     }
 
