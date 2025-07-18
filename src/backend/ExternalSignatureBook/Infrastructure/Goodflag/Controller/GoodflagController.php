@@ -17,7 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controlle
 use MaarchCourrier\Core\Domain\Problem\InvalidUrlFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCreateTemplate;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
@@ -87,9 +87,10 @@ class GoodflagController
      * @param Response $response
      * @return Response
      * @throws GoodflagConfigNotFoundProblem
-     * @throws ParameterStringCanNotBeEmptyProblem
      * @throws GoodflagConsentPageInvalidProblem
      * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterStringCanNotBeEmptyProblem
      */
     public function createTemplate(Request $request, Response $response): Response
     {
@@ -98,7 +99,7 @@ class GoodflagController
             $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('create');
             $goodflagCreateTemplate->execute($body);
         }
-        return $response->withStatus(204);
+        return $response->withStatus(201);
     }
 
     /**
@@ -135,6 +136,22 @@ class GoodflagController
             $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('update');
             $goodflagCreateTemplate->execute($body, $args['id'] ?? null);
         }
+        return $response->withStatus(204);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws GoodflagTemplateIdNotFound
+     */
+    public function deleteTemplate(Request $request, Response $response, array $args): Response
+    {
+        (new GoodflagDeleteTemplate(
+            new ConfigurationRepository(),
+        ))->execute($args['id']);
+
         return $response->withStatus(204);
     }
 

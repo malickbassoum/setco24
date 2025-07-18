@@ -1,0 +1,37 @@
+<?php
+
+namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
+
+use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+
+class GoodflagDeleteTemplate
+{
+    public function __construct(
+        private readonly ConfigurationRepositoryInterface $configurationRepository
+    ) {
+    }
+
+    public function execute(string $goodflagTemplateId): void
+    {
+        $currentConfig = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
+        $data = $currentConfig->getValue();
+        $templateFound = false;
+        $idxToDelete = null;
+        foreach ($data['templates'] as $idx => $template) {
+            if ($template['id'] === $goodflagTemplateId) {
+                $templateFound = true;
+                $idxToDelete = $idx;
+                break;
+            }
+        }
+
+        if (!$templateFound) {
+            throw new GoodflagTemplateIdNotFound($goodflagTemplateId);
+        }
+
+        unset($data['templates'][$idxToDelete]);
+        $this->configurationRepository->updateByPrivilege(new GoodflagPrivilege(), $data);
+    }
+}

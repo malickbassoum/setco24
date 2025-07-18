@@ -709,6 +709,7 @@ $app->get('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastru
 $app->post('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':createTemplate');
 $app->get('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplateById');
 $app->put('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateTemplate');
+$app->delete('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':deleteTemplate');
 $app->get('/goodflag/consentPages', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConsentPages');
 $app->get('/goodflag/signatureProfiles', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getSignatureProfiles');
 
