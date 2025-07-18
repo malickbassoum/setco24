@@ -16,7 +16,6 @@ export class ConsentPageComponent {
         stepType: '',
         signingMode: '',
         authenticateUser: false,
-        isDisabled: false,
         allowOrganization: false,
         strictCertificateControl: false,
         keystoreTypes: []

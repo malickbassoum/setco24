@@ -27,8 +27,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     goodflagConfig: GoodFlagConfigurationInterface = {
         url: '',
-        accessToken: '',
-        tenantId: ''
+        accessToken: ''
     };
 
     displayedColumns: string[] = ['label', 'description', 'actions'];
@@ -50,14 +49,12 @@ export class GoodflagListAdministrationComponent implements OnInit {
     ) {
     }
 
-    ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.loading = true;
         this.headerService.setHeader(`${this.translate.instant('lang.administration')} ${this.translate.instant('lang.adminGoodflag')}`);
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
-        setTimeout(() => {
-            this.adminService.setDataSource('admin_goodflag', this.accounts, this.sort, this.paginator, this.filterColumns);
-        }, 0);
-        this.loading = false;
+        await this.getConfiguration();
+        await this.getAccounts();
     }
 
     getConfiguration(): Promise<void> {
@@ -81,7 +78,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
             this.http.get('../rest/goodflag/templates').pipe(
                 map((res: { accounts: GoodFlagTemplateInterface[] }) => res.accounts),
                 tap((accounts: GoodFlagTemplateInterface[]) => {
-                    this.accounts = accounts;
+                    this.accounts = accounts ?? [];
                     setTimeout(() => {
                         this.adminService.setDataSource('admin_goodflag', this.accounts, this.sort, this.paginator, this.filterColumns);
                     }, 0);
@@ -92,11 +89,11 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     this.notifications.handleSoftErrors(err);
                     return of(false);
                 })
-            )
+            ).subscribe();
         })
     }
 
-    saveUrl() {
+    saveConfiguration(): void {
         this.http.put('../rest/goodflag/configuration', this.goodflagConfig).pipe(
             tap(() => {
                 this.notifications.success(this.translate.instant('lang.modificationsProcessed'));

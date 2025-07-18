@@ -9,12 +9,6 @@ export interface GoodFlagTemplateInterface {
 export interface GoodFlagConfigurationInterface {
     url: string;
     accessToken: string;
-    tenantId: string
-}
-
-export interface GoodFlagConsentPageInterface {
-    id: string;
-    label: string
 }
 
 export interface ConsentPageInterface {
@@ -25,9 +19,18 @@ export interface ConsentPageInterface {
     stepType: string;
     signingMode: string;
     authenticateUser: boolean;
-    isDisabled: boolean;
     allowOrganization: boolean;
     strictCertificateControl: boolean;
     keystoreTypes: string[];
+}
 
+export interface SignatureProfileInterface {
+    id: string;
+    name: string;
+    created: string;
+    updated: string;
+    documentType: string;
+    signatureType: string;
+    pdfSignatureImageText: string;
+    forceScrollDocument: boolean;
 }

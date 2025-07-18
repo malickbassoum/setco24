@@ -30,7 +30,7 @@
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <div class="row">
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <mat-form-field appearance="outline">
                                 <mat-label>{{ 'lang.goodflagUrl' | translate }}</mat-label>
                                 <input matInput required
@@ -40,7 +40,7 @@
                                        placeholder="https://goodflag/api/"
                                        [(ngModel)]="goodflagConfig.url"
                                        [title]="'lang.goodflagUrl' | translate"
-                                       (blur)="saveUrl()"
+                                       (blur)="saveConfiguration()"
                                 >
                             </mat-form-field>
                         </div>
@@ -51,20 +51,10 @@
                                        name="accessToken"
                                        id="accessToken"
                                        type="text"
+                                       [placeholder]="'lang.accessToken' | translate"
                                        [(ngModel)]="goodflagConfig.accessToken"
                                        [title]="'lang.accessToken' | translate"
-                                >
-                            </mat-form-field>
-                        </div>
-                        <div class="col-md-6">
-                            <mat-form-field appearance="outline">
-                                <mat-label>{{ 'lang.tenantId' | translate }}</mat-label>
-                                <input matInput required
-                                       name="tenantId"
-                                       id="tenantId"
-                                       type="text"
-                                       [(ngModel)]="goodflagConfig.tenantId"
-                                       [title]="'lang.tenantId' | translate"
+                                       (blur)="saveConfiguration()"
                                 >
                             </mat-form-field>
                         </div>

@@ -1,97 +1,80 @@
-<div class="consent-page-details">
-    <h4 class="item-section">{{ 'lang.generalSection' | translate }}</h4>
+<div class="items-container">
+    <h4 [title]="'lang.generalSection' | translate"
+        class="item-section">{{ 'lang.generalSection' | translate | uppercase }}</h4>
     <hr>
     <div class="item">
-        <span>
+        <span [title]="'lang.label' | translate">
             {{ 'lang.label' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.name">
             {{ consentPage.name }}
         </span>
     </div>
-
     <div class="item">
-        <span>
-            {{ 'lang.disabled' | translate }}
-        </span>
-        <span>
-            {{ functions.booleanToYesNo(consentPage.id !== '' ? consentPage.isDisabled : null) }}
-        </span>
-    </div>
-
-    <div class="item">
-        <span>
+        <span [title]="'lang.creationDate' | translate">
             {{ 'lang.creationDate' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.created | date: 'dd/MM/yyyy HH:mm'">
             {{ consentPage.created | date: 'dd/MM/yyyy HH:mm' }}
         </span>
     </div>
-
     <div class="item">
-        <span>
+        <span [title]="'lang.updateDate' | translate">
             {{ 'lang.updateDate' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.updated | date: 'dd/MM/yyyy HH:mm'">
             {{ consentPage.updated | date: 'dd/MM/yyyy HH:mm' }}
         </span>
     </div>
-
-    <h4 class="item-section" style="margin-top: 30px">
-        {{ 'lang.consent' | translate }}</h4>
+    <h4 [title]="'lang.consent' | translate" class="item-section" style="margin-top: 30px">
+        {{ 'lang.consent' | translate | uppercase }}</h4>
     <hr>
     <div class="item">
-        <span>
+        <span [title]="'lang.stepType' | translate">
             {{ 'lang.stepType' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.stepType">
             {{ consentPage.stepType }}
         </span>
     </div>
-
     <div class="item">
-        <span>
+        <span [title]="'lang.authenticateUser' | translate">
             {{ 'lang.authenticateUser' | translate }}
         </span>
-        <span>
-            {{ functions.booleanToYesNo(consentPage.id !== '' ? consentPage.authenticateUser : null) }}
+        <span [title]="functions.booleanToYesNo(consentPage.authenticateUser)">
+            {{ functions.booleanToYesNo(consentPage.authenticateUser) }}
         </span>
     </div>
-
-    <div class="item">
-        <span>
+    <div *ngIf="consentPage.signingMode" class="item">
+        <span [title]="'lang.signingMode' | translate">
             {{ 'lang.signingMode' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.signingMode">
             {{ consentPage.signingMode }}
         </span>
     </div>
-
-    <div class="item">
-        <span>
+    <div *ngIf="consentPage.strictCertificateControl" class="item">
+        <span [title]="'lang.strictCertificateControl' | translate">
             {{ 'lang.strictCertificateControl' | translate }}
         </span>
-        <span>
-            {{ functions.booleanToYesNo(consentPage.id !== '' ? consentPage.strictCertificateControl : null) }}
+        <span [title]="functions.booleanToYesNo(consentPage.strictCertificateControl)">
+            {{ functions.booleanToYesNo(consentPage.strictCertificateControl) }}
         </span>
     </div>
-
     <div class="item">
-        <span>
+        <span [title]="'lang.allowOrganization' | translate">
             {{ 'lang.allowOrganization' | translate }}
         </span>
-        <span>
-            {{ functions.booleanToYesNo(consentPage.id !== '' ? consentPage.authenticateUser : null) }}
+        <span [title]="functions.booleanToYesNo(consentPage.allowOrganization)">
+            {{ functions.booleanToYesNo(consentPage.allowOrganization) }}
         </span>
     </div>
-
-    <div class="item">
-        <span>
+    <div *ngIf="consentPage.keystoreTypes" class="item">
+        <span [title]="'lang.keystoreTypes' | translate">
             {{ 'lang.keystoreTypes' | translate }}
         </span>
-        <span>
+        <span [title]="consentPage.keystoreTypes">
             {{ consentPage.keystoreTypes }}
         </span>
     </div>
-
 </div>

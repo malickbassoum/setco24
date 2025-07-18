@@ -374,8 +374,7 @@ export class FunctionsService {
             : null;
     }
 
-    booleanToYesNo(value: boolean | null): string {
-        if (this.empty(value)) return '';
+    booleanToYesNo(value: boolean): string {
         return value ? this.translate.instant('lang.yes') : this.translate.instant('lang.no');
     }
 }

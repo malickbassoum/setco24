@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { GoodflagListAdministrationComponent } from './goodflag-list-administration.component';
+import {
+    GoodflagListAdministrationComponent
+} from '@appRoot/administration/goodflag/list/goodflag-list-administration.component';
 
 describe('GoodflagListAdministrationComponent', () => {
     let component: GoodflagListAdministrationComponent;
