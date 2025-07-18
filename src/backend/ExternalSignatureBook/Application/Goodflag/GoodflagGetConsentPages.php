@@ -34,6 +34,21 @@ class GoodflagGetConsentPages
         $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
 
         $this->goodflagApiService->setConfig($config);
-        return $this->goodflagApiService->retrieveConsentPages();
+        $consentPages = $this->goodflagApiService->retrieveConsentPages();
+
+        return array_filter($consentPages, fn($page) => $this->filterConsentPages($page));
+    }
+
+    /**
+     * @param array $consentPages
+     * @return bool
+     */
+    private function filterConsentPages(array $consentPages): bool
+    {
+        return (
+            !$consentPages['isDisabled'] &&
+            !empty($consentPages['signingMode']) && in_array($consentPages['signingMode'], ['local', 'server']) &&
+            !empty($consentPages['stepType']) && $consentPages['stepType'] === 'signature'
+        );
     }
 }

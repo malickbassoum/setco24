@@ -16,6 +16,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controlle
 
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
@@ -84,8 +85,28 @@ class GoodflagController
         return $response->withJson($retrieveGoodflagConsentPages);
     }
 
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function getSignatureProfiles(Request $request, Response $response): Response
     {
-        return $response->withJson([]);
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $retrieveGoodflagSignatureProfiles = (new GoodflagGetSignatureProfiles(
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
+            new GoodflagApiService($logger)
+        ))->execute();
+        return $response->withJson($retrieveGoodflagSignatureProfiles);
     }
 }
