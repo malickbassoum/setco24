@@ -111,12 +111,17 @@ class MailevaController
         );
 
         $configurationRepository = new ConfigurationRepository();
+        $afnorContactService = new AfnorContactService();
+        $mailevaContactExporter = new MailevaContactExporter(
+            $logger,
+            $afnorContactService
+        );
 
         $filename = 'depositProof_' . $args['sendingId'] . "_" . $args['recipientId'] . '.pdf';
         $document = (new MailevaDownloadProofFile(
             new MailevaConfiguration($configurationRepository),
-            new MailevaApiService($logger),
-            new ShippingRepository()
+            new MailevaApiService($logger, $mailevaContactExporter),
+            new ShippingRepository(new MailevaTemplateRepository())
         ))->downloadDepositProof($args['sendingId'], $args['recipientId']);
 
         return $response->withJson([
@@ -148,12 +153,17 @@ class MailevaController
         );
 
         $configurationRepository = new ConfigurationRepository();
+        $afnorContactService = new AfnorContactService();
+        $mailevaContactExporter = new MailevaContactExporter(
+            $logger,
+            $afnorContactService
+        );
 
         $filename = 'proofOfReceipt_' . $args['sendingId'] . "_" . $args['recipientId'] . '.pdf';
         $document = (new MailevaDownloadProofFile(
             new MailevaConfiguration($configurationRepository),
-            new MailevaApiService($logger),
-            new ShippingRepository()
+            new MailevaApiService($logger, $mailevaContactExporter),
+            new ShippingRepository(new MailevaTemplateRepository())
         ))->downloadProofOfReceipt($args['sendingId'], $args['recipientId']);
 
         return $response->withJson([

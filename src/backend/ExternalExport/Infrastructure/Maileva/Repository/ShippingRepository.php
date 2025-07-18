@@ -215,7 +215,6 @@ class ShippingRepository implements ShippingRepositoryInterface
             new ContactRepository()
         );
 
-        $mailevaTemplateRepository = new MailevaTemplateRepository();
 
         if ($data['document_type'] === 'resource') {
             $resource = $mainResourceRepository->getMainResourceByResId($data['document_id']);
@@ -231,7 +230,7 @@ class ShippingRepository implements ShippingRepositoryInterface
             ->setOptions(json_decode($data['options'], true) ?? [])
             ->setFee((float)$data['fee'])
             ->setRecipientEntity($entityRepository->getEntityById($data['recipient_entity_id']))
-            ->setMailevaTemplate($mailevaTemplateRepository->getById($data['maileva_template_id']))
+            ->setMailevaTemplate($this->mailevaTemplateRepository->getById($data['maileva_template_id']))
             ->setRecipients(json_decode($data['recipients'], true) ?? [])
             ->setAccountId($data['account_id'])
             ->setActionId($data['action_id']);
