@@ -68,10 +68,6 @@ class MailevaApiService implements MailevaApiServiceInterface
             $this->urlComplement = 'secured_electronic_mail/v1';
             $this->isEreMode = true;
         }
-
-        if (str_contains($template->getOptions()['sendMode'] ?? '', 'ere')) {
-            $this->urlComplement = 'electronic_mail_emitter/v1';
-        }
     }
 
     /**
