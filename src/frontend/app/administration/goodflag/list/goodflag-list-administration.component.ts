@@ -64,6 +64,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     resolve();
                 }),
                 catchError((err: any) => {
+                    this.loading = false;
                     this.notifications.handleSoftErrors(err);
                     return of(false);
                 })
@@ -102,7 +103,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    deleteAccount(id: number) {
+    deleteAccount(id: string) {
         this.dialogRef = this.dialog.open(ConfirmComponent, {
             panelClass: 'maarch-modal', autoFocus: false, disableClose: true,
             data: {
