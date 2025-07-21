@@ -35,7 +35,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "created"                  => 1752835112514,
                 "documentType"             => "pdf",
                 "forceScrollDocument"      => false,
-                "id"                       => "sip_GSPnQaSdt8s6HMcLafT6Usya",
+                "id"                       => "qsdfgh-jklm",
                 "isDefault"                => false,
                 "isDisabled"               => false,
                 "name"                     => "PADES HHR",
@@ -162,7 +162,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "emUrl"                    => "https://sgs-em-test01.sunnystamp.com/",
                 "hideDownloads"            => false,
                 "hideMobileQrCode"         => true,
-                "id"                       => "cop_LcypAwJb8PFCNhXfQonkbSp4",
+                "id"                       => "azerty-uiop",
                 "isDisabled"               => false,
                 "keystoreTypes"            => [
                     "PKCS11"
