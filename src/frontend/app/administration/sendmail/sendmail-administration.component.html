@@ -98,7 +98,7 @@
                                             {{'lang.enableAuth' | translate}}
                                         </mat-slide-toggle>
                                     </div>
-                                    <div *ngIf="sendmail.type !== 'microsoftOAuth'" class="col-md-8" style="margin-bottom: 10px;">
+                                    <div class="col-md-8" style="margin-bottom: 10px;">
                                         <mat-slide-toggle color="primary" name="canUseIt"
                                             [(ngModel)]="sendmail.useSMTPAuth"
                                             [title]="'lang.useSMTPAuthDesc' | translate"

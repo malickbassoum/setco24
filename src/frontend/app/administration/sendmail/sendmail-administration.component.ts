@@ -204,7 +204,6 @@ export class SendmailAdministrationComponent implements OnInit {
             delete this.sendmail.secure;
             delete this.sendmail.password;
             delete this.sendmail.passwordAlreadyExists;
-            delete this.sendmail.useSMTPAuth;
         }
         return this.sendmail;
     }

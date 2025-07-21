@@ -268,7 +268,8 @@ describe('SendmailAdministrationComponent', () => {
             type: 'microsoftOAuth',
             tenantId: 'tenant123',
             clientId: 'client123',
-            clientSecret: 'secret123'
+            clientSecret: 'secret123',
+            useSMTPAuth: false
         };
 
         const formattedConfig = component.formatSendMailConfig();
@@ -280,11 +281,11 @@ describe('SendmailAdministrationComponent', () => {
         expect(formattedConfig.secure).toBeUndefined();
         expect(formattedConfig.password).toBeUndefined();
         expect(formattedConfig.passwordAlreadyExists).toBeUndefined();
-        expect(formattedConfig.useSMTPAuth).toBeUndefined();
 
         expect(formattedConfig.type).toBe('microsoftOAuth');
         expect(formattedConfig.tenantId).toBe('tenant123');
         expect(formattedConfig.clientId).toBe('client123');
         expect(formattedConfig.clientSecret).toBe('secret123');
+        expect(formattedConfig.useSMTPAuth).toBe(false);
     });
 });
