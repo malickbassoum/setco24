@@ -27,6 +27,7 @@
                                            name="label"
                                            id="label"
                                            type="text"
+                                           [value]="goodflagTemplate.label"
                                            [title]="'lang.label' | translate"
                                            [(ngModel)]="goodflagTemplate.label"
                                            placeholder="{{'lang.label' | translate}}">
@@ -38,6 +39,7 @@
                                            name="description"
                                            id="description"
                                            type="text"
+                                           [value]="goodflagTemplate.description"
                                            [title]="'lang.description' | translate"
                                            [(ngModel)]="goodflagTemplate.description"
                                            [placeholder]="'lang.description' | translate">
@@ -55,10 +57,12 @@
                                         <mat-label>{{ 'lang.consentPage' | translate }}</mat-label>
                                         <mat-select
                                                 required
-                                                name="currentShipping"
+                                                name="currentConsentPage"
+                                                [value]="goodflagTemplate.consentPageId"
                                                 [(ngModel)]="goodflagTemplate.consentPageId"
                                                 (ngModelChange)="changeConsentPage($event)">
-                                            <mat-option *ngFor="let page of consentPages" [value]="page.id">
+                                            <mat-option *ngFor="let page of consentPages" [value]="page.id"
+                                                        id="consentPage">
                                                 {{ page.name }}
                                             </mat-option>
                                         </mat-select>
