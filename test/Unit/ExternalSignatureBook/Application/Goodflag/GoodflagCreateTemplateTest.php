@@ -160,7 +160,7 @@ class GoodflagCreateTemplateTest extends TestCase
             'signatureProfileId' => 'qsdfgh-jklm'
         ];
 
-        $this->expectExceptionObject(new GoodflagConsentPageInvalidProblem($body['consentPageId']));;
+        $this->expectExceptionObject(new GoodflagConsentPageInvalidProblem($body['consentPageId']));
         $this->goodflagCreateTemplate->execute($body);
     }
 

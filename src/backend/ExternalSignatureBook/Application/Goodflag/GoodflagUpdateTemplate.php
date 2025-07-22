@@ -93,10 +93,6 @@ class GoodflagUpdateTemplate
             throw new ParameterStringCanNotBeEmptyProblem('signatureProfileId');
         }
 
-        if (!empty($body['description']) && !is_string($body['description'])) {
-            throw new ParameterStringCanNotBeEmptyProblem('description');
-        }
-
         $consentPages = $this->getConsentPages->execute();
         $consentPageIdValid = false;
         foreach ($consentPages as $consentPage) {
