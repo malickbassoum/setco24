@@ -2,7 +2,7 @@
     <h4 [title]="'lang.generalSection' | translate"
         class="item-section">{{ 'lang.generalSection' | translate | uppercase }}</h4>
     <hr>
-    <div class="item">
+    <div id="label" class="item">
         <span [title]="'lang.label' | translate">
             {{ 'lang.label' | translate }}
         </span>
@@ -10,7 +10,7 @@
             {{ consentPage.name }}
         </span>
     </div>
-    <div class="item">
+    <div id="creationDate" class="item">
         <span [title]="'lang.creationDate' | translate">
             {{ 'lang.creationDate' | translate }}
         </span>
@@ -18,7 +18,7 @@
             {{ consentPage.created | date: 'dd/MM/yyyy HH:mm' }}
         </span>
     </div>
-    <div class="item">
+    <div id="updateDate" class="item">
         <span [title]="'lang.updateDate' | translate">
             {{ 'lang.updateDate' | translate }}
         </span>
@@ -29,7 +29,7 @@
     <h4 [title]="'lang.consent' | translate" class="item-section" style="margin-top: 30px">
         {{ 'lang.consent' | translate | uppercase }}</h4>
     <hr>
-    <div class="item">
+    <div id="stepType" class="item">
         <span [title]="'lang.stepType' | translate">
             {{ 'lang.stepType' | translate }}
         </span>
@@ -37,7 +37,7 @@
             {{ consentPage.stepType }}
         </span>
     </div>
-    <div class="item">
+    <div id="authenticateUser" class="item">
         <span [title]="'lang.authenticateUser' | translate">
             {{ 'lang.authenticateUser' | translate }}
         </span>
@@ -45,7 +45,7 @@
             {{ functions.booleanToYesNo(consentPage.authenticateUser) }}
         </span>
     </div>
-    <div *ngIf="consentPage.signingMode" class="item">
+    <div *ngIf="consentPage.signingMode" class="item" id="signingMode">
         <span [title]="'lang.signingMode' | translate">
             {{ 'lang.signingMode' | translate }}
         </span>
@@ -53,7 +53,7 @@
             {{ consentPage.signingMode }}
         </span>
     </div>
-    <div *ngIf="consentPage.strictCertificateControl" class="item">
+    <div *ngIf="consentPage.strictCertificateControl" class="item" id="strictCertificateControl">
         <span [title]="'lang.strictCertificateControl' | translate">
             {{ 'lang.strictCertificateControl' | translate }}
         </span>
@@ -61,7 +61,7 @@
             {{ functions.booleanToYesNo(consentPage.strictCertificateControl) }}
         </span>
     </div>
-    <div class="item">
+    <div class="item" id="allowOrganization">
         <span [title]="'lang.allowOrganization' | translate">
             {{ 'lang.allowOrganization' | translate }}
         </span>
@@ -69,7 +69,7 @@
             {{ functions.booleanToYesNo(consentPage.allowOrganization) }}
         </span>
     </div>
-    <div *ngIf="consentPage.keystoreTypes" class="item">
+    <div *ngIf="consentPage.keystoreTypes" class="item" id="keystoreTypes">
         <span [title]="'lang.keystoreTypes' | translate">
             {{ 'lang.keystoreTypes' | translate }}
         </span>

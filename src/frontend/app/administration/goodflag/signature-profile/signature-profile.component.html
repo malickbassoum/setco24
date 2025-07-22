@@ -2,7 +2,7 @@
     <h4 [title]="'lang.generalSection' | translate"
         class="item-section">{{ 'lang.generalSection' | translate | uppercase }}</h4>
     <hr>
-    <div class="item">
+    <div id="label" class="item">
         <span [title]="'lang.label' | translate">
             {{ 'lang.label' | translate }}
         </span>
@@ -10,7 +10,7 @@
             {{ signatureProfile.name }}
         </span>
     </div>
-    <div class="item">
+    <div id="creationDate" class="item">
         <span [title]="'lang.creationDate' | translate">
             {{ 'lang.creationDate' | translate }}
         </span>
@@ -18,7 +18,7 @@
             {{ signatureProfile.created | date: 'dd/MM/yyyy HH:mm' }}
         </span>
     </div>
-    <div class="item">
+    <div id="updateDate" class="item">
         <span [title]="'lang.updateDate' | translate">
             {{ 'lang.updateDate' | translate }}
         </span>
@@ -29,7 +29,7 @@
     <h4 [title]="'lang.signature' | translate" class="item-section" style="margin-top: 30px">
         {{ 'lang.signature' | translate | uppercase }}</h4>
     <hr>
-    <div class="item">
+    <div id="documentType" class="item">
         <span [title]="'lang.documentType' | translate">
             {{ 'lang.documentType' | translate }}
         </span>
@@ -37,7 +37,7 @@
             {{ signatureProfile.documentType }}
         </span>
     </div>
-    <div class="item">
+    <div id="signatureType" class="item">
         <span [title]="'lang.signatureType' | translate">
             {{ 'lang.signatureType' | translate }}
         </span>
@@ -45,7 +45,7 @@
             {{ signatureProfile.signatureType }}
         </span>
     </div>
-    <div class="item">
+    <div id="forceScrollDocument" class="item">
         <span [title]="'lang.forceScrollDocument' | translate">
             {{ 'lang.forceScrollDocument' | translate }}
         </span>
@@ -53,7 +53,7 @@
             {{ functions.booleanToYesNo(signatureProfile.forceScrollDocument) }}
         </span>
     </div>
-    <div class="item">
+    <div id="pdfSignatureImageText" class="item">
         <span [title]="'lang.pdfSignatureImageText' | translate">
             {{ 'lang.pdfSignatureImageText' | translate }}
         </span>
@@ -61,5 +61,4 @@
             {{ signatureProfile.pdfSignatureImageText | shorten: 40: '...' }}
         </span>
     </div>
-
 </div>
