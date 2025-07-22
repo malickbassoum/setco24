@@ -46,6 +46,7 @@ class Contact implements ContactInterface, JsonSerializable
     private ?array $externalId = null;
     private ?string $sector = null;
     private bool $ladIndexation = false;
+    private bool $isConfidential = false;
 
     /**
      * Creates a Contact object from a data array
@@ -76,7 +77,8 @@ class Contact implements ContactInterface, JsonSerializable
      *     enabled?: bool,
      *     custom_fields?: ?string,
      *     external_id?: ?string,
-     *     lad_indexation?: bool
+     *     lad_indexation?: bool,
+     *     is_confidential: bool
      * } $data
      *     Fields followed by ? are optional
      *      - creation_date: date format compatible with DateTimeImmutable, default: current date
@@ -119,7 +121,8 @@ class Contact implements ContactInterface, JsonSerializable
             ->setCustomFields(json_decode($data['custom_fields'] ?? '[]', true))
             ->setExternalId(json_decode($data['external_id'] ?? '[]', true))
             ->setSector($data['sector'])
-            ->setLadIndexation($data['lad_indexation'] ?? false);
+            ->setLadIndexation($data['lad_indexation'] ?? false)
+            ->setIsConfidential($data['is_confidential'] ?? false);
     }
 
     public function getId(): int
@@ -250,6 +253,11 @@ class Contact implements ContactInterface, JsonSerializable
     public function isLadIndexation(): bool
     {
         return $this->ladIndexation;
+    }
+
+    public function isConfidential(): bool
+    {
+        return $this->isConfidential;
     }
 
     public function setId(int $id): ContactInterface
@@ -405,6 +413,12 @@ class Contact implements ContactInterface, JsonSerializable
     public function setLadIndexation(bool $ladIndexation): ContactInterface
     {
         $this->ladIndexation = $ladIndexation;
+        return $this;
+    }
+
+    public function setIsConfidential(bool $isConfidential): ContactInterface
+    {
+        $this->isConfidential = $isConfidential;
         return $this;
     }
 

@@ -89,10 +89,14 @@ class ContactController
         !is_numeric($queryParams['offset']) ? 0 : (int)$queryParams['offset']);
         $queryParams['limit'] = (empty($queryParams['limit']) ||
         !is_numeric($queryParams['limit']) ? 25 : (int)$queryParams['limit']);
-        $order = !in_array($queryParams['order'], ['asc', 'desc']) ? '' : $queryParams['order'];
-        $orderBy = !in_array($queryParams['orderBy'], ['firstname', 'lastname', 'company'])
-            ? ['id']
-            : ["{$queryParams['orderBy']} {$order}", 'id'];
+        $order = (empty($queryParams['order']) || !in_array($queryParams['order'], ['asc', 'desc']))
+            ? ''
+            : $queryParams['order'];
+
+        $orderBy = (
+            empty($queryParams['order']) ||
+            !in_array($queryParams['orderBy'], ['firstname', 'lastname', 'company'])
+        ) ? ['id'] : ["{$queryParams['orderBy']} {$order}", 'id'];
 
         if (!empty($queryParams['search'])) {
             $fields = [
@@ -158,7 +162,7 @@ class ContactController
 
             $contacts[$key]['filling'] = $filling;
         }
-        if ($queryParams['orderBy'] == 'filling') {
+        if (!empty($queryParams['orderBy']) && $queryParams['orderBy'] == 'filling') {
             usort($contacts, function ($a, $b) {
                 return $a['filling']['rate'] <=> $b['filling']['rate'];
             });
@@ -235,6 +239,22 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
+        if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
+            $hiddenFields = json_encode([
+                'address_number',
+                'address_street',
+                'address_additional1',
+                'address_additional2',
+                'address_postcode',
+                'address_town',
+                'address_country',
+                'email',
+                'phone'
+            ]);
+        } else {
+            $hiddenFields = '{}';
+        }
+
         $id = ContactModel::create([
             'civility'            => $body['civility'] ?? null,
             'firstname'           => $body['firstname'] ?? null,
@@ -257,7 +277,8 @@ class ContactController
             'enabled'             => 'true',
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : '{}',
             'external_id'         => $externalId,
-            'sector'              => $sector['label'] ?? null
+            'sector'              => $sector['label'] ?? null,
+            'hidden_fields'       => $hiddenFields
         ]);
 
         $historyInfoContact = '';
@@ -380,6 +401,13 @@ class ContactController
                 count($inAttachments);
         }
 
+
+        if ($rawContact['hidden_fields'] != '{}') {
+            $contact['isConfidential'] = true;
+        } else {
+            $contact['isConfidential'] = false;
+        }
+
         return $response->withJson($contact);
     }
 
@@ -449,6 +477,22 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
+        if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
+            $hiddenFields = json_encode([
+                'address_number',
+                'address_street',
+                'address_additional1',
+                'address_additional2',
+                'address_postcode',
+                'address_town',
+                'address_country',
+                'email',
+                'phone'
+            ]);
+        } else {
+            $hiddenFields = '{}';
+        }
+
         ContactModel::update([
             'set'   => [
                 'civility'            => $body['civility'] ?? null,
@@ -472,7 +516,8 @@ class ContactController
                 'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : null,
                 'external_id'         => $externalId,
                 'sector'              => $sector['label'] ?? null,
-                'lad_indexation'      => 'false'
+                'lad_indexation'      => 'false',
+                'hidden_fields'       => $hiddenFields
             ],
             'where' => ['id = ?'],
             'data'  => [$args['id']]
