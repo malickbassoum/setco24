@@ -191,6 +191,17 @@ class ContactController
 
         $body = $request->getParsedBody();
 
+        if (
+            !empty($body['isConfidential']) &&
+            $body['isConfidential'] == 'true' &&
+            !PrivilegeController::hasPrivilege([
+                'privilegeId' => 'update_confidential_contact_information',
+                'userId' => $GLOBALS['id']
+            ])
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'You cannot set a contact as confidential']);
+        }
+
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
@@ -438,7 +449,7 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
-        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['communication_means']]);
+        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['communication_means', 'hidden_fields']]);
         if (empty($contact)) {
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
@@ -477,6 +488,8 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
+        $isCurrentContactConfidential = $contact['hidden_fields'] != '{}';
+
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
             $hiddenFields = json_encode([
                 'address_number',
@@ -489,8 +502,20 @@ class ContactController
                 'email',
                 'phone'
             ]);
+            $contactSetAsConfidential = true;
         } else {
             $hiddenFields = '{}';
+            $contactSetAsConfidential = false;
+        }
+
+        if (
+            !PrivilegeController::hasPrivilege([
+                'privilegeId' => 'update_confidential_contact_information',
+                'userId' => $GLOBALS['id']
+            ]) &&
+            ($isCurrentContactConfidential != $contactSetAsConfidential)
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
         }
 
         ContactModel::update([
