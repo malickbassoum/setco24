@@ -18,6 +18,8 @@ interface BasketInterface
 {
     public function getId(): int;
     public function setId(int $id): BasketInterface;
+    public function getGroupId(): string;
+    public function setGroupId(string $groupId): BasketInterface;
     public function getClause(): string;
     public function setClause(string $clause): BasketInterface;
     public function getBasketId(): string;

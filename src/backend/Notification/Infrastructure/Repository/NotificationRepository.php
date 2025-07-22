@@ -1,0 +1,54 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Notification Repository Class
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Notification\Infrastructure\Repository;
+
+use MaarchCourrier\Notification\Domain\Notification;
+use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
+use SrcCore\models\DatabaseModel;
+
+class NotificationRepository implements NotificationRepositoryInterface
+{
+    private function createNotificationFromArray(array $values): ?Notification
+    {
+        $diffusionProperties = explode(',', $values['diffusion_properties'] ?? '');
+        $attachForProperties = explode(',', $values['attachfor_properties'] ?? '');
+
+        return (new Notification())
+            ->setId($values['notification_sid'])
+            ->setScriptId($values['notification_id'])
+            ->setDescription($values['description'] ?? null)
+            ->setEnabled($values['is_enabled'])
+            ->setEventId($values['event_id'])
+            ->setMode($values['notification_mode'])
+            ->setTemplateId($values['template_id'] ?? null)
+            ->setDiffusionType($values['diffusion_type'])
+            ->setDiffusionProperties($diffusionProperties)
+            ->setAttachForType($values['attachfor_type'] ?? null)
+            ->setAttachForProperties($attachForProperties)
+            ->setSendAsRecap($values['send_as_recap'] ?? false);
+    }
+
+    public function getByScriptId(string $scriptId): ?Notification
+    {
+        $notif = DatabaseModel::select([
+            'select' => ['*'],
+            'table'  => ['notifications'],
+            'where'  => ['notification_id = ?'],
+            'data'   => [$scriptId]
+        ]);
+
+        return !empty($notif[0]) ? $this->createNotificationFromArray($notif[0]) : null;
+    }
+}

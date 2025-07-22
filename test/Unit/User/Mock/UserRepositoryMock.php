@@ -219,4 +219,9 @@ class UserRepositoryMock implements UserRepositoryInterface
     {
         $this->userUpdated = true;
     }
+
+    public function getUsersFromEntityStringIds(array $entityIds): array
+    {
+        return [];
+    }
 }

@@ -1,0 +1,34 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Notification Sender
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Notification\Domain\Port;
+
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Notification\Domain\Notification;
+
+interface NotificationSenderInterface
+{
+    /**
+     * Get a prefix string for event_info to distinguish this sender (e.g., "Notification " or "Notification MCM ").
+     */
+    public function getEventInfoPrefix(): string;
+
+    /**
+     * Prepare and send the notification for the given user and events.
+     * @param Notification $notification The notification settings.
+     * @param UserInterface $recipient The user who will receive the notification.
+     * @param array $basketsEvents An associative array: basketId => NotificationEvent[].
+     */
+    public function sendNotification(Notification $notification, UserInterface $recipient, array $basketsEvents): void;
+}

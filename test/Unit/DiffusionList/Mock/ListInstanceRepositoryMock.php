@@ -85,4 +85,14 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
             ];
         }
     }
+
+    public function getUsersInDestFromDistributionToServices(): array
+    {
+        return [];
+    }
+
+    public function getUsersInCopyFromDistributionToServices(): array
+    {
+        return [];
+    }
 }

@@ -1,0 +1,186 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Notification Processor
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Notification\Infrastructure;
+
+use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
+use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
+use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Notification\Application\RecipientFilterService;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
+use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
+use MaarchCourrier\Notification\Domain\Port\NotificationSenderInterface;
+use Psr\Log\LoggerInterface;
+
+class NotificationProcessor
+{
+    public function __construct(
+        private NotificationRepositoryInterface $notificationRepository,
+        private BasketRepositoryInterface $basketRepository,
+        private GroupRepositoryInterface $groupRepository,
+        private UserRepositoryInterface $userRepository,
+        private BasketClauseServiceInterface $basketClauseService,
+        private MainResourceRepositoryInterface $mainResourceRepository,
+        private NotificationEventRepositoryInterface $notificationEventRepository,
+        private RecipientFilterService $recipientFilter,
+        private NotificationSenderInterface $sender,      // Strategy for delivery (email, mobile, etc.)
+        private LoggerInterface $logger
+    ) {
+    }
+
+    /**
+     * Execute the notification processing for a given notification ID.
+     */
+    public function processNotification(int $notificationId): void
+    {
+        // Step 1: Load notification settings
+        $notification = $this->notificationRepository->getByScriptId($notificationId);
+        if ($notification === null) {
+            $this->logger->error("Notification $notificationId does not exist");
+            return;
+        }
+
+        if (!$notification->isEnabled()) {
+            $this->logger->error("Notification $notificationId is disabled");
+            return;
+        }
+        $this->logger->info("Loaded configuration for notification $notificationId");
+
+        // Step 2: Scan baskets for new events
+        /** @var BasketInterface[] $baskets */
+        $baskets = $this->basketRepository->getNotifiableBasket();
+
+        foreach ($baskets as $basket) {
+            $this->logger->info("Processing basket {$basket->getId()}");
+            // Get groups associated with this basket
+            $groups = $this->groupRepository->getByBasketId($basket->getId());
+
+            foreach ($groups as $group) {
+                // Get all users in this group
+                $usersInGroup = $this->userRepository->getUsersByGroupId($group->getId());
+                // Filter users based on notification's diffusion settings
+                $filteredUsers = $this->recipientFilter->filterRecipients($notification, $usersInGroup, $basket);
+                if (empty($filteredUsers)) {
+                    continue;
+                }
+                foreach ($filteredUsers as $userToNotify) {
+                    $realUser = null;
+                    $user = $userToNotify;
+
+                    // Prepare the basket clause for this user
+                    $whereClause = $this->basketClauseService->prepare($basket, $userToNotify);
+                    // Check basket redirection (if the user has delegated a basket)
+                    $redirectedUser = $this->userRepository->getRedirectedUser($userToNotify, $basket, $group);
+                    if ($redirectedUser !== null) {
+                        $realUser = $userToNotify;
+                        $user = $redirectedUser;
+                    }
+                    $this->logger->info("Processing user {$user->getLogin()} in basket {$basket->getId()}");
+                    // Fetch resources that match the basket for this user
+                    $isNotificationForDestUserOrCopyListAndPropertiesAreNotEmpty = in_array(
+                        $notification->getDiffusionType(),
+                        ['dest_user', 'copy_list']
+                    ) && !empty($notification->getDiffusionProperties());
+                    $resourcesWhere = $isNotificationForDestUserOrCopyListAndPropertiesAreNotEmpty ?
+                        [$whereClause, 'status IN (?)'] : [$whereClause];
+                    $resourcesData = $isNotificationForDestUserOrCopyListAndPropertiesAreNotEmpty ?
+                        [$notification->getDiffusionProperties()] : [];
+
+                    $resources = $this->mainResourceRepository->getOnViewByClause($resourcesWhere, $resourcesData);
+                    if (empty($resources)) {
+                        continue;
+                    }
+                    $this->logger->info(count($resources) . " document(s) to process for user {$userToNotify->getLogin()} in basket {$basket->getId()}");
+
+                    // Construct event info text
+                    $eventInfo = $this->sender->getEventInfoPrefix() . "[{$basket->getId()}] pour {$userToNotify->getLogin()}";
+                    $notificationEvents = $this->notificationEventRepository->getRecordByInfoAndUser(
+                        $eventInfo,
+                        $userToNotify->getId(),
+                        $realUser != null ? $user->getId() : null
+                    );
+
+                    $recordIds = array_flip(
+                        array_map(
+                            fn(NotificationEventInterface $event) => $event->getRecordId(),
+                            $notificationEvents
+                        )
+                    );
+
+                    // Create events for each new resource
+                    $events = [];
+                    foreach ($resources as $resource) {
+                        if (empty($recordIds[$resource->getResId()])) {
+                            $events[] = [
+                                'res_letterbox',
+                                $notification['notification_sid'],
+                                $resource->getResId(),
+                                $user->getId(),
+                                $eventInfo,
+                                'CURRENT_TIMESTAMP'
+                            ];
+                        }
+                    }
+                    if (!empty($events)) {
+                        $this->logger->debug($eventInfo);
+                        $this->notificationEventRepository->insertMultiple($events);
+                    }
+                } // end foreach user
+            } // end foreach group
+        } // end foreach basket
+
+        // Step 3: Retrieve all pending events to process
+        $this->logger->info("Scanning events for notification {$notification->getId()}");
+        $notifEvents = $this->notificationEventRepository->getPendingEventsByNotification($notification);
+        if (empty($notifEvents)) {
+            $this->logger->info("No event to process for notification {$notification->getId()}");
+            return;
+        }
+        $this->logger->info(count($notifEvents) . " event(s) to process");
+
+        // Group events by user and basket
+        $groupedEvents = [];  // array of userId => array of basketId => [events]
+        $usersInfo = array_combine(
+            array_map(fn(NotificationEventInterface $event) => $event->getUser()->getId(), $notifEvents),
+            array_map(fn(NotificationEventInterface $event) => $event->getUser(), $notifEvents)
+        );
+
+        foreach ($notifEvents as $event) {
+            if (!in_array($event->getTableName(), ['res_letterbox', 'res_view_letterbox'])) {
+                continue;
+            }
+
+            $userId = $event->getUser()->getId();
+            preg_match_all('/\[([^]]+)]/', $event['event_info'], $resultFromEventInfo);
+            $basketId = $resultFromEventInfo[1][0];
+
+            $groupedEvents[$userId][$basketId][] = $event;
+        }
+
+        // Step 4: Send notifications via the channel
+        foreach ($groupedEvents as $userId => $basketsEvents) {
+            /** @var UserInterface $user */
+            $user = $usersInfo[$userId];
+            $this->sender->sendNotification($notification, $user, $basketsEvents);
+            // The sender implementation should handle marking events as sent or failed accordingly.
+        }
+
+        $this->logger->info("End of process: notification $notificationId handled successfully");
+    }
+}

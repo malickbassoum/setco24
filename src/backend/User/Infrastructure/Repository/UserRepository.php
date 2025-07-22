@@ -15,11 +15,13 @@
 namespace MaarchCourrier\User\Infrastructure\Repository;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\User\Domain\User;
+use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
 
 class UserRepository implements UserRepositoryInterface
@@ -246,5 +248,77 @@ class UserRepository implements UserRepositoryInterface
         $currentExternalId['proConnect'] = $userInfos['sub'];
 
         $this->updateUser($user, ['external_id' => json_encode($currentExternalId)]);
+    }
+
+    public function getUsersFromEntityStringIds(array $entityIds): array
+    {
+        $usersEntities = DatabaseModel::select([
+            'select'    => ['users_entities.user_id as user_id'],
+            'table'     => ['users_entities', 'entities'],
+            'left_join' => ['users_entities.entity_id = entities.entity_id'],
+            'where'     => ['entities.entity_id in (?)'],
+            'data'      => $entityIds
+        ]);
+
+        $userIds = array_column($usersEntities, 'user_id');
+
+        return $this->getUsersByIds($userIds);
+    }
+
+    /**
+     * @param string $groupId
+     * @return UserInterface[]
+     * @throws Exception
+     */
+    public function getUsersByGroupId(string $groupId): array
+    {
+        $data = DatabaseModel::select([
+            'select' => ['users.*'],
+            'table'  => ['usergroups', 'usergroup_content, users'],
+            'where'  => [
+                'usergroups.group_id =  = ?',
+                'usergroups.id = usergroup_content.group_id',
+                'usergroup_content.user_id = users.id',
+                'users.status != ?'
+            ],
+            'data'   => [$groupId, 'DEL']
+        ]);
+
+        return empty($data) ? [] : array_map(fn(array $item) => User::createFromArray($item), $data);
+    }
+
+    /**
+     * @param string[] $entityStringIds
+     * @return array
+     * @throws Exception
+     */
+    public function getUsersByEntityStringIds(array $entityStringIds): array
+    {
+        $data = DatabaseModel::select([
+            'select' => ['DISTINCT(users.*)'],
+            'table'  => ['users_entities', 'users'],
+            'where'  => [
+                'users_entities.entity_id in (?)',
+                'users_entities.user_id = users.id'
+            ],
+            'data'   => [$entityStringIds]
+        ]);
+
+        return empty($data) ? [] : array_map(fn(array $item) => User::createFromArray($item), $data);
+    }
+
+    public function getRedirectedUser(
+        UserInterface $owner,
+        BasketInterface $basket,
+        GroupInterface $group
+    ): UserInterface|null {
+        $data = DatabaseModel::select([
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['redirected_baskets'],
+            'where'  => ['owner_user_id = ?', 'basket_id = ?', 'group_id = ?'],
+            'data'   => [$owner->getId(), $basket->getBasketId(), $group->getId()]
+        ]);
+
+        return empty($data) ? null : User::createFromArray($data[0]);
     }
 }

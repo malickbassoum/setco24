@@ -18,11 +18,41 @@ use DateTime;
 use Entity\models\ListInstanceModel;
 use Exception;
 use MaarchCourrier\Core\Domain\DiffusionList\Mode;
+use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DiffusionList\Domain\ListInstance;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 
 class ListInstanceRepository implements ListInstanceRepositoryInterface
 {
+    public function __construct(
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly EntityRepositoryInterface $entityRepository
+    ) {
+    }
+
+    /**
+     * Create a ListInstance object from an array
+     */
+    private function createListInstanceFromData(array $data): ListInstance
+    {
+        $item = $data['item_type'] === 'user_id' ?
+            $this->userRepository->getUserById($data['item_id']) :
+            $this->entityRepository->getEntityById($data['item_id']);
+
+        $processDate = !empty($data['process_date']) ? new DateTime($data['process_date']) : null;
+
+        return (new ListInstance())
+            ->setListInstanceId($data['listinstance_id'])
+            ->setItemId($data['item_id'])
+            ->setItemType($data['item_type'] ?? null)
+            ->setItemMode(isset($data['item_mode']) ? Mode::from($data['item_mode']) : null)
+            ->setRequestedSignature($data['requested_signature'] ?? null)
+            ->setProcessDate($processDate)
+            ->setSequence($data['sequence'] ?? null)
+            ->setResId($data['res_id'] ?? null);
+    }
+
     /**
      * @inheritDoc
      */
@@ -50,6 +80,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
     /**
      * @param array $args
      * @return ListInstance[]
+     * @throws Exception
      */
     public function getListInstanceCircuit(array $args): array
     {
@@ -59,22 +90,15 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
             'data'    => [$args['resId'], 'VISA_CIRCUIT'],
             'orderBy' => ['listinstance_id']
         ]);
-        $listInstance = [];
 
-        foreach ($data as $datum) {
-            $listInstance[] = (new ListInstance())
-                    ->setListInstanceId($datum['listinstance_id'])
-                    ->setItemId($datum['item_id'])
-                    ->setRequestedSignature($datum['requested_signature']);
-        }
-
-        return $listInstance;
+        return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);
     }
 
     /**
      * @param array $set
      * @param ListInstance $listInstance
      * @return void
+     * @throws Exception
      */
     public function updateListInstance(ListInstance $listInstance, array $set): void
     {
@@ -98,22 +122,8 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
             'data'    => [$args['id'], $args['type']],
             'orderBy' => ['listinstance_id']
         ]);
-        $listInstances = [];
 
-        foreach ($data as $datum) {
-            $processDate = (empty($datum['process_date'])) ? null : new DateTime($datum['process_date']);
-            $listInstances[] = (new ListInstance())
-                ->setListInstanceId($datum['listinstance_id'])
-                ->setItemId($datum['item_id'])
-                ->setItemType($datum['item_type'])
-                ->setItemMode(Mode::from($datum['item_mode']))
-                ->setRequestedSignature($datum['requested_signature'])
-                ->setProcessDate($processDate)
-                ->setSequence($datum['sequence'])
-                ->setResId($datum['res_id']);
-        }
-
-        return $listInstances;
+        return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);
     }
 
     /**
@@ -142,5 +152,27 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
                 'difflist_type' => $type
             ]);
         }
+    }
+
+    public function getUsersInDestFromDistributionToServices(): array
+    {
+        $data = ListInstanceModel::get([
+            'select'    => ['*'],
+            'where'     => ['difflist_type = ?', 'item_mode = ?'],
+            'data'      => ['entity_id', 'dest']
+        ]);
+
+        return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);
+    }
+
+    public function getEntitiesInCopyFromDistributionToServices(): array
+    {
+        $data = ListInstanceModel::get([
+            'select'    => ['*'],
+            'where'     => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
+            'data'      => ['entity_id', 'cc', 'entity_id']
+        ]);
+
+        return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);
     }
 }

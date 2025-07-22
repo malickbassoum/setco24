@@ -17,4 +17,5 @@ namespace MaarchCourrier\Core\Domain\Basket\Port;
 interface BasketRepositoryInterface
 {
     public function getBasketById(int $id): BasketInterface|null;
+    public function getNotifiableBasket(): array;
 }

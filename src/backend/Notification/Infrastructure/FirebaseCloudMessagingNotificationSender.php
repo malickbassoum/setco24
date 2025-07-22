@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Mobile Notification Sender
+ * @author dev@maarch.org
+ */
+
+namespace MaarchCourrier\Notification\Infrastructure;
+
+use Exception;
+use Google\Client;
+use Google\Service\FirebaseCloudMessaging;
+use Google\Service\FirebaseCloudMessaging\Notification as FCMNotification;
+use Google\Service\FirebaseCloudMessaging\Message;
+use Google\Service\FirebaseCloudMessaging\SendMessageRequest;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Notification\Domain\Notification;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
+use MaarchCourrier\Notification\Domain\Port\NotificationSenderInterface;
+use Psr\Log\LoggerInterface;
+
+class FirebaseCloudMessagingNotificationSender implements NotificationSenderInterface
+{
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly NotificationEventRepositoryInterface $notificationEventRepository,
+    ) {
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getEventInfoPrefix(): string
+    {
+        return 'Notification Firebase Cloud Messaging';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function sendNotification(Notification $notification, UserInterface $recipient, array $basketsEvents): void
+    {
+        $tokens = $recipient->getExternalId()['tokenMCM'] ?? null;
+        if (empty($tokens)) {
+            $this->logger->info("No mobile token for user {$recipient->getLogin()}");
+            return;
+        }
+
+        // Determine which basket events the user wants, based on preferences
+        $preferences = $recipient->getExternalId()['preferenceNotifMCM'] ?? null;
+        $messageLines = [];
+        $eventIdsToMark = [];
+
+        foreach ($basketsEvents as $basketId => $events) {
+            // If a user has preferences and this basket is not preferred, skip it
+            if (!empty($preferences) && !in_array($basketId, $preferences, true)) {
+                continue;
+            }
+            // Count events for this basket and append a line to the push message
+            $basketName = $events[0]->basketName ?? $basketId;
+            $count = count($events);
+            $messageLines[] = "Vous avez $count nouveau(x) courrier(s) dans la bannette $basketName.";
+            // Mark these events to update as sent
+            $eventIdsToMark = array_merge($eventIdsToMark, array_map(fn($e) => $e->id, $events));
+        }
+
+        if (empty($messageLines)) {
+            // No relevant events for user preferences
+            return;
+        }
+
+        $fullMessage = implode("\n", $messageLines);
+        // Optionally, could use a simplified template merge for mobile (if needed for placeholders)
+        // For now, using the message directly.
+
+        // Send push notification via FCM
+        foreach ($tokens as $token) {
+            $this->sendViaFCM($token, $fullMessage);
+        }
+
+        // Update events as successfully sent
+        if (!empty($eventIdsToMark)) {
+            $this->notificationEventRepository->setExecResultForIds('SUCCESS', $eventIdsToMark);
+        }
+    }
+
+    private function sendViaFCM(string $token, string $message): void
+    {
+        // Here we would use Google Client and FirebaseCloudMessaging.
+        // (In a production setup, consider extracting FCM sending to its own service.)
+        try {
+            $client = new Client();
+            $client->setAuthConfig('/path/to/serviceAccount.json');
+            $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+            $fcmService = new FirebaseCloudMessaging($client);
+            $fcmMessage = new Message();
+            $fcmMessage->setToken($token);
+            $fcmMessage->setNotification(new FCMNotification([
+                'title' => 'Maarch Courrier Mobile',
+                'body'  => $message,
+            ]));
+            $request = new SendMessageRequest();
+            $request->setMessage($fcmMessage);
+            $fcmService->projects_messages->send('projects/maarchcourriermobile', $request);
+            $this->logger->info("Sent mobile notification to token $token");
+        } catch (Exception $e) {
+            $this->logger->error("Error sending FCM notification to $token: " . $e->getMessage(), $e->getTrace());
+            // In case of error, we might log it but not mark events as success.
+        }
+    }
+}

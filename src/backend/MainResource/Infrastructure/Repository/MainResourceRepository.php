@@ -44,6 +44,17 @@ class MainResourceRepository implements MainResourceRepositoryInterface
     ) {
     }
 
+    private function createMainResourceFromDatabaseObject(array $resource): MainResourceInterface
+    {
+        $document = (new Document())
+            ->setFileName($resource['filename'] ?? '')
+            ->setFileExtension($resource['format'] ?? '')
+            ->setFingerprint($resource['fingerprint'] ?? '')
+            ->setPath($resource['path'] ?? '')
+            ->setDocserverId($resource['docserver_id'] ?? '');
+
+    }
+
     /**
      * @param MainResourceInterface $mainResource
      * @param string $basketClause
@@ -260,5 +271,21 @@ class MainResourceRepository implements MainResourceRepositoryInterface
         }
 
         return null;
+    }
+
+    /**
+     * @return MainResourceInterface[]
+     * @throws Exception
+     */
+    public function getOnViewByClause(array $where, array $data): array
+    {
+        $resources = ResModel::getOnView([
+            'select' => ['*'],
+            'where'  => $where,
+            'data'   => $data
+        ]);
+
+        return !empty($resources) ?
+            array_map(fn(array $item) => (new MainResource())->setResId($item['res_id']), $resources) : [];
     }
 }

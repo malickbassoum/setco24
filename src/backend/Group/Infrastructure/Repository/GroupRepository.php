@@ -23,6 +23,20 @@ use MaarchCourrier\Group\Domain\Group;
 class GroupRepository implements GroupRepositoryInterface
 {
     /**
+     * Create a ListInstance object from an array
+     */
+    private function createGroupFromData(array $data): GroupInterface
+    {
+        $externalId = !empty($data['external_id']) ? json_decode($data['external_id'], true) : null;
+
+        return (new Group())
+            ->setId($data['id'])
+            ->setGroupId($data['group_id'])
+            ->setLabel($data['group_desc'])
+            ->setExternalId($externalId);
+    }
+
+    /**
      * @param int $id
      *
      * @return GroupInterface|null
@@ -36,16 +50,7 @@ class GroupRepository implements GroupRepositoryInterface
             'data' => [$id]
         ]);
 
-        if (empty($group)) {
-            return null;
-        }
-
-        $externalId = json_decode($group[0]['external_id'], true);
-
-        return (new Group())
-            ->setId($group[0]['id'])
-            ->setGroupId($group[0]['group_id'])
-            ->setExternalId($externalId);
+        return !empty($group) ? $this->createGroupFromData($group[0]) : null;
     }
 
     /**
@@ -54,20 +59,12 @@ class GroupRepository implements GroupRepositoryInterface
      */
     public function getGroupsWithoutLink(): array
     {
-        $groups = [];
-
         $groupsDB = GroupModel::get([
-            'select' => ['group_id', 'external_id', 'group_desc'],
+            'select' => ['*'],
             'where'  => ["external_id->>'internalParapheur' IS NULL"]
         ]);
 
-        foreach ($groupsDB as $group) {
-            $groups[] = (new Group())
-                ->setGroupId($group['group_id'])
-                ->setLabel($group['group_desc'])
-                ->setExternalId(null);
-        }
-        return $groups;
+        return array_map(fn(array $item) => $this->createGroupFromData($item), $groupsDB);
     }
 
     /**
@@ -97,5 +94,16 @@ class GroupRepository implements GroupRepositoryInterface
             'where'   => ['group_id = ?'],
             'data'    => [$group->getGroupId()]
         ]);
+    }
+
+    public function getByBasketId(int $basketId): array
+    {
+        $data = GroupModel::get([
+            'select' => ['*'],
+            'where' => ['basket_id = ?'],
+            'data' => [$basketId]
+        ]);
+
+        return array_map(fn(array $item) => $this->createGroupFromData($item), $data);
     }
 }
