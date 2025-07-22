@@ -42,11 +42,13 @@ class ConfigurationRepositoryMock implements ConfigurationRepositoryInterface
     public function createByPrivilege(PrivilegeInterface $privilege, array $value): void
     {
         $this->isCreated = true;
+        $this->configurationValue = $value;
     }
 
     public function updateByPrivilege(PrivilegeInterface $privilege, array $value): void
     {
         $this->isUpdated = true;
+        $this->configurationValue = $value;
     }
 
     public function deleteByPrivilege(PrivilegeInterface $privilege): void

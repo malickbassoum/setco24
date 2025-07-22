@@ -16,6 +16,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 
 class GoodflagDeleteTemplate
@@ -25,9 +26,19 @@ class GoodflagDeleteTemplate
     ) {
     }
 
+    /**
+     * @param string $goodflagTemplateId
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     */
     public function execute(string $goodflagTemplateId): void
     {
         $currentConfig = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
+        if (!$currentConfig) {
+            throw new GoodflagConfigNotFoundProblem();
+        }
+
         $data = $currentConfig->getValue();
         $templateFound = false;
         $idxToDelete = null;

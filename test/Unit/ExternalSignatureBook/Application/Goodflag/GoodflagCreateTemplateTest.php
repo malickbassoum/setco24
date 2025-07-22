@@ -49,6 +49,27 @@ class GoodflagCreateTemplateTest extends TestCase
             $goodflagGetSignatureProfiles,
             $goodflagGetConsentPages
         );
+
+        $this->configurationRepository->configurationValue = [
+            "url"         => "https://urlGoodflag.com",
+            "templates"   => [
+                [
+                    "id"                 => "test_91e9032f_20250718151447",
+                    "label"              => "test",
+                    "description"        => "",
+                    "consentPageId"      => "cop_consentPageTest1",
+                    "signatureProfileId" => "sip_signatureProfileTest1"
+                ],
+                [
+                    "id"                 => "nouveau_template_780f5b02_20250718163312",
+                    "label"              => "Nouveau template",
+                    "description"        => "Description du template",
+                    "consentPageId"      => "cop_consentPageTest2",
+                    "signatureProfileId" => "sip_signatureProfileTest2"
+                ]
+            ],
+            "accessToken" => "act_accessTokenContent"
+        ];
     }
 
     /**
@@ -181,6 +202,17 @@ class GoodflagCreateTemplateTest extends TestCase
         $this->goodflagCreateTemplate->execute($body);
 
         $this->assertTrue($this->configurationRepository->isUpdated);
+
+        $newConfiguration = $this->configurationRepository->configurationValue;
+        $this->assertCount(3, $newConfiguration['templates']);
+        foreach ($newConfiguration['templates'] as $template) {
+            if ($template['label'] === $body['label']) {
+                $this->assertNotEmpty($template['id']);
+                $this->assertEquals($body['consentPageId'], $template['consentPageId']);
+                $this->assertEquals($body['signatureProfileId'], $template['signatureProfileId']);
+                $this->assertEquals($body['description'], $template['description']);
+            }
+        }
     }
 
     /**
@@ -201,5 +233,15 @@ class GoodflagCreateTemplateTest extends TestCase
         $this->goodflagCreateTemplate->execute($body);
 
         $this->assertTrue($this->configurationRepository->isUpdated);
+
+        $newConfiguration = $this->configurationRepository->configurationValue;
+        $this->assertCount(3, $newConfiguration['templates']);
+        foreach ($newConfiguration['templates'] as $template) {
+            if ($template['label'] === $body['label']) {
+                $this->assertNotEmpty($template['id']);
+                $this->assertEquals($body['consentPageId'], $template['consentPageId']);
+                $this->assertEquals($body['signatureProfileId'], $template['signatureProfileId']);
+            }
+        }
     }
 }
