@@ -1,21 +1,33 @@
-import { Component, OnInit, ViewChild, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AppService } from '@service/app.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { switchMap, catchError, filter, exhaustMap, tap, debounceTime, distinctUntilChanged, finalize, map, startWith } from 'rxjs/operators';
-import { UntypedFormControl, Validators, ValidatorFn } from '@angular/forms';
+import {
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    exhaustMap,
+    filter,
+    finalize,
+    map,
+    startWith,
+    switchMap,
+    tap
+} from 'rxjs/operators';
+import { UntypedFormControl, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ContactService } from '@service/contact.service';
 import { FunctionsService } from '@service/functions.service';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { Observable, of } from 'rxjs';
 import { LatinisePipe } from 'ngx-pipes';
 import { InputCorrespondentGroupComponent } from '../../group/inputCorrespondent/input-correspondent-group.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ContactSearchModalComponentComponent } from './contactSearchModal/contact-search-modal.component';
+import { HeaderService } from "@service/header.service";
 
 @Component({
     selector: 'app-contact-form',
@@ -385,18 +397,24 @@ export class ContactsFormComponent implements OnInit {
     fromAdministration: boolean = false;
     currentRoute: string = '';
 
+    isConfidential: boolean = false;
+
+    confidentialFields: string[] = ['email', 'phone', 'addressAdditional1', 'addressAdditional2', 'addressNumber', 'addressStreet', 'addressTown', 'addressCountry', 'addressPostcode', 'sector'];
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private router: Router,
-        private notify: NotificationService,
         public appService: AppService,
         public dialog: MatDialog,
         public contactService: ContactService,
         public functions: FunctionsService,
+        public headerService: HeaderService,
+        private router: Router,
+        private notify: NotificationService,
         private latinisePipe: LatinisePipe,
-        private activatedRoute: ActivatedRoute,
-    ) { }
+        private activatedRoute: ActivatedRoute
+    ) {
+    }
 
     ngOnInit(): void {
 
@@ -475,6 +493,7 @@ export class ContactsFormComponent implements OnInit {
                     return data;
                 }),
                 tap((data) => {
+                    this.isConfidential = data.isConfidential ?? false;
                     this.setContactData(data);
                     this.setContactDataExternal(data);
                 }),
@@ -710,7 +729,7 @@ export class ContactsFormComponent implements OnInit {
     initBanSearch() {
         this.http.get('../rest/ban/availableDepartments').pipe(
             tap((data: any) => {
-                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== - 1) {
+                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== -1) {
                     this.addressBANCurrentDepartment = data.default;
                 }
                 this.departmentList = data.departments;
@@ -823,15 +842,11 @@ export class ContactsFormComponent implements OnInit {
         if (Object.keys(communicationMeans).every((item: any) => this.functions.empty(communicationMeans[item]))) {
             communicationMeans = null;
         }
-        return { ... contact, communicationMeans };
+        return { ...contact, communicationMeans, isConfidential: this.isConfidential };
     }
 
     isEmptyUnit(id: string) {
-        if (this.contactForm.filter(field => field.display && field.unit === id).length === 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.contactForm.filter(field => field.display && field.unit === id).length === 0;
     }
 
     initForm() {
@@ -906,7 +921,14 @@ export class ContactsFormComponent implements OnInit {
             }
         });
         this.checkFilling();
-        this.http.get('../rest/contacts/sector', { params: { 'addressNumber': contact['addressNumber'], 'addressStreet': contact['addressStreet'], 'addressPostcode': contact['addressPostcode'], 'addressTown': contact['addressTown'] } }).pipe(
+        this.http.get('../rest/contacts/sector', {
+            params: {
+                'addressNumber': contact['addressNumber'],
+                'addressStreet': contact['addressStreet'],
+                'addressPostcode': contact['addressPostcode'],
+                'addressTown': contact['addressTown']
+            }
+        }).pipe(
             tap((data: any) => {
                 const sectorIndex = this.contactForm.findIndex(element => element.id === 'sector');
                 if (data.sector !== null) {
@@ -1049,7 +1071,12 @@ export class ContactsFormComponent implements OnInit {
                 debounceTime(300),
                 distinctUntilChanged(),
                 tap(() => this.externalId_m2mLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', { params: { 'query': data, 'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value } })),
+                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', {
+                    params: {
+                        'query': data,
+                        'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value
+                    }
+                })),
                 tap((data: any) => {
                     if (this.isEmptyValue(data)) {
                         this.externalId_m2mInfo = this.translate.instant('lang.noAvailableValue');
@@ -1112,14 +1139,19 @@ export class ContactsFormComponent implements OnInit {
                 filter(value => value.length > 2),
                 distinctUntilChanged(),
                 tap(() => this.addressLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', { params: { 'address': data, 'department': this.addressBANCurrentDepartment } })),
+                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', {
+                    params: {
+                        'address': data,
+                        'department': this.addressBANCurrentDepartment
+                    }
+                })),
                 tap((data: any[]) => {
                     if (data.length === 0) {
                         this.addressBANInfo = this.translate.instant('lang.noAvailableValue');
                     } else {
                         this.addressBANInfo = '';
                     }
-                    this.addressSectorResult =  data.filter((result: any) => result.indicator === 'sector');
+                    this.addressSectorResult = data.filter((result: any) => result.indicator === 'sector');
                     this.addressBANResult = data.filter((result: any) => result.indicator === 'ban');
                     this.addressBANFilteredResult = of(this.addressBANResult);
                     this.addressSectorFilteredResult = of(this.addressSectorResult);
@@ -1297,7 +1329,8 @@ export class ContactsFormComponent implements OnInit {
             this.linkContact.emit(id);
         } else {
             const dialogRef = this.dialog.open(ConfirmComponent,
-                { panelClass: 'maarch-modal',
+                {
+                    panelClass: 'maarch-modal',
                     autoFocus: false, disableClose: true,
                     data: {
                         title: this.translate.instant('lang.setContactInfos'),

@@ -3016,5 +3016,10 @@
   "downloadProofOfReceipt": "Télécharger le justificatif de réception",
   "contactInformationAndDate": "Informations contacts et dates",
   "proofsOfShipment": "Justificatifs d'envoi",
-  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva"
+  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva",
+  "updateConfidentialContactInformation": "Modifier la confidentialité des informations personnelles du contact",
+  "updateConfidentialContactInformationDesc": "Pouvoir modifier la confidentialité des informations personnelles du contact",
+  "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
+  "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
+  "confidentialData": "Donnée personnelle"
 }
