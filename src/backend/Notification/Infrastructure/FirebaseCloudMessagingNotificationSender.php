@@ -25,9 +25,12 @@ use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationSenderInterface;
 use Psr\Log\LoggerInterface;
+use SrcCore\models\CoreConfigModel;
 
 class FirebaseCloudMessagingNotificationSender implements NotificationSenderInterface
 {
+    private readonly FirebaseCloudMessaging $fcmService;
+
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly NotificationEventRepositoryInterface $notificationEventRepository,
@@ -40,6 +43,29 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
     public function getEventInfoPrefix(): string
     {
         return 'Notification Firebase Cloud Messaging';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function initialize(): bool
+    {
+        try {
+            $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+            if (!empty($config['config']['firebaseSdkServiceAccountJsonFile'] ?? null)) {
+                $client = new Client();
+                $client->setAuthConfig(trim($config['config']['firebaseSdkServiceAccountJsonFile']));
+                $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+                $this->fcmService = new FirebaseCloudMessaging($client);
+                return true;
+            }
+        } catch (Exception $e) {
+            $this->logger->error(
+                "Could not initialized " . get_class($this) . ": " . $e->getMessage(),
+                $e->getTrace()
+            );
+        }
+        return false;
     }
 
     /**
@@ -96,10 +122,6 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
         // Here we would use Google Client and FirebaseCloudMessaging.
         // (In a production setup, consider extracting FCM sending to its own service.)
         try {
-            $client = new Client();
-            $client->setAuthConfig('/path/to/serviceAccount.json');
-            $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-            $fcmService = new FirebaseCloudMessaging($client);
             $fcmMessage = new Message();
             $fcmMessage->setToken($token);
             $fcmMessage->setNotification(new FCMNotification([
@@ -108,7 +130,7 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
             ]));
             $request = new SendMessageRequest();
             $request->setMessage($fcmMessage);
-            $fcmService->projects_messages->send('projects/maarchcourriermobile', $request);
+            $this->fcmService->projects_messages->send('projects/maarchcourriermobile', $request);
             $this->logger->info("Sent mobile notification to token $token");
         } catch (Exception $e) {
             $this->logger->error("Error sending FCM notification to $token: " . $e->getMessage(), $e->getTrace());

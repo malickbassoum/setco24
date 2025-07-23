@@ -174,11 +174,15 @@ class NotificationProcessor
         }
 
         // Step 4: Send notifications via the channel
-        foreach ($groupedEvents as $userId => $basketsEvents) {
-            /** @var UserInterface $user */
-            $user = $usersInfo[$userId];
-            $this->sender->sendNotification($notification, $user, $basketsEvents);
-            // The sender implementation should handle marking events as sent or failed accordingly.
+        if ($this->sender->initialize()) {
+            foreach ($groupedEvents as $userId => $basketsEvents) {
+                /** @var UserInterface $user */
+                $user = $usersInfo[$userId];
+                $this->sender->sendNotification($notification, $user, $basketsEvents);
+                // The sender implementation should handle marking events as sent or failed accordingly.
+            }
+        } else {
+            $this->logger->info("Could not initialize sender for notification $notificationId");
         }
 
         $this->logger->info("End of process: notification $notificationId handled successfully");

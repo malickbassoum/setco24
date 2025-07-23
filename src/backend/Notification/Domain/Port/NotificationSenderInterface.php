@@ -25,6 +25,12 @@ interface NotificationSenderInterface
     public function getEventInfoPrefix(): string;
 
     /**
+     * Initialize the sender before sending notifications
+     * @returns bool True if ready, False if not
+     */
+    public function initialize(): bool;
+
+    /**
      * Prepare and send the notification for the given user and events.
      * @param Notification $notification The notification settings.
      * @param UserInterface $recipient The user who will receive the notification.
