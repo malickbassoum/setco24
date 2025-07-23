@@ -1,0 +1,567 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Contact Controller Test
+ * @author dev@maarch.org
+ */
+
+namespace Functional\Contact\Infrastructure\Controller;
+
+use Contact\controllers\ContactController;
+use Exception;
+use Group\models\PrivilegeModel;
+use MaarchCourrier\Tests\CourrierTestCase;
+use SrcCore\http\Response;
+use SrcCore\models\DatabaseModel;
+
+class ContactControllerTest extends CourrierTestCase
+{
+    private static int $idSeqContactBeforeTest = 0;
+    private int $connectedUser;
+    private string $currentUserGroup;
+    private ?int $contactId = null;
+
+    private bool $hasCreateContactsPrivilege;
+    private bool $hasUpdateContactsPrivilege;
+    private bool $hasUpdateConfidentialityPrivilege;
+
+    private array $bodyContact = [];
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public static function setUpBeforeClass(): void
+    {
+        self::$idSeqContactBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'contacts_id_seq']) - 1;
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public static function tearDownAfterClass(): void
+    {
+        if (self::$idSeqContactBeforeTest !== 0) {
+            DatabaseModel::updateSequence(['id' => 'contacts_id_seq', 'value' => self::$idSeqContactBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'contacts_id_seq', 'value' => 1, 'isCalled' => false]);
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    protected function setUp(): void
+    {
+        $this->connectAsUser('bblier');
+        $this->connectedUser = $GLOBALS['id'];
+        $this->currentUserGroup = 'COURRIER';
+
+        $this->hasCreateContactsPrivilege = $this->getCurrentPrivilegeValue('create_contacts');
+        $this->hasUpdateContactsPrivilege = $this->getCurrentPrivilegeValue('update_contacts');
+        $this->hasUpdateConfidentialityPrivilege = $this->getCurrentPrivilegeValue(
+            'update_confidential_contact_information'
+        );
+
+        $this->bodyContact = [
+            "customFields"         => [],
+            "externalId"           => [],
+            "company"              => "Nouvelle organisation",
+            "firstname"            => "Prénom",
+            "lastname"             => "NOMCONTACT",
+            "email"                => "email@test.fr",
+            "phone"                => "0612345678",
+            "addressAdditional1"   => "Immeuble 2",
+            "addressNumber"        => "12",
+            "addressStreet"        => "AVENUE DE LA REPUBLIQUE",
+            "addressPostcode"      => "75011",
+            "addressTown"          => "PARIS 11E ARRONDISSEMENT",
+            "addressCountry"       => "FRANCE",
+            "correspondentsGroups" => null,
+            "communicationMeans"   => null
+        ];
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    protected function tearDown(): void
+    {
+        if (!empty($this->contactId)) {
+            DatabaseModel::delete([
+                'table' => 'contacts',
+                'where' => ['id = ?'],
+                'data'  => [$this->contactId]
+            ]);
+        }
+
+        $this->removeUsergroupPrivilege('create_contacts');
+        $this->removeUsergroupPrivilege('update_contacts');
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+
+        if ($this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+        if ($this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+        if ($this->hasUpdateConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateContactWithoutCreateContactsPrivilege(): void
+    {
+        if ($this->hasCreateContactsPrivilege) {
+            $this->removeUsergroupPrivilege('create_contacts');
+        }
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Service forbidden', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateContactIfBodyIsEmpty(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        $this->bodyContact = [];
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body is not set or empty', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateContactIfLastnameAndCompanyAreEmpty(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        $this->bodyContact['lastname'] = '';
+        $this->bodyContact['company'] = '';
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body lastname or company is mandatory', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateContactIfEmailBadFormat(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        $this->bodyContact['email'] = 'emailtest';
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body email is not valid', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateContactIfPhoneBadFormat(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        $this->bodyContact['phone'] = 'phonetest';
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body phone is not valid', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateConfidentialContactWithoutUpdateConfidentialityPrivilege(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        if ($this->hasUpdateConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        }
+
+        $this->bodyContact['isConfidential'] = true;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('You cannot set a contact as confidential', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanCreateConfidentialContactWithUpdateConfidentialityPrivilege(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        if (!$this->hasUpdateConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+
+        $this->bodyContact['isConfidential'] = true;
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertArrayHasKey('id', $responseBody);
+        $this->assertIsInt($responseBody['id']);
+
+        $this->contactId = $responseBody['id'];
+
+        $newContact = $this->getContactDetails();
+        $this->assertSame(true, $newContact['isConfidential']);
+        $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
+        $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
+        $this->assertSame($this->bodyContact['company'], $newContact['company']);
+        $this->assertSame($this->bodyContact['email'], $newContact['email']);
+        $this->assertSame($this->bodyContact['phone'], $newContact['phone']);
+        $this->assertSame($this->bodyContact['addressAdditional1'], $newContact['addressAdditional1']);
+        $this->assertSame($this->bodyContact['addressNumber'], $newContact['addressNumber']);
+        $this->assertSame($this->bodyContact['addressStreet'], $newContact['addressStreet']);
+        $this->assertSame($this->bodyContact['addressPostcode'], $newContact['addressPostcode']);
+        $this->assertSame($this->bodyContact['addressTown'], $newContact['addressTown']);
+        $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactWithoutUpdateContactsPrivilege(): void
+    {
+        $this->createNewContact();
+
+        if ($this->hasUpdateContactsPrivilege) {
+            $this->removeUsergroupPrivilege('update_contacts');
+        }
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Service forbidden', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactIfIdentifierIsNotInteger(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => 'notIntegerId']);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Route id is not an integer', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactDoesntExist(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId + 5000]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Contact does not exist', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactIfBodyIsEmpty(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+
+        $this->bodyContact = [];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body is not set or empty', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactIfLastnameAndCompanyAreEmpty(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        $this->bodyContact['lastname'] = '';
+        $this->bodyContact['company'] = '';
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body lastname or company is mandatory', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactIfEmailBadFormat(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        $this->bodyContact['email'] = 'emailtest';
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body email is not valid', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotUpdateContactIfPhoneBadFormat(): void
+    {
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        $this->bodyContact['phone'] = 'phonetest';
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body phone is not valid', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotChangeConfidentialityOfContactWithoutUpdateConfidentialityPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        if ($this->hasUpdateConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        }
+
+        $this->bodyContact['isConfidential'] = true;
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('You cannot change contact confidentiality', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanChangeConfidentialityOfContactWithUpdateConfidentialityPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+        if (!$this->hasUpdateContactsPrivilege) {
+            $this->addUsergroupPrivilege('update_contacts');
+        }
+
+        if (!$this->hasUpdateConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+
+        $this->bodyContact['isConfidential'] = true;
+        $this->bodyContact['lastname'] = "LASTNAME UPDATED";
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->update($fullRequest, new Response(), ['id' => $this->contactId]);
+        json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(204, $response->getStatusCode());
+
+        $newContact = $this->getContactDetails();
+        $this->assertSame(true, $newContact['isConfidential']);
+        $this->assertSame("LASTNAME UPDATED", $newContact['lastname']);
+    }
+
+    /**
+     * @param string $privilege
+     * @return bool
+     * @throws Exception
+     */
+    private function getCurrentPrivilegeValue(string $privilege): bool
+    {
+        return PrivilegeModel::groupHasPrivilege([
+            'groupId'     => $this->currentUserGroup,
+            'privilegeId' => $privilege
+        ]);
+    }
+
+    /**
+     * @param string $privilege
+     * @return void
+     * @throws Exception
+     */
+    private function addUsergroupPrivilege(string $privilege): void
+    {
+        PrivilegeModel::addPrivilegeToGroup([
+            'groupId'     => $this->currentUserGroup,
+            'privilegeId' => $privilege
+        ]);
+    }
+
+    /**
+     * @param string $privilege
+     * @return void
+     * @throws Exception
+     */
+    private function removeUsergroupPrivilege(string $privilege): void
+    {
+        PrivilegeModel::removePrivilegeToGroup([
+            'groupId'     => $this->currentUserGroup,
+            'privilegeId' => $privilege
+        ]);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function createNewContact(): void
+    {
+        if (!$this->hasCreateContactsPrivilege) {
+            $this->addUsergroupPrivilege('create_contacts');
+        }
+
+        $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);
+        $contactController = new ContactController();
+        $response = $contactController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->contactId = $responseBody['id'];
+    }
+
+    private function getContactDetails(): array
+    {
+        $request = $this->createRequestWithBody('GET');
+        $contactController = new ContactController();
+        $response = $contactController->getById($request, new Response(), ['id' => $this->contactId]);
+        return json_decode((string)$response->getBody(), true);
+    }
+}
