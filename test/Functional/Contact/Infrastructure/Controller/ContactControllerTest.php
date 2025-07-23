@@ -62,9 +62,10 @@ class ContactControllerTest extends CourrierTestCase
      */
     protected function setUp(): void
     {
-        $this->connectAsUser('bblier');
+        //ppetit has only 1 group
+        $this->connectAsUser('ppetit');
         $this->connectedUser = $GLOBALS['id'];
-        $this->currentUserGroup = 'COURRIER';
+        $this->currentUserGroup = 'RESPONSABLE';
 
         $this->hasCreateContactsPrivilege = $this->getCurrentPrivilegeValue('create_contacts');
         $this->hasUpdateContactsPrivilege = $this->getCurrentPrivilegeValue('update_contacts');
