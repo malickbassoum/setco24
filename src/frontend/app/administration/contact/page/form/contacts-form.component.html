@@ -158,16 +158,16 @@
                                         <mat-error *ngIf="field.control.status!=='VALID'  && field.control.touched">
                                             {{ getErrorMsg(field.control.errors) }}
                                         </mat-error>
-                                        <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
-                                                  matSuffix
-                                                  class="fas fa-user-lock confidential-data" color="primary"
-                                                  [ngStyle]="{'margin-right': field.filling ? '15px': '5px'}"
-                                                  [title]="'lang.confidentialData' | translate">
-                                        </mat-icon>
+
                                         <mat-icon style="height: auto;" *ngIf="field.filling" matSuffix
                                                   [title]="'lang.targetFillingField' | translate"
                                                   [style.color]="fillingRate.color"
                                                   class="fas fa-circle rate">
+                                        </mat-icon>
+                                        <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                  matSuffix
+                                                  class="fas fa-user-lock confidential-data" color="primary"
+                                                  [title]="'lang.confidentialData' | translate">
                                         </mat-icon>
                                     </mat-form-field>
                                 </ng-container>
@@ -324,7 +324,6 @@
                                         <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
                                                   matSuffix
                                                   class="fas fa-user-lock confidential-data" color="primary"
-                                                  [ngStyle]="{'margin-right': field?.filling ? '15px': '5px'}"
                                                   [title]="'lang.confidentialData' | translate">
                                         </mat-icon>
                                         <mat-autocomplete #matAutocompleteCountries="matAutocomplete" isOpen="true"
@@ -343,7 +342,6 @@
                                         <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
                                                   matSuffix
                                                   class="fas fa-user-lock confidential-data" color="primary"
-                                                  [ngStyle]="{'margin-right': field.filling ? '15px': '5px'}"
                                                   [title]="'lang.confidentialData' | translate">
                                         </mat-icon>
                                         <mat-autocomplete #matAutocompletePostCode="matAutocomplete"
@@ -363,7 +361,6 @@
                                         <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
                                                   matSuffix
                                                   class="fas fa-user-lock confidential-data" color="primary"
-                                                  [ngStyle]="{'margin-right': field.filling ? '15px': '5px'}"
                                                   [title]="'lang.confidentialData' | translate">
                                         </mat-icon>
                                         <mat-autocomplete #matAutocompletePostCodeTown="matAutocomplete"
@@ -399,7 +396,6 @@
                                         <mat-icon *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
                                                   matSuffix
                                                   class="fas fa-user-lock confidential-data" color="primary"
-                                                  [ngStyle]="{'margin-right': field.filling ? '15px': '5px'}"
                                                   [title]="'lang.confidentialData' | translate">
                                         </mat-icon>
                                     </mat-form-field>
