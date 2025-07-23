@@ -14,13 +14,14 @@
 
 namespace MaarchCourrier\Notification\Infrastructure\Repository;
 
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
 use SrcCore\models\DatabaseModel;
 
 class NotificationRepository implements NotificationRepositoryInterface
 {
-    private function createNotificationFromArray(array $values): ?Notification
+    private function createNotificationFromArray(array $values): ?NotificationInterface
     {
         $diffusionProperties = explode(',', $values['diffusion_properties'] ?? '');
         $attachForProperties = explode(',', $values['attachfor_properties'] ?? '');
@@ -40,13 +41,13 @@ class NotificationRepository implements NotificationRepositoryInterface
             ->setSendAsRecap($values['send_as_recap'] ?? false);
     }
 
-    public function getByScriptId(string $scriptId): ?Notification
+    public function getByStringId(string $stringId): ?NotificationInterface
     {
         $notif = DatabaseModel::select([
             'select' => ['*'],
             'table'  => ['notifications'],
             'where'  => ['notification_id = ?'],
-            'data'   => [$scriptId]
+            'data'   => [$stringId]
         ]);
 
         return !empty($notif[0]) ? $this->createNotificationFromArray($notif[0]) : null;

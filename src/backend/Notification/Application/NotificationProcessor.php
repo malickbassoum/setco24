@@ -49,7 +49,7 @@ class NotificationProcessor
     public function processNotification(int $notificationId): void
     {
         // Step 1: Load notification settings
-        $notification = $this->notificationRepository->getByScriptId($notificationId);
+        $notification = $this->notificationRepository->getByStringId($notificationId);
         if ($notification === null) {
             $this->logger->error("Notification $notificationId does not exist");
             return;

@@ -14,9 +14,9 @@
 
 namespace MaarchCourrier\Notification\Domain\Port;
 
-use MaarchCourrier\Notification\Domain\Notification;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 
 interface NotificationRepositoryInterface
 {
-    public function getByScriptId(string $scriptId): ?Notification;
+    public function getByStringId(string $stringId): ?NotificationInterface;
 }

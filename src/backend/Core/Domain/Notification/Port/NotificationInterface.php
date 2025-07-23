@@ -19,8 +19,8 @@ interface NotificationInterface
     public function getId(): int;
     public function setId(int $id): self;
 
-    public function getScriptId(): string;
-    public function setScriptId(string $scriptId): self;
+    public function getStringId(): string;
+    public function setStringId(string $stringId): self;
 
     public function getDescription(): string;
     public function setDescription(string $description): self;

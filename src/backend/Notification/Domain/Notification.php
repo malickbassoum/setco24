@@ -22,7 +22,7 @@ class Notification implements NotificationInterface
     /**
      * Identifiant de la notification (repris dans les scripts sh)
      */
-    private string $scriptId;
+    private string $stringId;
     private string $description = '';
     private bool $enabled = true;
     private string $eventId;
@@ -43,9 +43,9 @@ class Notification implements NotificationInterface
         return $this->id;
     }
 
-    public function getScriptId(): string
+    public function getStringId(): string
     {
-        return $this->scriptId;
+        return $this->stringId;
     }
 
     public function getDescription(): string
@@ -105,9 +105,9 @@ class Notification implements NotificationInterface
         return $this;
     }
 
-    public function setScriptId(string $scriptId): self
+    public function setStringId(string $stringId): self
     {
-        $this->scriptId = $scriptId;
+        $this->stringId = $stringId;
         return $this;
     }
 
