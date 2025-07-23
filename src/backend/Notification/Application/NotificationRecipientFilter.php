@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Recipient Filter Service
+ * @brief Notification Recipient Filter
  * @author dev@maarch.org
  */
 
@@ -18,10 +18,10 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
-use MaarchCourrier\Notification\Domain\Notification;
 
 class NotificationRecipientFilter
 {
@@ -34,13 +34,16 @@ class NotificationRecipientFilter
 
     /**
      * Filters the given list of users according to the notification's diffusion type and properties.
-     * @param Notification $notification
+     * @param NotificationInterface $notification
      * @param array<UserInterface>  $groupUsers    Users in the current group/basket context.
      * @param BasketInterface       $basket        The basket being processed (needed for 'copy_list').
      * @return array<UserInterface> Filtered list of users to notify.
      */
-    public function filterRecipients(Notification $notification, array $groupUsers, BasketInterface $basket): array
-    {
+    public function filterRecipients(
+        NotificationInterface $notification,
+        array $groupUsers,
+        BasketInterface $basket
+    ): array {
         $type = $notification->getDiffusionType();
         $properties = $notification->getDiffusionProperties();
         $filtered = $groupUsers;  // start with all group users
@@ -95,7 +98,10 @@ class NotificationRecipientFilter
                     foreach ($groupUsers as $user) {
                         foreach ($tmpItemsIncCopy as $itemUserOrEntity) {
                             // If the item is a direct user match
-                            if ($itemUserOrEntity['item_type'] == 'user_id' && $itemUserOrEntity['item_id'] == $user->getId()) {
+                            if (
+                                $itemUserOrEntity->getItemType() == 'user_id' &&
+                                $itemUserOrEntity->getItemId() == $user->getId()
+                            ) {
                                 $filteredUserIds = array_map(
                                     fn(UserInterface $obj) => $obj->getId(),
                                     $filtered
@@ -106,11 +112,11 @@ class NotificationRecipientFilter
                                 }
                             }
                             // If the item is an entity that this user belongs to
-                            elseif ($itemUserOrEntity['item_type'] == 'entity_id') {
+                            elseif ($itemUserOrEntity->getItemType() == 'entity_id') {
                                 $userEntities = $this->entityRepository->getEntitiesForUser($user);
                                 $userEntityIds = array_map(fn(EntityInterface $obj) => $obj->getId(), $userEntities);
                                 // If any entity that the user belongs to is in the cc list, include the user
-                                if (in_array($itemUserOrEntity['item_id'], $userEntityIds)) {
+                                if (in_array($itemUserOrEntity->getItemId(), $userEntityIds)) {
                                     $filtered[] = $user;
                                 }
                             }

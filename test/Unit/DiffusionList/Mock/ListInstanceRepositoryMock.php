@@ -88,11 +88,52 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
 
     public function getUsersInDestFromDistributionToServices(): array
     {
-        return [];
+        return array_map(
+            function($datum) {
+                return (new ListInstance())
+                    ->setListInstanceId($datum['listinstance_id'])
+                    ->setItemId($datum['item_id'])
+                    ->setItemType($datum['item_type'])
+                    ->setItemMode($datum['item_mode'] == 'dest' ? Mode::DEST : Mode::COPY)
+                    ->setProcessDate($datum['process_date'])
+                    ->setSequence($datum['sequence'])
+                    ->setResId($datum['res_id']);
+            },
+            $this->listInstances
+        );
     }
 
     public function getUsersInCopyFromDistributionToServices(): array
     {
-        return [];
+        return array_map(
+            function($datum) {
+                return (new ListInstance())
+                    ->setListInstanceId($datum['listinstance_id'])
+                    ->setItemId($datum['item_id'])
+                    ->setItemType($datum['item_type'])
+                    ->setItemMode($datum['item_mode'] == 'dest' ? Mode::DEST : Mode::COPY)
+                    ->setProcessDate($datum['process_date'])
+                    ->setSequence($datum['sequence'])
+                    ->setResId($datum['res_id']);
+            },
+            $this->listInstances
+        );
+    }
+
+    public function getEntitiesInCopyFromDistributionToServices(): array
+    {
+        return array_map(
+            function($datum) {
+                return (new ListInstance())
+                    ->setListInstanceId($datum['listinstance_id'])
+                    ->setItemId($datum['item_id'])
+                    ->setItemType($datum['item_type'])
+                    ->setItemMode($datum['item_mode'] == 'dest' ? Mode::DEST : Mode::COPY)
+                    ->setProcessDate($datum['process_date'])
+                    ->setSequence($datum['sequence'])
+                    ->setResId($datum['res_id']);
+            },
+            $this->listInstances
+        );
     }
 }

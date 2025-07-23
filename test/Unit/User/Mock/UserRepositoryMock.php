@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -44,6 +45,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     public ?UserInterface $user;
     public UserMode $userMode = UserMode::STANDARD;
     public bool $isMaarchCourrierMobileEnabled = false;
+    public ?UserInterface $redirectedUser = null;
 
     public function getByLogin(string $login): ?UserInterface
     {
@@ -223,5 +225,23 @@ class UserRepositoryMock implements UserRepositoryInterface
     public function getUsersFromEntityStringIds(array $entityIds): array
     {
         return [];
+    }
+
+    public function getUsersByGroupId(string $groupId): array
+    {
+        return array_map(fn(array $user) => User::createFromArray($user), $this->userArray);
+    }
+
+    public function getUsersByEntityStringIds(array $entityStringIds): array
+    {
+        return array_map(fn(array $user) => User::createFromArray($user), $this->userArray);
+    }
+
+    public function getRedirectedUser(
+        UserInterface $owner,
+        BasketInterface $basket,
+        GroupInterface $group
+    ): UserInterface|null {
+        return $this->redirectedUser;
     }
 }

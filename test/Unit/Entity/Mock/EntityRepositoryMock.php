@@ -16,12 +16,14 @@ namespace MaarchCourrier\Tests\Unit\Entity\Mock;
 
 use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Entity\Domain\Entity;
 
 class EntityRepositoryMock implements EntityRepositoryInterface
 {
     public bool $doesEntityExist = true;
     public array $entityArray = [];
+    public array $entitiesFromUserArray = [];
 
     public function getEntityById(int $id): ?EntityInterface
     {
@@ -44,5 +46,10 @@ class EntityRepositoryMock implements EntityRepositoryInterface
     public function getEntityByEntityIds(array $entityIds): array
     {
         return [];
+    }
+
+    public function getEntitiesForUser(UserInterface $user): array
+    {
+        return array_map(fn(array $entity) => Entity::createFromArray($entity), $this->entitiesFromUserArray);
     }
 }

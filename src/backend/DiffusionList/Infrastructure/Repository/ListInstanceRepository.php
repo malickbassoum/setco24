@@ -158,8 +158,8 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
     {
         $data = ListInstanceModel::get([
             'select'    => ['*'],
-            'where'     => ['difflist_type = ?', 'item_mode = ?'],
-            'data'      => ['entity_id', 'dest']
+            'where'     => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
+            'data'      => ['entity_id', 'dest', 'user_id' ],
         ]);
 
         return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);

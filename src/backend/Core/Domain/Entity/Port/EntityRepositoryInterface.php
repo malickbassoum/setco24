@@ -29,10 +29,4 @@ interface EntityRepositoryInterface
      * @return EntityInterface[]
      */
     public function getEntitiesForUser(UserInterface $user): array;
-
-    /**
-     * @param string[] $entityStringIds
-     * @return array
-     */
-    public function getUsersByEntityStringIds(array $entityStringIds): array;
 }
