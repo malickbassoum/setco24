@@ -27,6 +27,7 @@ class ContactControllerTest extends CourrierTestCase
     private int $connectedUser;
     private string $currentUserGroup;
     private ?int $contactId = null;
+    private bool $hasAdminContactsPrivilege;
     private bool $hasCreateContactsPrivilege;
     private bool $hasUpdateContactsPrivilege;
     private bool $hasUpdateConfidentialityPrivilege;
@@ -71,6 +72,9 @@ class ContactControllerTest extends CourrierTestCase
         $this->hasUpdateConfidentialityPrivilege = $this->getCurrentPrivilegeValue(
             'update_confidential_contact_information'
         );
+        $this->hasAdminContactsPrivilege = $this->getCurrentPrivilegeValue(
+            'admin_contacts'
+        );
 
         $this->bodyContact = [
             "customFields"         => [],
@@ -89,6 +93,10 @@ class ContactControllerTest extends CourrierTestCase
             "correspondentsGroups" => null,
             "communicationMeans"   => null
         ];
+
+        if ($this->hasAdminContactsPrivilege) {
+            $this->removeUsergroupPrivilege('admin_contacts');
+        }
     }
 
     /**
@@ -108,6 +116,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->removeUsergroupPrivilege('create_contacts');
         $this->removeUsergroupPrivilege('update_contacts');
         $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        $this->removeUsergroupPrivilege('admin_contacts');
 
         if ($this->hasCreateContactsPrivilege) {
             $this->addUsergroupPrivilege('create_contacts');
@@ -117,6 +126,9 @@ class ContactControllerTest extends CourrierTestCase
         }
         if ($this->hasUpdateConfidentialityPrivilege) {
             $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+        if ($this->hasAdminContactsPrivilege) {
+            $this->addUsergroupPrivilege('admin_contacts');
         }
     }
 
@@ -498,6 +510,87 @@ class ContactControllerTest extends CourrierTestCase
         $newContact = $this->getContactDetails();
         $this->assertSame(true, $newContact['isConfidential']);
         $this->assertSame("LASTNAME UPDATED", $newContact['lastname']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetListContactsWithoutAdminContactsPrivilege(): void
+    {
+        $request = $this->createRequestWithBody('GET');
+        $contactController = new ContactController();
+        $response = $contactController->get($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Service forbidden', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetListContactsWithAdminContactsPrivilege(): void
+    {
+        $this->addUsergroupPrivilege('admin_contacts');
+
+        $request = $this->createRequestWithBody('GET');
+        $contactController = new ContactController();
+        $response = $contactController->get($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertArrayHasKey('contacts', $responseBody);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetListContactsWithLimit(): void
+    {
+        $this->addUsergroupPrivilege('admin_contacts');
+
+        $queryParams = [
+            'limit' => 2
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+
+        $contactController = new ContactController();
+        $response = $contactController->get($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertArrayHasKey('contacts', $responseBody);
+        $this->assertCount(2, $responseBody['contacts']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetListContactsWithSearchParameter(): void
+    {
+        $this->addUsergroupPrivilege('admin_contacts');
+
+        $queryParams = [
+            'search' => 'PASCONTENT'
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+
+        $contactController = new ContactController();
+        $response = $contactController->get($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertArrayHasKey('contacts', $responseBody);
+        $this->assertCount(1, $responseBody['contacts']);
+        $this->assertSame('PASCONTENT', $responseBody['contacts'][0]['lastname']);
     }
 
     /**
