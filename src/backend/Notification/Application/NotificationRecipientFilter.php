@@ -23,7 +23,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 
-class RecipientFilterService
+class NotificationRecipientFilter
 {
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,

@@ -30,16 +30,16 @@ use Psr\Log\LoggerInterface;
 class NotificationProcessor
 {
     public function __construct(
-        private NotificationRepositoryInterface $notificationRepository,
-        private BasketRepositoryInterface $basketRepository,
-        private GroupRepositoryInterface $groupRepository,
-        private UserRepositoryInterface $userRepository,
-        private BasketClauseServiceInterface $basketClauseService,
-        private MainResourceRepositoryInterface $mainResourceRepository,
-        private NotificationEventRepositoryInterface $notificationEventRepository,
-        private RecipientFilterService $recipientFilter,
-        private NotificationSenderInterface $sender,      // Strategy for delivery (email, mobile, etc.)
-        private LoggerInterface $logger
+        private readonly NotificationRepositoryInterface $notificationRepository,
+        private readonly BasketRepositoryInterface $basketRepository,
+        private readonly GroupRepositoryInterface $groupRepository,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly BasketClauseServiceInterface $basketClauseService,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly NotificationEventRepositoryInterface $notificationEventRepository,
+        private readonly NotificationRecipientFilter $notifRecipientFilter,
+        private readonly NotificationSenderInterface $sender,      // Strategy for delivery (email, mobile, etc.)
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -74,7 +74,7 @@ class NotificationProcessor
                 // Get all users in this group
                 $usersInGroup = $this->userRepository->getUsersByGroupId($group->getId());
                 // Filter users based on notification's diffusion settings
-                $filteredUsers = $this->recipientFilter->filterRecipients($notification, $usersInGroup, $basket);
+                $filteredUsers = $this->notifRecipientFilter->filterRecipients($notification, $usersInGroup, $basket);
                 if (empty($filteredUsers)) {
                     continue;
                 }

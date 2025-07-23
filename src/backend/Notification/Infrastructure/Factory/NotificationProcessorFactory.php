@@ -23,7 +23,7 @@ use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Notification\Application\NotificationProcessor;
-use MaarchCourrier\Notification\Application\RecipientFilterService;
+use MaarchCourrier\Notification\Application\NotificationRecipientFilter;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEventRepository;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -44,7 +44,7 @@ class NotificationProcessorFactory implements NotificationProcessorFactoryInterf
             new BasketClauseService(),
             new MainResourceRepository(),
             new NotificationEventRepository(),
-            new RecipientFilterService($userRepo, $entityRepo, new ListInstanceRepository()),
+            new NotificationRecipientFilter($userRepo, $entityRepo, new ListInstanceRepository()),
             $sender,
             $logger
         );

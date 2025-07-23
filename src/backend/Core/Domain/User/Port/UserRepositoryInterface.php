@@ -16,7 +16,6 @@ namespace MaarchCourrier\Core\Domain\User\Port;
 
 use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
-use MaarchCourrier\Core\Domain\User\UserMode;
 
 interface UserRepositoryInterface
 {
