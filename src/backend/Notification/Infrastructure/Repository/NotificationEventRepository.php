@@ -16,10 +16,10 @@ namespace MaarchCourrier\Notification\Infrastructure\Repository;
 
 use DateTimeImmutable;
 use Exception;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\NotificationEvent;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
-use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\models\DatabaseModel;
 

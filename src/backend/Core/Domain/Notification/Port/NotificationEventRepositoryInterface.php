@@ -12,9 +12,10 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Notification\Domain\Port;
+namespace MaarchCourrier\Core\Domain\Notification\Port;
 
 use MaarchCourrier\Notification\Domain\Notification;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
 
 interface NotificationEventRepositoryInterface
 {

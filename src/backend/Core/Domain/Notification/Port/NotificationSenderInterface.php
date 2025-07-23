@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Notification\Domain\Port;
+namespace MaarchCourrier\Core\Domain\Notification\Port;
 
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Notification\Domain\Notification;

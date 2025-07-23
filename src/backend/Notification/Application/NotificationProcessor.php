@@ -12,20 +12,19 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Notification\Infrastructure;
+namespace MaarchCourrier\Notification\Application;
 
 use MaarchCourrier\Core\Domain\Basket\Port\BasketClauseServiceInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use MaarchCourrier\Notification\Application\RecipientFilterService;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
-use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
-use MaarchCourrier\Notification\Domain\Port\NotificationSenderInterface;
 use Psr\Log\LoggerInterface;
 
 class NotificationProcessor

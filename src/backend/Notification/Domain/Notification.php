@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\Notification\Domain;
 
-class Notification
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
+
+class Notification implements NotificationInterface
 {
     private int $id;
     /**

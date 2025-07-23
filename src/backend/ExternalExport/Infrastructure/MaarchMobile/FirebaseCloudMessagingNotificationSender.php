@@ -12,18 +12,18 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Notification\Infrastructure;
+namespace MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile;
 
 use Exception;
 use Google\Client;
 use Google\Service\FirebaseCloudMessaging;
-use Google\Service\FirebaseCloudMessaging\Notification as FCMNotification;
 use Google\Service\FirebaseCloudMessaging\Message;
+use Google\Service\FirebaseCloudMessaging\Notification as FCMNotification;
 use Google\Service\FirebaseCloudMessaging\SendMessageRequest;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\Notification\Domain\Notification;
-use MaarchCourrier\Notification\Domain\Port\NotificationEventRepositoryInterface;
-use MaarchCourrier\Notification\Domain\Port\NotificationSenderInterface;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CoreConfigModel;
 
@@ -71,7 +71,7 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
     /**
      * @inheritDoc
      */
-    public function sendNotification(Notification $notification, UserInterface $recipient, array $basketsEvents): void
+    public function sendNotification(NotificationInterface $notification, UserInterface $recipient, array $basketsEvents): void
     {
         $tokens = $recipient->getExternalId()['tokenMCM'] ?? null;
         if (empty($tokens)) {
