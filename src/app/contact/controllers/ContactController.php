@@ -41,6 +41,7 @@ use SrcCore\models\DatabaseModel;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
+use stdClass;
 use User\models\UserModel;
 
 use Zend_Search_Lucene;
@@ -168,31 +169,9 @@ class ContactController
             }
         }
 
-        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
-        ]);
-
-        // Reformater les contacts en objet
+        // Reformater les contacts avec la confidentialité
         foreach ($contacts as $numContact => $contact) {
-            $hiddenFields = json_decode($contact['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
-
-            foreach ($contact as $key => $value) {
-                if ($key != 'filling') {
-                    $contacts[$numContact][$key] = [
-                        'confidential' => in_array($key, $hiddenFields)
-                    ];
-                    if (
-                        !$isConfidentialContact ||
-                        $canViewConfidentialContactInformation ||
-                        !in_array($key, $hiddenFields)
-                    ) {
-                        $contacts[$numContact][$key]['value'] = $value;
-                    }
-                }
-            }
-
+            $contacts[$numContact] = $this->formatContactWithConfidentiality($contact);
             unset($contacts[$numContact]['hidden_fields']);
         }
 
@@ -2611,5 +2590,38 @@ class ContactController
                 }
             }
         }
+    }
+
+    /**
+     * @param array $contact
+     * @return array
+     * @throws Exception
+     */
+    private function formatContactWithConfidentiality(array $contact): array
+    {
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+
+        $hiddenFields = json_decode($contact['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
+
+        foreach ($contact as $key => $value) {
+            if ($key != 'filling') {
+                $contact[$key] = [
+                    'confidential' => in_array($key, $hiddenFields)
+                ];
+                if (
+                    !$isConfidentialContact ||
+                    $canViewConfidentialContactInformation ||
+                    !in_array($key, $hiddenFields)
+                ) {
+                    $contact[$key]['value'] = $value;
+                }
+            }
+        }
+
+        return $contact;
     }
 }
