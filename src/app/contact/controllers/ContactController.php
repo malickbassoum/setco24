@@ -2351,6 +2351,19 @@ class ContactController
             'email'          => $email
         ];
 
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+        $hiddenFields = json_decode($contact['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
+        if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+            $contact['address'] = '';
+            $contact['idToDisplay'] = $contactToDisplay;
+            $contact['otherInfo'] = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay}" .
+                (!empty($sector) ? " - {$sector}" : '');;
+        }
+
         return ['contact' => $contact];
     }
 
@@ -2382,13 +2395,21 @@ class ContactController
             $displayableStdParameters[] = 'custom_fields';
         }
 
+        $displayableStdParameters[] = 'hidden_fields';
         $rawContact = ContactModel::getById(['id' => $args['id'], 'select' => $displayableStdParameters]);
         $contact = [
-            'type'     => 'contact',
-            'id'       => $args['id'],
-            'lastname' => $rawContact['lastname'],
-            'company'  => $rawContact['company']
+            'type'          => 'contact',
+            'id'            => $args['id'],
+            'lastname'      => $rawContact['lastname'],
+            'company'       => $rawContact['company']
         ];
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+        $hiddenFields = json_decode($rawContact['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
 
         if (in_array('civility', $displayableStdParameters)) {
             $contact['civility'] = null;
@@ -2415,31 +2436,58 @@ class ContactController
         if (in_array('function', $displayableStdParameters)) {
             $contact['function'] = $rawContact['function'];
         }
-        if (in_array('address_number', $displayableStdParameters)) {
+        if (
+            in_array('address_number', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressNumber'] = $rawContact['address_number'];
         }
-        if (in_array('address_street', $displayableStdParameters)) {
+        if (
+            in_array('address_street', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressStreet'] = $rawContact['address_street'];
         }
-        if (in_array('address_additional1', $displayableStdParameters)) {
+        if (
+            in_array('address_additional1', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressAdditional1'] = $rawContact['address_additional1'];
         }
-        if (in_array('address_additional2', $displayableStdParameters)) {
+        if (
+            in_array('address_additional2', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressAdditional2'] = $rawContact['address_additional2'];
         }
-        if (in_array('address_postcode', $displayableStdParameters)) {
+        if (
+            in_array('address_postcode', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressPostcode'] = $rawContact['address_postcode'];
         }
-        if (in_array('address_town', $displayableStdParameters)) {
+        if (
+            in_array('address_town', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressTown'] = $rawContact['address_town'];
         }
-        if (in_array('address_country', $displayableStdParameters)) {
+        if (
+            in_array('address_country', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['addressCountry'] = $rawContact['address_country'];
         }
-        if (in_array('email', $displayableStdParameters)) {
+        if (
+            in_array('email', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['email'] = $rawContact['email'];
         }
-        if (in_array('phone', $displayableStdParameters)) {
+        if (
+            in_array('phone', $displayableStdParameters) &&
+            ($canViewConfidentialContactInformation || !$isConfidentialContact)
+        ) {
             $contact['phone'] = $rawContact['phone'];
         }
         if (in_array('notes', $displayableStdParameters)) {
@@ -2605,7 +2653,7 @@ class ContactController
      * @return array
      * @throws Exception
      */
-    private function formatContactWithConfidentiality(array $contact): array
+    public function formatContactWithConfidentiality(array $contact): array
     {
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',

@@ -368,8 +368,8 @@ class AutoCompleteController
             foreach ($contacts as $contact) {
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
 
-                if ($searchOnEmails && empty($autoContact['email'])) {
-                    $autoContact['email'] = $contact['email'];
+                if ($searchOnEmails && empty($autoContact['email']['value'])) {
+                    $autoContact['email'] = $contact['email']['value'];
                 }
 
                 $autocompleteContacts[] = $autoContact;
@@ -891,7 +891,8 @@ class AutoCompleteController
                 'address_number',
                 'address_street',
                 'address_town',
-                'address_postcode'
+                'address_postcode',
+                'hidden_fields'
             ],
             'where'   => $requestData['where'],
             'data'    => $requestData['data'],
@@ -932,13 +933,33 @@ class AutoCompleteController
                 'address_additional2 as "addressAdditional2"',
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
-                'address_country as "addressCountry"'
+                'address_country as "addressCountry"',
+                'hidden_fields'
             ],
             'where'   => ['enabled = ?', $fields],
             'data'    => [true, $queryParams['search'] . '%'],
             'orderBy' => ['company', 'lastname'],
             'limit'   => 1
         ]);
+
+        //Delete informations for confidential contact
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+        $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
+
+        if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+            unset($contacts[0]['addressNumber']);
+            unset($contacts[0]['addressStreet']);
+            unset($contacts[0]['addressAdditional1']);
+            unset($contacts[0]['addressAdditional2']);
+            unset($contacts[0]['addressPostcode']);
+            unset($contacts[0]['addressTown']);
+            unset($contacts[0]['addressCountry']);
+        }
+        unset($contacts[0]['hidden_fields']);
 
         return $response->withJson($contacts);
     }
@@ -981,13 +1002,33 @@ class AutoCompleteController
                 'address_additional2 as "addressAdditional2"',
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
-                'address_country as "addressCountry"'
+                'address_country as "addressCountry"',
+                'hidden_fields'
             ],
             'where'   => ['enabled = ?', $firstnameField, $lastnameField],
             'data'    => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
             'orderBy' => ['company', 'lastname'],
             'limit'   => AutoCompleteController::TINY_LIMIT
         ]);
+
+        //Delete informations for confidential contact
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+        $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
+
+        if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+            unset($contacts[0]['addressNumber']);
+            unset($contacts[0]['addressStreet']);
+            unset($contacts[0]['addressAdditional1']);
+            unset($contacts[0]['addressAdditional2']);
+            unset($contacts[0]['addressPostcode']);
+            unset($contacts[0]['addressTown']);
+            unset($contacts[0]['addressCountry']);
+        }
+        unset($contacts[0]['hidden_fields']);
 
         return $response->withJson($contacts);
     }
