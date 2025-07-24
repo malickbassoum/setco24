@@ -14,7 +14,6 @@
 
 namespace MaarchCourrier\Core\Domain\Notification\Port;
 
-use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
 
 interface NotificationEventRepositoryInterface
@@ -33,7 +32,7 @@ interface NotificationEventRepositoryInterface
     /**
      * @return NotificationEventInterface[]
      */
-    public function getPendingEventsByNotification(Notification $notification): array;
+    public function getPendingEventsByNotification(NotificationInterface $notification): array;
 
     public function setExecResultForIds(string $result, array $ids): void;
 }

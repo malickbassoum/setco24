@@ -3021,5 +3021,7 @@
   "updateConfidentialContactInformationDesc": "Pouvoir modifier la confidentialité des informations personnelles du contact",
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
-  "confidentialData": "Donnée personnelle"
+  "confidentialData": "Donnée personnelle",
+  "notificationNotFound": "La notification n'est pas trouvé",
+  "notificationIsDisabled": "La notification est désactivé"
 }

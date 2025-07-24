@@ -28,9 +28,9 @@ class NotificationRepository implements NotificationRepositoryInterface
 
         return (new Notification())
             ->setId($values['notification_sid'])
-            ->setScriptId($values['notification_id'])
+            ->setStringId($values['notification_id'])
             ->setDescription($values['description'] ?? null)
-            ->setEnabled($values['is_enabled'])
+            ->setEnabled($values['is_enabled'] == 'Y')
             ->setEventId($values['event_id'])
             ->setMode($values['notification_mode'])
             ->setTemplateId($values['template_id'] ?? null)

@@ -3017,5 +3017,7 @@
     "downloadProofOfReceipt": "Download the proof of receipt",
     "contactInformationAndDate": "Contact information and dates",
     "proofsOfShipment": "Proof of sending",
-    "mailevaMissingRecipientIdForEreShipping": "recipientId is missing in record of Maileva ERE shipping"
+    "mailevaMissingRecipientIdForEreShipping": "recipientId is missing in record of Maileva ERE shipping",
+    "notificationNotFound": "Notification not found",
+    "notificationIsDisabled": "Notification is disabled"
 }

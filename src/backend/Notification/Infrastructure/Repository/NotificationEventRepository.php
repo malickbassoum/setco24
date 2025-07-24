@@ -17,6 +17,7 @@ namespace MaarchCourrier\Notification\Infrastructure\Repository;
 use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\NotificationEvent;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
@@ -74,7 +75,7 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
      * @return NotificationEventInterface[]
      * @throws Exception
      */
-    public function getPendingEventsByNotification(Notification $notification): array
+    public function getPendingEventsByNotification(NotificationInterface $notification): array
     {
         $events = DatabaseModel::select([
             'select'   => ['*'],

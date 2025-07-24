@@ -25,6 +25,8 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
+use MaarchCourrier\Notification\Domain\Problem\NotificationIsDisabledProblem;
+use MaarchCourrier\Notification\Domain\Problem\NotificationNotFoundProblem;
 use Psr\Log\LoggerInterface;
 
 class NotificationProcessor
@@ -44,20 +46,21 @@ class NotificationProcessor
     }
 
     /**
-     * Execute the notification processing for a given notification ID.
+     * Execute the notification processing for a given notification string ID.
+     *
+     * @throws NotificationNotFoundProblem
+     * @throws NotificationIsDisabledProblem
      */
-    public function processNotification(int $notificationId): void
+    public function processNotification(string $notificationId): void
     {
         // Step 1: Load notification settings
         $notification = $this->notificationRepository->getByStringId($notificationId);
         if ($notification === null) {
-            $this->logger->error("Notification $notificationId does not exist");
-            return;
+            throw new NotificationNotFoundProblem($notificationId);
         }
 
         if (!$notification->isEnabled()) {
-            $this->logger->error("Notification $notificationId is disabled");
-            return;
+            throw new NotificationIsDisabledProblem($notification);
         }
         $this->logger->info("Loaded configuration for notification $notificationId");
 
