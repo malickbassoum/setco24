@@ -2355,13 +2355,15 @@ class ContactController
             'privilegeId' => 'view_confidential_contact_information',
             'userId' => $GLOBALS['id']
         ]);
-        $hiddenFields = json_decode($contact['hidden_fields'], true);
+
+        $hiddenFields = json_decode($args['contact']['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
         if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
             $contact['address'] = '';
             $contact['idToDisplay'] = $contactToDisplay;
-            $contact['otherInfo'] = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay}" .
-                (!empty($sector) ? " - {$sector}" : '');;
+            $contact['otherInfo'] = empty($address)
+                ? $contactToDisplay
+                : $contactToDisplay . (!empty($sector) ? " - {$sector}" : '');
         }
 
         return ['contact' => $contact];
