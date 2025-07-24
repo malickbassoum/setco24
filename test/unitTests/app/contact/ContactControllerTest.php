@@ -953,11 +953,11 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('Dwight', $responseBody['contact']['firstname']);
         $this->assertSame('Schrute', $responseBody['contact']['lastname']);
         $this->assertSame('Dunder Mifflin Paper Company Inc.', $responseBody['contact']['company']);
-        $this->assertSame('1725', $responseBody['contact']['addressNumber']);
-        $this->assertSame('Slough Avenue', $responseBody['contact']['addressStreet']);
-        $this->assertSame('18505', $responseBody['contact']['addressPostcode']);
-        $this->assertSame('Scranton', $responseBody['contact']['addressTown']);
-        $this->assertSame('USA', $responseBody['contact']['addressCountry']);
+        $this->assertSame('1725', $responseBody['contact']['addressNumber']['value']);
+        $this->assertSame('Slough Avenue', $responseBody['contact']['addressStreet']['value']);
+        $this->assertSame('18505', $responseBody['contact']['addressPostcode']['value']);
+        $this->assertSame('Scranton', $responseBody['contact']['addressTown']['value']);
+        $this->assertSame('USA', $responseBody['contact']['addressCountry']['value']);
 
         $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => 1, 'type' => 'user']);
         $this->assertSame(200, $response->getStatusCode());
