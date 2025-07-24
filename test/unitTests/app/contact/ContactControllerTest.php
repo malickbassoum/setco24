@@ -152,13 +152,13 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
-        $this->assertSame(self::$id, $responseBody['id']['value']);
-        $this->assertSame($args['civility'], $responseBody['civility']['value']['id']);
-        $this->assertSame($args['firstname'], $responseBody['firstname']['value']);
-        $this->assertSame($args['lastname'], $responseBody['lastname']['value']);
-        $this->assertSame($args['company'], $responseBody['company']['value']);
-        $this->assertSame($args['department'], $responseBody['department']['value']);
-        $this->assertSame($args['function'], $responseBody['function']['value']);
+        $this->assertSame(self::$id, $responseBody['id']);
+        $this->assertSame($args['civility'], $responseBody['civility']['id']);
+        $this->assertSame($args['firstname'], $responseBody['firstname']);
+        $this->assertSame($args['lastname'], $responseBody['lastname']);
+        $this->assertSame($args['company'], $responseBody['company']);
+        $this->assertSame($args['department'], $responseBody['department']);
+        $this->assertSame($args['function'], $responseBody['function']);
         $this->assertSame($args['addressNumber'], $responseBody['addressNumber']['value']);
         $this->assertSame($args['addressStreet'], $responseBody['addressStreet']['value']);
         $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']['value']);
@@ -166,12 +166,12 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['addressCountry'], $responseBody['addressCountry']['value']);
         $this->assertSame($args['email'], $responseBody['email']['value']);
         $this->assertSame($args['phone'], $responseBody['phone']['value']);
-        $this->assertSame($args['notes'], $responseBody['notes']['value']);
-        $this->assertSame(true, $responseBody['enabled']['value']);
-        $this->assertSame($GLOBALS['id'], $responseBody['creator']['value']);
-        $this->assertNotNull($responseBody['creatorLabel']['value']);
-        $this->assertNotNull($responseBody['creationDate']['value']);
-        $this->assertNull($responseBody['modificationDate']['value']);
+        $this->assertSame($args['notes'], $responseBody['notes']);
+        $this->assertSame(true, $responseBody['enabled']);
+        $this->assertSame($GLOBALS['id'], $responseBody['creator']);
+        $this->assertNotNull($responseBody['creatorLabel']);
+        $this->assertNotNull($responseBody['creationDate']);
+        $this->assertNull($responseBody['modificationDate']);
 
 
         //  ERRORS
@@ -518,13 +518,13 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
-        $this->assertSame(self::$id, $responseBody['id']['value']);
-        $this->assertSame($args['civility'], $responseBody['civility']['value']['id']);
-        $this->assertNull($responseBody['firstname']['value']);
-        $this->assertSame($args['lastname'], $responseBody['lastname']['value']);
-        $this->assertSame($args['company'], $responseBody['company']['value']);
-        $this->assertSame($args['department'], $responseBody['department']['value']);
-        $this->assertSame($args['function'], $responseBody['function']['value']);
+        $this->assertSame(self::$id, $responseBody['id']);
+        $this->assertSame($args['civility'], $responseBody['civility']['id']);
+        $this->assertNull($responseBody['firstname']);
+        $this->assertSame($args['lastname'], $responseBody['lastname']);
+        $this->assertSame($args['company'], $responseBody['company']);
+        $this->assertSame($args['department'], $responseBody['department']);
+        $this->assertSame($args['function'], $responseBody['function']);
         $this->assertSame($args['addressNumber'], $responseBody['addressNumber']['value']);
         $this->assertSame($args['addressStreet'], $responseBody['addressStreet']['value']);
         $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']['value']);
@@ -532,12 +532,12 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['addressCountry'], $responseBody['addressCountry']['value']);
         $this->assertSame($args['email'], $responseBody['email']['value']);
         $this->assertSame($args['phone'], $responseBody['phone']['value']);
-        $this->assertSame($args['notes'], $responseBody['notes']['value']);
-        $this->assertSame(true, $responseBody['enabled']['value']);
-        $this->assertSame($GLOBALS['id'], $responseBody['creator']['value']);
-        $this->assertNotNull($responseBody['creatorLabel']['value']);
-        $this->assertNotNull($responseBody['creationDate']['value']);
-        $this->assertNotNull($responseBody['modificationDate']['value']);
+        $this->assertSame($args['notes'], $responseBody['notes']);
+        $this->assertSame(true, $responseBody['enabled']);
+        $this->assertSame($GLOBALS['id'], $responseBody['creator']);
+        $this->assertNotNull($responseBody['creatorLabel']);
+        $this->assertNotNull($responseBody['creationDate']);
+        $this->assertNotNull($responseBody['modificationDate']);
 
         $args = [
             'civility'        => 1,
@@ -645,9 +645,9 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['contacts']);
         $this->assertNotEmpty($responseBody['contacts']);
 
-        $this->assertNotNull($responseBody['contacts'][0]['id']['value']);
-        $this->assertNotNull($responseBody['contacts'][0]['lastname']['value']);
-        $this->assertNotNull($responseBody['contacts'][0]['company']['value']);
+        $this->assertNotNull($responseBody['contacts'][0]['id']);
+        $this->assertNotNull($responseBody['contacts'][0]['lastname']);
+        $this->assertNotNull($responseBody['contacts'][0]['company']);
 
         $queryParams = [
             'search'  => 'Michael Scott',

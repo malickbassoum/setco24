@@ -880,10 +880,14 @@ class ContactController
                     'address_street as "addressStreet"',
                     'address_postcode as "addressPostcode"',
                     'address_town as "addressTown"',
-                    'address_country as "addressCountry"'
+                    'address_country as "addressCountry"',
+                    'hidden_fields'
                 ],
                 'id'     => $args['id']
             ]);
+
+            $contact = $this->formatContactWithConfidentiality($contact);
+            unset($contact['hidden_fields']);
         } elseif ($args['type'] == 'user') {
             $contact = UserModel::getById(['id' => $args['id'], 'select' => ['firstname', 'lastname']]);
         } elseif ($args['type'] == 'entity') {
@@ -893,6 +897,7 @@ class ContactController
         if (empty($contact)) {
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
+
 
         return $response->withJson(['contact' => $contact]);
     }
@@ -2610,15 +2615,19 @@ class ContactController
         $hiddenFields = json_decode($contact['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
 
+        $confidentialFields = [
+            "addressNumber", "addressStreet", "addressAdditional1", "addressAdditional2",
+            "addressPostcode", "addressTown", "addressCountry", "email", "phone"
+        ];
+
         foreach ($contact as $key => $value) {
-            if ($key != 'filling') {
+            if ($key != 'filling' && in_array($key, $confidentialFields)) {
                 $contact[$key] = [
-                    'confidential' => in_array($key, $hiddenFields)
+                    'confidential' => $isConfidentialContact
                 ];
                 if (
                     !$isConfidentialContact ||
-                    $canViewConfidentialContactInformation ||
-                    !in_array($key, $hiddenFields)
+                    $canViewConfidentialContactInformation
                 ) {
                     $contact[$key]['value'] = $value;
                 }
