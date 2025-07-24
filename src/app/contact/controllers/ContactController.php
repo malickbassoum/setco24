@@ -191,13 +191,19 @@ class ContactController
 
         $body = $request->getParsedBody();
 
+        $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'update_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]) ||
+            PrivilegeController::hasPrivilege([
+                'privilegeId' => 'admin_contacts',
+                'userId'      => $GLOBALS['id']
+            ]);
+
         if (
             !empty($body['isConfidential']) &&
             $body['isConfidential'] == 'true' &&
-            !PrivilegeController::hasPrivilege([
-                'privilegeId' => 'update_confidential_contact_information',
-                'userId' => $GLOBALS['id']
-            ])
+            !$canUpdateConfidentiality
         ) {
             return $response->withStatus(403)->withJson(['errors' => 'You cannot set a contact as confidential']);
         }
@@ -508,11 +514,17 @@ class ContactController
             $contactSetAsConfidential = false;
         }
 
-        if (
-            !PrivilegeController::hasPrivilege([
+        $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
                 'privilegeId' => 'update_confidential_contact_information',
-                'userId' => $GLOBALS['id']
-            ]) &&
+                'userId'      => $GLOBALS['id']
+            ]) ||
+            PrivilegeController::hasPrivilege([
+                'privilegeId' => 'admin_contacts',
+                'userId'      => $GLOBALS['id']
+            ]);
+
+        if (
+            !$canUpdateConfidentiality &&
             ($isCurrentContactConfidential != $contactSetAsConfidential)
         ) {
             return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
