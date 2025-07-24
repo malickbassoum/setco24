@@ -77,7 +77,12 @@ class NotificationProcessor
                 // Get all users in this group
                 $usersInGroup = $this->userRepository->getUsersByGroupId($group->getId());
                 // Filter users based on notification's diffusion settings
-                $filteredUsers = $this->notifRecipientFilter->filterRecipients($notification, $usersInGroup, $basket);
+                $filteredUsers = $this->notifRecipientFilter->filterRecipients(
+                    $notification,
+                    $group,
+                    $basket,
+                    $usersInGroup
+                );
                 if (empty($filteredUsers)) {
                     continue;
                 }

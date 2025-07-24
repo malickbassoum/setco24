@@ -19,7 +19,6 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 class Basket implements BasketInterface
 {
     private int $id;
-    private string $groupId;
     private string $clause = '';
     private string $basketId = '';
 
@@ -31,17 +30,6 @@ class Basket implements BasketInterface
     public function setId(int $id): BasketInterface
     {
         $this->id = $id;
-        return $this;
-    }
-
-    public function getGroupId(): string
-    {
-        return $this->groupId;
-    }
-
-    public function setGroupId(string $groupId): BasketInterface
-    {
-        $this->groupId = $groupId;
         return $this;
     }
 

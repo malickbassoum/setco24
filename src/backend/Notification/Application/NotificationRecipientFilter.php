@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -35,14 +36,16 @@ class NotificationRecipientFilter
     /**
      * Filters the given list of users according to the notification's diffusion type and properties.
      * @param NotificationInterface $notification
+     * @param GroupInterface $group The group being processed (needed for 'group').
+     * @param BasketInterface $basket The basket being processed (needed for 'copy_list').
      * @param array<UserInterface>  $groupUsers    Users in the current group/basket context.
-     * @param BasketInterface       $basket        The basket being processed (needed for 'copy_list').
      * @return array<UserInterface> Filtered list of users to notify.
      */
     public function filterRecipients(
         NotificationInterface $notification,
-        array $groupUsers,
-        BasketInterface $basket
+        GroupInterface $group,
+        BasketInterface $basket,
+        array $groupUsers
     ): array {
         $type = $notification->getDiffusionType();
         $properties = $notification->getDiffusionProperties();
@@ -53,7 +56,7 @@ class NotificationRecipientFilter
                 if (!empty($properties)) {
                     // Only keep users if this group's ID is in the allowed group list.
                     // (Assume groupUsers all belong to one group, so if a group is not allowed, no users)
-                    if (!in_array($basket->getGroupId(), $properties, true)) {
+                    if (!in_array($group->getGroupId(), $properties, true)) {
                         $filtered = [];  // no users in this group should be notified
                     }
                 }

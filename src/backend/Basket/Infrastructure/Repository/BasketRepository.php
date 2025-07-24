@@ -25,11 +25,10 @@ class BasketRepository implements BasketRepositoryInterface
     /**
      * Create a ListInstance object from an array
      */
-    private function createListInstanceFromData(array $data): BasketInterface
+    private function createBasketFromData(array $data): BasketInterface
     {
         return (new Basket())
             ->setId($data['id'])
-            ->setGroupId($data['group_id'])
             ->setClause($data['basket_clause'])
             ->setBasketId($data['basket_id']);
     }
@@ -48,7 +47,7 @@ class BasketRepository implements BasketRepositoryInterface
             'data'      => [$id]
         ]);
 
-        return !empty($basket) ? $this->createListInstanceFromData($basket[0]) : null;
+        return !empty($basket) ? $this->createBasketFromData($basket[0]) : null;
     }
 
     /**
@@ -63,6 +62,6 @@ class BasketRepository implements BasketRepositoryInterface
             'data'      => ['Y']
         ]);
 
-        return array_map(fn($basket) => $this->createListInstanceFromData($basket), $baskets);
+        return array_map(fn($basket) => $this->createBasketFromData($basket), $baskets);
     }
 }

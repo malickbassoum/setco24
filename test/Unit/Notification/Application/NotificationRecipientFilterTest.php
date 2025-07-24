@@ -16,8 +16,10 @@ namespace MaarchCourrier\Tests\Unit\Notification\Application;
 
 use MaarchCourrier\Basket\Domain\Basket;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\Notification\Application\NotificationRecipientFilter;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Tests\Unit\DiffusionList\Mock\ListInstanceRepositoryMock;
@@ -52,11 +54,14 @@ class NotificationRecipientFilterTest extends TestCase
             ->setDiffusionProperties($properties);
     }
 
-    private function basket(string $groupId, string $basketId): BasketInterface
+    private function group(string $groupId): GroupInterface
     {
-        return (new Basket())
-            ->setBasketId($basketId)
-            ->setGroupId($groupId);
+        return (new Group())->setGroupId($groupId);
+    }
+
+    private function basket(string $basketId): BasketInterface
+    {
+        return (new Basket())->setBasketId($basketId);
     }
 
     private function user(int $id): UserInterface
@@ -67,11 +72,12 @@ class NotificationRecipientFilterTest extends TestCase
     public function testGroupTypeFiltersOutWhenGroupNotAllowed(): void
     {
         $notification = $this->notification(type: 'group', properties: ['RESPONSABLE']);
-        $basket       = $this->basket(groupId: 'AGENT', basketId: 'AnyBasket');
+        $group        = $this->group(groupId: 'AGENT');
+        $basket       = $this->basket(basketId: 'AnyBasket');
 
         $users = [$this->user(1), $this->user(2)];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $users, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         $this->assertSame([], $result);
     }
@@ -79,11 +85,12 @@ class NotificationRecipientFilterTest extends TestCase
     public function testGroupTypeKeepsUsersWhenGroupAllowed(): void
     {
         $notification = $this->notification(type: 'group', properties: ['RESPONSABLE']);
-        $basket       = $this->basket(groupId: 'RESPONSABLE', basketId: 'AnyBasket');
+        $group        = $this->group(groupId: 'RESPONSABLE');
+        $basket       = $this->basket(basketId: 'AnyBasket');
 
         $users = [$this->user(1), $this->user(2)];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $users, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         $this->assertCount(2, $result);
         $this->assertSame([1, 2], array_map(fn(UserInterface $u) => $u->getId(), $result));
@@ -92,15 +99,16 @@ class NotificationRecipientFilterTest extends TestCase
     public function testEntityTypeIntersectsUsersWithEntities(): void
     {
         $notification = $this->notification(type: 'entity', properties: ['PJS', 'VILLE']);
-        $basket       = $this->basket(groupId: 'AGENT', basketId: 'AnyBasket');
+        $group        = $this->group(groupId: 'AGENT');
+        $basket       = $this->basket(basketId: 'AnyBasket');
 
         $u1 = $this->user(1); // in entities
         $u2 = $this->user(2); // NOT in entities
-        $groupUsers = [$u1, $u2];
+        $users = [$u1, $u2];
 
         $this->userRepositoryMock->userArray = [['id' => 1]];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         $this->assertSame([1], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
@@ -108,11 +116,12 @@ class NotificationRecipientFilterTest extends TestCase
     public function testDestUserTypeFiltersOnlyDestListUsers(): void
     {
         $notification = $this->notification(type: 'dest_user', properties: []);
-        $basket       = $this->basket(groupId: 'AGENT', basketId: 'AnyBasket');
+        $group        = $this->group(groupId: 'AGENT');
+        $basket       = $this->basket(basketId: 'AnyBasket');
 
         $u1 = $this->user(10); // in Listinstance
         $u2 = $this->user(12); // NOT in Listinstance
-        $groupUsers = [$u1, $u2];
+        $users = [$u1, $u2];
 
         $this->listInstanceRepositoryMock->listInstances = [
             [
@@ -129,7 +138,7 @@ class NotificationRecipientFilterTest extends TestCase
         ];
         $this->listInstanceRepositoryMock->getUsersInDestFromDistributionToServices();
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         $this->assertSame([10], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
@@ -137,10 +146,11 @@ class NotificationRecipientFilterTest extends TestCase
     public function testCopyListTypeSkipsIfNotCopyBasket(): void
     {
         $notification = $this->notification(type: 'copy_list', properties: []);
-        $basket       = $this->basket(groupId: 'G1', basketId: 'SomeOtherBasket');
+        $group        = $this->group(groupId: 'G1');
+        $basket       = $this->basket(basketId: 'SomeOtherBasket');
 
         $u1 = $this->user(1);
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, [$u1], $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, [$u1]);
 
         $this->assertSame([], $result);
     }
@@ -159,12 +169,13 @@ class NotificationRecipientFilterTest extends TestCase
     public function testCopyListTypeIncludesUsersDirectlyOrViaEntities(string $basketId): void
     {
         $notification = $this->notification(type: 'copy_list', properties: []);
-        $basket       = $this->basket(groupId: 'G1', basketId: $basketId);
+        $group        = $this->group(groupId: 'G1');
+        $basket       = $this->basket(basketId: $basketId);
 
         $u1 = $this->user(10); // direct user match
         $u2 = $this->user(20); // via entity match
         $u3 = $this->user(30); // not matched
-        $groupUsers = [$u1, $u2, $u3];
+        $users = [$u1, $u2, $u3];
 
         $this->listInstanceRepositoryMock->listInstances = [
             [
@@ -202,7 +213,7 @@ class NotificationRecipientFilterTest extends TestCase
             ]
         ];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         $this->assertSame([10, 20], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
@@ -210,14 +221,15 @@ class NotificationRecipientFilterTest extends TestCase
     public function testUserTypeFiltersByExplicitUserIds(): void
     {
         $notification = $this->notification(type: 'user', properties: [2, 4]);
-        $basket       = $this->basket(groupId: 'G1', basketId: 'B1');
+        $group        = $this->group(groupId: 'G1');
+        $basket       = $this->basket(basketId: 'B1');
 
         $u1 = $this->user(1);
         $u2 = $this->user(2);
         $u3 = $this->user(3);
-        $groupUsers = [$u1, $u2, $u3];
+        $users = [$u1, $u2, $u3];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         self::assertSame([2], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
@@ -225,14 +237,15 @@ class NotificationRecipientFilterTest extends TestCase
     public function testOtherTypeFiltersExpectTheSameInputAsOutput(): void
     {
         $notification = $this->notification(type: 'other', properties: [99, 100]);
-        $basket       = $this->basket(groupId: 'G1', basketId: 'B1');
+        $group        = $this->group(groupId: 'G1');
+        $basket       = $this->basket(basketId: 'B1');
 
         $u1 = $this->user(1);
         $u2 = $this->user(2);
         $u3 = $this->user(3);
-        $groupUsers = [$u1, $u2, $u3];
+        $users = [$u1, $u2, $u3];
 
-        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, $users);
 
         self::assertSame([1, 2, 3], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
