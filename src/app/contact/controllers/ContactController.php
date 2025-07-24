@@ -134,6 +134,7 @@ class ContactController
                 'address_country as "addressCountry"',
                 'enabled',
                 'sector',
+                'hidden_fields',
                 'count(1) OVER()'
             ],
             'where'   => $requestData['where'] ?? null,
@@ -165,6 +166,34 @@ class ContactController
             if ($queryParams['order'] == 'desc') {
                 $contacts = array_reverse($contacts);
             }
+        }
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+
+        // Reformater les contacts en objet
+        foreach ($contacts as $numContact => $contact) {
+            $hiddenFields = json_decode($contact['hidden_fields'], true);
+            $isConfidentialContact = !empty($hiddenFields);
+
+            foreach ($contact as $key => $value) {
+                if ($key != 'filling') {
+                    $contacts[$numContact][$key] = [
+                        'confidential' => in_array($key, $hiddenFields)
+                    ];
+                    if (
+                        !$isConfidentialContact ||
+                        $canViewConfidentialContactInformation ||
+                        !in_array($key, $hiddenFields)
+                    ) {
+                        $contacts[$numContact][$key]['value'] = $value;
+                    }
+                }
+            }
+
+            unset($contacts[$numContact]['hidden_fields']);
         }
 
         return $response->withJson(['contacts' => $contacts, 'count' => $count]);
