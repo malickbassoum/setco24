@@ -153,7 +153,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(self::$id, $responseBody['id']['value']);
-        $this->assertSame($args['civility'], $responseBody['civility']['id']['value']);
+        $this->assertSame($args['civility'], $responseBody['civility']['value']['id']);
         $this->assertSame($args['firstname'], $responseBody['firstname']['value']);
         $this->assertSame($args['lastname'], $responseBody['lastname']['value']);
         $this->assertSame($args['company'], $responseBody['company']['value']);
