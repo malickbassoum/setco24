@@ -71,8 +71,11 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
     /**
      * @inheritDoc
      */
-    public function sendNotification(NotificationInterface $notification, UserInterface $recipient, array $basketsEvents): void
-    {
+    public function sendNotification(
+        NotificationInterface $notification,
+        UserInterface $recipient,
+        array $basketsEvents
+    ): void {
         $tokens = $recipient->getExternalId()['tokenMCM'] ?? null;
         if (empty($tokens)) {
             $this->logger->info("No mobile token for user {$recipient->getLogin()}");

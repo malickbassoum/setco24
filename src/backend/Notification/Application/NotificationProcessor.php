@@ -105,10 +105,13 @@ class NotificationProcessor
                     if (empty($resources)) {
                         continue;
                     }
-                    $this->logger->info(count($resources) . " document(s) to process for user {$userToNotify->getLogin()} in basket {$basket->getId()}");
+                    $logMsg = count($resources) . " document(s) to process for user";
+                    $logMsg = "$logMsg {$userToNotify->getLogin()} in basket {$basket->getId()}";
+                    $this->logger->info($logMsg);
 
                     // Construct event info text
-                    $eventInfo = $this->sender->getEventInfoPrefix() . "[{$basket->getId()}] pour {$userToNotify->getLogin()}";
+                    $eventInfo = $this->sender->getEventInfoPrefix() .
+                        "[{$basket->getId()}] pour {$userToNotify->getLogin()}";
                     $notificationEvents = $this->notificationEventRepository->getRecordByInfoAndUser(
                         $eventInfo,
                         $userToNotify->getId(),

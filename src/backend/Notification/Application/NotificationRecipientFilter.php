@@ -66,9 +66,12 @@ class NotificationRecipientFilter
                         fn(UserInterface $user) => $user->getId(),
                         $usersFromTargetedEntities
                     );
-                    $filtered = array_filter($filtered, function(UserInterface $user) use ($userIds) {
-                        return in_array($user->getId(), $userIds, true);
-                    });
+                    $filtered = array_filter(
+                        $filtered,
+                        function (UserInterface $user) use ($userIds) {
+                            return in_array($user->getId(), $userIds, true);
+                        }
+                    );
                 }
                 break;
             case 'dest_user':
@@ -108,11 +111,9 @@ class NotificationRecipientFilter
                                 );
                                 if (!in_array($user->getId(), $filteredUserIds)) {
                                     $filtered[] = $user;
-                                    continue;
                                 }
-                            }
-                            // If the item is an entity that this user belongs to
-                            elseif ($itemUserOrEntity->getItemType() == 'entity_id') {
+                            } elseif ($itemUserOrEntity->getItemType() == 'entity_id') {
+                                // If the item is an entity that this user belongs to
                                 $userEntities = $this->entityRepository->getEntitiesForUser($user);
                                 $userEntityIds = array_map(fn(EntityInterface $obj) => $obj->getId(), $userEntities);
                                 // If any entity that the user belongs to is in the cc list, include the user
