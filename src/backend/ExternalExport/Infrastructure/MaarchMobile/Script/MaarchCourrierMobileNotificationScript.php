@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Script;
 
+use Exception;
 use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\FirebaseCloudMessagingNotificationSender;
 use MaarchCourrier\Notification\Infrastructure\Factory\NotificationProcessorFactory;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEventRepository;
@@ -48,4 +49,8 @@ $sender = new FirebaseCloudMessagingNotificationSender($logger, new Notification
 
 // Create the processor and execute
 $processor = NotificationProcessorFactory::create($logger, $sender);
-$processor->processNotification($notificationId);
+try {
+    $processor->processNotification($notificationId);
+} catch (Exception $e) {
+    $logger->error("Error processing notification: " . $e->getMessage(), ['exceptionTrace' => $e->getTrace()]);
+}
