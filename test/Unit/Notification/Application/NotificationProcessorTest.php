@@ -97,12 +97,64 @@ class NotificationProcessorTest extends TestCase
                 'is_enabled'        => 'N',
                 'description'       => 'Test Notification',
                 'event_id'          => 'baskets',
-                'notification_mode' => 'EMAIL', // maybe MOBILE?
+                'notification_mode' => 'EMAIL',
                 'diffusion_type'    => 'dest_user'
             ]
         ];
         $notification = $this->notificationRepositoryMock->getByStringId('TEST_ID');
         $this->expectExceptionObject(new NotificationIsDisabledProblem($notification));
         $this->notificationProcessor->processNotification($notification->getStringId());
+    }
+
+    public function testProcessNotificationForDiffusionGroupType(): void
+    {
+        $this->notificationRepositoryMock->notificationsDatabaseArray = [
+            [
+                'notification_sid'      => 1,
+                'notification_id'       => 'TEST_ID',
+                'is_enabled'            => 'Y',
+                'description'           => 'Test Notification',
+                'event_id'              => 'baskets',
+                'notification_mode'     => 'EMAIL',
+                'diffusion_type'        => 'user',
+                'diffusion_properties'  => '10'
+            ]
+        ];
+
+        $this->basketRepositoryMock->notifiableBasketDatabaseList = [
+            [
+                'id' => 1,
+                'basket_id' => 'TEST_BASKET'
+            ]
+        ];
+
+        $this->userRepositoryMock->userByGroupArray = [
+            ['id' => 10, 'login' => 'tTest'],
+            ['id' => 20, 'login' => 'uTest']
+        ];
+
+        $this->mainResourceRepositoryMock->onViewMainResources = [
+            ['res_id' => 100]
+        ];
+
+        $this->notificationEventRepositoryMock->pendingEventsInDatabaseArray = [
+            [
+                'event_stack_sid' => 1,
+                'notification_id' => 'TEST_ID',
+                'table_name'      => 'res_letterbox',
+                'record_id'       => 100,
+                'user_id'         => 10,
+                'event_info'      => 'Notification [TEST_BASKET] tTest',
+                'event_date'      => 'now',
+                'exec_date'       => null,
+                'result'          => null
+            ]
+        ];
+
+        $this->notificationProcessor->processNotification('TEST_ID');
+
+        $this->assertTrue($this->notificationEventRepositoryMock->didEventsInserted);
+        $this->assertTrue($this->senderSpy->isInitialize);
+        $this->assertTrue($this->senderSpy->isSendNotificationCalled);
     }
 }

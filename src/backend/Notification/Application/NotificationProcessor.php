@@ -118,8 +118,7 @@ class NotificationProcessor
                     $this->logger->info($logMsg);
 
                     // Construct event info text
-                    $eventInfo = $this->sender->getEventInfoPrefix() .
-                        "[{$basket->getId()}] pour {$userToNotify->getLogin()}";
+                    $eventInfo = "Notification [{$basket->getBasketId()}] pour {$userToNotify->getLogin()}";
                     $notificationEvents = $this->notificationEventRepository->getRecordByInfoAndUser(
                         $eventInfo,
                         $userToNotify->getId(),
@@ -139,7 +138,7 @@ class NotificationProcessor
                         if (empty($recordIds[$resource->getResId()])) {
                             $events[] = [
                                 'res_letterbox',
-                                $notification['notification_sid'],
+                                $notification->getId(),
                                 $resource->getResId(),
                                 $user->getId(),
                                 $eventInfo,
@@ -177,7 +176,7 @@ class NotificationProcessor
             }
 
             $userId = $event->getUser()->getId();
-            preg_match_all('/\[([^]]+)]/', $event['event_info'], $resultFromEventInfo);
+            preg_match_all('/\[([^]]+)]/', $event->getInfo(), $resultFromEventInfo);
             $basketId = $resultFromEventInfo[1][0];
 
             $groupedEvents[$userId][$basketId][] = $event;

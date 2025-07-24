@@ -80,6 +80,9 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
 
     public function getOnViewByClause(array $where, array $data): array
     {
-        return $this->onViewMainResources;
+        return array_map(
+            fn(array $value) => (new MainResource())->setResId($value['res_id']),
+            $this->onViewMainResources
+        );
     }
 }

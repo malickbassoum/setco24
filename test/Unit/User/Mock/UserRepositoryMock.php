@@ -29,6 +29,7 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesUserExist = true;
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
+    public array $userByGroupArray = [];
     public bool $userUpdated = false;
     public array $updatedValues = [];
     public bool $signatorySubstituteAdded = false;
@@ -229,7 +230,7 @@ class UserRepositoryMock implements UserRepositoryInterface
 
     public function getUsersByGroupId(string $groupId): array
     {
-        return array_map(fn(array $user) => User::createFromArray($user), $this->userArray);
+        return array_map(fn(array $user) => User::createFromArray($user), $this->userByGroupArray);
     }
 
     public function getUsersByEntityStringIds(array $entityStringIds): array

@@ -36,7 +36,8 @@ class NotificationSenderSpy implements NotificationSenderInterface
      */
     public function initialize(): bool
     {
-        return $this->isInitialize;
+        $this->isInitialize = true;
+        return true;
     }
 
     /**

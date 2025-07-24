@@ -25,7 +25,14 @@ class BasketRepositoryMock implements BasketRepositoryInterface
     /**
      * @var BasketInterface[]
      */
-    public array $notifiableBasketList = [];
+    public array $notifiableBasketDatabaseList = [];
+
+    private function createFromArray(array $data): BasketInterface
+    {
+        return (new Basket())
+            ->setId($data['id'])
+            ->setBasketId($data['basket_id']);
+    }
 
     public function getBasketById(int $id): BasketInterface|null
     {
@@ -43,6 +50,6 @@ class BasketRepositoryMock implements BasketRepositoryInterface
 
     public function getNotifiableBasket(): array
     {
-        return $this->notifiableBasketList;
+        return array_map(fn(array $values) => $this->createFromArray($values), $this->notifiableBasketDatabaseList);
     }
 }

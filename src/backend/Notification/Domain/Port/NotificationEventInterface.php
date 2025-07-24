@@ -15,15 +15,15 @@
 namespace MaarchCourrier\Notification\Domain\Port;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\Notification\Domain\Notification;
 
 interface NotificationEventInterface
 {
     public function getId(): int;
     public function setId(int $id): self;
-    public function getNotification(): Notification;
-    public function setNotification(Notification $notification): self;
+    public function getNotification(): NotificationInterface;
+    public function setNotification(NotificationInterface $notification): self;
     public function getTableName(): string;
     public function setTableName(string $tableName): self;
     public function getRecordId(): string;

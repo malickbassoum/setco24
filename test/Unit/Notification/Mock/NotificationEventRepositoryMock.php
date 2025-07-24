@@ -14,14 +14,34 @@
 
 namespace MaarchCourrier\Tests\Unit\Notification\Mock;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
-use MaarchCourrier\Notification\Domain\Notification;
+use MaarchCourrier\Notification\Domain\NotificationEvent;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
+use MaarchCourrier\User\Domain\User;
 
 class NotificationEventRepositoryMock implements NotificationEventRepositoryInterface
 {
     public bool $didEventsInserted = false;
     public bool $didEventExecResultUpdated = false;
+    public array $pendingEventsInDatabaseArray = [];
+
+    private function createEventFromArray(
+        NotificationInterface $notification,
+        array $data
+    ): ?NotificationEventInterface {
+        return (new NotificationEvent())
+            ->setId($data['event_stack_sid'])
+            ->setNotification($notification)
+            ->setTableName($data['table_name'])
+            ->setRecordId($data['record_id'])
+            ->setUser((new User())->setId($data['user_id']))
+            ->setInfo($data['event_info'])
+            ->setDate(new DateTimeImmutable($data['event_date']))
+            ->setExecDate(new DateTimeImmutable($data['exec_date']))
+            ->setResult($data['result']);
+    }
 
     /**
      * @inheritDoc
@@ -44,7 +64,10 @@ class NotificationEventRepositoryMock implements NotificationEventRepositoryInte
      */
     public function getPendingEventsByNotification(NotificationInterface $notification): array
     {
-        return [];
+        return array_map(
+            fn(array $values) => $this->createEventFromArray($notification, $values),
+            $this->pendingEventsInDatabaseArray
+        );
     }
 
     public function setExecResultForIds(string $result, array $ids): void

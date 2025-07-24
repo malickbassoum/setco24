@@ -15,13 +15,14 @@
 namespace MaarchCourrier\Notification\Domain;
 
 use DateTimeImmutable;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
 
 class NotificationEvent implements NotificationEventInterface
 {
     private int $id;
-    private Notification $notification;
+    private NotificationInterface $notification;
     private string $tableName;
     private string $recordId;
     private UserInterface $user;
@@ -41,12 +42,12 @@ class NotificationEvent implements NotificationEventInterface
         return $this;
     }
 
-    public function getNotification(): Notification
+    public function getNotification(): NotificationInterface
     {
         return $this->notification;
     }
 
-    public function setNotification(Notification $notification): NotificationEventInterface
+    public function setNotification(NotificationInterface $notification): NotificationEventInterface
     {
         $this->notification = $notification;
         return $this;
