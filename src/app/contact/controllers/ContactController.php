@@ -339,7 +339,8 @@ class ContactController
                 true
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
-            'sector'             => $rawContact['sector']
+            'sector'             => $rawContact['sector'],
+            'hidden_fields'      => $rawContact['hidden_fields']
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -388,6 +389,7 @@ class ContactController
                 count($inAttachments);
         }
 
+        $contact = $this->formatContactWithConfidentiality($contact);
         return $response->withJson($contact);
     }
 
