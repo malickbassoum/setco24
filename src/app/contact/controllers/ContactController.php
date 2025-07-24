@@ -252,13 +252,13 @@ class ContactController
 
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
             $hiddenFields = json_encode([
-                'address_number',
-                'address_street',
-                'address_additional1',
-                'address_additional2',
-                'address_postcode',
-                'address_town',
-                'address_country',
+                'addressNumber',
+                'addressStreet',
+                'addressAdditional1',
+                'addressAdditional2',
+                'addressPostcode',
+                'addressTown',
+                'addressCountry',
                 'email',
                 'phone'
             ]);
@@ -492,13 +492,13 @@ class ContactController
 
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
             $hiddenFields = json_encode([
-                'address_number',
-                'address_street',
-                'address_additional1',
-                'address_additional2',
-                'address_postcode',
-                'address_town',
-                'address_country',
+                'addressNumber',
+                'addressStreet',
+                'addressAdditional1',
+                'addressAdditional2',
+                'addressPostcode',
+                'addressTown',
+                'addressCountry',
                 'email',
                 'phone'
             ]);
