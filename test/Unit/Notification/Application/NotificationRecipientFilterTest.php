@@ -16,12 +16,8 @@ namespace MaarchCourrier\Tests\Unit\Notification\Application;
 
 use MaarchCourrier\Basket\Domain\Basket;
 use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
-use MaarchCourrier\Core\Domain\DiffusionList\Port\ListInstanceInterface;
-use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\DiffusionList\Domain\ListInstance;
-use MaarchCourrier\Entity\Domain\Entity;
 use MaarchCourrier\Notification\Application\NotificationRecipientFilter;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Tests\Unit\DiffusionList\Mock\ListInstanceRepositoryMock;
@@ -66,16 +62,6 @@ class NotificationRecipientFilterTest extends TestCase
     private function user(int $id): UserInterface
     {
         return (new User())->setId($id);
-    }
-
-    private function listInstance(int $itemId): ListInstanceInterface
-    {
-        return (new ListInstance())->setItemId($itemId);
-    }
-
-    private function entity(string $id): EntityInterface
-    {
-        return (new Entity())->setId($id);
     }
 
     public function testGroupTypeFiltersOutWhenGroupNotAllowed(): void
@@ -159,10 +145,21 @@ class NotificationRecipientFilterTest extends TestCase
         $this->assertSame([], $result);
     }
 
-    public function testOldCopyListTypeIncludesUsersDirectlyOrViaEntities(): void
+    public function basketIdOfOldAndNewCopyBasketProvider(): array
+    {
+        return [
+            'old basket id' => ['basketId' => 'CopyMailBasket'],
+            'new basket id' => ['basketId' => 'Basket_Copie']
+        ];
+    }
+
+    /**
+     * @dataProvider basketIdOfOldAndNewCopyBasketProvider
+     */
+    public function testCopyListTypeIncludesUsersDirectlyOrViaEntities(string $basketId): void
     {
         $notification = $this->notification(type: 'copy_list', properties: []);
-        $basket       = $this->basket(groupId: 'G1', basketId: 'CopyMailBasket');
+        $basket       = $this->basket(groupId: 'G1', basketId: $basketId);
 
         $u1 = $this->user(10); // direct user match
         $u2 = $this->user(20); // via entity match
@@ -193,7 +190,6 @@ class NotificationRecipientFilterTest extends TestCase
                 'process_date'    => null
             ]
         ];
-        $this->listInstanceRepositoryMock->getUsersInDestFromDistributionToServices();
 
         $this->entityRepositoryMock->entitiesFromUserArray = [
             20 => [
@@ -202,7 +198,7 @@ class NotificationRecipientFilterTest extends TestCase
                 'entity_label' => 'test',
                 'short_label'  => 'test entity',
                 'entity_type'  => 'test',
-                'enabled'      => 'true',
+                'enabled'      => 'true'
             ]
         ];
 
@@ -224,5 +220,20 @@ class NotificationRecipientFilterTest extends TestCase
         $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
 
         self::assertSame([2], array_map(fn(UserInterface $u) => $u->getId(), $result));
+    }
+
+    public function testOtherTypeFiltersExpectTheSameInputAsOutput(): void
+    {
+        $notification = $this->notification(type: 'other', properties: [99, 100]);
+        $basket       = $this->basket(groupId: 'G1', basketId: 'B1');
+
+        $u1 = $this->user(1);
+        $u2 = $this->user(2);
+        $u3 = $this->user(3);
+        $groupUsers = [$u1, $u2, $u3];
+
+        $result = $this->notificationRecipientFilter->filterRecipients($notification, $groupUsers, $basket);
+
+        self::assertSame([1, 2, 3], array_map(fn(UserInterface $u) => $u->getId(), $result));
     }
 }

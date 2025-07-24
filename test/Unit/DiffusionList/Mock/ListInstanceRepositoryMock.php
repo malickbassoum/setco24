@@ -21,6 +21,7 @@ use MaarchCourrier\DiffusionList\Domain\Port\ListInstanceRepositoryInterface;
 class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
 {
     public array $listInstances = [];
+    public array $listInstancesOfUsersAndEntitiesFromDistributionToServicesInCopy = [];
     /**
      * @param array $args
      * @return array

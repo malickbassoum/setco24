@@ -91,12 +91,13 @@ class NotificationRecipientFilter
                 if (!in_array($basket->getBasketId(), ['CopyMailBasket', 'Basket_Copie'])) {
                     $filtered = []; // skip if not the copy basket
                 } else {
-                    // For copy list, include users explicitly in 'cc' list or members of entities in that list
-                    $tmpItemsIncCopy = $this->listInstanceRepository->getEntitiesInCopyFromDistributionToServices();
                     /**
                      * @var $filtered UserInterface[]
                      */
                     $filtered = [];
+
+                    // For the copy list, include users explicitly in the 'cc' list or members of entities in that list
+                    $tmpItemsIncCopy = $this->listInstanceRepository->getEntitiesInCopyFromDistributionToServices();
 
                     foreach ($groupUsers as $user) {
                         foreach ($tmpItemsIncCopy as $itemUserOrEntity) {
@@ -111,6 +112,7 @@ class NotificationRecipientFilter
                                 );
                                 if (!in_array($user->getId(), $filteredUserIds)) {
                                     $filtered[] = $user;
+                                    break;
                                 }
                             } elseif ($itemUserOrEntity->getItemType() == 'entity_id') {
                                 // If the item is an entity that this user belongs to
@@ -119,6 +121,7 @@ class NotificationRecipientFilter
                                 // If any entity that the user belongs to is in the cc list, include the user
                                 if (in_array($itemUserOrEntity->getItemId(), $userEntityIds)) {
                                     $filtered[] = $user;
+                                    break;
                                 }
                             }
                         }

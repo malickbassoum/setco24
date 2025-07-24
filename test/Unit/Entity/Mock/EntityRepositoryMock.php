@@ -50,6 +50,14 @@ class EntityRepositoryMock implements EntityRepositoryInterface
 
     public function getEntitiesForUser(UserInterface $user): array
     {
-        return array_map(fn(array $entity) => Entity::createFromArray($entity), $this->entitiesFromUserArray);
+        $result = array_filter(
+            $this->entitiesFromUserArray,
+            function ($item, $key) use ($user)
+            {
+                return $key === $user->getId();
+            },
+            ARRAY_FILTER_USE_BOTH
+        );
+        return array_map(fn(array $entity) => Entity::createFromArray($entity), $result);
     }
 }
