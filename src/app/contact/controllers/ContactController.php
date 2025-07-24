@@ -41,7 +41,6 @@ use SrcCore\models\DatabaseModel;
 use SrcCore\controllers\PasswordController;
 use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
-use stdClass;
 use User\models\UserModel;
 
 use Zend_Search_Lucene;
@@ -390,6 +389,8 @@ class ContactController
         }
 
         $contact = $this->formatContactWithConfidentiality($contact);
+        unset($contact['hidden_fields']);
+
         return $response->withJson($contact);
     }
 
