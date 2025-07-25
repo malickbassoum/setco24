@@ -42,7 +42,7 @@ class NotificationsEmailsModel
         ValidatorModel::stringType($aArgs, ['recipient', 'subject', 'html_body']);
 
         $aReturn = DatabaseModel::insert([
-            'table'         => 'notif_email_stack',
+            'table' => 'notif_email_stack',
             'columnsValues' => $aArgs
         ]);
 

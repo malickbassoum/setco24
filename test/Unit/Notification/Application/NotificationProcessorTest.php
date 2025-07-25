@@ -27,7 +27,7 @@ use MaarchCourrier\Tests\Unit\Group\Mock\GroupRepositoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\Notification\Mock\NotificationEventRepositoryMock;
 use MaarchCourrier\Tests\Unit\Notification\Mock\NotificationRepositoryMock;
-use MaarchCourrier\Tests\Unit\Notification\NotificationSenderSpy;
+use MaarchCourrier\Tests\Unit\Notification\NotificationChannelSpy;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,7 +44,7 @@ class NotificationProcessorTest extends TestCase
     private EntityRepositoryMock $entityRepositoryMock;
     private ListInstanceRepositoryMock $listInstanceRepositoryMock;
     private NotificationRecipientFilter $notificationRecipientFilter;
-    private NotificationSenderSpy $senderSpy;
+    private NotificationChannelSpy $channelSpy;
     private NotificationProcessor $notificationProcessor;
 
     protected function setUp(): void
@@ -65,7 +65,7 @@ class NotificationProcessorTest extends TestCase
             $this->listInstanceRepositoryMock
         );
 
-        $this->senderSpy = new NotificationSenderSpy();
+        $this->channelSpy = new NotificationChannelSpy();
 
         $this->notificationProcessor = new NotificationProcessor(
             $this->notificationRepositoryMock,
@@ -76,7 +76,7 @@ class NotificationProcessorTest extends TestCase
             $this->mainResourceRepositoryMock,
             $this->notificationEventRepositoryMock,
             $this->notificationRecipientFilter,
-            $this->senderSpy,
+            $this->channelSpy,
             new NullLogger()
         );
     }
@@ -154,7 +154,7 @@ class NotificationProcessorTest extends TestCase
         $this->notificationProcessor->processNotification('TEST_ID');
 
         $this->assertTrue($this->notificationEventRepositoryMock->didEventsInserted);
-        $this->assertTrue($this->senderSpy->isInitialize);
-        $this->assertTrue($this->senderSpy->isSendNotificationCalled);
+        $this->assertTrue($this->channelSpy->isInitialize);
+        $this->assertTrue($this->channelSpy->isSendNotificationCalled);
     }
 }

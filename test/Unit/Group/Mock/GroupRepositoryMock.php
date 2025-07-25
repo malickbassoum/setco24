@@ -63,7 +63,7 @@ class GroupRepositoryMock implements GroupRepositoryInterface
         // TODO: Implement removeSignatureBookLink() method.
     }
 
-    public function getByBasketId(int $basketId): array
+    public function getByBasketId(string $basketId): array
     {
         return [
             (new Group())

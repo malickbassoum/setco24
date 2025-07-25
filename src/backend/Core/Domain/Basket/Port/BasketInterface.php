@@ -22,4 +22,6 @@ interface BasketInterface
     public function setClause(string $clause): BasketInterface;
     public function getBasketId(): string;
     public function setBasketId(string $basketId): BasketInterface;
+    public function getName(): string;
+    public function setName(string $name): BasketInterface;
 }

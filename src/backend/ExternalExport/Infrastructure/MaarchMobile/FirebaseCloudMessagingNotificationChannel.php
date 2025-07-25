@@ -20,15 +20,21 @@ use Google\Service\FirebaseCloudMessaging;
 use Google\Service\FirebaseCloudMessaging\Message;
 use Google\Service\FirebaseCloudMessaging\Notification as FCMNotification;
 use Google\Service\FirebaseCloudMessaging\SendMessageRequest;
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationChannelInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
-use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CoreConfigModel;
 
-class FirebaseCloudMessagingNotificationSender implements NotificationSenderInterface
+class FirebaseCloudMessagingNotificationChannel implements NotificationChannelInterface
 {
+    /**
+     * @var BasketInterface[] $baskets
+     */
+    private readonly array $baskets;
     private readonly FirebaseCloudMessaging $fcmService;
 
     public function __construct(
@@ -42,14 +48,15 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
      */
     public function getEventInfoPrefix(): string
     {
-        return 'Notification Firebase Cloud Messaging';
+        return 'Notification MCM';
     }
 
     /**
      * @inheritDoc
      */
-    public function initialize(): bool
+    public function initialize(array $baskets): bool
     {
+        $this->baskets = $baskets;
         try {
             $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
             if (!empty($config['config']['firebaseSdkServiceAccountJsonFile'] ?? null)) {
@@ -93,11 +100,15 @@ class FirebaseCloudMessagingNotificationSender implements NotificationSenderInte
                 continue;
             }
             // Count events for this basket and append a line to the push message
-            $basketName = $events[0]->basketName ?? $basketId;
+            $basketName = array_filter($this->baskets, fn($b) => $b->getBasketId() === $basketId)[0] ?? null;
+            $basketName = $basketName->getName() ?? $basketId;
             $count = count($events);
             $messageLines[] = "Vous avez $count nouveau(x) courrier(s) dans la bannette $basketName.";
             // Mark these events to update as sent
-            $eventIdsToMark = array_merge($eventIdsToMark, array_map(fn($e) => $e->id, $events));
+            $eventIdsToMark = array_merge(
+                $eventIdsToMark,
+                array_map(fn(NotificationEventInterface $e) => $e->getId(), $events)
+            );
         }
 
         if (empty($messageLines)) {

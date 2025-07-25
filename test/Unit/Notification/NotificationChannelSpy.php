@@ -14,11 +14,11 @@
 
 namespace MaarchCourrier\Tests\Unit\Notification;
 
-use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationChannelInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\Notification\Domain\Notification;
 
-class NotificationSenderSpy implements NotificationSenderInterface
+class NotificationChannelSpy implements NotificationChannelInterface
 {
     public bool $isInitialize = false;
     public bool $isSendNotificationCalled = false;
@@ -34,7 +34,7 @@ class NotificationSenderSpy implements NotificationSenderInterface
     /**
      * @inheritDoc
      */
-    public function initialize(): bool
+    public function initialize(array $baskets): bool
     {
         $this->isInitialize = true;
         return true;
@@ -43,8 +43,11 @@ class NotificationSenderSpy implements NotificationSenderInterface
     /**
      * @inheritDoc
      */
-    public function sendNotification(Notification $notification, UserInterface $recipient, array $basketsEvents): void
-    {
+    public function sendNotification(
+        NotificationInterface $notification,
+        UserInterface $recipient,
+        array $basketsEvents
+    ): void {
         $this->isSendNotificationCalled = true;
     }
 }

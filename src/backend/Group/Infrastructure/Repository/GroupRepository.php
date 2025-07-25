@@ -19,6 +19,7 @@ use Group\models\GroupModel;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
 use MaarchCourrier\Group\Domain\Group;
+use SrcCore\models\DatabaseModel;
 
 class GroupRepository implements GroupRepositoryInterface
 {
@@ -96,12 +97,16 @@ class GroupRepository implements GroupRepositoryInterface
         ]);
     }
 
-    public function getByBasketId(int $basketId): array
+    /**
+     * @inheritdoc
+     */
+    public function getByBasketId(string $basketId): array
     {
-        $data = GroupModel::get([
-            'select' => ['*'],
-            'where' => ['basket_id = ?'],
-            'data' => [$basketId]
+        $data = DatabaseModel::select([
+            'select'   => ['usergroups.*'],
+            'table'    => ['usergroups, groupbasket'],
+            'where'    => ['usergroups.group_id = groupbasket.group_id', 'groupbasket.basket_id = ?'],
+            'data'     => [$basketId]
         ]);
 
         return array_map(fn(array $item) => $this->createGroupFromData($item), $data);

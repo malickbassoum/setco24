@@ -16,6 +16,7 @@ namespace MaarchCourrier\Core\Domain\Notification\Port;
 
 interface NotificationInterface
 {
+    public function convertToDbItem(): array;
     public function getId(): int;
     public function setId(int $id): self;
 

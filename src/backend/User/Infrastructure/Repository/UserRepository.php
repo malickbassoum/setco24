@@ -274,9 +274,9 @@ class UserRepository implements UserRepositoryInterface
     {
         $data = DatabaseModel::select([
             'select' => ['users.*'],
-            'table'  => ['usergroups', 'usergroup_content, users'],
+            'table'  => ['usergroups, usergroup_content, users'],
             'where'  => [
-                'usergroups.group_id =  = ?',
+                'usergroups.group_id = ?',
                 'usergroups.id = usergroup_content.group_id',
                 'usergroup_content.user_id = users.id',
                 'users.status != ?'

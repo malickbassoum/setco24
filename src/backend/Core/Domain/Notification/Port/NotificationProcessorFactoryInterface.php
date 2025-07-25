@@ -19,5 +19,8 @@ use Psr\Log\LoggerInterface;
 
 interface NotificationProcessorFactoryInterface
 {
-    public static function create(LoggerInterface $logger, NotificationSenderInterface $sender): NotificationProcessor;
+    public static function create(
+        LoggerInterface $logger,
+        NotificationChannelInterface $channel
+    ): NotificationProcessor;
 }

@@ -14,10 +14,10 @@
 
 namespace MaarchCourrier\Core\Domain\Notification\Port;
 
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
-use MaarchCourrier\Notification\Domain\Notification;
 
-interface NotificationSenderInterface
+interface NotificationChannelInterface
 {
     /**
      * Get a prefix string for event_info to distinguish this sender (e.g., "Notification " or "Notification MCM ").
@@ -26,15 +26,20 @@ interface NotificationSenderInterface
 
     /**
      * Initialize the sender before sending notifications
+     * @param BasketInterface[] $baskets
      * @returns bool True if ready, False if not
      */
-    public function initialize(): bool;
+    public function initialize(array $baskets): bool;
 
     /**
      * Prepare and send the notification for the given user and events.
-     * @param Notification $notification The notification settings.
+     * @param NotificationInterface $notification The notification settings.
      * @param UserInterface $recipient The user who will receive the notification.
      * @param array $basketsEvents An associative array: basketId => NotificationEvent[].
      */
-    public function sendNotification(Notification $notification, UserInterface $recipient, array $basketsEvents): void;
+    public function sendNotification(
+        NotificationInterface $notification,
+        UserInterface $recipient,
+        array $basketsEvents
+    ): void;
 }

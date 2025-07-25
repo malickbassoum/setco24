@@ -17,7 +17,7 @@ namespace MaarchCourrier\Notification\Infrastructure\Factory;
 use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
 use MaarchCourrier\Basket\Infrastructure\Service\BasketClauseService;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationProcessorFactoryInterface;
-use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationChannelInterface;
 use MaarchCourrier\DiffusionList\Infrastructure\Repository\ListInstanceRepository;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
@@ -26,13 +26,16 @@ use MaarchCourrier\Notification\Application\NotificationProcessor;
 use MaarchCourrier\Notification\Application\NotificationRecipientFilter;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEventRepository;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Psr\Log\LoggerInterface;
 
 class NotificationProcessorFactory implements NotificationProcessorFactoryInterface
 {
-    public static function create(LoggerInterface $logger, NotificationSenderInterface $sender): NotificationProcessor
-    {
+    public static function create(
+        LoggerInterface $logger,
+        NotificationChannelInterface $channel
+    ): NotificationProcessor {
         $userRepo   = new UserRepository();
         $entityRepo = new EntityRepository();
 
@@ -42,10 +45,10 @@ class NotificationProcessorFactory implements NotificationProcessorFactoryInterf
             new GroupRepository(),
             $userRepo,
             new BasketClauseService(),
-            new MainResourceRepository(),
+            new MainResourceRepository($userRepo, new TemplateRepository(), $entityRepo),
             new NotificationEventRepository(),
-            new NotificationRecipientFilter($userRepo, $entityRepo, new ListInstanceRepository()),
-            $sender,
+            new NotificationRecipientFilter($userRepo, $entityRepo, new ListInstanceRepository($userRepo, $entityRepo)),
+            $channel,
             $logger
         );
     }

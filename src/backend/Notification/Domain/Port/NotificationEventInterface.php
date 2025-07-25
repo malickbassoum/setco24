@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 
 interface NotificationEventInterface
 {
+    public function convertToDbItem(): array;
     public function getId(): int;
     public function setId(int $id): self;
     public function getNotification(): NotificationInterface;

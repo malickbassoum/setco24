@@ -30,7 +30,8 @@ class BasketRepository implements BasketRepositoryInterface
         return (new Basket())
             ->setId($data['id'])
             ->setClause($data['basket_clause'])
-            ->setBasketId($data['basket_id']);
+            ->setBasketId($data['basket_id'])
+            ->setName($data['basket_name']);
     }
 
     /**

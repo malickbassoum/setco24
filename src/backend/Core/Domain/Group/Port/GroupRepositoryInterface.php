@@ -20,5 +20,10 @@ interface GroupRepositoryInterface
     public function getGroupsWithoutLink(): array;
     public function updateGroup(GroupInterface $group, array $values): void;
     public function removeSignatureBookLink(GroupInterface $group): void;
-    public function getByBasketId(int $basketId): array;
+
+    /**
+     * @param string $basketId
+     * @return GroupInterface[]
+     */
+    public function getByBasketId(string $basketId): array;
 }

@@ -20,7 +20,7 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
-use MaarchCourrier\Core\Domain\Notification\Port\NotificationSenderInterface;
+use MaarchCourrier\Core\Domain\Notification\Port\NotificationChannelInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
@@ -40,7 +40,7 @@ class NotificationProcessor
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly NotificationEventRepositoryInterface $notificationEventRepository,
         private readonly NotificationRecipientFilter $notifRecipientFilter,
-        private readonly NotificationSenderInterface $sender,      // Strategy for delivery (email, mobile, etc.)
+        private readonly NotificationChannelInterface $channel,      // Strategy for delivery (email, mobile, etc.)
         private readonly LoggerInterface $logger
     ) {
     }
@@ -71,11 +71,11 @@ class NotificationProcessor
         foreach ($baskets as $basket) {
             $this->logger->info("Processing basket {$basket->getId()}");
             // Get groups associated with this basket
-            $groups = $this->groupRepository->getByBasketId($basket->getId());
+            $groups = $this->groupRepository->getByBasketId($basket->getBasketId());
 
             foreach ($groups as $group) {
                 // Get all users in this group
-                $usersInGroup = $this->userRepository->getUsersByGroupId($group->getId());
+                $usersInGroup = $this->userRepository->getUsersByGroupId($group->getGroupId());
                 // Filter users based on notification's diffusion settings
                 $filteredUsers = $this->notifRecipientFilter->filterRecipients(
                     $notification,
@@ -183,12 +183,12 @@ class NotificationProcessor
         }
 
         // Step 4: Send notifications via the channel
-        if ($this->sender->initialize()) {
+        if ($this->channel->initialize($baskets)) {
             foreach ($groupedEvents as $userId => $basketsEvents) {
                 /** @var UserInterface $user */
                 $user = $usersInfo[$userId];
-                $this->sender->sendNotification($notification, $user, $basketsEvents);
-                // The sender implementation should handle marking events as sent or failed accordingly.
+                $this->channel->sendNotification($notification, $user, $basketsEvents);
+                // The channel implementation should handle marking events as sent or failed accordingly.
             }
         } else {
             $this->logger->info("Could not initialize sender for notification $notificationId");
