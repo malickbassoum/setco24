@@ -1,8 +1,8 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from '@service/notification/notification.service';
 import { ContactService } from '@service/contact.service';
-import { tap, catchError, finalize } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from '@service/functions.service';
 import { of } from 'rxjs';
@@ -36,10 +36,11 @@ export class ContactDetailComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
-        private contactService: ContactService,
-        public functionsService: FunctionsService
-    ) { }
+        public contactService: ContactService,
+        public functionsService: FunctionsService,
+        private notify: NotificationService
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
 
@@ -80,6 +81,8 @@ export class ContactDetailComponent implements OnInit {
                         customFields: !this.functionsService.empty(contact.customFields) ? this.formatCustomField(contact.customFields) : [],
                         type: 'contact'
                     };
+
+                    this.contact = this.contactService.formatConfidentialFields(this.contact);
                     this.contactClone = JSON.parse(JSON.stringify(this.contact));
                 }),
                 finalize(() => this.loading = false),
@@ -148,16 +151,18 @@ export class ContactDetailComponent implements OnInit {
     }
 
     goTo(contact: any) {
-        window.open(`https://www.google.com/maps/search/${contact.addressNumber}+${contact.addressStreet},+${contact.addressPostcode}+${contact.addressTown},+${contact.addressCountry}`, '_blank');
+        if (!this.contactService.isConfidentialAddress(this.contact)) {
+            const addressNumber: string = this.contactService.getContactValueByType(contact.addressNumber, contact.type);
+            const addressStreet: string = this.contactService.getContactValueByType(contact.addressStreet, contact.type);
+            const addressPostcode: string = this.contactService.getContactValueByType(contact.addressPostcode, contact.type);
+            const addressTown: string = this.contactService.getContactValueByType(contact.addressTown, contact.type);
+            const addressCountry: string = this.contactService.getContactValueByType(contact.addressCountry, contact.type);
+            window.open(`https://www.google.com/maps/search/${addressNumber}+${addressStreet},+${addressPostcode}+${addressTown},+${addressCountry}`, '_blank');
+        }
     }
 
     emptyOtherInfo(contact: any) {
-
-        if (contact.type === 'contact' && (!this.functionsService.empty(contact.notes) || !this.functionsService.empty(contact.communicationMeans) || !this.functionsService.empty(contact.customFields))) {
-            return false;
-        } else {
-            return true;
-        }
+        return !(contact.type === 'contact' && (!this.functionsService.empty(contact.notes) || !this.functionsService.empty(contact.communicationMeans) || !this.functionsService.empty(contact.customFields)));
     }
 
     toggleContact(contact: any) {
@@ -198,5 +203,24 @@ export class ContactDetailComponent implements OnInit {
         } else {
             return this.contact[identifier] !== this.contactClone[identifier];
         }
+    }
+
+    getHref(contact: { type: string; confidential: any; email: { value: string; }; }): string {
+        let href: string = '';
+        if (contact.type === 'contact') {
+            if (contact.confidential) {
+                href = contact.email.value === this.translate.instant('lang.confidentialData') ? href : `mailto:${contact.email.value}`;
+            }
+        } else {
+            href = `mailto:${contact.email}`;
+        }
+
+        return href;
+    }
+
+    isConfidentialFieldWithoutValue(contact, field: string): boolean {
+        return contact.type === 'contact' &&
+            contact[field].confidential &&
+            (!contact[field]?.value || contact[field]?.value === this.contactService.getConfidentialValue());
     }
 }

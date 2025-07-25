@@ -1,21 +1,33 @@
-import { Component, OnInit, ViewChild, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AppService } from '@service/app.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { switchMap, catchError, filter, exhaustMap, tap, debounceTime, distinctUntilChanged, finalize, map, startWith } from 'rxjs/operators';
-import { UntypedFormControl, Validators, ValidatorFn } from '@angular/forms';
+import {
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    exhaustMap,
+    filter,
+    finalize,
+    map,
+    startWith,
+    switchMap,
+    tap
+} from 'rxjs/operators';
+import { UntypedFormControl, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ContactService } from '@service/contact.service';
 import { FunctionsService } from '@service/functions.service';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { Observable, of } from 'rxjs';
 import { LatinisePipe } from 'ngx-pipes';
 import { InputCorrespondentGroupComponent } from '../../group/inputCorrespondent/input-correspondent-group.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ContactSearchModalComponentComponent } from './contactSearchModal/contact-search-modal.component';
+import { ContactFormInterface } from "@models/contact.model";
 
 @Component({
     selector: 'app-contact-form',
@@ -83,7 +95,7 @@ export class ContactsFormComponent implements OnInit {
         }
     ];
 
-    contactForm: any[] = [
+    contactForm: ContactFormInterface[] = [
         {
             id: 'company',
             unit: 'mainInfo',
@@ -159,6 +171,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: true,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -170,6 +183,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: true,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -192,6 +206,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -203,6 +218,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -214,6 +230,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -225,6 +242,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -236,6 +254,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -247,6 +266,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -258,6 +278,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -269,6 +290,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -396,7 +418,8 @@ export class ContactsFormComponent implements OnInit {
         public functions: FunctionsService,
         private latinisePipe: LatinisePipe,
         private activatedRoute: ActivatedRoute,
-    ) { }
+    ) {
+    }
 
     ngOnInit(): void {
 
@@ -627,10 +650,18 @@ export class ContactsFormComponent implements OnInit {
 
         Object.keys(data).forEach(element => {
             indexField = this.contactForm.map(field => field.id).indexOf(element);
-
             if (!this.isEmptyValue(data[element]) && indexField > -1) {
                 if (element === 'civility') {
                     this.contactForm[indexField].control.setValue(data[element].id);
+                } else if (this.contactService.confidentialFields.indexOf(element) > -1) {
+                    const value: string = data[element].value;
+                    if (this.contactService.isConfidentialField(data[element]) && value === undefined) {
+                        this.contactForm[indexField].control.setValue(this.contactService.getConfidentialValue());
+                        this.contactForm[indexField].control.disable();
+                    } else {
+                        this.contactForm[indexField].control.setValue(value);
+                    }
+                    this.contactForm[indexField].confidential = data[element].confidential;
                 } else {
                     this.contactForm[indexField].control.setValue(data[element]);
                 }
@@ -710,7 +741,7 @@ export class ContactsFormComponent implements OnInit {
     initBanSearch() {
         this.http.get('../rest/ban/availableDepartments').pipe(
             tap((data: any) => {
-                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== - 1) {
+                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== -1) {
                     this.addressBANCurrentDepartment = data.default;
                 }
                 this.departmentList = data.departments;
@@ -795,17 +826,38 @@ export class ContactsFormComponent implements OnInit {
         const regex = /customField_[.]*/g;
         const regex2 = /externalId_[.]*/g;
 
-        this.contactForm.filter(field => field.display).forEach(element => {
-            if (element.type === 'date' && !this.functions.empty(element.control.value)) {
-                const date = new Date(element.control.value);
-                element.control.value = this.functions.formatDateObjectToDateString(date);
+        const hiddenConfidentialValue: string = this.contactService.getConfidentialValue();
+
+        for (let i = 0; i < this.contactService.confidentialFields.length; i++) {
+            if (this.contactForm.find(contact => contact.id === this.contactService.confidentialFields[i]).display) {
+                contact[this.contactService.confidentialFields[i]] = {};
             }
-            if (element.id.match(regex) !== null) {
-                contact['customFields'][element.id.split(/_(.+)/)[1]] = element.control.value;
-            } else if (element.id.match(regex2) !== null) {
-                contact['externalId'][element.id.split(/_(.+)/)[1]] = element.control.value;
-            } else if (element.utit !== 'maarch2maarch') {
-                contact[element.id] = element.control.value;
+        }
+
+        this.contactForm.filter((field: ContactFormInterface) => field.display).forEach((element: ContactFormInterface) => {
+            const fieldId = element.id;
+            const fieldValue = element.control.value;
+
+            if (element.type === 'date' && !this.functions.empty(fieldValue)) {
+                const date = new Date(fieldValue);
+                element.control.setValue(this.functions.formatDateObjectToDateString(date));
+            }
+
+            if (this.contactService.confidentialFields.includes(fieldId)) {
+                if (fieldValue === hiddenConfidentialValue) {
+                    contact[fieldId] = { confidential: true };
+                } else {
+                    contact[fieldId] = {
+                        value: fieldValue,
+                        confidential: element.confidential
+                    };
+                }
+            } else if (fieldId.match(regex) !== null) {
+                contact['customFields'][fieldId.split(/_(.+)/)[1]] = fieldValue;
+            } else if (fieldId.match(regex2) !== null) {
+                contact['externalId'][fieldId.split(/_(.+)/)[1]] = fieldValue;
+            } else if (element.unit !== 'maarch2maarch') {
+                contact[fieldId] = fieldValue;
             }
         });
         const m2mData: any[] = this.contactForm.filter((element: any) => element.unit === 'maarch2maarch').map((item: any) => ({
@@ -823,7 +875,7 @@ export class ContactsFormComponent implements OnInit {
         if (Object.keys(communicationMeans).every((item: any) => this.functions.empty(communicationMeans[item]))) {
             communicationMeans = null;
         }
-        return { ... contact, communicationMeans };
+        return { ...contact, communicationMeans };
     }
 
     isEmptyUnit(id: string) {
@@ -906,7 +958,14 @@ export class ContactsFormComponent implements OnInit {
             }
         });
         this.checkFilling();
-        this.http.get('../rest/contacts/sector', { params: { 'addressNumber': contact['addressNumber'], 'addressStreet': contact['addressStreet'], 'addressPostcode': contact['addressPostcode'], 'addressTown': contact['addressTown'] } }).pipe(
+        this.http.get('../rest/contacts/sector', {
+            params: {
+                'addressNumber': contact['addressNumber'],
+                'addressStreet': contact['addressStreet'],
+                'addressPostcode': contact['addressPostcode'],
+                'addressTown': contact['addressTown']
+            }
+        }).pipe(
             tap((data: any) => {
                 const sectorIndex = this.contactForm.findIndex(element => element.id === 'sector');
                 if (data.sector !== null) {
@@ -1049,7 +1108,12 @@ export class ContactsFormComponent implements OnInit {
                 debounceTime(300),
                 distinctUntilChanged(),
                 tap(() => this.externalId_m2mLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', { params: { 'query': data, 'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value } })),
+                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', {
+                    params: {
+                        'query': data,
+                        'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value
+                    }
+                })),
                 tap((data: any) => {
                     if (this.isEmptyValue(data)) {
                         this.externalId_m2mInfo = this.translate.instant('lang.noAvailableValue');
@@ -1112,14 +1176,19 @@ export class ContactsFormComponent implements OnInit {
                 filter(value => value.length > 2),
                 distinctUntilChanged(),
                 tap(() => this.addressLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', { params: { 'address': data, 'department': this.addressBANCurrentDepartment } })),
+                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', {
+                    params: {
+                        'address': data,
+                        'department': this.addressBANCurrentDepartment
+                    }
+                })),
                 tap((data: any[]) => {
                     if (data.length === 0) {
                         this.addressBANInfo = this.translate.instant('lang.noAvailableValue');
                     } else {
                         this.addressBANInfo = '';
                     }
-                    this.addressSectorResult =  data.filter((result: any) => result.indicator === 'sector');
+                    this.addressSectorResult = data.filter((result: any) => result.indicator === 'sector');
                     this.addressBANResult = data.filter((result: any) => result.indicator === 'ban');
                     this.addressBANFilteredResult = of(this.addressBANResult);
                     this.addressSectorFilteredResult = of(this.addressSectorResult);
@@ -1297,7 +1366,8 @@ export class ContactsFormComponent implements OnInit {
             this.linkContact.emit(id);
         } else {
             const dialogRef = this.dialog.open(ConfirmComponent,
-                { panelClass: 'maarch-modal',
+                {
+                    panelClass: 'maarch-modal',
                     autoFocus: false, disableClose: true,
                     data: {
                         title: this.translate.instant('lang.setContactInfos'),
@@ -1335,8 +1405,16 @@ export class ContactsFormComponent implements OnInit {
         ).subscribe();
     }
 
+    isConfidentialAddress(): boolean {
+        return this.contactForm.filter((contact: ContactFormInterface) => contact.unit === 'address').some((item: ContactFormInterface) => item.confidential && item.control.value === this.contactService.getConfidentialValue());
+    }
+
     private _filter(value: string): string[] {
         const filterValue = value.toLowerCase();
         return this.countries.filter((option: any) => option.toLowerCase().includes(filterValue));
     }
 }
+
+/**
+ * RAF : send field with confidential and value data
+ */
