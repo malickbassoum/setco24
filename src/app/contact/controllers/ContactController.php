@@ -71,6 +71,18 @@ class ContactController
         'sector'             => 'sector'
     ];
 
+    public const PERSONNAL_INFOS_FIELDS = [
+        'addressNumber',
+        'addressStreet',
+        'addressAdditional1',
+        'addressAdditional2',
+        'addressPostcode',
+        'addressTown',
+        'addressCountry',
+        'email',
+        'phone'
+    ];
+
     /**
      * @param Request $request
      * @param Response $response
@@ -416,14 +428,54 @@ class ContactController
 
         $body = $request->getParsedBody();
 
+        // refaire le body en fonction des clés => objet
+        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['*']]);
+        if (empty($contact)) {
+            return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
+        }
+
+        foreach ($body as $keyField => $valueField) {
+            if (in_array($keyField, self::PERSONNAL_INFOS_FIELDS)) {
+                if (!isset($valueField['value'])) {
+                    switch ($keyField) {
+                        case 'addressNumber':
+                            $body[$keyField] = $contact['address_number'] ?? null;
+                            break;
+                        case 'addressStreet':
+                            $body[$keyField] = $contact['address_street'] ?? null;
+                            break;
+                        case 'addressAdditional1':
+                            $body[$keyField] = $contact['address_additional1'] ?? null;
+                            break;
+                        case 'addressAdditional2':
+                            $body[$keyField] = $contact['address_additional2'] ?? null;
+                            break;
+                        case 'addressPostcode':
+                            $body[$keyField] = $contact['address_postcode'] ?? null;
+                            break;
+                        case 'addressTown':
+                            $body[$keyField] = $contact['address_town'] ?? null;
+                            break;
+                        case 'addressCountry':
+                            $body[$keyField] = $contact['address_country'] ?? null;
+                            break;
+                        case 'email':
+                            $body[$keyField] = $contact['email'] ?? null;
+                            break;
+                        case 'phone':
+                            $body[$keyField] = $contact['phone'] ?? null;
+                            break;
+                    }
+                } else {
+                    $body[$keyField] = $valueField['value'];
+                }
+            }
+        }
+
+
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
-        }
-
-        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['communication_means']]);
-        if (empty($contact)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
 
         $contact['communication_means'] = json_decode($contact['communication_means'] ?? '{}', true);
@@ -460,31 +512,40 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
+        if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
+            $hiddenFields = json_encode(self::PERSONNAL_INFOS_FIELDS);
+        } else {
+            $hiddenFields = '{}';
+        }
+
+        $contactNewValues = [
+            'civility'            => $body['civility'] ?? null,
+            'firstname'           => $body['firstname'] ?? null,
+            'lastname'            => $body['lastname'] ?? null,
+            'company'             => $body['company'] ?? null,
+            'department'          => $body['department'] ?? null,
+            'function'            => $body['function'] ?? null,
+            'address_number'      => $body['addressNumber'] ?? null,
+            'address_street'      => $body['addressStreet'] ?? null,
+            'address_additional1' => $body['addressAdditional1'] ?? null,
+            'address_additional2' => $body['addressAdditional2'] ?? null,
+            'address_postcode'    => $body['addressPostcode'] ?? null,
+            'address_town'        => $body['addressTown'] ?? null,
+            'address_country'     => $body['addressCountry'] ?? null,
+            'email'               => $body['email'] ?? null,
+            'phone'               => $body['phone'] ?? null,
+            'communication_means' => !empty($contactBody) ? json_encode($contactBody) : null,
+            'notes'               => $body['notes'] ?? null,
+            'modification_date'   => 'CURRENT_TIMESTAMP',
+            'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : null,
+            'external_id'         => $externalId,
+            'sector'              => $sector['label'] ?? null,
+            'lad_indexation'      => 'false',
+            'hidden_fields'       => $hiddenFields
+        ];
+
         ContactModel::update([
-            'set'   => [
-                'civility'            => $body['civility'] ?? null,
-                'firstname'           => $body['firstname'] ?? null,
-                'lastname'            => $body['lastname'] ?? null,
-                'company'             => $body['company'] ?? null,
-                'department'          => $body['department'] ?? null,
-                'function'            => $body['function'] ?? null,
-                'address_number'      => $body['addressNumber'] ?? null,
-                'address_street'      => $body['addressStreet'] ?? null,
-                'address_additional1' => $body['addressAdditional1'] ?? null,
-                'address_additional2' => $body['addressAdditional2'] ?? null,
-                'address_postcode'    => $body['addressPostcode'] ?? null,
-                'address_town'        => $body['addressTown'] ?? null,
-                'address_country'     => $body['addressCountry'] ?? null,
-                'email'               => $body['email'] ?? null,
-                'phone'               => $body['phone'] ?? null,
-                'communication_means' => !empty($contactBody) ? json_encode($contactBody) : null,
-                'notes'               => $body['notes'] ?? null,
-                'modification_date'   => 'CURRENT_TIMESTAMP',
-                'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : null,
-                'external_id'         => $externalId,
-                'sector'              => $sector['label'] ?? null,
-                'lad_indexation'      => 'false'
-            ],
+            'set'   => $contactNewValues,
             'where' => ['id = ?'],
             'data'  => [$args['id']]
         ]);
@@ -2442,58 +2503,31 @@ class ContactController
         if (in_array('function', $displayableStdParameters)) {
             $contact['function'] = $rawContact['function'];
         }
-        if (
-            in_array('address_number', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_number', $displayableStdParameters)) {
             $contact['addressNumber'] = $rawContact['address_number'];
         }
-        if (
-            in_array('address_street', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_street', $displayableStdParameters)) {
             $contact['addressStreet'] = $rawContact['address_street'];
         }
-        if (
-            in_array('address_additional1', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_additional1', $displayableStdParameters)) {
             $contact['addressAdditional1'] = $rawContact['address_additional1'];
         }
-        if (
-            in_array('address_additional2', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_additional2', $displayableStdParameters)) {
             $contact['addressAdditional2'] = $rawContact['address_additional2'];
         }
-        if (
-            in_array('address_postcode', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_postcode', $displayableStdParameters)) {
             $contact['addressPostcode'] = $rawContact['address_postcode'];
         }
-        if (
-            in_array('address_town', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_town', $displayableStdParameters)) {
             $contact['addressTown'] = $rawContact['address_town'];
         }
-        if (
-            in_array('address_country', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('address_country', $displayableStdParameters)) {
             $contact['addressCountry'] = $rawContact['address_country'];
         }
-        if (
-            in_array('email', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('email', $displayableStdParameters)) {
             $contact['email'] = $rawContact['email'];
         }
-        if (
-            in_array('phone', $displayableStdParameters) &&
-            ($canViewConfidentialContactInformation || !$isConfidentialContact)
-        ) {
+        if (in_array('phone', $displayableStdParameters)) {
             $contact['phone'] = $rawContact['phone'];
         }
         if (in_array('notes', $displayableStdParameters)) {
@@ -2514,6 +2548,16 @@ class ContactController
 
         $fillingRate = ContactController::getFillingRate(['contactId' => $args['id']]);
         $contact['fillingRate'] = empty($fillingRate) ? null : $fillingRate;
+
+        foreach ($contact as $key => $value) {
+            if (
+                !$canViewConfidentialContactInformation &&
+                $isConfidentialContact &&
+                in_array($key, self::PERSONNAL_INFOS_FIELDS)
+            ) {
+                unset($contact[$key]);
+            }
+        }
 
         return $contact;
     }
@@ -2669,13 +2713,8 @@ class ContactController
         $hiddenFields = json_decode($contact['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
 
-        $confidentialFields = [
-            "addressNumber", "addressStreet", "addressAdditional1", "addressAdditional2",
-            "addressPostcode", "addressTown", "addressCountry", "email", "phone"
-        ];
-
         foreach ($contact as $key => $value) {
-            if ($key != 'filling' && in_array($key, $confidentialFields)) {
+            if ($key != 'filling' && in_array($key, self::PERSONNAL_INFOS_FIELDS)) {
                 $contact[$key] = [
                     'confidential' => $isConfidentialContact
                 ];

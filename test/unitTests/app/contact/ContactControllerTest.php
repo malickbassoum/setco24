@@ -491,19 +491,40 @@ class ContactControllerTest extends CourrierTestCase
 
         //  UPDATE
         $args = [
-            'civility'          => 1,
-            'lastname'          => 'Sinestro',
-            'company'           => 'Yellow Lantern Corps',
-            'department'        => 'Sector 2813',
-            'function'          => 'Head',
-            'addressNumber'     => '666',
-            'addressStreet'     => 'anywhere',
-            'addressPostcode'   => '98000',
-            'addressTown'       => 'Redhaven',
-            'addressCountry'    => 'U.S.A',
-            'email'             => 'sinestro@ylc.com',
-            'phone'             => '919',
-            'notes'             => 'In blackest day',
+            'civility'        => 1,
+            'lastname'        => 'Sinestro',
+            'company'         => 'Yellow Lantern Corps',
+            'department'      => 'Sector 2813',
+            'function'        => 'Head',
+            'addressNumber'   => [
+                'value'           => '666',
+                'confidentiality' => false,
+            ],
+            'addressStreet'   => [
+                'value'           => 'anywhere',
+                'confidentiality' => false,
+            ],
+            'addressPostcode' => [
+                'value'           => '98000',
+                'confidentiality' => false,
+            ],
+            'addressTown'     => [
+                'value'           => 'Redhaven',
+                'confidentiality' => false,
+            ],
+            'addressCountry'  => [
+                'value'           => 'U.S.A',
+                'confidentiality' => false,
+            ],
+            'email'           => [
+                'value'           => 'sinestro@ylc.com',
+                'confidentiality' => false,
+            ],
+            'phone'           => [
+                'value'           => '919',
+                'confidentiality' => false,
+            ],
+            'notes'           => 'In blackest day',
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -546,13 +567,34 @@ class ContactControllerTest extends CourrierTestCase
             'company'         => 'Dunder Mifflin Paper Company Inc.',
             'department'      => 'Sales',
             'function'        => 'Salesman',
-            'addressNumber'   => '1725',
-            'addressStreet'   => 'Slough Avenue',
-            'addressPostcode' => '18505',
-            'addressTown'     => 'Scranton',
-            'addressCountry'  => 'USA',
-            'email'           => 'dschrute@schrutefarms.com',
-            'phone'           => '5705551212',
+            'addressNumber'   => [
+                'value'           => '1725',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'Slough Avenue',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '18505',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Scranton',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'dschrute@schrutefarms.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '5705551212',
+                'confidentiality' => false
+            ],
             'notes'           => 'Assistant to the regional manager',
             'externalId'      => ['schruteFarmId' => 2]
         ];
@@ -564,18 +606,39 @@ class ContactControllerTest extends CourrierTestCase
 
         //  ERRORS
         $args = [
-            'civility'          => 1,
-            'firstname'         => 'Hal',
-            'department'        => 'Sector 2814',
-            'function'          => 'member',
-            'addressNumber'     => '1',
-            'addressStreet'     => 'somewhere',
-            'addressPostcode'   => '99000',
-            'addressTown'       => 'Bluehaven',
-            'addressCountry'    => 'USA',
-            'email'             => 'hal.jordan@glc.com',
-            'phone'             => '911',
-            'notes'             => 'In brightest day',
+            'civility'        => 1,
+            'firstname'       => 'Hal',
+            'department'      => 'Sector 2814',
+            'function'        => 'member',
+            'addressNumber'   => [
+                'value'           => '1',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'somewhere',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '99000',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Bluehaven',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'hal.jordan@glc.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '911',
+                'confidentiality' => false
+            ],
+            'notes'           => 'In brightest day',
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -591,13 +654,34 @@ class ContactControllerTest extends CourrierTestCase
             'company'         => 'Dunder Mifflin Paper Company Inc.',
             'department'      => 'Sales',
             'function'        => 'Salesman',
-            'addressNumber'   => '1725',
-            'addressStreet'   => 'Slough Avenue',
-            'addressPostcode' => '18505',
-            'addressTown'     => 'Scranton',
-            'addressCountry'  => 'USA',
-            'email'           => 'dschrute@schrutefarms.com',
-            'phone'           => '5705551212',
+            'addressNumber'   => [
+                'value'           => '1725',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'Slough Avenue',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '18505',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Scranton',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'dschrute@schrutefarms.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '5705551212',
+                'confidentiality' => false
+            ],
             'notes'           => 'Assistant to the regional manager'
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
