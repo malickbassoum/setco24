@@ -12,7 +12,7 @@ import { AppService } from '@service/app.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { catchError, exhaustMap, filter, finalize, map, tap } from 'rxjs/operators';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { of } from 'rxjs';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
@@ -296,11 +296,7 @@ export class GroupAdministrationComponent implements OnInit {
     }
 
     getCurrentPrivListDiff(serviceId: string) {
-        if (this.group.privileges.indexOf(serviceId) > -1) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.group.privileges.indexOf(serviceId) > -1;
     }
 
     onSubmit() {
@@ -358,11 +354,12 @@ export class GroupAdministrationComponent implements OnInit {
             }
 
         } else {
+            const isAdminContact = this.group.privileges.includes('admin_contacts');
             const updateConfidentialInfo = this.group.privileges.find((privilege: string) => privilege === 'update_confidential_contact_information');
             this.sidenavRight.close();
             this.removeService(service);
 
-            if (['update_contacts', 'view_confidential_contact_information'].indexOf(service.id) > -1 && !this.functions.empty(updateConfidentialInfo)) {
+            if (!isAdminContact && ['update_contacts', 'view_confidential_contact_information'].indexOf(service.id) > -1 && !this.functions.empty(updateConfidentialInfo)) {
                 this.removeService({ id: 'update_confidential_contact_information' }, true);
             }
         }
@@ -527,21 +524,25 @@ export class GroupAdministrationComponent implements OnInit {
         const contactUnit = this.unitPrivileges.find((unit: { id: string }) => unit.id === 'contact');
 
         if (contactUnit) {
+            const isAdminContact: boolean = this.group.privileges.includes('admin_contacts');
             const hasUpdateContacts: boolean = this.group.privileges.indexOf('update_contacts') > -1;
             const updateConfidentialContact = contactUnit.services.find((service: { id: string }) =>
                 service.id === 'update_confidential_contact_information');
 
-            if (updateConfidentialContact) {
-                updateConfidentialContact.disabled = !hasUpdateContacts;
+            if (!isAdminContact) {
+                if (updateConfidentialContact) {
+                    updateConfidentialContact.disabled = !hasUpdateContacts;
+                }
+
+                const hasViewConfidentialContacts: boolean = this.group.privileges.indexOf('view_confidential_contact_information') > -1;
+                const updateConfidentialContactService = contactUnit.services.find((service: { id: string }) =>
+                    service.id === 'update_confidential_contact_information');
+
+                if (updateConfidentialContactService) {
+                    updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
+                }
             }
 
-            const hasViewConfidentialContacts: boolean = this.group.privileges.indexOf('view_confidential_contact_information') > -1;
-            const updateConfidentialContactService = contactUnit.services.find((service: { id: string }) =>
-                service.id === 'update_confidential_contact_information');
-
-            if (updateConfidentialContactService) {
-                updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
-            }
         }
     }
 }
