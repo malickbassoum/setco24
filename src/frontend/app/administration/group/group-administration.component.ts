@@ -365,12 +365,14 @@ export class GroupAdministrationComponent implements OnInit {
         }
     }
 
-    addService(service: any) {
+    addService(service: any, hideNotification: boolean = false) {
         this.http.post(`../rest/groups/${this.group.id}/privileges/${service.id}`, {}).pipe(
             tap(() => {
                 this.group.privileges.push(service.id);
                 this.headerService.resfreshCurrentUser();
-                this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                if (hideNotification) {
+                    this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                }
                 this.checkContactPrivileges();
             }),
             catchError((err: any) => {
@@ -529,18 +531,37 @@ export class GroupAdministrationComponent implements OnInit {
             const updateConfidentialContact = contactUnit.services.find((service: { id: string }) =>
                 service.id === 'update_confidential_contact_information');
 
+            const viewConfidentialContact = contactUnit.services.find((service: { id: string }) =>
+                service.id === 'view_confidential_contact_information');
+
+            const hasViewConfidentialContacts: boolean = this.group.privileges.indexOf('view_confidential_contact_information') > -1;
+
+            const hasUpdateConfidentialContacts: boolean = this.group.privileges.indexOf('update_confidential_contact_information') > -1;
+
             if (!isAdminContact) {
                 if (updateConfidentialContact) {
                     updateConfidentialContact.disabled = !hasUpdateContacts;
                 }
 
-                const hasViewConfidentialContacts: boolean = this.group.privileges.indexOf('view_confidential_contact_information') > -1;
+
                 const updateConfidentialContactService = contactUnit.services.find((service: { id: string }) =>
                     service.id === 'update_confidential_contact_information');
 
                 if (updateConfidentialContactService) {
                     updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
                 }
+            } else {
+                if (!hasViewConfidentialContacts) {
+                    this.addService({ id: 'view_confidential_contact_information' }, true);
+                }
+
+                updateConfidentialContact.disabled = true;
+
+                if (!hasUpdateConfidentialContacts) {
+                    this.addService({ id: 'update_confidential_contact_information' }, true);
+                }
+
+                viewConfidentialContact.disabled = true;
             }
 
         }
