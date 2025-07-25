@@ -149,7 +149,7 @@
                                 <ng-container
                                         *ngIf="field.type === 'string' && field.id !== 'url' && field.id !== 'externalId_m2m' && field.id !== 'addressCountry' && field.id !== 'addressPostcode' && field.id !== 'addressTown'">
                                     <mat-form-field
-                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ' )') : field.label">
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
                                         <mat-label>
                                             <span>{{ field.label }}</span>
                                             <mat-icon
@@ -325,7 +325,7 @@
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressCountry'">
                                     <mat-form-field
-                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ' )') : field.label">
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
                                         <mat-label>
                                             <span>{{ field.label }}</span>
                                             <mat-icon
@@ -348,7 +348,7 @@
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressPostcode'">
                                     <mat-form-field
-                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ' )') : field.label">
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
                                         <mat-label>
                                             <span>{{ field.label }}</span>
                                             <mat-icon
@@ -371,7 +371,7 @@
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressTown'">
                                     <mat-form-field
-                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ' )') : field.label">
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
                                         <mat-label>
                                             <span>{{ field.label }}</span>
                                             <mat-icon
@@ -409,7 +409,7 @@
                             <mat-list-item class="contact-item">
                                 <p mat-line class="contact-content" *ngIf="field.display">
                                     <mat-form-field
-                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ' )') : field.label">
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
                                         <mat-label>
                                             <span>{{ field.label }}</span>
                                             <mat-icon
