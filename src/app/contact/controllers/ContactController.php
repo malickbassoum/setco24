@@ -1965,7 +1965,8 @@ class ContactController
                         true
                     ) : null,
                     'externalId'         => json_decode($contactRaw['external_id'], true),
-                    'sector'             => $contactRaw['sector']
+                    'sector'             => $contactRaw['sector'],
+                    'hidden_fields'      => $contactRaw['hidden_fields']
                 ];
 
                 if (!empty($contactRaw['communication_means'])) {
@@ -1977,6 +1978,9 @@ class ContactController
                 $filling = ContactController::getFillingRate(['contactId' => $resourceContact['item_id']]);
 
                 $contact['fillingRate'] = $filling;
+
+                $contact = (new ContactController())->formatContactWithConfidentiality($contact);
+                unset($contact['hidden_fields']);
             } elseif ($resourceContact['type'] == 'user') {
                 $user = UserModel::getById(['id' => $resourceContact['item_id']]);
 
