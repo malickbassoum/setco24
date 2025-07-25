@@ -12,11 +12,10 @@ ALTER TABLE shippings ADD COLUMN maileva_template_id integer DEFAULT NULL;
 ALTER TABLE contacts DROP COLUMN IF EXISTS hidden_fields;
 ALTER TABLE contacts ADD COLUMN hidden_fields json DEFAULT '{}';
 
-INSERT INTO usergroups_services (group_id, service_id, parameters)
+INSERT INTO usergroups_services (group_id, service_id)
 SELECT DISTINCT
     ug.group_id,
-    new_services.service_id,
-    NULL as parameters
+    new_services.service_id
 FROM usergroups_services ug
          CROSS JOIN (
     VALUES
