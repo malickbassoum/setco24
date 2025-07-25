@@ -546,13 +546,13 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['company'], $responseBody['company']);
         $this->assertSame($args['department'], $responseBody['department']);
         $this->assertSame($args['function'], $responseBody['function']);
-        $this->assertSame($args['addressNumber'], $responseBody['addressNumber']['value']);
-        $this->assertSame($args['addressStreet'], $responseBody['addressStreet']['value']);
-        $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']['value']);
-        $this->assertSame($args['addressTown'], $responseBody['addressTown']['value']);
-        $this->assertSame($args['addressCountry'], $responseBody['addressCountry']['value']);
-        $this->assertSame($args['email'], $responseBody['email']['value']);
-        $this->assertSame($args['phone'], $responseBody['phone']['value']);
+        $this->assertSame($args['addressNumber']['value'], $responseBody['addressNumber']['value']);
+        $this->assertSame($args['addressStreet']['value'], $responseBody['addressStreet']['value']);
+        $this->assertSame($args['addressPostcode']['value'], $responseBody['addressPostcode']['value']);
+        $this->assertSame($args['addressTown']['value'], $responseBody['addressTown']['value']);
+        $this->assertSame($args['addressCountry']['value'], $responseBody['addressCountry']['value']);
+        $this->assertSame($args['email']['value'], $responseBody['email']['value']);
+        $this->assertSame($args['phone']['value'], $responseBody['phone']['value']);
         $this->assertSame($args['notes'], $responseBody['notes']);
         $this->assertSame(true, $responseBody['enabled']);
         $this->assertSame($GLOBALS['id'], $responseBody['creator']);
@@ -675,7 +675,7 @@ class ContactControllerTest extends CourrierTestCase
                 'confidentiality' => false
             ],
             'email'           => [
-                'value'           => 'dschrute@schrutefarms.com',
+                'value'           => 'dschrute@dundermifflin.com',
                 'confidentiality' => false
             ],
             'phone'           => [
