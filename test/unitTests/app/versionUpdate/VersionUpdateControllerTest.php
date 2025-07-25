@@ -183,6 +183,7 @@ class VersionUpdateControllerTest extends CourrierTestCase
         $response = $versionUpdateController->autoUpdateLauncher($request, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
+        echo "<pre>" . print_r($responseBody, true) . "</pre>";
         // Assert
         $this->assertSame(200, $response->getStatusCode());
         $this->assertNotNull($responseBody->success ?? null);
