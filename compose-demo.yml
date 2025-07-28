@@ -77,7 +77,7 @@ services:
       - traefik
 
   onlyoffice:
-    image: onlyoffice/documentserver:8.1
+    image: onlyoffice/documentserver:8.3.3
     restart: unless-stopped
     ports:
       - 8088:80
