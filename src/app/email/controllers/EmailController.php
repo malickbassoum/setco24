@@ -114,8 +114,7 @@ class EmailController
 
         $recipientsEmails = $ccEmails = $cciEmails = [];
 
-        $recipients = empty($args['data']['recipients']) ? '[]' : json_encode($args['data']['recipients']);
-        foreach ($recipients as $recipient) {
+        foreach ($args['data']['recipients'] as $recipient) {
             if (is_string($recipient)) {
                 $email = $recipient;
             } else {
@@ -123,7 +122,6 @@ class EmailController
                     $email = $recipient['email'];
                 } elseif ($recipient['type'] == 'contact') {
                     $email = $contactRepository->getById($recipient['id'])->getEmail();
-
                 } elseif ($recipient['type'] == 'user') {
                     $email = $userRepository->getUserById($recipient['id'])->getMail();
                 }
@@ -134,8 +132,7 @@ class EmailController
             }
         }
 
-        $argsCc = empty($args['data']['cc']) ? '[]' : json_encode($args['data']['cc']);
-        foreach ($argsCc as $cc) {
+        foreach ($args['data']['cc'] as $cc) {
             if (is_string($cc)) {
                 $email = $cc;
             } else {
@@ -143,7 +140,6 @@ class EmailController
                     $email = $cc['email'];
                 } elseif ($cc['type'] == 'contact') {
                     $email = $contactRepository->getById($cc['id'])->getEmail();
-
                 } elseif ($cc['type'] == 'user') {
                     $email = $userRepository->getUserById($cc['id'])->getMail();
                 }
@@ -154,8 +150,7 @@ class EmailController
             }
         }
 
-        $argsCci = empty($args['data']['cci']) ? '[]' : json_encode($args['data']['cci']);
-        foreach ($argsCci as $cci) {
+        foreach ($args['data']['cci'] as $cci) {
             if (is_string($cci)) {
                 $email = $cci;
             } else {
@@ -163,7 +158,6 @@ class EmailController
                     $email = $cci['email'];
                 } elseif ($cci['type'] == 'contact') {
                     $email = $contactRepository->getById($cci['id'])->getEmail();
-
                 } elseif ($cci['type'] == 'user') {
                     $email = $userRepository->getUserById($cci['id'])->getMail();
                 }
@@ -177,9 +171,9 @@ class EmailController
         $id = EmailModel::create([
             'userId'            => $args['userId'],
             'sender'            => empty($args['data']['sender']) ? '{}' : json_encode($args['data']['sender']),
-            'recipients'        => $recipientsEmails,
-            'cc'                => $ccEmails,
-            'cci'               => $cciEmails,
+            'recipients'        => empty($recipientsEmails) ? '[]' : json_encode($recipientsEmails),
+            'cc'                => empty($ccEmails) ? '[]' : json_encode($ccEmails),
+            'cci'               => empty($cciEmails) ? '[]' : json_encode($cciEmails),
             'object'            => empty($args['data']['object']) ? null : $args['data']['object'],
             'body'              => empty($args['data']['body']) ? null : $args['data']['body'],
             'document'          => empty($args['data']['document']) ? null : json_encode($args['data']['document']),
