@@ -2429,19 +2429,19 @@ class ContactController
             'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
             'otherInfo'      => $otherInfo,
             'thresholdLevel' => $thresholdLevel,
-            /*'email'          => [
+            'email'          => [
                 "value"        => $email,
                 'confidential' => $isConfidentialContact
-            ]*/
-            'email'          => $email
+            ]
+            //'email'          => $email
         ];
 
         if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
             /*unset($contact['address']['value']);
             unset($contact['email']['value']);*/
             $contact['address'] = '';
-            $contact['email'] = '';
-
+            //$contact['email'] = '';
+            unset($contact['email']['value']);
             $contact['idToDisplay'] = $contactToDisplay;
             $contact['otherInfo'] = empty($address)
                 ? $contactToDisplay
