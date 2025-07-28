@@ -24,6 +24,7 @@ class GoodflagUpdateConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagUpdateConfiguration $goodflagUpdateConfiguration;
+
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
@@ -73,7 +74,7 @@ class GoodflagUpdateConfigurationTest extends TestCase
     public function testCannotUpdateConfigurationIfAccessTokenIsNotSet(): void
     {
         $body = [
-            "url"         => "https://urlGoodflag.com"
+            "url" => "https://urlGoodflag.com"
         ];
         $this->expectExceptionObject(new ParameterStringCanNotBeEmptyProblem('accessToken'));
         $this->goodflagUpdateConfiguration->execute($body);

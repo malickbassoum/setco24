@@ -691,6 +691,6 @@ const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Impossible de réc
  Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Impossible de récupérer les pages de consentement Goodflag";
 const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
-const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de page de consentement n'existe pas sur Goodflag";
+const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consentement n'existe pas sur Goodflag";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
-const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Template ID Goodflag non trouvé";
+const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Le modèle Goodflag est introuvable";

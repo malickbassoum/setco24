@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -25,7 +26,6 @@ use SrcCore\models\CurlModel;
 class GoodflagApiService implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
-    private ?GoodflagInstanceConfigInterface $goodflagInstanceConfig;
 
     /**
      * @param LoggerInterface $logger
@@ -44,12 +44,12 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void {
         $this->goodflagConfig = $goodflagConfig;
-        $this->goodflagInstanceConfig = $goodflagInstanceConfig;
     }
 
     /**
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
+     * @throws Exception
      */
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
     {
@@ -77,6 +77,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
+     * @throws Exception
      */
     public function retrieveConsentPages(): CurlErrorInterface|array
     {

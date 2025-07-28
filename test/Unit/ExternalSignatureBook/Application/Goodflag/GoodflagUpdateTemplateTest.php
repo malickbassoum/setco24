@@ -32,6 +32,7 @@ class GoodflagUpdateTemplateTest extends TestCase
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagUpdateTemplate $goodflagUpdateTemplate;
+
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();

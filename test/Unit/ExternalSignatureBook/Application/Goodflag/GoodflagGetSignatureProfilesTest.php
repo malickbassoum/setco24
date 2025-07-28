@@ -14,6 +14,7 @@ class GoodflagGetSignatureProfilesTest extends TestCase
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagGetSignatureProfiles $goodflagGetSignatureProfiles;
+
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();

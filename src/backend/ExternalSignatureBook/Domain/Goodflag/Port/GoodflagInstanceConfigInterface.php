@@ -17,13 +17,22 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 interface GoodflagInstanceConfigInterface
 {
     public function getId(): string;
+
     public function setId(string $id): self;
+
     public function getLabel(): string;
+
     public function setLabel(string $label): self;
+
     public function getDescription(): string;
+
     public function setDescription(string $description): self;
+
     public function getSignatureProfileId(): string;
+
     public function setSignatureProfileId(string $signatureProfileId): self;
+
     public function getConsentPageId(): string;
+
     public function setConsentPageId(string $consentPageId): self;
 }

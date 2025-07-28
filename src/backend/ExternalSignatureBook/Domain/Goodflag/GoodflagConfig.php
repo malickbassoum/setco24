@@ -21,7 +21,8 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
 {
     private string $url;
     private string $accessToken;
-    public function setUrl(string $url): GoodflagConfigInterface
+
+    public function setUrl(string $url): self
     {
         $this->url = $url;
         return $this;
@@ -32,7 +33,7 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
         return $this->url;
     }
 
-    public function setAccessToken(string $accessToken): GoodflagConfigInterface
+    public function setAccessToken(string $accessToken): self
     {
         $this->accessToken = $accessToken;
         return $this;

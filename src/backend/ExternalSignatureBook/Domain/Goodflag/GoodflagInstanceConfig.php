@@ -24,12 +24,13 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSer
     private string $description;
     private string $signatureProfileId;
     private string $consentPageId;
+
     public function getId(): string
     {
         return $this->id;
     }
 
-    public function setId(string $id): GoodflagInstanceConfigInterface
+    public function setId(string $id): self
     {
         $this->id = $id;
         return $this;
@@ -40,7 +41,7 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSer
         return $this->label;
     }
 
-    public function setLabel(string $label): GoodflagInstanceConfigInterface
+    public function setLabel(string $label): self
     {
         $this->label = $label;
         return $this;
@@ -51,7 +52,7 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSer
         return $this->description;
     }
 
-    public function setDescription(string $description): GoodflagInstanceConfigInterface
+    public function setDescription(string $description): self
     {
         $this->description = $description;
         return $this;
@@ -62,7 +63,7 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSer
         return $this->signatureProfileId;
     }
 
-    public function setSignatureProfileId(string $signatureProfileId): GoodflagInstanceConfigInterface
+    public function setSignatureProfileId(string $signatureProfileId): self
     {
         $this->signatureProfileId = $signatureProfileId;
         return $this;
@@ -73,7 +74,7 @@ class GoodflagInstanceConfig implements GoodflagInstanceConfigInterface, JsonSer
         return $this->consentPageId;
     }
 
-    public function setConsentPageId(string $consentPageId): GoodflagInstanceConfigInterface
+    public function setConsentPageId(string $consentPageId): self
     {
         $this->consentPageId = $consentPageId;
         return $this;

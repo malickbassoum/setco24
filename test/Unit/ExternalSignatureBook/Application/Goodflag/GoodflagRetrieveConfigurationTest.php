@@ -24,6 +24,7 @@ class GoodflagRetrieveConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagRetrieveConfiguration $goodflagRetrieveConfiguration;
+
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();

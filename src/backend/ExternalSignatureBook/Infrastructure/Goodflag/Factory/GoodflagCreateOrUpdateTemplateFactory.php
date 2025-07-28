@@ -1,7 +1,20 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Goodflag Create Or Update Template Factory class
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory;
 
+use Exception;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCreateTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
@@ -14,6 +27,9 @@ use SrcCore\models\CoreConfigModel;
 
 class GoodflagCreateOrUpdateTemplateFactory
 {
+    /**
+     * @throws Exception
+     */
     public static function create(string $mode): GoodflagCreateTemplate|GoodflagUpdateTemplate
     {
         $configurationRepository = new ConfigurationRepository();

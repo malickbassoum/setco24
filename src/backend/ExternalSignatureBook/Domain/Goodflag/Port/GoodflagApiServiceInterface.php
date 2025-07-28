@@ -22,6 +22,8 @@ interface GoodflagApiServiceInterface
         GoodflagConfigInterface $goodflagConfig,
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void;
+
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
+
     public function retrieveConsentPages(): CurlErrorInterface|array;
 }

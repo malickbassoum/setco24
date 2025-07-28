@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Problem\InvalidUrlFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
@@ -144,6 +145,7 @@ class GoodflagController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws GoodflagConfigNotFoundProblem
      * @throws GoodflagTemplateIdNotFound
      */
     public function deleteTemplate(Request $request, Response $response, array $args): Response
@@ -160,6 +162,7 @@ class GoodflagController
      * @param Response $response
      * @return Response
      * @throws GoodflagConfigNotFoundProblem
+     * @throws Exception
      */
     public function getConsentPages(Request $request, Response $response): Response
     {
@@ -185,6 +188,7 @@ class GoodflagController
      * @param Response $response
      * @return Response
      * @throws GoodflagConfigNotFoundProblem
+     * @throws Exception
      */
     public function getSignatureProfiles(Request $request, Response $response): Response
     {
