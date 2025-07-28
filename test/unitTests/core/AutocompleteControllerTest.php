@@ -45,7 +45,8 @@ class AutocompleteControllerTest extends CourrierTestCase
         foreach ($responseBody as $value) {
             $this->assertIsInt($value->id);
             $this->assertIsString($value->contact);
-            $this->assertIsString($value->address);
+            $this->assertIsArray($value->address);
+            $this->assertIsString($value->address['value']);
         }
     }
 
