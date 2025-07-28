@@ -23,8 +23,16 @@ class NotificationRepository implements NotificationRepositoryInterface
 {
     private function createNotificationFromArray(array $values): ?NotificationInterface
     {
-        $diffusionProperties = explode(',', $values['diffusion_properties'] ?? '');
-        $attachForProperties = explode(',', $values['attachfor_properties'] ?? '');
+        $diffusionProperties = [];
+        if (!empty($values['diffusion_properties'] ?? null)) {
+            $diffusionProperties = explode(',', $values['diffusion_properties']);
+        }
+
+        $attachForProperties = [];
+        if (!empty($values['attachfor_properties'] ?? null)) {
+            $attachForProperties = explode(',', $values['attachfor_properties']);
+        }
+
 
         return (new Notification())
             ->setId($values['notification_sid'])

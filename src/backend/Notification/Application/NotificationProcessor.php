@@ -158,7 +158,9 @@ class NotificationProcessor
         $this->logger->info("Scanning events for notification {$notification->getId()}");
         $notifEvents = $this->notificationEventRepository->getPendingEventsByNotification($notification);
         if (empty($notifEvents)) {
-            $this->logger->info("No event to process for notification {$notification->getId()}");
+            $this->logger->info(
+                "No event to process for notification {$notification->getId()} {$notification->getStringId()}"
+            );
             return;
         }
         $this->logger->info(count($notifEvents) . " event(s) to process");

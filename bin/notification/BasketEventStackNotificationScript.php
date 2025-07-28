@@ -24,8 +24,6 @@ use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 
 // phpcs:disable
-require 'vendor/autoload.php';
-
 BasketEventStackNotificationScript::run();
 // phpcs:enable
 
@@ -64,6 +62,10 @@ class BasketEventStackNotificationScript
         $config = json_decode(file_get_contents($configPath), true);
         // Use config values (e.g., customID, maarchUrl) if needed by infrastructure (e.g., chdir or base URLs)
         chdir($config['config']['maarchDirectory']);
+        // phpcs:disable
+        require 'vendor/autoload.php';
+        // phpcs:enable
+
         $GLOBALS['customId'] = $config['config']['customID'] ?? null;  // if needed by models
         new DatabasePDO(['customId' => $GLOBALS['customId']]);
         // Load language files, etc., as needed (this part could also be encapsulated or omitted if not critical)
