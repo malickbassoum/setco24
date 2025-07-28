@@ -25,6 +25,7 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use History\models\HistoryModel;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
@@ -108,12 +109,77 @@ class EmailController
             $args['data']['sender']['email'] = $configuration['from'];
         }
 
+        $contactRepository = new ContactRepository();
+        $userRepository = new UserRepository();
+
+        $recipientsEmails = $ccEmails = $cciEmails = [];
+
+        $recipients = empty($args['data']['recipients']) ? '[]' : json_encode($args['data']['recipients']);
+        foreach ($recipients as $recipient) {
+            if (is_string($recipient)) {
+                $email = $recipient;
+            } else {
+                if ($recipient['type'] == 'email') {
+                    $email = $recipient['email'];
+                } elseif ($recipient['type'] == 'contact') {
+                    $email = $contactRepository->getById($recipient['id'])->getEmail();
+
+                } elseif ($recipient['type'] == 'user') {
+                    $email = $userRepository->getUserById($recipient['id'])->getMail();
+                }
+            }
+
+            if (!empty($email)) {
+                $recipientsEmails[] = $email;
+            }
+        }
+
+        $argsCc = empty($args['data']['cc']) ? '[]' : json_encode($args['data']['cc']);
+        foreach ($argsCc as $cc) {
+            if (is_string($cc)) {
+                $email = $cc;
+            } else {
+                if ($cc['type'] == 'email') {
+                    $email = $cc['email'];
+                } elseif ($cc['type'] == 'contact') {
+                    $email = $contactRepository->getById($cc['id'])->getEmail();
+
+                } elseif ($cc['type'] == 'user') {
+                    $email = $userRepository->getUserById($cc['id'])->getMail();
+                }
+            }
+
+            if (!empty($email)) {
+                $ccEmails[] = $email;
+            }
+        }
+
+        $argsCci = empty($args['data']['cci']) ? '[]' : json_encode($args['data']['cci']);
+        foreach ($argsCci as $cci) {
+            if (is_string($cci)) {
+                $email = $cci;
+            } else {
+                if ($cci['type'] == 'email') {
+                    $email = $cci['email'];
+                } elseif ($cci['type'] == 'contact') {
+                    $email = $contactRepository->getById($cci['id'])->getEmail();
+
+                } elseif ($cci['type'] == 'user') {
+                    $email = $userRepository->getUserById($cci['id'])->getMail();
+                }
+            }
+
+            if (!empty($email)) {
+                $cciEmails[] = $email;
+            }
+        }
+
         $id = EmailModel::create([
             'userId'            => $args['userId'],
             'sender'            => empty($args['data']['sender']) ? '{}' : json_encode($args['data']['sender']),
-            'recipients'        => empty($args['data']['recipients']) ? '[]' : json_encode($args['data']['recipients']),
-            'cc'                => empty($args['data']['cc']) ? '[]' : json_encode($args['data']['cc']),
-            'cci'               => empty($args['data']['cci']) ? '[]' : json_encode($args['data']['cci']),
+            'recipients'        => $recipientsEmails,
+            'cc'                => $ccEmails,
+            'cci'               => $cciEmails,
             'object'            => empty($args['data']['object']) ? null : $args['data']['object'],
             'body'              => empty($args['data']['body']) ? null : $args['data']['body'],
             'document'          => empty($args['data']['document']) ? null : json_encode($args['data']['document']),

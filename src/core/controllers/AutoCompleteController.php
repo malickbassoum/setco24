@@ -378,15 +378,15 @@ class AutoCompleteController
 
                 if ($searchOnEmails && empty($autoContact['email']['value'])) {
                     //si retour objet plutôt que clé/valeur
-                    /*$autoContact['email']['confidential'] = $isConfidentialContact;
+                    $autoContact['email']['confidential'] = $isConfidentialContact;
                     if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                         $autoContact['email']['value'] = $contact['email'];
-                    }*/
-                    if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    }
+                    /*if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                         $autoContact['email'] = $contact['email'];
                     }else {
                         $autoContact['email'] = '';
-                    }
+                    }*/
                 }
 
                 $autocompleteContacts[] = $autoContact;
