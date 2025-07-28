@@ -35,6 +35,7 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
      * @var BasketInterface[] $baskets
      */
     private readonly array $baskets;
+    private readonly string $projectId;
     private readonly FirebaseCloudMessaging $fcmService;
 
     public function __construct(
@@ -60,6 +61,10 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
         try {
             $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
             if (!empty($config['config']['firebaseSdkServiceAccountJsonFile'] ?? null)) {
+                $sdkConfig = CoreConfigModel::getJsonLoaded([
+                    'path' => trim($config['config']['firebaseSdkServiceAccountJsonFile'])
+                ]);
+                $this->projectId = $sdkConfig['project_id'];
                 $client = new Client();
                 $client->setAuthConfig(trim($config['config']['firebaseSdkServiceAccountJsonFile']));
                 $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
@@ -143,7 +148,7 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
             ]));
             $request = new SendMessageRequest();
             $request->setMessage($fcmMessage);
-            $this->fcmService->projects_messages->send('projects/maarchcourriermobile', $request);
+            $this->fcmService->projects_messages->send('projects/' . $this->projectId, $request);
             $this->logger->info("Sent mobile notification to token $token");
         } catch (Exception $e) {
             $this->logger->error("Error sending FCM notification to $token: " . $e->getMessage(), $e->getTrace());
