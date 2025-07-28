@@ -23,7 +23,6 @@ use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\NotificationEvent;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
-use MaarchCourrier\User\Domain\User;
 use SrcCore\models\DatabaseModel;
 
 class NotificationEventRepository implements NotificationEventRepositoryInterface
