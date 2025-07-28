@@ -357,8 +357,13 @@ class AutoCompleteController
                 'fieldsNumber' => $fieldsNumber
             ]);
 
+            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId' => $GLOBALS['id']
+            ]);
+
             $contacts = ContactModel::get([
-                'select'  => ['id', 'email'],
+                'select'  => ['id', 'email', 'hidden_fields'],
                 'where'   => $requestData['where'],
                 'data'    => $requestData['data'],
                 'orderBy' => ['company', 'lastname NULLS FIRST'],
@@ -366,10 +371,17 @@ class AutoCompleteController
             ]);
 
             foreach ($contacts as $contact) {
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
 
                 if ($searchOnEmails && empty($autoContact['email']['value'])) {
-                    $autoContact['email'] = $contact['email']['value'];
+                    $autoContact['email']['confidential'] = $isConfidentialContact;
+
+                    if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                        $autoContact['email']['value'] = $contact['email'];
+                    }
                 }
 
                 $autocompleteContacts[] = $autoContact;

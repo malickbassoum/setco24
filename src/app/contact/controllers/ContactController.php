@@ -2401,20 +2401,6 @@ class ContactController
         $contactToDisplay = trim($contactName . $company);
 
         $sector = $args['contact']['sector'] ?? '';
-        $email = $args['contact']['email'] ?? '';
-        $otherInfo = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay} - {$address}" .
-            (!empty($sector) ? " - {$sector}" : '');
-        $contact = [
-            'type'           => 'contact',
-            'id'             => $args['contact']['id'],
-            'contact'        => $contactToDisplay,
-            'address'        => $address,
-            'sector'         => $sector,
-            'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
-            'otherInfo'      => $otherInfo,
-            'thresholdLevel' => $thresholdLevel,
-            'email'          => $email
-        ];
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
@@ -2423,11 +2409,34 @@ class ContactController
 
         $hiddenFields = (!empty($args['contact']['hidden_fields']))
             ? json_decode($args['contact']['hidden_fields'], true)
-        : [];
-
+            : [];
         $isConfidentialContact = !empty($hiddenFields);
+
+
+        $email = $args['contact']['email'] ?? '';
+        $otherInfo = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay} - {$address}" .
+            (!empty($sector) ? " - {$sector}" : '');
+        $contact = [
+            'type'           => 'contact',
+            'id'             => $args['contact']['id'],
+            'contact'        => $contactToDisplay,
+            'address'        => [
+                'value'        => $address,
+                'confidential' => $isConfidentialContact
+            ],
+            'sector'         => $sector,
+            'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
+            'otherInfo'      => $otherInfo,
+            'thresholdLevel' => $thresholdLevel,
+            'email'          => [
+                "value"        => $email,
+                'confidential' => $isConfidentialContact
+            ]
+        ];
+
         if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
-            $contact['address'] = '';
+            unset($contact['address']['value']);
+            unset($contact['email']['value']);
             $contact['idToDisplay'] = $contactToDisplay;
             $contact['otherInfo'] = empty($address)
                 ? $contactToDisplay
@@ -2552,17 +2561,22 @@ class ContactController
         $fillingRate = ContactController::getFillingRate(['contactId' => $args['id']]);
         $contact['fillingRate'] = empty($fillingRate) ? null : $fillingRate;
 
+        $returnContact = [];
         foreach ($contact as $key => $value) {
-            if (
-                !$canViewConfidentialContactInformation &&
-                $isConfidentialContact &&
-                in_array($key, self::PERSONNAL_INFOS_FIELDS)
-            ) {
-                unset($contact[$key]);
+            if (in_array($key, self::PERSONNAL_INFOS_FIELDS)) {
+                $returnContact[$key]['confidential'] = $isConfidentialContact;
+                if (
+                    $canViewConfidentialContactInformation ||
+                    !$isConfidentialContact
+                ) {
+                    $returnContact[$key]['value'] = $value;
+                }
+            } else {
+                $returnContact[$key] = $value;
             }
         }
 
-        return $contact;
+        return $returnContact;
     }
 
     /**
