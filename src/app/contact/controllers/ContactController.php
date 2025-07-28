@@ -2420,23 +2420,28 @@ class ContactController
             'type'           => 'contact',
             'id'             => $args['contact']['id'],
             'contact'        => $contactToDisplay,
-            'address'        => [
+            /*'address'        => [
                 'value'        => $address,
                 'confidential' => $isConfidentialContact
-            ],
+            ],*/
+            'address'        => $address,
             'sector'         => $sector,
             'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
             'otherInfo'      => $otherInfo,
             'thresholdLevel' => $thresholdLevel,
-            'email'          => [
+            /*'email'          => [
                 "value"        => $email,
                 'confidential' => $isConfidentialContact
-            ]
+            ]*/
+            'email'          => $email
         ];
 
         if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
-            unset($contact['address']['value']);
-            unset($contact['email']['value']);
+            /*unset($contact['address']['value']);
+            unset($contact['email']['value']);*/
+            $contact['address'] = '';
+            $contact['email'] = '';
+
             $contact['idToDisplay'] = $contactToDisplay;
             $contact['otherInfo'] = empty($address)
                 ? $contactToDisplay
@@ -2564,12 +2569,13 @@ class ContactController
         $returnContact = [];
         foreach ($contact as $key => $value) {
             if (in_array($key, self::PERSONNAL_INFOS_FIELDS)) {
-                $returnContact[$key]['confidential'] = $isConfidentialContact;
+                //$returnContact[$key]['confidential'] = $isConfidentialContact;
                 if (
                     $canViewConfidentialContactInformation ||
                     !$isConfidentialContact
                 ) {
-                    $returnContact[$key]['value'] = $value;
+                    //$returnContact[$key]['value'] = $value;
+                    $returnContact[$key] = $value;
                 }
             } else {
                 $returnContact[$key] = $value;
