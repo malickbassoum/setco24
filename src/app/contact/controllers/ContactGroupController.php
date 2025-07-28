@@ -558,7 +558,8 @@ class ContactGroupController
                         'address_town',
                         'address_postcode',
                         'sector',
-                        'enabled'
+                        'enabled',
+                        'hidden_fields'
                     ],
                     'id'     => $correspondent['correspondent_id']
                 ]);

@@ -2421,7 +2421,10 @@ class ContactController
             'userId' => $GLOBALS['id']
         ]);
 
-        $hiddenFields = json_decode($args['contact']['hidden_fields'], true);
+        $hiddenFields = (!empty($args['contact']['hidden_fields']))
+            ? json_decode($args['contact']['hidden_fields'], true)
+        : [];
+
         $isConfidentialContact = !empty($hiddenFields);
         if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
             $contact['address'] = '';
