@@ -97,13 +97,16 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
         foreach ($basketsEvents as $basketId => $events) {
             // If a user has preferences and this basket is not preferred, skip it
             if (!empty($preferences) && !in_array($basketId, $preferences, true)) {
+                $this->logger->debug("Basket '$basketId' not in user preferences, skipping...");
                 continue;
             }
             // Count events for this basket and append a line to the push message
-            $basketName = array_filter($this->baskets, fn($b) => $b->getBasketId() === $basketId)[0] ?? null;
-            $basketName = $basketName->getName() ?? $basketId;
+            $basketName = array_filter($this->baskets, fn($basket) => $basket->getBasketId() === $basketId);
+            $basketName = reset($basketName);
+            $basketName = $basketName ? $basketName->getName() : $basketId;
             $count = count($events);
             $messageLines[] = "Vous avez $count nouveau(x) courrier(s) dans la bannette $basketName.";
+
             // Mark these events to update as sent
             $eventIdsToMark = array_merge(
                 $eventIdsToMark,
@@ -112,13 +115,11 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
         }
 
         if (empty($messageLines)) {
-            // No relevant events for user preferences
+            $this->logger->info("No relevant events for user preferences...");
             return;
         }
 
         $fullMessage = implode("\n", $messageLines);
-        // Optionally, could use a simplified template merge for mobile (if needed for placeholders)
-        // For now, using the message directly.
 
         // Send push notification via FCM
         foreach ($tokens as $token) {
@@ -133,8 +134,6 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
 
     private function sendViaFCM(string $token, string $message): void
     {
-        // Here we would use Google Client and FirebaseCloudMessaging.
-        // (In a production setup, consider extracting FCM sending to its own service.)
         try {
             $fcmMessage = new Message();
             $fcmMessage->setToken($token);
@@ -148,7 +147,6 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
             $this->logger->info("Sent mobile notification to token $token");
         } catch (Exception $e) {
             $this->logger->error("Error sending FCM notification to $token: " . $e->getMessage(), $e->getTrace());
-            // In case of error, we might log it but not mark events as success.
         }
     }
 }

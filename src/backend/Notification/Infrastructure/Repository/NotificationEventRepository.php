@@ -18,6 +18,8 @@ use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\NotificationEvent;
 use MaarchCourrier\Notification\Domain\Port\NotificationEventInterface;
@@ -26,11 +28,21 @@ use SrcCore\models\DatabaseModel;
 
 class NotificationEventRepository implements NotificationEventRepositoryInterface
 {
-    private function createEventFromData(array $data): NotificationEventInterface
+    public function __construct(
+        private readonly UserRepositoryInterface $userRepository
+    ) {
+    }
+
+    /**
+     * @param array $data
+     * @param UserInterface[] $users
+     * @return NotificationEventInterface
+     * @throws Exception
+     */
+    private function createEventFromData(array $data, array $users): NotificationEventInterface
     {
         //TODO finish $notification and $user obj
         $notification = (new Notification())->setId($data['notification_sid']);
-        $user = (new User())->setId($data['user_id']);
 
         $execDate = !empty($data['exec_date']) ? new DateTimeImmutable($data['exec_date']) : null;
 
@@ -39,11 +51,11 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
             ->setNotification($notification)
             ->setTableName($data['table_name'])
             ->setRecordId($data['record_id'])
-            ->setUser($user)
+            ->setUser($users[$data['user_id']])
             ->setInfo($data['event_info'])
             ->setDate(new DateTimeImmutable($data['event_date']))
             ->setExecDate($execDate)
-            ->setResult($data['result']);
+            ->setResult($data['exec_result']);
     }
 
     public function insertMultiple(array $eventValues): void
@@ -68,7 +80,10 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
             'data'     => $data
         ]);
 
-        return array_map(fn(array $item) => $this->createEventFromData($item), $events);
+        $userIds = array_unique(array_filter(array_column($events, 'user_id')));
+        $users = $this->userRepository->getUsersByIds($userIds);
+
+        return array_map(fn(array $item) => $this->createEventFromData($item, $users), $events);
     }
 
     /**
@@ -84,7 +99,10 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
             'data'     => [$notification->getId()]
         ]);
 
-        return array_map(fn(array $item) => $this->createEventFromData($item), $events);
+        $userIds = array_unique(array_filter(array_column($events, 'user_id')));
+        $users = $this->userRepository->getUsersByIds($userIds);
+
+        return array_map(fn(array $item) => $this->createEventFromData($item, $users), $events);
     }
 
     /**
@@ -93,7 +111,7 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
     public function setExecResultForIds(string $result, array $ids): void
     {
         DatabaseModel::update([
-            'table' => ['notif_event_stack'],
+            'table' => 'notif_event_stack',
             'set'   => ['exec_date' => 'CURRENT_TIMESTAMP', 'exec_result' => $result],
             'where' => ['event_stack_sid IN (?)'],
             'data'  => [$ids]

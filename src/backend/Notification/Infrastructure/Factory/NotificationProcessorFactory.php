@@ -46,7 +46,7 @@ class NotificationProcessorFactory implements NotificationProcessorFactoryInterf
             $userRepo,
             new BasketClauseService(),
             new MainResourceRepository($userRepo, new TemplateRepository(), $entityRepo),
-            new NotificationEventRepository(),
+            new NotificationEventRepository($userRepo),
             new NotificationRecipientFilter($userRepo, $entityRepo, new ListInstanceRepository($userRepo, $entityRepo)),
             $channel,
             $logger

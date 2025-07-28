@@ -33,7 +33,8 @@ class NotificationEmailRepository implements NotificationEmailRepositoryInterfac
                 'bcc'           => $notificationEmail->getBcc(),
                 'subject'       => $notificationEmail->getSubject(),
                 'html_body'     => $notificationEmail->getBody(),
-                'attachments'   => $notificationEmail->getAttachments()
+                'attachments'   => !empty($notificationEmail->getAttachments()) ?
+                    implode(',', $notificationEmail->getAttachments()) : null
             ]
         ]);
     }

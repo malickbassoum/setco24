@@ -12,12 +12,13 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Script;
+namespace notification;
 
 use Exception;
 use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\FirebaseCloudMessagingNotificationChannel;
 use MaarchCourrier\Notification\Infrastructure\Factory\NotificationProcessorFactory;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEventRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 
@@ -71,7 +72,10 @@ class MaarchCourrierMobileNotificationScript
         $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, $GLOBALS['customId']);
 
         // Choose a channel strategy for FCM
-        $channel = new FirebaseCloudMessagingNotificationChannel($logger, new NotificationEventRepository());
+        $channel = new FirebaseCloudMessagingNotificationChannel(
+            $logger,
+            new NotificationEventRepository(new UserRepository())
+        );
 
         // Create the processor and execute
         $processor = NotificationProcessorFactory::create($logger, $channel);

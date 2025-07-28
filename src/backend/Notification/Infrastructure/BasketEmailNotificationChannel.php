@@ -95,8 +95,10 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
             $combinedAttachments = [];
             foreach ($basketsEvents as $basketId => $events) {
                 // Attach basket name for template usage
-                $basketName = array_filter($this->baskets, fn($b) => $b->getBasketId() === $basketId)[0] ?? null;
-                $basketName = $basketName->getName() ?? $basketId;
+                $basketName = array_filter($this->baskets, fn($basket) => $basket->getBasketId() === $basketId);
+                $basketName = reset($basketName);
+                $basketName = $basketName ? $basketName->getName() : $basketId;
+
                 /**
                  * @var NotificationEventInterface[] $events
                  */
@@ -120,7 +122,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
             $htmlBody = MergeController::mergeNotification([
                 'templateId' => $notification->getTemplateId(),
                 'params' => [
-                    'recipient'    => $recipientEmail,
+                    'recipient'    => $recipient->jsonSerialize(),
                     'events'       => $combinedEvents,
                     'notification' => $notification->convertToDbItem(),
                     'maarchUrl'    => $this->maarchUrl,
@@ -139,7 +141,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
                 ->setRecipient($recipientEmail)
                 ->setSubject($subject)
                 ->setBody($this->sanitizeHtml($htmlBody))
-                ->setAttachments(!empty($combinedAttachments) ? implode(',', $combinedAttachments) : null);
+                ->setAttachments($combinedAttachments);
             $this->notificationEmailRepository->insert($notifEmail);
             // Mark all events as success
             $eventsToMarkSuccess = array_map(fn($e) => $e['event_stack_sid'], $combinedEvents);
@@ -147,8 +149,9 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
         } else {
             // Non-recap: send one email per basket
             foreach ($basketsEvents as $basketId => $events) {
-                $basketName = array_filter($this->baskets, fn($b) => $b->getBasketId() === $basketId)[0] ?? null;
-                $basketName = $basketName->getName() ?? $basketId;
+                $basketName = array_filter($this->baskets, fn($basket) => $basket->getBasketId() === $basketId);
+                $basketName = reset($basketName);
+                $basketName = $basketName ? $basketName->getName() : $basketId;
 
                 // Convert an event to an array and tag basketName in each event for a template
                 $convertedEventsOfBasket = [];
@@ -165,7 +168,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
                 $htmlBody = MergeController::mergeNotification([
                     'templateId' => $notification->getTemplateId(),
                     'params' => [
-                        'recipient'    => $recipientEmail,
+                        'recipient'    => $recipient->jsonSerialize(),
                         'events'       => $convertedEventsOfBasket,
                         'notification' => $notification->convertToDbItem(),
                         'maarchUrl'    => $this->maarchUrl,
@@ -185,7 +188,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
                     ->setRecipient($recipientEmail)
                     ->setSubject($subject)
                     ->setBody($this->sanitizeHtml($htmlBody))
-                    ->setAttachments(!empty($attachments) ? implode(',', $attachments) : null);
+                    ->setAttachments($attachments);
                 $this->notificationEmailRepository->insert($notifEmail);
                 // accumulate events sent
                 $eventsToMarkSuccess = array_merge($eventsToMarkSuccess, array_map(fn($e) => $e->getId(), $events));

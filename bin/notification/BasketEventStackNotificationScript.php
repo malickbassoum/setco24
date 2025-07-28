@@ -12,13 +12,14 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\Notification\Infrastructure\Script;
+namespace notification;
 
 use Exception;
 use MaarchCourrier\Notification\Infrastructure\BasketEmailNotificationChannel;
 use MaarchCourrier\Notification\Infrastructure\Factory\NotificationProcessorFactory;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEmailRepository;
 use MaarchCourrier\Notification\Infrastructure\Repository\NotificationEventRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 
@@ -75,7 +76,7 @@ class BasketEventStackNotificationScript
         $channel = new BasketEmailNotificationChannel(
             $logger,
             new NotificationEmailRepository(),
-            new NotificationEventRepository()
+            new NotificationEventRepository(new UserRepository())
         );
 
         // Create the processor and execute

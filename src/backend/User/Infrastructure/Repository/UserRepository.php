@@ -313,7 +313,7 @@ class UserRepository implements UserRepositoryInterface
         GroupInterface $group
     ): UserInterface|null {
         $data = DatabaseModel::select([
-            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'select' => ['*'],
             'table'  => ['redirected_baskets'],
             'where'  => ['owner_user_id = ?', 'basket_id = ?', 'group_id = ?'],
             'data'   => [$owner->getId(), $basket->getBasketId(), $group->getId()]
