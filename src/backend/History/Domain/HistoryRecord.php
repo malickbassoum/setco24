@@ -157,6 +157,7 @@ class HistoryRecord implements JsonSerializable
             'id'          => $this->getId(),
             'tableName'   => $this->getTableName(),
             'recordId'    => $this->getRecordId(),
+            'eventId'     => $this->getEventId(),
             'eventType'   => $this->getEventType(),
             'moduleId'    => $this->getModuleId(),
             'userId'      => $this->getUser()?->getId(),
