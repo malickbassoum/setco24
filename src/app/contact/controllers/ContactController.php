@@ -269,7 +269,7 @@ class ContactController
                 'phone'
             ]);
         } else {
-            $hiddenFields = '{}';
+            $hiddenFields = '[]';
         }
 
         $id = ContactModel::create([
@@ -510,7 +510,7 @@ class ContactController
             ]);
             $contactSetAsConfidential = true;
         } else {
-            $hiddenFields = '{}';
+            $hiddenFields = '[]';
             $contactSetAsConfidential = false;
         }
 

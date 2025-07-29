@@ -73,6 +73,8 @@ interface ContactInterface
 
     public function isLadIndexation(): bool;
 
+    public function isConfidential(): bool;
+
     //Setters
     public function setId(int $id): self;
 
@@ -125,4 +127,6 @@ interface ContactInterface
     public function setSector(?string $sector): self;
 
     public function setLadIndexation(bool $ladIndexation): self;
+
+    public function setIsConfidential(bool $isConfidential): self;
 }

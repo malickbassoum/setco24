@@ -24,7 +24,6 @@ use SrcCore\models\DatabaseModel;
 class ContactControllerTest extends CourrierTestCase
 {
     private static int $idSeqContactBeforeTest = 0;
-    private int $connectedUser;
     private string $currentUserGroup;
     private ?int $contactId = null;
     private bool $hasAdminContactsPrivilege;
@@ -64,7 +63,6 @@ class ContactControllerTest extends CourrierTestCase
     {
         //ccharles has only 1 group
         $this->connectAsUser('ccharles');
-        $this->connectedUser = $GLOBALS['id'];
         $this->currentUserGroup = 'AGENT';
 
         $this->hasCreateContactsPrivilege = $this->getCurrentPrivilegeValue('create_contacts');
@@ -650,6 +648,10 @@ class ContactControllerTest extends CourrierTestCase
         $this->contactId = $responseBody['id'];
     }
 
+    /**
+     * @return array
+     * @throws Exception
+     */
     private function getContactDetails(): array
     {
         $request = $this->createRequestWithBody('GET');
