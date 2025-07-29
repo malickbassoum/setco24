@@ -115,56 +115,66 @@ class EmailController
         $recipientsEmails = $ccEmails = $cciEmails = [];
 
         foreach ($args['data']['recipients'] as $recipient) {
+            $currentRecipient = $recipient;
             if (is_string($recipient)) {
-                $email = $recipient;
+                $currentRecipient = [
+                    'type' => 'email',
+                    'email' => $recipient
+                ];
             } else {
-                if ($recipient['type'] == 'email') {
-                    $email = $recipient['email'];
-                } elseif ($recipient['type'] == 'contact') {
-                    $email = $contactRepository->getById($recipient['id'])->getEmail();
+                if ($recipient['type'] == 'contact') {
+                    $currentRecipient['email'] = $contactRepository->getById($recipient['id'])->getEmail();
                 } elseif ($recipient['type'] == 'user') {
-                    $email = $userRepository->getUserById($recipient['id'])->getMail();
+                    $currentRecipient['email'] = $userRepository->getUserById($recipient['id'])->getMail();
                 }
             }
 
-            if (!empty($email)) {
-                $recipientsEmails[] = $email;
+            if (!empty($currentRecipient['email'])) {
+                $recipientsEmails[] = $currentRecipient;
             }
         }
 
-        foreach ($args['data']['cc'] as $cc) {
-            if (is_string($cc)) {
-                $email = $cc;
-            } else {
-                if ($cc['type'] == 'email') {
-                    $email = $cc['email'];
-                } elseif ($cc['type'] == 'contact') {
-                    $email = $contactRepository->getById($cc['id'])->getEmail();
-                } elseif ($cc['type'] == 'user') {
-                    $email = $userRepository->getUserById($cc['id'])->getMail();
+        if (!empty($args['data']['cc'])) {
+            foreach ($args['data']['cc'] as $cc) {
+                $currentCc = $cc;
+                if (is_string($cc)) {
+                    $currentCc = [
+                        'type' => 'email',
+                        'email' => $cc
+                    ];
+                } else {
+                    if ($cc['type'] == 'contact') {
+                        $currentCc['email'] = $contactRepository->getById($cc['id'])->getEmail();
+                    } elseif ($cc['type'] == 'user') {
+                        $currentCc['email'] = $userRepository->getUserById($cc['id'])->getMail();
+                    }
                 }
-            }
 
-            if (!empty($email)) {
-                $ccEmails[] = $email;
+                if (!empty($currentCc['email'])) {
+                    $ccEmails[] = $currentCc;
+                }
             }
         }
 
-        foreach ($args['data']['cci'] as $cci) {
-            if (is_string($cci)) {
-                $email = $cci;
-            } else {
-                if ($cci['type'] == 'email') {
-                    $email = $cci['email'];
-                } elseif ($cci['type'] == 'contact') {
-                    $email = $contactRepository->getById($cci['id'])->getEmail();
-                } elseif ($cci['type'] == 'user') {
-                    $email = $userRepository->getUserById($cci['id'])->getMail();
+        if (!empty($args['data']['cci'])) {
+            foreach ($args['data']['cci'] as $cci) {
+                $currentCci = $cci;
+                if (is_string($cci)) {
+                    $currentCci = [
+                        'type'  => 'email',
+                        'email' => $cci
+                    ];
+                } else {
+                    if ($cci['type'] == 'contact') {
+                        $currentCci['email'] = $contactRepository->getById($cci['id'])->getEmail();
+                    } elseif ($cci['type'] == 'user') {
+                        $currentCci['email'] = $userRepository->getUserById($cci['id'])->getMail();
+                    }
                 }
-            }
 
-            if (!empty($email)) {
-                $cciEmails[] = $email;
+                if (!empty($currentCci['email'])) {
+                    $cciEmails[] = $currentCci;
+                }
             }
         }
 
@@ -189,9 +199,9 @@ class EmailController
                     ->setId($id)
                     ->setUser((new User())->setId($args['userId']))
                     ->setSender($args['data']['sender'])
-                    ->setRecipients($args['data']['recipients'])
-                    ->setCc($args['data']['cc'] ?? [])
-                    ->setCci($args['data']['cci'] ?? [])
+                    ->setRecipients($recipientsEmails)
+                    ->setCc($ccEmails)
+                    ->setCci($cciEmails)
                     ->setObject($args['data']['object'])
                     ->setBody($args['data']['body'])
                     ->setDocuments($args['data']['document'] ?? [])
