@@ -43,9 +43,9 @@ class BasketRepository implements BasketRepositoryInterface
     public function getBasketById(int $id): BasketInterface|null
     {
         $basket = BasketModel::get([
-            'select'    => ['*'],
-            'where'     => ['id = ?'],
-            'data'      => [$id]
+            'select' => ['*'],
+            'where'  => ['id = ?'],
+            'data'   => [$id]
         ]);
 
         return !empty($basket) ? $this->createBasketFromData($basket[0]) : null;
@@ -58,9 +58,9 @@ class BasketRepository implements BasketRepositoryInterface
     public function getNotifiableBasket(): array
     {
         $baskets = BasketModel::get([
-            'select'    => ['*'],
-            'where'     => ['flag_notif = ?'],
-            'data'      => ['Y']
+            'select' => ['*'],
+            'where'  => ['flag_notif = ?'],
+            'data'   => ['Y']
         ]);
 
         return array_map(fn($basket) => $this->createBasketFromData($basket), $baskets);
