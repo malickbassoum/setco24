@@ -18,6 +18,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Routing\RouteContext;
+use SrcCore\http\Response;
 use VersionUpdate\controllers\VersionUpdateController;
 
 class VersionUpdateMiddleware implements MiddlewareInterface
@@ -25,11 +27,11 @@ class VersionUpdateMiddleware implements MiddlewareInterface
     /**
      * Methode From MiddlewareInterface
      */
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $requestHandler): ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $response = new \SrcCore\http\Response();
+        $response = new Response();
 
-        $routeContext = \Slim\Routing\RouteContext::fromRequest($request);
+        $routeContext = RouteContext::fromRequest($request);
         $route = $routeContext->getRoute();
         $route->getPattern();
 
@@ -41,24 +43,24 @@ class VersionUpdateMiddleware implements MiddlewareInterface
             return $response->withHeader('Retry-After', '5 minutes')->withStatus(503)->withJson($control['response']);
         }
 
-        return $requestHandler->handle($request);
+        return $handler->handle($request);
     }
 
     /**
      * Middleware logique
-     * @param   string  $httpMethod
-     * @param   string  $currentRoute   An API route
+     * @param string $httpMethod
+     * @param string $currentRoute An API route
      * @return  array   Empty or Response array
      */
-    public static function middlewareControl(string $httpMethod, string $currentRoute)
+    public static function middlewareControl(string $httpMethod, string $currentRoute): array
     {
         $return = [];
         if (!in_array($httpMethod . $currentRoute, VersionUpdateController::ROUTES_WITHOUT_MIGRATION)) {
             if (VersionUpdateController::isMigrating()) {
                 $return['response'] = [
-                    "errors"        => "Service unavailable : migration in progress",
-                    "lang"          => "migrationProcessing",
-                    'migrating'     => true
+                    "errors"    => "Service unavailable : migration in progress",
+                    "lang"      => "migrationProcessing",
+                    'migrating' => true
                 ];
             }
         }
