@@ -437,7 +437,7 @@ class AuthenticationController
             }
         } elseif ($loggingMethod['id'] == 'keycloak') {
             $queryParams = $request->getQueryParams();
-            $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code']]);
+            $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code'] ?? '']);
             if (!empty($authenticated['errors'])) {
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
