@@ -12,6 +12,7 @@ import { PrivilegeService } from '@service/privileges.service';
 import { SentResourcePageComponent } from './sent-resource-page/sent-resource-page.component';
 import { SentNumericPackagePageComponent } from './sent-numeric-package-page/sent-numeric-package-page.component';
 import { ShippingModalComponent } from './shippingModal/shipping-modal.component';
+import { ContactService } from "@service/contact.service";
 
 @Component({
     selector: 'app-sent-resource-list',
@@ -47,10 +48,12 @@ export class SentResourceListComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        public privilegeService: PrivilegeService) {
+        public privilegeService: PrivilegeService,
+        public contactService: ContactService,
+        private notify: NotificationService
+    ) {
     }
 
     async ngOnInit(): Promise<void> {
@@ -134,7 +137,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',
@@ -385,7 +388,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',

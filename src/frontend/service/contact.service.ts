@@ -242,7 +242,32 @@ export class ContactService {
 
     isConfidentialFieldWithoutValue(contact, field: string): boolean {
         return contact.type === 'contact' &&
-            contact[field].confidential &&
+            contact[field]?.confidential &&
             (!contact[field]?.value || contact[field]?.value === this.getConfidentialValue());
+    }
+
+    getRecipientsByCorrespondantTarget(array: {
+        id?: number;
+        type: string;
+        email?: { confidential: boolean; value?: string } | string;
+        labelToDisplay?: string;
+    }[]): string[] {
+        const arrayToReturn: string[] = [];
+
+        array.forEach(element => {
+            if (['email', 'user'].includes(element.type)) {
+                if (typeof element.email === 'string') {
+                    arrayToReturn.push(element.email);
+                }
+            } else if (element.type === 'contact') {
+                if (this.isConfidentialFieldWithoutValue(element, 'email')) {
+                    arrayToReturn.push(element.labelToDisplay);
+                } else if (typeof element.email === 'object' && element.email?.value) {
+                    arrayToReturn.push(element.email.value);
+                }
+            }
+        });
+
+        return arrayToReturn;
     }
 }

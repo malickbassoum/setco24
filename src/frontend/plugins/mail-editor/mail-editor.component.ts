@@ -283,27 +283,49 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 tap(async (data: any) => {
                     this.emailCreatorId = data.userId;
 
-                    this.recipients = data.recipients.map((item: any) => ({
-                        label: item,
-                        email: item,
-                        badFormat: this.isBadEmailFormat(item)
-                    }));
+                    const formatEmail = (element): string => {
+                        if (['email', 'user'].includes(element.type)) {
+                            return typeof element.email === 'string' ? element.email : '';
+                        } else if (element.type === 'contact' && typeof element.email === 'object') {
+                            if (element.email.confidential) {
+                                return this.functions.empty(element.email.value)
+                                    ? element.labelToDisplay
+                                    : element.email.value;
+                            } else {
+                                return element.email.value;
+                            }
+                        }
+                        return '';
+                    };
 
-                    this.copies = data.cc.map((item: any) => ({
-                        label: item,
-                        email: item,
-                        badFormat: this.isBadEmailFormat(item)
-                    }));
+                    const targets: { id: string; name: string }[] = [
+                        { id: 'recipients', name: 'recipients' },
+                        { id: 'cc', name: 'copies' },
+                        { id: 'cci', name: 'invisibleCopies' },
+                    ];
 
-                    this.invisibleCopies = data.cci.map((item: any) => ({
-                        label: item,
-                        email: item,
-                        badFormat: this.isBadEmailFormat(item)
-                    }));
+                    targets.forEach(({ id, name }) => {
+                        this[name] = data[id].map(item => {
+                            const emailFormatted = formatEmail(item);
+                            const rawEmail =
+                                typeof item.email === 'object' ? item.email.value ?? '' : item.email;
+
+                            return {
+                                id: item.id,
+                                type: item.type,
+                                email: emailFormatted,
+                                label: emailFormatted,
+                                badFormat:
+                                    item.email?.confidential && this.functions.empty(rawEmail)
+                                        ? false
+                                        : this.isBadEmailFormat(rawEmail),
+                                confidential: typeof item.email === 'object' ? item.email.confidential : false,
+                            };
+                        });
+                    });
 
                     this.showCopies = this.copies.length > 0;
                     this.showInvisibleCopies = this.invisibleCopies.length > 0;
-
 
                     this.emailSubject = data.object;
                     this.emailStatus = data.status;
@@ -1145,7 +1167,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                                 this.emailAttachTool.attachments.list[index] = {
                                     ...this.emailAttachTool.attachments.list[index],
                                     recipientLabel: this.contactService.formatContact(data),
-                                    onlyCompany: !this.functions.empty(data.company) && this.functions.empty(data.firstname) && this.functions.empty(data.lastname) ? true : false
+                                    onlyCompany: !this.functions.empty(data.company) && this.functions.empty(data.firstname) && this.functions.empty(data.lastname)
                                 };
 
 
