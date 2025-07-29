@@ -24,7 +24,11 @@ use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 
 // phpcs:disable
-BasketEventStackNotificationScript::run();
+try {
+    BasketEventStackNotificationScript::run();
+} catch (Exception $e) {
+    echo "[BasketEventStackNotificationScript][Exception] {$e->getMessage()}";
+}
 // phpcs:enable
 
 class BasketEventStackNotificationScript
@@ -47,6 +51,10 @@ class BasketEventStackNotificationScript
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function run(): void
     {
         // Parse CLI options for config and notif ID

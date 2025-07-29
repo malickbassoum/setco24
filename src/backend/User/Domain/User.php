@@ -14,11 +14,10 @@
 
 namespace MaarchCourrier\User\Domain;
 
-use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\UserMode;
 
-class User implements UserInterface, JsonSerializable
+class User implements UserInterface
 {
     private int $id;
     private array $externalId = [];

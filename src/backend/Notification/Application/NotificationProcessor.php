@@ -135,7 +135,7 @@ class NotificationProcessor
                     // Create events for each new resource
                     $events = [];
                     foreach ($resources as $resource) {
-                        if (empty($recordIds[$resource->getResId()])) {
+                        if (!isset($recordIds[$resource->getResId()]) || empty($recordIds[$resource->getResId()])) {
                             $events[] = [
                                 'res_letterbox',
                                 $notification->getId(),
@@ -146,7 +146,7 @@ class NotificationProcessor
                             ];
                         }
                     }
-                    if (!empty($events)) {
+                    if (count($events) > 0) {
                         $this->logger->debug($eventInfo);
                         $this->notificationEventRepository->insertMultiple($events);
                     }

@@ -23,7 +23,11 @@ use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 
 // phpcs:disable
-MaarchCourrierMobileNotificationScript::run();
+try {
+    MaarchCourrierMobileNotificationScript::run();
+} catch (Exception $e) {
+    echo "[MaarchCourrierMobileNotificationScript][Exception] {$e->getMessage()}";
+}
 // phpcs:enable
 
 class MaarchCourrierMobileNotificationScript
@@ -46,6 +50,10 @@ class MaarchCourrierMobileNotificationScript
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public static function run(): void
     {
         // Parse CLI options for config and notif ID

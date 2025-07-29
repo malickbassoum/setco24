@@ -91,14 +91,8 @@ class NotificationRecipientFilter
                 break;
             case 'copy_list':
                 // Only notify for the special "CopyMailBasket" or "Basket_Copie" from MC 24 demo fixtures
-                if (!in_array($basket->getBasketId(), ['CopyMailBasket', 'Basket_Copie'])) {
-                    $filtered = []; // skip if not the copy basket
-                } else {
-                    /**
-                     * @var $filtered UserInterface[]
-                     */
-                    $filtered = [];
-
+                $filtered = [];
+                if (in_array($basket->getBasketId(), ['CopyMailBasket', 'Basket_Copie'])) {
                     // For the copy list, include users explicitly in the 'cc' list or members of entities in that list
                     $tmpItemsIncCopy = $this->listInstanceRepository->getEntitiesInCopyFromDistributionToServices();
 

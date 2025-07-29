@@ -34,13 +34,13 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
     /**
      * @var BasketInterface[] $baskets
      */
-    private readonly array $baskets;
-    private readonly string $maarchUrl;
+    private array $baskets;
+    private string $maarchUrl;
 
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly NotificationEmailRepositoryInterface $notificationEmailRepository,
-        private readonly NotificationEventRepositoryInterface $notificationEventRepository,
+        private readonly NotificationEventRepositoryInterface $notificationEventRepository
     ) {
     }
 
@@ -134,7 +134,8 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
             ]);
             if (!$htmlBody) {
                 // Mark all events failed
-                $this->markEventsFailed($combinedEvents, "Error merging template");
+                $eventsToMarkError = array_unique(array_map(fn($e) => $e, $combinedEvents), SORT_REGULAR);
+                $this->markEventsFailed($eventsToMarkError, "Error merging template");
                 return;
             }
             // Queue email

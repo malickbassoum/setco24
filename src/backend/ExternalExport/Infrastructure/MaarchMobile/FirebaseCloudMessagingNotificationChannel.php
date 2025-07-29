@@ -34,9 +34,9 @@ class FirebaseCloudMessagingNotificationChannel implements NotificationChannelIn
     /**
      * @var BasketInterface[] $baskets
      */
-    private readonly array $baskets;
-    private readonly string $projectId;
-    private readonly FirebaseCloudMessaging $fcmService;
+    private array $baskets;
+    private string $projectId;
+    private FirebaseCloudMessaging $fcmService;
 
     public function __construct(
         private readonly LoggerInterface $logger,

@@ -22,7 +22,7 @@ use SrcCore\models\DatabaseModel;
 
 class NotificationRepository implements NotificationRepositoryInterface
 {
-    private function createNotificationFromArray(array $values): ?NotificationInterface
+    private function createNotificationFromArray(array $values): NotificationInterface
     {
         $diffusionProperties = [];
         if (!empty($values['diffusion_properties'] ?? null)) {

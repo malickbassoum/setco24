@@ -25,9 +25,9 @@ class NotificationEmailRepository implements NotificationEmailRepositoryInterfac
     /**
      * @throws Exception
      */
-    public function insert(NotificationEmailInterface $notificationEmail): int
+    public function insert(NotificationEmailInterface $notificationEmail): void
     {
-        return DatabaseModel::insert([
+        DatabaseModel::insert([
             'table'         => 'notif_email_stack',
             'columnsValues' => [
                 'reply_to'      => $notificationEmail->getReplyTo(),

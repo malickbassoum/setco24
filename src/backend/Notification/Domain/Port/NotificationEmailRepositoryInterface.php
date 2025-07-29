@@ -16,7 +16,7 @@ namespace MaarchCourrier\Notification\Domain\Port;
 
 interface NotificationEmailRepositoryInterface
 {
-    public function insert(NotificationEmailInterface $notificationEmail): int;
+    public function insert(NotificationEmailInterface $notificationEmail): void;
 
     /**
      * @return NotificationEmailInterface[]

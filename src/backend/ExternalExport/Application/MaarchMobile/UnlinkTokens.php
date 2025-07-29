@@ -53,7 +53,7 @@ class UnlinkTokens
 
             $this->addHistoryRecord->add(
                 tableName: 'users',
-                recordId: $user->getId(),
+                recordId: (string)$user->getId(),
                 eventId: 'userUpdate',
                 eventType: 'ADD',
                 info: "User tokens unlinked from Maarch Courrier Mobile"

@@ -23,7 +23,7 @@ class BasketRepositoryMock implements BasketRepositoryInterface
     public bool $doesBasketExist = true;
     public ?BasketInterface $basket;
     /**
-     * @var BasketInterface[]
+     * @var array[]
      */
     public array $notifiableBasketDatabaseList = [];
 

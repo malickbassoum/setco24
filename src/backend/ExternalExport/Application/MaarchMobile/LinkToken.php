@@ -68,7 +68,7 @@ class LinkToken
 
         $this->addHistoryRecord->add(
             tableName: 'users',
-            recordId: $user->getId(),
+            recordId: (string)$user->getId(),
             eventId: 'userUpdate',
             eventType: 'ADD',
             info: $info
