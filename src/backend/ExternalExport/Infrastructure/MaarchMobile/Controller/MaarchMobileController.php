@@ -65,12 +65,6 @@ class MaarchMobileController
             return $response->withStatus(400)->withJson(['errors' => 'id value is missing in the url']);
         }
 
-        $body = $request->getParsedBody();
-
-        if (empty($body['mcm'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'mcm is missing']);
-        }
-
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
 
