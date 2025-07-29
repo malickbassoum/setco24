@@ -400,7 +400,9 @@ class ContactController
                 count($inAttachments);
         }
 
-        $contact = $this->formatContactWithConfidentiality($contact);
+        if (empty($queryParams['otpTarget'])) {
+            $contact = $this->formatContactWithConfidentiality($contact);
+        }
         unset($contact['hidden_fields']);
 
         return $response->withJson($contact);
