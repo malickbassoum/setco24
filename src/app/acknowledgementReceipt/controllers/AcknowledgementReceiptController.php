@@ -19,6 +19,7 @@ use Contact\models\ContactModel;
 use Docserver\models\DocserverModel;
 use Exception;
 use finfo;
+use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
@@ -71,13 +72,30 @@ class AcknowledgementReceiptController
 
         $acknowledgementReceipts = [];
 
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+
         foreach ($acknowledgementReceiptsModel as $acknowledgementReceipt) {
             $contact = ContactModel::getById(
                 [
                     'id'     => $acknowledgementReceipt['contact_id'],
-                    'select' => ['firstname', 'lastname', 'company', 'email']
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields']
                 ]
             );
+
+            $hiddenFields = json_decode($contact['hidden_fields'], true);
+            $isConfidentialContact = !empty($hiddenFields);
+
+            $contactEmail = $contact['email'];
+            $contact['email'] = [
+                'confidential' => $isConfidentialContact
+            ];
+            if ($isConfidentialContact && !$canViewConfidentialContactInformation) {
+                $contact['email']['value'] = $contactEmail;
+            }
+            unset($contact['hidden_fields']);
 
             $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 
@@ -143,9 +161,27 @@ class AcknowledgementReceiptController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $contact = ContactModel::getById(
-            ['id' => $acknowledgementReceipt['contact_id'], 'select' => ['firstname', 'lastname', 'company', 'email']]
-        );
+        $contact = ContactModel::getById([
+            'id'     => $acknowledgementReceipt['contact_id'],
+            'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields']
+        ]);
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+        $hiddenFields = json_decode($contact['hidden_fields'], true);
+        $isConfidentialContact = !empty($hiddenFields);
+
+        $contactEmail = $contact['email'];
+        $contact['email'] = [
+            'confidential' => $isConfidentialContact
+        ];
+        if ($isConfidentialContact && !$canViewConfidentialContactInformation) {
+            $contact['email']['value'] = $contactEmail;
+        }
+        unset($contact['hidden_fields']);
+
 
         $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 

@@ -1263,13 +1263,7 @@ class ResourceListController
             $formattedResources[$key]['countNotes'] = NoteModel::countByResId(
                 ['resId' => [$resource['res_id']], 'userId' => $args['userId']]
             )[$resource['res_id']];
-            $acknowledgementReceipts = count(
-                AcknowledgementReceiptModel::get([
-                    'select' => [1],
-                    'where'  => ['res_id = ?'],
-                    'data'   => [$resource['res_id']]
-                ])
-            );
+
             $messagesExchange = count(
                 MessageExchangeModel::get([
                     'select' => [1],
@@ -1288,7 +1282,7 @@ class ResourceListController
                     'data'   => [$resource['res_id'], $args['userId']],
                 ])
             );
-            $formattedResources[$key]['countSentResources'] = $acknowledgementReceipts + $messagesExchange +
+            $formattedResources[$key]['countSentResources'] = $messagesExchange +
                 $shippings + $emails;
 
             if (!empty($args['checkLocked'])) {
