@@ -143,7 +143,7 @@ export class CreateExternalUserComponent implements OnInit {
                 const phone: string = data.phone;
                 this.userOTP.firstname = data.firstname;
                 this.userOTP.lastname = data.lastname;
-                this.userOTP.email = data.email;
+                this.userOTP.email = data[item.type === 'user' ? 'mail' : 'email'];
                 this.userOTP.phone = !this.functions.empty(phone) ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
             }),
             catchError((err: any) => {
