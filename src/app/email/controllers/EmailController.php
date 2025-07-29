@@ -17,6 +17,7 @@ namespace Email\controllers;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Configuration\models\ConfigurationModel;
+use Contact\models\ContactModel;
 use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
 use Email\models\EmailModel;
@@ -465,6 +466,9 @@ class EmailController
             'document'     => $document
         ];
 
+        //Nettoyage et enrichissement des données pour la confidentialité
+        $email = $this->reformatEmailReturnUsingConfidentiality($email);
+
         return $response->withJson($email);
     }
 
@@ -668,10 +672,13 @@ class EmailController
 
         foreach ($emails as $key => $email) {
             $emails[$key]['sender'] = json_decode($email['sender']);
-            $emails[$key]['recipients'] = json_decode($email['recipients']);
-            $emails[$key]['cc'] = json_decode($email['cc']);
-            $emails[$key]['cci'] = json_decode($email['cci']);
+            $emails[$key]['recipients'] = json_decode($email['recipients'], true);
+            $emails[$key]['cc'] = json_decode($email['cc'], true);
+            $emails[$key]['cci'] = json_decode($email['cci'], true);
             $emails[$key]['document'] = json_decode($email['document']);
+
+            //Nettoyage et enrichissement des données pour la confidentialité
+            $emails[$key] = $this->reformatEmailReturnUsingConfidentiality($emails[$key]);
         }
 
         return $response->withJson(['emails' => $emails]);
@@ -1096,5 +1103,97 @@ class EmailController
         }
 
         return $hostname;
+    }
+
+    /**
+     * @param array $email
+     * @return array
+     * @throws Exception
+     */
+    private function reformatEmailReturnUsingConfidentiality(array $email): array
+    {
+        $returnEmail = $email;
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId' => $GLOBALS['id']
+        ]);
+
+        foreach ($email['recipients'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['recipients'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['recipients'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['recipients'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['recipients'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        foreach ($email['cc'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['cc'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['cc'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['cc'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['cc'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        foreach ($email['cci'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['cci'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['cci'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['cci'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['cci'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        return $returnEmail;
     }
 }
