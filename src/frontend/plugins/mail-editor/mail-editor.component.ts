@@ -134,7 +134,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     ) {
     }
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         if (this.readonly) {
             this.setReadonly();
         }
@@ -197,7 +197,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         tinymce.remove();
     }
 
-    setReadonly() {
+    setReadonly(): void {
         this.readonly = true;
         this.senderDisabled = true;
         this.recipientDisabled = true;
@@ -205,7 +205,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         this.cCIDisabled = true;
     }
 
-    getResourceData() {
+    getResourceData(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}?light=true`).pipe(
                 tap((data: any) => {
@@ -225,7 +225,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    getAcknowledgementReceiptData(emailId: number) {
+    getAcknowledgementReceiptData(emailId: number): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/acknowledgementReceipts/${emailId}`).pipe(
                 tap((data: any) => {
@@ -277,7 +277,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    getEmailData(emailId: number) {
+    getEmailData(emailId: number): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/emails/${emailId}`).pipe(
                 tap(async (data: any) => {
@@ -353,7 +353,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    setDefaultInfoFromResource() {
+    setDefaultInfoFromResource(): void {
         this.emailSubject = `[${this.resourceData.chrono}] ${this.resourceData.subject}`;
         this.emailSubject = this.emailSubject.substring(0, 70);
         if (this.headerService.user.entities.length === 0) {
@@ -374,7 +374,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    formatData(sender: any) {
+    formatData(sender: { id: number, type: string }): void {
         switch (sender.type) {
             case 'contact':
                 this.http.get(`../rest/contacts/${sender.id}`).pipe(
@@ -382,8 +382,14 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                         if (!this.functions.empty(data.email)) {
                             this.recipients.push(
                                 {
+                                    id: data.id,
+                                    type: 'contact',
                                     label: this.contactService.formatContact(data),
-                                    email: data.email
+                                    email: this.contactService.isConfidentialFieldWithoutValue({
+                                        ...data,
+                                        type: 'contact'
+                                    }, 'email') ? null : data.email.value,
+                                    confidential: data.email.confidential
                                 }
                             );
                         }
@@ -401,6 +407,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                         if (!this.functions.empty(data.mail)) {
                             this.recipients.push(
                                 {
+                                    id: data.id,
+                                    type: 'user',
                                     label: this.contactService.formatContact(data),
                                     email: data.mail
                                 }
@@ -419,45 +427,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    setSender(sender: any) {
-        this.currentSender = sender;
-    }
-
     getSender() {
         return this.currentSender;
-    }
-
-    setRecipients(recipients: any) {
-        this.recipients = recipients;
-    }
-
-    setAttachments(attachInfo: any) {
-        Object.keys(attachInfo.document).forEach(element => {
-            if (['id', 'isLinked', 'original', 'resource'].indexOf(element) === -1) {
-                attachInfo.document[element].forEach(item => this.emailAttachTool[element].list.push(item));
-
-                this.emailAttachTool[element].list = attachInfo.document[element].map((item: any) => {
-                    this.toggleAttachMail(item, element, item.status === 'SIGN' ? 'pdf' : 'original');
-                    return {
-                        ...item,
-                        original: item.original !== undefined ? item.original : true,
-                        title: item.chrono !== undefined ? `${item.chrono} - ${item.label} (${item.typeLabel})` : `${item.label} (${item.typeLabel})`
-                    };
-                });
-            } else if (element === 'isLinked' && attachInfo.document.isLinked === true) {
-                this.emailAttach.document.isLinked = true;
-                this.emailAttach.document.format = attachInfo.document.original || attachInfo.document.original === undefined ? attachInfo.document.resource.format : 'pdf';
-                this.emailAttach.document.original = attachInfo.document.original;
-                this.emailAttach.document.size = attachInfo.document.resource.size;
-                this.emailAttach.document.label = attachInfo.document.resource.label;
-                this.emailAttach.document.chrono = attachInfo.document.resource.chrono;
-            }
-        });
-    }
-
-    setCopies(copies: any) {
-        this.copies = copies;
-        this.showCopies = this.copies.length > 0;
     }
 
     getCopies() {
@@ -471,11 +442,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    setInvisibleCopies(invisibleCopies: any) {
-        this.invisibleCopies = invisibleCopies;
-        this.showInvisibleCopies = this.invisibleCopies.length > 0;
-    }
-
     getInvisibleCopies() {
         if (this.showInvisibleCopies) {
             return this.invisibleCopies.map((item: any) => {
@@ -487,7 +453,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    isSelectedAttachMail(item: any, type: string) {
+    isSelectedAttachMail(item: any, type: string): boolean {
         if (type === 'document') {
             return this.emailAttach.document.isLinked;
         } else {
@@ -495,7 +461,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    getAttachElements(attachElements: boolean) {
+    getAttachElements(attachElements: boolean): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${this.resId}/emailsInitialization`).pipe(
                 tap((data: any) => {
@@ -531,7 +497,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    toggleAttachMail(item: any, type: string, mode: 'original' | 'pdf') {
+    toggleAttachMail(item: any, type: string, mode: 'original' | 'pdf'): void {
         if (type === 'document') {
             if (this.emailAttach.document.isLinked === false) {
                 this.emailAttach.document.isLinked = true;
@@ -552,7 +518,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    getAvailableSenders() {
+    getAvailableSenders(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/currentUser/availableEmails').pipe(
                 tap((data: any) => {
@@ -569,11 +535,11 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    compareSenders(sender1: any, sender2: any) {
+    compareSenders(sender1: any, sender2: any): boolean {
         return (sender1.label === sender2.label || ((sender1.label === null || sender2.label === null) && (sender1.entityId === null || sender2.entityId === null))) && sender1.entityId === sender2.entityId && sender1.email === sender2.email;
     }
 
-    initMce() {
+    initMce(): void {
         tinymce.init({
             setup: (editor: any) => {
                 editor.on('init', () => {
@@ -610,8 +576,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    drop(event: CdkDragDrop<string[]>) {
-
+    drop(event: CdkDragDrop<string[]>): void {
         if (event.previousContainer !== event.container) {
             transferArrayItem(event.previousContainer.data,
                 event.container.data,
@@ -621,7 +586,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     }
 
     add(event: MatChipInputEvent, type: string): void {
-
         const input = event.input;
         const value = event.value;
 
@@ -630,7 +594,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 {
                     label: value.trim(),
                     email: value.trim(),
-                    badFormat: this.isBadEmailFormat(value.trim())
+                    badFormat: this.isBadEmailFormat(value.trim()),
+                    type: 'email'
                 });
         }
 
@@ -651,7 +616,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    initEmailsList() {
+    initEmailsList(): void {
         this.recipientsInput.valueChanges.pipe(
             filter(value => value !== null),
             debounceTime(300),
@@ -690,7 +655,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                         id: contact.id,
                         type: contact.type,
                         label: label,
-                        email: contact.email
+                        email: this.formatAndGetEmail(contact),
+                        confidential: contact.email?.confidential ?? false
                     };
                 });
                 this.filteredEmails = of(data);
@@ -702,7 +668,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    initEmailModelsList() {
+    initEmailModelsList(): void {
         this.http.get(`../rest/resources/${this.resId}/emailTemplates`).pipe(
             tap((data: any) => {
                 this.availableEmailModels = data.templates;
@@ -714,7 +680,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    initSignEmailModelsList() {
+    initSignEmailModelsList(): void {
         this.http.get('../rest/currentUser/emailSignaturesList').pipe(
             tap((data: any) => {
                 this.availableSignEmailModels = data.emailSignatures;
@@ -726,23 +692,22 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    isBadEmailFormat(email: string) {
+    isBadEmailFormat(email: string): boolean {
         const regex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/g;
-
-        return email.trim().match(regex) === null;
+        return email?.trim()?.match(regex) === null;
     }
 
-    resetAutocomplete() {
+    resetAutocomplete(): void {
         this.filteredEmails = of([]);
     }
 
-    onPaste(event: ClipboardEvent, type: string) {
+    onPaste(event: ClipboardEvent, type: string): void {
         const clipboardData = event.clipboardData;
         const pastedText = clipboardData.getData('text');
         this.formatEmailAddress(pastedText, type);
     }
 
-    formatEmailAddress(rawAddresses: string, type: string) {
+    formatEmailAddress(rawAddresses: string, type: string): void {
         const arrRawAdd: string[] = rawAddresses.split(/[,;]+/);
 
         if (!this.functions.empty(arrRawAdd)) {
@@ -761,7 +726,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    addEmail(item: any, type: string) {
+    addEmail(item: any, type: string): void {
         this[type].splice(this[type].length - 1, 1);
 
         if (item.type === 'contactGroup') {
@@ -769,8 +734,11 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     this.correspondents = data.correspondents;
                     data = data.correspondents.filter((contact: any) => !this.functions.empty(contact.email)).map((contact: any) => ({
+                        id: contact.id,
                         label: contact.name,
-                        email: contact.email
+                        email: this.formatAndGetEmail(contact),
+                        type: contact.type,
+                        confidential: contact.email?.confidential ?? false,
                     }));
                     return data;
                 }),
@@ -778,7 +746,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                     if (this.functions.empty(data)) {
                         this.notify.error(this.translate.instant('lang.emptyEmails'));
                     } else {
-                        const emptyMails: number = this.correspondents.filter((contact: any) => this.functions.empty(contact.email)).length;
+                        const emptyMails: number = this.correspondents.filter((contact: any) => this.functions.empty(contact.email) && !contact.confidential).length;
                         if (emptyMails > 0) {
                             this.msgToDisplay = this.translate.instant('lang.correspondentEmptyEmails', { nbr: emptyMails });
                         } else {
@@ -794,14 +762,16 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             ).subscribe();
         } else {
             this[type].push({
+                id: item.id,
                 label: item.label,
-                email: item.email
+                email: item.email,
+                type: item.type,
+                confidential: item.confidential
             });
         }
     }
 
-    mergeEmailTemplate(templateId: any) {
-
+    mergeEmailTemplate(templateId: any): void {
         this.templateEmailListForm.reset();
 
         this.http.post(`../rest/templates/${templateId}/mergeEmail`, { data: { resId: this.resId } }).pipe(
@@ -837,8 +807,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    mergeSignEmailTemplate(template: any) {
-
+    mergeSignEmailTemplate(template: any): void {
         this.emailSignListForm.reset();
 
         let route = '../rest/currentUser/emailSignatures/';
@@ -871,7 +840,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    switchEditionMode() {
+    switchEditionMode(): void {
         this.htmlMode = !this.htmlMode;
         if (this.htmlMode) {
             $('.tox-editor-header').show();
@@ -931,7 +900,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    async createSummarySheet() {
+    async createSummarySheet(): Promise<boolean> {
         return new Promise(resolve => {
             this.http.post('../rest/resourcesList/summarySheets?mode=base64', {
                 units: this.summarySheetUnits,
@@ -953,7 +922,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    async saveSummarySheet(encodedDocument: any) {
+    async saveSummarySheet(encodedDocument: any): Promise<boolean> {
         return new Promise(resolve => {
             const title = this.functions.getFormatedFileName(this.translate.instant('lang.summarySheet'));
             this.http.post('../rest/attachments', {
@@ -1002,7 +971,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    async createEmail() {
+    async createEmail(): Promise<boolean> {
         if (this.summarySheetUnits.length !== 0) {
             await this.createSummarySheet();
         }
@@ -1021,7 +990,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    async updateEmail() {
+    async updateEmail(): Promise<boolean> {
         if (this.summarySheetUnits.length !== 0) {
             await this.createSummarySheet();
         }
@@ -1069,9 +1038,9 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         return {
             document: objAttach,
             sender: formatSender,
-            recipients: this.recipients.map(recipient => recipient.email),
-            cc: this.showCopies ? this.copies.map(copy => copy.email) : [],
-            cci: this.showInvisibleCopies ? this.invisibleCopies.map((invCopy => invCopy.email)) : [],
+            recipients: this.mapEmailsByCorrespondentTarget(this.recipients),
+            cc: this.showCopies ? this.mapEmailsByCorrespondentTarget(this.copies) : [],
+            cci: this.showInvisibleCopies ? this.mapEmailsByCorrespondentTarget(this.invisibleCopies) : [],
             object: this.subjectPrefix !== null ? this.subjectPrefix + ' ' + this.emailSubject : this.emailSubject,
             body: this.htmlMode ? tinymce.get('emailSignature')?.getContent() : tinymce.get('emailSignature')?.getContent({ format: 'text' }),
             isHtml: true,
@@ -1120,7 +1089,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    removeAttachMail(index: number, type: string) {
+    removeAttachMail(index: number, type: string): void {
         if (type === 'document') {
             this.emailAttach.document.isLinked = false;
             this.emailAttach.document.original = false;
@@ -1132,11 +1101,10 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
-    isAllEmailRightFormat() {
+    isAllEmailRightFormat(): boolean {
         let state = true;
         const allEmail = this.recipients.concat(this.copies).concat(this.invisibleCopies);
-
-        allEmail.map(item => item.email).forEach(email => {
+        allEmail.filter((element) => !element?.confidential).map(item => item.email).forEach(email => {
             if (this.isBadEmailFormat(email)) {
                 state = false;
             }
@@ -1145,14 +1113,14 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         return state;
     }
 
-    b64DecodeUnicode(str: string) {
+    b64DecodeUnicode(str: string): string {
         // Going backwards: from bytestream, to percent-encoding, to original string.
         return decodeURIComponent(atob(str).split('').map(function (c) {
             return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
         }).join(''));
     }
 
-    getRecipientInfos(attachments: any[]) {
+    getRecipientInfos(attachments: any[]): void {
         attachments.forEach((attach: any, index: number) => {
             if (attach.recipientId !== null) {
                 switch (attach.recipientType) {
@@ -1179,6 +1147,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                                     recipientLabel: this.contactService.formatContact(data),
                                     onlyCompany: !this.functions.empty(data.company) && this.functions.empty(data.firstname) && this.functions.empty(data.lastname) ? true : false
                                 };
+
+
                             }),
                             catchError((err) => {
                                 this.notify.handleSoftErrors(err);
@@ -1191,7 +1161,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         });
     }
 
-    formatUserName(data: any) {
+    formatUserName(data: any): string {
         if (this.functions.empty(data.firstname) && this.functions.empty(data.lastname)) {
             return null;
         } else {
@@ -1202,4 +1172,46 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         }
     }
 
+    formatAndGetEmail(contact): string {
+        if (contact.type === 'user' || contact.type === 'contactGroup') return contact.email;
+        return this.contactService.isConfidentialFieldWithoutValue(contact, 'email') ? '' : contact.email.value;
+    }
+
+    getEmail(recipient: { email: string }): string {
+        if (!this.functions.empty(recipient.email)) return ` (${recipient.email})`;
+        return '';
+    }
+
+    iscConfidentialEmail(): boolean {
+        return this.recipients.filter((contact: {
+            type: string
+        }) => contact.type === 'contact').some(recipient => recipient?.confidential) ||
+            this.copies.filter((contact: {
+                type: string
+            }) => contact.type === 'contact').some(copy => copy?.confidential) ||
+            this.invisibleCopies.filter((contact: {
+                type: string
+            }) => contact.type === 'contact').some(invCopy => invCopy?.confidential);
+    }
+
+    mapEmailsByCorrespondentTarget(array: CorrespondentItem[]): CorrespondentItem[] {
+        return array.reduce<CorrespondentItem[]>((acc: CorrespondentItem[], item: CorrespondentItem): CorrespondentItem[] => {
+            if (item.type === 'email') {
+                acc.push({ type: item.type, email: item.email });
+            } else if (['user', 'contact'].includes(item.type)) {
+                const result: CorrespondentItem = { id: item.id, type: item.type };
+                if (!this.functions.empty(item.email)) {
+                    result.email = item.email;
+                }
+                acc.push(result);
+            }
+            return acc;
+        }, []);
+    }
 }
+
+type CorrespondentItem = {
+    id?: number;
+    type?: string;
+    email?: string;
+};

@@ -3017,5 +3017,6 @@
   "contactInformationAndDate": "Informations contacts et dates",
   "proofsOfShipment": "Justificatifs d'envoi",
   "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva",
-  "confidentialData": "Donnée personnelle"
+  "confidentialData": "Donnée personnelle",
+  "confidentialEmail": "L’adresse e-mail de certains contacts est confidentielle (donnée personnelle) et ne sera pas affichée."
 }
