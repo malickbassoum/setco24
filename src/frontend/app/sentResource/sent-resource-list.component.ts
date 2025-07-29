@@ -18,6 +18,7 @@ import { ContactService } from "@service/contact.service";
     selector: 'app-sent-resource-list',
     templateUrl: 'sent-resource-list.component.html',
     styleUrls: ['sent-resource-list.component.scss'],
+    providers: [ContactService]
 })
 export class SentResourceListComponent implements OnInit {
 
