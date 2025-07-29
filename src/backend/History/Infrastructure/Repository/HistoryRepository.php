@@ -14,12 +14,16 @@
 
 namespace MaarchCourrier\History\Infrastructure\Repository;
 
+use Exception;
 use MaarchCourrier\History\Domain\HistoryRecord;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 use SrcCore\models\DatabaseModel;
 
 class HistoryRepository implements HistoryRepositoryInterface
 {
+    /**
+     * @throws Exception
+     */
     public function save(HistoryRecord $record): void
     {
         // 1) Gather all values
@@ -43,7 +47,7 @@ class HistoryRepository implements HistoryRepositoryInterface
 
         // 3) Insert
         DatabaseModel::insert([
-            'table'         => 'history',
+            'table' => 'history',
             'columnsValues' => $columnsValues,
         ]);
     }

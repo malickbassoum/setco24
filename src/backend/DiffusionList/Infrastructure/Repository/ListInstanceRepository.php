@@ -33,6 +33,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
 
     /**
      * Create a ListInstance object from an array
+     * @throws Exception
      */
     private function createListInstanceFromData(array $data): ListInstance
     {
@@ -55,6 +56,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
 
     /**
      * @inheritDoc
+     * @throws Exception
      */
     public function getNextInCircuit(int $resId): ListInstance
     {
@@ -110,7 +112,7 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */
@@ -127,17 +129,17 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
     }
 
     /**
-     * @param  int  $resId
-     * @param  string  $type
-     * @param  array  $listInstances
+     * @param int $resId
+     * @param string $type
+     * @param array $listInstances
      * @return void
      * @throws Exception
      */
     public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void
     {
         ListInstanceModel::delete([
-           'where'   => ['res_id = ?', 'difflist_type = ?'],
-           'data'    => [$resId, $type]
+            'where' => ['res_id = ?', 'difflist_type = ?'],
+            'data'  => [$resId, $type]
         ]);
 
         foreach ($listInstances as $listInstance) {
@@ -154,23 +156,29 @@ class ListInstanceRepository implements ListInstanceRepositoryInterface
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public function getUsersInDestFromDistributionToServices(): array
     {
         $data = ListInstanceModel::get([
-            'select'    => ['*'],
-            'where'     => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
-            'data'      => ['entity_id', 'dest', 'user_id' ],
+            'select' => ['*'],
+            'where'  => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
+            'data'   => ['entity_id', 'dest', 'user_id'],
         ]);
 
         return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getEntitiesInCopyFromDistributionToServices(): array
     {
         $data = ListInstanceModel::get([
-            'select'    => ['*'],
-            'where'     => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
-            'data'      => ['entity_id', 'cc', 'entity_id']
+            'select' => ['*'],
+            'where'  => ['difflist_type = ?', 'item_mode = ?', 'item_type = ?'],
+            'data'   => ['entity_id', 'cc', 'entity_id']
         ]);
 
         return array_map(fn(array $item) => $this->createListInstanceFromData($item), $data);

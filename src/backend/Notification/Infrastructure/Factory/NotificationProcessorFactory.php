@@ -36,7 +36,7 @@ class NotificationProcessorFactory implements NotificationProcessorFactoryInterf
         LoggerInterface $logger,
         NotificationChannelInterface $channel
     ): NotificationProcessor {
-        $userRepo   = new UserRepository();
+        $userRepo = new UserRepository();
         $entityRepo = new EntityRepository();
 
         return new NotificationProcessor(

@@ -52,8 +52,7 @@ class EntityRepositoryMock implements EntityRepositoryInterface
     {
         $result = array_filter(
             $this->entitiesFromUserArray,
-            function ($item, $key) use ($user)
-            {
+            function ($item, $key) use ($user) {
                 return $key === $user->getId();
             },
             ARRAY_FILTER_USE_BOTH

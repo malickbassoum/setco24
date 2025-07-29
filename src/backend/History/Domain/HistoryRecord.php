@@ -154,15 +154,15 @@ class HistoryRecord implements JsonSerializable
     public function inArray(bool $isConfidential = false): array
     {
         $return = [
-            'id'          => $this->getId(),
-            'tableName'   => $this->getTableName(),
-            'recordId'    => $this->getRecordId(),
-            'eventId'     => $this->getEventId(),
-            'eventType'   => $this->getEventType(),
-            'moduleId'    => $this->getModuleId(),
-            'userId'      => $this->getUser()?->getId(),
-            'eventDate'   => $this->getEventDate(),
-            'info'        => $this->getInfo()
+            'id'        => $this->getId(),
+            'tableName' => $this->getTableName(),
+            'recordId'  => $this->getRecordId(),
+            'eventId'   => $this->getEventId(),
+            'eventType' => $this->getEventType(),
+            'moduleId'  => $this->getModuleId(),
+            'userId'    => $this->getUser()?->getId(),
+            'eventDate' => $this->getEventDate(),
+            'info'      => $this->getInfo()
         ];
 
         if (!$isConfidential) {

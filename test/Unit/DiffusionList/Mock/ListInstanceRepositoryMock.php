@@ -22,6 +22,7 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
 {
     public array $listInstances = [];
     public array $listInstancesOfUsersAndEntitiesFromDistributionToServicesInCopy = [];
+
     /**
      * @param array $args
      * @return array
@@ -75,14 +76,14 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
 
         foreach ($listInstances as $listInstance) {
             $this->listInstances[] = [
-                'item_id'         => $listInstance->getItemId(),
-                'item_type'       => $listInstance->getItemType(),
-                'item_mode'       => $listInstance->getItemMode()->value,
-                'sequence'        => $listInstance->getSequence(),
-                'res_id'          => $listInstance->getResId(),
-                'added_by_user'   => 13,
-                'entity_id'       => 'difflist_type',
-                'process_date'    => null
+                'item_id'       => $listInstance->getItemId(),
+                'item_type'     => $listInstance->getItemType(),
+                'item_mode'     => $listInstance->getItemMode()->value,
+                'sequence'      => $listInstance->getSequence(),
+                'res_id'        => $listInstance->getResId(),
+                'added_by_user' => 13,
+                'entity_id'     => 'difflist_type',
+                'process_date'  => null
             ];
         }
     }
@@ -90,7 +91,7 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
     public function getUsersInDestFromDistributionToServices(): array
     {
         return array_map(
-            function($datum) {
+            function ($datum) {
                 return (new ListInstance())
                     ->setListInstanceId($datum['listinstance_id'])
                     ->setItemId($datum['item_id'])
@@ -107,7 +108,7 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
     public function getUsersInCopyFromDistributionToServices(): array
     {
         return array_map(
-            function($datum) {
+            function ($datum) {
                 return (new ListInstance())
                     ->setListInstanceId($datum['listinstance_id'])
                     ->setItemId($datum['item_id'])
@@ -124,7 +125,7 @@ class ListInstanceRepositoryMock implements ListInstanceRepositoryInterface
     public function getEntitiesInCopyFromDistributionToServices(): array
     {
         return array_map(
-            function($datum) {
+            function ($datum) {
                 return (new ListInstance())
                     ->setListInstanceId($datum['listinstance_id'])
                     ->setItemId($datum['item_id'])

@@ -16,7 +16,6 @@ namespace MaarchCourrier\Tests\Unit\Notification\Application;
 
 use MaarchCourrier\Notification\Application\NotificationProcessor;
 use MaarchCourrier\Notification\Application\NotificationRecipientFilter;
-use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\Problem\NotificationIsDisabledProblem;
 use MaarchCourrier\Notification\Domain\Problem\NotificationNotFoundProblem;
 use MaarchCourrier\Tests\Unit\Basket\Mock\BasketClauseServiceMock;
@@ -81,6 +80,10 @@ class NotificationProcessorTest extends TestCase
         );
     }
 
+    /**
+     * @throws NotificationNotFoundProblem
+     * @throws NotificationIsDisabledProblem
+     */
     public function testNotificationNotFoundExpectProblem(): void
     {
         $this->notificationRepositoryMock->doesNotificationExist = false;
@@ -88,6 +91,10 @@ class NotificationProcessorTest extends TestCase
         $this->notificationProcessor->processNotification('TEST_ID');
     }
 
+    /**
+     * @throws NotificationIsDisabledProblem
+     * @throws NotificationNotFoundProblem
+     */
     public function testNotificationIsDisabledExpectProblem(): void
     {
         $this->notificationRepositoryMock->notificationsDatabaseArray = [
@@ -106,24 +113,28 @@ class NotificationProcessorTest extends TestCase
         $this->notificationProcessor->processNotification($notification->getStringId());
     }
 
+    /**
+     * @throws NotificationNotFoundProblem
+     * @throws NotificationIsDisabledProblem
+     */
     public function testProcessNotificationForDiffusionGroupType(): void
     {
         $this->notificationRepositoryMock->notificationsDatabaseArray = [
             [
-                'notification_sid'      => 1,
-                'notification_id'       => 'TEST_ID',
-                'is_enabled'            => 'Y',
-                'description'           => 'Test Notification',
-                'event_id'              => 'baskets',
-                'notification_mode'     => 'EMAIL',
-                'diffusion_type'        => 'user',
-                'diffusion_properties'  => '10'
+                'notification_sid'     => 1,
+                'notification_id'      => 'TEST_ID',
+                'is_enabled'           => 'Y',
+                'description'          => 'Test Notification',
+                'event_id'             => 'baskets',
+                'notification_mode'    => 'EMAIL',
+                'diffusion_type'       => 'user',
+                'diffusion_properties' => '10'
             ]
         ];
 
         $this->basketRepositoryMock->notifiableBasketDatabaseList = [
             [
-                'id' => 1,
+                'id'        => 1,
                 'basket_id' => 'TEST_BASKET'
             ]
         ];

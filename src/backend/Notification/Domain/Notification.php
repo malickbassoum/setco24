@@ -40,18 +40,18 @@ class Notification implements NotificationInterface
     public function convertToDbItem(): array
     {
         return [
-            'notification_sid'      => $this->getId(),
-            'notification_id'       => $this->getStringId(),
-            'description'           => $this->getDescription(),
-            'is_enabled'            => $this->isEnabled(),
-            'event_id'              => $this->getEventId(),
-            'notification_mode'     => $this->getMode(),
-            'template_id'           => $this->getTemplateId(),
-            'diffusion_type'        => $this->getDiffusionType(),
-            'diffusion_properties'  => $this->getDiffusionProperties(),
-            'attachfor_type'        => $this->getAttachForType(),
-            'attachfor_properties'  => $this->getAttachForProperties(),
-            'send_as_recap'         => $this->isSendAsRecap()
+            'notification_sid'     => $this->getId(),
+            'notification_id'      => $this->getStringId(),
+            'description'          => $this->getDescription(),
+            'is_enabled'           => $this->isEnabled(),
+            'event_id'             => $this->getEventId(),
+            'notification_mode'    => $this->getMode(),
+            'template_id'          => $this->getTemplateId(),
+            'diffusion_type'       => $this->getDiffusionType(),
+            'diffusion_properties' => $this->getDiffusionProperties(),
+            'attachfor_type'       => $this->getAttachForType(),
+            'attachfor_properties' => $this->getAttachForProperties(),
+            'send_as_recap'        => $this->isSendAsRecap()
         ];
     }
 

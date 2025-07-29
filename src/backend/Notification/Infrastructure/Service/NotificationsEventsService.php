@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Notification\Infrastructure\Service;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationsEventsServiceInterface;
 use Notification\controllers\NotificationsEventsController;
 
@@ -22,6 +23,9 @@ use Notification\controllers\NotificationsEventsController;
  */
 class NotificationsEventsService implements NotificationsEventsServiceInterface
 {
+    /**
+     * @throws Exception
+     */
     public function fillEventStack(array $eventRecord): void
     {
         NotificationsEventsController::fillEventStack([

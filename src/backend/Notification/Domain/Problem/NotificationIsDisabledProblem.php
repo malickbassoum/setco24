@@ -25,9 +25,9 @@ class NotificationIsDisabledProblem extends Problem
             _NOTIFICATION_IS_DISABLED . " : {$notification->getStringId()}",
             400,
             [
-                'id'                        => $notification->getId(),
-                'notificationId'            => $notification->getStringId(),
-                'notificationDescription'   => $notification->getDescription()
+                'id'                      => $notification->getId(),
+                'notificationId'          => $notification->getStringId(),
+                'notificationDescription' => $notification->getDescription()
             ],
             'notificationIsDisabled'
         );

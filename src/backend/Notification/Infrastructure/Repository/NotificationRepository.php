@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Notification\Infrastructure\Repository;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Notification\Domain\Notification;
 use MaarchCourrier\Notification\Domain\Port\NotificationRepositoryInterface;
@@ -49,6 +50,9 @@ class NotificationRepository implements NotificationRepositoryInterface
             ->setSendAsRecap($values['send_as_recap'] ?? false);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getByStringId(string $stringId): ?NotificationInterface
     {
         $notif = DatabaseModel::select([

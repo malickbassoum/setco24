@@ -47,8 +47,8 @@ class GroupRepository implements GroupRepositoryInterface
     {
         $group = GroupModel::get([
             'select' => ['*'],
-            'where' => ['id = ?'],
-            'data' => [$id]
+            'where'  => ['id = ?'],
+            'data'   => [$id]
         ]);
 
         return !empty($group) ? $this->createGroupFromData($group[0]) : null;
@@ -69,8 +69,8 @@ class GroupRepository implements GroupRepositoryInterface
     }
 
     /**
-     * @param  GroupInterface  $group
-     * @param  array  $values
+     * @param GroupInterface $group
+     * @param array $values
      * @return void
      * @throws Exception
      */
@@ -84,7 +84,7 @@ class GroupRepository implements GroupRepositoryInterface
     }
 
     /**
-     * @param  GroupInterface  $group
+     * @param GroupInterface $group
      * @return void
      * @throws Exception
      */
@@ -99,14 +99,15 @@ class GroupRepository implements GroupRepositoryInterface
 
     /**
      * @inheritdoc
+     * @throws Exception
      */
     public function getByBasketId(string $basketId): array
     {
         $data = DatabaseModel::select([
-            'select'   => ['usergroups.*'],
-            'table'    => ['usergroups, groupbasket'],
-            'where'    => ['usergroups.group_id = groupbasket.group_id', 'groupbasket.basket_id = ?'],
-            'data'     => [$basketId]
+            'select' => ['usergroups.*'],
+            'table'  => ['usergroups, groupbasket'],
+            'where'  => ['usergroups.group_id = groupbasket.group_id', 'groupbasket.basket_id = ?'],
+            'data'   => [$basketId]
         ]);
 
         return array_map(fn(array $item) => $this->createGroupFromData($item), $data);

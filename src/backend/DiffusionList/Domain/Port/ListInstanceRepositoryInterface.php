@@ -23,14 +23,19 @@ interface ListInstanceRepositoryInterface
      * @return ListInstance
      */
     public function getNextInCircuit(int $resId): ListInstance;
+
     /**
      * @param array $args
      * @return ListInstance[]
      */
     public function getListInstanceCircuit(array $args): array;
+
     public function updateListInstance(ListInstance $listInstance, array $set): void;
+
     public function getListInstanceByResIdAndType(array $args): array;
+
     public function replaceListInstanceByResIdAndType(int $resId, string $type, array $listInstances): void;
+
     public function getUsersInDestFromDistributionToServices(): array;
 
     /**

@@ -52,13 +52,13 @@ class AddHistoryRecord
         } else {
             $logLevel = match (strtolower($logLevel)) {
                 LogLevel::EMERGENCY => LogLevel::EMERGENCY,
-                LogLevel::ALERT     => LogLevel::ALERT,
-                LogLevel::CRITICAL  => LogLevel::CRITICAL,
-                LogLevel::ERROR     => LogLevel::ERROR,
-                LogLevel::WARNING   => LogLevel::WARNING,
-                LogLevel::NOTICE    => LogLevel::NOTICE,
-                LogLevel::INFO      => LogLevel::INFO,
-                default             => LogLevel::DEBUG
+                LogLevel::ALERT => LogLevel::ALERT,
+                LogLevel::CRITICAL => LogLevel::CRITICAL,
+                LogLevel::ERROR => LogLevel::ERROR,
+                LogLevel::WARNING => LogLevel::WARNING,
+                LogLevel::NOTICE => LogLevel::NOTICE,
+                LogLevel::INFO => LogLevel::INFO,
+                default => LogLevel::DEBUG
             };
         }
 

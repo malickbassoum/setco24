@@ -22,6 +22,9 @@ use SrcCore\models\DatabaseModel;
 
 class NotificationEmailRepository implements NotificationEmailRepositoryInterface
 {
+    /**
+     * @throws Exception
+     */
     public function insert(NotificationEmailInterface $notificationEmail): int
     {
         return DatabaseModel::insert([

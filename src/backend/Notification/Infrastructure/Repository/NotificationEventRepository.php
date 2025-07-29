@@ -57,6 +57,9 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
             ->setResult($data['exec_result']);
     }
 
+    /**
+     * @throws Exception
+     */
     public function insertMultiple(array $eventValues): void
     {
         DatabaseModel::insertMultiple([
@@ -66,6 +69,9 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getRecordByInfoAndUser(string $info, int $userIdToNotify, ?int $redirectedUserId = null): array
     {
         $where = !empty($redirectedUserId) ?
@@ -73,10 +79,10 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
         $data = !empty($redirectedUserId) ? [$info, $userIdToNotify, $redirectedUserId] : [$info, $userIdToNotify];
 
         $events = DatabaseModel::select([
-            'select'   => ['*'],
-            'table'    => ['notif_event_stack'],
-            'where'    => $where,
-            'data'     => $data
+            'select' => ['*'],
+            'table'  => ['notif_event_stack'],
+            'where'  => $where,
+            'data'   => $data
         ]);
 
         $userIds = array_unique(array_filter(array_column($events, 'user_id')));
@@ -92,10 +98,10 @@ class NotificationEventRepository implements NotificationEventRepositoryInterfac
     public function getPendingEventsByNotification(NotificationInterface $notification): array
     {
         $events = DatabaseModel::select([
-            'select'   => ['*'],
-            'table'    => ['notif_event_stack'],
-            'where'    => ['notification_sid = ?', 'exec_date is NULL'],
-            'data'     => [$notification->getId()]
+            'select' => ['*'],
+            'table'  => ['notif_event_stack'],
+            'where'  => ['notification_sid = ?', 'exec_date is NULL'],
+            'data'   => [$notification->getId()]
         ]);
 
         $userIds = array_unique(array_filter(array_column($events, 'user_id')));

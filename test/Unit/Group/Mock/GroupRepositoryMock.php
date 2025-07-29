@@ -21,9 +21,9 @@ use MaarchCourrier\Group\Domain\Group;
 class GroupRepositoryMock implements GroupRepositoryInterface
 {
     public array $groupInformations = [
-        'group_id'  => 'TEST',
-        'group_desc'=> 'Groupe de test',
-        'external_id'=> '',
+        'group_id'    => 'TEST',
+        'group_desc'  => 'Groupe de test',
+        'external_id' => '',
     ];
     public bool $groupUpdated = false;
     public bool $doesGroupExist = true;

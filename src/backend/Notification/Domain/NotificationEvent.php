@@ -34,15 +34,15 @@ class NotificationEvent implements NotificationEventInterface
     public function convertToDbItem(): array
     {
         return [
-            'event_stack_sid'   => $this->getId(),
-            'notification_sid'  => $this->getNotification()->getId(),
-            'table_name'        => $this->getTableName(),
-            'record_id'         => $this->getRecordId(),
-            'user_id'           => $this->getUser()->getId(),
-            'event_info'        => $this->getInfo(),
-            'event_date'        => $this->getDate()->format('Y-m-d H:i:s.u'),
-            'exec_date'         => $this->getExecDate()?->format('Y-m-d H:i:s.u'),
-            'result'            => $this->getResult()
+            'event_stack_sid'  => $this->getId(),
+            'notification_sid' => $this->getNotification()->getId(),
+            'table_name'       => $this->getTableName(),
+            'record_id'        => $this->getRecordId(),
+            'user_id'          => $this->getUser()->getId(),
+            'event_info'       => $this->getInfo(),
+            'event_date'       => $this->getDate()->format('Y-m-d H:i:s.u'),
+            'exec_date'        => $this->getExecDate()?->format('Y-m-d H:i:s.u'),
+            'result'           => $this->getResult()
         ];
     }
 

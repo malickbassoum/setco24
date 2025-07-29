@@ -17,9 +17,11 @@ namespace MaarchCourrier\Notification\Domain\Port;
 interface NotificationEmailRepositoryInterface
 {
     public function insert(NotificationEmailInterface $notificationEmail): int;
+
     /**
      * @return NotificationEmailInterface[]
      */
     public function getUnExecutedEmails(): array;
+
     public function setExecutionDate(NotificationEmailInterface $email, ?string $status = null): void;
 }

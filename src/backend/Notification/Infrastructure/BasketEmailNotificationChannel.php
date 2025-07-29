@@ -73,6 +73,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
 
     /**
      * @inheritDoc
+     * @throws Exception
      */
     public function sendNotification(
         NotificationInterface $notification,
@@ -121,7 +122,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
             // Merge template at once with all events
             $htmlBody = MergeController::mergeNotification([
                 'templateId' => $notification->getTemplateId(),
-                'params' => [
+                'params'     => [
                     'recipient'    => $recipient->jsonSerialize(),
                     'events'       => $combinedEvents,
                     'notification' => $notification->convertToDbItem(),
@@ -167,7 +168,7 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
                 $subject = $notification->getDescription();
                 $htmlBody = MergeController::mergeNotification([
                     'templateId' => $notification->getTemplateId(),
-                    'params' => [
+                    'params'     => [
                         'recipient'    => $recipient->jsonSerialize(),
                         'events'       => $convertedEventsOfBasket,
                         'notification' => $notification->convertToDbItem(),
@@ -221,19 +222,20 @@ class BasketEmailNotificationChannel implements NotificationChannelInterface
                 continue;
             }
             $res = ResModel::getById([
-                'resId' => $event->getRecordId(),
-                'select' => ['path','filename','docserver_id']
+                'resId'  => $event->getRecordId(),
+                'select' => ['path', 'filename', 'docserver_id']
             ]);
             if (empty($res)) {
                 continue;
             }
             if ($type == 'main_document' && !empty($res['docserver_id'])) {
                 $doc = DocserverModel::getByDocserverId([
-                    'docserverId' => $res['docserver_id'], 'select' => ['path_template']
+                    'docserverId' => $res['docserver_id'],
+                    'select'      => ['path_template']
                 ]);
                 $base = $doc['path_template'] ?? '';
                 $filePath = $base . str_replace('#', DIRECTORY_SEPARATOR, $res['path']) . $res['filename'];
-                $filePath = str_replace(['//','\\'], ['/', '/'], $filePath);
+                $filePath = str_replace(['//', '\\'], ['/', '/'], $filePath);
                 if (is_file($filePath)) {
                     $attachments[] = $filePath;
                 }

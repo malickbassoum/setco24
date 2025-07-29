@@ -250,6 +250,9 @@ class UserRepository implements UserRepositoryInterface
         $this->updateUser($user, ['external_id' => json_encode($currentExternalId)]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getUsersFromEntityStringIds(array $entityIds): array
     {
         $usersEntities = DatabaseModel::select([
@@ -307,6 +310,9 @@ class UserRepository implements UserRepositoryInterface
         return empty($data) ? [] : array_map(fn(array $item) => User::createFromArray($item), $data);
     }
 
+    /**
+     * @throws Exception
+     */
     public function getRedirectedUser(
         UserInterface $owner,
         BasketInterface $basket,

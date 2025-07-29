@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Controller;
 
+use Exception;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\ExternalExport\Application\MaarchMobile\LinkToken;
 use MaarchCourrier\ExternalExport\Application\MaarchMobile\UnlinkPreferenceNotification;
 use MaarchCourrier\ExternalExport\Application\MaarchMobile\UnlinkTokens;
@@ -28,6 +30,10 @@ use SrcCore\models\CoreConfigModel;
 
 class MaarchMobileController
 {
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws Exception
+     */
     public function linkToken(Request $request, Response $response, array $args): Response
     {
         if (empty($args['id'] ?? null)) {
@@ -59,6 +65,10 @@ class MaarchMobileController
         return $response->withStatus(204);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws Exception
+     */
     public function unLinkToken(Request $request, Response $response, array $args): Response
     {
         if (empty($args['id'] ?? null)) {
@@ -84,6 +94,10 @@ class MaarchMobileController
         return $response->withStatus(204);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws Exception
+     */
     public function unlinkPreferenceNotification(Request $request, Response $response, array $args): Response
     {
         $logConfig = LogsController::getLogConfig();

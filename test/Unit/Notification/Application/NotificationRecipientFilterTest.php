@@ -72,8 +72,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testGroupTypeFiltersOutWhenGroupNotAllowed(): void
     {
         $notification = $this->notification(type: 'group', properties: ['RESPONSABLE']);
-        $group        = $this->group(groupId: 'AGENT');
-        $basket       = $this->basket(basketId: 'AnyBasket');
+        $group = $this->group(groupId: 'AGENT');
+        $basket = $this->basket(basketId: 'AnyBasket');
 
         $users = [$this->user(1), $this->user(2)];
 
@@ -85,8 +85,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testGroupTypeKeepsUsersWhenGroupAllowed(): void
     {
         $notification = $this->notification(type: 'group', properties: ['RESPONSABLE']);
-        $group        = $this->group(groupId: 'RESPONSABLE');
-        $basket       = $this->basket(basketId: 'AnyBasket');
+        $group = $this->group(groupId: 'RESPONSABLE');
+        $basket = $this->basket(basketId: 'AnyBasket');
 
         $users = [$this->user(1), $this->user(2)];
 
@@ -99,8 +99,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testEntityTypeIntersectsUsersWithEntities(): void
     {
         $notification = $this->notification(type: 'entity', properties: ['PJS', 'VILLE']);
-        $group        = $this->group(groupId: 'AGENT');
-        $basket       = $this->basket(basketId: 'AnyBasket');
+        $group = $this->group(groupId: 'AGENT');
+        $basket = $this->basket(basketId: 'AnyBasket');
 
         $u1 = $this->user(1); // in entities
         $u2 = $this->user(2); // NOT in entities
@@ -116,8 +116,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testDestUserTypeFiltersOnlyDestListUsers(): void
     {
         $notification = $this->notification(type: 'dest_user', properties: []);
-        $group        = $this->group(groupId: 'AGENT');
-        $basket       = $this->basket(basketId: 'AnyBasket');
+        $group = $this->group(groupId: 'AGENT');
+        $basket = $this->basket(basketId: 'AnyBasket');
 
         $u1 = $this->user(10); // in Listinstance
         $u2 = $this->user(12); // NOT in Listinstance
@@ -146,8 +146,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testCopyListTypeSkipsIfNotCopyBasket(): void
     {
         $notification = $this->notification(type: 'copy_list', properties: []);
-        $group        = $this->group(groupId: 'G1');
-        $basket       = $this->basket(basketId: 'SomeOtherBasket');
+        $group = $this->group(groupId: 'G1');
+        $basket = $this->basket(basketId: 'SomeOtherBasket');
 
         $u1 = $this->user(1);
         $result = $this->notificationRecipientFilter->filterRecipients($notification, $group, $basket, [$u1]);
@@ -169,8 +169,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testCopyListTypeIncludesUsersDirectlyOrViaEntities(string $basketId): void
     {
         $notification = $this->notification(type: 'copy_list', properties: []);
-        $group        = $this->group(groupId: 'G1');
-        $basket       = $this->basket(basketId: $basketId);
+        $group = $this->group(groupId: 'G1');
+        $basket = $this->basket(basketId: $basketId);
 
         $u1 = $this->user(10); // direct user match
         $u2 = $this->user(20); // via entity match
@@ -204,8 +204,8 @@ class NotificationRecipientFilterTest extends TestCase
 
         $this->entityRepositoryMock->entitiesFromUserArray = [
             20 => [
-                'id' => 6,
-                'entity_id' => 'PJS',
+                'id'           => 6,
+                'entity_id'    => 'PJS',
                 'entity_label' => 'test',
                 'short_label'  => 'test entity',
                 'entity_type'  => 'test',
@@ -221,8 +221,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testUserTypeFiltersByExplicitUserIds(): void
     {
         $notification = $this->notification(type: 'user', properties: [2, 4]);
-        $group        = $this->group(groupId: 'G1');
-        $basket       = $this->basket(basketId: 'B1');
+        $group = $this->group(groupId: 'G1');
+        $basket = $this->basket(basketId: 'B1');
 
         $u1 = $this->user(1);
         $u2 = $this->user(2);
@@ -237,8 +237,8 @@ class NotificationRecipientFilterTest extends TestCase
     public function testOtherTypeFiltersExpectTheSameInputAsOutput(): void
     {
         $notification = $this->notification(type: 'other', properties: [99, 100]);
-        $group        = $this->group(groupId: 'G1');
-        $basket       = $this->basket(basketId: 'B1');
+        $group = $this->group(groupId: 'G1');
+        $basket = $this->basket(basketId: 'B1');
 
         $u1 = $this->user(1);
         $u2 = $this->user(2);
