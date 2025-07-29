@@ -3,11 +3,16 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { FunctionsService } from '@service/functions.service';
-import { tap, catchError } from 'rxjs/operators';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { catchError, tap } from 'rxjs/operators';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { of } from 'rxjs';
 import { ContactService } from '@service/contact.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 
 @Component({
     templateUrl: 'create-external-user.component.html',
@@ -21,7 +26,7 @@ export class CreateExternalUserComponent implements OnInit {
 
     currentSource: any[] = [];
 
-    availableRoles: any[] = [
+    availableRoles: { id: string, label: string }[] = [
         {
             id: 'visa',
             label: this.translate.instant('lang.visaUser')
@@ -32,7 +37,7 @@ export class CreateExternalUserComponent implements OnInit {
         }
     ];
 
-    securityModes: any[] = [
+    securityModes: { id: string, label: string }[] = [
         {
             id: 'sms',
             label: this.translate.instant('lang.sms')
@@ -72,8 +77,8 @@ export class CreateExternalUserComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
         private contactService: ContactService,
         private dialogRef: MatDialogRef<CreateExternalUserComponent>
-
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         await this.getConfig();
@@ -84,11 +89,11 @@ export class CreateExternalUserComponent implements OnInit {
         }
     }
 
-    async getConfig() {
+    async getConfig(): Promise<void> {
         const data: any = await this.externalSignatoryBookManagerService.getOtpConfig();
         if (!this.functions.empty(data)) {
             this.sources = data;
-            this.sourceTypes = [... new Set(this.sources.map((item: any) => item.type))];
+            this.sourceTypes = [...new Set(this.sources.map((item: any) => item.type))];
             this.setCurrentSource(this.data.otpInfo !== null ? this.data.otpInfo.sourceId : this.sources[0].id);
             if (this.data.otpInfo === null) {
                 this.userOTP.sourceId = this.sources[0].id;
@@ -107,60 +112,45 @@ export class CreateExternalUserComponent implements OnInit {
         return this.sources.filter((item: any) => item.type === type);
     }
 
-    addOtpUser() {
+    addOtpUser(): void {
         if (this.userOTP.type === 'fast') {
             this.userOTP.availableRoles = this.userOTP.availableRoles.filter((item: any) => item !== 'visa');
         }
         this.dialogRef.close({ otp: this.userOTP });
     }
 
-    isValidForm() {
+    isValidForm(): boolean {
         return Object.values(this.userOTP).every(item => (item !== '')) && this.validFormat();
     }
 
-    validFormat() {
+    validFormat(): boolean {
         const phoneRegex = /^((\+)33)[1-9](\d{2}){4}$/;
-        const emailReegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
-        return (!this.functions.empty(this.userOTP.phone) && this.userOTP.phone.trim().match(phoneRegex) !== null) && (!this.functions.empty(this.userOTP.email) && this.userOTP.email.trim().match(emailReegex) !== null);
+        const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+        return (!this.functions.empty(this.userOTP.phone) && this.userOTP.phone.trim().match(phoneRegex) !== null) && (!this.functions.empty(this.userOTP.email) && this.userOTP.email.trim().match(emailRegex) !== null);
     }
 
-    setCurrentSource(id: any) {
+    setCurrentSource(id: any): void {
         const selectedSource: any = this.sources.filter((item: any) => item.id === id)[0];
         this.userOTP.type = selectedSource.type;
-        this.currentSource = [... new Set(selectedSource.securityModes)];
+        this.currentSource = [...new Set(selectedSource.securityModes)];
         this.userOTP.security = this.currentSource[0];
     }
 
-    getContact(item: any) {
-        if (item.type === 'user') {
-            this.http.get('../rest/users/' + item.id).pipe(
-                tap((data: any) => {
-                    const phone: string = data.phone;
-                    this.userOTP.firstname = data.firstname;
-                    this.userOTP.lastname = data.lastname;
-                    this.userOTP.email = data.mail;
-                    this.userOTP.phone = phone !== undefined ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else if (item.type === 'contact') {
-            this.http.get('../rest/contacts/' + item.id).pipe(
-                tap((data: any) => {
-                    const phone: string = data.phone;
-                    this.userOTP.firstname = data.firstname;
-                    this.userOTP.lastname = data.lastname;
-                    this.userOTP.email = data.email;
-                    this.userOTP.phone = !this.functions.empty(phone) ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        }
+    getContact(item: any): void {
+        const url: string = item.type === 'contact' ? '../rest/contacts/' + item.id : '../rest/users/' + item.id;
+        this.http.get(`${url}?otpTarget=true`).pipe(
+            tap((data: any) => {
+                const phone: string = data.phone;
+                this.userOTP.firstname = data.firstname;
+                this.userOTP.lastname = data.lastname;
+                this.userOTP.email = data.email;
+                this.userOTP.phone = !this.functions.empty(phone) ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     formatPhone() {
@@ -189,48 +179,29 @@ export class CreateExternalUserComponent implements OnInit {
         ).subscribe();
     }
 
-    setCorrespondentsShorcuts(item: any, itemCategory: string) {
+    setCorrespondentsShorcuts(item: any, itemCategory: string): void {
         let objCorr = {};
-        if (item.type === 'user') {
-            this.http.get('../rest/users/' + item.id).pipe(
-                tap((data: any) => {
-                    objCorr = {
-                        title : this.translate.instant('lang.' + itemCategory),
-                        label: this.contactService.formatContact(data),
-                        firstname: data.firstname,
-                        lastname: data.lastname,
-                        email: data.mail,
-                        phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
-                    };
-                    this.correspondentShorcuts.push(objCorr);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else if (item.type === 'contact') {
-            this.http.get('../rest/contacts/' + item.id).pipe(
-                tap((data: any) => {
-                    objCorr = {
-                        title : this.translate.instant('lang.' + itemCategory),
-                        label: this.contactService.formatContact(data),
-                        firstname: data.firstname,
-                        lastname: data.lastname,
-                        email: data.email,
-                        phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
-                    };
-                    this.correspondentShorcuts.push(objCorr);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        }
+        const url: string = item.type === 'user' ? '../rest/users/' + item.id : '../rest/contacts/' + item.id;
+        this.http.get(`${url}?otpTarget=true`).pipe(
+            tap((data: any) => {
+                objCorr = {
+                    title: this.translate.instant('lang.' + itemCategory),
+                    label: this.contactService.formatContact(data),
+                    firstname: data.firstname,
+                    lastname: data.lastname,
+                    email: data.mail,
+                    phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
+                };
+                this.correspondentShorcuts.push(objCorr);
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
-    setOtpInfoFromShortcut(item: any) {
+    setOtpInfoFromShortcut(item: any): void {
         this.userOTP.firstname = item.firstname;
         this.userOTP.lastname = item.lastname;
         this.userOTP.email = item.email;
@@ -238,7 +209,7 @@ export class CreateExternalUserComponent implements OnInit {
         this.formatPhone();
     }
 
-    getRegexPhone() {
+    getRegexPhone(): RegExp {
         // map country calling code with national number length
         const phonesMap = {
             '32': [8, 10],      // Belgium
@@ -247,7 +218,7 @@ export class CreateExternalUserComponent implements OnInit {
             '352': [4, 11],     // Luxembourg
             '351': [9, 11],     // Portugal
             '33': 9,            // France
-            '1' : 10,           // USA
+            '1': 10,           // USA
             '39': 11,           // Italy
             '34': 9             // Spain
         };
