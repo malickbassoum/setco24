@@ -2743,7 +2743,7 @@ class ContactController
                 $contact[$key] = [
                     'confidential' => $isConfidentialContact
                 ];
-                if (!$isConfidentialContact ||$canViewConfidentialContactInformation) {
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                     $contact[$key]['value'] = $value;
                 }
             }
