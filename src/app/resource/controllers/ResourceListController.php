@@ -38,7 +38,6 @@ use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
 use MessageExchange\models\MessageExchangeModel;
-use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Priority\models\PriorityModel;
 use RegisteredMail\models\IssuingSiteModel;
 use RegisteredMail\models\RegisteredMailModel;
