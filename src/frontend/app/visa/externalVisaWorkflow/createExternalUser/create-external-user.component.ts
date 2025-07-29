@@ -189,7 +189,7 @@ export class CreateExternalUserComponent implements OnInit {
                     label: this.contactService.formatContact(data),
                     firstname: data.firstname,
                     lastname: data.lastname,
-                    email: data.mail,
+                    email: data[item.type === 'user' ? 'mail' : 'email'],
                     phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
                 };
                 this.correspondentShorcuts.push(objCorr);
