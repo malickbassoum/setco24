@@ -3022,6 +3022,6 @@
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
   "confidentialData": "Donnée personnelle",
-  "notificationNotFound": "La notification n'est pas trouvé",
-  "notificationIsDisabled": "La notification est désactivé"
+  "notificationNotFound": "Notification introuvable",
+  "notificationIsDisabled": "Notification désactivée"
 }
