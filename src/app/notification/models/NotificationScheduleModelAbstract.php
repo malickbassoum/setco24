@@ -225,10 +225,12 @@ abstract class NotificationScheduleModelAbstract
         } else {
             fwrite($file_open, 'php \'process_event_stack.php\' -c ' . $ConfigNotif . ' -n ' . $notification_id);
         }
-        fwrite($file_open, "\n");
-        fwrite($file_open, 'cd $path');
-        fwrite($file_open, "\n");
-        fwrite($file_open, 'php \'process_email_stack.php\' -c ' . $ConfigNotif);
+        if ($notification_id !== 'MCM') {
+            fwrite($file_open, "\n");
+            fwrite($file_open, 'cd $path');
+            fwrite($file_open, "\n");
+            fwrite($file_open, 'php \'process_email_stack.php\' -c ' . $ConfigNotif);
+        }
         fwrite($file_open, "\n");
         fclose($file_open);
         shell_exec('chmod +x ' . escapeshellarg($pathToFollow . 'bin/notification/scripts/' . $filename));
