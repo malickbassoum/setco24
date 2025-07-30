@@ -419,11 +419,13 @@ class ContactController
         }
 
 
-        if ($rawContact['hidden_fields'] != '{}') {
-            $contact['isConfidential'] = true;
-        } else {
-            $contact['isConfidential'] = false;
-        }
+        $hiddenFields = (!empty($rawContact['hidden_fields']))
+            ? json_decode($rawContact['hidden_fields'], true)
+            : [];
+
+        $isCurrentContactConfidential = !empty($hiddenFields);
+
+        $contact['isConfidential'] = $isCurrentContactConfidential;
 
         return $response->withJson($contact);
     }
@@ -494,7 +496,11 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
-        $isCurrentContactConfidential = $contact['hidden_fields'] != '{}';
+        $hiddenFields = (!empty($contact['hidden_fields']))
+            ? json_decode($contact['hidden_fields'], true)
+            : [];
+
+        $isCurrentContactConfidential = !empty($hiddenFields);
 
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
             $hiddenFields = json_encode([
