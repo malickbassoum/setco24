@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Tests\Unit\Notification\Mock;
 
 use DateTimeImmutable;
+use Exception;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationEventRepositoryInterface;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 use MaarchCourrier\Notification\Domain\NotificationEvent;
@@ -27,6 +28,9 @@ class NotificationEventRepositoryMock implements NotificationEventRepositoryInte
     public bool $didEventExecResultUpdated = false;
     public array $pendingEventsInDatabaseArray = [];
 
+    /**
+     * @throws Exception
+     */
     private function createEventFromArray(
         NotificationInterface $notification,
         array $data
@@ -61,6 +65,7 @@ class NotificationEventRepositoryMock implements NotificationEventRepositoryInte
 
     /**
      * @inheritDoc
+     * @throws Exception
      */
     public function getPendingEventsByNotification(NotificationInterface $notification): array
     {
