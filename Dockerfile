@@ -2,7 +2,7 @@
 ARG BASE_REGISTRY=docker.io/
 ARG ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:latest
 
-FROM ${BASE_REGISTRY}php:8.1-apache-bullseye AS base
+FROM ${BASE_REGISTRY}php:8.2-apache-bullseye AS base
 
 # Copy dependencies lists
 COPY ./container/dependences.apt ./container/dependences.php /mnt/
