@@ -270,4 +270,23 @@ export class ContactService {
 
         return arrayToReturn;
     }
+
+    formatEmail(element: {
+        type: string;
+        email: string | { value: string, confidential: boolean };
+        labelToDisplay: string;
+    }): string {
+        if (['email', 'user'].includes(element.type)) {
+            return typeof element.email === 'string' ? element.email : element.labelToDisplay;
+        } else if (element.type === 'contact' && typeof element.email === 'object') {
+            if (element.email.confidential) {
+                return this.functions.empty(element.email.value)
+                    ? element.labelToDisplay
+                    : element.email.value;
+            } else {
+                return element.email.value;
+            }
+        }
+        return '';
+    }
 }

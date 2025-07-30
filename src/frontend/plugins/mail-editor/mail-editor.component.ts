@@ -228,27 +228,49 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     getAcknowledgementReceiptData(emailId: number): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/acknowledgementReceipts/${emailId}`).pipe(
+                map((data: { acknowledgementReceipt }) => data.acknowledgementReceipt),
                 tap((data: any) => {
-                    this.copies = data.acknowledgementReceipt.cc.map((item: any) => ({
-                        label: item.label,
-                        email: item.email,
-                        badFormat: this.isBadEmailFormat(item.email)
-                    }));
+                    const targets: { id: string; name: string }[] = [
+                        { id: 'cc', name: 'copies' },
+                        { id: 'cci', name: 'invisibleCopies' },
+                    ];
+
+                    targets.forEach(({ id, name }) => {
+                        this[name] = data[id].map(item => {
+                            const emailFormatted = this.contactService.formatEmail(item);
+                            const rawEmail =
+                                typeof item.email === 'object' ? item.email.value ?? '' : item.email;
+
+                            return {
+                                id: item.id,
+                                type: item.type,
+                                email: emailFormatted,
+                                label: emailFormatted,
+                                badFormat:
+                                    item.email?.confidential && this.functions.empty(rawEmail)
+                                        ? false
+                                        : this.isBadEmailFormat(rawEmail),
+                                confidential: typeof item.email === 'object' ? item.email.confidential : false,
+                            };
+                        });
+                    });
+
+
                     this.showCopies = this.copies.length > 0;
 
-                    this.invisibleCopies = data.acknowledgementReceipt.cci.map((item: any) => ({
-                        label: item.label,
-                        email: item.email,
-                        badFormat: this.isBadEmailFormat(item.email)
-                    }));
                     this.showInvisibleCopies = this.invisibleCopies.length > 0;
                     this.currentSender = {
-                        label: data.acknowledgementReceipt.userLabel,
-                        email: data.acknowledgementReceipt.userLabel
+                        label: data.userLabel,
+                        email: data.userLabel
                     };
+
                     this.recipients = [{
-                        label: !this.functions.empty(data.acknowledgementReceipt.contact) ? this.contactService.formatContact(data.acknowledgementReceipt.contact) : this.translate.instant('lang.contactDeleted'),
-                        email: !this.functions.empty(data.acknowledgementReceipt.contact.email) ? data.acknowledgementReceipt.contact.email : this.translate.instant('lang.withoutEmail')
+                        label: !this.functions.empty(data.contact) ? this.contactService.formatContact(data.contact) : this.translate.instant('lang.contactDeleted'),
+                        email: !this.functions.empty(data.contact.email) ? this.contactService.formatEmail({
+                            ...data.contact,
+                            type: 'contact'
+                        }) : this.translate.instant('lang.withoutEmail'),
+                        confidentiel: typeof data.contact.email === 'object' ? data.contact.email.confidential : false,
                     }];
 
                     this.emailStatus = 'SENT';
@@ -283,21 +305,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 tap(async (data: any) => {
                     this.emailCreatorId = data.userId;
 
-                    const formatEmail = (element): string => {
-                        if (['email', 'user'].includes(element.type)) {
-                            return typeof element.email === 'string' ? element.email : '';
-                        } else if (element.type === 'contact' && typeof element.email === 'object') {
-                            if (element.email.confidential) {
-                                return this.functions.empty(element.email.value)
-                                    ? element.labelToDisplay
-                                    : element.email.value;
-                            } else {
-                                return element.email.value;
-                            }
-                        }
-                        return '';
-                    };
-
                     const targets: { id: string; name: string }[] = [
                         { id: 'recipients', name: 'recipients' },
                         { id: 'cc', name: 'copies' },
@@ -306,7 +313,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
 
                     targets.forEach(({ id, name }) => {
                         this[name] = data[id].map(item => {
-                            const emailFormatted = formatEmail(item);
+                            const emailFormatted = this.contactService.formatEmail(item);
                             const rawEmail =
                                 typeof item.email === 'object' ? item.email.value ?? '' : item.email;
 
@@ -1204,17 +1211,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         return '';
     }
 
-    iscConfidentialEmail(): boolean {
-        return this.recipients.filter((contact: {
-            type: string
-        }) => contact.type === 'contact').some(recipient => recipient?.confidential) ||
-            this.copies.filter((contact: {
-                type: string
-            }) => contact.type === 'contact').some(copy => copy?.confidential) ||
-            this.invisibleCopies.filter((contact: {
-                type: string
-            }) => contact.type === 'contact').some(invCopy => invCopy?.confidential);
-    }
 
     mapEmailsByCorrespondentTarget(array: CorrespondentItem[]): CorrespondentItem[] {
         return array.reduce<CorrespondentItem[]>((acc: CorrespondentItem[], item: CorrespondentItem): CorrespondentItem[] => {
@@ -1229,6 +1225,24 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             }
             return acc;
         }, []);
+    }
+
+    iscConfidentialEmail(): boolean {
+        const targets: string[] = ['recipients', 'copies', 'invisibleCopies'];
+        return targets.some((target: string) =>
+            (this[target] || []).some((contact: {
+                type: string;
+                confidential?: boolean,
+                email: string,
+                label?: string
+            }) =>
+                contact.type === 'contact' &&
+                    contact.confidential &&
+                    (
+                        this.functions.empty(contact.email) || (!this.functions.empty(contact.label) && contact.label === contact.email)
+                    )
+            )
+        );
     }
 }
 
