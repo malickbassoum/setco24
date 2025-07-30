@@ -43,7 +43,7 @@ class User implements UserInterface
             ->setFirstname($array['firstname'] ?? '')
             ->setLastname($array['lastname'] ?? '')
             ->setMail($array['mail'] ?? '')
-            ->setLogin($array['login'] ?? '')
+            ->setLogin($array['user_id'] ?? '')
             ->setPhone($array['phone'] ?? '')
             ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true))
             ->setMode(UserMode::tryFrom($array['mode'] ?? null) ?? UserMode::STANDARD);
