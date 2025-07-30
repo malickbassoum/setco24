@@ -359,7 +359,7 @@ class AutoCompleteController
 
             $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
                 'privilegeId' => 'view_confidential_contact_information',
-                'userId' => $GLOBALS['id']
+                'userId'      => $GLOBALS['id']
             ]);
 
             $contacts = ContactModel::get([
@@ -737,16 +737,16 @@ class AutoCompleteController
         }
 
         $users = DatabaseModel::select([
-            'select' => [
+            'select'   => [
                 'DISTINCT users.id',
                 'users.firstname',
                 'users.lastname',
                 'users.external_id',
                 'users.status'
             ],
-            'table' => ['users, usergroup_content'],
-            'where' => $requestData['where'],
-            'data' => $requestData['data'],
+            'table'    => ['users, usergroup_content'],
+            'where'    => $requestData['where'],
+            'data'     => $requestData['data'],
             'order_by' => ['users.lastname']
         ]);
 
@@ -962,7 +962,7 @@ class AutoCompleteController
         //Delete informations for confidential contact
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
         $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
@@ -1031,10 +1031,10 @@ class AutoCompleteController
         //Delete informations for confidential contact
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
         foreach ($contacts as $key => $contact) {
-            $hiddenFields = json_decode($contacts[$key]['hidden_fields'], true);
+            $hiddenFields = json_decode($contact['hidden_fields'], true);
             $isConfidentialContact = !empty($hiddenFields);
 
             if (!$canViewConfidentialContactInformation && $isConfidentialContact) {

@@ -119,7 +119,7 @@ class EmailController
             $currentRecipient = $recipient;
             if (is_string($recipient)) {
                 $currentRecipient = [
-                    'type' => 'email',
+                    'type'  => 'email',
                     'email' => $recipient
                 ];
             } else {
@@ -140,7 +140,7 @@ class EmailController
                 $currentCc = $cc;
                 if (is_string($cc)) {
                     $currentCc = [
-                        'type' => 'email',
+                        'type'  => 'email',
                         'email' => $cc
                     ];
                 } else {
