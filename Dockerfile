@@ -1,4 +1,3 @@
-# TODO switch to 8.2/8.3
 ARG BASE_REGISTRY=docker.io/
 ARG ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:latest
 
