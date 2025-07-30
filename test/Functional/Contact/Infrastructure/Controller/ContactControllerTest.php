@@ -30,6 +30,7 @@ class ContactControllerTest extends CourrierTestCase
     private bool $hasCreateContactsPrivilege;
     private bool $hasUpdateContactsPrivilege;
     private bool $hasUpdateConfidentialityPrivilege;
+    private bool $hasViewConfidentialityPrivilege;
 
     private array $bodyContact = [];
 
@@ -69,6 +70,9 @@ class ContactControllerTest extends CourrierTestCase
         $this->hasUpdateContactsPrivilege = $this->getCurrentPrivilegeValue('update_contacts');
         $this->hasUpdateConfidentialityPrivilege = $this->getCurrentPrivilegeValue(
             'update_confidential_contact_information'
+        );
+        $this->hasViewConfidentialityPrivilege = $this->getCurrentPrivilegeValue(
+            'view_confidential_contact_information'
         );
         $this->hasAdminContactsPrivilege = $this->getCurrentPrivilegeValue(
             'admin_contacts'
@@ -114,6 +118,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->removeUsergroupPrivilege('create_contacts');
         $this->removeUsergroupPrivilege('update_contacts');
         $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        $this->removeUsergroupPrivilege('view_confidential_contact_information');
         $this->removeUsergroupPrivilege('admin_contacts');
 
         if ($this->hasCreateContactsPrivilege) {
@@ -124,6 +129,9 @@ class ContactControllerTest extends CourrierTestCase
         }
         if ($this->hasUpdateConfidentialityPrivilege) {
             $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+        if ($this->hasUpdateConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
         }
         if ($this->hasAdminContactsPrivilege) {
             $this->addUsergroupPrivilege('admin_contacts');
@@ -272,6 +280,9 @@ class ContactControllerTest extends CourrierTestCase
         if (!$this->hasUpdateConfidentialityPrivilege) {
             $this->addUsergroupPrivilege('update_confidential_contact_information');
         }
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
 
         $this->bodyContact['isConfidential'] = true;
 
@@ -291,14 +302,47 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
         $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
         $this->assertSame($this->bodyContact['company'], $newContact['company']);
-        $this->assertSame($this->bodyContact['email'], $newContact['email']);
-        $this->assertSame($this->bodyContact['phone'], $newContact['phone']);
-        $this->assertSame($this->bodyContact['addressAdditional1'], $newContact['addressAdditional1']);
-        $this->assertSame($this->bodyContact['addressNumber'], $newContact['addressNumber']);
-        $this->assertSame($this->bodyContact['addressStreet'], $newContact['addressStreet']);
-        $this->assertSame($this->bodyContact['addressPostcode'], $newContact['addressPostcode']);
-        $this->assertSame($this->bodyContact['addressTown'], $newContact['addressTown']);
-        $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']);
+
+        $this->assertIsArray($newContact['email']);
+        $this->assertArrayHasKey('confidential', $newContact['email']);
+        $this->assertArrayHasKey('value', $newContact['email']);
+        $this->assertSame($this->bodyContact['email'], $newContact['email']['value']);;
+
+        $this->assertIsArray($newContact['phone']);
+        $this->assertArrayHasKey('confidential', $newContact['phone']);
+        $this->assertArrayHasKey('value', $newContact['phone']);
+        $this->assertSame($this->bodyContact['phone'], $newContact['phone']['value']);
+
+        $this->assertIsArray($newContact['addressAdditional1']);
+        $this->assertArrayHasKey('confidential', $newContact['addressAdditional1']);
+        $this->assertArrayHasKey('value', $newContact['addressAdditional1']);
+        $this->assertSame($this->bodyContact['addressAdditional1'], $newContact['addressAdditional1']['value']);
+
+        $this->assertIsArray($newContact['addressNumber']);
+        $this->assertArrayHasKey('confidential', $newContact['addressNumber']);
+        $this->assertArrayHasKey('value', $newContact['addressNumber']);
+        $this->assertSame($this->bodyContact['addressNumber'], $newContact['addressNumber']['value']);
+
+        $this->assertIsArray($newContact['addressStreet']);
+        $this->assertArrayHasKey('confidential', $newContact['addressStreet']);
+        $this->assertArrayHasKey('value', $newContact['addressStreet']);
+        $this->assertSame($this->bodyContact['addressStreet'], $newContact['addressStreet']['value']);
+
+        $this->assertIsArray($newContact['addressPostcode']);
+        $this->assertArrayHasKey('confidential', $newContact['addressPostcode']);
+        $this->assertArrayHasKey('value', $newContact['addressPostcode']);
+        $this->assertSame($this->bodyContact['addressPostcode'], $newContact['addressPostcode']['value']);
+
+        $this->assertIsArray($newContact['addressTown']);
+        $this->assertArrayHasKey('confidential', $newContact['addressTown']);
+        $this->assertArrayHasKey('value', $newContact['addressTown']);
+        $this->assertSame($this->bodyContact['addressTown'], $newContact['addressTown']['value']);
+
+        $this->assertIsArray($newContact['addressCountry']);
+        $this->assertArrayHasKey('confidential', $newContact['addressCountry']);
+        $this->assertArrayHasKey('value', $newContact['addressCountry']);
+        $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']['value']);
+
     }
 
     /**
