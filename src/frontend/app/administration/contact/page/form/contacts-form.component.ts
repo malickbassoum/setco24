@@ -28,7 +28,7 @@ import { InputCorrespondentGroupComponent } from '../../group/inputCorrespondent
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ContactSearchModalComponentComponent } from './contactSearchModal/contact-search-modal.component';
 import { HeaderService } from "@service/header.service";
-import { ContactFormInterface } from "@models/contact-form.model";
+import { ContactFormInterface } from "@models/contact.model";
 
 @Component({
     selector: 'app-contact-form',

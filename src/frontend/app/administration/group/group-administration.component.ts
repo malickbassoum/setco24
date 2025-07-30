@@ -551,6 +551,7 @@ export class GroupAdministrationComponent implements OnInit {
                     updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
                 }
             } else {
+                console.log('2')
                 if (!hasViewConfidentialContacts) {
                     this.addService({ id: 'view_confidential_contact_information' }, true);
                 }

@@ -130,7 +130,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         private notify: NotificationService,
         public dialog: MatDialog,
         public headerService: HeaderService,
-        private contactService: ContactService,
+        public contactService: ContactService,
     ) {
     }
 
@@ -245,7 +245,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                                 id: item.id,
                                 type: item.type,
                                 email: emailFormatted,
-                                label: emailFormatted,
+                                label: item.type !== 'email' ? item.labelToDisplay : item.email,
                                 badFormat:
                                     item.email?.confidential && this.functions.empty(rawEmail)
                                         ? false
@@ -265,12 +265,16 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                     };
 
                     this.recipients = [{
+                        id: data.contact.id,
                         label: !this.functions.empty(data.contact) ? this.contactService.formatContact(data.contact) : this.translate.instant('lang.contactDeleted'),
-                        email: !this.functions.empty(data.contact.email) ? this.contactService.formatEmail({
-                            ...data.contact,
-                            type: 'contact'
-                        }) : this.translate.instant('lang.withoutEmail'),
-                        confidentiel: typeof data.contact.email === 'object' ? data.contact.email.confidential : false,
+                        email: this.functions.empty(data.contact.email) ? this.translate.instant('lang.withoutEmail') : (
+                            this.contactService.isConfidentialFieldWithoutValue({
+                                ...data.contact,
+                                type: 'contact'
+                            }, 'email') ? null : this.contactService.formatEmail({ ...data.contact, type: 'contact' })
+                        ),
+                        confidential: typeof data.contact.email === 'object' ? data.contact.email.confidential : false,
+                        type: 'contact'
                     }];
 
                     this.emailStatus = 'SENT';
@@ -321,7 +325,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                                 id: item.id,
                                 type: item.type,
                                 email: emailFormatted,
-                                label: emailFormatted,
+                                label: item.type !== 'email' ? item.labelToDisplay : item.email,
                                 badFormat:
                                     item.email?.confidential && this.functions.empty(rawEmail)
                                         ? false
@@ -1217,10 +1221,13 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             if (item.type === 'email') {
                 acc.push({ type: item.type, email: item.email });
             } else if (['user', 'contact'].includes(item.type)) {
-                const result: CorrespondentItem = { id: item.id, type: item.type };
+                const result: CorrespondentItem = { id: item.id, type: item.type, confidential: item.confidential };
                 if (!this.functions.empty(item.email)) {
                     result.email = item.email;
+                } else {
+                    delete result.email;
                 }
+                delete result.confidential;
                 acc.push(result);
             }
             return acc;
@@ -1237,10 +1244,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 label?: string
             }) =>
                 contact.type === 'contact' &&
-                    contact.confidential &&
-                    (
-                        this.functions.empty(contact.email) || (!this.functions.empty(contact.label) && contact.label === contact.email)
-                    )
+                    contact.confidential && this.functions.empty(contact.email)
             )
         );
     }
@@ -1248,6 +1252,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
 
 type CorrespondentItem = {
     id?: number;
-    type?: string;
+    type: string;
     email?: string;
+    confidential?: boolean;
 };
