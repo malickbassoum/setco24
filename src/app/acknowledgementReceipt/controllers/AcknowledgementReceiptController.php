@@ -90,9 +90,12 @@ class AcknowledgementReceiptController
 
             $contactEmail = $contact['email'];
             $contact['email'] = [
-                'confidential' => $isConfidentialContact
+                'confidential'   => $isConfidentialContact,
+                'labelToDisplay' => (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company']
             ];
-            if ($isConfidentialContact && !$canViewConfidentialContactInformation) {
+            if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                 $contact['email']['value'] = $contactEmail;
             }
             unset($contact['hidden_fields']);
@@ -175,9 +178,12 @@ class AcknowledgementReceiptController
 
         $contactEmail = $contact['email'];
         $contact['email'] = [
-            'confidential' => $isConfidentialContact
+            'confidential'   => $isConfidentialContact,
+            'labelToDisplay' => (!empty($contact['lastname']))
+                ? $contact['firstname'] . ' ' . $contact['lastname']
+                : $contact['company']
         ];
-        if ($isConfidentialContact && !$canViewConfidentialContactInformation) {
+        if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
             $contact['email']['value'] = $contactEmail;
         }
         unset($contact['hidden_fields']);
