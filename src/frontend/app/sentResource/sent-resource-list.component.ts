@@ -86,13 +86,13 @@ export class SentResourceListComponent implements OnInit {
                     data = data.map((item: any) => {
                         let email;
                         if (!this.functions.empty(item.contact.email)) {
-                            email = item.contact.email;
+                            email = item.contact;
                         } else {
                             email = this.translate.instant('lang.withoutEmail');
                         }
-                        let name;
-                        if (!this.functions.empty(item.contact.firstname) || !this.functions.empty(item.contact.lastname)) {
-                            name = item.contact.firstname + ' ' + item.contact.lastname;
+                        let name: string;
+                        if (!this.functions.empty(item.contact.labelToDisplay)) {
+                            name = item.contact.labelToDisplay;
                         } else if (!this.functions.empty(item.contact.company)) {
                             name = item.contact.company;
                         } else {
@@ -102,7 +102,10 @@ export class SentResourceListComponent implements OnInit {
                         return {
                             id: item.id,
                             sender: false,
-                            recipients: item.format === 'html' ? email : name,
+                            recipients: item.format === 'html' ? this.contactService.getRecipientsByCorrespondantTarget([{
+                                ...email,
+                                type: 'contact'
+                            }]) : name,
                             creationDate: item.creationDate,
                             sendDate: item.sendDate,
                             type: 'acknowledgementReceipt',
