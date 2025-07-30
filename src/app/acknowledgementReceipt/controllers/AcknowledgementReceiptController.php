@@ -90,15 +90,16 @@ class AcknowledgementReceiptController
 
             $contactEmail = $contact['email'];
             $contact['email'] = [
-                'confidential'   => $isConfidentialContact,
-                'labelToDisplay' => (!empty($contact['lastname']))
-                    ? $contact['firstname'] . ' ' . $contact['lastname']
-                    : $contact['company']
+                'confidential' => $isConfidentialContact
             ];
             if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                 $contact['email']['value'] = $contactEmail;
             }
             unset($contact['hidden_fields']);
+
+            $contact['labelToDisplay'] = (!empty($contact['lastname']))
+                ? $contact['firstname'] . ' ' . $contact['lastname']
+                : $contact['company'];
 
             $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 
@@ -178,15 +179,17 @@ class AcknowledgementReceiptController
 
         $contactEmail = $contact['email'];
         $contact['email'] = [
-            'confidential'   => $isConfidentialContact,
-            'labelToDisplay' => (!empty($contact['lastname']))
-                ? $contact['firstname'] . ' ' . $contact['lastname']
-                : $contact['company']
+            'confidential' => $isConfidentialContact
         ];
+
         if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
             $contact['email']['value'] = $contactEmail;
         }
         unset($contact['hidden_fields']);
+
+        $contact['labelToDisplay'] = (!empty($contact['lastname']))
+            ? $contact['firstname'] . ' ' . $contact['lastname']
+            : $contact['company'];
 
 
         $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
