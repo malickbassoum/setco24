@@ -100,6 +100,7 @@ class AcknowledgementReceiptController
             $contact['labelToDisplay'] = (!empty($contact['lastname']))
                 ? $contact['firstname'] . ' ' . $contact['lastname']
                 : $contact['company'];
+            $contact['id'] = $acknowledgementReceipt['contact_id'];
 
             $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 
@@ -192,6 +193,8 @@ class AcknowledgementReceiptController
         $contact['labelToDisplay'] = (!empty($contact['lastname']))
             ? $contact['firstname'] . ' ' . $contact['lastname']
             : $contact['company'];
+
+        $contact['id'] = $acknowledgementReceipt['contact_id'];
 
 
         $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
