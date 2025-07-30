@@ -10,7 +10,7 @@ ALTER TABLE shippings DROP COLUMN IF EXISTS maileva_template_id;
 ALTER TABLE shippings ADD COLUMN maileva_template_id integer DEFAULT NULL;
 
 ALTER TABLE contacts DROP COLUMN IF EXISTS hidden_fields;
-ALTER TABLE contacts ADD COLUMN hidden_fields json DEFAULT '{}';
+ALTER TABLE contacts ADD COLUMN hidden_fields jsonb DEFAULT '[]';
 
 -- Grant new confidential contact information permissions to all user groups
 -- that currently have admin_contacts service access.

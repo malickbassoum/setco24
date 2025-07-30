@@ -88,8 +88,16 @@
         </div>
         <mat-progress-bar mode="determinate" class="fillingBar" [color]="fillingRate.class" [value]="fillingRate.value">
         </mat-progress-bar>
-
     </div>
+    <mat-list style="display: flex; margin-left: 15px;">
+        <mat-list-item>
+            <mat-slide-toggle color="primary" name="isConfidential"
+                              [(ngModel)]="isConfidential"
+                              [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
+                Données personnelles confidentielles
+            </mat-slide-toggle>
+        </mat-list-item>
+    </mat-list>
     <div style="display: flex; flex: 1; align-items:flex-start;">
         <div *ngIf="autocompleteContactName.length > 0 && !contactChanged" class="alert-message alert-message-info"
              role="alert">
@@ -140,8 +148,19 @@
                             <p mat-line class="contact-content" *ngIf="field.display">
                                 <ng-container
                                         *ngIf="field.type === 'string' && field.id !== 'url' && field.id !== 'externalId_m2m' && field.id !== 'addressCountry' && field.id !== 'addressPostcode' && field.id !== 'addressTown'">
-                                    <mat-form-field [title]="field.label">
-                                        <input matInput [formControl]="field.control" [placeholder]="field.label"
+                                    <mat-form-field
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
+                                        <mat-label>
+                                            <span>{{ field.label }}</span>
+                                            <mat-icon
+                                                    *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                    matSuffix
+                                                    class="fas fa-user-lock confidential-data" color="primary">
+                                            </mat-icon>
+                                        </mat-label>
+                                        <input matInput
+                                               [formControl]="field.control"
+                                               [placeholder]="field.label"
                                                (blur)="checkCompany(field); checkContactName(field); checkFilling();"
                                                (ngModelChange)="toUpperCase(field)" [required]="field.required">
                                         <mat-hint *ngIf="!isEmptyValue(field.desc)" align="end"
@@ -150,10 +169,12 @@
                                         <mat-error *ngIf="field.control.status!=='VALID'  && field.control.touched">
                                             {{ getErrorMsg(field.control.errors) }}
                                         </mat-error>
+
                                         <mat-icon style="height: auto;" *ngIf="field.filling" matSuffix
                                                   [title]="'lang.targetFillingField' | translate"
                                                   [style.color]="fillingRate.color"
-                                                  class="fas fa-circle rate"></mat-icon>
+                                                  class="fas fa-circle rate">
+                                        </mat-icon>
                                     </mat-form-field>
                                 </ng-container>
                                 <ng-container *ngIf="field.type === 'integer'">
@@ -303,9 +324,19 @@
                                     </mat-form-field>
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressCountry'">
-                                    <mat-form-field>
+                                    <mat-form-field
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
+                                        <mat-label>
+                                            <span>{{ field.label }}</span>
+                                            <mat-icon
+                                                    *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                    matSuffix
+                                                    class="fas fa-user-lock confidential-data" color="primary">
+                                            </mat-icon>
+                                        </mat-label>
                                         <input matInput #autoCompleteInput [formControl]="field.control"
                                                [placeholder]="field.label" [matAutocomplete]="matAutocompleteCountries">
+
                                         <mat-autocomplete #matAutocompleteCountries="matAutocomplete" isOpen="true"
                                                           (optionSelected)="selectCountry($event)">
                                             <mat-option *ngFor="let country of countriesFilteredResult | async"
@@ -316,9 +347,19 @@
                                     </mat-form-field>
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressPostcode'">
-                                    <mat-form-field>
+                                    <mat-form-field
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
+                                        <mat-label>
+                                            <span>{{ field.label }}</span>
+                                            <mat-icon
+                                                    *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                    matSuffix
+                                                    class="fas fa-user-lock confidential-data" color="primary">
+                                            </mat-icon>
+                                        </mat-label>
                                         <input matInput #autoCompleteInput [formControl]="field.control"
                                                [placeholder]="field.label" [matAutocomplete]="matAutocompletePostCode">
+
                                         <mat-autocomplete #matAutocompletePostCode="matAutocomplete"
                                                           (optionSelected)="selectPostcode($event)">
                                             <mat-option *ngFor="let postcode of postcodesFilteredResult | async"
@@ -329,10 +370,20 @@
                                     </mat-form-field>
                                 </ng-container>
                                 <ng-container *ngIf="field.id === 'addressTown'">
-                                    <mat-form-field>
+                                    <mat-form-field
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
+                                        <mat-label>
+                                            <span>{{ field.label }}</span>
+                                            <mat-icon
+                                                    *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                    matSuffix
+                                                    class="fas fa-user-lock confidential-data" color="primary">
+                                            </mat-icon>
+                                        </mat-label>
                                         <input matInput #autoCompleteInput [formControl]="field.control"
                                                [placeholder]="field.label"
                                                [matAutocomplete]="matAutocompletePostCodeTown">
+
                                         <mat-autocomplete #matAutocompletePostCodeTown="matAutocomplete"
                                                           (optionSelected)="selectPostcode($event)">
                                             <mat-option *ngFor="let postcode of postcodesTownFilteredResult | async"
@@ -357,7 +408,16 @@
                                 *ngIf="unit.id === 'address' && addressBANMode && ['addressAdditional1', 'addressAdditional2', 'sector'].indexOf(field.id) > -1">
                             <mat-list-item class="contact-item">
                                 <p mat-line class="contact-content" *ngIf="field.display">
-                                    <mat-form-field>
+                                    <mat-form-field
+                                            [title]="isConfidential && confidentialFields.indexOf(field.id) > -1 ? ( field.label + ' (' + ('lang.confidentialData' | translate) + ')') : field.label">
+                                        <mat-label>
+                                            <span>{{ field.label }}</span>
+                                            <mat-icon
+                                                    *ngIf="isConfidential && confidentialFields.indexOf(field.id) > -1"
+                                                    matSuffix
+                                                    class="fas fa-user-lock confidential-data" color="primary">
+                                            </mat-icon>
+                                        </mat-label>
                                         <input matInput [formControl]="field.control" [placeholder]="field.label"
                                                [required]="field.required">
                                         <mat-error *ngIf="field.control.hasError('required')">
