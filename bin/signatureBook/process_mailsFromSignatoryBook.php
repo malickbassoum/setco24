@@ -371,7 +371,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
         ]
     );
 
-    $historyIdentifier = $value['identifier'] ?? $resId . ' (res_attachments)';
+    $historyIdentifier = (string)$value['identifier'] ?? $resId . ' (res_attachments)';
     if (!empty($value['log'])) {
         $return = Bt_createAttachment([
             'resIdMaster'     => $value['res_id_master'],
@@ -393,8 +393,10 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
 
     $additionalHistoryInfo = '';
     if (!empty($value['workflowInfo'])) {
-        $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
+        $additionalHistoryInfo = ': ' . $value['workflowInfo'];
     }
+
+    $historyInfo = "La pièce jointe $historyIdentifier a continué dans le parapheur externe $additionalHistoryInfo";
 
     if ($value['status'] == 'validated') {
         if (!empty($value['encodedFile'])) {
@@ -443,7 +445,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             }
 
             $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
-                ' a été validée dans le parapheur externe' . $additionalHistoryInfo;
+                ' a été validée dans le parapheur externe ' . $additionalHistoryInfo;
         } else {
             Bt_writeLog(['level' => 'ERROR', 'message' => 'Signed file content is missing !']);
 
@@ -520,7 +522,16 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
 
         $validateVisaWorkflow[$value['res_id_master']]['WorkflowCompleted'] = false;
         $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
-            ' a été refusée dans le parapheur externe' . $additionalHistoryInfo;
+            ' a été refusée dans le parapheur externe ' . $additionalHistoryInfo;
+    } else {
+        // Here status is not validated or refused
+        Bt_history([
+            'table_name' => 'res_attachments',
+            'record_id'  => $resId,
+            'info'       => $historyInfo,
+            'event_type' => 'ACTION#1',
+            'event_id'   => '1'
+        ]);
     }
 
     if (in_array($value['status'], ['validated', 'refused'])) {
@@ -555,7 +566,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'message' => "Main document : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"
         ]
     );
-    $historyIdentifier = $value['alt_identifier'] ?? $resId . ' (res_letterbox)';
+    $historyIdentifier = (string)$value['alt_identifier'] ?? $resId . ' (res_letterbox)';
 
     if (!empty($value['log'])) {
         $return = Bt_createAttachment([
@@ -639,12 +650,15 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             continue;
         }
     }
-    if (in_array($value['status'], ['validatedNote', 'validated', 'refusedNote', 'refused'])) {
-        $additionalHistoryInfo = '';
-        if (!empty($value['workflowInfo'])) {
-            $additionalHistoryInfo = ' : ' . $value['workflowInfo'];
-        }
 
+    $additionalHistoryInfo = '';
+    if (!empty($value['workflowInfo'])) {
+        $additionalHistoryInfo = ': ' . $value['workflowInfo'];
+    }
+
+    $historyInfo = "Le document $historyIdentifier a continué dans le parapheur externe $additionalHistoryInfo";
+
+    if (in_array($value['status'], ['validatedNote', 'validated', 'refusedNote', 'refused'])) {
         if (in_array($value['status'], ['validatedNote', 'validated'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document validated']);
             $status = $validatedStatus;
@@ -656,7 +670,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                 $validateVisaWorkflow[$value['res_id']]['WorkflowCompleted'] = true;
             }
 
-            $history = 'Le document ' . $historyIdentifier . ' a été validé dans le parapheur externe' .
+            $history = 'Le document ' . $historyIdentifier . ' a été validé dans le parapheur externe ' .
                 $additionalHistoryInfo;
         } elseif (in_array($value['status'], ['refusedNote', 'refused'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document refused']);
@@ -665,7 +679,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                 $status = $refusedStatusAnnot;
             }
             $validateVisaWorkflow[$value['res_id']]['WorkflowCompleted'] = false;
-            $history = 'Le document ' . $historyIdentifier . ' a été refusé dans le parapheur externe' .
+            $history = 'Le document ' . $historyIdentifier . ' a été refusé dans le parapheur externe ' .
                 $additionalHistoryInfo;
         }
 
@@ -685,6 +699,15 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'data'    => [$resId]
         ]);
         $nbDocRetrieved++;
+    } else {
+        // Here status is not validated or refused
+        Bt_history([
+            'table_name' => 'res_attachments',
+            'record_id'  => $resId,
+            'info'       => $historyInfo,
+            'event_type' => 'ACTION#1',
+            'event_id'   => '1'
+        ]);
     }
 }
 
