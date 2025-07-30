@@ -1,21 +1,34 @@
-import { Component, OnInit, ViewChild, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AppService } from '@service/app.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { switchMap, catchError, filter, exhaustMap, tap, debounceTime, distinctUntilChanged, finalize, map, startWith } from 'rxjs/operators';
-import { UntypedFormControl, Validators, ValidatorFn } from '@angular/forms';
+import {
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    exhaustMap,
+    filter,
+    finalize,
+    map,
+    startWith,
+    switchMap,
+    tap
+} from 'rxjs/operators';
+import { UntypedFormControl, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ContactService } from '@service/contact.service';
 import { FunctionsService } from '@service/functions.service';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { Observable, of } from 'rxjs';
 import { LatinisePipe } from 'ngx-pipes';
 import { InputCorrespondentGroupComponent } from '../../group/inputCorrespondent/input-correspondent-group.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ContactSearchModalComponentComponent } from './contactSearchModal/contact-search-modal.component';
+import { HeaderService } from "@service/header.service";
+import { ContactFormInterface } from "@models/contact-form.model";
 
 @Component({
     selector: 'app-contact-form',
@@ -64,7 +77,7 @@ export class ContactsFormComponent implements OnInit {
 
     maarch2maarchUrl: string = this.functions.getDocBaseUrl() + '/guat/guat_exploitation/maarch2maarch.html';
 
-    contactUnit = [
+    contactUnit: { id: string, label: string }[] = [
         {
             id: 'mainInfo',
             label: this.translate.instant('lang.denomination')
@@ -83,7 +96,7 @@ export class ContactsFormComponent implements OnInit {
         }
     ];
 
-    contactForm: any[] = [
+    contactForm: ContactFormInterface[] = [
         {
             id: 'company',
             unit: 'mainInfo',
@@ -344,6 +357,7 @@ export class ContactsFormComponent implements OnInit {
             values: []
         }
     ];
+
     initCorrespondentsGroups: boolean = true;
 
     addressBANInfo: string = '';
@@ -357,7 +371,7 @@ export class ContactsFormComponent implements OnInit {
     addressSectorResult: any[] = [];
 
     fillingParameters: any = null;
-    fillingRate: any = {
+    fillingRate: { class: string, color: string, value: number } = {
         class: 'warn',
         color: this.contactService.getFillingColor('first'),
         value: 0
@@ -385,21 +399,26 @@ export class ContactsFormComponent implements OnInit {
     fromAdministration: boolean = false;
     currentRoute: string = '';
 
+    isConfidential: boolean = false;
+
+    readonly confidentialFields: string[] = ['email', 'phone', 'addressAdditional1', 'addressAdditional2', 'addressNumber', 'addressStreet', 'addressTown', 'addressCountry', 'addressPostcode', 'sector'];
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private router: Router,
-        private notify: NotificationService,
         public appService: AppService,
         public dialog: MatDialog,
         public contactService: ContactService,
         public functions: FunctionsService,
+        public headerService: HeaderService,
+        private router: Router,
+        private notify: NotificationService,
         private latinisePipe: LatinisePipe,
-        private activatedRoute: ActivatedRoute,
-    ) { }
+        private activatedRoute: ActivatedRoute
+    ) {
+    }
 
     ngOnInit(): void {
-
         this.loading = true;
 
         this.currentRoute = this.activatedRoute.snapshot['_routerState'].url;
@@ -475,6 +494,7 @@ export class ContactsFormComponent implements OnInit {
                     return data;
                 }),
                 tap((data) => {
+                    this.isConfidential = data.isConfidential ?? false;
                     this.setContactData(data);
                     this.setContactDataExternal(data);
                 }),
@@ -491,11 +511,11 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    initElemForm(data: any) {
+    initElemForm(data: any): void {
         let valArr: ValidatorFn[] = [];
 
         data.contactsParameters.forEach((element: any) => {
-            let targetField: any = this.contactForm.filter(contact => contact.id === element.identifier)[0];
+            let targetField: any = this.contactForm.filter((contact: ContactFormInterface) => contact.id === element.identifier)[0];
 
             valArr = [];
 
@@ -514,7 +534,7 @@ export class ContactsFormComponent implements OnInit {
                 };
                 this.contactForm.push(field);
 
-                targetField = this.contactForm.filter(contact => contact.id === field.id)[0];
+                targetField = this.contactForm.filter((contact: ContactFormInterface) => contact.id === field.id)[0];
             }
             if (targetField !== undefined) {
 
@@ -542,11 +562,11 @@ export class ContactsFormComponent implements OnInit {
         });
     }
 
-    initCivilities(civilities: any) {
+    initCivilities(civilities: { id: string, label: string }[]): void {
         this.contactForm.filter(contact => contact.id === 'civility')[0].values = civilities;
     }
 
-    getCountries() {
+    getCountries(): void {
         this.http.get('../rest/registeredMail/countries').pipe(
             tap((data: any) => {
                 this.countries = data.countries.map(
@@ -559,7 +579,7 @@ export class ContactsFormComponent implements OnInit {
         ).subscribe();
     }
 
-    initAutocompleteCountriesAndPostcodes() {
+    initAutocompleteCountriesAndPostcodes(): void {
         this.contactForm.map((field: any) => {
             if (field.id === 'addressCountry') {
                 this.countriesFilteredResult = field.control.valueChanges
@@ -591,24 +611,24 @@ export class ContactsFormComponent implements OnInit {
         });
     }
 
-    selectPostcode(ev: any) {
-        this.contactForm.find(contact => contact.id === 'addressPostcode')?.control.setValue(ev.option.value.postcode);
-        this.contactForm.find(contact => contact.id === 'addressTown')?.control.setValue(ev.option.value.town);
+    selectPostcode(ev: any): void {
+        this.contactForm.find((contact: ContactFormInterface) => contact.id === 'addressPostcode')?.control.setValue(ev.option.value.postcode);
+        this.contactForm.find((contact: ContactFormInterface) => contact.id === 'addressTown')?.control.setValue(ev.option.value.town);
     }
 
-    selectCountry(ev: any) {
-        const indexFieldAddressCountry = this.contactForm.map(field => field.id).indexOf('addressCountry');
+    selectCountry(ev: any): void {
+        const indexFieldAddressCountry: number = this.contactForm.map(field => field.id).indexOf('addressCountry');
         this.contactForm[indexFieldAddressCountry].control.setValue(ev.option.value);
     }
 
-    initCustomElementForm(data: any) {
+    initCustomElementForm(data: any): void {
         let valArr: ValidatorFn[] = [];
 
         let field: any = {};
 
         data.customFields.forEach((element: any) => {
             valArr = [];
-            field = this.contactForm.filter(contact => contact.id === 'customField_' + element.id)[0];
+            field = this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'customField_' + element.id)[0];
 
             if (field !== undefined) {
                 field.label = element.label;
@@ -622,11 +642,11 @@ export class ContactsFormComponent implements OnInit {
         });
     }
 
-    setContactData(data: any) {
+    setContactData(data: any): void {
         let indexField = -1;
 
-        Object.keys(data).forEach(element => {
-            indexField = this.contactForm.map(field => field.id).indexOf(element);
+        Object.keys(data).forEach((element: string) => {
+            indexField = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf(element);
 
             if (!this.isEmptyValue(data[element]) && indexField > -1) {
                 if (element === 'civility') {
@@ -635,31 +655,31 @@ export class ContactsFormComponent implements OnInit {
                     this.contactForm[indexField].control.setValue(data[element]);
                 }
 
-                if (element === 'company' && this.isEmptyValue(this.contactForm.filter(contact => contact.id === 'lastname')[0].control.value)) {
-                    this.contactForm.filter(contact => contact.id === 'lastname')[0].display = false;
-                } else if (element === 'lastname' && this.isEmptyValue(this.contactForm.filter(contact => contact.id === 'company')[0].control.value)) {
-                    this.contactForm.filter(contact => contact.id === 'company')[0].display = false;
+                if (element === 'company' && this.isEmptyValue(this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'lastname')[0].control.value)) {
+                    this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'lastname')[0].display = false;
+                } else if (element === 'lastname' && this.isEmptyValue(this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'company')[0].control.value)) {
+                    this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'company')[0].display = false;
                 }
 
                 this.contactForm[indexField].display = true;
             }
         });
 
-        if (this.isEmptyValue(this.contactForm.filter(contact => contact.id === 'company')[0].control.value) && !this.isEmptyValue(this.contactForm.filter(contact => contact.id === 'lastname')[0].control.value)) {
-            this.contactForm.filter(contact => contact.id === 'company')[0].display = false;
+        if (this.isEmptyValue(this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'company')[0].control.value) && !this.isEmptyValue(this.contactForm.filter(contact => contact.id === 'lastname')[0].control.value)) {
+            this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'company')[0].display = false;
         }
 
         this.checkFilling();
     }
 
-    setContactDataExternal(data: any) {
+    setContactDataExternal(data: any): void {
         if (data.externalId !== undefined) {
-            Object.keys(data.externalId).forEach(id => {
+            Object.keys(data.externalId).forEach((id: string) => {
 
                 if (!this.isEmptyValue(data.externalId[id])) {
                     if (id === 'm2m') {
-                        this.contactForm.filter(contact => contact.id === 'externalId_m2m')[0].control.setValue(data.externalId[id]);
-                        this.contactForm.filter(contact => contact.id === 'externalId_m2m')[0].display = true;
+                        this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'externalId_m2m')[0].control.setValue(data.externalId[id]);
+                        this.contactForm.filter((contact: ContactFormInterface) => contact.id === 'externalId_m2m')[0].display = true;
                     } else if (id === 'm2m_annuary_id') {
                         this.contactForm.push({
                             id: `externalId_${id}`,
@@ -691,13 +711,13 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    setContactCustomData(data: any) {
+    setContactCustomData(data: any): void {
         let indexField = -1;
-        Object.keys(data.customFields).forEach(element => {
-            indexField = this.contactForm.map(field => field.id).indexOf('customField_' + element);
+        Object.keys(data.customFields).forEach((element: string) => {
+            indexField = this.contactForm.map((contact: ContactFormInterface) => contact.id).indexOf('customField_' + element);
             if (!this.isEmptyValue(data.customFields[element]) && indexField > -1) {
                 if (this.contactForm[indexField].type === 'date') {
-                    const date = new Date(this.functions.formatFrenchDateToTechnicalDate(data.customFields[element]));
+                    const date: Date = new Date(this.functions.formatFrenchDateToTechnicalDate(data.customFields[element]));
                     data.customFields[element] = date;
                 }
                 this.contactForm[indexField].control.setValue(data.customFields[element]);
@@ -707,10 +727,10 @@ export class ContactsFormComponent implements OnInit {
         this.checkFilling();
     }
 
-    initBanSearch() {
+    initBanSearch(): void {
         this.http.get('../rest/ban/availableDepartments').pipe(
             tap((data: any) => {
-                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== - 1) {
+                if (data.default !== null && data.departments.indexOf(data.default.toString()) !== -1) {
                     this.addressBANCurrentDepartment = data.default;
                 }
                 this.departmentList = data.departments;
@@ -722,10 +742,10 @@ export class ContactsFormComponent implements OnInit {
         ).subscribe();
     }
 
-    isValidForm() {
+    isValidForm(): boolean {
         let state = true;
 
-        this.contactForm.filter(contact => contact.display).forEach(element => {
+        this.contactForm.filter(contact => contact.display).forEach((element: ContactFormInterface) => {
             if (element.control.status !== 'DISABLED' && element.control.status !== 'VALID') {
                 state = false;
             }
@@ -735,7 +755,7 @@ export class ContactsFormComponent implements OnInit {
         return state;
     }
 
-    onSubmit() {
+    onSubmit(): void {
         this.checkFilling();
         if (this.addressBANMode && this.emptyAddress() && !this.noAddressRequired()) {
             this.notify.error(this.translate.instant('lang.chooseBAN'));
@@ -751,7 +771,7 @@ export class ContactsFormComponent implements OnInit {
 
     }
 
-    createContact() {
+    createContact(): void {
         this.http.post('../rest/contacts', this.formatContact()).pipe(
             tap((data: any) => {
                 this.submitEvent.emit(data.id);
@@ -771,7 +791,7 @@ export class ContactsFormComponent implements OnInit {
         ).subscribe();
     }
 
-    updateContact() {
+    updateContact(): void {
         this.http.put(`../rest/contacts/${this.contactId}`, this.formatContact()).pipe(
             tap((data: any) => {
                 this.submitEvent.emit(this.contactId);
@@ -795,16 +815,16 @@ export class ContactsFormComponent implements OnInit {
         const regex = /customField_[.]*/g;
         const regex2 = /externalId_[.]*/g;
 
-        this.contactForm.filter(field => field.display).forEach(element => {
+        this.contactForm.filter((field: ContactFormInterface) => field.display).forEach((element: ContactFormInterface) => {
             if (element.type === 'date' && !this.functions.empty(element.control.value)) {
                 const date = new Date(element.control.value);
-                element.control.value = this.functions.formatDateObjectToDateString(date);
+                element.control.setValue(this.functions.formatDateObjectToDateString(date));
             }
             if (element.id.match(regex) !== null) {
                 contact['customFields'][element.id.split(/_(.+)/)[1]] = element.control.value;
             } else if (element.id.match(regex2) !== null) {
                 contact['externalId'][element.id.split(/_(.+)/)[1]] = element.control.value;
-            } else if (element.utit !== 'maarch2maarch') {
+            } else if (element.unit !== 'maarch2maarch') {
                 contact[element.id] = element.control.value;
             }
         });
@@ -812,7 +832,13 @@ export class ContactsFormComponent implements OnInit {
             id: item.id,
             value: item.control.value
         }));
-        let communicationMeans = {
+        let communicationMeans: {
+            url: string,
+            externalId_m2m: string,
+            login: string,
+            password: string,
+            email: string
+        } = {
             url: m2mData.find((item: any) => item.id === 'url').value,
             externalId_m2m: m2mData.find((item: any) => item.id === 'externalId_m2m').value,
             login: m2mData.find((item: any) => item.id === 'login').value,
@@ -823,15 +849,11 @@ export class ContactsFormComponent implements OnInit {
         if (Object.keys(communicationMeans).every((item: any) => this.functions.empty(communicationMeans[item]))) {
             communicationMeans = null;
         }
-        return { ... contact, communicationMeans };
+        return { ...contact, communicationMeans, isConfidential: this.isConfidential };
     }
 
-    isEmptyUnit(id: string) {
-        if (this.contactForm.filter(field => field.display && field.unit === id).length === 0) {
-            return true;
-        } else {
-            return false;
-        }
+    isEmptyUnit(id: string): boolean {
+        return this.contactForm.filter((field: ContactFormInterface) => field.display && field.unit === id).length === 0;
     }
 
     initForm() {
@@ -840,40 +862,26 @@ export class ContactsFormComponent implements OnInit {
         });
     }
 
-    toogleAllFieldsUnit(idUnit: string) {
-        this.contactForm.filter(field => field.unit === idUnit && field.id !== 'sector').forEach((element: any) => {
+    toogleAllFieldsUnit(idUnit: string): void {
+        this.contactForm.filter((field: ContactFormInterface) => field.unit === idUnit && field.id !== 'sector').forEach((element: any) => {
             element.display = true;
         });
     }
 
-    noField(id: string) {
-        if (this.contactForm.filter(field => !field.display && field.unit === id && field.id !== 'sector').length === 0) {
-            return true;
-        } else {
-            return false;
-        }
+    noField(id: string): boolean {
+        return this.contactForm.filter((field: ContactFormInterface) => !field.display && field.unit === id && field.id !== 'sector').length === 0;
     }
 
-    isEmptyValue(value: string) {
-
+    isEmptyValue(value: string): boolean {
         if (value === null || value === undefined) {
             return true;
 
         } else if (Array.isArray(value)) {
-            if (value.length > 0) {
-                return false;
-            } else {
-                return true;
-            }
-        } else if (String(value) !== '') {
-            return false;
-        } else {
-            return true;
-        }
+            return value.length <= 0;
+        } else return String(value) === '';
     }
 
-    checkCompany(field: any) {
-
+    checkCompany(field: any): void {
         if (field.id === 'company' && field.control.value !== '' && (this.companyFound === null || this.companyFound.company !== field.control.value)) {
             this.http.get(`../rest/autocomplete/contacts/company?search=${field.control.value}`).pipe(
                 tap(() => this.companyFound = null),
@@ -895,20 +903,27 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    setAddress(contact: any, disableBan: boolean = true) {
+    setAddress(contact: any, disableBan: boolean = true): void {
         this.companyFound = null;
         let indexField = -1;
-        Object.keys(contact).forEach(element => {
-            indexField = this.contactForm.map(field => field.id).indexOf(element);
+        Object.keys(contact).forEach((element: string) => {
+            indexField = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf(element);
             if (!this.isEmptyValue(contact[element]) && indexField > -1 && ['company', 'addressNumber', 'addressStreet', 'addressAdditional2', 'addressPostcode', 'addressTown', 'addressCountry'].indexOf(element) > -1) {
                 this.contactForm[indexField].control.setValue(contact[element]);
                 this.contactForm[indexField].display = true;
             }
         });
         this.checkFilling();
-        this.http.get('../rest/contacts/sector', { params: { 'addressNumber': contact['addressNumber'], 'addressStreet': contact['addressStreet'], 'addressPostcode': contact['addressPostcode'], 'addressTown': contact['addressTown'] } }).pipe(
+        this.http.get('../rest/contacts/sector', {
+            params: {
+                'addressNumber': contact['addressNumber'],
+                'addressStreet': contact['addressStreet'],
+                'addressPostcode': contact['addressPostcode'],
+                'addressTown': contact['addressTown']
+            }
+        }).pipe(
             tap((data: any) => {
-                const sectorIndex = this.contactForm.findIndex(element => element.id === 'sector');
+                const sectorIndex = this.contactForm.findIndex((element: ContactFormInterface) => element.id === 'sector');
                 if (data.sector !== null) {
                     this.contactForm[sectorIndex].control.setValue(data.sector.label);
                     this.contactForm[sectorIndex].display = true;
@@ -923,14 +938,14 @@ export class ContactsFormComponent implements OnInit {
             })
         ).subscribe();
 
-        this.addressBANMode = disableBan ? false : true;
+        this.addressBANMode = !disableBan;
     }
 
-    setCommunicationMeans(communicationMeans: any) {
+    setCommunicationMeans(communicationMeans: any): void {
         let indexField = -1;
-        Object.keys(communicationMeans).forEach(element => {
+        Object.keys(communicationMeans).forEach((element: string) => {
             element = element === 'email' ? 'email_m2m' : element;
-            indexField = this.contactForm.map(field => field.id).indexOf(element);
+            indexField = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf(element);
             if (!this.isEmptyValue(communicationMeans[element === 'email_m2m' ? 'email' : element]) && indexField > -1 && ['url', 'login', 'email_m2m'].indexOf(element) > -1) {
                 if (element === 'email_m2m') {
                     this.contactForm[indexField].control.setValue(communicationMeans['email']);
@@ -942,9 +957,9 @@ export class ContactsFormComponent implements OnInit {
         });
     }
 
-    canDelete(field: any) {
+    canDelete(field: any): boolean {
         if (field.id === 'company') {
-            const lastname = this.contactForm.filter(contact => contact.id === 'lastname')[0];
+            const lastname: ContactFormInterface = this.contactForm.filter(contact => contact.id === 'lastname')[0];
             if (lastname.display && !this.isEmptyValue(lastname.control.value)) {
                 const valArr: ValidatorFn[] = [];
                 field.control.setValidators(valArr);
@@ -958,7 +973,7 @@ export class ContactsFormComponent implements OnInit {
                 return false;
             }
         } else if (field.id === 'lastname') {
-            const company = this.contactForm.filter(contact => contact.id === 'company')[0];
+            const company: ContactFormInterface = this.contactForm.filter(contact => contact.id === 'company')[0];
             if (company.display && !this.isEmptyValue(company.control.value)) {
                 const valArr: ValidatorFn[] = [];
                 field.control.setValidators(valArr);
@@ -971,18 +986,14 @@ export class ContactsFormComponent implements OnInit {
                 field.required = true;
                 return false;
             }
-        } else if (field.required || field.control.disabled) {
-            return false;
-        } else {
-            return true;
-        }
+        } else return !(field.required || field.control.disabled);
     }
 
-    removeField(field: any) {
+    removeField(field: any): void {
         field.display = !field.display;
         field.control.reset();
         if ((field.id === 'externalId_m2m' || field.id === 'url') && !field.display) {
-            const indexFieldAnnuaryId = this.contactForm.map(item => item.id).indexOf('externalId_m2m_annuary_id');
+            const indexFieldAnnuaryId: number = this.contactForm.map((item: ContactFormInterface) => item.id).indexOf('externalId_m2m_annuary_id');
             if (indexFieldAnnuaryId > -1) {
                 this.contactForm.splice(indexFieldAnnuaryId, 1);
             }
@@ -991,17 +1002,17 @@ export class ContactsFormComponent implements OnInit {
         this.checkContactName(field);
     }
 
-    handleCorrespondentsGroupsField(correspondentsGroups: any, field: any) {
+    handleCorrespondentsGroupsField(correspondentsGroups: any, field: any): void {
         if (!this.functions.empty(this.contactId) && correspondentsGroups.length === 0 && this.initCorrespondentsGroups) {
             this.removeField(field);
         }
         this.initCorrespondentsGroups = false;
     }
 
-    initAutocompleteCommunicationMeans() {
+    initAutocompleteCommunicationMeans(): void {
         this.communicationMeanInfo = this.translate.instant('lang.autocompleteInfo');
         this.communicationMeanResult = [];
-        const indexFieldCommunicationMeans = this.contactForm.map(field => field.id).indexOf('url');
+        const indexFieldCommunicationMeans = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('url');
         this.contactForm[indexFieldCommunicationMeans].control.valueChanges
             .pipe(
                 debounceTime(300),
@@ -1027,29 +1038,34 @@ export class ContactsFormComponent implements OnInit {
             ).subscribe();
     }
 
-    selectCommunicationMean(ev: any) {
-        const indexFieldCommunicationMeans = this.contactForm.map(field => field.id).indexOf('url');
+    selectCommunicationMean(ev: any): void {
+        const indexFieldCommunicationMeans: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('url');
         this.contactForm[indexFieldCommunicationMeans].control.setValue(ev.option.value.communicationValue);
 
-        const indexFieldExternalId = this.contactForm.map(field => field.id).indexOf('externalId_m2m');
+        const indexFieldExternalId: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('externalId_m2m');
         this.contactForm[indexFieldExternalId].control.setValue(ev.option.value.businessIdValue + '/');
         this.contactForm[indexFieldExternalId].display = true;
 
-        const indexFieldDepartment = this.contactForm.map(field => field.id).indexOf('department');
+        const indexFieldDepartment: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('department');
         this.contactForm[indexFieldDepartment].display = true;
     }
 
-    initAutocompleteExternalIdM2M() {
+    initAutocompleteExternalIdM2M(): void {
         this.externalId_m2mInfo = this.translate.instant('lang.autocompleteInfo');
         this.externalId_m2mResult = [];
-        const indexFieldCommunicationMeans = this.contactForm.map(field => field.id).indexOf('url');
-        const indexFieldExternalId = this.contactForm.map(field => field.id).indexOf('externalId_m2m');
+        const indexFieldCommunicationMeans: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('url');
+        const indexFieldExternalId: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('externalId_m2m');
         this.contactForm[indexFieldExternalId].control.valueChanges
             .pipe(
                 debounceTime(300),
                 distinctUntilChanged(),
                 tap(() => this.externalId_m2mLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', { params: { 'query': data, 'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value } })),
+                switchMap((data: any) => this.http.get('../rest/autocomplete/businessIdM2MAnnuary', {
+                    params: {
+                        'query': data,
+                        'communicationValue': this.contactForm[indexFieldCommunicationMeans].control.value
+                    }
+                })),
                 tap((data: any) => {
                     if (this.isEmptyValue(data)) {
                         this.externalId_m2mInfo = this.translate.instant('lang.noAvailableValue');
@@ -1068,17 +1084,17 @@ export class ContactsFormComponent implements OnInit {
             ).subscribe();
     }
 
-    selectExternalIdM2M(ev: any) {
-        const indexFieldExternalId = this.contactForm.map(field => field.id).indexOf('externalId_m2m');
+    selectExternalIdM2M(ev: any): void {
+        const indexFieldExternalId: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('externalId_m2m');
         this.contactForm[indexFieldExternalId].control.setValue(ev.option.value.businessIdValue);
 
-        const indexFieldAnnuaryId = this.contactForm.map(field => field.id).indexOf('externalId_m2m_annuary_id');
+        const indexFieldAnnuaryId: number = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('externalId_m2m_annuary_id');
         this.contactForm[indexFieldAnnuaryId].control.setValue(ev.option.value.entryuuid);
     }
 
-    resetAutocompleteExternalIdM2M() {
-        let indexFieldAnnuaryId = -1;
-        indexFieldAnnuaryId = this.contactForm.map(field => field.id).indexOf('externalId_m2m_annuary_id');
+    resetAutocompleteExternalIdM2M(): void {
+        let indexFieldAnnuaryId: number = -1;
+        indexFieldAnnuaryId = this.contactForm.map((field: ContactFormInterface) => field.id).indexOf('externalId_m2m_annuary_id');
         if (indexFieldAnnuaryId > -1) {
             this.contactForm[indexFieldAnnuaryId].control.setValue('');
         } else {
@@ -1096,14 +1112,14 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    resetM2MFields() {
-        let indexFieldAnnuaryId = -1;
+    resetM2MFields(): void {
+        let indexFieldAnnuaryId: number = -1;
         indexFieldAnnuaryId = this.contactForm.map(field => field.id).indexOf('externalId_m2m');
         this.contactForm[indexFieldAnnuaryId].control.setValue('');
         this.resetAutocompleteExternalIdM2M();
     }
 
-    initAutocompleteAddressBan() {
+    initAutocompleteAddressBan(): void {
         this.addressBANInfo = this.translate.instant('lang.autocompleteInfo');
         this.addressBANResult = [];
         this.addressBANControl.valueChanges
@@ -1112,14 +1128,15 @@ export class ContactsFormComponent implements OnInit {
                 filter(value => value.length > 2),
                 distinctUntilChanged(),
                 tap(() => this.addressLoading = true),
-                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', { params: { 'address': data, 'department': this.addressBANCurrentDepartment } })),
-                tap((data: any[]) => {
-                    if (data.length === 0) {
-                        this.addressBANInfo = this.translate.instant('lang.noAvailableValue');
-                    } else {
-                        this.addressBANInfo = '';
+                switchMap((data: any) => this.http.get('../rest/autocomplete/banAddresses', {
+                    params: {
+                        'address': data,
+                        'department': this.addressBANCurrentDepartment
                     }
-                    this.addressSectorResult =  data.filter((result: any) => result.indicator === 'sector');
+                })),
+                tap((data: any[]) => {
+                    this.addressBANInfo = data.length === 0 ? this.translate.instant('lang.noAvailableValue') : '';
+                    this.addressSectorResult = data.filter((result: any) => result.indicator === 'sector');
                     this.addressBANResult = data.filter((result: any) => result.indicator === 'ban');
                     this.addressBANFilteredResult = of(this.addressBANResult);
                     this.addressSectorFilteredResult = of(this.addressSectorResult);
@@ -1128,13 +1145,13 @@ export class ContactsFormComponent implements OnInit {
             ).subscribe();
     }
 
-    resetAutocompleteAddressBan() {
+    resetAutocompleteAddressBan(): void {
         this.addressBANResult = [];
         this.addressSectorResult = [];
         this.addressBANInfo = this.translate.instant('lang.autocompleteInfo');
     }
 
-    selectAddressBan(ev: any) {
+    selectAddressBan(ev: any): void {
         const contact = {
             addressNumber: ev.option.value.number,
             addressStreet: ev.option.value.afnorName,
@@ -1147,26 +1164,18 @@ export class ContactsFormComponent implements OnInit {
     }
 
     getValue(identifier: string) {
-        return this.contactForm.filter(contact => contact.id === identifier)[0].control.value;
+        return this.contactForm.filter((contact: ContactFormInterface) => contact.id === identifier)[0].control.value;
     }
 
-    emptyAddress() {
-        if (this.contactForm.filter(contact => this.isEmptyValue(contact.control.value) && ['addressNumber', 'addressStreet', 'addressPostcode', 'addressTown', 'addressCountry'].indexOf(contact.id) > -1).length === 5) {
-            return true;
-        } else {
-            return false;
-        }
+    emptyAddress(): boolean {
+        return this.contactForm.filter((contact: ContactFormInterface) => this.isEmptyValue(contact.control.value) && ['addressNumber', 'addressStreet', 'addressPostcode', 'addressTown', 'addressCountry'].indexOf(contact.id) > -1).length === 5;
     }
 
-    noAddressRequired() {
-        if (this.contactForm.filter(contact => !contact.required && ['addressNumber', 'addressStreet', 'addressPostcode', 'addressTown', 'addressCountry'].indexOf(contact.id) > -1).length === 5) {
-            return true;
-        } else {
-            return false;
-        }
+    noAddressRequired(): boolean {
+        return this.contactForm.filter((contact: ContactFormInterface) => !contact.required && ['addressNumber', 'addressStreet', 'addressPostcode', 'addressTown', 'addressCountry'].indexOf(contact.id) > -1).length === 5;
     }
 
-    goTo() {
+    goTo(): void {
         const contact = {
             addressNumber: this.contactForm.filter(field => field.id === 'addressNumber')[0].control.value,
             addressStreet: this.contactForm.filter(field => field.id === 'addressStreet')[0].control.value,
@@ -1177,7 +1186,7 @@ export class ContactsFormComponent implements OnInit {
         window.open(`https://www.google.com/maps/search/${contact.addressNumber}+${contact.addressStreet},+${contact.addressPostcode}+${contact.addressTown},+${contact.addressCountry}`, '_blank');
     }
 
-    switchAddressMode() {
+    switchAddressMode(): void {
         const valArr: ValidatorFn[] = [];
         if (this.addressBANMode) {
 
@@ -1199,7 +1208,7 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    getErrorMsg(error: any) {
+    getErrorMsg(error: any): string {
         if (!this.isEmptyValue(error)) {
             if (error.required !== undefined) {
                 return this.translate.instant('lang.requiredField');
@@ -1211,9 +1220,9 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    checkFilling() {
-        const countFilling = this.contactForm.filter(contact => contact.filling).length;
-        const countValNotEmpty = this.contactForm.filter(contact => !this.isEmptyValue(contact.control.value) && contact.filling).length;
+    checkFilling(): void {
+        const countFilling: number = this.contactForm.filter((contact: ContactFormInterface) => contact.filling).length;
+        const countValNotEmpty: number = this.contactForm.filter((contact: ContactFormInterface) => !this.isEmptyValue(contact.control.value) && contact.filling).length;
 
         this.fillingRate.value = Math.round((countValNotEmpty * 100) / countFilling);
 
@@ -1229,7 +1238,7 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    toUpperCase(target: any) {
+    toUpperCase(target: any): void {
         setTimeout(() => {
             const test = target.control.value;
             if (['lastname'].indexOf(target.id) > -1 && target.display) {
@@ -1250,12 +1259,12 @@ export class ContactsFormComponent implements OnInit {
     }
 
 
-    checkContactName(field: any) {
+    checkContactName(field: any): void {
         const contactName: any = {
-            firstname: this.contactForm.find((item: any) => item.id === 'firstname').control.value,
-            lastname: this.contactForm.find((item: any) => item.id === 'lastname').control.value
+            firstname: this.contactForm.find((item: ContactFormInterface) => item.id === 'firstname').control.value,
+            lastname: this.contactForm.find((item: ContactFormInterface) => item.id === 'lastname').control.value
         };
-        const alreadyExist: boolean = this.autocompleteContactName.find((contact: any) => contact.firstname === contactName.firstname && contact.lastname === contactName.lastname) !== undefined ? true : false;
+        const alreadyExist: boolean = this.autocompleteContactName.find((contact: any) => contact.firstname === contactName.firstname && contact.lastname === contactName.lastname) !== undefined;
         if (this.creationMode && ['firstname', 'lastname'].indexOf(field.id) > -1 && this.canSearchContact() && !alreadyExist) {
             if (JSON.stringify(contactName) !== JSON.stringify(this.contactNameClone)) {
                 this.http.get(`../rest/autocomplete/contacts/name?firstname=${contactName.firstname}&lastname=${contactName.lastname}`).pipe(
@@ -1281,9 +1290,9 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    canSearchContact() {
-        const firstname: any = this.contactForm.find((item: any) => item.id === 'firstname');
-        const lastname: any = this.contactForm.find((item: any) => item.id === 'lastname');
+    canSearchContact(): boolean {
+        const firstname: any = this.contactForm.find((item: ContactFormInterface) => item.id === 'firstname');
+        const lastname: any = this.contactForm.find((item: ContactFormInterface) => item.id === 'lastname');
         if (!this.functions.empty(firstname.control.value) && !this.functions.empty(lastname.control.value) && firstname.display && lastname.display) {
             return true;
         } else {
@@ -1292,12 +1301,13 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    setContact(id: number) {
+    setContact(id: number): void {
         if (!this.fromAdministration) {
             this.linkContact.emit(id);
         } else {
             const dialogRef = this.dialog.open(ConfirmComponent,
-                { panelClass: 'maarch-modal',
+                {
+                    panelClass: 'maarch-modal',
                     autoFocus: false, disableClose: true,
                     data: {
                         title: this.translate.instant('lang.setContactInfos'),
@@ -1315,7 +1325,7 @@ export class ContactsFormComponent implements OnInit {
         }
     }
 
-    showAllContact() {
+    showAllContact(): void {
         const dialogRef = this.dialog.open(ContactSearchModalComponentComponent, {
             disableClose: true,
             width: '800px',

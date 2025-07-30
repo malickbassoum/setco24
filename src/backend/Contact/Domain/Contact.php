@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Contact\Domain;
 
 use DateTimeImmutable;
+use Exception;
 use JsonSerializable;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 
@@ -46,6 +47,7 @@ class Contact implements ContactInterface, JsonSerializable
     private ?array $externalId = null;
     private ?string $sector = null;
     private bool $ladIndexation = false;
+    private bool $isConfidential = false;
 
     /**
      * Creates a Contact object from a data array
@@ -76,7 +78,8 @@ class Contact implements ContactInterface, JsonSerializable
      *     enabled?: bool,
      *     custom_fields?: ?string,
      *     external_id?: ?string,
-     *     lad_indexation?: bool
+     *     lad_indexation?: bool,
+     *     is_confidential?: bool
      * } $data
      *     Fields followed by ? are optional
      *      - creation_date: date format compatible with DateTimeImmutable, default: current date
@@ -85,9 +88,10 @@ class Contact implements ContactInterface, JsonSerializable
      *      - external_id: JSON encoded, default: []
      *      - lad_indexation: LAD indexation indicator, default: false.
      *
-     * @return ContactInterface
+     * @return Contact
+     * @throws Exception
      */
-    public static function createFromArray(array $data): ContactInterface
+    public static function createFromArray(array $data): self
     {
         return (new Contact())
             ->setId($data['id'])
@@ -119,7 +123,8 @@ class Contact implements ContactInterface, JsonSerializable
             ->setCustomFields(json_decode($data['custom_fields'] ?? '[]', true))
             ->setExternalId(json_decode($data['external_id'] ?? '[]', true))
             ->setSector($data['sector'])
-            ->setLadIndexation($data['lad_indexation'] ?? false);
+            ->setLadIndexation($data['lad_indexation'] ?? false)
+            ->setIsConfidential($data['is_confidential'] ?? false);
     }
 
     public function getId(): int
@@ -252,159 +257,170 @@ class Contact implements ContactInterface, JsonSerializable
         return $this->ladIndexation;
     }
 
-    public function setId(int $id): ContactInterface
+    public function isConfidential(): bool
+    {
+        return $this->isConfidential;
+    }
+
+    public function setId(int $id): self
     {
         $this->id = $id;
         return $this;
     }
 
-    public function setCivility(?int $civility): ContactInterface
+    public function setCivility(?int $civility): self
     {
         $this->civility = $civility;
         return $this;
     }
 
-    public function setFirstname(?string $firstname): ContactInterface
+    public function setFirstname(?string $firstname): self
     {
         $this->firstname = $firstname;
         return $this;
     }
 
-    public function setLastname(?string $lastname): ContactInterface
+    public function setLastname(?string $lastname): self
     {
         $this->lastname = $lastname;
         return $this;
     }
 
-    public function setCompany(?string $company): ContactInterface
+    public function setCompany(?string $company): self
     {
         $this->company = $company;
         return $this;
     }
 
-    public function setDepartment(?string $department): ContactInterface
+    public function setDepartment(?string $department): self
     {
         $this->department = $department;
         return $this;
     }
 
-    public function setFunction(?string $function): ContactInterface
+    public function setFunction(?string $function): self
     {
         $this->function = $function;
         return $this;
     }
 
-    public function setAddressNumber(?string $addressNumber): ContactInterface
+    public function setAddressNumber(?string $addressNumber): self
     {
         $this->addressNumber = $addressNumber;
         return $this;
     }
 
-    public function setAddressStreet(?string $addressStreet): ContactInterface
+    public function setAddressStreet(?string $addressStreet): self
     {
         $this->addressStreet = $addressStreet;
         return $this;
     }
 
-    public function setAddressAdditional1(?string $addressAdditional1): ContactInterface
+    public function setAddressAdditional1(?string $addressAdditional1): self
     {
         $this->addressAdditional1 = $addressAdditional1;
         return $this;
     }
 
-    public function setAddressAdditional2(?string $addressAdditional2): ContactInterface
+    public function setAddressAdditional2(?string $addressAdditional2): self
     {
         $this->addressAdditional2 = $addressAdditional2;
         return $this;
     }
 
-    public function setAddressPostcode(?string $addressPostcode): ContactInterface
+    public function setAddressPostcode(?string $addressPostcode): self
     {
         $this->addressPostcode = $addressPostcode;
         return $this;
     }
 
-    public function setAddressTown(?string $addressTown): ContactInterface
+    public function setAddressTown(?string $addressTown): self
     {
         $this->addressTown = $addressTown;
         return $this;
     }
 
-    public function setAddressCountry(?string $addressCountry): ContactInterface
+    public function setAddressCountry(?string $addressCountry): self
     {
         $this->addressCountry = $addressCountry;
         return $this;
     }
 
-    public function setEmail(?string $email): ContactInterface
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
         return $this;
     }
 
-    public function setPhone(?string $phone): ContactInterface
+    public function setPhone(?string $phone): self
     {
         $this->phone = $phone;
         return $this;
     }
 
-    public function setCommunicationMeans(?array $communicationMeans): ContactInterface
+    public function setCommunicationMeans(?array $communicationMeans): self
     {
         $this->communicationMeans = $communicationMeans;
         return $this;
     }
 
-    public function setNotes(?string $notes): ContactInterface
+    public function setNotes(?string $notes): self
     {
         $this->notes = $notes;
         return $this;
     }
 
-    public function setCreator(int $creator): ContactInterface
+    public function setCreator(int $creator): self
     {
         $this->creator = $creator;
         return $this;
     }
 
-    public function setCreationDate(DateTimeImmutable $creationDate): ContactInterface
+    public function setCreationDate(DateTimeImmutable $creationDate): self
     {
         $this->creationDate = $creationDate;
         return $this;
     }
 
-    public function setModificationDate(?DateTimeImmutable $modificationDate): ContactInterface
+    public function setModificationDate(?DateTimeImmutable $modificationDate): self
     {
         $this->modificationDate = $modificationDate;
         return $this;
     }
 
-    public function setEnabled(bool $enabled): ContactInterface
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
         return $this;
     }
 
-    public function setCustomFields(?array $customFields): ContactInterface
+    public function setCustomFields(?array $customFields): self
     {
         $this->customFields = $customFields;
         return $this;
     }
 
-    public function setExternalId(?array $externalId): ContactInterface
+    public function setExternalId(?array $externalId): self
     {
         $this->externalId = $externalId;
         return $this;
     }
 
-    public function setSector(?string $sector): ContactInterface
+    public function setSector(?string $sector): self
     {
         $this->sector = $sector;
         return $this;
     }
 
-    public function setLadIndexation(bool $ladIndexation): ContactInterface
+    public function setLadIndexation(bool $ladIndexation): self
     {
         $this->ladIndexation = $ladIndexation;
+        return $this;
+    }
+
+    public function setIsConfidential(bool $isConfidential): self
+    {
+        $this->isConfidential = $isConfidential;
         return $this;
     }
 
@@ -424,7 +440,8 @@ class Contact implements ContactInterface, JsonSerializable
             'address_postcode'      => $this->addressPostcode,
             'address_town'          => $this->addressTown,
             'address_country'       => $this->addressCountry,
-            'email'                 => $this->email
+            'email'                 => $this->email,
+            'isConfidential'        => $this->isConfidential
         ];
     }
 }
