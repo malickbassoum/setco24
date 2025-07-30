@@ -440,7 +440,8 @@ class Contact implements ContactInterface, JsonSerializable
             'address_postcode'      => $this->addressPostcode,
             'address_town'          => $this->addressTown,
             'address_country'       => $this->addressCountry,
-            'email'                 => $this->email
+            'email'                 => $this->email,
+            'isConfidential'        => $this->isConfidential
         ];
     }
 }
