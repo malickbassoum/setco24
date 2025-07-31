@@ -273,7 +273,8 @@ class AuthenticationController
                     '/currentUser/profile',
                     '/header',
                     '/passwordRules',
-                    '/users/{id}/password'
+                    '/users/{id}/password',
+                    '/groups/{id}/details'
                 ]
             )
         ) {
