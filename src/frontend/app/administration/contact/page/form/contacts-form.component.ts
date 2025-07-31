@@ -1385,6 +1385,14 @@ export class ContactsFormComponent implements OnInit {
         ).subscribe();
     }
 
+    setConfidentiality(state: boolean): void {
+        this.contactForm.forEach((field: ContactFormInterface) => {
+            if (this.contactService.confidentialFields.indexOf(field.id) > -1) {
+                field.confidential = state;
+            }
+        });
+    }
+
     isConfidentialAddress(): boolean {
         return this.contactForm.filter((contact: ContactFormInterface) => contact.unit === 'address').some((item: ContactFormInterface) => item.confidential && item.control.value === this.contactService.getConfidentialValue());
     }
