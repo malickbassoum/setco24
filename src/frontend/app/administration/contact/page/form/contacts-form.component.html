@@ -93,6 +93,7 @@
         <mat-list-item>
             <mat-slide-toggle color="primary" name="isConfidential"
                               [(ngModel)]="isConfidential"
+                              (ngModelChange)="setConfidentiality($event)"
                               [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
                 Données personnelles confidentielles
             </mat-slide-toggle>
