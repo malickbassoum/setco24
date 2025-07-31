@@ -3045,8 +3045,7 @@
   "forceScrollDocument": "Forcer à parcourir le document",
   "pdfSignatureImageText": "Texte de la signature visible",
   "pdfSignatureImageWidth": "Largeur du champ de signature (px)",
-  "pdfSignatureImageHeight": "Hauteur du champ de signature (px)"
-  "mailevaMissingRecipientIdForEreShipping": "Le recipientId est manquant dans l'enregistrement d'envoi ERE Maileva",
+  "pdfSignatureImageHeight": "Hauteur du champ de signature (px)",
   "updateConfidentialContactInformation": "Modifier la confidentialité des informations personnelles du contact",
   "updateConfidentialContactInformationDesc": "Pouvoir modifier la confidentialité des informations personnelles du contact",
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
