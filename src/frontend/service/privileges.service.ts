@@ -390,13 +390,25 @@ export class PrivilegeService {
             'id': 'create_contacts',
             'label': 'lang.manageCreateContacts',
             'comment': 'lang.manageCreateContactsDesc',
-            'unit': 'application'
+            'unit': 'contact'
         },
         {
             'id': 'update_contacts',
             'label': 'lang.manageUpdateContacts',
             'comment': 'lang.manageUpdateContactsDesc',
-            'unit': 'application'
+            'unit': 'contact'
+        },
+        {
+            'id': 'view_confidential_contact_information',
+            'label': 'lang.viewConfidentialContactInformation',
+            'comment': 'lang.viewConfidentialContactInformationDesc',
+            'unit': 'contact'
+        },
+        {
+            'id': 'update_confidential_contact_information',
+            'label': 'lang.updateConfidentialContactInformation',
+            'comment': 'lang.updateConfidentialContactInformationDesc',
+            'unit': 'contact'
         },
         {
             'id': 'update_diffusion_indexing',

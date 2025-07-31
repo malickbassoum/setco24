@@ -10,9 +10,9 @@ import { MatSort } from '@angular/material/sort';
 import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
 import { AppService } from '@service/app.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { tap, catchError, exhaustMap, map, finalize, filter } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, map, tap } from 'rxjs/operators';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { of } from 'rxjs';
 import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
@@ -34,7 +34,7 @@ export class GroupAdministrationComponent implements OnInit {
     paramsLoading: boolean = false;
 
     group: any = {
-        security: {}
+        security: {},
     };
     creationMode: boolean;
     menus: any = {};
@@ -64,7 +64,8 @@ export class GroupAdministrationComponent implements OnInit {
         private notify: NotificationService,
         private headerService: HeaderService,
         private dialog: MatDialog
-    ) { }
+    ) {
+    }
 
     ngOnInit(): void {
         this.loading = true;
@@ -160,6 +161,8 @@ export class GroupAdministrationComponent implements OnInit {
                         });
 
                         this.verifyAndAddPluginPrivilege('ragtime_plugin', 'maarch-plugins-ragtime');
+
+                        this.checkContactPrivileges();
 
                         this.headerService.setHeader(this.translate.instant('lang.groupModification'), this.group['group_desc']);
 
@@ -293,11 +296,7 @@ export class GroupAdministrationComponent implements OnInit {
     }
 
     getCurrentPrivListDiff(serviceId: string) {
-        if (this.group.privileges.indexOf(serviceId) > -1) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.group.privileges.indexOf(serviceId) > -1;
     }
 
     onSubmit() {
@@ -310,7 +309,10 @@ export class GroupAdministrationComponent implements OnInit {
                     this.notify.error(err.error.errors);
                 });
         } else {
-            this.http.put('../rest/groups/' + this.group['id'], { 'description': this.group['group_desc'], 'security': this.group['security'] })
+            this.http.put('../rest/groups/' + this.group['id'], {
+                'description': this.group['group_desc'],
+                'security': this.group['security']
+            })
                 .subscribe(() => {
                     this.notify.success(this.translate.instant('lang.groupUpdated'));
                 }, (err) => {
@@ -322,7 +324,15 @@ export class GroupAdministrationComponent implements OnInit {
     toggleService(ev: any, service: any) {
         if (ev.checked) {
             if (service.id === 'admin_groups') {
-                const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.confirmAction'), msg: this.translate.instant('lang.enableGroupMsg') } });
+                const dialogRef = this.dialog.open(ConfirmComponent, {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.confirmAction'),
+                        msg: this.translate.instant('lang.enableGroupMsg')
+                    }
+                });
 
                 dialogRef.afterClosed().pipe(
                     tap((data: string) => {
@@ -344,17 +354,26 @@ export class GroupAdministrationComponent implements OnInit {
             }
 
         } else {
+            const isAdminContact = this.group.privileges.includes('admin_contacts');
+            const updateConfidentialInfo = this.group.privileges.find((privilege: string) => privilege === 'update_confidential_contact_information');
             this.sidenavRight.close();
             this.removeService(service);
+
+            if (!isAdminContact && ['update_contacts', 'view_confidential_contact_information'].indexOf(service.id) > -1 && !this.functions.empty(updateConfidentialInfo)) {
+                this.removeService({ id: 'update_confidential_contact_information' }, true);
+            }
         }
     }
 
-    addService(service: any) {
+    addService(service: any, hideNotification: boolean = false) {
         this.http.post(`../rest/groups/${this.group.id}/privileges/${service.id}`, {}).pipe(
             tap(() => {
                 this.group.privileges.push(service.id);
                 this.headerService.resfreshCurrentUser();
-                this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                if (hideNotification) {
+                    this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                }
+                this.checkContactPrivileges();
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -363,12 +382,15 @@ export class GroupAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    removeService(service: any) {
+    removeService(service: any, hideNotification: boolean = false) {
         this.http.delete(`../rest/groups/${this.group.id}/privileges/${service.id}`).pipe(
             tap(() => {
                 this.group.privileges.splice(this.group.privileges.indexOf(service.id), 1);
                 this.headerService.resfreshCurrentUser();
-                this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                this.checkContactPrivileges();
+                if (!hideNotification) {
+                    this.notify.success(this.translate.instant('lang.groupServicesUpdated'));
+                }
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -383,7 +405,7 @@ export class GroupAdministrationComponent implements OnInit {
             'role': this.group.role
         };
         this.http.post('../rest/users/' + newUser.id + '/groups', groupReq)
-            .subscribe((data : any) => {
+            .subscribe((data: any) => {
                 const displayName = newUser.idToDisplay.split(' ');
                 const user = {
                     id: newUser.id,
@@ -497,6 +519,51 @@ export class GroupAdministrationComponent implements OnInit {
                     disabled: true
                 });
             }
+        }
+    }
+
+    checkContactPrivileges(): void {
+        const contactUnit = this.unitPrivileges.find((unit: { id: string }) => unit.id === 'contact');
+
+        if (contactUnit) {
+            const isAdminContact: boolean = this.group.privileges.includes('admin_contacts');
+            const hasUpdateContacts: boolean = this.group.privileges.indexOf('update_contacts') > -1;
+            const updateConfidentialContact = contactUnit.services.find((service: { id: string }) =>
+                service.id === 'update_confidential_contact_information');
+
+            const viewConfidentialContact = contactUnit.services.find((service: { id: string }) =>
+                service.id === 'view_confidential_contact_information');
+
+            const hasViewConfidentialContacts: boolean = this.group.privileges.indexOf('view_confidential_contact_information') > -1;
+
+            const hasUpdateConfidentialContacts: boolean = this.group.privileges.indexOf('update_confidential_contact_information') > -1;
+
+            if (!isAdminContact) {
+                if (updateConfidentialContact) {
+                    updateConfidentialContact.disabled = !hasUpdateContacts;
+                }
+
+
+                const updateConfidentialContactService = contactUnit.services.find((service: { id: string }) =>
+                    service.id === 'update_confidential_contact_information');
+
+                if (updateConfidentialContactService) {
+                    updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
+                }
+            } else {
+                if (!hasViewConfidentialContacts) {
+                    this.addService({ id: 'view_confidential_contact_information' }, true);
+                }
+
+                updateConfidentialContact.disabled = true;
+
+                if (!hasUpdateConfidentialContacts) {
+                    this.addService({ id: 'update_confidential_contact_information' }, true);
+                }
+
+                viewConfidentialContact.disabled = true;
+            }
+
         }
     }
 }
