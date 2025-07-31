@@ -478,6 +478,11 @@ class ContactController
             : [];
         $isCurrentContactConfidential = !empty($hiddenFields);
 
+        $canViewConfidentiality = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
         $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
             'privilegeId' => 'update_confidential_contact_information',
             'userId'      => $GLOBALS['id']
@@ -487,6 +492,11 @@ class ContactController
         foreach ($body as $keyField => $valueField) {
             if (in_array($keyField, self::PERSONNAL_INFOS_FIELDS)) {
                 if (is_array($valueField) && !isset($valueField['value'])) {
+                    if ($isCurrentContactConfidential && !$canViewConfidentiality) {
+                        return $response->withStatus(403)->withJson([
+                            'errors' => 'Forbidden to update personnal informations fields for this contact'
+                        ]);
+                    }
                     switch ($keyField) {
                         case 'addressNumber':
                             $body[$keyField] = $contact['address_number'] ?? null;
@@ -519,6 +529,11 @@ class ContactController
                 } elseif (isset($valueField['value'])) {
                     $body[$keyField] = $valueField['value'];
                 } else { //Support old update body format
+                    if ($isCurrentContactConfidential && !$canViewConfidentiality) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'Bad format for personnal informations fields in body'
+                        ]);
+                    }
                     $body[$keyField] = $valueField;
                 }
             }
