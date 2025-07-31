@@ -380,6 +380,7 @@ class AutoCompleteController
                     $autoContact['email']['confidential'] = $isConfidentialContact;
                     if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                         $autoContact['email']['value'] = $contact['email'];
+                    }
                 }
 
                 $autocompleteContacts[] = $autoContact;
