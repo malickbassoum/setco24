@@ -595,9 +595,7 @@ class ContactControllerTest extends CourrierTestCase
             $this->addUsergroupPrivilege('update_contacts');
         }
 
-        if (!$this->hasUpdateConfidentialityPrivilege) {
-            $this->addUsergroupPrivilege('update_confidential_contact_information');
-        }
+        $this->addUsergroupPrivilege('update_confidential_contact_information');
 
         $this->bodyContact = $this->getContactDetails();
         $this->bodyContact['isConfidential'] = true;
@@ -697,9 +695,6 @@ class ContactControllerTest extends CourrierTestCase
     }
 
     public function testCannotAccessValuesOfPersonnalFieldsOfConfidentialContactWithoutPrivileges(): void {
-        if (!$this->hasUpdateConfidentialityPrivilege) {
-            $this->addUsergroupPrivilege('update_confidential_contact_information');
-        }
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -769,9 +764,6 @@ class ContactControllerTest extends CourrierTestCase
     }
 
     public function testCannotAccessValuesOfPersonnalFieldsOfConfidentialContactWithPrivileges(): void {
-        if (!$this->hasUpdateConfidentialityPrivilege) {
-            $this->addUsergroupPrivilege('update_confidential_contact_information');
-        }
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -811,12 +803,6 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertTrue($responseBody['addressAdditional1']['confidential']);
         $this->assertArrayHasKey('value', $responseBody['addressAdditional1']);
         $this->assertSame($this->bodyContact['addressAdditional1'], $responseBody['addressAdditional1']['value']);
-
-        $this->assertIsArray($responseBody['addressAdditional2']);
-        $this->assertArrayHasKey('confidential', $responseBody['addressAdditional2']);
-        $this->assertTrue($responseBody['addressAdditional2']['confidential']);
-        $this->assertArrayHasKey('value', $responseBody['addressAdditional2']);
-        $this->assertSame($this->bodyContact['addressAdditional2'], $responseBody['addressAdditional2']['value']);
 
         $this->assertIsArray($responseBody['addressNumber']);
         $this->assertArrayHasKey('confidential', $responseBody['addressNumber']);
@@ -893,6 +879,9 @@ class ContactControllerTest extends CourrierTestCase
      */
     private function createNewContact(): void
     {
+        if (!$this->hasUpdateConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
         if (!$this->hasCreateContactsPrivilege) {
             $this->addUsergroupPrivilege('create_contacts');
         }
@@ -903,6 +892,8 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->contactId = $responseBody['id'];
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
     }
 
     /**

@@ -584,7 +584,6 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
-
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
             $hiddenFields = json_encode(self::PERSONNAL_INFOS_FIELDS);
             $contactSetAsConfidential = true;
