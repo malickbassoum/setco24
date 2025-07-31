@@ -476,12 +476,7 @@ class ContactController
         $hiddenFields = (!empty($contact['hidden_fields']))
             ? json_decode($contact['hidden_fields'], true)
             : [];
-
         $isCurrentContactConfidential = !empty($hiddenFields);
-        $canViewConfidentiality = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
 
         $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
             'privilegeId' => 'update_confidential_contact_information',
@@ -489,45 +484,46 @@ class ContactController
         ]);
 
         // Set old values for personnal informations if user can't see confidential contact
-        if (!$canViewConfidentiality && $isCurrentContactConfidential) {
-            foreach ($body as $keyField => $valueField) {
-                if (in_array($keyField, self::PERSONNAL_INFOS_FIELDS)) {
-                    if (!isset($valueField['value'])) {
-                        switch ($keyField) {
-                            case 'addressNumber':
-                                $body[$keyField] = $contact['address_number'] ?? null;
-                                break;
-                            case 'addressStreet':
-                                $body[$keyField] = $contact['address_street'] ?? null;
-                                break;
-                            case 'addressAdditional1':
-                                $body[$keyField] = $contact['address_additional1'] ?? null;
-                                break;
-                            case 'addressAdditional2':
-                                $body[$keyField] = $contact['address_additional2'] ?? null;
-                                break;
-                            case 'addressPostcode':
-                                $body[$keyField] = $contact['address_postcode'] ?? null;
-                                break;
-                            case 'addressTown':
-                                $body[$keyField] = $contact['address_town'] ?? null;
-                                break;
-                            case 'addressCountry':
-                                $body[$keyField] = $contact['address_country'] ?? null;
-                                break;
-                            case 'email':
-                                $body[$keyField] = $contact['email'] ?? null;
-                                break;
-                            case 'phone':
-                                $body[$keyField] = $contact['phone'] ?? null;
-                                break;
-                        }
-                    } else {
-                        $body[$keyField] = $valueField['value'];
+        foreach ($body as $keyField => $valueField) {
+            if (in_array($keyField, self::PERSONNAL_INFOS_FIELDS)) {
+                if (is_array($valueField) && !isset($valueField['value'])) {
+                    switch ($keyField) {
+                        case 'addressNumber':
+                            $body[$keyField] = $contact['address_number'] ?? null;
+                            break;
+                        case 'addressStreet':
+                            $body[$keyField] = $contact['address_street'] ?? null;
+                            break;
+                        case 'addressAdditional1':
+                            $body[$keyField] = $contact['address_additional1'] ?? null;
+                            break;
+                        case 'addressAdditional2':
+                            $body[$keyField] = $contact['address_additional2'] ?? null;
+                            break;
+                        case 'addressPostcode':
+                            $body[$keyField] = $contact['address_postcode'] ?? null;
+                            break;
+                        case 'addressTown':
+                            $body[$keyField] = $contact['address_town'] ?? null;
+                            break;
+                        case 'addressCountry':
+                            $body[$keyField] = $contact['address_country'] ?? null;
+                            break;
+                        case 'email':
+                            $body[$keyField] = $contact['email'] ?? null;
+                            break;
+                        case 'phone':
+                            $body[$keyField] = $contact['phone'] ?? null;
+                            break;
                     }
+                } elseif (isset($valueField['value'])) {
+                    $body[$keyField] = $valueField['value'];
+                } else { //Support old update body format
+                    $body[$keyField] = $valueField;
                 }
             }
         }
+
 
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
