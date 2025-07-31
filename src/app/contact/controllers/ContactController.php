@@ -71,7 +71,7 @@ class ContactController
         'sector'             => 'sector'
     ];
 
-    public const PERSONNAL_INFOS_FIELDS = [
+    public const PERSONAL_INFOS_FIELDS = [
         'addressNumber',
         'addressStreet',
         'addressAdditional1',
@@ -276,7 +276,7 @@ class ContactController
         $sector = ContactController::getAddressSector($body);
 
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
-            $hiddenFields = json_encode(self::PERSONNAL_INFOS_FIELDS);
+            $hiddenFields = json_encode(self::PERSONAL_INFOS_FIELDS);
         } else {
             $hiddenFields = '[]';
         }
@@ -488,13 +488,13 @@ class ContactController
             'userId'      => $GLOBALS['id']
         ]);
 
-        // Set old values for personnal informations if user can't see confidential contact
+        // Set old values for personal informations if user can't see confidential contact
         foreach ($body as $keyField => $valueField) {
-            if (in_array($keyField, self::PERSONNAL_INFOS_FIELDS)) {
+            if (in_array($keyField, self::PERSONAL_INFOS_FIELDS)) {
                 if (is_array($valueField) && !isset($valueField['value'])) {
                     if ($isCurrentContactConfidential && !$canViewConfidentiality) {
                         return $response->withStatus(403)->withJson([
-                            'errors' => 'Forbidden to update personnal informations fields for this contact'
+                            'errors' => 'Forbidden to update personal informations fields for this contact'
                         ]);
                     }
                     switch ($keyField) {
@@ -531,7 +531,7 @@ class ContactController
                 } else { //Support old update body format
                     if ($isCurrentContactConfidential && !$canViewConfidentiality) {
                         return $response->withStatus(400)->withJson([
-                            'errors' => 'Bad format for personnal informations fields in body'
+                            'errors' => 'Bad format for personal informations fields in body'
                         ]);
                     }
                     $body[$keyField] = $valueField;
@@ -585,7 +585,7 @@ class ContactController
         $sector = ContactController::getAddressSector($body);
 
         if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
-            $hiddenFields = json_encode(self::PERSONNAL_INFOS_FIELDS);
+            $hiddenFields = json_encode(self::PERSONAL_INFOS_FIELDS);
             $contactSetAsConfidential = true;
         } else {
             $hiddenFields = '[]';
@@ -2640,7 +2640,7 @@ class ContactController
 
         $returnContact = [];
         foreach ($contact as $key => $value) {
-            if (in_array($key, self::PERSONNAL_INFOS_FIELDS)) {
+            if (in_array($key, self::PERSONAL_INFOS_FIELDS)) {
                 if (
                     $canViewConfidentialContactInformation ||
                     !$isConfidentialContact
@@ -2807,7 +2807,7 @@ class ContactController
         $isConfidentialContact = !empty($hiddenFields);
 
         foreach ($contact as $key => $value) {
-            if ($key != 'filling' && in_array($key, self::PERSONNAL_INFOS_FIELDS)) {
+            if ($key != 'filling' && in_array($key, self::PERSONAL_INFOS_FIELDS)) {
                 $contact[$key] = [
                     'confidential' => $isConfidentialContact
                 ];

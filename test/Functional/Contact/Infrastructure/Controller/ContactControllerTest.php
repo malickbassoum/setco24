@@ -519,14 +519,14 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Bad format for personnal informations fields in body', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
      * @return void
      * @throws Exception
      */
-    public function testCannotUpdateConfidentialContactPersonnalFieldsWithoutViewConfidentialityPrivilege(): void {
+    public function testCannotUpdateConfidentialContactPersonalFieldsWithoutViewConfidentialityPrivilege(): void {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
         if (!$this->hasUpdateContactsPrivilege) {
@@ -547,7 +547,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $this->assertSame(403, $response->getStatusCode());
         $this->assertSame(
-            'Forbidden to update personnal informations fields for this contact',
+            'Forbidden to update personal informations fields for this contact',
             $responseBody['errors']
         );
     }
@@ -694,7 +694,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('PASCONTENT', $responseBody['contacts'][0]['lastname']);
     }
 
-    public function testCannotAccessValuesOfPersonnalFieldsOfConfidentialContactWithoutPrivileges(): void {
+    public function testCannotAccessValuesOfPersonalFieldsOfConfidentialContactWithoutPrivileges(): void {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -763,7 +763,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertArrayNotHasKey('value', $responseBody['addressCountry']);
     }
 
-    public function testCannotAccessValuesOfPersonnalFieldsOfConfidentialContactWithPrivileges(): void {
+    public function testCannotAccessValuesOfPersonalFieldsOfConfidentialContactWithPrivileges(): void {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
