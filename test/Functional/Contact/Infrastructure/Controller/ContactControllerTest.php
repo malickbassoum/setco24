@@ -27,6 +27,7 @@ class ContactControllerTest extends CourrierTestCase
 {
     private static int $idSeqContactBeforeTest = 0;
     private static int $idSeqResourceBeforeTest = 0;
+    private static int $idSeqListinstanceBeforeTest = 0;
     private string $currentUserGroup;
     private ?int $contactId = null;
     private bool $hasAdminContactsPrivilege;
@@ -45,6 +46,8 @@ class ContactControllerTest extends CourrierTestCase
     {
         self::$idSeqContactBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'contacts_id_seq']) - 1;
         self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
+        self::$idSeqListinstanceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'listinstance_id_seq']
+            ) - 1;
     }
 
     /**
@@ -63,6 +66,13 @@ class ContactControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1, 'isCalled' => false]);
+        }
+
+        if (self::$idSeqListinstanceBeforeTest !== 0) {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => self::$idSeqListinstanceBeforeTest]
+            );
+        } else {
+            DatabaseModel::updateSequence(['id' => 'listinstance_id_seq', 'value' => 1, 'isCalled' => false]);
         }
     }
 
