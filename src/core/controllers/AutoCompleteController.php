@@ -377,16 +377,9 @@ class AutoCompleteController
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
 
                 if ($searchOnEmails && empty($autoContact['email']['value'])) {
-                    //si retour objet plutôt que clé/valeur
                     $autoContact['email']['confidential'] = $isConfidentialContact;
                     if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
                         $autoContact['email']['value'] = $contact['email'];
-                    }
-                    /*if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
-                        $autoContact['email'] = $contact['email'];
-                    }else {
-                        $autoContact['email'] = '';
-                    }*/
                 }
 
                 $autocompleteContacts[] = $autoContact;

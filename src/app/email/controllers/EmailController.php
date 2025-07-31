@@ -143,12 +143,10 @@ class EmailController
                         'type'  => 'email',
                         'email' => $cc
                     ];
-                } else {
-                    if ($cc['type'] == 'contact') {
-                        $currentCc['email'] = $contactRepository->getById($cc['id'])->getEmail();
-                    } elseif ($cc['type'] == 'user') {
-                        $currentCc['email'] = $userRepository->getUserById($cc['id'])->getMail();
-                    }
+                } if ($cc['type'] == 'contact') {
+                    $currentCc['email'] = $contactRepository->getById($cc['id'])->getEmail();
+                } elseif ($cc['type'] == 'user') {
+                    $currentCc['email'] = $userRepository->getUserById($cc['id'])->getMail();
                 }
 
                 if (!empty($currentCc['email'])) {
@@ -165,12 +163,10 @@ class EmailController
                         'type'  => 'email',
                         'email' => $cci
                     ];
-                } else {
-                    if ($cci['type'] == 'contact') {
-                        $currentCci['email'] = $contactRepository->getById($cci['id'])->getEmail();
-                    } elseif ($cci['type'] == 'user') {
-                        $currentCci['email'] = $userRepository->getUserById($cci['id'])->getMail();
-                    }
+                } if ($cci['type'] == 'contact') {
+                    $currentCci['email'] = $contactRepository->getById($cci['id'])->getEmail();
+                } elseif ($cci['type'] == 'user') {
+                    $currentCci['email'] = $userRepository->getUserById($cci['id'])->getMail();
                 }
 
                 if (!empty($currentCci['email'])) {
@@ -676,8 +672,6 @@ class EmailController
             $emails[$key]['cc'] = json_decode($email['cc'], true);
             $emails[$key]['cci'] = json_decode($email['cci'], true);
             $emails[$key]['document'] = json_decode($email['document']);
-
-            //Nettoyage et enrichissement des données pour la confidentialité
             $emails[$key] = $this->reformatEmailReturnUsingConfidentiality($emails[$key]);
         }
 

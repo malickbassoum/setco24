@@ -31,7 +31,6 @@ class ContactControllerTest extends CourrierTestCase
     private bool $hasUpdateContactsPrivilege;
     private bool $hasUpdateConfidentialityPrivilege;
     private bool $hasViewConfidentialityPrivilege;
-
     private array $bodyContact = [];
 
     /**
@@ -342,7 +341,6 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertArrayHasKey('confidential', $newContact['addressCountry']);
         $this->assertArrayHasKey('value', $newContact['addressCountry']);
         $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']['value']);
-
     }
 
 
@@ -694,7 +692,11 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('PASCONTENT', $responseBody['contacts'][0]['lastname']);
     }
 
-    public function testCannotAccessValuesOfPersonalFieldsOfConfidentialContactWithoutPrivileges(): void {
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactWithoutPrivileges(): void {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -763,7 +765,84 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertArrayNotHasKey('value', $responseBody['addressCountry']);
     }
 
-    public function testCannotAccessValuesOfPersonalFieldsOfConfidentialContactWithPrivileges(): void {
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactWithoutPrivileges(): void {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+
+        $request = $this->createRequestWithBody('GET');
+        $contactController = new ContactController();
+        $response = $contactController->getById($request, new Response(), ['id' => $this->contactId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->assertIsString($responseBody['firstname']);
+        $this->assertSame($this->bodyContact['firstname'], $responseBody['firstname']);
+        $this->assertIsString($responseBody['lastname']);
+        $this->assertSame($this->bodyContact['lastname'], $responseBody['lastname']);
+        $this->assertIsString($responseBody['company']);
+        $this->assertSame($this->bodyContact['company'], $responseBody['company']);
+
+        $this->assertIsArray($responseBody['email']);
+        $this->assertArrayHasKey('confidential', $responseBody['email']);
+        $this->assertFalse($responseBody['email']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['email']);
+        $this->assertSame($this->bodyContact['email'], $responseBody['email']['value']);
+
+        $this->assertIsArray($responseBody['phone']);
+        $this->assertArrayHasKey('confidential', $responseBody['phone']);
+        $this->assertFalse($responseBody['phone']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['phone']);
+        $this->assertSame($this->bodyContact['phone'], $responseBody['phone']['value']);
+
+        $this->assertIsArray($responseBody['addressAdditional1']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressAdditional1']);
+        $this->assertFalse($responseBody['addressAdditional1']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressAdditional1']);
+        $this->assertSame($this->bodyContact['addressAdditional1'], $responseBody['addressAdditional1']['value']);
+
+        $this->assertIsArray($responseBody['addressNumber']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressNumber']);
+        $this->assertFalse($responseBody['addressNumber']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressNumber']);
+        $this->assertSame($this->bodyContact['addressNumber'], $responseBody['addressNumber']['value']);
+
+        $this->assertIsArray($responseBody['addressStreet']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressStreet']);
+        $this->assertFalse($responseBody['addressStreet']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressStreet']);
+        $this->assertSame($this->bodyContact['addressStreet'], $responseBody['addressStreet']['value']);
+
+        $this->assertIsArray($responseBody['addressPostcode']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressPostcode']);
+        $this->assertFalse($responseBody['addressPostcode']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressPostcode']);
+        $this->assertSame($this->bodyContact['addressPostcode'], $responseBody['addressPostcode']['value']);
+
+        $this->assertIsArray($responseBody['addressTown']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressTown']);
+        $this->assertFalse($responseBody['addressTown']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressTown']);
+        $this->assertSame($this->bodyContact['addressTown'], $responseBody['addressTown']['value']);
+
+        $this->assertIsArray($responseBody['addressCountry']);
+        $this->assertArrayHasKey('confidential', $responseBody['addressCountry']);
+        $this->assertFalse($responseBody['addressCountry']['confidential']);
+        $this->assertArrayHasKey('value', $responseBody['addressCountry']);
+        $this->assertSame($this->bodyContact['addressCountry'], $responseBody['addressCountry']['value']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalFieldsValuesOfConfidentialContactWithPrivileges(): void {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
