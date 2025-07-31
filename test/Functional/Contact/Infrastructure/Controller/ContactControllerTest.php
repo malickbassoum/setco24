@@ -539,7 +539,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCannotUpdateConfidentialContactWithOldBodyFormatAndWithoutViewConfidentialityPrivilege(): void {
+    public function testCannotUpdateConfidentialContactWithOldBodyFormatAndWithoutViewConfidentialityPrivilege(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
         if (!$this->hasUpdateContactsPrivilege) {
@@ -564,7 +565,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCannotUpdateConfidentialContactPersonalFieldsWithoutViewConfidentialityPrivilege(): void {
+    public function testCannotUpdateConfidentialContactPersonalFieldsWithoutViewConfidentialityPrivilege(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
         if (!$this->hasUpdateContactsPrivilege) {
@@ -589,6 +591,7 @@ class ContactControllerTest extends CourrierTestCase
             $responseBody['errors']
         );
     }
+
     /**
      * @return void
      * @throws Exception
@@ -736,7 +739,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactWithoutPrivileges(): void {
+    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactWithoutPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -809,7 +813,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactWithoutPrivileges(): void {
+    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactWithoutPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = false;
         $this->createNewContact();
 
@@ -882,7 +887,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCanAccessPersonalFieldsValuesOfConfidentialContactWithPrivileges(): void {
+    public function testCanAccessPersonalFieldsValuesOfConfidentialContactWithPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -958,7 +964,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCannotGetContactsByResIdIfDocumentOufOfPerimeter(): void {
+    public function testCannotGetContactsByResIdIfDocumentOufOfPerimeter(): void
+    {
         $this->createNewContact();
         $this->createMainResource();
 
@@ -977,7 +984,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactByResIdWithoutPrivileges(): void {
+    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactByResIdWithoutPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
         $this->createMainResource();
@@ -1060,7 +1068,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactByResIdWithoutPrivileges(): void {
+    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactByResIdWithoutPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = false;
         $this->createNewContact();
         $this->createMainResource();
@@ -1146,7 +1155,8 @@ class ContactControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testCanAccessPersonalFieldsValuesOfConfidentialContactByResIdWithPrivileges(): void {
+    public function testCanAccessPersonalFieldsValuesOfConfidentialContactByResIdWithPrivileges(): void
+    {
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
         $this->createMainResource();
@@ -1302,6 +1312,9 @@ class ContactControllerTest extends CourrierTestCase
         return json_decode((string)$response->getBody(), true);
     }
 
+    /**
+     * @throws Exception
+     */
     private function createMainResource(): void
     {
         $this->connectAsUser('bblier');
