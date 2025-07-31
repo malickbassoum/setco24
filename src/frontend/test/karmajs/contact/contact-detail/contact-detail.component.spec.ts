@@ -155,7 +155,7 @@ describe('ContactDetailComponent', () => {
         contactService.getContactValueByType.and.returnValue('test value');
         contactService.checkAddressValidity.and.returnValue(true);
         contactService.isConfidentialFieldWithoutValue.and.returnValue(false);
-        contactService.getConfidentialValue.and.returnValue('******************************');
+        contactService.getConfidentialValue.and.returnValue('*'.repeat(30));
         functionsService.empty.and.returnValue(false);
     });
 
