@@ -43,7 +43,6 @@ export class ContactDetailComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-
         await this.getCustomFields();
 
         if (Object.keys(this.contact).length === 2) {
@@ -205,22 +204,16 @@ export class ContactDetailComponent implements OnInit {
         }
     }
 
-    getHref(contact: { type: string; confidential: any; email: { value: string; }; }): string {
+    getHref(contact: { type: string; confidential: any; email: string | { value: string; }; }): string {
         let href: string = '';
         if (contact.type === 'contact') {
-            if (contact.confidential) {
-                href = contact.email.value === this.translate.instant('lang.confidentialData') ? href : `mailto:${contact.email.value}`;
+            if (typeof contact.email === 'object') {
+                href = contact.confidential && contact.email.value === this.translate.instant('lang.confidentialData') ? href : `mailto:${contact.email.value}`;
             }
         } else {
             href = `mailto:${contact.email}`;
         }
 
         return href;
-    }
-
-    isConfidentialFieldWithoutValue(contact, field: string): boolean {
-        return contact.type === 'contact' &&
-            contact[field].confidential &&
-            (!contact[field]?.value || contact[field]?.value === this.contactService.getConfidentialValue());
     }
 }

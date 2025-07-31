@@ -3022,5 +3022,6 @@
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
   "confidentialData": "Donnée personnelle",
-  "confidentialEmail": "L’adresse e-mail de certains contacts est confidentielle (donnée personnelle) et ne sera pas affichée."
+  "confidentialEmail": "L’adresse e-mail de certains contacts est confidentielle (donnée personnelle) et ne sera pas affichée.",
+  "confidentialPersonalData": "Données personnelles confidentielles"
 }

@@ -91,11 +91,14 @@
     </div>
     <mat-list style="display: flex; margin-left: 15px;">
         <mat-list-item>
-            <mat-slide-toggle color="primary" name="isConfidential"
-                              [(ngModel)]="isConfidential"
-                              (ngModelChange)="setConfidentiality($event)"
-                              [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
-                Données personnelles confidentielles
+            <mat-slide-toggle
+                    color="primary"
+                    name="isConfidential"
+                    [title]="'lang.confidentialPersonalData' | translate"
+                    [(ngModel)]="isConfidential"
+                    (ngModelChange)="setConfidentiality($event)"
+                    [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
+                {{ 'lang.confidentialPersonalData' | translate }}}
             </mat-slide-toggle>
         </mat-list-item>
     </mat-list>
