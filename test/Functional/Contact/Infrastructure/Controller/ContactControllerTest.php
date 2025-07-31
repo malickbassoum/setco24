@@ -15,15 +15,18 @@
 namespace Functional\Contact\Infrastructure\Controller;
 
 use Contact\controllers\ContactController;
+use Convert\models\AdrModel;
 use Exception;
 use Group\models\PrivilegeModel;
 use MaarchCourrier\Tests\CourrierTestCase;
+use Resource\controllers\ResController;
 use SrcCore\http\Response;
 use SrcCore\models\DatabaseModel;
 
 class ContactControllerTest extends CourrierTestCase
 {
     private static int $idSeqContactBeforeTest = 0;
+    private static int $idSeqResourceBeforeTest = 0;
     private string $currentUserGroup;
     private ?int $contactId = null;
     private bool $hasAdminContactsPrivilege;
@@ -32,6 +35,7 @@ class ContactControllerTest extends CourrierTestCase
     private bool $hasUpdateConfidentialityPrivilege;
     private bool $hasViewConfidentialityPrivilege;
     private array $bodyContact = [];
+    private ?int $mainResourceId = null;
 
     /**
      * @return void
@@ -40,6 +44,7 @@ class ContactControllerTest extends CourrierTestCase
     public static function setUpBeforeClass(): void
     {
         self::$idSeqContactBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'contacts_id_seq']) - 1;
+        self::$idSeqResourceBeforeTest = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_id_mlb_seq']) - 1;
     }
 
     /**
@@ -52,6 +57,12 @@ class ContactControllerTest extends CourrierTestCase
             DatabaseModel::updateSequence(['id' => 'contacts_id_seq', 'value' => self::$idSeqContactBeforeTest]);
         } else {
             DatabaseModel::updateSequence(['id' => 'contacts_id_seq', 'value' => 1, 'isCalled' => false]);
+        }
+
+        if (self::$idSeqResourceBeforeTest !== 0) {
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => self::$idSeqResourceBeforeTest]);
+        } else {
+            DatabaseModel::updateSequence(['id' => 'res_id_mlb_seq', 'value' => 1, 'isCalled' => false]);
         }
     }
 
@@ -134,6 +145,25 @@ class ContactControllerTest extends CourrierTestCase
         }
         if ($this->hasAdminContactsPrivilege) {
             $this->addUsergroupPrivilege('admin_contacts');
+        }
+
+        if (!empty($this->mainResourceId)) {
+            DatabaseModel::delete([
+                'table' => 'res_letterbox',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            DatabaseModel::delete([
+                'table' => 'resource_contacts',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            DatabaseModel::delete([
+                'table' => 'listinstance',
+                'where' => ['res_id = ?'],
+                'data'  => [$this->mainResourceId]
+            ]);
+            AdrModel::deleteDocumentAdr(['where' => ['res_id = ?'], 'data' => [$this->mainResourceId]]);
         }
     }
 
@@ -913,6 +943,281 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertArrayHasKey('value', $responseBody['addressCountry']);
         $this->assertSame($this->bodyContact['addressCountry'], $responseBody['addressCountry']['value']);
     }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetContactsByResIdIfDocumentOufOfPerimeter(): void {
+        $this->createNewContact();
+        $this->createMainResource();
+
+        $this->connectAsUser('ttong');
+
+        $request = $this->createRequestWithBody('GET');
+        $contactController = new ContactController();
+        $response = $contactController->getByResId($request, new Response(), ['id' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotAccessPersonalFieldsValuesOfConfidentialContactByResIdWithoutPrivileges(): void {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+        $this->createMainResource();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'type' => 'senders'
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+
+        $contactController = new ContactController();
+        $response = $contactController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->assertIsArray($responseBody['contacts']);
+        $docContact = $responseBody['contacts'][0];
+
+        $this->assertIsString($docContact['firstname']);
+        $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
+        $this->assertIsString($docContact['lastname']);
+        $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
+        $this->assertIsString($docContact['company']);
+        $this->assertSame($this->bodyContact['company'], $docContact['company']);
+
+        $this->assertIsArray($docContact['email']);
+        $this->assertArrayHasKey('confidential', $docContact['email']);
+        $this->assertTrue($docContact['email']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['email']);
+
+        $this->assertIsArray($docContact['phone']);
+        $this->assertArrayHasKey('confidential', $docContact['phone']);
+        $this->assertTrue($docContact['phone']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['phone']);
+
+        $this->assertIsArray($docContact['addressAdditional1']);
+        $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
+        $this->assertTrue($docContact['addressAdditional1']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressAdditional1']);
+
+        $this->assertIsArray($docContact['addressAdditional2']);
+        $this->assertArrayHasKey('confidential', $docContact['addressAdditional2']);
+        $this->assertTrue($docContact['addressAdditional2']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressAdditional2']);
+
+        $this->assertIsArray($docContact['addressNumber']);
+        $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
+        $this->assertTrue($docContact['addressNumber']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressNumber']);
+
+        $this->assertIsArray($docContact['addressStreet']);
+        $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
+        $this->assertTrue($docContact['addressStreet']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressStreet']);
+
+        $this->assertIsArray($docContact['addressPostcode']);
+        $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
+        $this->assertTrue($docContact['addressPostcode']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressPostcode']);
+
+        $this->assertIsArray($docContact['addressTown']);
+        $this->assertArrayHasKey('confidential', $docContact['addressTown']);
+        $this->assertTrue($docContact['addressTown']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressTown']);
+
+        $this->assertIsArray($docContact['addressCountry']);
+        $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
+        $this->assertTrue($docContact['addressCountry']['confidential']);
+        $this->assertArrayNotHasKey('value', $docContact['addressCountry']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalFieldsValuesOfNonConfidentialContactByResIdWithoutPrivileges(): void {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+        $this->createMainResource();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'type' => 'senders'
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+
+        $contactController = new ContactController();
+        $response = $contactController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->assertIsArray($responseBody['contacts']);
+        $docContact = $responseBody['contacts'][0];
+
+        $this->assertIsString($docContact['firstname']);
+        $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
+        $this->assertIsString($docContact['lastname']);
+        $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
+        $this->assertIsString($docContact['company']);
+        $this->assertSame($this->bodyContact['company'], $docContact['company']);
+
+        $this->assertIsArray($docContact['email']);
+        $this->assertArrayHasKey('confidential', $docContact['email']);
+        $this->assertFalse($docContact['email']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['email']);
+        $this->assertSame($this->bodyContact['email'], $docContact['email']['value']);
+
+        $this->assertIsArray($docContact['phone']);
+        $this->assertArrayHasKey('confidential', $docContact['phone']);
+        $this->assertFalse($docContact['phone']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['phone']);
+        $this->assertSame($this->bodyContact['phone'], $docContact['phone']['value']);
+
+        $this->assertIsArray($docContact['addressAdditional1']);
+        $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
+        $this->assertFalse($docContact['addressAdditional1']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressAdditional1']);
+        $this->assertSame($this->bodyContact['addressAdditional1'], $docContact['addressAdditional1']['value']);
+
+        $this->assertIsArray($docContact['addressNumber']);
+        $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
+        $this->assertFalse($docContact['addressNumber']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressNumber']);
+        $this->assertSame($this->bodyContact['addressNumber'], $docContact['addressNumber']['value']);
+
+        $this->assertIsArray($docContact['addressStreet']);
+        $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
+        $this->assertFalse($docContact['addressStreet']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressStreet']);
+        $this->assertSame($this->bodyContact['addressStreet'], $docContact['addressStreet']['value']);
+
+        $this->assertIsArray($docContact['addressPostcode']);
+        $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
+        $this->assertFalse($docContact['addressPostcode']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressPostcode']);
+        $this->assertSame($this->bodyContact['addressPostcode'], $docContact['addressPostcode']['value']);
+
+        $this->assertIsArray($docContact['addressTown']);
+        $this->assertArrayHasKey('confidential', $docContact['addressTown']);
+        $this->assertFalse($docContact['addressTown']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressTown']);
+        $this->assertSame($this->bodyContact['addressTown'], $docContact['addressTown']['value']);
+
+        $this->assertIsArray($docContact['addressCountry']);
+        $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
+        $this->assertFalse($docContact['addressCountry']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressCountry']);
+        $this->assertSame($this->bodyContact['addressCountry'], $docContact['addressCountry']['value']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalFieldsValuesOfConfidentialContactByResIdWithPrivileges(): void {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+        $this->createMainResource();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'type' => 'senders'
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+
+        $contactController = new ContactController();
+        $response = $contactController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->assertIsArray($responseBody['contacts']);
+        $docContact = $responseBody['contacts'][0];
+
+        $this->assertIsString($docContact['firstname']);
+        $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
+        $this->assertIsString($docContact['lastname']);
+        $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
+        $this->assertIsString($docContact['company']);
+        $this->assertSame($this->bodyContact['company'], $docContact['company']);
+
+        $this->assertIsArray($docContact['email']);
+        $this->assertArrayHasKey('confidential', $docContact['email']);
+        $this->assertTrue($docContact['email']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['email']);
+        $this->assertSame($this->bodyContact['email'], $docContact['email']['value']);
+
+        $this->assertIsArray($docContact['phone']);
+        $this->assertArrayHasKey('confidential', $docContact['phone']);
+        $this->assertTrue($docContact['phone']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['phone']);
+        $this->assertSame($this->bodyContact['phone'], $docContact['phone']['value']);
+
+        $this->assertIsArray($docContact['addressAdditional1']);
+        $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
+        $this->assertTrue($docContact['addressAdditional1']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressAdditional1']);
+        $this->assertSame($this->bodyContact['addressAdditional1'], $docContact['addressAdditional1']['value']);
+
+        $this->assertIsArray($docContact['addressNumber']);
+        $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
+        $this->assertTrue($docContact['addressNumber']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressNumber']);
+        $this->assertSame($this->bodyContact['addressNumber'], $docContact['addressNumber']['value']);
+
+        $this->assertIsArray($docContact['addressStreet']);
+        $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
+        $this->assertTrue($docContact['addressStreet']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressStreet']);
+        $this->assertSame($this->bodyContact['addressStreet'], $docContact['addressStreet']['value']);
+
+        $this->assertIsArray($docContact['addressPostcode']);
+        $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
+        $this->assertTrue($docContact['addressPostcode']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressPostcode']);
+        $this->assertSame($this->bodyContact['addressPostcode'], $docContact['addressPostcode']['value']);
+
+        $this->assertIsArray($docContact['addressTown']);
+        $this->assertArrayHasKey('confidential', $docContact['addressTown']);
+        $this->assertTrue($docContact['addressTown']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressTown']);
+        $this->assertSame($this->bodyContact['addressTown'], $docContact['addressTown']['value']);
+
+        $this->assertIsArray($docContact['addressCountry']);
+        $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
+        $this->assertTrue($docContact['addressCountry']['confidential']);
+        $this->assertArrayHasKey('value', $docContact['addressCountry']);
+        $this->assertSame($this->bodyContact['addressCountry'], $docContact['addressCountry']['value']);
+    }
+
     /**
      * @param string $privilege
      * @return bool
@@ -985,5 +1290,42 @@ class ContactControllerTest extends CourrierTestCase
         $contactController = new ContactController();
         $response = $contactController->getById($request, new Response(), ['id' => $this->contactId]);
         return json_decode((string)$response->getBody(), true);
+    }
+
+    private function createMainResource(): void
+    {
+        $this->connectAsUser('bblier');
+        $resController = new ResController();
+
+        $fileContent = file_get_contents('test/Functional/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $bodyMainResource = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'chrono'           => true,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 103,
+            'destination'      => 10, //Pole technique pour ccharles
+            'subject'          => 'Breaking News : Superman is alive - PHP unit',
+            'typist'           => $GLOBALS['id'],
+            'priority'         => 'poiuytre1357nbvc',
+            'senders'          => [['type' => 'contact', 'id' => $this->contactId]],
+            'integrations'     => ['inSignatureBook' => true]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $bodyMainResource);
+
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->mainResourceId = $responseBody->resId;
+
+        $this->connectAsUser('ccharles');
     }
 }

@@ -983,10 +983,6 @@ class ContactController
 
         $resource = ResModel::getById(['select' => ['res_id'], 'resId' => $args['resId']]);
 
-        if (empty($resource)) {
-            return $response->withStatus(404)->withJson(['errors' => 'Document does not exist']);
-        }
-
         $queryParams = $request->getQueryParams();
 
         $contacts = [];
