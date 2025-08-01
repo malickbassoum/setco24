@@ -200,6 +200,24 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody[0]['contact']['email']);
         $this->assertArrayNotHasKey('value', $responseBody[0]['contact']['email']);
         $this->assertTrue($responseBody[0]['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cc']);
+        $this->assertSame('email', $responseBody[0]['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cc'][1]['email']);
+        $this->assertArrayNotHasKey('value', $responseBody[0]['cc'][1]['email']);
+        $this->assertTrue($responseBody[0]['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cci']);
+        $this->assertSame('email', $responseBody[0]['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cci'][1]['email']);
+        $this->assertArrayNotHasKey('value', $responseBody[0]['cci'][1]['email']);
+        $this->assertTrue($responseBody[0]['cci'][1]['email']['confidential']);
     }
 
     /**
@@ -235,6 +253,24 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody[0]['contact']['email']);
         $this->assertSame('email@test.fr', $responseBody[0]['contact']['email']['value']);
         $this->assertFalse($responseBody[0]['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cc']);
+        $this->assertSame('email', $responseBody[0]['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cc'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody[0]['cc'][1]['email']['value']);
+        $this->assertFalse($responseBody[0]['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cci']);
+        $this->assertSame('email', $responseBody[0]['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cci'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody[0]['cci'][1]['email']['value']);
+        $this->assertFalse($responseBody[0]['cci'][1]['email']['confidential']);
     }
 
     /**
@@ -270,8 +306,100 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody[0]['contact']['email']);
         $this->assertSame('email@test.fr', $responseBody[0]['contact']['email']['value']);
         $this->assertTrue($responseBody[0]['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cc']);
+        $this->assertSame('email', $responseBody[0]['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cc'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody[0]['cc'][1]['email']['value']);
+        $this->assertTrue($responseBody[0]['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody[0]['cci']);
+        $this->assertSame('email', $responseBody[0]['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody[0]['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody[0]['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody[0]['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody[0]['cci'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody[0]['cci'][1]['email']['value']);
+        $this->assertTrue($responseBody[0]['cci'][1]['email']['confidential']);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetPersonalInfosOfConfidentialContactWithoutPrivilegeOnGetSpecificAcknowledgement(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createAcknowledgementReceipt();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $request = $this->createRequestWithBody('GET');
+        $ackController = new AcknowledgementReceiptController();
+
+        $response = $ackController->getById($request, new Response(), ['id' => $this->ackId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertIsArray($responseBody);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetPersonalInfosNonConfidentialContactWithoutPrivilegeOnGetSpecificAcknowledgement(): void
+    {
+        $this->createNewContact();
+        $this->createMainResource();
+        $this->createAcknowledgementReceipt();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $request = $this->createRequestWithBody('GET');
+        $ackController = new AcknowledgementReceiptController();
+
+        $response = $ackController->getById($request, new Response(), ['id' => $this->ackId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertIsArray($responseBody);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetPersonalInfosOfConfidentialContactWithPrivilegeOnGetSpecificAcknowledgement(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createAcknowledgementReceipt();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $request = $this->createRequestWithBody('GET');
+        $ackController = new AcknowledgementReceiptController();
+
+        $response = $ackController->getById($request, new Response(), ['id' => $this->ackId]);
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertIsArray($responseBody);
+    }
     /**
      * @param string $privilege
      * @return bool
