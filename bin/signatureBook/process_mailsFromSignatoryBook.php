@@ -361,7 +361,7 @@ $nbDocError = 0;
 
 $nbRetrievedMailsAttach = count($retrievedMails['noVersion'] ?? []);
 
-Bt_writeLog(['level' => 'INFO', 'message' => "{$nbRetrievedMailsAttach} attachments to process"]);
+Bt_writeLog(['level' => 'INFO', 'message' => "$nbRetrievedMailsAttach attachments to process"]);
 
 foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     Bt_writeLog(
@@ -371,7 +371,19 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
         ]
     );
 
-    $historyIdentifier = (string)$value['identifier'] ?? $resId . ' (res_attachments)';
+    if (!empty($value['history'] ?? null)) {
+        foreach ($value['history'] as $historyMassage) {
+            Bt_history([
+                'table_name' => 'res_attachments',
+                'record_id'  => $resId,
+                'info'       => $historyMassage,
+                'event_type' => 'ACTION#1',
+                'event_id'   => '1'
+            ]);
+        }
+    }
+
+    $historyIdentifier = $value['identifier'] ?? $resId . ' (res_attachments)';
     if (!empty($value['log'])) {
         $return = Bt_createAttachment([
             'resIdMaster'     => $value['res_id_master'],
@@ -395,8 +407,6 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     if (!empty($value['workflowInfo'])) {
         $additionalHistoryInfo = ': ' . $value['workflowInfo'];
     }
-
-    $historyInfo = "La pièce jointe $historyIdentifier a continué dans le parapheur externe $additionalHistoryInfo";
 
     if ($value['status'] == 'validated') {
         if (!empty($value['encodedFile'])) {
@@ -523,15 +533,6 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
         $validateVisaWorkflow[$value['res_id_master']]['WorkflowCompleted'] = false;
         $historyInfo = 'La signature de la pièce jointe ' . $historyIdentifier .
             ' a été refusée dans le parapheur externe ' . $additionalHistoryInfo;
-    } else {
-        // Here status is not validated or refused
-        Bt_history([
-            'table_name' => 'res_attachments',
-            'record_id'  => $resId,
-            'info'       => $historyInfo,
-            'event_type' => 'ACTION#1',
-            'event_id'   => '1'
-        ]);
     }
 
     if (in_array($value['status'], ['validated', 'refused'])) {
@@ -557,7 +558,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
 
 $nbRetrievedMailsDoc = count($retrievedMails['resLetterbox']);
 
-Bt_writeLog(['level' => 'INFO', 'message' => "{$nbRetrievedMailsDoc} documents to process"]);
+Bt_writeLog(['level' => 'INFO', 'message' => "$nbRetrievedMailsDoc documents to process"]);
 
 foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
     Bt_writeLog(
@@ -566,7 +567,20 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'message' => "Main document : {$resId} ({$configRemoteSignatoryBook['id']} : {$value['external_id']})"
         ]
     );
-    $historyIdentifier = (string)$value['alt_identifier'] ?? $resId . ' (res_letterbox)';
+
+    if (!empty($value['history'] ?? null)) {
+        foreach ($value['history'] as $historyMassage) {
+            Bt_history([
+                'table_name' => 'res_letterbox',
+                'record_id'  => $resId,
+                'info'       => $historyMassage,
+                'event_type' => 'ACTION#1',
+                'event_id'   => '1'
+            ]);
+        }
+    }
+
+    $historyIdentifier = $value['alt_identifier'] ?? $resId . ' (res_letterbox)';
 
     if (!empty($value['log'])) {
         $return = Bt_createAttachment([
@@ -651,14 +665,12 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
         }
     }
 
-    $additionalHistoryInfo = '';
-    if (!empty($value['workflowInfo'])) {
-        $additionalHistoryInfo = ': ' . $value['workflowInfo'];
-    }
-
-    $historyInfo = "Le document $historyIdentifier a continué dans le parapheur externe $additionalHistoryInfo";
-
     if (in_array($value['status'], ['validatedNote', 'validated', 'refusedNote', 'refused'])) {
+        $additionalHistoryInfo = '';
+        if (!empty($value['workflowInfo'])) {
+            $additionalHistoryInfo = ': ' . $value['workflowInfo'];
+        }
+
         if (in_array($value['status'], ['validatedNote', 'validated'])) {
             Bt_writeLog(['level' => 'INFO', 'message' => 'Document validated']);
             $status = $validatedStatus;
@@ -699,15 +711,6 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
             'data'    => [$resId]
         ]);
         $nbDocRetrieved++;
-    } else {
-        // Here status is not validated or refused
-        Bt_history([
-            'table_name' => 'res_attachments',
-            'record_id'  => $resId,
-            'info'       => $historyInfo,
-            'event_type' => 'ACTION#1',
-            'event_id'   => '1'
-        ]);
     }
 }
 

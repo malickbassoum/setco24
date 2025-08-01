@@ -26,6 +26,7 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
 use History\controllers\HistoryController;
+use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMassageBuilder;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -414,26 +415,24 @@ class FastParapheurController
         foreach ($args['idsToRetrieve'][$version] as $resId => $value) {
             $externalId = json_decode($value['external_id'], true);
             $value['external_id'] = $externalId['signatureBookId'];
+            $eventIdInfo = empty($value['res_id_master']) ? "main document resId: $resId" : "attachment resId: $resId";
 
-            if (empty($value['res_id_master'])) {
-                LogsController::add([
-                    'isTech'    => true,
-                    'moduleId'  => $GLOBALS['moduleId'],
-                    'level'     => 'INFO',
-                    'tableName' => $GLOBALS['batchName'],
-                    'eventType' => 'script',
-                    'eventId'   => "Retrieve main document resId: $resId"
-                ]);
-            } else {
-                LogsController::add([
-                    'isTech'    => true,
-                    'moduleId'  => $GLOBALS['moduleId'],
-                    'level'     => 'INFO',
-                    'tableName' => $GLOBALS['batchName'],
-                    'eventType' => 'script',
-                    'eventId'   => "Retrieve attachment resId: $resId"
-                ]);
+            $isMainResource = true;
+            $docIdentifier = $value['alt_identifier'] ?? $resId . ' (res_letterbox)';
+            if ($version != 'resLetterbox') {
+                $isMainResource = false;
+                $docIdentifier = $value['identifier'] ?? $resId . ' (res_attachments)';
             }
+
+            LogsController::add([
+                'isTech'    => true,
+                'moduleId'  => $GLOBALS['moduleId'],
+                'level'     => 'INFO',
+                'tableName' => $GLOBALS['batchName'],
+                'eventType' => 'script',
+                'eventId'   => "Retrieve $eventIdInfo"
+            ]);
+
             if (empty(trim($value['external_id']))) {
                 $args['idsToRetrieve'][$version][$resId]['status'] = 'waiting';
                 continue;
@@ -565,7 +564,10 @@ class FastParapheurController
                 $lastFastWorkflowAction = FastParapheurController::getLastFastWorkflowAction(
                     $historyResponse['response'],
                     $knownWorkflow,
-                    $args['config']['data']
+                    $args['config']['data'],
+                    $args['idsToRetrieve'][$version][$resId],
+                    $isMainResource,
+                    $docIdentifier
                 );
                 if (empty($lastFastWorkflowAction)) {
                     $args['idsToRetrieve'][$version][$resId]['status'] = 'waiting';
@@ -580,14 +582,31 @@ class FastParapheurController
             $validatedVisaState = $args['config']['data']['validatedVisaState'] ?? null;
             $refusedState = $args['config']['data']['refusedState'] ?? null;
             $refusedVisaState = $args['config']['data']['refusedVisaState'] ?? null;
+            $historyMessageBuilder = new FastHistoryStepMassageBuilder();
+
             // Loop on all steps of the documents (prepared, send to signature, signed etc...)
-            foreach ($historyResponse['response'] as $valueResponse) {
+            foreach ($historyResponse['response'] as $keyResponse => $valueResponse) {
                 $signatoryInfo = FastParapheurController::getSignatoryUserInfo([
                     'config'        => $args['config'],
                     'valueResponse' => $valueResponse,
                     'resId'         => $args['idsToRetrieve'][$version][$resId]['res_id_master'] ??
                         $args['idsToRetrieve'][$version][$resId]['res_id']
                 ]);
+
+                $buildMessage = $historyMessageBuilder->buildMessage(
+                    $isMainResource,
+                    $docIdentifier,
+                    $valueResponse['stateName'],
+                    new DateTimeImmutable($valueResponse['date'] ?? 'now'),
+                    $signatoryInfo['name'] ?? $valueResponse['userFullname'],
+                );
+
+                if (
+                    !isset($args['idsToRetrieve'][$version][$resId]['history']) ||
+                    !in_array($keyResponse, array_keys($args['idsToRetrieve'][$version][$resId]['history']))
+                ) {
+                    $args['idsToRetrieve'][$version][$resId]['history'][$keyResponse] = $buildMessage;
+                }
 
                 if (
                     $valueResponse['stateName'] == $validatedState ||
@@ -685,8 +704,7 @@ class FastParapheurController
                         $args['config']['data']['integratedWorkflow'] == 'false'
                     ) {
                         $args['idsToRetrieve'][$version][$resId]['notes'][] = [
-                            'content' => $signatoryInfo['lastname'] . ' ' . $signatoryInfo['firstname'] . ' : ' .
-                                $response
+                            'content' => $signatoryInfo['name'] . ' : ' . $response
                         ];
                     } elseif ($signatoryInfo['id']) {
                         $args['idsToRetrieve'][$version][$resId]['notes'][] = [
@@ -883,7 +901,7 @@ class FastParapheurController
             $args['config']['data']['integratedWorkflow'] == 'false'
         ) {
             $user = DatabaseModel::select([
-                'select'    => ['firstname', 'lastname', 'users.id'],
+                'select'    => ['users.id', "CONCAT(firstname, ' ', lastname) as name"],
                 'table'     => ['listinstance', 'users'],
                 'left_join' => ['listinstance.item_id = users.id'],
                 'where'     => ['res_id = ?', 'process_date is null', 'difflist_type = ?'],
@@ -1747,9 +1765,12 @@ class FastParapheurController
                 'filename' => $args['document']['doc']['filename'],
                 'content'  => file_get_contents($args['document']['doc']['path'])
             ],
-            'annexes' => ['subvalues' => $args['document']['appendices']],
             'circuit' => json_encode($args['circuit'], JSON_PRETTY_PRINT)
         ];
+
+        if (!empty($args['document']['appendices'])) {
+            $multipartBody['annexes']['subvalues'] = $args['document']['appendices'];
+        }
 
         if (!empty($args['document']['pictograms'] ?? null)) {
             $multipartBody['pictograms'] = [
@@ -2665,8 +2686,14 @@ class FastParapheurController
      * @return array
      * @throws Exception
      */
-    public static function getLastFastWorkflowAction(array $documentHistory, array $knownWorkflow, array $config): array
-    {
+    public static function getLastFastWorkflowAction(
+        array $documentHistory,
+        array $knownWorkflow,
+        array $config,
+        array &$returnedWorkflows,
+        bool $isMainResource,
+        string $docIdentifier
+    ): array {
         ValidatorModel::notEmpty($config, ['validatedState', 'validatedVisaState', 'refusedState', 'refusedVisaState']);
         ValidatorModel::stringType(
             $config,
@@ -2680,19 +2707,27 @@ class FastParapheurController
         $totalStepsInWorkflow = count($knownWorkflow);
         $current = 0;
         $lastStep = [];
+        $historyMessageBuilder = new FastHistoryStepMassageBuilder();
 
-        foreach ($documentHistory as $historyStep) {
+        foreach ($documentHistory as $stepKey => $historyStep) {
             if (!empty($knownWorkflow[$current]['id'])) {
                 $historyStep['userFastId'] = $knownWorkflow[$current]['id'];
             }
+
+            $returnedWorkflows['history'][$stepKey] = $historyMessageBuilder->buildMessage(
+                $isMainResource,
+                $docIdentifier,
+                $historyStep['stateName'],
+                new DateTimeImmutable($historyStep['date'] ?? 'now'),
+                $historyStep['userFullname']
+            );
+
             // If the document has been refused, then the workflow has ended and the last step is the refused step
             if (in_array($historyStep['stateName'], [$config['refusedState'], $config['refusedVisaState']])) {
                 $lastStep = $historyStep;
                 break;
-            }
-
-            // If the state is sign or an approved visa, the workflow is continuing
-            if (in_array($historyStep['stateName'], [$config['validatedState'], $config['validatedVisaState']])) {
+            } elseif (in_array($historyStep['stateName'], [$config['validatedState'], $config['validatedVisaState']])) {
+                // If the state is sign or an approved visa, the workflow is continuing
                 $current++;
 
                 // If we have as many steps in history as the workflow,
