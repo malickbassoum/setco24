@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -1731,6 +1731,7 @@ class UserController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function createCurrentUserEmailSignature(Request $request, Response $response): Response
     {
@@ -1756,6 +1757,7 @@ class UserController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function updateCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
     {
@@ -1782,6 +1784,7 @@ class UserController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function deleteCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
     {
@@ -2235,15 +2238,38 @@ class UserController
 
                             $sequence++;
                         }
-                    }
 
-                    ListTemplateItemModel::delete(
-                        ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
-                    );
+                        // Supprimer tous les éléments et les recréer avec les nouvelles affectations
+                        ListTemplateItemModel::delete(
+                            ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
+                        );
 
-                    if (!empty($newListItemsTemplate)) {
-                        foreach ($newListItemsTemplate as $item) {
-                            ListTemplateItemModel::create($item);
+                        if (!empty($newListItemsTemplate)) {
+                            foreach ($newListItemsTemplate as $item) {
+                                ListTemplateItemModel::create($item);
+                            }
+                        }
+                    } else {
+                        // Mode suppression : supprimer uniquement l'utilisateur de la liste de diffusion
+                        ListTemplateItemModel::delete([
+                            'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
+                            'data'  => [$templateList['id'], $aArgs['id'], 'user']
+                        ]);
+
+                        // Réorganiser les séquences après suppression
+                        $remainingItems = ListTemplateItemModel::get([
+                            'select'  => ['id'],
+                            'where'   => ['list_template_id = ?'],
+                            'data'    => [$templateList['id']],
+                            'orderBy' => ['sequence ASC']
+                        ]);
+
+                        foreach ($remainingItems as $index => $item) {
+                            ListTemplateItemModel::update([
+                                'set'   => ['sequence' => $index],
+                                'where' => ['id = ?'],
+                                'data'  => [$item['id']]
+                            ]);
                         }
                     }
                 }
@@ -3446,6 +3472,9 @@ class UserController
         $globalEmailSignatures = ConfigurationModel::getByPrivilege(
             ['privilege' => 'admin_organization_email_signatures', 'select' => ['value']]
         );
+
+        $signature = [];
+
         $value = json_decode($globalEmailSignatures['value'], true);
         if (!empty($value['signatures'])) {
             $signature = [
@@ -3465,6 +3494,7 @@ class UserController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignatureById(Request $request, Response $response, array $args): Response
     {
