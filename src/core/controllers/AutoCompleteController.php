@@ -953,24 +953,25 @@ class AutoCompleteController
             'limit'   => 1
         ]);
 
-        //Delete informations for confidential contact
-        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
-        $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
-        $isConfidentialContact = !empty($hiddenFields);
+        if (!empty($contacts)) {
+            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+            $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
+            $isConfidentialContact = !empty($hiddenFields);
 
-        if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
-            unset($contacts[0]['addressNumber']);
-            unset($contacts[0]['addressStreet']);
-            unset($contacts[0]['addressAdditional1']);
-            unset($contacts[0]['addressAdditional2']);
-            unset($contacts[0]['addressPostcode']);
-            unset($contacts[0]['addressTown']);
-            unset($contacts[0]['addressCountry']);
+            if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+                unset($contacts[0]['addressNumber']);
+                unset($contacts[0]['addressStreet']);
+                unset($contacts[0]['addressAdditional1']);
+                unset($contacts[0]['addressAdditional2']);
+                unset($contacts[0]['addressPostcode']);
+                unset($contacts[0]['addressTown']);
+                unset($contacts[0]['addressCountry']);
+            }
+            unset($contacts[0]['hidden_fields']);
         }
-        unset($contacts[0]['hidden_fields']);
 
         return $response->withJson($contacts);
     }

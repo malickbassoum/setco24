@@ -227,6 +227,14 @@ class ContactController
             return $response->withStatus(403)->withJson(['errors' => 'You cannot set a contact as confidential']);
         }
 
+        foreach ($body as $keyField => $valueField) {
+            if (in_array($keyField, self::PERSONAL_INFOS_FIELDS) && is_array($valueField)) {
+                $body[$keyField] = $valueField['value'] ?? null;
+            } else {
+                $body[$keyField] = $valueField;
+            }
+        }
+
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
