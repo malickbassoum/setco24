@@ -388,7 +388,7 @@ class AcknowledgementReceiptController
                 unset($returnAck['cc'][$key]['confidential']);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company','email', 'hidden_fields'],
                     'id'     => $recipient['id']
                 ]);
                 $hiddenFields = json_decode($contact['hidden_fields'], true);
@@ -398,7 +398,7 @@ class AcknowledgementReceiptController
                     'confidential' => $isConfidential
                 ];
                 if (!$isConfidential || $canViewConfidentialContactInformation) {
-                    $returnAck['cc'][$key]['email']['value'] = $recipient['email'];
+                    $returnAck['cc'][$key]['email']['value'] = $recipient['email'] ?? $contact['email'];
                 }
                 $returnAck['cc'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
                     ? $contact['firstname'] . ' ' . $contact['lastname']
@@ -416,7 +416,7 @@ class AcknowledgementReceiptController
                 unset($returnAck['cci'][$key]['confidential']);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields'],
                     'id'     => $recipient['id']
                 ]);
                 $hiddenFields = json_decode($contact['hidden_fields'], true);
@@ -426,7 +426,7 @@ class AcknowledgementReceiptController
                     'confidential' => $isConfidential
                 ];
                 if (!$isConfidential || $canViewConfidentialContactInformation) {
-                    $returnAck['cci'][$key]['email']['value'] = $recipient['email'];
+                    $returnAck['cci'][$key]['email']['value'] = $recipient['email'] ?? $contact['email'];
                 }
                 $returnAck['cci'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
                     ? $contact['firstname'] . ' ' . $contact['lastname']
