@@ -42,15 +42,13 @@ export class ContactResourceComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
-
         await this.getCustomFields();
-
         if (this.resId !== null) {
             this.loadContactsOfResource(this.resId, this.mode);
         }
     }
 
-    getCustomFields() {
+    getCustomFields(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/contactsCustomFields').pipe(
                 tap((data: any) => {
@@ -64,7 +62,7 @@ export class ContactResourceComponent implements OnInit {
         });
     }
 
-    loadContactsOfResource(resId: number, mode: string) {
+    loadContactsOfResource(resId: number, mode: string): void {
         this.http.get(`../rest/resources/${resId}/contacts?type=${mode}`).pipe(
             tap((data: any) => {
                 this.contacts = data.contacts.map((contact: any) => ({
@@ -78,7 +76,7 @@ export class ContactResourceComponent implements OnInit {
                     if (contact.type === 'contact') {
                         this.contacts[index] = this.contactService.formatConfidentialFields(contact);
                     }
-                })
+                });
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
@@ -88,10 +86,10 @@ export class ContactResourceComponent implements OnInit {
         ).subscribe();
     }
 
-    formatCustomField(data: any) {
-        const arrCustomFields: any[] = [];
+    formatCustomField(data: any): { label: string, value: string }[] {
+        const arrCustomFields: { label: string, value: string }[] = [];
 
-        Object.keys(data).forEach(element => {
+        Object.keys(data).forEach((element: string) => {
             arrCustomFields.push({
                 label: this.customFields.filter(custom => custom.id == element).length > 0 ? this.customFields.filter(custom => custom.id == element)[0].label : element,
                 value: data[element]
