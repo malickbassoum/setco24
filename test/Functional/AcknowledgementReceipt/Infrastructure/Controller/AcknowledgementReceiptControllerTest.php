@@ -349,6 +349,35 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertIsArray($responseBody);
+
+        $responseBody = $responseBody['acknowledgementReceipt'];
+        $this->assertSame($this->ackId, $responseBody['id']);
+        $this->assertSame($this->mainResourceId, $responseBody['resId']);
+        $this->assertIsArray($responseBody['contact']);
+        $this->assertSame("Prénom", $responseBody['contact']['firstname']);
+        $this->assertSame("NOMCONTACT", $responseBody['contact']['lastname']);
+        $this->assertSame("Prénom NOMCONTACT", $responseBody['contact']['labelToDisplay']);
+        $this->assertIsArray($responseBody['contact']['email']);
+        $this->assertArrayNotHasKey('value', $responseBody['contact']['email']);
+        $this->assertTrue($responseBody['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cc']);
+        $this->assertSame('email', $responseBody['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cc'][1]['email']);
+        $this->assertArrayNotHasKey('value', $responseBody['cc'][1]['email']);
+        $this->assertTrue($responseBody['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cci']);
+        $this->assertSame('email', $responseBody['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cci'][1]['email']);
+        $this->assertArrayNotHasKey('value', $responseBody['cci'][1]['email']);
+        $this->assertTrue($responseBody['cci'][1]['email']['confidential']);
     }
 
     /**
@@ -374,6 +403,35 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertIsArray($responseBody);
+
+        $responseBody = $responseBody['acknowledgementReceipt'];
+        $this->assertSame($this->ackId, $responseBody['id']);
+        $this->assertSame($this->mainResourceId, $responseBody['resId']);
+        $this->assertIsArray($responseBody['contact']);
+        $this->assertSame("Prénom", $responseBody['contact']['firstname']);
+        $this->assertSame("NOMCONTACT", $responseBody['contact']['lastname']);
+        $this->assertSame("Prénom NOMCONTACT", $responseBody['contact']['labelToDisplay']);
+        $this->assertIsArray($responseBody['contact']['email']);
+        $this->assertSame('email@test.fr', $responseBody['contact']['email']['value']);
+        $this->assertFalse($responseBody['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cc']);
+        $this->assertSame('email', $responseBody['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cc'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody['cc'][1]['email']['value']);
+        $this->assertFalse($responseBody['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cci']);
+        $this->assertSame('email', $responseBody['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cci'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody['cci'][1]['email']['value']);
+        $this->assertFalse($responseBody['cci'][1]['email']['confidential']);
     }
 
     /**
@@ -399,6 +457,35 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertIsArray($responseBody);
+
+        $responseBody = $responseBody['acknowledgementReceipt'];
+        $this->assertSame($this->ackId, $responseBody['id']);
+        $this->assertSame($this->mainResourceId, $responseBody['resId']);
+        $this->assertIsArray($responseBody['contact']);
+        $this->assertSame("Prénom", $responseBody['contact']['firstname']);
+        $this->assertSame("NOMCONTACT", $responseBody['contact']['lastname']);
+        $this->assertSame("Prénom NOMCONTACT", $responseBody['contact']['labelToDisplay']);
+        $this->assertIsArray($responseBody['contact']['email']);
+        $this->assertSame('email@test.fr', $responseBody['contact']['email']['value']);
+        $this->assertTrue($responseBody['contact']['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cc']);
+        $this->assertSame('email', $responseBody['cc'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cc'][0]['email']);
+        $this->assertSame('contact', $responseBody['cc'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cc'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cc'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody['cc'][1]['email']['value']);
+        $this->assertTrue($responseBody['cc'][1]['email']['confidential']);
+
+        $this->assertIsArray($responseBody['cci']);
+        $this->assertSame('email', $responseBody['cci'][0]['type']);
+        $this->assertSame('test@maarch.fr', $responseBody['cci'][0]['email']);
+        $this->assertSame('contact', $responseBody['cci'][1]['type']);
+        $this->assertSame('Prénom NOMCONTACT', $responseBody['cci'][1]['labelToDisplay']);
+        $this->assertIsArray($responseBody['cci'][1]['email']);
+        $this->assertSame('email@test.fr', $responseBody['cci'][1]['email']['value']);
+        $this->assertTrue($responseBody['cci'][1]['email']['confidential']);
     }
     /**
      * @param string $privilege
