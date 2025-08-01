@@ -79,8 +79,8 @@ export class GroupAdministrationComponent implements OnInit {
                 this.loading = false;
             } else {
                 this.creationMode = false;
-                this.http.get('../rest/groups/' + params['id'] + '/details')
-                    .subscribe((data: any) => {
+                this.http.get('../rest/groups/' + params['id'] + '/details').pipe(
+                    tap((data: any) => {
                         this.group = data['group'];
 
                         this.administrationPrivileges = this.privilegeService.getAdministrations();
@@ -175,15 +175,17 @@ export class GroupAdministrationComponent implements OnInit {
                             this.basketsDataSource.paginator = this.paginatorBaskets;
                             this.basketsDataSource.sort = this.sortBaskets;
                         }, 0);
-
-                    }, (err) => {
+                    }),
+                    catchError((err: any) => {
                         this.notify.handleErrors(err);
-                    });
+                        return of(false);
+                    })
+                ).subscribe();
             }
         });
     }
 
-    changeDifflistPrivilege(ev: any, mode: string) {
+    changeDifflistPrivilege(ev: any, mode: string): void {
         if (mode === 'indexing_diffList') {
             if (ev.value === 'update_diffusion_indexing') {
                 this.manageServices(['update_diffusion_indexing', 'update_diffusion_except_recipient_indexing']);
@@ -213,7 +215,7 @@ export class GroupAdministrationComponent implements OnInit {
 
     }
 
-    manageServices(servicesId: any[], mode: string = null) {
+    manageServices(servicesId: any[], mode: string = null): void {
         if (mode !== 'deleteAll') {
             this.http.post(`../rest/groups/${this.group.id}/privileges/${servicesId[0]}`, {}).pipe(
                 tap(() => {
@@ -249,12 +251,9 @@ export class GroupAdministrationComponent implements OnInit {
         }
     }
 
-    changePersonalDataPrivilege(ev: any) {
-
+    changePersonalDataPrivilege(ev: any): void {
         if (ev.value === 'view_personal_data') {
-
             this.manageServices(['view_personal_data', 'manage_personal_data']);
-
         } else if (ev.value === 'manage_personal_data') {
             this.http.post(`../rest/groups/${this.group.id}/privileges/view_personal_data`, {}).pipe(
                 tap(() => {
@@ -271,57 +270,57 @@ export class GroupAdministrationComponent implements OnInit {
                     return of(false);
                 })
             ).subscribe();
-
         } else {
             this.manageServices(['view_personal_data', 'manage_personal_data'], 'deleteAll');
         }
-
     }
 
-    changeAttachmentPrivilege(event: any) {
+    changeAttachmentPrivilege(event: any): void {
         const privileges: string[] = ['view_attachments', 'update_attachments', 'update_delete_attachments', 'update_attachments_except_in_visa_workflow', 'update_delete_attachments_except_in_visa_workflow'];
         const current: string = this.group.privileges.filter((privilege: any) => privileges.indexOf(privilege) > -1)[0];
         this.manageServices([event.value, current]);
     }
 
-    changeDocumentPrivilege(event: any) {
+    changeDocumentPrivilege(event: any): void {
         const privileges: string[] = ['view_resources', 'update_resources', 'update_resources_except_in_visa_workflow'];
         const current: string = this.group.privileges.filter((privilege: any) => privileges.indexOf(privilege) > -1)[0];
         this.manageServices([event.value, current]);
     }
 
-    async resfreshShortcut() {
+    async resfreshShortcut(): Promise<void> {
         await this.headerService.resfreshCurrentUser();
         this.privilegeService.resfreshUserShortcuts();
     }
 
-    getCurrentPrivListDiff(serviceId: string) {
-        return this.group.privileges.indexOf(serviceId) > -1;
-    }
-
-    onSubmit() {
+    onSubmit(): void {
         if (this.creationMode) {
-            this.http.post('../rest/groups', this.group)
-                .subscribe((data: any) => {
+            this.http.post('../rest/groups', this.group).pipe(
+                tap((data: any) => {
                     this.notify.success(this.translate.instant('lang.groupAdded'));
                     this.router.navigate(['/administration/groups/' + data.group]);
-                }, (err) => {
-                    this.notify.error(err.error.errors);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         } else {
             this.http.put('../rest/groups/' + this.group['id'], {
                 'description': this.group['group_desc'],
                 'security': this.group['security']
-            })
-                .subscribe(() => {
+            }).pipe(
+                tap(() => {
                     this.notify.success(this.translate.instant('lang.groupUpdated'));
-                }, (err) => {
-                    this.notify.error(err.error.errors);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
         }
     }
 
-    toggleService(ev: any, service: any) {
+    toggleService(ev: any, service: any): void {
         if (ev.checked) {
             if (service.id === 'admin_groups') {
                 const dialogRef = this.dialog.open(ConfirmComponent, {
@@ -365,7 +364,7 @@ export class GroupAdministrationComponent implements OnInit {
         }
     }
 
-    addService(service: any, hideNotification: boolean = false) {
+    addService(service: any, hideNotification: boolean = false): void {
         this.http.post(`../rest/groups/${this.group.id}/privileges/${service.id}`, {}).pipe(
             tap(() => {
                 this.group.privileges.push(service.id);
@@ -382,7 +381,7 @@ export class GroupAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    removeService(service: any, hideNotification: boolean = false) {
+    removeService(service: any, hideNotification: boolean = false): void {
         this.http.delete(`../rest/groups/${this.group.id}/privileges/${service.id}`).pipe(
             tap(() => {
                 this.group.privileges.splice(this.group.privileges.indexOf(service.id), 1);
@@ -399,13 +398,13 @@ export class GroupAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    linkUser(newUser: any) {
+    linkUser(newUser: any): void {
         const groupReq = {
             'groupId': this.group.group_id,
             'role': this.group.role
         };
-        this.http.post('../rest/users/' + newUser.id + '/groups', groupReq)
-            .subscribe((data: any) => {
+        this.http.post('../rest/users/' + newUser.id + '/groups', groupReq).pipe(
+            tap((data: any) => {
                 const displayName = newUser.idToDisplay.split(' ');
                 const user = {
                     id: newUser.id,
@@ -425,12 +424,15 @@ export class GroupAdministrationComponent implements OnInit {
                         this.notify.error(this.translate.instant('lang.' + data.problem.lang))
                     }, 1000);
                 }
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
-    openUserParams(id: string) {
+    openUserParams(id: string): void {
         this.sidenavRight.toggle();
         if (!this.sidenavRight.opened) {
             this.panelMode = '';
@@ -464,7 +466,7 @@ export class GroupAdministrationComponent implements OnInit {
         }
     }
 
-    updatePrivilegeParams(paramList: any) {
+    updatePrivilegeParams(paramList: any): void {
         let obj = {};
         if (this.panelMode === 'admin_users') {
             obj = {
@@ -482,19 +484,19 @@ export class GroupAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    goToUserAdmin(user: any) {
+    goToUserAdmin(user: any): void {
         if (user.allowed) {
             this.router.navigate(['/administration/users/' + user.id]);
         }
     }
 
-    applyFilter(filterValue: string) {
+    applyFilter(filterValue: string): void {
         filterValue = filterValue.trim();
         filterValue = filterValue.toLowerCase();
         this.usersDataSource.filter = filterValue;
     }
 
-    applyBasketsFilter(filterValue: string) {
+    applyBasketsFilter(filterValue: string): void {
         filterValue = filterValue.trim();
         filterValue = filterValue.toLowerCase();
         this.basketsDataSource.filter = filterValue;
@@ -551,7 +553,6 @@ export class GroupAdministrationComponent implements OnInit {
                     updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
                 }
             } else {
-                console.log('2')
                 if (!hasViewConfidentialContacts) {
                     this.addService({ id: 'view_confidential_contact_information' }, true);
                 }
