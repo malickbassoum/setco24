@@ -98,7 +98,7 @@
                     [(ngModel)]="isConfidential"
                     (ngModelChange)="setConfidentiality($event)"
                     [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
-                {{ 'lang.confidentialPersonalData' | translate }}}
+                {{ 'lang.confidentialPersonalData' | translate }}
             </mat-slide-toggle>
         </mat-list-item>
     </mat-list>
