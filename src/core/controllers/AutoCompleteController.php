@@ -903,6 +903,7 @@ class AutoCompleteController
                 'address_street',
                 'address_town',
                 'address_postcode',
+                'email',
                 'hidden_fields'
             ],
             'where'   => $requestData['where'],

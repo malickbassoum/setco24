@@ -149,10 +149,10 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         foreach ($responseBody as $contact) {
             if ($contact['id'] === $this->contactId) {
-                $this->assertArrayNotHasKey('addressNumber', $contact);;
-                $this->assertArrayNotHasKey('addressStreet', $contact);;
-                $this->assertArrayNotHasKey('addressPostcode', $contact);;
-                $this->assertArrayNotHasKey('addressTown', $contact);;
+                $this->assertArrayNotHasKey('addressNumber', $contact);
+                $this->assertArrayNotHasKey('addressStreet', $contact);
+                $this->assertArrayNotHasKey('addressPostcode', $contact);
+                $this->assertArrayNotHasKey('addressTown', $contact);
             }
         }
     }
@@ -184,10 +184,10 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         foreach ($responseBody as $contact) {
             if ($contact['id'] === $this->contactId) {
-                $this->assertArrayHasKey('addressNumber', $contact);;
-                $this->assertArrayHasKey('addressStreet', $contact);;
-                $this->assertArrayHasKey('addressPostcode', $contact);;
-                $this->assertArrayHasKey('addressTown', $contact);;
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertArrayHasKey('addressTown', $contact);
             }
         }
     }
@@ -219,10 +219,446 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         foreach ($responseBody as $contact) {
             if ($contact['id'] === $this->contactId) {
-                $this->assertArrayHasKey('addressNumber', $contact);;
-                $this->assertArrayHasKey('addressStreet', $contact);;
-                $this->assertArrayHasKey('addressPostcode', $contact);;
-                $this->assertArrayHasKey('addressTown', $contact);;
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertArrayHasKey('addressTown', $contact);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetConfidentialContactOnGetContactsAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContacts($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('address', $contact);
+                $this->assertEmpty($contact['address']);
+
+                $this->assertArrayHasKey('email', $contact);
+                $this->assertArrayNotHasKey('value', $contact['email']);
+                $this->assertTrue($contact['email']['confidential']);
+
+                $this->assertArrayHasKey('idToDisplay', $contact);
+                $this->assertFalse(
+                    str_contains(strtoupper($contact['idToDisplay']), strtoupper($this->bodyContact['addressStreet']))
+                );
+                $this->assertArrayHasKey('otherInfo', $contact);
+                $this->assertFalse(
+                    str_contains(strtoupper($contact['otherInfo']), strtoupper($this->bodyContact['addressStreet']))
+                );
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetNonConfidentialContactOnGetContactsAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContacts($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('address', $contact);
+                $this->assertNotEmpty($contact['address']);
+
+                $this->assertArrayHasKey('email', $contact);
+                $this->assertArrayHasKey('value', $contact['email']);
+                $this->assertFalse($contact['email']['confidential']);
+                $this->assertSame($contact['email']['value'], $this->bodyContact['email']);
+
+                $this->assertArrayHasKey('idToDisplay', $contact);
+                $this->assertTrue(
+                    str_contains(strtoupper($contact['idToDisplay']), strtoupper($this->bodyContact['addressStreet']))
+                );
+                $this->assertArrayHasKey('otherInfo', $contact);
+                $this->assertTrue(
+                    str_contains(strtoupper($contact['otherInfo']), strtoupper($this->bodyContact['addressStreet']))
+                );
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetConfidentialContactOnGetContactsAutocompletionWithViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContacts($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('address', $contact);
+                $this->assertNotEmpty($contact['address']);
+
+                $this->assertArrayHasKey('email', $contact);
+                $this->assertArrayHasKey('value', $contact['email']);
+                $this->assertTrue($contact['email']['confidential']);
+                $this->assertSame($contact['email']['value'], $this->bodyContact['email']);
+
+                $this->assertArrayHasKey('idToDisplay', $contact);
+                $this->assertTrue(
+                    str_contains(strtoupper($contact['idToDisplay']), strtoupper($this->bodyContact['addressStreet']))
+                );
+                $this->assertArrayHasKey('otherInfo', $contact);
+                $this->assertTrue(
+                    str_contains(strtoupper($contact['otherInfo']), strtoupper($this->bodyContact['addressStreet']))
+                );
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetConfidentialContactOnGetCompanyAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['company']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsCompany($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('company', $contact);
+                $this->assertSame($contact['company'], $this->bodyContact['company']);
+
+                $this->assertArrayNotHasKey('addressNumber', $contact);
+                $this->assertArrayNotHasKey('addressStreet', $contact);
+                $this->assertArrayNotHasKey('addressAdditional1', $contact);
+                $this->assertArrayNotHasKey('addressAdditional2', $contact);
+                $this->assertArrayNotHasKey('addressPostcode', $contact);
+                $this->assertArrayNotHasKey('addressTown', $contact);
+                $this->assertArrayNotHasKey('addressCountry', $contact);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetNonConfidentialContactOnGetCompanyAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['company']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsCompany($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('company', $contact);
+                $this->assertSame($contact['company'], $this->bodyContact['company']);
+
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertSame($contact['addressNumber'], $this->bodyContact['addressNumber']);
+
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertSame($contact['addressStreet'], $this->bodyContact['addressStreet']);
+
+                $this->assertArrayHasKey('addressAdditional1', $contact);
+                $this->assertSame($contact['addressAdditional1'], $this->bodyContact['addressAdditional1']);
+
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertSame($contact['addressPostcode'], $this->bodyContact['addressPostcode']);
+
+                $this->assertArrayHasKey('addressTown', $contact);
+                $this->assertSame($contact['addressTown'], $this->bodyContact['addressTown']);
+
+                $this->assertArrayHasKey('addressCountry', $contact);
+                $this->assertSame($contact['addressCountry'], $this->bodyContact['addressCountry']);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetConfidentialContactOnGetCompanyAutocompletionWithViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'search' => $this->bodyContact['company']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsCompany($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('company', $contact);
+                $this->assertSame($contact['company'], $this->bodyContact['company']);
+
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertSame($contact['addressNumber'], $this->bodyContact['addressNumber']);
+
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertSame($contact['addressStreet'], $this->bodyContact['addressStreet']);
+
+                $this->assertArrayHasKey('addressAdditional1', $contact);
+                $this->assertSame($contact['addressAdditional1'], $this->bodyContact['addressAdditional1']);
+
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertSame($contact['addressPostcode'], $this->bodyContact['addressPostcode']);
+
+                $this->assertArrayHasKey('addressTown', $contact);
+                $this->assertSame($contact['addressTown'], $this->bodyContact['addressTown']);
+
+                $this->assertArrayHasKey('addressCountry', $contact);
+                $this->assertSame($contact['addressCountry'], $this->bodyContact['addressCountry']);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetConfidentialContactOnGetContactsByNameAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'firstname' => $this->bodyContact['firstname'],
+            'lastname' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsByName($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('firstname', $contact);
+                $this->assertSame($contact['firstname'], $this->bodyContact['firstname']);
+                $this->assertArrayHasKey('lastname', $contact);
+                $this->assertSame($contact['lastname'], $this->bodyContact['lastname']);
+
+                $this->assertArrayNotHasKey('addressNumber', $contact);
+                $this->assertArrayNotHasKey('addressStreet', $contact);
+                $this->assertArrayNotHasKey('addressAdditional1', $contact);
+                $this->assertArrayNotHasKey('addressAdditional2', $contact);
+                $this->assertArrayNotHasKey('addressPostcode', $contact);
+                $this->assertArrayNotHasKey('addressTown', $contact);
+                $this->assertArrayNotHasKey('addressCountry', $contact);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetNonConfidentialContactOnGetContactsByNameAutocompletionWithoutViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = false;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'firstname' => $this->bodyContact['firstname'],
+            'lastname' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsByName($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('firstname', $contact);
+                $this->assertSame($contact['firstname'], $this->bodyContact['firstname']);
+                $this->assertArrayHasKey('lastname', $contact);
+                $this->assertSame($contact['lastname'], $this->bodyContact['lastname']);
+
+
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertSame($contact['addressNumber'], $this->bodyContact['addressNumber']);
+
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertSame($contact['addressStreet'], $this->bodyContact['addressStreet']);
+
+                $this->assertArrayHasKey('addressAdditional1', $contact);
+                $this->assertSame($contact['addressAdditional1'], $this->bodyContact['addressAdditional1']);
+
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertSame($contact['addressPostcode'], $this->bodyContact['addressPostcode']);
+
+                $this->assertArrayHasKey('addressTown', $contact);
+                $this->assertSame($contact['addressTown'], $this->bodyContact['addressTown']);
+
+                $this->assertArrayHasKey('addressCountry', $contact);
+                $this->assertSame($contact['addressCountry'], $this->bodyContact['addressCountry']);
+            }
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanGetConfidentialContactOnGetContactsByNameAutocompletionWithViewPrivilege(): void
+    {
+        $this->bodyContact['isConfidential'] = true;
+        $this->createNewContact();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $queryParams = [
+            'firstname' => $this->bodyContact['firstname'],
+            'lastname' => $this->bodyContact['lastname']
+        ];
+
+        $request = $this->createRequestWithBody('GET');
+        $request = $request->withQueryParams($queryParams);
+        $response = AutoCompleteController::getContactsByName($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        foreach ($responseBody as $contact) {
+            if ($contact['id'] === $this->contactId) {
+                $this->assertArrayHasKey('firstname', $contact);
+                $this->assertSame($contact['firstname'], $this->bodyContact['firstname']);
+                $this->assertArrayHasKey('lastname', $contact);
+                $this->assertSame($contact['lastname'], $this->bodyContact['lastname']);
+
+                $this->assertArrayHasKey('addressNumber', $contact);
+                $this->assertSame($contact['addressNumber'], $this->bodyContact['addressNumber']);
+
+                $this->assertArrayHasKey('addressStreet', $contact);
+                $this->assertSame($contact['addressStreet'], $this->bodyContact['addressStreet']);
+
+                $this->assertArrayHasKey('addressAdditional1', $contact);
+                $this->assertSame($contact['addressAdditional1'], $this->bodyContact['addressAdditional1']);
+
+                $this->assertArrayHasKey('addressPostcode', $contact);
+                $this->assertSame($contact['addressPostcode'], $this->bodyContact['addressPostcode']);
+
+                $this->assertArrayHasKey('addressTown', $contact);
+                $this->assertSame($contact['addressTown'], $this->bodyContact['addressTown']);
+
+                $this->assertArrayHasKey('addressCountry', $contact);
+                $this->assertSame($contact['addressCountry'], $this->bodyContact['addressCountry']);
             }
         }
     }
