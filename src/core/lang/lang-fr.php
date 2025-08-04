@@ -688,3 +688,33 @@ const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant 
 d'envoi ERE Maileva";
 const _NOTIFICATION_NOT_FOUND = "Notification introuvable";
 const _NOTIFICATION_IS_DISABLED = "Notification désactivée";
+#region FastParapheur: original messages
+const _FAST_PARAPHEUR_MESSAGE_PREPARE = "Le document est déposé sur FAST Parapheur";
+const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Les métadonnées ont été ajoutés";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE = "Le document a été envoyé pour signature";
+const _FAST_PARAPHEUR_MESSAGE_SIGNED = "Le signataire [USER_NAME] a signé le document";
+const _FAST_PARAPHEUR_MESSAGE_REFUSED = "Le signataire [USER_NAME] a refusé le document";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED = "La signature du document [USER_NAME] a été validée par notre 
+valideur de signature";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "Le vérificateur de signature [USER_NAME] a rejeté la signature";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "Le document a été envoyé pour validation d’un valideur";
+const _FAST_PARAPHEUR_MESSAGE_VALIDATED = "Le valideur [USER_NAME] a validé le document";
+const _FAST_PARAPHEUR_MESSAGE_REJECTED = "Le valideur [USER_NAME] a rejeté le document (le rejet est l’inverse 
+de la validation)";
+const _FAST_PARAPHEUR_MESSAGE_SENDING = "Envoi en cours vers la plateforme FAST";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST = "Le document est envoyé sur la Plateforme FAST, afin d’être acheminé 
+vers HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_HELIOS = "Le document est envoyé chez HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_ACQUITTED_HELIOS = "Le document a reçu l’acquittement d’HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_FAST = "Une erreur est survenue lors de l'envoi à la plateforme FAST";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_TREATMENT_FAST = "La plateforme FAST a renvoyé une erreur";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_HELIOS = "Une erreur est survenue pendant l'envoi à Hélios du document";
+const _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET = "Le document a été déposé et les informations concernant les étapes d’OTP 
+ont été définies.";
+const _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED = "Le client [USER_NAME] a reçu son code, l’a renseigné sur la page OTP 
+et a cliqué sur le bouton « signer ».";
+const _FAST_PARAPHEUR_MESSAGE_ARCHIVED = "Le document a été archivé dans le coffre-fort électronique.";
+const _FAST_PARAPHEUR_MESSAGE_CLASSIFIED = "Le document est en fin de vie, il n'attend aucune action 
+et n'apparaît plus sur le tableau de bord";
+const _FAST_PARAPHEUR_MESSAGE_REPLACED = "Le document a été remplacé par un autre";
+#endregion

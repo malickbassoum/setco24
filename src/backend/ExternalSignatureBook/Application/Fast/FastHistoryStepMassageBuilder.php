@@ -19,38 +19,38 @@ use DateTimeImmutable;
 class FastHistoryStepMassageBuilder
 {
     private array $messages = [
-        'Préparé' => "Le document est déposé sur FAST Parapheur",
-        'Métadonnées définies' => "Les métadonnées ont été ajoutés",
-        'Envoyé pour signature' => "Le document a été envoyé pour signature",
-        'Signé' => "Le signataire [USER_NAME] a signé le document",
-        'Refusé' => "Le signataire [USER_NAME] a refusé le document",
-        'Signature validée' => "La signature du document [USER_NAME] a été validée par notre valideur de signature",
-        'signature rejetée' => "Le vérificateur de signature [USER_NAME] a rejeté la signature",
-        'Envoyé pour visa' => "Le document a été envoyé pour validation d’un valideur",
-        'Validé' => "Le valideur [USER_NAME] a validé le document",
-        'Rejeté' => "Le valideur [USER_NAME] a rejeté le document (le rejet est l’inverse de la validation)",
-        "En cours d'envoi" => "Envoi en cours vers la plateforme FAST",
-        'Envoyé à FAST' => "Le document est envoyé sur la Plateforme FAST, afin d’être acheminé vers HELIOS",
-        'Transmis à Hélios' => "Le document est envoyé chez HELIOS",
-        'Acquittement Hélios' => "Le document a reçu l’acquittement d’HELIOS",
-        "Échec de l'envoi à FAST" => "Une erreur est survenue lors de l'envoi à la plateforme FAST",
-        'Échec du traitement FAST' => "La plateforme FAST a renvoyé une erreur",
-        "Échec de l'envoi à Hélios" => "Une erreur est survenue pendant l'envoi à Hélios du document",
-        'Informations OTP définies' => "Le document a été déposé et les informations concernant les étapes d’OTP ont été définies.",
-        'OTP validé' => "Le client [USER_NAME] a reçu son code, l’a renseigné sur la page OTP et a cliqué sur le bouton « signer ».",
-        'Classé' => "Le document est en fin de vie, il n'attend aucune action et n'apparaît plus sur le tableau de bord",
-        'Archivé' => "Le document a été archivé dans le coffre-fort électronique.",
-        'Document remplacé' => "Le document a été remplacé par un autre"
+        'Préparé'                   => _FAST_PARAPHEUR_MESSAGE_PREPARE,
+        'Métadonnées définies'      => _FAST_PARAPHEUR_MESSAGE_META_DATA_SET,
+        'Envoyé pour signature'     => _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE,
+        'Signé'                     => _FAST_PARAPHEUR_MESSAGE_SIGNED,
+        'Refusé'                    => _FAST_PARAPHEUR_MESSAGE_REFUSED,
+        'Signature validée'         => _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED,
+        'signature rejetée'         => _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED,
+        'Envoyé pour visa'          => _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA,
+        'Validé'                    => _FAST_PARAPHEUR_MESSAGE_VALIDATED,
+        'Rejeté'                    => _FAST_PARAPHEUR_MESSAGE_REJECTED,
+        "En cours d'envoi"          => _FAST_PARAPHEUR_MESSAGE_SENDING,
+        'Envoyé à FAST'             => _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST,
+        'Transmis à Hélios'         => _FAST_PARAPHEUR_MESSAGE_SENT_TO_HELIOS,
+        'Acquittement Hélios'       => _FAST_PARAPHEUR_MESSAGE_ACQUITTED_HELIOS,
+        "Échec de l'envoi à FAST"   => _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_FAST,
+        'Échec du traitement FAST'  => _FAST_PARAPHEUR_MESSAGE_FAILURE_TREATMENT_FAST,
+        "Échec de l'envoi à Hélios" => _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_HELIOS,
+        'Informations OTP définies' => _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET,
+        'OTP validé'                => _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED,
+        'Classé'                    => _FAST_PARAPHEUR_MESSAGE_ARCHIVED,
+        'Archivé'                   => _FAST_PARAPHEUR_MESSAGE_CLASSIFIED,
+        'Document remplacé'         => _FAST_PARAPHEUR_MESSAGE_REPLACED
     ];
 
     /**
-     * Construit un message générique formaté en fonction du statut et identifiant donné
+     * Constructs a generic message formatted based on the given status and ID
      *
      * @param bool $isMainResource Is it a MainResource ou PJ
-     * @param string $historyIdentifier Identifiant du document ou de l'historique
-     * @param string $status Clé du message d’état dans le tableau $messages
-     * @param DateTimeImmutable $date Date pour insérer dans le message
-     * @param string $userNameThatPerformedAction
+     * @param string $historyIdentifier Document or history identifier
+     * @param string $status Status message key in the table {@see self::$messages}
+     * @param DateTimeImmutable $date Date to insert in the message
+     * @param string $userNameThatPerformedAction Username that performs the action
      * @return string
      */
     public function buildMessage(

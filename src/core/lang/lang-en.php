@@ -667,3 +667,27 @@ const _IS_INVALID = "is invalid";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "recipientId is missing in record of Maileva ERE shipping";
 const _NOTIFICATION_NOT_FOUND = "Notification not found";
 const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
+#region FastParapheur: Translated from the original messages in French
+const _FAST_PARAPHEUR_MESSAGE_PREPARE = "The document has been deposited on FAST Parapheur";
+const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Metadata has been added";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE = "The document has been sent for signature";
+const _FAST_PARAPHEUR_MESSAGE_SIGNED = "The signer [USER_NAME] has signed the document";
+const _FAST_PARAPHEUR_MESSAGE_REFUSED = "The signer [USER_NAME] has refused the document";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED = "The signature of the document [USER_NAME] has been validated by our signature validator";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "The signature verifier [USER_NAME] has rejected the signature";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "The document has been sent for approval by a validator";
+const _FAST_PARAPHEUR_MESSAGE_VALIDATED = "The validator [USER_NAME] has approved the document";
+const _FAST_PARAPHEUR_MESSAGE_REJECTED = "The validator [USER_NAME] has rejected the document (rejection is the opposite of approval)";
+const _FAST_PARAPHEUR_MESSAGE_SENDING = "Sending in progress to the FAST platform";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST = "The document is sent to the FAST Platform, to be forwarded to HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_HELIOS = "The document has been sent to HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_ACQUITTED_HELIOS = "The document has received acquittal from HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_FAST = "An error occurred while sending to the FAST platform";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_TREATMENT_FAST = "The FAST platform returned an error";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_HELIOS = "An error occurred while sending the document to HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET = "The document has been deposited and information regarding OTP steps has been set.";
+const _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED = "The client [USER_NAME] received their code, entered it on the OTP page, and clicked the 'sign' button.";
+const _FAST_PARAPHEUR_MESSAGE_ARCHIVED = "The document has been archived in the electronic safe.";
+const _FAST_PARAPHEUR_MESSAGE_CLASSIFIED = "The document is at end-of-life, awaits no further action, and no longer appears on the dashboard";
+const _FAST_PARAPHEUR_MESSAGE_REPLACED = "The document has been replaced by another";
+#endregion
