@@ -281,7 +281,7 @@ export class ContactService {
         } else if (element.type === 'contact' && typeof element.email === 'object') {
             if (element.email.confidential) {
                 return this.functions.empty(element.email.value)
-                    ? element.labelToDisplay
+                    ? null
                     : element.email.value;
             } else {
                 return element.email.value;
