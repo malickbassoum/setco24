@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Attachment Controller Test
+ * @brief Acknowledgement Receipt Controller Test
  * @author dev@maarch.org
  */
 
@@ -487,6 +487,7 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
         $this->assertSame('email@test.fr', $responseBody['cci'][1]['email']['value']);
         $this->assertTrue($responseBody['cci'][1]['email']['confidential']);
     }
+
     /**
      * @param string $privilege
      * @return bool
