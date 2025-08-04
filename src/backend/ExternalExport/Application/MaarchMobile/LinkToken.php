@@ -14,8 +14,10 @@
 
 namespace MaarchCourrier\ExternalExport\Application\MaarchMobile;
 
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\ExternalExport\Domain\MaarchMobile\Problem\CannotLinkAnOtherUserMobileInformationProblem;
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use Psr\Log\LoggerInterface;
 
@@ -24,7 +26,8 @@ class LinkToken
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly AddHistoryRecord $addHistoryRecord,
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly CurrentUserInterface $currentUser
     ) {
     }
 
@@ -34,12 +37,15 @@ class LinkToken
      * @param array $preferenceNotifMCM
      * @return void
      * @throws UserDoesNotExistProblem
+     * @throws CannotLinkAnOtherUserMobileInformationProblem
      */
     public function execute(int $userId, array $tokens, array $preferenceNotifMCM): void
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
             throw new UserDoesNotExistProblem($userId);
+        } elseif ($user->getId() !== $this->currentUser->getCurrentUserId()) {
+            throw new CannotLinkAnOtherUserMobileInformationProblem($user->getId());
         }
 
         $externalId = $user->getExternalId();

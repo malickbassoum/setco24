@@ -14,8 +14,10 @@
 
 namespace MaarchCourrier\ExternalExport\Application\MaarchMobile;
 
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\ExternalExport\Domain\MaarchMobile\Problem\CannotUnlinkAnOtherUserMobileInformationProblem;
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use Psr\Log\LoggerInterface;
 
@@ -24,7 +26,8 @@ class UnlinkPreferenceNotification
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly AddHistoryRecord $addHistoryRecord,
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly CurrentUserInterface $currentUser
     ) {
     }
 
@@ -32,12 +35,15 @@ class UnlinkPreferenceNotification
      * @param int $userId
      * @return void
      * @throws UserDoesNotExistProblem
+     * @throws CannotUnlinkAnOtherUserMobileInformationProblem
      */
     public function execute(int $userId): void
     {
         $user = $this->userRepository->getUserById($userId);
         if ($user === null) {
             throw new UserDoesNotExistProblem($userId);
+        } elseif ($user->getId() !== $this->currentUser->getCurrentUserId()) {
+            throw new CannotUnlinkAnOtherUserMobileInformationProblem($user->getId());
         }
 
         $externalId = $user->getExternalId();
