@@ -82,14 +82,14 @@ describe('ContactService', () => {
             expect(service.formatEmail(el)).toBe('test@test.com');
         });
 
-        it('should return label if email confidential and value empty', () => {
+        it('should return null if email confidential and value empty', () => {
             functions.empty.and.returnValue(true);
             const el = {
                 type: 'contact',
                 email: { confidential: true, value: '' },
                 labelToDisplay: 'label'
             };
-            expect(service.formatEmail(el)).toBe('label');
+            expect(service.formatEmail(el)).toBe(null);
         });
     });
 
