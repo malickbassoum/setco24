@@ -44,14 +44,18 @@ class FastHistoryStepMassageBuilder
     ];
 
     /**
-     * Constructs a generic message formatted based on the given status and ID
+     * Builds a history entry containing the event timestamp and a fully formatted message.
      *
-     * @param bool $isMainResource Is it a MainResource ou PJ
-     * @param string $historyIdentifier Document or history identifier
-     * @param string $status Status message key in the table {@see self::$messages}
-     * @param DateTimeImmutable $date Date to insert in the message
-     * @param string $userNameThatPerformedAction Username that performs the action
-     * @return string
+     * @param bool $isMainResource Whether this is the main document (true) or an attachment (false).
+     * @param string $historyIdentifier Identifier of the document or attachment.
+     * @param string $status Status key corresponding to a message template in {@see self::$messages}.
+     * @param DateTimeImmutable $date Date and time of the event.
+     * @param string $userNameThatPerformedAction Username of the user who performed the action.
+     *
+     * @return array{dateEvent: string, message: string}
+     *        Returns an array with:
+     *          - dateEvent: the event date/time as “Y-m-d H:i:s”
+     *          - message: the full "[FastParapheur] …" formatted string
      */
     public function buildMessage(
         bool $isMainResource,
@@ -59,13 +63,22 @@ class FastHistoryStepMassageBuilder
         string $status,
         DateTimeImmutable $date,
         string $userNameThatPerformedAction
-    ): string {
+    ): array {
         $dateString = $date->format('Y-m-d H:i:s');
         $headerMsg = $isMainResource ? _DOCUMENT : _ATTACHMENT;
         $messageText = $this->messages[$status] ?? _UNKNOWN_STATUS;
         $messageText = str_replace('[USER_NAME]', $userNameThatPerformedAction, $messageText);
 
-        // Format du message : [FastParapheur] DateTime : $headerMsg 'X' message d'état
-        return sprintf("[FastParapheur] %s : %s '%s' - %s", $dateString, $headerMsg, $historyIdentifier, $messageText);
+        return [
+            'dateEvent' => $dateString,
+            // Format du message : [FastParapheur] DateTime : $headerMsg 'X' message d'état
+            'message'   => sprintf(
+                "[FastParapheur] %s : %s '%s' - %s",
+                $dateString,
+                $headerMsg,
+                $historyIdentifier,
+                $messageText
+            )
+        ];
     }
 }

@@ -373,13 +373,15 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
 
     if (!empty($value['history'] ?? null)) {
         foreach ($value['history'] as $historyMassage) {
-            Bt_history([
-                'table_name' => 'res_attachments',
-                'record_id'  => $resId,
-                'info'       => $historyMassage,
-                'event_type' => 'ACTION#1',
-                'event_id'   => '1'
-            ]);
+            if (!empty($historyMassage['message'] ?? null)) {
+                Bt_history([
+                    'table_name' => 'res_attachments',
+                    'record_id'  => $resId,
+                    'info'       => $historyMassage['message'],
+                    'event_type' => 'ACTION#1',
+                    'event_id'   => '1'
+                ]);
+            }
         }
     }
 
@@ -570,13 +572,15 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
 
     if (!empty($value['history'] ?? null)) {
         foreach ($value['history'] as $historyMassage) {
-            Bt_history([
-                'table_name' => 'res_letterbox',
-                'record_id'  => $resId,
-                'info'       => $historyMassage,
-                'event_type' => 'ACTION#1',
-                'event_id'   => '1'
-            ]);
+            if (!empty($historyMassage['message'] ?? null)) {
+                Bt_history([
+                    'table_name' => 'res_letterbox',
+                    'record_id'  => $resId,
+                    'info'       => $historyMassage['message'],
+                    'event_type' => 'ACTION#1',
+                    'event_id'   => '1'
+                ]);
+            }
         }
     }
 
