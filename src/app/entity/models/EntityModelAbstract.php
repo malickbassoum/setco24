@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -285,7 +285,7 @@ abstract class EntityModelAbstract
         ValidatorModel::notEmpty($aArgs, ['entityId']);
         ValidatorModel::stringType($aArgs, ['entityId']);
 
-        $aReturn = entitymodel::getByEntityId([
+        $aReturn = EntityModel::getByEntityId([
             'select'   => ['entity_id', 'entity_label', 'parent_entity_id'],
             'entityId' => $aArgs['entityId']
         ]);
@@ -491,6 +491,8 @@ abstract class EntityModelAbstract
      */
     public static function getAllowedEntitiesByUserId(array $aArgs): array
     {
+        $user = null;
+
         if (empty($aArgs['root'])) {
             ValidatorModel::notEmpty($aArgs, ['userId']);
             ValidatorModel::stringType($aArgs, ['userId']);
@@ -498,7 +500,7 @@ abstract class EntityModelAbstract
             $user = UserModel::getByLogin(['login' => $aArgs['userId'], 'select' => ['id']]);
         }
 
-        if (!empty($aArgs['root']) || UserController::isRoot(['id' => $user['id']])) {
+        if (!empty($aArgs['root']) || (!empty($user) && UserController::isRoot(['id' => $user['id']]))) {
             $rawEntitiesAllowed = EntityModel::get(
                 ['select' => ['entity_id'], 'where' => ['enabled = ?'], 'data' => ['Y'], 'orderBy' => ['entity_label']]
             );

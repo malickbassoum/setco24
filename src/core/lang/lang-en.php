@@ -667,3 +667,4 @@ const _IS_INVALID = "is invalid";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "recipientId is missing in record of Maileva ERE shipping";
 const _NOTIFICATION_NOT_FOUND = "Notification not found";
 const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
+const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";

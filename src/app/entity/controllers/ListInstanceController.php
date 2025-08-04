@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -411,7 +411,8 @@ class ListInstanceController
             ['data' => $body, 'userId' => $GLOBALS['id'], 'fullRight' => $fullRight]
         );
         if (!empty($controller['errors'])) {
-            return $response->withStatus($controller['code'])->withJson(['errors' => $controller['errors']]);
+            $httpCode = isset($controller['code']) ? (int)$controller['code'] : 400;
+            return $response->withStatus($httpCode)->withJson(['errors' => $controller['errors']]);
         }
 
         $resIds = array_column($body, 'resId');
@@ -684,6 +685,10 @@ class ListInstanceController
             return $response->withStatus(400)->withJson(['errors' => 'Route params type is empty or not valid']);
         }
 
+        $workflowSignatoryRole = null;
+        $minimumVisaRole = null;
+        $maximumSignRole = null;
+
         if ($args['type'] == 'visaCircuit') {
             $minimumVisaRole = ParameterModel::getById(['select' => ['param_value_int'], 'id' => 'minimumVisaRole']);
             $maximumSignRole = ParameterModel::getById(['select' => ['param_value_int'], 'id' => 'maximumSignRole']);
@@ -892,6 +897,7 @@ class ListInstanceController
 
             $signaturePositionsMainDocument = [];
             $groupedByResId = [];
+            $ResIdMainDocument = null;
 
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(
@@ -994,8 +1000,8 @@ class ListInstanceController
                 }
             }
 
-            // Update for main document
-            if (!empty($signaturePositionsMainDocument)) {
+            // Update for the main document
+            if (!empty($signaturePositionsMainDocument && !is_null($ResIdMainDocument))) {
                 $set['signature_positions'] = json_encode($signaturePositionsMainDocument);
                 ResModel::update([
                     'set'   => $set,

@@ -688,3 +688,4 @@ const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant 
 d'envoi ERE Maileva";
 const _NOTIFICATION_NOT_FOUND = "Notification introuvable";
 const _NOTIFICATION_IS_DISABLED = "Notification désactivée";
+const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";

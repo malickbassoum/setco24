@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENCE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ExportSEDATrait
  * @author  dev <dev@maarch.org>
@@ -370,9 +370,9 @@ trait ExportSEDATrait
         ];
         $curlResponse = CurlModel::exec([
             'url'     => rtrim(
-                $args['config']['exportSeda']['urlSAEService'],
-                '/'
-            ) . '/medona/archiveTransfer',
+                    $args['config']['exportSeda']['urlSAEService'],
+                    '/'
+                ) . '/medona/archiveTransfer',
             'method'  => 'POST',
             'cookie'  => 'LAABS-AUTH=' . urlencode($args['config']['exportSeda']['token']),
             'headers' => [
@@ -417,6 +417,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function saveMessage(array $args = []): array
     {
@@ -462,6 +463,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return null[]
+     * @throws Exception
      */
     public static function getFolderPath(array $args = []): array
     {
@@ -485,6 +487,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function getHistory(array $args = []): array
     {
@@ -518,10 +521,10 @@ trait ExportSEDATrait
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $document['path']
-        ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $document['path']
+            ) .
             $document['filename'];
 
         if (!file_exists($pathToDocument)) {
@@ -556,6 +559,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return string[]
+     * @throws Exception
      */
     public static function getNoteFilePath(array $args = []): array
     {
@@ -934,10 +938,10 @@ trait ExportSEDATrait
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-            '#',
-            DIRECTORY_SEPARATOR,
-            $reply['path']
-        ) .
+                '#',
+                DIRECTORY_SEPARATOR,
+                $reply['path']
+            ) .
             $reply['filename'];
         if (!file_exists($pathToDocument)) {
             return ['errors' => ['File does not exists']];
