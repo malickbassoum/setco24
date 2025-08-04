@@ -17,7 +17,16 @@ namespace MaarchCourrier\Core\Domain\Group\Port;
 interface GroupRepositoryInterface
 {
     public function getById(int $id): GroupInterface|null;
+
     public function getGroupsWithoutLink(): array;
+
     public function updateGroup(GroupInterface $group, array $values): void;
+
     public function removeSignatureBookLink(GroupInterface $group): void;
+
+    /**
+     * @param string $basketId
+     * @return GroupInterface[]
+     */
+    public function getByBasketId(string $basketId): array;
 }

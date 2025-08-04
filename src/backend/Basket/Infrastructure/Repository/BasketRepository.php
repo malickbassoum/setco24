@@ -23,6 +23,18 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketRepositoryInterface;
 class BasketRepository implements BasketRepositoryInterface
 {
     /**
+     * Create a ListInstance object from an array
+     */
+    private function createBasketFromData(array $data): BasketInterface
+    {
+        return (new Basket())
+            ->setId($data['id'])
+            ->setClause($data['basket_clause'])
+            ->setBasketId($data['basket_id'])
+            ->setName($data['basket_name']);
+    }
+
+    /**
      * @param int $id
      *
      * @return BasketInterface|null
@@ -32,17 +44,25 @@ class BasketRepository implements BasketRepositoryInterface
     {
         $basket = BasketModel::get([
             'select' => ['*'],
-            'where' => ['id = ?'],
-            'data' => [$id]
+            'where'  => ['id = ?'],
+            'data'   => [$id]
         ]);
 
-        if (empty($basket)) {
-            return null;
-        }
+        return !empty($basket) ? $this->createBasketFromData($basket[0]) : null;
+    }
 
-        return (new Basket())
-            ->setId($id)
-            ->setClause($basket[0]['basket_clause'])
-            ->setBasketId($basket[0]['basket_id']);
+    /**
+     * @return BasketInterface[]
+     * @throws Exception
+     */
+    public function getNotifiableBasket(): array
+    {
+        $baskets = BasketModel::get([
+            'select' => ['*'],
+            'where'  => ['flag_notif = ?'],
+            'data'   => ['Y']
+        ]);
+
+        return array_map(fn($basket) => $this->createBasketFromData($basket), $baskets);
     }
 }

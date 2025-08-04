@@ -686,3 +686,5 @@ const _IS_REQUIRED = "is required";
 const _IS_INVALID = "est invalide";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant dans l'enregistrement 
 d'envoi ERE Maileva";
+const _NOTIFICATION_NOT_FOUND = "Notification introuvable";
+const _NOTIFICATION_IS_DISABLED = "Notification désactivée";

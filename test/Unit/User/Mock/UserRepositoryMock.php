@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\User\Mock;
 
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
@@ -28,7 +29,9 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $doesUserExist = true;
     public bool $doesInternalParapheurExist = false;
     public array $userArray = [];
+    public array $userByGroupArray = [];
     public bool $userUpdated = false;
+    public array $updatedValues = [];
     public bool $signatorySubstituteAdded = false;
     public bool $signatorySubstituteRemoved = false;
     public string $signatorySubstitutes = '[]';
@@ -42,6 +45,8 @@ class UserRepositoryMock implements UserRepositoryInterface
     public bool $multiUsersWithSameEmail = false;
     public ?UserInterface $user;
     public UserMode $userMode = UserMode::STANDARD;
+    public bool $isMaarchCourrierMobileEnabled = false;
+    public ?UserInterface $redirectedUser = null;
 
     public function getByLogin(string $login): ?UserInterface
     {
@@ -80,15 +85,24 @@ class UserRepositoryMock implements UserRepositoryInterface
             'lastName'              => 'last',
             'mail'                  => 'test@test.com',
             'phone'                 => '0712345678',
-            'external_id'           => '[]',
+            'external_id'           => [],
             'signature_substitutes' => $this->signatorySubstitutes,
             'mode'                  => $this->userMode->value
         ];
 
 
         if ($this->doesInternalParapheurExist) {
-            $this->userArray['external_id'] = '{"internalParapheur": 1}';
+            $this->userArray['external_id']['internalParapheur'] = 1;
         }
+
+        if ($this->isMaarchCourrierMobileEnabled) {
+            $this->userArray['external_id'] = [
+                'tokenMCM'              => ['token1', 'token2'],
+                'preferenceNotifMCM'    => ['bannette1', 'bannette2']
+            ];
+        }
+
+        $this->userArray['external_id'] = json_encode($this->userArray['external_id']);
 
         return User::createFromArray($this->userArray);
     }
@@ -121,6 +135,7 @@ class UserRepositoryMock implements UserRepositoryInterface
      */
     public function updateUser(UserInterface $user, array $values): void
     {
+        $this->updatedValues = $values;
         $this->userUpdated = true;
     }
 
@@ -206,5 +221,28 @@ class UserRepositoryMock implements UserRepositoryInterface
     public function linkUserWithProConnect(UserInterface $user, array $userInfos): void
     {
         $this->userUpdated = true;
+    }
+
+    public function getUsersFromEntityStringIds(array $entityIds): array
+    {
+        return [];
+    }
+
+    public function getUsersByGroupId(string $groupId): array
+    {
+        return array_map(fn(array $user) => User::createFromArray($user), $this->userByGroupArray);
+    }
+
+    public function getUsersByEntityStringIds(array $entityStringIds): array
+    {
+        return array_map(fn(array $user) => User::createFromArray($user), $this->userArray);
+    }
+
+    public function getRedirectedUser(
+        UserInterface $owner,
+        BasketInterface $basket,
+        GroupInterface $group
+    ): UserInterface|null {
+        return $this->redirectedUser;
     }
 }
