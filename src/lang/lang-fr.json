@@ -3023,5 +3023,7 @@
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
   "confidentialData": "Donnée personnelle",
   "notificationNotFound": "Notification introuvable",
-  "notificationIsDisabled": "Notification désactivée"
+  "notificationIsDisabled": "Notification désactivée",
+  "cannotLinkAnOtherUserMobileInformation": "Impossible de lier les informations mobiles d'un autre utilisateur",
+  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur"
 }
