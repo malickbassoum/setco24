@@ -212,7 +212,7 @@ abstract class NotificationScheduleModelAbstract
         fwrite($file_open, "\n");
         if ($event_id == 'baskets') {
             //Need to replace 'basket_event_stack.php' with 'BasketEventStackNotificationScript.php'
-            $filename = $notification_id === 'MCM' ?
+            $filename = str_contains($notification_id, 'MCM') ?
                 'MaarchCourrierMobileNotificationScript.php' : 'basket_event_stack.php';
             fwrite($file_open, "php '$filename' -c $ConfigNotif -n $notification_id");
         } elseif (
@@ -225,7 +225,7 @@ abstract class NotificationScheduleModelAbstract
         } else {
             fwrite($file_open, 'php \'process_event_stack.php\' -c ' . $ConfigNotif . ' -n ' . $notification_id);
         }
-        if ($notification_id !== 'MCM') {
+        if (!str_contains($notification_id, 'MCM')) {
             fwrite($file_open, "\n");
             fwrite($file_open, 'cd $path');
             fwrite($file_open, "\n");
