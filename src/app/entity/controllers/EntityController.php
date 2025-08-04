@@ -176,6 +176,9 @@ class EntityController
                 $entity['listTemplate']['items'] = [];
                 foreach ($listTemplateItems as $listTemplateItem) {
                     if ($listTemplateItem['item_type'] == 'user') {
+                        $primaryEntity = UserModel::getPrimaryEntityById(
+                            ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
+                        );
                         $entity['listTemplate']['items'][$listTemplateItem['item_mode']][] = [
                             'id'                   => $listTemplateItem['item_id'],
                             'type'                 => $listTemplateItem['item_type'],
@@ -183,9 +186,7 @@ class EntityController
                             'labelToDisplay'       => UserModel::getLabelledUserById(
                                 ['id' => $listTemplateItem['item_id']]
                             ),
-                            'descriptionToDisplay' => UserModel::getPrimaryEntityById(
-                                ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
-                            )['entity_label']
+                            'descriptionToDisplay' => $primaryEntity['entity_label'] ?? ''
                         ];
                     } elseif ($listTemplateItem['item_type'] == 'entity') {
                         $entity['listTemplate']['items'][$listTemplateItem['item_mode']][] = [
@@ -203,6 +204,10 @@ class EntityController
                 $entity[$listTemplate['type']] = $listTemplate;
                 $entity[$listTemplate['type']]['items'] = [];
                 foreach ($listTemplateItems as $listTemplateItem) {
+                    $primaryEntity = UserModel::getPrimaryEntityById(
+                        ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
+                    );
+
                     $entity[$listTemplate['type']]['items'][] = [
                         'id'                   => $listTemplateItem['item_id'],
                         'type'                 => $listTemplateItem['item_type'],
@@ -211,9 +216,7 @@ class EntityController
                         'idToDisplay'          => UserModel::getLabelledUserById(
                             ['id' => $listTemplateItem['item_id']]
                         ),
-                        'descriptionToDisplay' => UserModel::getPrimaryEntityById(
-                            ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
-                        )['entity_label']
+                        'descriptionToDisplay' => $primaryEntity['entity_label'] ?? ''
                     ];
                 }
             }
