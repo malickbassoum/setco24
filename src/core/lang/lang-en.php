@@ -667,6 +667,8 @@ const _IS_INVALID = "is invalid";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "recipientId is missing in record of Maileva ERE shipping";
 const _NOTIFICATION_NOT_FOUND = "Notification not found";
 const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
+const _UNKNOWN_STATUS = "Unknown status";
+const _DOCUMENT = "Document";
 #region FastParapheur: Translated from the original messages in French
 const _FAST_PARAPHEUR_MESSAGE_PREPARE = "The document has been deposited on FAST Parapheur";
 const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Metadata has been added";

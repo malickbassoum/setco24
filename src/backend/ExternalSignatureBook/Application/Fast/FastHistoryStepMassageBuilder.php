@@ -61,8 +61,8 @@ class FastHistoryStepMassageBuilder
         string $userNameThatPerformedAction
     ): string {
         $dateString = $date->format('Y-m-d H:i:s');
-        $headerMsg = $isMainResource ? 'Document' : 'Pièce jointe';
-        $messageText = $this->messages[$status] ?? "Statut inconnu";
+        $headerMsg = $isMainResource ? _DOCUMENT : _ATTACHMENT;
+        $messageText = $this->messages[$status] ?? _UNKNOWN_STATUS;
         $messageText = str_replace('[USER_NAME]', $userNameThatPerformedAction, $messageText);
 
         // Format du message : [FastParapheur] DateTime : $headerMsg 'X' message d'état
