@@ -122,13 +122,12 @@ class EmailController
                     'type'  => 'email',
                     'email' => $recipient
                 ];
-            } else {
-                if ($recipient['type'] == 'contact') {
-                    $currentRecipient['email'] = $contactRepository->getById($recipient['id'])->getEmail();
-                } elseif ($recipient['type'] == 'user') {
-                    $currentRecipient['email'] = $userRepository->getUserById($recipient['id'])->getMail();
-                }
+            } elseif ($recipient['type'] == 'contact') {
+                $currentRecipient['email'] = $contactRepository->getById($recipient['id'])->getEmail();
+            } elseif ($recipient['type'] == 'user') {
+                $currentRecipient['email'] = $userRepository->getUserById($recipient['id'])->getMail();
             }
+
 
             if (!empty($currentRecipient['email'])) {
                 $recipientsEmails[] = $currentRecipient;
@@ -143,7 +142,7 @@ class EmailController
                         'type'  => 'email',
                         'email' => $cc
                     ];
-                } if ($cc['type'] == 'contact') {
+                } elseif ($cc['type'] == 'contact') {
                     $currentCc['email'] = $contactRepository->getById($cc['id'])->getEmail();
                 } elseif ($cc['type'] == 'user') {
                     $currentCc['email'] = $userRepository->getUserById($cc['id'])->getMail();
@@ -163,7 +162,7 @@ class EmailController
                         'type'  => 'email',
                         'email' => $cci
                     ];
-                } if ($cci['type'] == 'contact') {
+                } elseif ($cci['type'] == 'contact') {
                     $currentCci['email'] = $contactRepository->getById($cci['id'])->getEmail();
                 } elseif ($cci['type'] == 'user') {
                     $currentCci['email'] = $userRepository->getUserById($cci['id'])->getMail();

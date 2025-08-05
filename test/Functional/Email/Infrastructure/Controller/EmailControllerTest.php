@@ -133,7 +133,7 @@ class EmailControllerTest extends CourrierTestCase
             ],
             "cc"         => [
                 [
-                    "id"   => 6,
+                    "id"   => $this->contactId,
                     "type" => "contact"
                 ],
                 [
@@ -143,7 +143,7 @@ class EmailControllerTest extends CourrierTestCase
             ],
             "cci"        => [
                 [
-                    "id"   => 6,
+                    "id"   => $this->contactId,
                     "type" => "contact"
                 ],
                 [
@@ -230,6 +230,265 @@ class EmailControllerTest extends CourrierTestCase
     }
 
     /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanCreateEmailWithOldBodyFormat(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+
+        $emailController = new EmailController();
+        $this->bodyEmail['recipients'] = ["email@test.fr"];
+        $this->bodyEmail['cc'] = ["email@test.fr"];
+        $this->bodyEmail['cci'] = ["email@test.fr"];
+
+        $emailId = $emailController::createEmail(['userId' => $this->currentUser, 'data' => $this->bodyEmail]);
+        $this->assertIsInt($emailId);
+        $this->emailId = $emailId;
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotCreateNewEmailWithoutStatus(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+
+        $emailController = new EmailController();
+        unset($this->bodyEmail['status']);
+
+        $emailResponse = $emailController::createEmail([
+            'userId' => $this->currentUser, 'data' => $this->bodyEmail
+        ]);
+        $this->assertIsArray($emailResponse);
+        $this->assertSame('Data status is not a string or empty', $emailResponse['errors']);
+        $this->assertSame(400, $emailResponse['code']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanUpdateEmailWithNewBodyFormat(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $emailController = new EmailController();
+
+        $oldSubject = $this->bodyEmail['subject'];
+        $this->bodyEmail['subject'] = $oldSubject . ' - UPDATED';
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyEmail);
+        $response = $emailController->update($fullRequest, new Response(), ['id' => $this->emailId]);
+        $this->assertSame(204, $response->getStatusCode());
+    }
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetEmailByIdIfIdNotFound(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getById($request, new Response(), ['id' => $this->emailId * 1000]);
+        $this->assertSame(403, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Email not found', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetEmailByIdIfDocumentOutOfPerimeter(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->connectAsUser('ttong');
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getById($request, new Response(), ['id' => $this->emailId]);
+        $this->assertSame(403, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotAccessPersonalInformationsOfEmailWithoutPrivileges(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getById($request, new Response(), ['id' => $this->emailId]);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame($this->contactId, $responseBody['recipients'][0]['id']);
+        $this->assertSame($this->contactId, $responseBody['cc'][0]['id']);
+        $this->assertSame($this->contactId, $responseBody['cci'][0]['id']);
+
+        $this->assertArrayNotHasKey('value', $responseBody['recipients'][0]['email']);
+        $this->assertTrue($responseBody['recipients'][0]['email']['confidential']);
+        $this->assertArrayNotHasKey('value', $responseBody['cc'][0]['email']);
+        $this->assertTrue($responseBody['cc'][0]['email']['confidential']);
+        $this->assertArrayNotHasKey('value', $responseBody['cci'][0]['email']);
+        $this->assertTrue($responseBody['cci'][0]['email']['confidential']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalInformationsOfEmailWithPrivileges(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getById($request, new Response(), ['id' => $this->emailId]);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame($this->contactId, $responseBody['recipients'][0]['id']);
+        $this->assertSame($this->contactId, $responseBody['cc'][0]['id']);
+        $this->assertSame($this->contactId, $responseBody['cci'][0]['id']);
+
+        $this->assertNotEmpty($responseBody['recipients'][0]['email']['value']);
+        $this->assertTrue($responseBody['recipients'][0]['email']['confidential']);
+        $this->assertNotEmpty($responseBody['cc'][0]['email']['value']);
+        $this->assertTrue($responseBody['cc'][0]['email']['confidential']);
+        $this->assertNotEmpty($responseBody['cci'][0]['email']['value']);
+        $this->assertTrue($responseBody['cci'][0]['email']['confidential']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotGetEmailByResIdIfDocumentOutOfPerimeter(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->connectAsUser('ttong');
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $this->assertSame(403, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCannotAccessPersonalInformationsOfEmailOnGettingByResIdWithoutPrivileges(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if ($this->hasViewConfidentialityPrivilege) {
+            $this->removeUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertIsArray($responseBody['emails']);
+        $this->assertCount(1, $responseBody['emails']);
+
+        $email = $responseBody['emails'][0];
+        $this->assertSame($this->contactId, $email['recipients'][0]['id']);
+        $this->assertSame($this->contactId, $email['cc'][0]['id']);
+        $this->assertSame($this->contactId, $email['cci'][0]['id']);
+
+        $this->assertArrayNotHasKey('value', $email['recipients'][0]['email']);
+        $this->assertTrue($email['recipients'][0]['email']['confidential']);
+        $this->assertArrayNotHasKey('value', $email['cc'][0]['email']);
+        $this->assertTrue($email['cc'][0]['email']['confidential']);
+        $this->assertArrayNotHasKey('value', $email['cci'][0]['email']);
+        $this->assertTrue($email['cci'][0]['email']['confidential']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function testCanAccessPersonalInformationsOfEmailOnGettingByResIdWithPrivileges(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $this->removeUsergroupPrivilege('update_confidential_contact_information');
+        if (!$this->hasViewConfidentialityPrivilege) {
+            $this->addUsergroupPrivilege('view_confidential_contact_information');
+        }
+
+        $emailController = new EmailController();
+        $request = $this->createRequestWithBody('GET');
+        $response = $emailController->getByResId($request, new Response(), ['resId' => $this->mainResourceId]);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertIsArray($responseBody['emails']);
+        $this->assertCount(1, $responseBody['emails']);
+
+        $email = $responseBody['emails'][0];
+
+        $this->assertSame($this->contactId, $email['recipients'][0]['id']);
+        $this->assertSame($this->contactId, $email['cc'][0]['id']);
+        $this->assertSame($this->contactId, $email['cci'][0]['id']);
+
+        $this->assertNotEmpty($email['recipients'][0]['email']['value']);
+        $this->assertTrue($email['recipients'][0]['email']['confidential']);
+        $this->assertNotEmpty($email['cc'][0]['email']['value']);
+        $this->assertTrue($email['cc'][0]['email']['confidential']);
+        $this->assertNotEmpty($email['cci'][0]['email']['value']);
+        $this->assertTrue($email['cci'][0]['email']['confidential']);
+    }
+
+    /**
      * @param string $privilege
      * @return bool
      * @throws Exception
@@ -309,6 +568,8 @@ class EmailControllerTest extends CourrierTestCase
         $this->contactId = $responseBody['id'];
 
         $this->bodyEmail['recipients'][0]['id'] = $this->contactId;
+        $this->bodyEmail['cc'][0]['id'] = $this->contactId;
+        $this->bodyEmail['cci'][0]['id'] = $this->contactId;
 
         $this->removeUsergroupPrivilege('update_confidential_contact_information');
     }
@@ -352,5 +613,17 @@ class EmailControllerTest extends CourrierTestCase
         $this->bodyEmail['document']['id'] = $this->mainResourceId;
 
         $this->connectAsUser('ccharles');
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function createNewMail(): void
+    {
+        $emailController = new EmailController();
+
+        $emailId = $emailController::createEmail(['userId' => $this->currentUser, 'data' => $this->bodyEmail]);
+        $this->emailId = $emailId;
     }
 }
