@@ -272,6 +272,33 @@ class EmailControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
+    public function testCanUpdateEmailWithOldBodyFormat(): void
+    {
+        $this->createNewContact(true);
+        $this->createMainResource();
+        $this->createNewMail();
+
+        $emailController = new EmailController();
+
+        $oldSubject = $this->bodyEmail['object'];
+        $this->bodyEmail['object'] = $oldSubject . ' - UPDATED';
+
+        $this->bodyEmail['recipients'] = ["email@test.fr"];
+        $this->bodyEmail['cc'] = ["email@test.fr"];
+        $this->bodyEmail['cci'] = ["email@test.fr"];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $this->bodyEmail);
+        $response = $emailController->update($fullRequest, new Response(), ['id' => $this->emailId]);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $emailsDetails = $this->getDetailsEmail();
+        $this->assertSame($this->bodyEmail['object'], $emailsDetails['object']);
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testCanUpdateEmailWithNewBodyFormat(): void
     {
         $this->createNewContact(true);
@@ -280,12 +307,17 @@ class EmailControllerTest extends CourrierTestCase
 
         $emailController = new EmailController();
 
-        $oldSubject = $this->bodyEmail['subject'];
-        $this->bodyEmail['subject'] = $oldSubject . ' - UPDATED';
+        $oldSubject = $this->bodyEmail['object'];
+        $this->bodyEmail['object'] = $oldSubject . ' - UPDATED';
+
         $fullRequest = $this->createRequestWithBody('PUT', $this->bodyEmail);
         $response = $emailController->update($fullRequest, new Response(), ['id' => $this->emailId]);
         $this->assertSame(204, $response->getStatusCode());
+
+        $emailsDetails = $this->getDetailsEmail();
+        $this->assertSame($this->bodyEmail['object'], $emailsDetails['object']);
     }
+
     /**
      * @return void
      * @throws Exception
@@ -525,6 +557,15 @@ class EmailControllerTest extends CourrierTestCase
             'groupId'     => $this->currentUserGroup,
             'privilegeId' => $privilege
         ]);
+    }
+
+    /**
+     * @return array
+     * @throws Exception
+     */
+    private function getDetailsEmail(): array
+    {
+        return EmailModel::getById(['id' => $this->emailId, 'select' => ['*']]);
     }
 
     /**
