@@ -33,4 +33,9 @@ interface MainResourceRepositoryInterface
     public function getLastNotAnnotatedResourceVersionByResId(int $resId): ?int;
 
     public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document;
+
+    /**
+     * @return MainResourceInterface[]
+     */
+    public function getOnViewByClause(array $where, array $data): array;
 }

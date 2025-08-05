@@ -261,4 +261,21 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         return null;
     }
+
+    /**
+     * @return MainResourceInterface[]
+     * @throws Exception
+     */
+    public function getOnViewByClause(array $where, array $data): array
+    {
+        $resourceIds = ResModel::getOnView([
+            'select' => ['res_id'],
+            'where'  => $where,
+            'data'   => $data
+        ]);
+
+        $resourceIds = array_column($resourceIds, 'res_id');
+
+        return $this->getMainResourcesByResIds($resourceIds);
+    }
 }

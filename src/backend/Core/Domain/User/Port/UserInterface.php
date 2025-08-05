@@ -14,9 +14,10 @@
 
 namespace MaarchCourrier\Core\Domain\User\Port;
 
+use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\UserMode;
 
-interface UserInterface
+interface UserInterface extends JsonSerializable
 {
     /**
      * Create a user object of an array (keys/values) from the database

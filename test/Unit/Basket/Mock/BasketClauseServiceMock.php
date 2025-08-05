@@ -25,6 +25,6 @@ class BasketClauseServiceMock implements BasketClauseServiceInterface
     public function prepare(BasketInterface $basket, UserInterface $user): string
     {
         $this->didPastInPrepareFunction = true;
-        return '';
+        return '1=1';
     }
 }

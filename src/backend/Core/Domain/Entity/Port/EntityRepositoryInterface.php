@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\Core\Domain\Entity\Port;
 
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+
 interface EntityRepositoryInterface
 {
     public function getEntityById(int $id): ?EntityInterface;
@@ -21,4 +23,10 @@ interface EntityRepositoryInterface
     public function getEntityByEntityId(string $entityId): ?EntityInterface;
 
     public function getEntityByEntityIds(array $entityIds): array;
+
+    /**
+     * @param UserInterface $user
+     * @return EntityInterface[]
+     */
+    public function getEntitiesForUser(UserInterface $user): array;
 }

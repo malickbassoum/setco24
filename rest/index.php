@@ -16,6 +16,7 @@ use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
+use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Controller\MaarchMobileController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
@@ -639,9 +640,9 @@ $app->post('/users/{id}/tokens', ApiTokenController::class . ':create');
 $app->delete('/users/{id}/tokens', ApiTokenController::class . ':revoke');
 $app->get('/users/{id}/tokens', ApiTokenController::class . ':getToken');
 $app->put('/users/{id}/tokens/lastUse', ApiTokenController::class . ':updateLastUse');
-
-
-
+$app->patch('/users/{id}/maarchCourrierMobile/link', MaarchMobileController::class . ':linkToken');
+$app->patch('/users/{id}/maarchCourrierMobile/unlink', MaarchMobileController::class . ':unLinkToken');
+$app->delete('/users/{id}/maarchCourrierMobile/unlinkPreferenceNotification', MaarchMobileController::class . ':unlinkPreferenceNotification');
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');
 

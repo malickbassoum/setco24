@@ -23,6 +23,26 @@ use SrcCore\models\DatabaseModel;
 class NotificationEmailRepository implements NotificationEmailRepositoryInterface
 {
     /**
+     * @throws Exception
+     */
+    public function insert(NotificationEmailInterface $notificationEmail): void
+    {
+        DatabaseModel::insert([
+            'table'         => 'notif_email_stack',
+            'columnsValues' => [
+                'reply_to'      => $notificationEmail->getReplyTo(),
+                'recipient'     => $notificationEmail->getRecipient(),
+                'cc'            => $notificationEmail->getCc(),
+                'bcc'           => $notificationEmail->getBcc(),
+                'subject'       => $notificationEmail->getSubject(),
+                'html_body'     => $notificationEmail->getBody(),
+                'attachments'   => !empty($notificationEmail->getAttachments()) ?
+                    implode(',', $notificationEmail->getAttachments()) : null
+            ]
+        ]);
+    }
+
+    /**
      * @return NotificationEmailInterface[]
      * @throws Exception
      */
