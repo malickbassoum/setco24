@@ -2715,7 +2715,7 @@ class FastParapheurController
                 $historyStep['userFastId'] = $knownWorkflow[$current]['id'];
             }
 
-             $buildHistoryMessage = $historyMessageBuilder->buildMessage(
+            $buildHistoryMessage = $historyMessageBuilder->buildMessage(
                 $isMainResource,
                 $docIdentifier,
                 $historyStep['stateName'],

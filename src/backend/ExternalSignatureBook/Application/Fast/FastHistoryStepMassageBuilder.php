@@ -58,9 +58,9 @@ class FastHistoryStepMassageBuilder
      * @param DateTimeImmutable $date Date and time of the event.
      * @param string $userNameThatPerformedAction Username of the user who performed the action.
      *
-     * @return null|array{dateEvent: string, message: string}
+     * @return null|array{eventDate: string, message: string}
      *        Returns null if the history exists or an array with:
-     *          - dateEvent: the event date/time as “Y-m-d H:i:s”
+     *          - eventDate: the event date/time as “Y-m-d H:i:s”
      *          - message: the full "[FastParapheur] …" formatted string
      * @throws Exception From database errors
      */
@@ -83,7 +83,7 @@ class FastHistoryStepMassageBuilder
         }
 
         return [
-            'dateEvent' => $dateString,
+            'eventDate' => $dateString,
             // Format du message : [FastParapheur] DateTime : $headerMsg 'X' message d'état
             'message'   => sprintf(
                 "[FastParapheur] %s : %s '%s' - %s",

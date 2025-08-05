@@ -395,7 +395,7 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                     eventId: '1',
                     eventType: 'ACTION#1',
                     info: $historyMassage['message'],
-                    eventDate: $historyMassage['dateEvent']
+                    eventDate: $historyMassage['eventDate']
                 );
             }
         }
@@ -595,7 +595,7 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                     eventId: '1',
                     eventType: 'ACTION#1',
                     info: $historyMassage['message'],
-                    eventDate: $historyMassage['dateEvent']
+                    eventDate: $historyMassage['eventDate']
                 );
             }
         }

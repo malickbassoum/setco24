@@ -15,25 +15,29 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\FastParapheur;
 
 use DateTimeImmutable;
+use Exception;
 use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMassageBuilder;
+use MaarchCourrier\Tests\Unit\History\Mock\HistoryRepositoryMock;
 use PHPUnit\Framework\TestCase;
 
 class FastHistoryStepMassageBuilderTest extends TestCase
 {
+    public HistoryRepositoryMock $historyRepositoryMock;
     public FastHistoryStepMassageBuilder $builder;
     private DateTimeImmutable $fixedDate;
 
     public function setUp(): void
     {
-        $this->builder = new FastHistoryStepMassageBuilder();
-        $this->fixedDate = new \DateTimeImmutable('2025-08-04 15:30:00');
+        $this->historyRepositoryMock = new HistoryRepositoryMock();
+        $this->builder = new FastHistoryStepMassageBuilder($this->historyRepositoryMock);
+        $this->fixedDate = new DateTimeImmutable('2025-08-04 15:30:00');
     }
 
     /**
-     * Data provider for known status messages
+     * Data provider to build a history record
      * @return array<string, array<int, mixed>>
      */
-    public function knownStatusProvider(): array
+    public function informationToBuildHistoryRecordProvider(): array
     {
         return [
             'without username info' => [
@@ -61,9 +65,27 @@ class FastHistoryStepMassageBuilderTest extends TestCase
     }
 
     /**
-     * @dataProvider knownStatusProvider
+     * @return void
+     * @throws Exception
      */
-    public function testBuildMessageKnownStatus(
+    public function testBuildHistoryMessageWithAHistoryRecordAlreadyExpectNull(): void
+    {
+        $this->historyRepositoryMock->doesHistoryRecordExist = true;
+        $result = $this->builder->buildMessage(
+            true,
+            _DOCUMENT,
+            'something',
+            $this->fixedDate,
+            'bob'
+        );
+        $this->assertNull($result);
+    }
+
+    /**
+     * @dataProvider informationToBuildHistoryRecordProvider
+     * @throws Exception
+     */
+    public function testBuildHistoryMessageExpectArrayWithMessageAndEventDate(
         bool $isMain,
         string $identifier,
         string $status,
@@ -87,6 +109,7 @@ class FastHistoryStepMassageBuilderTest extends TestCase
             $expectedTemplate
         );
 
-        $this->assertSame($expected, $result);
+        $this->assertSame($this->fixedDate->format('Y-m-d H:i:s'), $result['eventDate']);
+        $this->assertSame($expected, $result['message']);
     }
 }

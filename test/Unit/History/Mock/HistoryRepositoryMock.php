@@ -21,7 +21,7 @@ use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 class HistoryRepositoryMock implements HistoryRepositoryInterface
 {
     public bool $isHistorySaved = false;
-    public bool $doesHistoryRecordExist = true;
+    public bool $doesHistoryRecordExist = false;
 
     public function save(HistoryRecord $record, bool $useDatabaseDateTime = true): void
     {
