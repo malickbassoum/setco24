@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -446,6 +446,10 @@ class SummarySheetController
                     }
                 }
 
+                $customFields = [];
+                $customFieldsRawValues = [];
+                $customFieldsRawTypes = [];
+
                 if (!empty($customFieldsIds)) {
                     // get the label of the custom fields
                     $customFields = CustomFieldModel::get([
@@ -832,6 +836,9 @@ class SummarySheetController
                         ['where' => ['mode = ?'], 'data' => ['technical'], 'orderBy' => ['label']]
                     );
                     $customFieldsIds = array_column($customFields, 'id');
+
+                    $customFieldsRawValues = [];
+                    $customFieldsRawTypes = [];
 
                     if (!empty($customFieldsIds)) {
                         $customFieldsRawValues = array_column($customFields, 'values', 'id');
@@ -1679,7 +1686,7 @@ class SummarySheetController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array
      * @throws Exception
      */

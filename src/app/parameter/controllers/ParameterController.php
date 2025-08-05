@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ParametersController
  * @author  dev <dev@maarch.org>
@@ -80,7 +80,7 @@ class ParameterController
     /**
      * @throws Exception
      */
-    public function getById(Request $request, Response $response, array $aArgs)
+    public function getById(Request $request, Response $response, array $aArgs): Response
     {
         if (
             !in_array(
@@ -114,7 +114,7 @@ class ParameterController
     /**
      * @throws Exception
      */
-    public function create(Request $request, Response $response)
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -157,7 +157,7 @@ class ParameterController
     /**
      * @throws Exception
      */
-    public function update(Request $request, Response $response, array $args)
+    public function update(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -189,7 +189,7 @@ class ParameterController
                     return $response->withStatus(400)->withJson(['errors' => 'Logo size is not allowed']);
                 }
                 copy($tmpFileName, "custom/{$customId}/img/logo.svg");
-            } elseif ($args['id'] == 'bodyImage') {
+            } else {
                 if (!str_contains($body['image'], 'data:image/jpeg;base64,')) {
                     if (!is_file("dist/{$body['image']}")) {
                         return $response->withStatus(400)->withJson(['errors' => 'Body image does not exist']);
@@ -293,7 +293,7 @@ class ParameterController
     /**
      * @throws Exception
      */
-    public function delete(Request $request, Response $response, array $aArgs)
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
