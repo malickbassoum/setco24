@@ -61,7 +61,7 @@ class FastHistoryStepMassageBuilder
      * @return null|array{eventDate: string, message: string}
      *        Returns null if the history exists or an array with:
      *          - eventDate: the event date/time as “Y-m-d H:i:s”
-     *          - message: the full "[FastParapheur] …" formatted string
+     *          - message: the full "[FastParapheur] DateTime : Header 'Identifier' - status message" formatted string
      * @throws Exception From database errors
      */
     public function buildMessage(
@@ -84,7 +84,7 @@ class FastHistoryStepMassageBuilder
 
         return [
             'eventDate' => $dateString,
-            // Format du message : [FastParapheur] DateTime : $headerMsg 'X' message d'état
+            // Format du message : [FastParapheur] DateTime : Header 'Identifier' - status message
             'message'   => sprintf(
                 "[FastParapheur] %s : %s '%s' - %s",
                 $dateString,
