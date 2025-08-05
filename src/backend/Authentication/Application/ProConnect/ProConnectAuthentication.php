@@ -52,6 +52,8 @@ class ProConnectAuthentication
      */
     public function execute(?string $authorizationCode, ?string $nonce): ?UserInterface
     {
+        $this->logger->info('Starting ProConnect authentication process');
+
         if (empty($authorizationCode)) {
             throw new AuthorizationCodeIsEmptyProblem();
         }

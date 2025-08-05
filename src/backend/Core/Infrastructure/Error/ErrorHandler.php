@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -50,10 +50,11 @@ class ErrorHandler implements ErrorHandlerInterface
     ): ResponseInterface {
         $response = new Response();
 
-        $problem = $exception;
         $debug = $this->environnement->isDebug();
 
-        if (!$exception instanceof Problem) {
+        if ($exception instanceof Problem) {
+            $problem = $exception;
+        } else {
             $problem = new InternalServerProblem($exception, $debug);
         }
 
