@@ -600,10 +600,10 @@ class SignatureBookController
             );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
-                '#',
-                '/',
-                $signature['signature_path']
-            ) .
+            '#',
+            '/',
+            $signature['signature_path']
+        ) .
             $signature['signature_file_name'];
         if (!file_exists($signaturePath)) {
             return $response->withStatus(404)->withJson(['errors' => 'Signature not found on docserver']);
@@ -876,10 +876,10 @@ class SignatureBookController
             );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
-                '#',
-                '/',
-                $signature['signature_path']
-            ) .
+            '#',
+            '/',
+            $signature['signature_path']
+        ) .
             $signature['signature_file_name'];
         if (!file_exists($signaturePath)) {
             return $response->withStatus(404)->withJson(['errors' => 'Signature not found on docserver']);
