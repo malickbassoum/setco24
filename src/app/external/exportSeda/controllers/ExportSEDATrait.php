@@ -370,9 +370,9 @@ trait ExportSEDATrait
         ];
         $curlResponse = CurlModel::exec([
             'url'     => rtrim(
-                    $args['config']['exportSeda']['urlSAEService'],
-                    '/'
-                ) . '/medona/archiveTransfer',
+                $args['config']['exportSeda']['urlSAEService'],
+                '/'
+            ) . '/medona/archiveTransfer',
             'method'  => 'POST',
             'cookie'  => 'LAABS-AUTH=' . urlencode($args['config']['exportSeda']['token']),
             'headers' => [
@@ -521,10 +521,10 @@ trait ExportSEDATrait
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $document['path']
-            ) .
+            '#',
+            DIRECTORY_SEPARATOR,
+            $document['path']
+        ) .
             $document['filename'];
 
         if (!file_exists($pathToDocument)) {
@@ -938,10 +938,10 @@ trait ExportSEDATrait
         }
 
         $pathToDocument = $docserver['path_template'] . str_replace(
-                '#',
-                DIRECTORY_SEPARATOR,
-                $reply['path']
-            ) .
+            '#',
+            DIRECTORY_SEPARATOR,
+            $reply['path']
+        ) .
             $reply['filename'];
         if (!file_exists($pathToDocument)) {
             return ['errors' => ['File does not exists']];
