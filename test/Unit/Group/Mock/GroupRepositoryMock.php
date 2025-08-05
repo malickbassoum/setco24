@@ -21,9 +21,9 @@ use MaarchCourrier\Group\Domain\Group;
 class GroupRepositoryMock implements GroupRepositoryInterface
 {
     public array $groupInformations = [
-        'group_id'  => 'TEST',
-        'group_desc'=> 'Groupe de test',
-        'external_id'=> '',
+        'group_id'    => 'TEST',
+        'group_desc'  => 'Groupe de test',
+        'external_id' => '',
     ];
     public bool $groupUpdated = false;
     public bool $doesGroupExist = true;
@@ -61,5 +61,15 @@ class GroupRepositoryMock implements GroupRepositoryInterface
     public function removeSignatureBookLink(GroupInterface $group): void
     {
         // TODO: Implement removeSignatureBookLink() method.
+    }
+
+    public function getByBasketId(string $basketId): array
+    {
+        return [
+            (new Group())
+                ->setId(1)
+                ->setGroupId('test-group-id')
+                ->setLabel('Test Group')
+        ];
     }
 }

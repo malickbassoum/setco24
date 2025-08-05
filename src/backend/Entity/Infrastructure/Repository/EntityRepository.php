@@ -18,6 +18,7 @@ use Entity\models\EntityModel;
 use Exception;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityInterface;
 use MaarchCourrier\Core\Domain\Entity\Port\EntityRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Entity\Domain\Entity;
 use SrcCore\models\DatabaseModel;
 
@@ -86,6 +87,29 @@ class EntityRepository implements EntityRepositoryInterface
 
         foreach ($dbEntities as $entity) {
             $entities[$entity['entity_id']] = Entity::createFromArray($entity);
+        }
+
+        return $entities;
+    }
+
+    /**
+     * @param UserInterface $user
+     * @return EntityInterface[]
+     * @throws Exception
+     */
+    public function getEntitiesForUser(UserInterface $user): array
+    {
+        $dbEntities = DatabaseModel::select([
+            'select' => ['entities.*'],
+            'table'  => ['users_entities', 'entities'],
+            'where'  => ['users_entities.user_id = ?', 'users_entities.entity_id = entities.entity_id'],
+            'data'   => [$user->getId()]
+        ]);
+
+        $entities = [];
+
+        foreach ($dbEntities as $entity) {
+            $entities[] = Entity::createFromArray($entity);
         }
 
         return $entities;

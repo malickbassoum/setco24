@@ -20,6 +20,7 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public bool $isResourceSigned = false;
     public bool $isSignatureBookLinkRemoved = false;
     public bool $doesExistOnView = true;
+    public array $onViewMainResources = [];
 
     /**
      * @param MainResourceInterface $mainResource
@@ -75,5 +76,13 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public function getDocumentByResIdAndVersion(int $resId, int $version): ?Document
     {
         return $this->document;
+    }
+
+    public function getOnViewByClause(array $where, array $data): array
+    {
+        return array_map(
+            fn(array $value) => (new MainResource())->setResId($value['res_id']),
+            $this->onViewMainResources
+        );
     }
 }

@@ -14,11 +14,10 @@
 
 namespace MaarchCourrier\User\Domain;
 
-use JsonSerializable;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\UserMode;
 
-class User implements UserInterface, JsonSerializable
+class User implements UserInterface
 {
     private int $id;
     private array $externalId = [];
@@ -44,7 +43,7 @@ class User implements UserInterface, JsonSerializable
             ->setFirstname($array['firstname'] ?? '')
             ->setLastname($array['lastname'] ?? '')
             ->setMail($array['mail'] ?? '')
-            ->setLogin($array['login'] ?? '')
+            ->setLogin($array['login'] ?? $array['user_id'] ?? '')
             ->setPhone($array['phone'] ?? '')
             ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true))
             ->setMode(UserMode::tryFrom($array['mode'] ?? null) ?? UserMode::STANDARD);

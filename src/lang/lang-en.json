@@ -3024,5 +3024,9 @@
     "viewConfidentialContactInformation": "View personal information of confidential contacts",
     "viewConfidentialContactInformationDesc": "Ability to view personal information of confidential contacts",
     "confidentialEmail": "The email address of some contacts is confidential (personal data) and will not be displayed.",
-    "confidentialPersonalData": "Confidential personal data"
+    "confidentialPersonalData": "Confidential personal data",
+    "notificationNotFound": "Notification not found",
+    "notificationIsDisabled": "Notification is disabled",
+    "cannotLinkAnOtherUserMobileInformation": "Cannot link an other user mobile information",
+    "cannotUnlinkAnOtherUserMobileInformation": "Cannot unlink an other user mobile information"
 }

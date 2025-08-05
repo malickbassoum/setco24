@@ -155,7 +155,7 @@ phpstan:
 
 
 create_merge_request:
-  image: debian:10-slim
+  image: debian:12-slim
   stage: sync
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /(feat|fix)\/[0-9]*/ && $CI_OPEN_MERGE_REQUESTS == null && $CI_COMMIT_BEFORE_SHA == "0000000000000000000000000000000000000000"'
@@ -168,7 +168,7 @@ create_merge_request:
     - ./ci/create_mr.sh
 
 end_merge_request:
-  image: debian:10-slim
+  image: debian:12-slim
   stage: sync
   rules:
     - if: '$CI_COMMIT_MESSAGE =~ /^Merge branch/ && $CI_PIPELINE_SOURCE != "schedule" && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "2301_releases")'
@@ -181,7 +181,7 @@ end_merge_request:
     - ./ci/end_mr.sh
 
 check_branch_releases:
-  image: debian:10-slim
+  image: debian:12-slim
   stage: after_deploy
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAG_MODE == "minor"'

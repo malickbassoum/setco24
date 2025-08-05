@@ -14,6 +14,9 @@
 
 namespace MaarchCourrier\Core\Domain\User\Port;
 
+use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
+
 interface UserRepositoryInterface
 {
     public function getByLogin(string $login): ?UserInterface;
@@ -37,4 +40,20 @@ interface UserRepositoryInterface
     public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array;
 
     public function linkUserWithProConnect(UserInterface $user, array $userInfos): void;
+
+    public function getUsersFromEntityStringIds(array $entityIds): array;
+
+    public function getUsersByGroupId(string $groupId): array;
+
+    /**
+     * @param string[] $entityStringIds
+     * @return array
+     */
+    public function getUsersByEntityStringIds(array $entityStringIds): array;
+
+    public function getRedirectedUser(
+        UserInterface $owner,
+        BasketInterface $basket,
+        GroupInterface $group
+    ): UserInterface|null;
 }
