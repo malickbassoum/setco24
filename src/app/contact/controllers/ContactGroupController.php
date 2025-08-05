@@ -30,9 +30,10 @@ use User\models\UserModel;
 class ContactGroupController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -815,9 +816,10 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCorrespondents(Request $request, Response $response): Response
     {
@@ -885,8 +887,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
+     * @throws Exception
      */
     private static function hasRightById(array $args): bool
     {
@@ -916,8 +919,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
+     * @throws Exception
      */
     private static function hasHighRights(array $args): bool
     {
