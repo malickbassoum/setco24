@@ -22,7 +22,11 @@ use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\IxbusController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use ExternalSignatoryBook\pastell\Infrastructure\RetrieveFromPastellFactory;
+use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
+use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
 use Resource\models\ResModel;
+use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\DatabasePDO;
@@ -105,6 +109,11 @@ foreach (['maarchDirectory', 'maarchUrl'] as $value) {
         exit(103);
     }
 }
+
+// Init logger for hexa
+$logConfig = LogsController::getLogConfig();
+$logTypeInfo = LogsController::getLogType('logTechnique');
+$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, $GLOBALS['customId']);
 
 $config = $file['signatureBook'];
 $GLOBALS['userWS'] = $config['userWS'];
@@ -363,6 +372,12 @@ $nbRetrievedMailsAttach = count($retrievedMails['noVersion'] ?? []);
 
 Bt_writeLog(['level' => 'INFO', 'message' => "$nbRetrievedMailsAttach attachments to process"]);
 
+$addHistoryRecord = new AddHistoryRecord(
+    $logger,
+    new HistoryRepository(),
+    new NotificationsEventsService()
+);
+
 foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     Bt_writeLog(
         [
@@ -374,13 +389,14 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     if (!empty($value['history'] ?? null)) {
         foreach ($value['history'] as $historyMassage) {
             if (!empty($historyMassage['message'] ?? null)) {
-                Bt_history([
-                    'table_name' => 'res_attachments',
-                    'record_id'  => $resId,
-                    'info'       => $historyMassage['message'],
-                    'event_type' => 'ACTION#1',
-                    'event_id'   => '1'
-                ]);
+                $addHistoryRecord->add(
+                    tableName: 'res_attachments',
+                    recordId: $resId,
+                    eventId: '1',
+                    eventType: 'ACTION#1',
+                    info: $historyMassage['message'],
+                    eventDate: $historyMassage['dateEvent']
+                );
             }
         }
     }
@@ -573,13 +589,14 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
     if (!empty($value['history'] ?? null)) {
         foreach ($value['history'] as $historyMassage) {
             if (!empty($historyMassage['message'] ?? null)) {
-                Bt_history([
-                    'table_name' => 'res_letterbox',
-                    'record_id'  => $resId,
-                    'info'       => $historyMassage['message'],
-                    'event_type' => 'ACTION#1',
-                    'event_id'   => '1'
-                ]);
+                $addHistoryRecord->add(
+                    tableName: 'res_letterbox',
+                    recordId: $resId,
+                    eventId: '1',
+                    eventType: 'ACTION#1',
+                    info: $historyMassage['message'],
+                    eventDate: $historyMassage['dateEvent']
+                );
             }
         }
     }

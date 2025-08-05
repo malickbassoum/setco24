@@ -15,9 +15,15 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Fast;
 
 use DateTimeImmutable;
+use Exception;
+use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 
 class FastHistoryStepMassageBuilder
 {
+    public function __construct(private readonly HistoryRepositoryInterface $historyRepository)
+    {
+    }
+
     private array $messages = [
         'Préparé'                   => _FAST_PARAPHEUR_MESSAGE_PREPARE,
         'Métadonnées définies'      => _FAST_PARAPHEUR_MESSAGE_META_DATA_SET,
@@ -52,10 +58,11 @@ class FastHistoryStepMassageBuilder
      * @param DateTimeImmutable $date Date and time of the event.
      * @param string $userNameThatPerformedAction Username of the user who performed the action.
      *
-     * @return array{dateEvent: string, message: string}
-     *        Returns an array with:
+     * @return null|array{dateEvent: string, message: string}
+     *        Returns null if the history exists or an array with:
      *          - dateEvent: the event date/time as “Y-m-d H:i:s”
      *          - message: the full "[FastParapheur] …" formatted string
+     * @throws Exception From database errors
      */
     public function buildMessage(
         bool $isMainResource,
@@ -63,11 +70,17 @@ class FastHistoryStepMassageBuilder
         string $status,
         DateTimeImmutable $date,
         string $userNameThatPerformedAction
-    ): array {
+    ): ?array {
         $dateString = $date->format('Y-m-d H:i:s');
         $headerMsg = $isMainResource ? _DOCUMENT : _ATTACHMENT;
         $messageText = $this->messages[$status] ?? _UNKNOWN_STATUS;
         $messageText = str_replace('[USER_NAME]', $userNameThatPerformedAction, $messageText);
+
+        $isExist = $this->historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDate($messageText, $dateString);
+
+        if ($isExist) {
+            return null;
+        }
 
         return [
             'dateEvent' => $dateString,

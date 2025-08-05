@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\History\Application;
 
+use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\Notification\Port\NotificationsEventsServiceInterface;
 use MaarchCourrier\History\Domain\HistoryRecord;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
@@ -35,6 +36,7 @@ class AddHistoryRecord
         string $eventId,
         string $eventType,
         string $info,
+        string|DateTimeImmutable $eventDate = null,
         ?string $moduleId = null,
         ?string $logLevel = null
     ): void {
@@ -46,6 +48,15 @@ class AddHistoryRecord
             ->setEventType($eventType)
             ->setModuleId($moduleId)
             ->setInfo($info);
+
+        $isRecordEventDateSet = false;
+        if ($eventDate !== null) {
+            if (!empty($eventDate) && is_string($eventDate)) {
+                $eventDate = new DateTimeImmutable($eventDate);
+            }
+            $record->setEventDate($eventDate);
+            $isRecordEventDateSet = true;
+        }
 
         if ($logLevel === null) {
             $logLevel = LogLevel::DEBUG;
@@ -64,7 +75,7 @@ class AddHistoryRecord
 
         $this->logger->$logLevel($info, $record->jsonSerialize());
 
-        $this->historyRepository->save($record);
+        $this->historyRepository->save($record, $isRecordEventDateSet);
         $this->notificationsEventsService->fillEventStack($record->jsonSerialize());
     }
 }

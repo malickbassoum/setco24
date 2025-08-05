@@ -14,9 +14,24 @@
 
 namespace MaarchCourrier\History\Domain\Port;
 
+use DateTimeImmutable;
+use Exception;
 use MaarchCourrier\History\Domain\HistoryRecord;
 
 interface HistoryRepositoryInterface
 {
-    public function save(HistoryRecord $record): void;
+    public function save(HistoryRecord $record, bool $useDatabaseDateTime = true): void;
+
+    /**
+     * Check If the record exist
+     *
+     * @param string $info History message
+     * @param string|DateTimeImmutable $eventDate The string format needs to be in Y-m-d H:i:s.u
+     * @return bool
+     * @throws Exception
+     */
+    public function doesHistoryRecordExistFromInfoMsgAndEventDate(
+        string $info,
+        string|DateTimeImmutable $eventDate
+    ): bool;
 }

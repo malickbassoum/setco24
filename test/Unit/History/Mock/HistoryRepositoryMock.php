@@ -14,15 +14,27 @@
 
 namespace MaarchCourrier\Tests\Unit\History\Mock;
 
+use DateTimeImmutable;
 use MaarchCourrier\History\Domain\HistoryRecord;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 
 class HistoryRepositoryMock implements HistoryRepositoryInterface
 {
     public bool $isHistorySaved = false;
+    public bool $doesHistoryRecordExist = true;
 
-    public function save(HistoryRecord $record): void
+    public function save(HistoryRecord $record, bool $useDatabaseDateTime = true): void
     {
         $this->isHistorySaved = true;
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function doesHistoryRecordExistFromInfoMsgAndEventDate(
+        string $info,
+        string|DateTimeImmutable $eventDate
+    ): bool {
+        return $this->doesHistoryRecordExist;
     }
 }

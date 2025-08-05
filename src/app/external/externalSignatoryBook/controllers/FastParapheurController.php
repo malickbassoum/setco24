@@ -593,7 +593,7 @@ class FastParapheurController
                         $args['idsToRetrieve'][$version][$resId]['res_id']
                 ]);
 
-                $buildMessage = $historyMessageBuilder->buildMessage(
+                $buildHistoryMessage = $historyMessageBuilder->buildMessage(
                     $isMainResource,
                     $docIdentifier,
                     $valueResponse['stateName'],
@@ -603,9 +603,10 @@ class FastParapheurController
 
                 if (
                     !isset($args['idsToRetrieve'][$version][$resId]['history']) ||
-                    !in_array($keyResponse, array_keys($args['idsToRetrieve'][$version][$resId]['history']))
+                    !in_array($keyResponse, array_keys($args['idsToRetrieve'][$version][$resId]['history'])) &&
+                    $buildHistoryMessage !== null
                 ) {
-                    $args['idsToRetrieve'][$version][$resId]['history'][$keyResponse] = $buildMessage;
+                    $args['idsToRetrieve'][$version][$resId]['history'][$keyResponse] = $buildHistoryMessage;
                 }
 
                 if (
@@ -2714,13 +2715,17 @@ class FastParapheurController
                 $historyStep['userFastId'] = $knownWorkflow[$current]['id'];
             }
 
-            $returnedWorkflows['history'][$stepKey] = $historyMessageBuilder->buildMessage(
+             $buildHistoryMessage = $historyMessageBuilder->buildMessage(
                 $isMainResource,
                 $docIdentifier,
                 $historyStep['stateName'],
                 new DateTimeImmutable($historyStep['date'] ?? 'now'),
                 $historyStep['userFullname']
             );
+
+            if ($buildHistoryMessage !== null) {
+                $returnedWorkflows['history'][$stepKey] = $buildHistoryMessage;
+            }
 
             // If the document has been refused, then the workflow has ended and the last step is the refused step
             if (in_array($historyStep['stateName'], [$config['refusedState'], $config['refusedVisaState']])) {
