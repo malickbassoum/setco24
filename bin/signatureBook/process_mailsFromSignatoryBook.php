@@ -400,6 +400,15 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                     eventDate: $historyMassage['eventDate'],
                     user: $superAdmin
                 );
+                $addHistoryRecord->add(
+                    tableName: 'res_letterbox',
+                    recordId: $value['res_id_master'],
+                    eventId: '1',
+                    eventType: 'ACTION#1',
+                    info: $historyMassage['message'],
+                    eventDate: $historyMassage['eventDate'],
+                    user: $superAdmin
+                );
             }
         }
     }
