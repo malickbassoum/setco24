@@ -65,7 +65,8 @@ class GoodflagSendDocumentToSign
         $goodflagWorkflow = $this->goodflagApiService->createWorkflow($workflow);
 
         // Step 3 : Ajout du/des documents
-        // 3.1 : Récupération du document principal s'il n'est pas dans les pièces à signer et l'ajouter en tant qu'annexe au circuit
+        // 3.1 : Récupération du document principal s'il n'est pas dans les pièces à signer
+        // et l'ajouter en tant qu'annexe au circuit
         // 3.2 : Pour chaque
         // Step 4 : Démarrer le workflow
     }

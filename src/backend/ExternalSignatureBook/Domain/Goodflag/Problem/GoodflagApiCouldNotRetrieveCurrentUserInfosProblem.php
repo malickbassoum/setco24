@@ -16,7 +16,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem;
 
 use MaarchCourrier\Core\Domain\Problem\Problem;
 
-class GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem extends Problem
+class GoodflagApiCouldNotRetrieveCurrentUserInfosProblem extends Problem
 {
     public function __construct(string $detail, int $status)
     {

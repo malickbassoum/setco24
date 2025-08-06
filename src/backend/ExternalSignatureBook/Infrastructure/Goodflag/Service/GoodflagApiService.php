@@ -22,7 +22,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceCo
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
-use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInfosProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use Psr\Log\LoggerInterface;
@@ -169,7 +169,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     }
 
     /**
-     * @throws GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception
      */
     public function setCurrentUserInformations(): void
@@ -186,7 +186,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 '[Goodflag API] Retrieve current user informations failed',
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
-            throw new GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem(
+            throw new GoodflagApiCouldNotRetrieveCurrentUserInfosProblem(
                 $curlResponse['errors'],
                 $curlResponse['code']
             );
@@ -200,7 +200,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param GoodflagWorkflowInterface $workflow
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotCreateWorkflowProblem
-     * @throws GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception
      */
     public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array

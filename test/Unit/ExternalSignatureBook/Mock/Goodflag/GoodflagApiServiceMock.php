@@ -391,4 +391,16 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         // TODO: Implement createWorkflow() method.
         return [];
     }
+
+    public function retrieveUsers(?string $search): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveUsers() method.
+        return [];
+    }
+
+    public function retrieveContacts(?string $search): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveContacts() method.
+        return [];
+    }
 }
