@@ -25,6 +25,7 @@ use ExternalSignatoryBook\pastell\Infrastructure\RetrieveFromPastellFactory;
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
@@ -377,6 +378,7 @@ $addHistoryRecord = new AddHistoryRecord(
     new HistoryRepository(),
     new NotificationsEventsService()
 );
+$superAdmin = (new UserRepository())->getSuperAdmin();
 
 foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     Bt_writeLog(
@@ -395,7 +397,8 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
                     eventId: '1',
                     eventType: 'ACTION#1',
                     info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate']
+                    eventDate: $historyMassage['eventDate'],
+                    user: $superAdmin
                 );
             }
         }
@@ -595,7 +598,8 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
                     eventId: '1',
                     eventType: 'ACTION#1',
                     info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate']
+                    eventDate: $historyMassage['eventDate'],
+                    user: $superAdmin
                 );
             }
         }
