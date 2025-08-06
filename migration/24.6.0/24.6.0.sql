@@ -5,6 +5,7 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
+--DATABASE_BACKUP|contacts|usergroups_services|emails
 
 ALTER TABLE shippings DROP COLUMN IF EXISTS maileva_template_id;
 ALTER TABLE shippings ADD COLUMN maileva_template_id integer DEFAULT NULL;
