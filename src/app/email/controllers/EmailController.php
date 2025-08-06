@@ -125,9 +125,12 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
+                $userRepository = new UserRepository();
+                $user = $userRepository->getUserById($args['userId']);
+
                 $email = (new Email())
                     ->setId($id)
-                    ->setUser((new User())->setId($args['userId']))
+                    ->setUser($user)
                     ->setSender($args['data']['sender'])
                     ->setRecipients($args['data']['recipients'])
                     ->setCc($args['data']['cc'] ?? [])
@@ -154,7 +157,7 @@ class EmailController
                 $sendEmail->setEmailServerConfig($serverEmailConfig);
                 $didEmailSent = $sendEmail->execute($email);
 
-                $emailRepository = new EmailRepository(new UserRepository());
+                $emailRepository = new EmailRepository($userRepository);
                 $status = $didEmailSent ? 'SENT' : 'ERROR';
                 $emailRepository->updateEmail($email, ['status' => $status, 'send_date' => 'CURRENT_TIMESTAMP']);
 
