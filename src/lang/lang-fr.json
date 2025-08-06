@@ -3036,6 +3036,8 @@
   "missingGoodflagConfig": "Configuration Goodflag non trouvée",
   "goodflagApiCouldNotRetrieveSignatureProfiles": "Impossible de récupérer les profils de signature Goodflag",
   "goodflagApiCouldNotRetrieveConsentPages": "Impossible de récupérer les pages de consentement Goodflag",
+  "goodflagApiCouldNotCreateWorkflow": "Erreur lors de la création de la liste de diffusion Goodflag",
+  "goodflagApiCouldNotRetrieveCurrentUserInformations": "Impossible de récupérer les informations de l'utilisateur courant dans Goodflag",
   "goodflagConsentPageIdNotFound": "L'identifiant de la page de consentement n'existe pas sur Goodflag",
   "goodflagSignatureProfileIdNotFound": "L'identifiant du profil de signature n'existe pas sur Goodflag",
   "goodflagTemplateIdNotFound": "Le modèle Goodflag est introuvable",

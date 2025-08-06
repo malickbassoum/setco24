@@ -26,4 +26,8 @@ interface GoodflagApiServiceInterface
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 
     public function retrieveConsentPages(): CurlErrorInterface|array;
+
+    public function setCurrentUserInformations(): void;
+
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
 }

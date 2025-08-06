@@ -19,6 +19,10 @@ use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowItemInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CurlModel;
@@ -100,5 +104,78 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         }
 
         return $curlResponse['response']['items'];
+    }
+
+    /**
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem
+     * @throws Exception
+     */
+    public function setCurrentUserInformations(): void
+    {
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/users/me",
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve current user informations failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+
+        $this->goodflagConfig->setUsrId($curlResponse['response']['id']);
+        $this->goodflagConfig->setTenantId($curlResponse['response']['tenantId']);
+    }
+
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreateWorkflowProblem
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem
+     * @throws Exception
+     */
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        if (empty($this->goodflagConfig->getUsrId())) {
+            $this->setCurrentUserInformations();
+        }
+
+        $recipients = [];
+        foreach ($workflow->getSteps() as $step) {
+            $recipients[] = $step;
+        }
+
+        $body = [
+            "name"       => $workflow->getName(),
+            "recipients" => $recipients,
+        ];
+
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() .
+                "/api/users/" . $this->goodflagConfig->getUsrId() . "/workflows",
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'POST',
+            'body'       => json_encode($body)
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Workflow creation failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotCreateWorkflowProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+        return $curlResponse['response'];
     }
 }

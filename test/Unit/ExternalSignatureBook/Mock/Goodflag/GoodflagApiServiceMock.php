@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
@@ -378,5 +379,16 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "verifyPhoneNumber" => false
             ]
         ];
+    }
+
+    public function setCurrentUserInformations(): void
+    {
+        // TODO: Implement setCurrentUserInformations() method.
+    }
+
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        // TODO: Implement createWorkflow() method.
+        return [];
     }
 }

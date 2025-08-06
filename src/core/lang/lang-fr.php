@@ -692,6 +692,9 @@ const _GOODFLAG_CONFIG_NOT_FOUND_ = "Configuration Goodflag non trouvée";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Impossible de récupérer les profils de signature
  Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Impossible de récupérer les pages de consentement Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Erreur lors de la création de la liste de diffusion Goodflag";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATIONS_ = "Impossible de récupérer les informations de 
+l'utilisateur courant dans Goodflag";
 const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
 const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consentement n'existe pas sur Goodflag";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
