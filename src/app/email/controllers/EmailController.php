@@ -31,7 +31,6 @@ use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
-use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
