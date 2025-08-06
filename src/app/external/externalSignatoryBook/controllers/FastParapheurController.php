@@ -26,7 +26,8 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
 use History\controllers\HistoryController;
-use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMassageBuilder;
+use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMessageBuilder;
+use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -582,7 +583,7 @@ class FastParapheurController
             $validatedVisaState = $args['config']['data']['validatedVisaState'] ?? null;
             $refusedState = $args['config']['data']['refusedState'] ?? null;
             $refusedVisaState = $args['config']['data']['refusedVisaState'] ?? null;
-            $historyMessageBuilder = new FastHistoryStepMassageBuilder();
+            $historyMessageBuilder = new FastHistoryStepMessageBuilder(new HistoryRepository());
 
             // Loop on all steps of the documents (prepared, send to signature, signed etc...)
             foreach ($historyResponse['response'] as $keyResponse => $valueResponse) {
@@ -2708,7 +2709,7 @@ class FastParapheurController
         $totalStepsInWorkflow = count($knownWorkflow);
         $current = 0;
         $lastStep = [];
-        $historyMessageBuilder = new FastHistoryStepMassageBuilder();
+        $historyMessageBuilder = new FastHistoryStepMessageBuilder(new HistoryRepository());
 
         foreach ($documentHistory as $stepKey => $historyStep) {
             if (!empty($knownWorkflow[$current]['id'])) {

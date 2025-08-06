@@ -16,20 +16,20 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\FastParaph
 
 use DateTimeImmutable;
 use Exception;
-use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMassageBuilder;
+use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMessageBuilder;
 use MaarchCourrier\Tests\Unit\History\Mock\HistoryRepositoryMock;
 use PHPUnit\Framework\TestCase;
 
 class FastHistoryStepMassageBuilderTest extends TestCase
 {
     public HistoryRepositoryMock $historyRepositoryMock;
-    public FastHistoryStepMassageBuilder $builder;
+    public FastHistoryStepMessageBuilder $builder;
     private DateTimeImmutable $fixedDate;
 
     public function setUp(): void
     {
         $this->historyRepositoryMock = new HistoryRepositoryMock();
-        $this->builder = new FastHistoryStepMassageBuilder($this->historyRepositoryMock);
+        $this->builder = new FastHistoryStepMessageBuilder($this->historyRepositoryMock);
         $this->fixedDate = new DateTimeImmutable('2025-08-04 15:30:00');
     }
 

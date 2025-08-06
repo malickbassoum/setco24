@@ -110,11 +110,6 @@ foreach (['maarchDirectory', 'maarchUrl'] as $value) {
     }
 }
 
-// Init logger for hexa
-$logConfig = LogsController::getLogConfig();
-$logTypeInfo = LogsController::getLogType('logTechnique');
-$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, $GLOBALS['customId']);
-
 $config = $file['signatureBook'];
 $GLOBALS['userWS'] = $config['userWS'];
 $GLOBALS['passwordWS'] = $config['passwordWS'];
@@ -190,6 +185,11 @@ try {
     );
     exit();
 }
+
+// Init logger for hexa
+$logConfig = LogsController::getLogConfig();
+$logTypeInfo = LogsController::getLogType('logTechnique');
+$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, $GLOBALS['customId']);
 
 DatabasePDO::reset();
 new DatabasePDO(['customId' => $GLOBALS['customId']]);

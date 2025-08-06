@@ -18,7 +18,7 @@ use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
 
-class FastHistoryStepMassageBuilder
+class FastHistoryStepMessageBuilder
 {
     public function __construct(private readonly HistoryRepositoryInterface $historyRepository)
     {
