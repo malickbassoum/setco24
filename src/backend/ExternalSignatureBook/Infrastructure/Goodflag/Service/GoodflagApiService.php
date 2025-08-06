@@ -20,10 +20,11 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiService
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowItemInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInformationsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CurlModel;
 
@@ -98,6 +99,67 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
             );
             throw new GoodflagApiCouldNotRetrieveSignatureProfilesProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+
+        return $curlResponse['response']['items'];
+    }
+
+    /**
+     * @param string|null $search
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveContactsProblem
+     * @throws Exception
+     */
+    public function retrieveContacts(?string $search): CurlErrorInterface|array
+    {
+        $filter = (!empty($search)) ? "?text=$search" : "";
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/contacts" . $filter,
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve contacts failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotRetrieveContactsProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+
+        return $curlResponse['response']['items'];
+    }
+
+    /**
+     * @param string|null $search
+     * @return CurlErrorInterface|array
+     * @throws Exception
+     */
+    public function retrieveUsers(?string $search): CurlErrorInterface|array
+    {
+        $filter = (!empty($search)) ? "&text=$search" : "";
+
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() .
+                "/api/users?items.isDisabled=false&sortBy=items.lastName" . $filter,
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve users failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotRetrieveUsersProblem(
                 $curlResponse['errors'],
                 $curlResponse['code']
             );

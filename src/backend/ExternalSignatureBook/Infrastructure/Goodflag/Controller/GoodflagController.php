@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetCorrespondents;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateConfiguration;
@@ -207,5 +208,33 @@ class GoodflagController
             new GoodflagApiService($logger)
         ))->execute();
         return $response->withJson($retrieveGoodflagSignatureProfiles);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws Exception
+     */
+    public function getCorrespondents(Request $request, Response $response): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $queryParam = $request->getQueryParams();
+
+        $retrieveGoodflagCorrespondents = (new GoodflagGetCorrespondents(
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
+            new GoodflagApiService($logger)
+        ))->execute($queryParam['search'] ?? null);
+
+        return $response->withJson($retrieveGoodflagCorrespondents);
     }
 }
