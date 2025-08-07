@@ -9,19 +9,29 @@
             </mat-option>
         </mat-select>
     </mat-form-field>
-    <app-plugin-autocomplete *ngIf="adminMode"
-                             appearance="outline"
-                             [labelPlaceholder]="'lang.addPerson' | translate"
-                             [routeDatas]="getRouteDatas()"
-                             [targetSearchKey]="'idToDisplay'"
-                             [subInfoKey]="'email'"
-                             [fromExternalWorkflow]="canAddExternalUser()"
-                             [connectorLength]="otpConfig"
-                             [resId]="resId"
-                             (triggerEvent)="addItemToWorkflow($event)"
-                             (updateVisaWorkflow)="updateVisaWorkflow($event)"
-    >
-    </app-plugin-autocomplete>
+    <div style="display: flex;">
+        <app-plugin-autocomplete *ngIf="adminMode"
+                                 appearance="outline"
+                                 style="flex: 1"
+                                 [labelPlaceholder]="'lang.addPerson' | translate"
+                                 [routeDatas]="getRouteDatas()"
+                                 [targetSearchKey]="'idToDisplay'"
+                                 [subInfoKey]="'email'"
+                                 [fromExternalWorkflow]="canAddExternalUser()"
+                                 [connectorLength]="otpConfig"
+                                 [resId]="resId"
+                                 (triggerEvent)="addItemToWorkflow($event)"
+                                 (updateVisaWorkflow)="updateVisaWorkflow($event)"
+        >
+        </app-plugin-autocomplete>
+        <button *ngIf="externalSignatoryBookManagerService.signatoryBookEnabled === 'goodflag' && adminMode"
+                [title]="'lang.reorganizeWorkflow' | translate"
+                [disabled]="visaWorkflow.items.length <= 1"
+                (click)="reorganizeWorkflow()"
+                mat-icon-button>
+            <mat-icon class="fas fa-arrow-down-1-9" color="primary"></mat-icon>
+        </button>
+    </div>
     <div cdkDropList #dataAvailableList="cdkDropList" [cdkDropListData]="visaWorkflow.items" class="cdk-list"
          (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="!adminMode">
         <div class="emptyContent" *ngIf="adminMode && visaWorkflow.items.length === 0">
@@ -79,13 +89,16 @@
                                 <input matInput
                                        type="number"
                                        name="step"
+                                       [attr.aria-labelledby]="'step-label'"
+                                       [attr.aria-required]="true"
+                                       [attr.aria-invalid]="diffusion.step >= 1 && diffusion.step <= visaWorkflow.items.length"
                                        [placeholder]="'lang.step' | translate"
                                        [min]="1"
-                                       [max]="visaWorkflow.items.length"
+                                       [max]="getStepMax()"
                                        [value]="diffusion.step"
                                        [(ngModel)]="diffusion.step"
                                        (ngModelChange)="onStepChange($event, diffusion)"
-                                       (input)="onStepInput($event, diffusion)"
+                                       (input)="sanitizeStep($event, diffusion)"
                                 >
                         </mat-form-field>
                     </span>

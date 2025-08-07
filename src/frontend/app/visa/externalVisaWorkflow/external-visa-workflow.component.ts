@@ -259,6 +259,8 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             if (!this.isValidRole(this.visaWorkflow.items.length - 1, item.signatureModes[item.signatureModes.length - 1], item.signatureModes[item.signatureModes.length - 1])) {
                 this.visaWorkflow.items[this.visaWorkflow.items.length - 1].role = 'visa';
             }
+            this.onStepChange(user.step, user);
+
             this.setSequenceForWorkflowUsers();
             this.getUserAvatar(item.externalId[this.externalSignatoryBookManagerService.signatoryBookEnabled], this.visaWorkflow.items.length - 1);
             this.searchVisaSignUser.reset();
@@ -358,6 +360,8 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                             this.visaWorkflow.items.push(user);
                         }
 
+                        this.onStepChange(user.step, user);
+
                         this.setSequenceForWorkflowUsers();
                         this.workflowUpdated.emit(this.visaWorkflow.items);
                     }
@@ -371,6 +375,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         user['step'] = user.step ?? this.visaWorkflow.items.length + 1;
         user['isSignatureRequired'] = user.isSignatureRequired ?? (this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1);
         this.visaWorkflow.items.push(user);
+        this.onStepChange(user.step, user);
         this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
     }
@@ -488,25 +493,23 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
     }
 
-    onStepInput(event: Event, diffusion): void {
+    sanitizeStep(event: Event, user: UserWorkflowInterface): void {
         const input = event.target as HTMLInputElement;
-        const value: number = input.valueAsNumber;
-
+        const value: number = parseInt(input.value, 10);
         const min: number = 1;
         const max: number = this.visaWorkflow.items.length;
 
-        if (input.value === '') {
+        if (isNaN(value) || value < min) {
             input.value = min.toString();
-            diffusion.step = min;
-        } else if (value < min) {
-            input.value = min.toString();
-            diffusion.step = min;
+            user.step = min;
         } else if (value > max) {
             input.value = max.toString();
-            diffusion.step = max;
+            user.step = max;
         } else {
-            diffusion.step = value;
+            user.step = value;
         }
+
+        this.onStepChange(user.step, user);
     }
 
     signatureRequiredForStep(user: UserWorkflowInterface): boolean {
@@ -514,9 +517,15 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     onStepChange(value: number, user: UserWorkflowInterface): void {
-        if (this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step < user.step).length > 1) {
+        const corrected: number = this.correctStepValue(value, user, this.visaWorkflow.items);
+
+        if (corrected !== value) {
+            user.step = corrected;
+            setTimeout(() => user.step = corrected);
+        } else {
             user.step = value;
         }
+
         const steps: number[] = this.visaWorkflow.items.map((item: UserWorkflowInterface) => item.step);
         steps.forEach((step: number) => {
             if (this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === step).length === 1) {
@@ -533,6 +542,82 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
         });
         user.isSignatureRequired = !user.isSignatureRequired;
+    }
+
+    /**
+     * Corrects the step value to ensure the sequence is continuous and without gaps,
+     * even if there are duplicate steps in the workflow.
+     *
+     * @param currentValue - The proposed new step value for the user
+     * @param currentUser - The user whose step is being changed
+     * @param workflowItems - The list of all users in the workflow
+     * @returns The corrected step value that preserves a continuous sequence
+     */
+    correctStepValue(
+        currentValue: number,
+        currentUser: UserWorkflowInterface,
+        workflowItems: UserWorkflowInterface[]
+    ): number {
+        // Exclude the current user from the list to avoid self-influence
+        const otherSteps = workflowItems
+            .filter(item => item !== currentUser)
+            .map(item => item.step);
+
+        // Temporarily include the proposed new value and sort all steps
+        const allSteps = [...otherSteps, currentValue].sort((a, b) => a - b);
+
+        /**
+         * Checks whether the sequence contains all required steps at least once,
+         * even if duplicates are present.
+         *
+         * @param seq - The actual sequence to test
+         * @param expected - The sequence of required steps
+         * @returns True if all expected steps are included, false otherwise
+         */
+        function isSequenceValid(seq: number[], expected: number[]): boolean {
+            for (const step of expected) {
+                if (!seq.includes(step)) {
+                    return false; // Missing a required step -> invalid sequence
+                }
+            }
+            return true;
+        }
+
+        let correctedStep = currentValue;
+
+        // While the sequence is invalid, decrement the step value to find a valid sequence
+        while (correctedStep > 1) {
+            const testSequence = [...otherSteps, correctedStep].sort((a, b) => a - b);
+            const maxTestStep = testSequence.length > 0 ? Math.max(...testSequence) : 0;
+            const expectedTestSequence = Array.from({ length: maxTestStep }, (_, i) => i + 1);
+
+            if (isSequenceValid(testSequence, expectedTestSequence)) {
+                break; // Valid sequence found, stop correcting
+            }
+            correctedStep--;
+        }
+
+        return correctedStep;
+    }
+
+    reorganizeWorkflow(): void {
+        this.loading = true;
+        setTimeout(() => {
+            const steps: number[] = [...new Set(this.visaWorkflow.items.map((item: UserWorkflowInterface) => item.step))].sort((a, b) => a - b);
+            const sortedWorkflow: UserWorkflowInterface[] = [];
+            steps.forEach((step: number) => {
+                sortedWorkflow.push(...this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === step));
+            });
+            this.visaWorkflow.items = sortedWorkflow;
+            this.setSequenceForWorkflowUsers();
+            this.workflowUpdated.emit(this.visaWorkflow.items);
+        }, 0)
+        this.loading = false;
+    }
+
+    getStepMax(): number {
+        const steps = this.visaWorkflow.items.map(item => item.step);
+        return steps.length ? Math.max(...steps) + 1 : 1;
     }
 }
 

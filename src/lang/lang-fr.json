@@ -3062,5 +3062,6 @@
   "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur",
   "step": "Etape",
   "signatoryRequired": "Signataire requis",
-  "noSignatoryRequired": "Signataire non requis"
+  "noSignatoryRequired": "Signataire non requis",
+  "reorganizeWorkflow": "Réorganiser le circuit"
 }
