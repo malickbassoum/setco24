@@ -2,7 +2,7 @@
 
 /**
  * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -47,14 +47,14 @@ class FastHistoryStepMassageBuilderTest extends TestCase
                 'alice',
                 _FAST_PARAPHEUR_MESSAGE_PREPARE
             ],
-            'with username info' => [
+            'with username info'    => [
                 true,
                 'DOC123',
                 'Signé',
                 'charlie',
                 str_replace('[USER_NAME]', 'charlie', _FAST_PARAPHEUR_MESSAGE_SIGNED)
             ],
-            'unknown status' => [
+            'unknown status'        => [
                 true,
                 'DOC123',
                 'UnknownStatus',

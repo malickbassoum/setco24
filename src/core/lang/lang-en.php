@@ -680,8 +680,7 @@ our signature validator";
 const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "The signature verifier [USER_NAME] has rejected the signature";
 const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "The document has been sent for approval by a validator";
 const _FAST_PARAPHEUR_MESSAGE_VALIDATED = "The validator [USER_NAME] has approved the document";
-const _FAST_PARAPHEUR_MESSAGE_REJECTED = "The validator [USER_NAME] has rejected the document 
-(rejection is the opposite of approval)";
+const _FAST_PARAPHEUR_MESSAGE_REJECTED = "The validator [USER_NAME] has rejected the document";
 const _FAST_PARAPHEUR_MESSAGE_SENDING = "Sending in progress to the FAST platform";
 const _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST = "The document is sent to the FAST Platform, to be forwarded to HELIOS";
 const _FAST_PARAPHEUR_MESSAGE_SENT_TO_HELIOS = "The document has been sent to HELIOS";

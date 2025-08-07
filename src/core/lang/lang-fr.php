@@ -701,8 +701,7 @@ valideur de signature";
 const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "Le vérificateur de signature [USER_NAME] a rejeté la signature";
 const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "Le document a été envoyé pour validation d’un valideur";
 const _FAST_PARAPHEUR_MESSAGE_VALIDATED = "Le valideur [USER_NAME] a validé le document";
-const _FAST_PARAPHEUR_MESSAGE_REJECTED = "Le valideur [USER_NAME] a rejeté le document (le rejet est l’inverse 
-de la validation)";
+const _FAST_PARAPHEUR_MESSAGE_REJECTED = "Le valideur [USER_NAME] a rejeté le document";
 const _FAST_PARAPHEUR_MESSAGE_SENDING = "Envoi en cours vers la plateforme FAST";
 const _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST = "Le document est envoyé sur la Plateforme FAST, afin d’être acheminé 
 vers HELIOS";

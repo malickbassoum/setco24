@@ -1806,7 +1806,7 @@ class FastParapheurController
                 'eventId'   => 'response',
                 'moduleId'  => json_encode([
                     'response' => $curlReturn['response'],
-                    'errors' => $curlReturn['errors']
+                    'errors'   => $curlReturn['errors']
                 ], JSON_PRETTY_PRINT),
             ]);
             return ['code' => $curlReturn['code'], 'error' => $curlReturn['response']['userFriendlyMessage']];
@@ -2532,154 +2532,154 @@ class FastParapheurController
     }
 
     /**
-    STANDBY : We can't create tiles for FAST
-
-    public static function getResourcesCount(): int
-    {
-        $resourcesInFastParapheur = ResModel::get([
-            'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
-            'where'  => ['external_id->>\'signatureBookId\' is not null']
-        ]);
-
-        $attachmentsInFastParapheur = AttachmentModel::get([
-            'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
-            'where'  => ['external_id->>\'signatureBookId\' is not null']
-        ]);
-
-        $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
-        $documentsInFastParapheur = FastParapheurController::getResources();
-        if (!empty($documentsInFastParapheur['errors'])) {
-            return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
-        }
-
-        $resourcesNumber = 0;
-        foreach ($documentsInDataBase as $document) {
-            if (array_search($document['signatureBookId'], $documentsInFastParapheur['response'])) {
-                $resourcesNumber++;
-            }
-        }
-
-        return $resourcesNumber;
-    }
-
-    public static function getResourcesDetails(): array
-    {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return ['errors' => 'configuration file missing'];
-        }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return ['errors' => 'invalid configuration for FastParapheur'];
-        }
-        $fastParapheurUrl = (string)$fastParapheurBlock->url;
-        $fastParapheurUrl = str_replace('/parapheur-ws/rest/v1', '', $fastParapheurUrl);
-
-        $resourcesInFastParapheur = ResModel::get([
-            'select'  => [
-                'external_id->>\'signatureBookId\' as "signatureBookId"',
-                'subject',
-                'creation_date',
-                'res_id',
-                'category_id'
-            ],
-            'where'   => ['external_id->>\'signatureBookId\' is not null'],
-            'orderBy' => ['creation_date DESC']
-        ]);
-
-        $attachmentsInFastParapheur = AttachmentModel::get([
-            'select'  => [
-                'external_id->>\'signatureBookId\' as "signatureBookId"',
-                'title as subject',
-                'res_id',
-                'creation_date'
-            ],
-            'where'   => ['external_id->>\'signatureBookId\' is not null'],
-            'orderBy' => ['creation_date DESC']
-        ]);
-        $correspondents = null;
-        $documentsInFastParapheur = FastParapheurController::getResources();
-        if (!empty($documentsInFastParapheur['errors'])) {
-            return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
-        }
-
-        $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
-        foreach ($documentsInDataBase as $document) {
-            if (!(array_search($document['signatureBookId'], $documentsInFastParapheur['response']))) {
-                unset($documentsInDataBase[array_search($document, $documentsInDataBase)]);
-            }
-        }
-        $documentsInDataBase = array_values(array_map(function ($doc) use ($fastParapheurUrl) {
-            if ($doc['category_id'] == 'outgoing') {
-                $correspondents = ContactController::getFormattedContacts(
-                    ['resId' => $doc['res_id'], 'mode' => 'recipient', 'onlyContact' => true]
-                );
-            } else {
-                $correspondents = ContactController::getFormattedContacts(
-                    ['resId' => $doc['res_id'], 'mode' => 'sender', 'onlyContact' => true]
-                );
-            }
-            return [
-                'subject'        => $doc['subject'],
-                'creationDate'   => $doc['creation_date'],
-                'correspondents' => $correspondents,
-                'resId'          => (int)$doc['signatureBookId'],
-                'url'            => $fastParapheurUrl . '/parapheur/showDoc.action?documentid=' .
-                    $doc['signatureBookId']
-            ];
-        }, $documentsInDataBase));
-
-        return $documentsInDataBase;
-    }
-
-    public static function getResources(): array
-    {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return ['code' => 400, 'errors' => 'SignatoryBooks configuration file missing'];
-        }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'invalid configuration for FastParapheur'];
-        }
-        $url = (string)$fastParapheurBlock->url;
-        $certPath = (string)$fastParapheurBlock->certPath;
-        $certPass = (string)$fastParapheurBlock->certPass;
-        $certType = (string)$fastParapheurBlock->certType;
-        $subscriberId = (string)$fastParapheurBlock->subscriberId;
-
-        $curlReturn = CurlModel::exec([
-            'url'     => $url . '/documents/search',
-            'method'  => 'POST',
-            'headers' => [
-                'Accept: application/json',
-                'Content-Type: application/json'
-            ],
-            'options' => [
-                CURLOPT_SSLCERT       => $certPath,
-                CURLOPT_SSLCERTPASSWD => $certPass,
-                CURLOPT_SSLCERTTYPE   => $certType
-            ],
-            'body'    => json_encode([
-                'siren'   => $subscriberId,
-                'state'   => 'Prepared',
-                'circuit' => 'circuit-a-la-volee'
-            ])
-        ]);
-
-        if ($curlReturn['code'] == 404) {
-            return ['code' => 404, 'errors' => 'Erreur 404 : ' . $curlReturn['raw']];
-        } elseif (!empty($curlReturn['errors'])) {
-            return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
-        } elseif (!empty($curlReturn['response']['developerMessage'])) {
-            return ['code' => $curlReturn['code'], 'errors' => $curlReturn['response']['developerMessage']];
-        }
-
-        return ['response' => $curlReturn['response']];
-    }
-    */
+     * STANDBY : We can't create tiles for FAST
+     *
+     * public static function getResourcesCount(): int
+     * {
+     * $resourcesInFastParapheur = ResModel::get([
+     * 'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
+     * 'where'  => ['external_id->>\'signatureBookId\' is not null']
+     * ]);
+     *
+     * $attachmentsInFastParapheur = AttachmentModel::get([
+     * 'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
+     * 'where'  => ['external_id->>\'signatureBookId\' is not null']
+     * ]);
+     *
+     * $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
+     * $documentsInFastParapheur = FastParapheurController::getResources();
+     * if (!empty($documentsInFastParapheur['errors'])) {
+     * return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
+     * }
+     *
+     * $resourcesNumber = 0;
+     * foreach ($documentsInDataBase as $document) {
+     * if (array_search($document['signatureBookId'], $documentsInFastParapheur['response'])) {
+     * $resourcesNumber++;
+     * }
+     * }
+     *
+     * return $resourcesNumber;
+     * }
+     *
+     * public static function getResourcesDetails(): array
+     * {
+     * $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+     * if (empty($loadedXml)) {
+     * return ['errors' => 'configuration file missing'];
+     * }
+     *
+     * $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
+     * if (empty($fastParapheurBlock)) {
+     * return ['errors' => 'invalid configuration for FastParapheur'];
+     * }
+     * $fastParapheurUrl = (string)$fastParapheurBlock->url;
+     * $fastParapheurUrl = str_replace('/parapheur-ws/rest/v1', '', $fastParapheurUrl);
+     *
+     * $resourcesInFastParapheur = ResModel::get([
+     * 'select'  => [
+     * 'external_id->>\'signatureBookId\' as "signatureBookId"',
+     * 'subject',
+     * 'creation_date',
+     * 'res_id',
+     * 'category_id'
+     * ],
+     * 'where'   => ['external_id->>\'signatureBookId\' is not null'],
+     * 'orderBy' => ['creation_date DESC']
+     * ]);
+     *
+     * $attachmentsInFastParapheur = AttachmentModel::get([
+     * 'select'  => [
+     * 'external_id->>\'signatureBookId\' as "signatureBookId"',
+     * 'title as subject',
+     * 'res_id',
+     * 'creation_date'
+     * ],
+     * 'where'   => ['external_id->>\'signatureBookId\' is not null'],
+     * 'orderBy' => ['creation_date DESC']
+     * ]);
+     * $correspondents = null;
+     * $documentsInFastParapheur = FastParapheurController::getResources();
+     * if (!empty($documentsInFastParapheur['errors'])) {
+     * return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
+     * }
+     *
+     * $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
+     * foreach ($documentsInDataBase as $document) {
+     * if (!(array_search($document['signatureBookId'], $documentsInFastParapheur['response']))) {
+     * unset($documentsInDataBase[array_search($document, $documentsInDataBase)]);
+     * }
+     * }
+     * $documentsInDataBase = array_values(array_map(function ($doc) use ($fastParapheurUrl) {
+     * if ($doc['category_id'] == 'outgoing') {
+     * $correspondents = ContactController::getFormattedContacts(
+     * ['resId' => $doc['res_id'], 'mode' => 'recipient', 'onlyContact' => true]
+     * );
+     * } else {
+     * $correspondents = ContactController::getFormattedContacts(
+     * ['resId' => $doc['res_id'], 'mode' => 'sender', 'onlyContact' => true]
+     * );
+     * }
+     * return [
+     * 'subject'        => $doc['subject'],
+     * 'creationDate'   => $doc['creation_date'],
+     * 'correspondents' => $correspondents,
+     * 'resId'          => (int)$doc['signatureBookId'],
+     * 'url'            => $fastParapheurUrl . '/parapheur/showDoc.action?documentid=' .
+     * $doc['signatureBookId']
+     * ];
+     * }, $documentsInDataBase));
+     *
+     * return $documentsInDataBase;
+     * }
+     *
+     * public static function getResources(): array
+     * {
+     * $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+     * if (empty($loadedXml)) {
+     * return ['code' => 400, 'errors' => 'SignatoryBooks configuration file missing'];
+     * }
+     *
+     * $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
+     * if (empty($fastParapheurBlock)) {
+     * return ['code' => 500, 'errors' => 'invalid configuration for FastParapheur'];
+     * }
+     * $url = (string)$fastParapheurBlock->url;
+     * $certPath = (string)$fastParapheurBlock->certPath;
+     * $certPass = (string)$fastParapheurBlock->certPass;
+     * $certType = (string)$fastParapheurBlock->certType;
+     * $subscriberId = (string)$fastParapheurBlock->subscriberId;
+     *
+     * $curlReturn = CurlModel::exec([
+     * 'url'     => $url . '/documents/search',
+     * 'method'  => 'POST',
+     * 'headers' => [
+     * 'Accept: application/json',
+     * 'Content-Type: application/json'
+     * ],
+     * 'options' => [
+     * CURLOPT_SSLCERT       => $certPath,
+     * CURLOPT_SSLCERTPASSWD => $certPass,
+     * CURLOPT_SSLCERTTYPE   => $certType
+     * ],
+     * 'body'    => json_encode([
+     * 'siren'   => $subscriberId,
+     * 'state'   => 'Prepared',
+     * 'circuit' => 'circuit-a-la-volee'
+     * ])
+     * ]);
+     *
+     * if ($curlReturn['code'] == 404) {
+     * return ['code' => 404, 'errors' => 'Erreur 404 : ' . $curlReturn['raw']];
+     * } elseif (!empty($curlReturn['errors'])) {
+     * return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
+     * } elseif (!empty($curlReturn['response']['developerMessage'])) {
+     * return ['code' => $curlReturn['code'], 'errors' => $curlReturn['response']['developerMessage']];
+     * }
+     *
+     * return ['response' => $curlReturn['response']];
+     * }
+     */
 
     /**
      * @param array $documentHistory
