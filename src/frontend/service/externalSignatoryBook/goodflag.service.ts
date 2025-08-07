@@ -103,7 +103,7 @@ export class GoodflagService {
                 }
             })
                 .pipe(
-                    tap((result: any) => {
+                    tap((result: GoodflagCorrespondentInterface[]) => {
                         resolve(result);
                     }),
                     catchError((err: any) => {
@@ -151,7 +151,7 @@ export class GoodflagService {
         };
 
         objeToSend.externalId = {
-            goodflag: item.email ?? item.externalId.goodflag
+            goodflag: item?.externalId?.goodflag
         };
 
         return objeToSend;
@@ -179,4 +179,15 @@ export class GoodflagService {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     synchronizeSignatures(data: any) {
     }
+}
+
+interface GoodflagCorrespondentInterface {
+    id: number;
+    idToDisplay: string;
+    firstname: string;
+    lastname: string;
+    email: string;
+    type: string;
+    phoneNumber: string
+    country: string;
 }

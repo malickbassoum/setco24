@@ -1,5 +1,10 @@
 export interface ResourceStepInterface {
     /**
+     * User/contact id
+     */
+    correspondentId: number;
+
+    /**
      * Resource id
      */
     resId: number;
@@ -56,6 +61,7 @@ export interface ResourceStepInterface {
 }
 
 export class ResourceStep implements ResourceStepInterface {
+    correspondentId = null;
     resId = null;
     mainDocument = false;
     externalId = null;

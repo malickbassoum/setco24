@@ -9,11 +9,18 @@
             </mat-option>
         </mat-select>
     </mat-form-field>
-    <app-plugin-autocomplete *ngIf="adminMode" [labelPlaceholder]="'lang.addPerson' | translate"
-                             [routeDatas]="getRouteDatas()" [targetSearchKey]="'email'"
-                             [subInfoKey]="'email'" (triggerEvent)="addItemToWorkflow($event)" appearance="outline"
-                             [fromExternalWorkflow]="canAddExternalUser()" [connectorLength]="otpConfig" [resId]="resId"
-                             (updateVisaWorkflow)="updateVisaWorkflow($event)">
+    <app-plugin-autocomplete *ngIf="adminMode"
+                             appearance="outline"
+                             [labelPlaceholder]="'lang.addPerson' | translate"
+                             [routeDatas]="getRouteDatas()"
+                             [targetSearchKey]="'idToDisplay'"
+                             [subInfoKey]="'email'"
+                             [fromExternalWorkflow]="canAddExternalUser()"
+                             [connectorLength]="otpConfig"
+                             [resId]="resId"
+                             (triggerEvent)="addItemToWorkflow($event)"
+                             (updateVisaWorkflow)="updateVisaWorkflow($event)"
+    >
     </app-plugin-autocomplete>
     <div cdkDropList #dataAvailableList="cdkDropList" [cdkDropListData]="visaWorkflow.items" class="cdk-list"
          (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="!adminMode">

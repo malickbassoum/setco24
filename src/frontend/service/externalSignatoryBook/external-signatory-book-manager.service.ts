@@ -147,6 +147,7 @@ export class ExternalSignatoryBookManagerService {
         resourcesToSign.forEach((resource: any) => {
             workflow.forEach((element: any, index: number) => {
                 const step: ResourceStep = {
+                    'correspondentId': element.id,
                     'resId': resource.resId,
                     'mainDocument': resource.mainDocument,
                     'externalId': element.externalId[this.signatoryBookEnabled],
@@ -165,7 +166,7 @@ export class ExternalSignatoryBookManagerService {
 
         const element: string = this.signatoryBookEnabled === 'fastParapheur' ? 'workflowType' : 'templateId';
         formatedData[element] = workflowType;
-        
+
         return formatedData;
     }
 
