@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -171,7 +171,9 @@ class SendEmail
                     $factory = $this->retrieveMainResourceFileFactory::create();
                     $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id'], false);
                 }
-                $name = "{$mainResourceFileInfo->getFormatFilename()}.{$mainResourceFileInfo->getOriginalFormat()}";
+                $pathInfo = $mainResourceFileInfo->getPathInfo();
+                $extension = $pathInfo['extension'];
+                $name = "{$mainResourceFileInfo->getFormatFilename()}.{$extension}";
 
                 $attachments[] = [
                     'fileContent' => $mainResourceFileInfo->getFileContent(),
