@@ -403,4 +403,28 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         // TODO: Implement retrieveContacts() method.
         return [];
     }
+
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        // TODO: Implement startWorkflow() method.
+        return [];
+    }
+
+    public function createDocumentBlob(GoodflagWorkflowInterface $workflow, string $documentPath): CurlErrorInterface|array
+    {
+        // TODO: Implement createDocumentBlob() method.
+        return [];
+    }
+
+    public function createDocumentPart(GoodflagWorkflowInterface $workflow, string $blobId, string $documentFilename, bool $isAnnexDocument): CurlErrorInterface|array
+    {
+        // TODO: Implement createDocumentPart() method.
+        return [];
+    }
+
+    public function addSignaturePositionsToDocumentPart(string $documentPartId, array $signaturePositions): CurlErrorInterface|array
+    {
+        // TODO: Implement addSignaturePositionsToDocumentPart() method.
+        return [];
+    }
 }

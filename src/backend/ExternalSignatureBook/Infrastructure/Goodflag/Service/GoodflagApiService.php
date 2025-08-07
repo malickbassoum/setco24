@@ -25,6 +25,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInfosProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CurlModel;
 
@@ -239,5 +240,57 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             );
         }
         return $curlResponse['response'];
+    }
+
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotStartWorkflowProblem
+     * @throws Exception
+     */
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        $body = [
+            "workflowStatus" => "started"
+        ];
+
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() .
+                "/api/users/" . $this->goodflagConfig->getUsrId() . "/workflows/" . $workflow->getId(),
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'PATCH',
+            'body'       => json_encode($body)
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Workflow start failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotStartWorkflowProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+        return $curlResponse['response'];
+    }
+
+    public function createDocumentBlob(GoodflagWorkflowInterface $workflow, string $documentPath): CurlErrorInterface|array
+    {
+        // TODO: Implement createDocumentBlob() method.
+        return [];
+    }
+
+    public function createDocumentPart(GoodflagWorkflowInterface $workflow, string $blobId, string $documentFilename, bool $isAnnexDocument): CurlErrorInterface|array
+    {
+        // TODO: Implement createDocumentPart() method.
+        return [];
+    }
+
+    public function addSignaturePositionsToDocumentPart(string $documentPartId, array $signaturePositions): CurlErrorInterface|array
+    {
+        // TODO: Implement addSignaturePositionsToDocumentPart() method.
+        return [];
     }
 }

@@ -48,7 +48,7 @@ class GoodflagGetCorrespondents
                 'id'          => $item['id'],
                 'firstname'   => $item['firstName'],
                 'lastname'    => $item['lastName'],
-                'name'        => $item['name'],
+                'idToDisplay' => $item['name'],
                 'email'       => $item['email'],
                 'phoneNumber' => $item['phoneNumber'],
                 'country'     => $item['country']

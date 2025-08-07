@@ -695,6 +695,7 @@ const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Impossible de récupér
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_USERS_ = "Impossible de récupérer les utilisateurs Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONTACTS_ = "Impossible de récupérer les contacts Goodflag";
 const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Erreur lors de la création de la liste de diffusion Goodflag";
+const _GOODFLAG_API_COULD_NOT_START_WORKFLOW_ = "Erreur du démarrage de la liste de diffusion Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATIONS_ = "Impossible de récupérer les informations de 
 l'utilisateur courant dans Goodflag";
 const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
