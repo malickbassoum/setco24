@@ -3,11 +3,16 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { FunctionsService } from '@service/functions.service';
-import { tap, catchError } from 'rxjs/operators';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { catchError, tap } from 'rxjs/operators';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { of } from 'rxjs';
 import { ContactService } from '@service/contact.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 
 @Component({
     templateUrl: 'create-external-user.component.html',
@@ -52,7 +57,9 @@ export class CreateExternalUserComponent implements OnInit {
         sourceId: '',
         type: '',
         role: 'sign',
-        availableRoles: this.availableRoles.map((role: any) => role.id)
+        availableRoles: this.availableRoles.map((role: any) => role.id),
+        step: null,
+        isSignatureRequired: false,
     };
 
     correspondentShorcuts: any[] = [];
@@ -72,8 +79,8 @@ export class CreateExternalUserComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
         private contactService: ContactService,
         private dialogRef: MatDialogRef<CreateExternalUserComponent>
-
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         await this.getConfig();
@@ -88,7 +95,7 @@ export class CreateExternalUserComponent implements OnInit {
         const data: any = await this.externalSignatoryBookManagerService.getOtpConfig();
         if (!this.functions.empty(data)) {
             this.sources = data;
-            this.sourceTypes = [... new Set(this.sources.map((item: any) => item.type))];
+            this.sourceTypes = [...new Set(this.sources.map((item: any) => item.type))];
             this.setCurrentSource(this.data.otpInfo !== null ? this.data.otpInfo.sourceId : this.sources[0].id);
             if (this.data.otpInfo === null) {
                 this.userOTP.sourceId = this.sources[0].id;
@@ -108,9 +115,11 @@ export class CreateExternalUserComponent implements OnInit {
     }
 
     addOtpUser() {
-        if (this.userOTP.type === 'fast') {
+        if (['fast', 'goodflag'].indexOf(this.userOTP.type) > -1) {
             this.userOTP.availableRoles = this.userOTP.availableRoles.filter((item: any) => item !== 'visa');
         }
+        this.userOTP.step = this.data.step ?? this.userOTP.step;
+        this.userOTP.isSignatureRequired = this.data.isSignatureRequired ?? this.userOTP.isSignatureRequired;
         this.dialogRef.close({ otp: this.userOTP });
     }
 
@@ -127,7 +136,7 @@ export class CreateExternalUserComponent implements OnInit {
     setCurrentSource(id: any) {
         const selectedSource: any = this.sources.filter((item: any) => item.id === id)[0];
         this.userOTP.type = selectedSource.type;
-        this.currentSource = [... new Set(selectedSource.securityModes)];
+        this.currentSource = [...new Set(selectedSource.securityModes)];
         this.userOTP.security = this.currentSource[0];
     }
 
@@ -195,7 +204,7 @@ export class CreateExternalUserComponent implements OnInit {
             this.http.get('../rest/users/' + item.id).pipe(
                 tap((data: any) => {
                     objCorr = {
-                        title : this.translate.instant('lang.' + itemCategory),
+                        title: this.translate.instant('lang.' + itemCategory),
                         label: this.contactService.formatContact(data),
                         firstname: data.firstname,
                         lastname: data.lastname,
@@ -213,7 +222,7 @@ export class CreateExternalUserComponent implements OnInit {
             this.http.get('../rest/contacts/' + item.id).pipe(
                 tap((data: any) => {
                     objCorr = {
-                        title : this.translate.instant('lang.' + itemCategory),
+                        title: this.translate.instant('lang.' + itemCategory),
                         label: this.contactService.formatContact(data),
                         firstname: data.firstname,
                         lastname: data.lastname,
@@ -247,7 +256,7 @@ export class CreateExternalUserComponent implements OnInit {
             '352': [4, 11],     // Luxembourg
             '351': [9, 11],     // Portugal
             '33': 9,            // France
-            '1' : 10,           // USA
+            '1': 10,           // USA
             '39': 11,           // Italy
             '34': 9             // Spain
         };

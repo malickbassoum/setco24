@@ -8,12 +8,14 @@ import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
 import { UserWorkflow } from '@models/user-workflow.model';
+import { GoodflagService } from "@service/externalSignatoryBook/goodflag.service";
+
 @Injectable()
 
 export class ExternalSignatoryBookManagerService {
 
-    allowedSignatoryBook: string[] = ['maarchParapheur', 'fastParapheur'];
-    serviceInjected: MaarchParapheurService | FastParapheurService;
+    allowedSignatoryBook: string[] = ['maarchParapheur', 'fastParapheur', 'goodflag'];
+    serviceInjected: MaarchParapheurService | FastParapheurService | GoodflagService;
     signatoryBookEnabled: string = '';
     currentWorkflow: UserWorkflow[] = null;
 
@@ -26,13 +28,24 @@ export class ExternalSignatoryBookManagerService {
         private authService: AuthService,
         private functions: FunctionsService
     ) {
-        if (this.allowedSignatoryBook.indexOf(this.authService.externalSignatoryBook?.id) > -1) {
-            if (this.authService.externalSignatoryBook?.id === 'maarchParapheur') {
-                this.signatoryBookEnabled = this.authService.externalSignatoryBook?.id;
-                this.serviceInjected = this.injector.get<MaarchParapheurService>(MaarchParapheurService);
-            } else if (this.authService.externalSignatoryBook?.id === 'fastParapheur' && this.authService.externalSignatoryBook?.integratedWorkflow) {
-                this.signatoryBookEnabled = this.authService.externalSignatoryBook?.id;
-                this.serviceInjected = this.injector.get<FastParapheurService>(FastParapheurService);
+        const externalBook = this.authService.externalSignatoryBook;
+        const isAllowed: boolean = this.allowedSignatoryBook.includes(externalBook?.id ?? '');
+
+        if (isAllowed) {
+            const { id, integratedWorkflow } = externalBook;
+
+            this.signatoryBookEnabled = id;
+
+            const serviceMap = {
+                maarchParapheur: MaarchParapheurService,
+                fastParapheur: integratedWorkflow ? FastParapheurService : null,
+                goodflag: GoodflagService,
+            };
+
+            const serviceClass = serviceMap[id];
+
+            if (serviceClass) {
+                this.serviceInjected = this.injector.get(serviceClass);
             }
         } else if (this.authService.externalSignatoryBook?.id === 'pastell') {
             this.authService.externalSignatoryBook = {
@@ -130,7 +143,7 @@ export class ExternalSignatoryBookManagerService {
     }
 
     getDatas(workflow: any[] = [], resourcesToSign: any[] = [], workflowType: any): any {
-        const formatedData: any = { steps: [] };
+        const formatedData: any = { steps: [], templateId: null, };
         resourcesToSign.forEach((resource: any) => {
             workflow.forEach((element: any, index: number) => {
                 const step: ResourceStep = {
@@ -142,14 +155,17 @@ export class ExternalSignatoryBookManagerService {
                     'signatureMode': element.role,
                     'signaturePositions': element.signaturePositions !== undefined ? this.formatPositions(element.signaturePositions.filter((pos: any) => pos.resId === resource.resId && pos.mainDocument === resource.mainDocument)) : [],
                     'datePositions': element.datePositions !== undefined ? this.formatPositions(element.datePositions.filter((pos: any) => pos.resId === resource.resId && pos.mainDocument === resource.mainDocument)) : [],
-                    'externalInformations': !this.functions.empty(element?.externalInformations) ? element.externalInformations : null
+                    'externalInformations': !this.functions.empty(element?.externalInformations) ? element.externalInformations : null,
+                    'step': element.step,
+                    'isSignatureRequired': element.isSignatureRequired
                 };
                 formatedData['steps'].push(step);
             });
         });
-        if (this.signatoryBookEnabled === 'fastParapheur') {
-            formatedData['workflowType'] = workflowType;
-        }
+
+        const element: string = this.signatoryBookEnabled === 'fastParapheur' ? 'workflowType' : 'templateId';
+        formatedData[element] = workflowType;
+        
         return formatedData;
     }
 

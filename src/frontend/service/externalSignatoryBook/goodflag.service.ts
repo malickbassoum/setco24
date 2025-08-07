@@ -1,0 +1,182 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { catchError, of, tap } from 'rxjs';
+import { NotificationService } from '@service/notification/notification.service';
+import { TranslateService } from '@ngx-translate/core';
+import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
+import { FunctionsService } from '@service/functions.service';
+import { GoodFlagTemplateInterface } from "@models/goodflag.model";
+
+@Injectable({
+    providedIn: 'root'
+})
+
+export class GoodflagService {
+
+    autocompleteUsersRoute: string = '/rest/autocomplete/goodflag';
+
+    canCreateUser: boolean = false;
+    canSynchronizeSignatures: boolean = false;
+    canViewWorkflow: boolean = false;
+    canCreateTile: boolean = false;
+    canAddExternalUser: boolean = true;
+    canManageSignaturesPositions: boolean = true;
+    canAddDateBlock: boolean = false;
+
+    userWorkflow = new UserWorkflow();
+    signatureModes: string[] = ['sign'];
+    workflowTypes: any[] = [];
+    otpConnectors: any[] = [];
+
+    constructor(
+        private http: HttpClient,
+        private notify: NotificationService,
+        private translate: TranslateService,
+        private functions: FunctionsService
+    ) {
+    }
+
+    getWorkflowDetails(): Promise<GoodFlagTemplateInterface[]> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/goodflag/templates').pipe(
+                tap((templates: GoodFlagTemplateInterface[]) => {
+                    this.workflowTypes = templates;
+                    resolve(templates);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        })
+    }
+
+    getUserAvatar(): Promise<any> {
+        return new Promise((resolve) => {
+            this.http.get('assets/goodflag.jpg', { responseType: 'blob' }).pipe(
+                tap((response: any) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(response);
+                    reader.onloadend = () => {
+                        resolve(reader.result as any);
+                    };
+                }),
+                catchError(err => {
+                    this.notify.handleErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    getOtpConfig(): Promise<any> {
+        return new Promise((resolve) => {
+            this.otpConnectors = [
+                {
+                    id: 1,
+                    label: this.translate.instant('lang.otpGoodflag'),
+                    type: 'goodflag'
+                }
+            ];
+            resolve(this.otpConnectors);
+        });
+    }
+
+    loadListModel() {
+        return new Promise((resolve) => {
+            resolve([]);
+        });
+    }
+
+    loadWorkflow() {
+        return new Promise((resolve) => {
+            resolve([]);
+        });
+    }
+
+    getAutocompleteDatas(data: any): Promise<any> {
+        return new Promise((resolve) => {
+            this.http.get(`..${this.autocompleteUsersRoute}`, {
+                params: {
+                    'search': data.user.mail,
+                    'excludeAlreadyConnected': 'true'
+                }
+            })
+                .pipe(
+                    tap((result: any) => {
+                        resolve(result);
+                    }),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        resolve(null);
+                        return of(false);
+                    })
+                ).subscribe();
+        });
+    }
+
+    linkAccountToSignatoryBook(): Promise<any> {
+        return new Promise((resolve) => {
+            resolve([]);
+        });
+    }
+
+    unlinkSignatoryBookAccount(): Promise<any> {
+        return new Promise((resolve) => {
+            resolve([]);
+        });
+    }
+
+    createExternalSignatoryBookAccount() {
+        // STAND BY
+    }
+
+    checkInfoExternalSignatoryBookAccount(): Promise<any> {
+        return new Promise((resolve) => {
+            resolve([]);
+        });
+    }
+
+    setExternalInformation(item: any): Promise<UserWorkflowInterface> {
+        const objeToSend: any = {
+            ...item,
+            id: item.id,
+            item_id: item.id,
+            idToDisplay: `${item.firstname} ${item.lastname}`,
+            role: 'sign',
+            isValid: true,
+            hasPrivilege: true,
+            signatureModes: this.signatureModes,
+            availableRoles: this.signatureModes
+        };
+
+        objeToSend.externalId = {
+            goodflag: item.email ?? item.externalId.goodflag
+        };
+
+        return objeToSend;
+    }
+
+    getRessources(additionalsInfos: any): any[] {
+        return additionalsInfos.attachments.map((e: any) => e.res_id);
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    isValidParaph(additionalsInfos: any = null, workflow: any[] = [], resourcesToSign = [], userOtps = []) {
+        return (additionalsInfos.attachments.length > 0 && workflow.length > 0) && userOtps.length === 0 && this.workflowTypes.length > 0 && this.signatureModes.length > 0;
+    }
+
+    canAttachSummarySheet(visaWorkflow: any[]): boolean {
+        if (visaWorkflow.length > 0) {
+            // If an external OTP FAST user exists, the summary sheet cannot be attached
+            if (visaWorkflow.filter((item: any) => !this.functions.empty(item?.externalInformations)).length > 0 && visaWorkflow.filter((item: any) => item.externalInformations?.type === 'fast').length >= 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    synchronizeSignatures(data: any) {
+    }
+}

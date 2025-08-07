@@ -111,9 +111,12 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
     async workflowDetails() {
         const workflow = await this.getWorkflowDetails();
-        if (!this.functions.empty(workflow?.types)) {
+        if (this.externalSignatoryBookManagerService.signatoryBookEnabled === 'fastParapheur' && !this.functions.empty(workflow?.types)) {
             this.workflowTypes = workflow.types;
             this.workflowType = workflow.types[0].id;
+        } else if (this.externalSignatoryBookManagerService.signatoryBookEnabled === 'goodflag') {
+            this.workflowTypes = workflow;
+            this.workflowType = workflow[0].id;
         }
     }
 
@@ -153,6 +156,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         const data: any = await this.externalSignatoryBookManagerService?.loadWorkflow(attachmentId, type);
         if (!this.functions.empty(data.workflow)) {
             data.workflow.forEach((element: any, key: any) => {
+                const step: number = this.visaWorkflow.items.length + 1;
                 const user: UserWorkflowInterface = {
                     listinstance_id: key,
                     id: element.userId,
@@ -165,7 +169,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                     isValid: true,
                     delegatedBy: null,
                     role: element.mode !== 'visa' ? element.signatureMode : 'visa',
-                    status: element.status
+                    status: element.status,
+                    step: step,
+                    isSignatureRequired: this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1
                 };
                 let externalId: string | number = element.userId;
                 if (this.functions.empty(element.userId) && !this.functions.empty(element.externalInformations)) {
@@ -186,6 +192,11 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         this.visaWorkflow.items.splice(index, 1);
         this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
+        if (this.authService.externalSignatoryBook.id === 'goodflag') {
+            this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step > 1).forEach((user: UserWorkflowInterface) => {
+                user.step--;
+            })
+        }
     }
 
     getWorkflow(): UserWorkflow[] {
@@ -226,9 +237,12 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     addItemToWorkflow(item: any): Promise<unknown> {
         item = this.externalSignatoryBookManagerService.setExternalInformation(item);
         return new Promise((resolve) => {
+            const isGoodflagEnabled: boolean = this.externalSignatoryBookManagerService.signatoryBookEnabled === 'goodflag';
+            const step: number = this.visaWorkflow.items.length + 1
             const user: UserWorkflowInterface = {
+                id: item.id,
                 item_id: item.id,
-                item_type: 'user',
+                item_type: isGoodflagEnabled ? item.type : 'user',
                 item_entity: item.email,
                 labelToDisplay: item.idToDisplay,
                 externalId: item.externalId,
@@ -236,8 +250,10 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 signatory: !this.functions.empty(item.signatory) ? item.signatory : false,
                 hasPrivilege: true,
                 isValid: true,
-                availableRoles: [...new Set(['visa'].concat(item.signatureModes))],
-                role: item.signatureModes[item.signatureModes.length - 1]
+                availableRoles: isGoodflagEnabled ? ['sign'] : [...new Set(['visa'].concat(item.signatureModes))],
+                role: item.signatureModes[item.signatureModes.length - 1],
+                step: step,
+                isSignatureRequired: this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1
             };
             this.visaWorkflow.items.push(user);
             if (!this.isValidRole(this.visaWorkflow.items.length - 1, item.signatureModes[item.signatureModes.length - 1], item.signatureModes[item.signatureModes.length - 1])) {
@@ -308,11 +324,17 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 panelClass: 'maarch-modal',
                 disableClose: true,
                 width: '500px',
-                data: { otpInfo: objToSend, resId: this.resId }
+                data: {
+                    otpInfo: objToSend,
+                    resId: this.resId,
+                    step: item.step,
+                    isSignatureRequired: item.isSignatureRequired
+                }
             });
             dialogRef.afterClosed().pipe(
                 tap(async (data: any) => {
                     if (data) {
+                        const step: number = this.visaWorkflow.items.length + 1;
                         const user: UserWorkflowInterface = {
                             item_id: null,
                             item_type: 'userOtp',
@@ -325,7 +347,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                             },
                             externalInformations: data.otp,
                             role: data.otp.role,
-                            availableRoles: data.otp.availableRoles
+                            availableRoles: data.otp.availableRoles,
+                            step: step,
+                            isSignatureRequired: data.otp.isSignatureRequired ?? (this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1)
                         };
                         if (objToSend !== null) {
                             this.visaWorkflow.items[this.visaWorkflow.items.indexOf(item)] = user;
@@ -333,6 +357,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                         } else {
                             this.visaWorkflow.items.push(user);
                         }
+
                         this.setSequenceForWorkflowUsers();
                         this.workflowUpdated.emit(this.visaWorkflow.items);
                     }
@@ -342,6 +367,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     updateVisaWorkflow(user: any): void {
+        const step: number = user.step ?? this.visaWorkflow.items.length + 1;
+        user['step'] = user.step ?? this.visaWorkflow.items.length + 1;
+        user['isSignatureRequired'] = user.isSignatureRequired ?? (this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1);
         this.visaWorkflow.items.push(user);
         this.setSequenceForWorkflowUsers();
         this.workflowUpdated.emit(this.visaWorkflow.items);
@@ -458,6 +486,53 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 });
             }
         }
+    }
+
+    onStepInput(event: Event, diffusion): void {
+        const input = event.target as HTMLInputElement;
+        const value: number = input.valueAsNumber;
+
+        const min: number = 1;
+        const max: number = this.visaWorkflow.items.length;
+
+        if (input.value === '') {
+            input.value = min.toString();
+            diffusion.step = min;
+        } else if (value < min) {
+            input.value = min.toString();
+            diffusion.step = min;
+        } else if (value > max) {
+            input.value = max.toString();
+            diffusion.step = max;
+        } else {
+            diffusion.step = value;
+        }
+    }
+
+    signatureRequiredForStep(user: UserWorkflowInterface): boolean {
+        return user.isSignatureRequired && this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === user.step).length <= 1
+    }
+
+    onStepChange(value: number, user: UserWorkflowInterface): void {
+        if (this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step < user.step).length > 1) {
+            user.step = value;
+        }
+        const steps: number[] = this.visaWorkflow.items.map((item: UserWorkflowInterface) => item.step);
+        steps.forEach((step: number) => {
+            if (this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === step).length === 1) {
+                this.visaWorkflow.items.find((item: UserWorkflowInterface) => item.step === step).isSignatureRequired = true;
+            }
+        });
+    }
+
+    onSignatureRequiredChange(user: UserWorkflowInterface): void {
+        this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === user.step).forEach((item: UserWorkflowInterface) => {
+            if (user !== item) {
+                item.isSignatureRequired = !user.isSignatureRequired;
+            }
+
+        });
+        user.isSignatureRequired = !user.isSignatureRequired;
     }
 }
 

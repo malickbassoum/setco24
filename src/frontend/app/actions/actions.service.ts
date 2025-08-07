@@ -1,34 +1,58 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { tap, catchError, filter, finalize, exhaustMap, map } from 'rxjs/operators';
-import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
+import { catchError, exhaustMap, filter, finalize, map, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { ConfirmActionComponent } from './confirm-action/confirm-action.component';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { CloseMailActionComponent } from './close-mail-action/close-mail-action.component';
-import { RejectVisaBackToPrevousActionComponent } from './visa-reject-back-to-previous-action/reject-visa-back-to-previous-action.component';
+import {
+    RejectVisaBackToPrevousActionComponent
+} from './visa-reject-back-to-previous-action/reject-visa-back-to-previous-action.component';
 import { ResetVisaActionComponent } from './visa-reset-action/reset-visa-action.component';
 import { InterruptVisaActionComponent } from './visa-interrupt-action/interrupt-visa-action.component';
 import { CloseAndIndexActionComponent } from './close-and-index-action/close-and-index-action.component';
-import { UpdateAcknowledgementSendDateActionComponent } from './update-acknowledgement-send-date-action/update-acknowledgement-send-date-action.component';
-import { CreateAcknowledgementReceiptActionComponent } from './create-acknowledgement-receipt-action/create-acknowledgement-receipt-action.component';
-import { UpdateDepartureDateActionComponent } from './update-departure-date-action/update-departure-date-action.component';
-import { DisabledBasketPersistenceActionComponent } from './disabled-basket-persistence-action/disabled-basket-persistence-action.component';
-import { EnabledBasketPersistenceActionComponent } from './enabled-basket-persistence-action/enabled-basket-persistence-action.component';
+import {
+    UpdateAcknowledgementSendDateActionComponent
+} from './update-acknowledgement-send-date-action/update-acknowledgement-send-date-action.component';
+import {
+    CreateAcknowledgementReceiptActionComponent
+} from './create-acknowledgement-receipt-action/create-acknowledgement-receipt-action.component';
+import {
+    UpdateDepartureDateActionComponent
+} from './update-departure-date-action/update-departure-date-action.component';
+import {
+    DisabledBasketPersistenceActionComponent
+} from './disabled-basket-persistence-action/disabled-basket-persistence-action.component';
+import {
+    EnabledBasketPersistenceActionComponent
+} from './enabled-basket-persistence-action/enabled-basket-persistence-action.component';
 import { ResMarkAsReadActionComponent } from './res-mark-as-read-action/res-mark-as-read-action.component';
 import { ViewDocActionComponent } from './view-doc-action/view-doc-action.component';
-import { SendExternalSignatoryBookActionComponent } from './send-external-signatory-book-action/send-external-signatory-book-action.component';
-import { SendExternalNoteBookActionComponent } from './send-external-note-book-action/send-external-note-book-action.component';
+import {
+    SendExternalSignatoryBookActionComponent
+} from './send-external-signatory-book-action/send-external-signatory-book-action.component';
+import {
+    SendExternalNoteBookActionComponent
+} from './send-external-note-book-action/send-external-note-book-action.component';
 import { RedirectActionComponent } from './redirect-action/redirect-action.component';
 import { SendShippingActionComponent } from './send-shipping-action/send-shipping-action.component';
-import { RedirectInitiatorEntityActionComponent } from './redirect-initiator-entity-action/redirect-initiator-entity-action.component';
-import { closeMailWithAttachmentsOrNotesActionComponent } from './close-mail-with-attachments-or-notes-action/close-mail-with-attachments-or-notes-action.component';
+import {
+    RedirectInitiatorEntityActionComponent
+} from './redirect-initiator-entity-action/redirect-initiator-entity-action.component';
+import {
+    closeMailWithAttachmentsOrNotesActionComponent
+} from './close-mail-with-attachments-or-notes-action/close-mail-with-attachments-or-notes-action.component';
 import { Router } from '@angular/router';
 import { SendSignatureBookActionComponent } from './visa-send-signature-book-action/send-signature-book-action.component';
-import { ContinueVisaCircuitActionComponent } from './visa-continue-circuit-action/continue-visa-circuit-action.component';
+import {
+    ContinueVisaCircuitActionComponent
+} from './visa-continue-circuit-action/continue-visa-circuit-action.component';
 import { SendAvisWorkflowComponent } from './avis-workflow-send-action/send-avis-workflow-action.component';
-import { ContinueAvisCircuitActionComponent } from './avis-continue-circuit-action/continue-avis-circuit-action.component';
+import {
+    ContinueAvisCircuitActionComponent
+} from './avis-continue-circuit-action/continue-avis-circuit-action.component';
 import { SendAvisParallelComponent } from './avis-parallel-send-action/send-avis-parallel-action.component';
 import { GiveAvisParallelActionComponent } from './avis-give-parallel-action/give-avis-parallel-action.component';
 import { ValidateAvisParallelComponent } from './avis-parallel-validate-action/validate-avis-parallel-action.component';
@@ -38,24 +62,31 @@ import { ReconcileActionComponent } from './reconciliation-action/reconcile-acti
 import { SendAlfrescoActionComponent } from './send-alfresco-action/send-alfresco-action.component';
 import { SendMultigestActionComponent } from './send-multigest-action/send-multigest-action.component';
 import { SaveRegisteredMailActionComponent } from './save-registered-mail-action/save-registered-mail-action.component';
-import { SaveAndPrintRegisteredMailActionComponent } from './save-and-print-registered-mail-action/save-and-print-registered-mail-action.component';
-import { SaveAndIndexRegisteredMailActionComponent } from './save-and-index-registered-mail-action/save-and-index-registered-mail-action.component';
-import { PrintRegisteredMailActionComponent } from './print-registered-mail-action/print-registered-mail-action.component';
+import {
+    SaveAndPrintRegisteredMailActionComponent
+} from './save-and-print-registered-mail-action/save-and-print-registered-mail-action.component';
+import {
+    SaveAndIndexRegisteredMailActionComponent
+} from './save-and-index-registered-mail-action/save-and-index-registered-mail-action.component';
+import {
+    PrintRegisteredMailActionComponent
+} from './print-registered-mail-action/print-registered-mail-action.component';
 import { PrintDepositListActionComponent } from './print-deposit-list-action/print-deposit-list-action.component';
 import { SendToRecordManagementComponent } from './send-to-record-management-action/send-to-record-management.component';
-import { CheckReplyRecordManagementComponent } from './check-reply-record-management-action/check-reply-record-management.component';
+import {
+    CheckReplyRecordManagementComponent
+} from './check-reply-record-management-action/check-reply-record-management.component';
 import { ResetRecordManagementComponent } from './reset-record-management-action/reset-record-management.component';
-import { CheckAcknowledgmentRecordManagementComponent } from './check-acknowledgment-record-management-action/check-acknowledgment-record-management.component';
+import {
+    CheckAcknowledgmentRecordManagementComponent
+} from './check-acknowledgment-record-management-action/check-acknowledgment-record-management.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SessionStorageService } from '@service/session-storage.service';
-import {
-    ActionInterface,
-    DatasActionSendInterface,
-    MessageAction,
-    MessageActionInterface
-} from '@models/actions.model';
+import { ActionInterface, DatasActionSendInterface, MessageAction, MessageActionInterface } from '@models/actions.model';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
-import { ContinueVisaCircuitActionNewSbComponent } from './visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
+import {
+    ContinueVisaCircuitActionNewSbComponent
+} from './visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
 import { MatDialogConfig } from '@angular/material/dialog';
 import { ComponentType } from '@angular/cdk/portal';
 import { AddUserEntityAsCopyActionComponent } from './add-user-entity-as-copy/add-user-entity-as-copy.component';
@@ -97,7 +128,8 @@ export class ActionsService implements OnDestroy {
         private filtersListService: FiltersListService,
         private sessionStorage: SessionStorageService,
         private signatureBookService: SignatureBookService
-    ) { }
+    ) {
+    }
 
     ngOnDestroy(): void {
         if (this.currentResourceLock) {
@@ -131,13 +163,13 @@ export class ActionsService implements OnDestroy {
         return this.http
             .get(
                 '../rest/resourcesList/users/' +
-                        userId +
-                        '/groups/' +
-                        groupId +
-                        '/baskets/' +
-                        basketId +
-                        '/actions?resId=' +
-                        resId
+                userId +
+                '/groups/' +
+                groupId +
+                '/baskets/' +
+                basketId +
+                '/actions?resId=' +
+                resId
             )
             .pipe(
                 map((data: any) => {
@@ -191,7 +223,7 @@ export class ActionsService implements OnDestroy {
 
     loadResources(currentUserId: any = this.currentUserId, currentGroupId: any = this.currentGroupId, currentBasketId: any = this.currentBasketId) {
         this.listProperties = this.filtersListService.initListsProperties(currentUserId, currentGroupId, currentBasketId, 'basket');
-        const offset: number =  this.listProperties.page * this.listProperties.pageSize;
+        const offset: number = this.listProperties.page * this.listProperties.pageSize;
         const limit: number = this.listProperties.pageSize;
         const filters: string = this.filtersListService.getUrlFilters();
         return this.http.get(`../rest/resourcesList/users/${currentUserId}/groups/${currentGroupId}/baskets/${currentBasketId}?limit=${limit}&offset=${offset}${filters}`);
@@ -293,11 +325,19 @@ export class ActionsService implements OnDestroy {
                 objToSend.canGoToNextRes = objToSend.inLocalStorage;
             } else {
                 objToSend.showToggle = objToSend.canGoToNextRes = false;
-                this.sessionStorage.clearAllById({ basketId: this.currentBasketId, groupId: this.currentGroupId, action: this.currentAction });
+                this.sessionStorage.clearAllById({
+                    basketId: this.currentBasketId,
+                    groupId: this.currentGroupId,
+                    action: this.currentAction
+                });
             }
         } else {
             objToSend.showToggle = objToSend.canGoToNextRes = false;
-            this.sessionStorage.clearAllById({ basketId: this.currentBasketId, groupId: this.currentGroupId, action: this.currentAction });
+            this.sessionStorage.clearAllById({
+                basketId: this.currentBasketId,
+                groupId: this.currentGroupId,
+                action: this.currentAction
+            });
         }
         return objToSend;
     }
@@ -1408,7 +1448,7 @@ export class ActionsService implements OnDestroy {
 
     getUserOtpIcon(id: string): Promise<string> {
         return new Promise((resolve) => {
-            this.http.get(`assets/${id}.png`, { responseType: 'blob' }).pipe(
+            this.http.get(`assets/goodflag.jpg`, { responseType: 'blob' }).pipe(
                 tap((response: any) => {
                     const reader = new FileReader();
                     reader.readAsDataURL(response);

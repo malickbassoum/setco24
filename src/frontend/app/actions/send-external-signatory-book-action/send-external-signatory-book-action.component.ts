@@ -160,7 +160,11 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         } else {
             realResSelected = this.externalSignatoryBook.getRessources(this.additionalsInfos);
             const workflow: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.getWorkflow();
-            datas = this.externalSignatoryBook.getDatas(workflow, this.resourcesToSign, this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType);
+            datas = this.externalSignatoryBook.getDatas(
+                workflow,
+                this.resourcesToSign,
+                this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType
+            );
         }
 
         this.http.put(this.data.processActionRoute, {

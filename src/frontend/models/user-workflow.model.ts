@@ -125,6 +125,16 @@ export interface UserWorkflowInterface {
      * current role
      */
     currentRole?: string;
+
+    /**
+     * Represents the increment or step value
+     */
+    step?: number;
+
+    /**
+     * Indicates whether a signature is required for a specific operation or process.
+     */
+    isSignatureRequired?: boolean;
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -152,6 +162,8 @@ export class UserWorkflow implements UserWorkflowInterface {
     signatureModes = ['visa', 'sign'];
     sequence?: number = null;
     currentRole?: string = '';
+    step?: number = 1;
+    isSignatureRequired?: boolean = false;
 
     constructor(json: any = null) {
         if (json) {
