@@ -71,6 +71,11 @@ class GoodflagSendDocumentToSign
         string $templateGoodflagId,
         array $steps
     ): array {
+        $sentResource = [
+            'resource'    => null,
+            'attachments' => []
+        ];
+
         // Step 1 : Récupération de la configuration de Goodflag
         $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
         $this->goodflagApiService->setConfig($config);
@@ -112,7 +117,8 @@ class GoodflagSendDocumentToSign
 
         // 4.1 : Pour chaque document à signer, l'ajouter au circuit
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
-            if (str_starts_with($keyDoc, 'mainDocument_')) {
+            $splittedKeyDoc = explode('_', $keyDoc);
+            if ($splittedKeyDoc[0] === 'mainDocument') {
                 $isMainResourceAttached = true;
                 $path = $document->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
                     $document->getPathInfo()['basename'];
@@ -131,7 +137,13 @@ class GoodflagSendDocumentToSign
                 false
             );
 
-            $this->goodflagApiService->addSignaturePositionsToDocumentPart($part['document'][0]['id'], []);
+            $this->goodflagApiService->addSignaturePositionsToDocumentPart($part['documents'][0]['id'], []);
+
+            if ($splittedKeyDoc[0] === 'mainDocument') {
+                $sentResource['resource'] = $part['documents'][0]['id'];
+            } else {
+                $sentResource['attachments'][$splittedKeyDoc[1]] = $part['documents'][0]['id'];
+            }
         }
 
         // 4.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
@@ -155,10 +167,6 @@ class GoodflagSendDocumentToSign
         // Step 5 : Démarrer le workflow
         $this->goodflagApiService->startWorkflow($workflow);
 
-        $sentResource = [
-            'resource'    => null,
-            'attachments' => []
-        ];
         return [
             'sended' => [
                 'letterbox_coll'   => [
