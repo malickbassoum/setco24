@@ -137,7 +137,10 @@ class GoodflagSendDocumentToSign
                 false
             );
 
-            $this->goodflagApiService->addSignaturePositionsToDocumentPart($part['documents'][0]['id'], []);
+            $this->goodflagApiService->addSignaturePositionsToDocumentPart(
+                $part['documents'][0]['id'],
+                $workflowAndDocsToSign['signaturesPositions'][$keyDoc]
+            );
 
             if ($splitKeyDoc[0] === 'mainDocument') {
                 $sentResource['resource'] = $part['documents'][0]['id'];
@@ -209,8 +212,9 @@ class GoodflagSendDocumentToSign
     private function prepareWorkflowAndDocsToSign(array $bodySteps): array
     {
         $result = [
-            'steps'           => [],
-            'resourcesToSign' => [],
+            'steps'               => [],
+            'resourcesToSign'     => [],
+            'signaturesPositions' => [],
         ];
 
         foreach ($bodySteps as $instanceStep) {
@@ -231,6 +235,7 @@ class GoodflagSendDocumentToSign
                     $document = $this->attachmentFileRetrieverFactory::create()->getById($instanceStep['resId'], false);
                 }
                 $result['resourcesToSign'][$keyDoc] = $document;
+                $result['signaturesPositions'][$keyDoc] = [];
             }
 
             if (!empty($instanceStep['correspondentId'])) {
@@ -260,6 +265,16 @@ class GoodflagSendDocumentToSign
                     'lastname'            => $instanceStep['externalInformations']['lastname'],
                     'phoneNumber'         => $instanceStep['externalInformations']['phone'],
                     'isSignatureRequired' => $instanceStep['isSignatureRequired']
+                ];
+            }
+
+            if (!empty($instanceStep['signaturePositions'])) {
+                $result['signaturesPositions'][$keyDoc][] = [
+                    "imagePage"   => $instanceStep['signaturePositions'][0]['page'],
+                    "imageX"      => $instanceStep['signaturePositions'][0]['positionX'] * 10,
+                    "imageY"      => $instanceStep['signaturePositions'][0]['positionY'] * 10,
+                    "imageWidth"  => 125,
+                    "imageHeight" => 75
                 ];
             }
         }
