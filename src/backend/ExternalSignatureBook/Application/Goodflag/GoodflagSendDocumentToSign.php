@@ -271,10 +271,10 @@ class GoodflagSendDocumentToSign
             if (!empty($instanceStep['signaturePositions'])) {
                 $result['signaturesPositions'][$keyDoc][] = [
                     "imagePage"   => $instanceStep['signaturePositions'][0]['page'],
-                    "imageX"      => $instanceStep['signaturePositions'][0]['positionX'] * 10,
-                    "imageY"      => $instanceStep['signaturePositions'][0]['positionY'] * 10,
-                    "imageWidth"  => 125,
-                    "imageHeight" => 75
+                    "imageX"      => $instanceStep['signaturePositions'][0]['positionX'] * 5.9,
+                    "imageY"      => $instanceStep['signaturePositions'][0]['positionY'] * 8.4,
+                    "imageWidth"  => 150,
+                    "imageHeight" => 90
                 ];
             }
         }
