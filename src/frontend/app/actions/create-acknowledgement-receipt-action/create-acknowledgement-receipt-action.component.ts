@@ -1,10 +1,13 @@
-import { Component, OnInit, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { MailEditorComponent } from '@plugins/mail-editor/mail-editor.component';
@@ -35,7 +38,7 @@ export class CreateAcknowledgementReceiptActionComponent implements OnInit {
 
     manualAR: boolean = false;
     arMode: 'auto' | 'manual' | 'both' = 'auto';
-    canAddCopies: boolean  = false;
+    canAddCopies: boolean = false;
 
     senders: any[] = [];
 
@@ -53,7 +56,8 @@ export class CreateAcknowledgementReceiptActionComponent implements OnInit {
         public functions: FunctionsService,
         @Inject(MAT_DIALOG_DATA) public data: any,
         private sessionStorage: SessionStorageService,
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.showToggle = this.data.additionalInfo.showToggle;
@@ -115,15 +119,31 @@ export class CreateAcknowledgementReceiptActionComponent implements OnInit {
                 return false;
             }
             data = {
-                subject : emaildata.object,
-                content : emaildata.body,
-                manual  : true
+                subject: emaildata.object,
+                content: emaildata.body,
+                manual: true
             };
         }
         if (this.canAddCopies) {
-            data = { ...data, sender : this.appMailEditor.getSender(), cc : this.appMailEditor.getCopies(), cci : this.appMailEditor.getInvisibleCopies() };
+            const cc: {
+                id?: number;
+                type: string;
+                email?: string;
+            }[] = this.appMailEditor.mapEmailsByCorrespondentTarget(this.appMailEditor.getCopies());
+
+            const cci: {
+                id?: number;
+                type?: string;
+                email?: string;
+            }[] = this.appMailEditor.mapEmailsByCorrespondentTarget(this.appMailEditor.getInvisibleCopies());
+
+            data = { ...data, sender: this.appMailEditor.getSender(), cc: cc, cci: cci };
         }
-        this.http.put(this.data.processActionRoute, { resources: this.realResSelected, note: this.noteEditor.getNote(), data }).pipe(
+        this.http.put(this.data.processActionRoute, {
+            resources: this.realResSelected,
+            note: this.noteEditor.getNote(),
+            data
+        }).pipe(
             tap((res: any) => {
                 if (res && res.data != null) {
                     this.downloadAcknowledgementReceipt(res.data);

@@ -1,11 +1,11 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 namespace MaarchCourrier\Tests\app\contact;
 
@@ -14,6 +14,7 @@ use Contact\controllers\ContactController;
 use Contact\models\ContactCustomFieldListModel;
 use Contact\models\ContactModel;
 use Contact\models\ContactParameterModel;
+use Exception;
 use Group\models\PrivilegeModel;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -24,39 +25,42 @@ use User\models\UserModel;
 
 class ContactControllerTest extends CourrierTestCase
 {
-    private static $id = null;
-    private static $id2 = null;
-    private static $resId = null;
-    private static $duplicateId = null;
-    private static $customFieldId = null;
+    private static ?int $id = null;
+    private static ?int $id2 = null;
+    private static ?int $resId = null;
+    private static ?int $duplicateId = null;
+    private static ?int $customFieldId = null;
 
-    public function testCreate()
+    /**
+     * @throws Exception
+     */
+    public function testCreate(): void
     {
         $contactController = new ContactController();
 
         //  CREATE
         $args = [
-            'civility'          => 1,
-            'firstname'         => 'Hal',
-            'lastname'          => 'Jordan',
-            'company'           => 'Green Lantern Corps',
-            'department'        => 'Sector 2814',
-            'function'          => 'member',
-            'addressNumber'     => '1',
-            'addressStreet'     => 'somewhere',
-            'addressPostcode'   => '99000',
-            'addressTown'       => 'Bluehaven',
-            'addressCountry'    => 'USA',
-            'email'             => 'hal.jordan@glc.com',
-            'phone'             => '911',
-            'notes'             => 'In brightest day',
+            'civility'        => 1,
+            'firstname'       => 'Hal',
+            'lastname'        => 'Jordan',
+            'company'         => 'Green Lantern Corps',
+            'department'      => 'Sector 2814',
+            'function'        => 'member',
+            'addressNumber'   => '1',
+            'addressStreet'   => 'somewhere',
+            'addressPostcode' => '99000',
+            'addressTown'     => 'Bluehaven',
+            'addressCountry'  => 'USA',
+            'email'           => 'hal.jordan@glc.com',
+            'phone'           => '911',
+            'notes'           => 'In brightest day',
             'externalId'      => [
                 'm2m' => '45239273100025/PJS'
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -114,7 +118,7 @@ class ContactControllerTest extends CourrierTestCase
             'phone'              => '5705551212',
             'notes'              => 'Assistant to the regional manager',
             'communicationMeans' => [
-                'email'         => 'dschrute@dundermifflin.com'
+                'email' => 'dschrute@dundermifflin.com'
             ],
             'externalId'         => [
                 'schruteFarmId' => 1,
@@ -123,23 +127,23 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args2);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertIsInt($responseBody['id']);
         self::$id2 = $responseBody['id'];
 
         self::$customFieldId = ContactCustomFieldListModel::create([
-            'label'         => 'TEST CUSTOM',
-            'type'          => 'integer',
-            'values'        => '[]'
+            'label'  => 'TEST CUSTOM',
+            'type'   => 'integer',
+            'values' => '[]'
         ]);
 
         $args2['email'] = 'dschrute@dundermifflin.com';
         $args2['customFields'][self::$customFieldId] = 42;
         $fullRequest = $this->createRequestWithBody('POST', $args2);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertIsInt($responseBody['id']);
@@ -159,13 +163,13 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['company'], $responseBody['company']);
         $this->assertSame($args['department'], $responseBody['department']);
         $this->assertSame($args['function'], $responseBody['function']);
-        $this->assertSame($args['addressNumber'], $responseBody['addressNumber']);
-        $this->assertSame($args['addressStreet'], $responseBody['addressStreet']);
-        $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']);
-        $this->assertSame($args['addressTown'], $responseBody['addressTown']);
-        $this->assertSame($args['addressCountry'], $responseBody['addressCountry']);
-        $this->assertSame($args['email'], $responseBody['email']);
-        $this->assertSame($args['phone'], $responseBody['phone']);
+        $this->assertSame($args['addressNumber'], $responseBody['addressNumber']['value']);
+        $this->assertSame($args['addressStreet'], $responseBody['addressStreet']['value']);
+        $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']['value']);
+        $this->assertSame($args['addressTown'], $responseBody['addressTown']['value']);
+        $this->assertSame($args['addressCountry'], $responseBody['addressCountry']['value']);
+        $this->assertSame($args['email'], $responseBody['email']['value']);
+        $this->assertSame($args['phone'], $responseBody['phone']['value']);
         $this->assertSame($args['notes'], $responseBody['notes']);
         $this->assertSame(true, $responseBody['enabled']);
         $this->assertSame($GLOBALS['id'], $responseBody['creator']);
@@ -180,28 +184,28 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body is not set or empty', $responseBody['errors']);
 
         $args = [
-            'civility'          => 1,
-            'firstname'         => 'Hal',
-            'department'        => 'Sector 2814',
-            'function'          => 'member',
-            'addressNumber'     => '1',
-            'addressStreet'     => 'somewhere',
-            'addressPostcode'   => '99000',
-            'addressTown'       => 'Bluehaven',
-            'addressCountry'    => 'USA',
-            'email'             => 'hal.jordan@glc.com',
-            'phone'             => '911',
-            'notes'             => 'In brightest day',
+            'civility'        => 1,
+            'firstname'       => 'Hal',
+            'department'      => 'Sector 2814',
+            'function'        => 'member',
+            'addressNumber'   => '1',
+            'addressStreet'   => 'somewhere',
+            'addressPostcode' => '99000',
+            'addressTown'     => 'Bluehaven',
+            'addressCountry'  => 'USA',
+            'email'           => 'hal.jordan@glc.com',
+            'phone'           => '911',
+            'notes'           => 'In brightest day',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body lastname or company is mandatory', $responseBody['errors']);
@@ -225,7 +229,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(_COMMUNICATION_MEANS_VALIDATOR, $responseBody['errors']);
@@ -250,7 +254,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body email is not valid', $responseBody['errors']);
@@ -274,7 +278,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body phone is not valid', $responseBody['errors']);
@@ -298,7 +302,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body customFields : One or more custom fields do not exist', $responseBody['errors']);
@@ -322,7 +326,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body customFields is not an array', $responseBody['errors']);
@@ -346,7 +350,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body company length is not valid (1..256)', $responseBody['errors']);
@@ -355,7 +359,7 @@ class ContactControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $contactController->create($fullRequest, new Response());
+        $response = $contactController->create($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Service forbidden', $responseBody['errors']);
@@ -365,7 +369,10 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGetDuplicatedContacts()
+    /**
+     * @throws Exception
+     */
+    public function testGetDuplicatedContacts(): void
     {
         $request = $this->createRequest('GET');
 
@@ -430,13 +437,17 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testMergeContacts()
+    /**
+     * @throws Exception
+     */
+    public function testMergeContacts(): void
     {
         $contactController = new ContactController();
 
         $body = [
             'duplicates' => [self::$duplicateId]
         ];
+
         $fullRequest = $this->createRequestWithBody('PUT', $body);
         $response = $contactController->mergeContacts($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(204, $response->getStatusCode());
@@ -456,15 +467,13 @@ class ContactControllerTest extends CourrierTestCase
         $body = [
             'duplicates' => [self::$duplicateId * 1000]
         ];
+
         $fullRequest = $this->createRequestWithBody('PUT', $body);
         $response = $contactController->mergeContacts($fullRequest, new Response(), ['id' => self::$id2 * 1000]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('master does not exist', $responseBody['errors']);
 
-        $body = [
-            'duplicates' => [self::$duplicateId * 1000]
-        ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
         $response = $contactController->mergeContacts($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(400, $response->getStatusCode());
@@ -485,25 +494,49 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testUpdate()
+    /**
+     * @throws Exception
+     */
+    public function testUpdate(): void
     {
         $contactController = new ContactController();
 
         //  UPDATE
         $args = [
-            'civility'          => 1,
-            'lastname'          => 'Sinestro',
-            'company'           => 'Yellow Lantern Corps',
-            'department'        => 'Sector 2813',
-            'function'          => 'Head',
-            'addressNumber'     => '666',
-            'addressStreet'     => 'anywhere',
-            'addressPostcode'   => '98000',
-            'addressTown'       => 'Redhaven',
-            'addressCountry'    => 'U.S.A',
-            'email'             => 'sinestro@ylc.com',
-            'phone'             => '919',
-            'notes'             => 'In blackest day',
+            'civility'        => 1,
+            'lastname'        => 'Sinestro',
+            'company'         => 'Yellow Lantern Corps',
+            'department'      => 'Sector 2813',
+            'function'        => 'Head',
+            'addressNumber'   => [
+                'value'           => '666',
+                'confidentiality' => false,
+            ],
+            'addressStreet'   => [
+                'value'           => 'anywhere',
+                'confidentiality' => false,
+            ],
+            'addressPostcode' => [
+                'value'           => '98000',
+                'confidentiality' => false,
+            ],
+            'addressTown'     => [
+                'value'           => 'Redhaven',
+                'confidentiality' => false,
+            ],
+            'addressCountry'  => [
+                'value'           => 'U.S.A',
+                'confidentiality' => false,
+            ],
+            'email'           => [
+                'value'           => 'sinestro@ylc.com',
+                'confidentiality' => false,
+            ],
+            'phone'           => [
+                'value'           => '919',
+                'confidentiality' => false,
+            ],
+            'notes'           => 'In blackest day',
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -525,13 +558,13 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['company'], $responseBody['company']);
         $this->assertSame($args['department'], $responseBody['department']);
         $this->assertSame($args['function'], $responseBody['function']);
-        $this->assertSame($args['addressNumber'], $responseBody['addressNumber']);
-        $this->assertSame($args['addressStreet'], $responseBody['addressStreet']);
-        $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']);
-        $this->assertSame($args['addressTown'], $responseBody['addressTown']);
-        $this->assertSame($args['addressCountry'], $responseBody['addressCountry']);
-        $this->assertSame($args['email'], $responseBody['email']);
-        $this->assertSame($args['phone'], $responseBody['phone']);
+        $this->assertSame($args['addressNumber']['value'], $responseBody['addressNumber']['value']);
+        $this->assertSame($args['addressStreet']['value'], $responseBody['addressStreet']['value']);
+        $this->assertSame($args['addressPostcode']['value'], $responseBody['addressPostcode']['value']);
+        $this->assertSame($args['addressTown']['value'], $responseBody['addressTown']['value']);
+        $this->assertSame($args['addressCountry']['value'], $responseBody['addressCountry']['value']);
+        $this->assertSame($args['email']['value'], $responseBody['email']['value']);
+        $this->assertSame($args['phone']['value'], $responseBody['phone']['value']);
         $this->assertSame($args['notes'], $responseBody['notes']);
         $this->assertSame(true, $responseBody['enabled']);
         $this->assertSame($GLOBALS['id'], $responseBody['creator']);
@@ -546,13 +579,34 @@ class ContactControllerTest extends CourrierTestCase
             'company'         => 'Dunder Mifflin Paper Company Inc.',
             'department'      => 'Sales',
             'function'        => 'Salesman',
-            'addressNumber'   => '1725',
-            'addressStreet'   => 'Slough Avenue',
-            'addressPostcode' => '18505',
-            'addressTown'     => 'Scranton',
-            'addressCountry'  => 'USA',
-            'email'           => 'dschrute@schrutefarms.com',
-            'phone'           => '5705551212',
+            'addressNumber'   => [
+                'value'           => '1725',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'Slough Avenue',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '18505',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Scranton',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'dschrute@schrutefarms.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '5705551212',
+                'confidentiality' => false
+            ],
             'notes'           => 'Assistant to the regional manager',
             'externalId'      => ['schruteFarmId' => 2]
         ];
@@ -564,18 +618,39 @@ class ContactControllerTest extends CourrierTestCase
 
         //  ERRORS
         $args = [
-            'civility'          => 1,
-            'firstname'         => 'Hal',
-            'department'        => 'Sector 2814',
-            'function'          => 'member',
-            'addressNumber'     => '1',
-            'addressStreet'     => 'somewhere',
-            'addressPostcode'   => '99000',
-            'addressTown'       => 'Bluehaven',
-            'addressCountry'    => 'USA',
-            'email'             => 'hal.jordan@glc.com',
-            'phone'             => '911',
-            'notes'             => 'In brightest day',
+            'civility'        => 1,
+            'firstname'       => 'Hal',
+            'department'      => 'Sector 2814',
+            'function'        => 'member',
+            'addressNumber'   => [
+                'value'           => '1',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'somewhere',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '99000',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Bluehaven',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'hal.jordan@glc.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '911',
+                'confidentiality' => false
+            ],
+            'notes'           => 'In brightest day',
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
@@ -591,13 +666,34 @@ class ContactControllerTest extends CourrierTestCase
             'company'         => 'Dunder Mifflin Paper Company Inc.',
             'department'      => 'Sales',
             'function'        => 'Salesman',
-            'addressNumber'   => '1725',
-            'addressStreet'   => 'Slough Avenue',
-            'addressPostcode' => '18505',
-            'addressTown'     => 'Scranton',
-            'addressCountry'  => 'USA',
-            'email'           => 'dschrute@schrutefarms.com',
-            'phone'           => '5705551212',
+            'addressNumber'   => [
+                'value'           => '1725',
+                'confidentiality' => false
+            ],
+            'addressStreet'   => [
+                'value'           => 'Slough Avenue',
+                'confidentiality' => false
+            ],
+            'addressPostcode' => [
+                'value'           => '18505',
+                'confidentiality' => false
+            ],
+            'addressTown'     => [
+                'value'           => 'Scranton',
+                'confidentiality' => false
+            ],
+            'addressCountry'  => [
+                'value'           => 'USA',
+                'confidentiality' => false
+            ],
+            'email'           => [
+                'value'           => 'dschrute@dundermifflin.com',
+                'confidentiality' => false
+            ],
+            'phone'           => [
+                'value'           => '5705551212',
+                'confidentiality' => false
+            ],
             'notes'           => 'Assistant to the regional manager'
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
@@ -616,7 +712,7 @@ class ContactControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $contactController->update($fullRequest, new Response(), ['id' => self::$id2]);
+        $response = $contactController->update($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Service forbidden', $responseBody['errors']);
@@ -626,7 +722,10 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGet()
+    /**
+     * @throws Exception
+     */
+    public function testGet(): void
     {
         $contactController = new ContactController();
 
@@ -667,7 +766,7 @@ class ContactControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $contactController->get($request, new Response());
+        $response = $contactController->get($request, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Service forbidden', $responseBody['errors']);
@@ -677,28 +776,46 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testControlLengthNameAfnor()
+    /**
+     * @throws Exception
+     */
+    public function testControlLengthNameAfnor(): void
     {
-        $name = ContactController::controlLengthNameAfnor(['civility' => 1, 'fullName' => 'Prénom NOM', 'strMaxLength' => 38]);
+        $name = ContactController::controlLengthNameAfnor(
+            ['civility' => 1, 'fullName' => 'Prénom NOM', 'strMaxLength' => 38]
+        );
 
         $this->assertSame('Monsieur Prénom NOM', $name);
 
-        $name = ContactController::controlLengthNameAfnor(['civility' => 3, 'fullName' => 'Prénom NOM TROP LOOOOOOOOOOOOONG', 'strMaxLength' => 38]);
+        $name = ContactController::controlLengthNameAfnor(
+            ['civility' => 3, 'fullName' => 'Prénom NOM TROP LOOOOOOOOOOOOONG', 'strMaxLength' => 38]
+        );
 
         $this->assertSame('Mlle Prénom NOM TROP LOOOOOOOOOOOOONG', $name);
     }
 
-    public function testGetContactAfnor()
+    /**
+     * @throws Exception
+     */
+    public function testGetContactAfnor(): void
     {
         $contactController = new ContactController();
 
         //  GET
         $contact = ContactModel::getById([
             'select' => [
-                'company', 'firstname', 'lastname', 'civility', 'address_additional1', 'address_additional2', 'address_number',
-                'address_street', 'address_postcode', 'address_town'
+                'company',
+                'firstname',
+                'lastname',
+                'civility',
+                'address_additional1',
+                'address_additional2',
+                'address_number',
+                'address_street',
+                'address_postcode',
+                'address_town'
             ],
-            'id' => self::$id2
+            'id'     => self::$id2
         ]);
 
         $response = $contactController::getContactAfnor($contact);
@@ -714,7 +831,10 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('18505 SCRANTON', $response[6]);
     }
 
-    public function testGetByResId()
+    /**
+     * @throws Exception
+     */
+    public function testGetByResId(): void
     {
         $resController = new ResController();
 
@@ -770,7 +890,7 @@ class ContactControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
 
 
-        $response     = $resController->create($fullRequest, new Response());
+        $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['resId']);
         self::$resId = $responseBody['resId'];
@@ -802,15 +922,15 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('Dunder Mifflin Paper Company Inc.', $responseBody['contacts'][0]['company']);
         $this->assertSame('Sales', $responseBody['contacts'][0]['department']);
         $this->assertSame('Salesman', $responseBody['contacts'][0]['function']);
-        $this->assertSame('1725', $responseBody['contacts'][0]['addressNumber']);
-        $this->assertSame('Slough Avenue', $responseBody['contacts'][0]['addressStreet']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional1']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional2']);
-        $this->assertSame('18505', $responseBody['contacts'][0]['addressPostcode']);
-        $this->assertSame('Scranton', $responseBody['contacts'][0]['addressTown']);
-        $this->assertSame('USA', $responseBody['contacts'][0]['addressCountry']);
-        $this->assertSame('dschrute@schrutefarms.com', $responseBody['contacts'][0]['email']);
-        $this->assertSame('5705551212', $responseBody['contacts'][0]['phone']);
+        $this->assertSame('1725', $responseBody['contacts'][0]['addressNumber']['value']);
+        $this->assertSame('Slough Avenue', $responseBody['contacts'][0]['addressStreet']['value']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional1']['value']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional2']['value']);
+        $this->assertSame('18505', $responseBody['contacts'][0]['addressPostcode']['value']);
+        $this->assertSame('Scranton', $responseBody['contacts'][0]['addressTown']['value']);
+        $this->assertSame('USA', $responseBody['contacts'][0]['addressCountry']['value']);
+        $this->assertSame('dschrute@schrutefarms.com', $responseBody['contacts'][0]['email']['value']);
+        $this->assertSame('5705551212', $responseBody['contacts'][0]['phone']['value']);
         $this->assertEmpty($responseBody['contacts'][0]['communicationMeans']);
         $this->assertSame('Assistant to the regional manager', $responseBody['contacts'][0]['notes']);
         $this->assertSame($GLOBALS['id'], $responseBody['contacts'][0]['creator']);
@@ -900,7 +1020,7 @@ class ContactControllerTest extends CourrierTestCase
         ResourceContactModel::delete(['where' => ['res_id = ?'], 'data' => [self::$resId]]);
         ResModel::delete([
             'where' => ['res_id = ?'],
-            'data' => [self::$resId]
+            'data'  => [self::$resId]
         ]);
 
         $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
@@ -912,7 +1032,10 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGetCivilities()
+    /**
+     * @throws Exception
+     */
+    public function testGetCivilities(): void
     {
         $contactCivilityController = new ContactCivilityController();
 
@@ -927,46 +1050,61 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertNotEmpty($responseBody['civilities']);
     }
 
-    public function testGetAvailableDepartments()
+    /**
+     * @throws Exception
+     */
+    public function testGetAvailableDepartments(): void
     {
         $contactController = new ContactController();
 
         $request = $this->createRequest('GET');
 
         $response = $contactController->getAvailableDepartments($request, new Response());
-        $responseBody      = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody['departments']);
         $this->assertNotEmpty($responseBody['departments']);
     }
 
-    public function testGetLightFormattedContact()
+    /**
+     * @throws Exception
+     */
+    public function testGetLightFormattedContact(): void
     {
         $contactController = new ContactController();
 
         $request = $this->createRequest('GET');
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => self::$id2, 'type' => 'contact']);
+        $response = $contactController->getLightFormattedContact(
+            $request,
+            new Response(),
+            ['id' => self::$id2, 'type' => 'contact']
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Dwight', $responseBody['contact']['firstname']);
         $this->assertSame('Schrute', $responseBody['contact']['lastname']);
         $this->assertSame('Dunder Mifflin Paper Company Inc.', $responseBody['contact']['company']);
-        $this->assertSame('1725', $responseBody['contact']['addressNumber']);
-        $this->assertSame('Slough Avenue', $responseBody['contact']['addressStreet']);
-        $this->assertSame('18505', $responseBody['contact']['addressPostcode']);
-        $this->assertSame('Scranton', $responseBody['contact']['addressTown']);
-        $this->assertSame('USA', $responseBody['contact']['addressCountry']);
+        $this->assertSame('1725', $responseBody['contact']['addressNumber']['value']);
+        $this->assertSame('Slough Avenue', $responseBody['contact']['addressStreet']['value']);
+        $this->assertSame('18505', $responseBody['contact']['addressPostcode']['value']);
+        $this->assertSame('Scranton', $responseBody['contact']['addressTown']['value']);
+        $this->assertSame('USA', $responseBody['contact']['addressCountry']['value']);
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => 1, 'type' => 'user']);
+        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => 1, 'type' => 'user']
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsString($responseBody['contact']['firstname']);
         $this->assertIsString($responseBody['contact']['lastname']);
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => 1, 'type' => 'entity']);
+        $response = $contactController->getLightFormattedContact(
+            $request,
+            new Response(),
+            ['id' => 1, 'type' => 'entity']
+        );
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -978,23 +1116,38 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Query params id is not an integer', $responseBody['errors']);
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => self::$id * 1000, 'type' => 'contact']);
+        $response = $contactController->getLightFormattedContact(
+            $request,
+            new Response(),
+            ['id' => self::$id * 1000, 'type' => 'contact']
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Contact does not exist', $responseBody['errors']);
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => self::$id * 1000, 'type' => 'user']);
+        $response = $contactController->getLightFormattedContact(
+            $request,
+            new Response(),
+            ['id' => self::$id * 1000, 'type' => 'user']
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Contact does not exist', $responseBody['errors']);
 
-        $response = $contactController->getLightFormattedContact($request, new Response(), ['id' => self::$id * 1000, 'type' => 'entity']);
+        $response = $contactController->getLightFormattedContact(
+            $request,
+            new Response(),
+            ['id' => self::$id * 1000, 'type' => 'entity']
+        );
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Contact does not exist', $responseBody['errors']);
     }
 
-    public function testUpdateContactsParameters()
+    /**
+     * @throws Exception
+     */
+    public function testUpdateContactsParameters(): void
     {
         $contactController = new ContactController();
 
@@ -1009,23 +1162,23 @@ class ContactControllerTest extends CourrierTestCase
                 'displayable' => true
             ],
             'contactsFilling'    => [
-                'enable'          => true,
+                'enable'           => true,
                 'first_threshold'  => 50,
                 'second_threshold' => 80,
             ]
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
 
-        $response     = $contactController->updateContactsParameters($fullRequest, new Response());
+        $response = $contactController->updateContactsParameters($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('success', $responseBody['success']);
 
         // Fail
-        $body = [ ];
+        $body = [];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
 
-        $response     = $contactController->updateContactsParameters($fullRequest, new Response());
+        $response = $contactController->updateContactsParameters($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Bad Request', $responseBody['errors']);
@@ -1034,7 +1187,7 @@ class ContactControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $contactController->updateContactsParameters($fullRequest, new Response());
+        $response = $contactController->updateContactsParameters($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Service forbidden', $responseBody['errors']);
@@ -1044,15 +1197,18 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGetContactsParameters()
+    /**
+     * @throws Exception
+     */
+    public function testGetContactsParameters(): void
     {
         $request = $this->createRequest('GET');
 
         $customParameterId = ContactParameterModel::create(['identifier' => 'contactCustomField_1000']);
 
         $contactController = new ContactController();
-        $response          = $contactController->getContactsParameters($request, new Response());
-        $responseBody      = json_decode((string)$response->getBody(), true);
+        $response = $contactController->getContactsParameters($request, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody['contactsFilling']);
         $this->assertNotEmpty($responseBody['contactsFilling']);
@@ -1066,14 +1222,17 @@ class ContactControllerTest extends CourrierTestCase
         ]);
     }
 
-    public function testUpdateActivation()
+    /**
+     * @throws Exception
+     */
+    public function testUpdateActivation(): void
     {
         $request = $this->createRequest('PUT');
 
         $contactController = new ContactController();
 
         // Success
-        $response          = $contactController->updateActivation($request, new Response(), ['id' => self::$id]);
+        $response = $contactController->updateActivation($request, new Response(), ['id' => self::$id]);
         $this->assertSame(204, $response->getStatusCode());
 
         $contact = ContactModel::getById([
@@ -1087,7 +1246,7 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
 
-        $response          = $contactController->updateActivation($fullRequest, new Response(), ['id' => self::$id]);
+        $response = $contactController->updateActivation($fullRequest, new Response(), ['id' => self::$id]);
         $this->assertSame(204, $response->getStatusCode());
 
         $contact = ContactModel::getById([
@@ -1123,14 +1282,17 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testExportContacts()
+    /**
+     * @throws Exception
+     */
+    public function testExportContacts(): void
     {
         $contactController = new ContactController();
 
         // Success
         $body = [
             'delimiter' => ';',
-            'data' => [
+            'data'      => [
                 ['value' => 'id', 'label' => 'ID'],
                 ['value' => 'creatorLabel', 'label' => 'CreatorLabel'],
                 ['value' => 'contactCustomField_' . self::$customFieldId, 'label' => 'Custom']
@@ -1150,7 +1312,10 @@ class ContactControllerTest extends CourrierTestCase
         $response = $contactController->exportContacts($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Delimiter is empty or not a string between [\',\', \';\', \'TAB\']', $responseBody['errors']);
+        $this->assertSame(
+            'Delimiter is empty or not a string between [\',\', \';\', \'TAB\']',
+            $responseBody['errors']
+        );
 
         $body = [
             'delimiter' => ';'
@@ -1163,7 +1328,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $body = [
             'delimiter' => ';',
-            'data' => [
+            'data'      => [
                 []
             ]
         ];
@@ -1175,7 +1340,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $body = [
             'delimiter' => ';',
-            'data' => [
+            'data'      => [
                 ['value' => 'wrongValue']
             ]
         ];
@@ -1187,7 +1352,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $body = [
             'delimiter' => ';',
-            'data' => [
+            'data'      => [
                 ['value' => 'wrongValue', 'label' => 'WrongValue']
             ]
         ];
@@ -1199,7 +1364,7 @@ class ContactControllerTest extends CourrierTestCase
 
         $body = [
             'delimiter' => ';',
-            'data' => [
+            'data'      => [
                 ['value' => 'contactCustomField_1000', 'label' => 'WrongValue']
             ]
         ];
@@ -1223,7 +1388,10 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testDelete()
+    /**
+     * @throws Exception
+     */
+    public function testDelete(): void
     {
         $contactController = new ContactController();
 

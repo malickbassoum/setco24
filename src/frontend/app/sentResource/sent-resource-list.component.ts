@@ -12,11 +12,13 @@ import { PrivilegeService } from '@service/privileges.service';
 import { SentResourcePageComponent } from './sent-resource-page/sent-resource-page.component';
 import { SentNumericPackagePageComponent } from './sent-numeric-package-page/sent-numeric-package-page.component';
 import { ShippingModalComponent } from './shippingModal/shipping-modal.component';
+import { ContactService } from "@service/contact.service";
 
 @Component({
     selector: 'app-sent-resource-list',
     templateUrl: 'sent-resource-list.component.html',
     styleUrls: ['sent-resource-list.component.scss'],
+    providers: [ContactService]
 })
 export class SentResourceListComponent implements OnInit {
 
@@ -47,10 +49,12 @@ export class SentResourceListComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        public privilegeService: PrivilegeService) {
+        public privilegeService: PrivilegeService,
+        public contactService: ContactService,
+        private notify: NotificationService
+    ) {
     }
 
     async ngOnInit(): Promise<void> {
@@ -82,13 +86,13 @@ export class SentResourceListComponent implements OnInit {
                     data = data.map((item: any) => {
                         let email;
                         if (!this.functions.empty(item.contact.email)) {
-                            email = item.contact.email;
+                            email = item.contact;
                         } else {
                             email = this.translate.instant('lang.withoutEmail');
                         }
-                        let name;
-                        if (!this.functions.empty(item.contact.firstname) || !this.functions.empty(item.contact.lastname)) {
-                            name = item.contact.firstname + ' ' + item.contact.lastname;
+                        let name: string;
+                        if (!this.functions.empty(item.contact.labelToDisplay)) {
+                            name = item.contact.labelToDisplay;
                         } else if (!this.functions.empty(item.contact.company)) {
                             name = item.contact.company;
                         } else {
@@ -98,7 +102,10 @@ export class SentResourceListComponent implements OnInit {
                         return {
                             id: item.id,
                             sender: false,
-                            recipients: item.format === 'html' ? email : name,
+                            recipients: item.format === 'html' ? this.contactService.getRecipientsByCorrespondantTarget([{
+                                ...email,
+                                type: 'contact'
+                            }]) : name,
                             creationDate: item.creationDate,
                             sendDate: item.sendDate,
                             type: 'acknowledgementReceipt',
@@ -134,7 +141,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',
@@ -385,7 +392,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',

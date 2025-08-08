@@ -3022,6 +3022,8 @@
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
   "confidentialData": "Donnée personnelle",
+  "confidentialEmail": "L’adresse e-mail de certains contacts est confidentielle (donnée personnelle) et ne sera pas affichée.",
+  "confidentialPersonalData": "Données personnelles confidentielles",
   "notificationNotFound": "Notification introuvable",
   "notificationIsDisabled": "Notification désactivée",
   "cannotLinkAnOtherUserMobileInformation": "Impossible de lier les informations mobiles d'un autre utilisateur",

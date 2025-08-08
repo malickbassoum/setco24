@@ -28,7 +28,7 @@ import { InputCorrespondentGroupComponent } from '../../group/inputCorrespondent
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ContactSearchModalComponentComponent } from './contactSearchModal/contact-search-modal.component';
 import { HeaderService } from "@service/header.service";
-import { ContactFormInterface } from "@models/contact-form.model";
+import { ContactFormInterface } from "@models/contact.model";
 
 @Component({
     selector: 'app-contact-form',
@@ -172,6 +172,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: true,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -183,6 +184,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: true,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -205,6 +207,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -216,6 +219,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -227,6 +231,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -238,6 +243,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -249,6 +255,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -260,6 +267,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -271,6 +279,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -282,6 +291,7 @@ export class ContactsFormComponent implements OnInit {
             required: false,
             display: false,
             filling: false,
+            confidential: false,
             values: []
         },
         {
@@ -651,6 +661,15 @@ export class ContactsFormComponent implements OnInit {
             if (!this.isEmptyValue(data[element]) && indexField > -1) {
                 if (element === 'civility') {
                     this.contactForm[indexField].control.setValue(data[element].id);
+                } else if (this.contactService.confidentialFields.indexOf(element) > -1) {
+                    const value: string = data[element].value;
+                    if (this.contactService.isConfidentialField(data[element]) && value === undefined) {
+                        this.contactForm[indexField].control.setValue(this.contactService.getConfidentialValue());
+                        this.contactForm[indexField].control.disable();
+                    } else {
+                        this.contactForm[indexField].control.setValue(value);
+                    }
+                    this.contactForm[indexField].confidential = data[element].confidential;
                 } else {
                     this.contactForm[indexField].control.setValue(data[element]);
                 }
@@ -815,17 +834,38 @@ export class ContactsFormComponent implements OnInit {
         const regex = /customField_[.]*/g;
         const regex2 = /externalId_[.]*/g;
 
+        const hiddenConfidentialValue: string = this.contactService.getConfidentialValue();
+
+        for (let i = 0; i < this.contactService.confidentialFields.length; i++) {
+            if (this.contactForm.find(contact => contact.id === this.contactService.confidentialFields[i]).display) {
+                contact[this.contactService.confidentialFields[i]] = {};
+            }
+        }
+
         this.contactForm.filter((field: ContactFormInterface) => field.display).forEach((element: ContactFormInterface) => {
-            if (element.type === 'date' && !this.functions.empty(element.control.value)) {
-                const date = new Date(element.control.value);
+            const fieldId = element.id;
+            const fieldValue = element.control.value;
+
+            if (element.type === 'date' && !this.functions.empty(fieldValue)) {
+                const date = new Date(fieldValue);
                 element.control.setValue(this.functions.formatDateObjectToDateString(date));
             }
-            if (element.id.match(regex) !== null) {
-                contact['customFields'][element.id.split(/_(.+)/)[1]] = element.control.value;
-            } else if (element.id.match(regex2) !== null) {
-                contact['externalId'][element.id.split(/_(.+)/)[1]] = element.control.value;
+
+            if (this.contactService.confidentialFields.includes(fieldId)) {
+                if (fieldValue === hiddenConfidentialValue) {
+                    contact[fieldId] = { confidential: true };
+                } else {
+                    contact[fieldId] = {
+                        value: fieldValue,
+                        confidential: element.confidential
+                    };
+                }
+            } else if (fieldId.match(regex) !== null) {
+                contact['customFields'][fieldId.split(/_(.+)/)[1]] = fieldValue;
+            } else if (fieldId.match(regex2) !== null) {
+                contact['externalId'][fieldId.split(/_(.+)/)[1]] = fieldValue;
             } else if (element.unit !== 'maarch2maarch') {
-                contact[element.id] = element.control.value;
+                contact[fieldId] = fieldValue;
             }
         });
         const m2mData: any[] = this.contactForm.filter((element: any) => element.unit === 'maarch2maarch').map((item: any) => ({
@@ -1343,6 +1383,18 @@ export class ContactsFormComponent implements OnInit {
                 }
             })
         ).subscribe();
+    }
+
+    setConfidentiality(state: boolean): void {
+        this.contactForm.forEach((field: ContactFormInterface) => {
+            if (this.contactService.confidentialFields.indexOf(field.id) > -1) {
+                field.confidential = state;
+            }
+        });
+    }
+
+    isConfidentialAddress(): boolean {
+        return this.contactForm.filter((contact: ContactFormInterface) => contact.unit === 'address').some((item: ContactFormInterface) => item.confidential && item.control.value === this.contactService.getConfidentialValue());
     }
 
     private _filter(value: string): string[] {

@@ -37,15 +37,15 @@ class AutocompleteControllerTest extends CourrierTestCase
         $fullRequest = $request->withQueryParams($aArgs);
 
         $response = $autocompleteController->getContacts($fullRequest, new Response());
-        $responseBody = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody);
         $this->assertNotEmpty($responseBody);
 
         foreach ($responseBody as $value) {
-            $this->assertIsInt($value->id);
-            $this->assertIsString($value->contact);
-            $this->assertIsString($value->address);
+            $this->assertIsInt($value['id']);
+            $this->assertIsString($value['contact']);
+            $this->assertIsString($value['address']);
         }
     }
 

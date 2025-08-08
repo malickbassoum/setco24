@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslateService, TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PrivilegeService } from '@service/privileges.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
@@ -28,6 +28,7 @@ import { HistoryComponent } from '@appRoot/history/history.component';
 import * as langFrJson from '@langs/lang-fr.json';
 import { SharedModule } from '@appRoot/app-common.module';
 import { LatinisePipe } from 'ngx-pipes';
+import { ContactService } from "@service/contact.service";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -101,7 +102,8 @@ describe('ResourceToolbarComponent', () => {
                 { provide: SignatureBookService, useValue: signatureBookServiceSpy },
                 TranslateService,
                 LatinisePipe,
-                Router
+                Router,
+                ContactService
             ]
         }).compileComponents();
 
