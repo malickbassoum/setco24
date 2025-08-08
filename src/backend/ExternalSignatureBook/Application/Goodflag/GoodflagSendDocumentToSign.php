@@ -110,15 +110,6 @@ class GoodflagSendDocumentToSign
         // Step 4 : Ajout du/des documents
         $isMainResourceAttached = false;
 
-        //requête 1 : /workflows/wfl_GVi7KGmJt2L5KoK2MGXAAgyH/blobs
-        // Besoin du chemin du fichier seulement
-        // On récupère l'id du blob + le hash
-        //requête 2 : /workflows/wfl_GVi7KGmJt2L5KoK2MGXAAgyH/blobs/parts?createDocuments=true&ignoreAttachments=true&unzip=false&convertToPdf=false
-        // Besoin de l'id du blob + du nom du fichier
-        // On récupère l'id du document
-        //requête 3 : /documents/doc_AiWCWkWtevdGzSNZN8bMNmB3
-        // besoin des positions de signature
-
         // 4.1 : Pour chaque document à signer, l'ajouter au circuit
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
             if (str_starts_with($keyDoc, 'mainDocument_')) {
