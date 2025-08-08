@@ -114,7 +114,8 @@ class GoodflagSendDocumentToSign
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
             if (str_starts_with($keyDoc, 'mainDocument_')) {
                 $isMainResourceAttached = true;
-                $path = $document->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR . $document->getPathInfo()['basename'];
+                $path = $document->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
+                    $document->getPathInfo()['basename'];
                 $filename = $document->getPathInfo()['basename'];
             } else {
                 $path = $document['path'];
@@ -137,7 +138,8 @@ class GoodflagSendDocumentToSign
         // et l'ajouter en tant qu'annexe au circuit
         if (!$isMainResourceAttached) {
             $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
-            $path = $mainDocument->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR . $mainDocument->getPathInfo()['basename'];
+            $path = $mainDocument->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
+                $mainDocument->getPathInfo()['basename'];
             $filename = $mainDocument->getPathInfo()['basename'];
 
             $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);

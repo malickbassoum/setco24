@@ -1,9 +1,20 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Goodflag Send Document To Sign Factory class
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory;
 
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
-
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
@@ -12,7 +23,7 @@ use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileF
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 
-class GoodflagSendTocumentToSignFactory
+class GoodflagSendDocumentToSignFactory
 {
     public static function create(): GoodflagSendDocumentToSign
     {

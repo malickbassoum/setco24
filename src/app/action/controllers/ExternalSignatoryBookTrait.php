@@ -20,7 +20,7 @@ use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\FastParapheurController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use ExternalSignatoryBook\pastell\Infrastructure\SendDataToPastellFactory;
-use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagSendTocumentToSignFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagSendDocumentToSignFactory;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
@@ -173,7 +173,7 @@ trait ExternalSignatoryBookTrait
                 $sendToPastell = SendDataToPastellFactory::sendDataToPastell();
                 $sentInfo = $sendToPastell->sendData($args['resId']);
             } elseif ($config['id'] == 'goodflag') {
-                $sendToGoodflag = GoodflagSendTocumentToSignFactory::create();
+                $sendToGoodflag = GoodflagSendDocumentToSignFactory::create();
                 $sentInfo = $sendToGoodflag->execute(
                     $args['resId'],
                     $args['data']['templateId'],
