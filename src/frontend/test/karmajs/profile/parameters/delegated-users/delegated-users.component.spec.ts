@@ -20,6 +20,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { BrowserModule } from '@angular/platform-browser';
 import * as langFrJson from '@langs/lang-fr.json';
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -62,6 +65,7 @@ describe('DelegatedUsersComponent', () => {
                     useFactory: (overlay: Overlay) => () => overlay.scrollStrategies.reposition(),
                     deps: [Overlay],
                 },
+                ExternalSignatoryBookManagerService
             ],
             declarations: [DelegatedUsersComponent]
         }).compileComponents();
@@ -98,7 +102,7 @@ describe('DelegatedUsersComponent', () => {
     });
 
     describe('Display delegated users', () => {
-        it ('should display existing delegated users', fakeAsync(() => {
+        it('should display existing delegated users', fakeAsync(() => {
             const nativeElement = fixture.nativeElement;
 
             fixture.detectChanges();
@@ -119,7 +123,7 @@ describe('DelegatedUsersComponent', () => {
             tick(100);
 
             // add new user
-            const newUser: {serialId: number, idToDisplay: string } = { serialId: 12, idToDisplay: 'Hamza HRAMCHI' };
+            const newUser: { serialId: number, idToDisplay: string } = { serialId: 12, idToDisplay: 'Hamza HRAMCHI' };
             component.addUser(newUser);
 
             fixture.detectChanges();
