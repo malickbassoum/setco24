@@ -1830,7 +1830,7 @@ class ContactController
                 continue;
             }
 
-            // Check format of fields
+            // Check the format of fields
             foreach ($contactFields as $frontField => $backField) {
                 if (!empty($contact[$frontField])) {
                     if (str_contains($frontField, 'contactCustomField_')) {

@@ -103,7 +103,6 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
         $this->currentUserGroup = 'AGENT';
 
         $this->hasCreateContactsPrivilege = $this->getCurrentPrivilegeValue('create_contacts');
-        $this->hasUpdateContactsPrivilege = $this->getCurrentPrivilegeValue('update_contacts');
         $this->hasUpdateConfidentialityPrivilege = $this->getCurrentPrivilegeValue(
             'update_confidential_contact_information'
         );

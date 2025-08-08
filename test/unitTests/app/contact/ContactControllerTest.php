@@ -34,7 +34,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testCreate()
+    public function testCreate(): void
     {
         $contactController = new ContactController();
 
@@ -372,7 +372,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetDuplicatedContacts()
+    public function testGetDuplicatedContacts(): void
     {
         $request = $this->createRequest('GET');
 
@@ -440,7 +440,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testMergeContacts()
+    public function testMergeContacts(): void
     {
         $contactController = new ContactController();
 
@@ -497,7 +497,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testUpdate()
+    public function testUpdate(): void
     {
         $contactController = new ContactController();
 
@@ -725,7 +725,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGet()
+    public function testGet(): void
     {
         $contactController = new ContactController();
 
@@ -779,7 +779,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testControlLengthNameAfnor()
+    public function testControlLengthNameAfnor(): void
     {
         $name = ContactController::controlLengthNameAfnor(
             ['civility' => 1, 'fullName' => 'Prénom NOM', 'strMaxLength' => 38]
@@ -797,7 +797,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetContactAfnor()
+    public function testGetContactAfnor(): void
     {
         $contactController = new ContactController();
 
@@ -834,7 +834,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetByResId()
+    public function testGetByResId(): void
     {
         $resController = new ResController();
 
@@ -1032,7 +1032,10 @@ class ContactControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
-    public function testGetCivilities()
+    /**
+     * @throws Exception
+     */
+    public function testGetCivilities(): void
     {
         $contactCivilityController = new ContactCivilityController();
 
@@ -1050,7 +1053,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetAvailableDepartments()
+    public function testGetAvailableDepartments(): void
     {
         $contactController = new ContactController();
 
@@ -1066,7 +1069,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetLightFormattedContact()
+    public function testGetLightFormattedContact(): void
     {
         $contactController = new ContactController();
 
@@ -1144,7 +1147,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testUpdateContactsParameters()
+    public function testUpdateContactsParameters(): void
     {
         $contactController = new ContactController();
 
@@ -1197,7 +1200,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testGetContactsParameters()
+    public function testGetContactsParameters(): void
     {
         $request = $this->createRequest('GET');
 
@@ -1222,7 +1225,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testUpdateActivation()
+    public function testUpdateActivation(): void
     {
         $request = $this->createRequest('PUT');
 
@@ -1282,7 +1285,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testExportContacts()
+    public function testExportContacts(): void
     {
         $contactController = new ContactController();
 
@@ -1388,7 +1391,7 @@ class ContactControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testDelete()
+    public function testDelete(): void
     {
         $contactController = new ContactController();
 
