@@ -74,7 +74,7 @@ class AcknowledgementReceiptController
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
 
         foreach ($acknowledgementReceiptsModel as $acknowledgementReceipt) {
@@ -175,7 +175,7 @@ class AcknowledgementReceiptController
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
         $hiddenFields = json_decode($contact['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
@@ -378,7 +378,7 @@ class AcknowledgementReceiptController
         $returnAck = $ack;
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
 
         foreach ($returnAck['cc'] as $key => $recipient) {
@@ -388,7 +388,7 @@ class AcknowledgementReceiptController
                 unset($returnAck['cc'][$key]['confidential']);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company','email', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields'],
                     'id'     => $recipient['id']
                 ]);
                 $hiddenFields = json_decode($contact['hidden_fields'], true);

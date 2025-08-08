@@ -526,7 +526,7 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         $queryParams = [
             'firstname' => $this->bodyContact['firstname'],
-            'lastname' => $this->bodyContact['lastname']
+            'lastname'  => $this->bodyContact['lastname']
         ];
 
         $request = $this->createRequestWithBody('GET');
@@ -570,7 +570,7 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         $queryParams = [
             'firstname' => $this->bodyContact['firstname'],
-            'lastname' => $this->bodyContact['lastname']
+            'lastname'  => $this->bodyContact['lastname']
         ];
 
         $request = $this->createRequestWithBody('GET');
@@ -625,7 +625,7 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         $queryParams = [
             'firstname' => $this->bodyContact['firstname'],
-            'lastname' => $this->bodyContact['lastname']
+            'lastname'  => $this->bodyContact['lastname']
         ];
 
         $request = $this->createRequestWithBody('GET');

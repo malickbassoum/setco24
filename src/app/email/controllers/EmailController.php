@@ -1109,7 +1109,7 @@ class EmailController
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
 
         foreach ($email['recipients'] as $key => $recipient) {

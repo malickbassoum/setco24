@@ -1120,7 +1120,7 @@ class ContactController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string[]
      * @throws Exception
      */
@@ -1199,7 +1199,7 @@ class ContactController
     }
 
     /**
-     * @param  string  $addressStreet
+     * @param string $addressStreet
      * @return string
      * @throws Exception
      */
@@ -1211,7 +1211,7 @@ class ContactController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string
      * @throws Exception
      */
@@ -1234,8 +1234,8 @@ class ContactController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2309,7 +2309,7 @@ class ContactController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|true
      * @throws Exception
      */
@@ -2488,7 +2488,7 @@ class ContactController
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
 
         $hiddenFields = (!empty($args['contact']['hidden_fields']))
@@ -2558,15 +2558,15 @@ class ContactController
         $displayableStdParameters[] = 'hidden_fields';
         $rawContact = ContactModel::getById(['id' => $args['id'], 'select' => $displayableStdParameters]);
         $contact = [
-            'type'          => 'contact',
-            'id'            => $args['id'],
-            'lastname'      => $rawContact['lastname'],
-            'company'       => $rawContact['company']
+            'type'     => 'contact',
+            'id'       => $args['id'],
+            'lastname' => $rawContact['lastname'],
+            'company'  => $rawContact['company']
         ];
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
         $hiddenFields = json_decode($rawContact['hidden_fields'], true);
         $isConfidentialContact = !empty($hiddenFields);
@@ -2755,7 +2755,7 @@ class ContactController
 
 
     /**
-     * @param  int  $contactId
+     * @param int $contactId
      * @return void
      * @throws Zend_Search_Lucene_Exception
      */
@@ -2804,7 +2804,7 @@ class ContactController
     {
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
-            'userId' => $GLOBALS['id']
+            'userId'      => $GLOBALS['id']
         ]);
 
         $hiddenFields = json_decode($contact['hidden_fields'], true);

@@ -83,11 +83,14 @@ class EmailControllerTest extends CourrierTestCase
 
         if (self::$idSeqEmailBeforeTest !== 0) {
             DatabaseModel::updateSequence([
-                'id' => 'emails_id_seq', 'value' => self::$idSeqEmailBeforeTest
+                'id'    => 'emails_id_seq',
+                'value' => self::$idSeqEmailBeforeTest
             ]);
         } else {
             DatabaseModel::updateSequence([
-                'id' => 'emails_id_seq', 'value' => 1, 'isCalled' => false
+                'id'       => 'emails_id_seq',
+                'value'    => 1,
+                'isCalled' => false
             ]);
         }
     }
@@ -119,7 +122,7 @@ class EmailControllerTest extends CourrierTestCase
                 "original" => false
             ],
             "sender"     => [
-                "email"    => "mairie@maarchlesbains.fr" // Le mail doit être celui de l'utilisateur en BDD
+                "email" => "mairie@maarchlesbains.fr" // Le mail doit être celui de l'utilisateur en BDD
             ],
             "recipients" => [
                 [
@@ -261,7 +264,8 @@ class EmailControllerTest extends CourrierTestCase
         unset($this->bodyEmail['status']);
 
         $emailResponse = $emailController::createEmail([
-            'userId' => $this->currentUser, 'data' => $this->bodyEmail
+            'userId' => $this->currentUser,
+            'data'   => $this->bodyEmail
         ]);
         $this->assertIsArray($emailResponse);
         $this->assertSame('Data status is not a string or empty', $emailResponse['errors']);

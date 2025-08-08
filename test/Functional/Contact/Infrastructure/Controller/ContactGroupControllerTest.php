@@ -286,7 +286,9 @@ class ContactGroupControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $body);
         $contactGroupController = new ContactGroupController();
         $response = $contactGroupController->addCorrespondents(
-            $fullRequest, new Response(), ['id' => $this->contactGroupId]
+            $fullRequest,
+            new Response(),
+            ['id' => $this->contactGroupId]
         );
 
         $this->assertSame(204, $response->getStatusCode());
@@ -318,7 +320,11 @@ class ContactGroupControllerTest extends CourrierTestCase
         $request = $this->createRequestWithBody('GET');
         $contactGroupController = new ContactGroupController();
 
-        $response = $contactGroupController->getCorrespondentsById($request, new Response(), ['id' => $this->contactGroupId]);
+        $response = $contactGroupController->getCorrespondentsById(
+            $request,
+            new Response(),
+            ['id' => $this->contactGroupId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(1, $responseBody['count']);
@@ -357,7 +363,11 @@ class ContactGroupControllerTest extends CourrierTestCase
         $request = $this->createRequestWithBody('GET');
         $contactGroupController = new ContactGroupController();
 
-        $response = $contactGroupController->getCorrespondentsById($request, new Response(), ['id' => $this->contactGroupId]);
+        $response = $contactGroupController->getCorrespondentsById(
+            $request,
+            new Response(),
+            ['id' => $this->contactGroupId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(1, $responseBody['count']);
@@ -397,7 +407,11 @@ class ContactGroupControllerTest extends CourrierTestCase
         $request = $this->createRequestWithBody('GET');
         $contactGroupController = new ContactGroupController();
 
-        $response = $contactGroupController->getCorrespondentsById($request, new Response(), ['id' => $this->contactGroupId]);
+        $response = $contactGroupController->getCorrespondentsById(
+            $request,
+            new Response(),
+            ['id' => $this->contactGroupId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(1, $responseBody['count']);
@@ -410,6 +424,7 @@ class ContactGroupControllerTest extends CourrierTestCase
         $this->assertTrue($responseBody['correspondents'][0]['email']['confidential']);
         $this->assertSame($this->bodyContact['email'], $responseBody['correspondents'][0]['email']['value']);
     }
+
     /**
      * @param string $privilege
      * @return bool
@@ -469,9 +484,11 @@ class ContactGroupControllerTest extends CourrierTestCase
         $this->removeUsergroupPrivilege('update_confidential_contact_information');
     }
 
+    /**
+     * @throws Exception
+     */
     private function createNewContactGroup(): void
     {
-
         $bodyNewGroup = [
             "entities"    => [1, 2, 3, 17, 18, 11, 16, 4, 5, 6, 7, 8, 9, 10, 12, 15, 13, 14, 19],
             "label"       => "TestLabel",
@@ -501,7 +518,9 @@ class ContactGroupControllerTest extends CourrierTestCase
         $fullRequest = $this->createRequestWithBody('POST', $body);
         $contactGroupController = new ContactGroupController();
         $contactGroupController->addCorrespondents(
-            $fullRequest, new Response(), ['id' => $this->contactGroupId]
+            $fullRequest,
+            new Response(),
+            ['id' => $this->contactGroupId]
         );
     }
 }
