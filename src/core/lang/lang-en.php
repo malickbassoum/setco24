@@ -670,7 +670,7 @@ const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
 const _UNKNOWN_STATUS = "Unknown status";
 const _DOCUMENT = "Document";
 #region FastParapheur: Translated from the original messages in French
-const _FAST_PARAPHEUR_MESSAGE_PREPARE = "The document has been deposited on FAST Parapheur";
+const _FAST_PARAPHEUR_MESSAGE_PREPARE = "The document has been submitted to FAST Parapheur";
 const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Metadata has been added";
 const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE = "The document has been sent for signature";
 const _FAST_PARAPHEUR_MESSAGE_SIGNED = "The signer [USER_NAME] has signed the document";

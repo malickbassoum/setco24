@@ -20,7 +20,7 @@ use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMessage
 use MaarchCourrier\Tests\Unit\History\Mock\HistoryRepositoryMock;
 use PHPUnit\Framework\TestCase;
 
-class FastHistoryStepMassageBuilderTest extends TestCase
+class FastHistoryStepMessageBuilderTest extends TestCase
 {
     public HistoryRepositoryMock $historyRepositoryMock;
     public FastHistoryStepMessageBuilder $builder;
