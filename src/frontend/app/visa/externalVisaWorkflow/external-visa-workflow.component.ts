@@ -391,8 +391,6 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     updateVisaWorkflow(user: any): void {
         const steps: number[] = [...new Set(this.visaWorkflow.items.map((user: UserWorkflowInterface) => user.step))];
         const step: number = (this.visaWorkflow.items.length === 0 ? 1 : Math.max(...steps) + 1);
-        console.log(steps);
-        console.log(user.step)
         user['step'] = steps.indexOf(user.step) > -1 ? user.step : step;
         user['isSignatureRequired'] = user.isSignatureRequired ?? (this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1);
         this.visaWorkflow.items.push(user);
@@ -545,10 +543,22 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             user.step = value;
         }
 
+        this.correctAllSteps(this.visaWorkflow.items);
+        setTimeout(() => this.setSignatureRequiredForStep(user));
+    }
+
+    setSignatureRequiredForStep(user: UserWorkflowInterface): void {
         const steps: number[] = this.visaWorkflow.items.map((item: UserWorkflowInterface) => item.step);
         steps.forEach((step: number) => {
-            if (this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === step).length === 1) {
+            const usersByStep: UserWorkflowInterface[] = this.visaWorkflow.items.filter((item: UserWorkflowInterface) => item.step === step)
+            if (usersByStep.length === 1) {
                 this.visaWorkflow.items.find((item: UserWorkflowInterface) => item.step === step).isSignatureRequired = true;
+            } else {
+                usersByStep.forEach((element: UserWorkflowInterface) => {
+                    if (user !== element && user.isSignatureRequired !== element.isSignatureRequired) {
+                        setTimeout(() => user.isSignatureRequired = element.isSignatureRequired);
+                    }
+                })
             }
         });
     }
@@ -564,58 +574,59 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     /**
-     * Corrects the step value to ensure the sequence is continuous and without gaps,
-     * even if there are duplicate steps in the workflow.
+     * Adjusts the provided step value to ensure it forms a unique, continuous sequence
+     * when combined with other workflow steps, without falling below 1.
      *
-     * @param currentValue - The proposed new step value for the user
-     * @param currentUser - The user whose step is being changed
-     * @param workflowItems - The list of all users in the workflow
-     * @returns The corrected step value that preserves a continuous sequence
+     * @param {number} currentValue - The current step value to be corrected.
+     * @param {UserWorkflowInterface} currentUser - The workflow item corresponding to the current user.
+     * @param {UserWorkflowInterface[]} workflowItems - An array of all workflow items.
+     * @return {number} The corrected step value that maintains a unique, continuous sequence.
      */
     correctStepValue(
         currentValue: number,
         currentUser: UserWorkflowInterface,
         workflowItems: UserWorkflowInterface[]
     ): number {
-        // Exclude the current user from the list to avoid self-influence
         const otherSteps = workflowItems
-            .filter(item => item !== currentUser)
-            .map(item => item.step);
+            .filter(i => i !== currentUser)
+            .map(i => i.step);
+
+        let correctedStep = currentValue;
 
         /**
-         * Checks whether the sequence contains all required steps at least once,
-         * even if duplicates are present.
+         * Determines if the given sequence of steps is unique, sorted, and continuous.
          *
-         * @param seq - The actual sequence to test
-         * @param expected - The sequence of required steps
-         * @returns True if all expected steps are included, false otherwise
+         * @param {number[]} steps - An array of numbers representing the sequence of steps.
+         * @return {boolean} True if the sequence is unique, sorted, and continuous; otherwise, false.
          */
-        function isSequenceValid(seq: number[], expected: number[]): boolean {
-            for (const step of expected) {
-                if (!seq.includes(step)) {
+        function isUniqueSequenceContinuous(steps: number[]): boolean {
+            const uniqueSorted = Array.from(new Set(steps)).sort((a, b) => a - b);
+            for (let i = 1; i < uniqueSorted.length; i++) {
+                if (uniqueSorted[i] !== uniqueSorted[i - 1] + 1) {
                     return false; // Missing a required step -> invalid sequence
                 }
             }
             return true;
         }
 
-        let correctedStep = currentValue;
-
-        // While the sequence is invalid, decrement the step value to find a valid sequence
-        while (correctedStep > 1) {
-            const testSequence = [...otherSteps, correctedStep].sort((a, b) => a - b);
-            const maxTestStep = testSequence.length > 0 ? Math.max(...testSequence) : 0;
-            const expectedTestSequence = Array.from({ length: maxTestStep }, (_, i) => i + 1);
-
-            if (isSequenceValid(testSequence, expectedTestSequence)) {
-                break; // Valid sequence found, stop correcting
+        while (correctedStep > 0) {
+            const testSequence = [...otherSteps, correctedStep];
+            if (isUniqueSequenceContinuous(testSequence)) {
+                break;
             }
             correctedStep--;
         }
 
-        return correctedStep;
+        return correctedStep < 1 ? 1 : correctedStep;
     }
 
+    /**
+     * Reorganizes the workflow by sorting the workflow items based on their step numbers in ascending order.
+     * It removes duplicate steps, restructures the workflow, updates sequence for workflow users,
+     * and emits the updated workflow items.
+     *
+     * @return {void} Does not return a value.
+     */
     reorganizeWorkflow(): void {
         this.loading = true;
         setTimeout(() => {
@@ -633,7 +644,32 @@ export class ExternalVisaWorkflowComponent implements OnInit {
 
     getStepMax(): number {
         const steps = this.visaWorkflow.items.map(item => item.step);
-        return steps.length ? Math.max(...steps) + 1 : 1;
+        return steps.length > 0 ? Math.max(...steps) + 1 : 1;
+    }
+
+    /**
+     * Adjusts and corrects the steps of all items in the given list by normalizing
+     * them to a sequential order (1, 2, 3, ...). Each unique step is assigned a
+     * new step number based on its sorted order.
+     *
+     * @param {UserWorkflowInterface[]} items - An array of items with a step property
+     * which will be corrected and normalized.
+     * @return {void} This method does not return a value. It modifies the input array in place.
+     */
+    correctAllSteps(items: UserWorkflowInterface[]): void {
+        // Liste des steps uniques triés
+        const uniqueSteps = Array.from(new Set(items.map(i => i.step))).sort((a, b) => a - b);
+
+        // Mapping ancien step → nouveau step (1, 2, 3...)
+        const stepMap = new Map<number, number>();
+        uniqueSteps.forEach((oldStep, index) => {
+            stepMap.set(oldStep, index + 1);
+        });
+
+        // Réaffecte les steps corrigés
+        items.forEach(item => {
+            item.step = stepMap.get(item.step)!;
+        });
     }
 }
 
