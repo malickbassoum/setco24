@@ -46,6 +46,7 @@ interface GoodflagApiServiceInterface
 
     public function createDocumentPart(
         GoodflagWorkflowInterface $workflow,
+        GoodflagInstanceConfigInterface $templateGoodflag,
         string $blobId,
         string $documentFilename,
         bool $isAnnexDocument

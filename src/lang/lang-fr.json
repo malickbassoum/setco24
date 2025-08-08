@@ -3038,6 +3038,8 @@
   "goodflagApiCouldNotRetrieveConsentPages": "Impossible de récupérer les pages de consentement Goodflag",
   "goodflagApiCouldNotRetrieveUsers": "Impossible de récupérer les utilisateurs Goodflag",
   "goodflagApiCouldNotRetrieveContacts": "Impossible de récupérer les contacts Goodflag",
+  "goodflagApiCouldNotCreateBlob": "Erreur lors de la création du blob du document sur Goodflag",
+  "goodflagApiCouldNotCreateParts": "Erreur lors de la création des parts du document sur Goodflag",
   "goodflagApiCouldNotCreateWorkflow": "Erreur lors de la création de la liste de diffusion Goodflag",
   "goodflagApiCouldNotStartWorkflow": "Erreur du démarrage de la liste de diffusion Goodflag",
   "goodflagApiCouldNotRetrieveCurrentUserInformations": "Impossible de récupérer les informations de l'utilisateur courant dans Goodflag",

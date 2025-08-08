@@ -16,10 +16,13 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
 use Exception;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInfosProblem;
@@ -243,10 +246,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         $steps = [];
         foreach ($workflow->getSteps() as $step) {
             $currentStep = [
-                "stepType"           => "signature",
-                "recipients"         => [],
-                "validityPeriod"     => 8553600000,
-                "sendDownloadLink"   => true
+                "stepType"         => "signature",
+                "recipients"       => [],
+                "validityPeriod"   => 8553600000,
+                "sendDownloadLink" => true
             ];
             $isSignatureRequired = false;
             foreach ($step as $workflowItem) {
@@ -322,7 +325,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
         $curlResponse = CurlModel::exec([
             'url'        => $this->goodflagConfig->getUrl() .
-                "/api/users/" . $this->goodflagConfig->getUsrId() . "/workflows/" . $workflow->getId(),
+                "/api/workflows/" . $workflow->getId(),
             'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'PATCH',
@@ -342,20 +345,100 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $curlResponse['response'];
     }
 
-    public function createDocumentBlob(GoodflagWorkflowInterface $workflow, string $documentPath): CurlErrorInterface|array
-    {
-        // TODO: Implement createDocumentBlob() method.
-        return [];
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @param string $documentPath
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreateBlobProblem
+     * @throws Exception
+     */
+    public function createDocumentBlob(
+        GoodflagWorkflowInterface $workflow,
+        string $documentPath
+    ): CurlErrorInterface|array {
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() . "/blobs",
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/octet-stream'],
+            'method'     => 'POST',
+            'body'       => file_get_contents($documentPath)
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Document blob creation failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotCreateBlobProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+        return $curlResponse['response'];
     }
 
-    public function createDocumentPart(GoodflagWorkflowInterface $workflow, string $blobId, string $documentFilename, bool $isAnnexDocument): CurlErrorInterface|array
-    {
-        // TODO: Implement createDocumentPart() method.
-        return [];
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @param GoodflagInstanceConfig $templateGoodflag
+     * @param string $blobId
+     * @param string $documentFilename
+     * @param bool $isAnnexDocument
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreatePartsProblem
+     * @throws Exception
+     */
+    public function createDocumentPart(
+        GoodflagWorkflowInterface $workflow,
+        GoodflagInstanceConfigInterface $templateGoodflag,
+        string $blobId,
+        string $documentFilename,
+        bool $isAnnexDocument
+    ): CurlErrorInterface|array {
+        $body = [
+            "parts" => [
+                [
+                    "blobs"       => [$blobId],
+                    "contentType" => "application/pdf",
+                    "filename"    => $documentFilename
+                ]
+            ]
+        ];
+
+        if ($isAnnexDocument) {
+            $ignAttachments = "false";
+            $signatureProfileId = "";
+        } else {
+            $ignAttachments = "true";
+            $signatureProfileId = $templateGoodflag->getSignatureProfileId();
+        }
+
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
+                "/blobs/parts?createDocuments=true&ignoreAttachments={$ignAttachments}&unzip=false&convertToPdf=false" .
+                "&signatureProfileId=$signatureProfileId" ,
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'POST',
+            'body'       => json_encode($body)
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Document parts creation failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotCreatePartsProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+        return $curlResponse['response'];
     }
 
-    public function addSignaturePositionsToDocumentPart(string $documentPartId, array $signaturePositions): CurlErrorInterface|array
-    {
+    public function addSignaturePositionsToDocumentPart(
+        string $documentPartId,
+        array $signaturePositions
+    ): CurlErrorInterface|array {
         // TODO: Implement addSignaturePositionsToDocumentPart() method.
         return [];
     }

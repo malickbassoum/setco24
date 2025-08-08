@@ -123,18 +123,38 @@ class GoodflagSendDocumentToSign
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
             if (str_starts_with($keyDoc, 'mainDocument_')) {
                 $isMainResourceAttached = true;
+                $path = $document->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR . $document->getPathInfo()['basename'];
+                $filename = $document->getPathInfo()['basename'];
+            } else {
+                $path = $document['path'];
+                $filename = $document['filename'];
             }
 
-            $path = $document['path'];
-            $filename = $document['filename'];
+            $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);
+            $part = $this->goodflagApiService->createDocumentPart(
+                $workflow,
+                $templateGoodflag,
+                $blob['id'],
+                $filename,
+                false
+            );
         }
 
         // 4.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
         // et l'ajouter en tant qu'annexe au circuit
         if (!$isMainResourceAttached) {
             $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
-            $path = $mainDocument['path'];
-            $filename = $mainDocument['filename'];
+            $path = $mainDocument->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR . $mainDocument->getPathInfo()['basename'];
+            $filename = $mainDocument->getPathInfo()['basename'];
+
+            $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);
+            $part = $this->goodflagApiService->createDocumentPart(
+                $workflow,
+                $templateGoodflag,
+                $blob['id'],
+                $filename,
+                true
+            );
         }
 
         // Step 5 : Démarrer le workflow
