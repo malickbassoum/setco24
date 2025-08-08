@@ -53,7 +53,7 @@ interface GoodflagApiServiceInterface
     ): CurlErrorInterface|array;
 
     public function addSignaturePositionsToDocumentPart(
-        string $documentPartId,
+        string $documentId,
         array $signaturePositions
-    ): CurlErrorInterface|array;
+    ): CurlErrorInterface|bool;
 }

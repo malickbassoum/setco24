@@ -21,6 +21,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiService
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotAddSignaturePositionsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
@@ -249,6 +250,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 "stepType"         => "signature",
                 "recipients"       => [],
                 "validityPeriod"   => 8553600000,
+                "invitePeriod"     => 86400000,
+                "maxInvites"       => 1,
                 "sendDownloadLink" => true
             ];
             $isSignatureRequired = false;
@@ -435,11 +438,40 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $curlResponse['response'];
     }
 
+    /**
+     * @param string $documentId
+     * @param array $signaturePositions
+     * @return CurlErrorInterface|bool
+     * @throws Exception
+     */
     public function addSignaturePositionsToDocumentPart(
-        string $documentPartId,
+        string $documentId,
         array $signaturePositions
-    ): CurlErrorInterface|array {
-        // TODO: Implement addSignaturePositionsToDocumentPart() method.
-        return [];
+    ): CurlErrorInterface|bool {
+        if (!empty($signaturePositions)) {
+            $body = [
+                "pdfSignatureFields" => $signaturePositions
+            ];
+
+            $curlResponse = CurlModel::exec([
+                'url' => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}",
+                'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+                'headers' => ['Content-Type: application/json'],
+                'method' => 'PATCH',
+                'body' => json_encode($body)
+            ]);
+
+            if ($curlResponse['code'] != 200) {
+                $this->logger->error(
+                    '[Goodflag API] Add signature positions failed',
+                    ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                );
+                throw new GoodflagApiCouldNotAddSignaturePositionsProblem(
+                    $curlResponse['errors'],
+                    $curlResponse['code']
+                );
+            }
+        }
+        return true;
     }
 }

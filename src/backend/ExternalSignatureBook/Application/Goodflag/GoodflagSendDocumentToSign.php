@@ -138,6 +138,8 @@ class GoodflagSendDocumentToSign
                 $filename,
                 false
             );
+
+            $this->goodflagApiService->addSignaturePositionsToDocumentPart($part['document'][0]['id'], []);
         }
 
         // 4.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
@@ -148,7 +150,7 @@ class GoodflagSendDocumentToSign
             $filename = $mainDocument->getPathInfo()['basename'];
 
             $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);
-            $part = $this->goodflagApiService->createDocumentPart(
+            $this->goodflagApiService->createDocumentPart(
                 $workflow,
                 $templateGoodflag,
                 $blob['id'],

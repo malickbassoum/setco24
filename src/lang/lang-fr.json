@@ -3041,6 +3041,7 @@
   "goodflagApiCouldNotCreateBlob": "Erreur lors de la création du blob du document sur Goodflag",
   "goodflagApiCouldNotCreateParts": "Erreur lors de la création des parts du document sur Goodflag",
   "goodflagApiCouldNotCreateWorkflow": "Erreur lors de la création de la liste de diffusion Goodflag",
+  "goodflagApiCouldNotAddSignaturePositions": "Erreur lors du prépositionnement des signatures sur Goodflag",
   "goodflagApiCouldNotStartWorkflow": "Erreur du démarrage de la liste de diffusion Goodflag",
   "goodflagApiCouldNotRetrieveCurrentUserInformations": "Impossible de récupérer les informations de l'utilisateur courant dans Goodflag",
   "goodflagConsentPageIdNotFound": "L'identifiant de la page de consentement n'existe pas sur Goodflag",
