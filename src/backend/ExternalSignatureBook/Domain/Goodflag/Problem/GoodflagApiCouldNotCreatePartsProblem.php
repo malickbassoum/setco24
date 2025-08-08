@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Goodflag Goodflag Api Could Not Create Parts Problem class
+ * @brief Goodflag Api Could Not Create Parts Problem class
  * @author dev@maarch.org
  */
 

@@ -410,8 +410,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return [];
     }
 
-    public function createDocumentBlob(GoodflagWorkflowInterface $workflow, string $documentPath): CurlErrorInterface|array
-    {
+    public function createDocumentBlob(
+        GoodflagWorkflowInterface $workflow,
+        string $documentPath
+    ): CurlErrorInterface|array {
         // TODO: Implement createDocumentBlob() method.
         return [];
     }
@@ -427,8 +429,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return [];
     }
 
-    public function addSignaturePositionsToDocumentPart(string $documentId, array $signaturePositions): CurlErrorInterface|bool
-    {
+    public function addSignaturePositionsToDocumentPart(
+        string $documentId,
+        array $signaturePositions
+    ): CurlErrorInterface|bool {
         // TODO: Implement addSignaturePositionsToDocumentPart() method.
         return true;
     }

@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Goodflag Goodflag Api Could Not Retrieve Current User Informations Problem class
+ * @brief Goodflag Api Could Not Retrieve Current User Information Problem class
  * @author dev@maarch.org
  */
 
@@ -21,12 +21,12 @@ class GoodflagApiCouldNotRetrieveCurrentUserInfosProblem extends Problem
     public function __construct(string $detail, int $status)
     {
         parent::__construct(
-            _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATIONS_ . " : $detail",
+            _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATION_ . " : $detail",
             $status,
             [
                 'error' => $detail
             ],
-            'goodflagApiCouldNotRetrieveCurrentUserInformations'
+            'goodflagApiCouldNotRetrieveCurrentUserInformation'
         );
     }
 }

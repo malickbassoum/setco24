@@ -418,7 +418,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         $curlResponse = CurlModel::exec([
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
                 "/blobs/parts?createDocuments=true&ignoreAttachments={$ignAttachments}&unzip=false&convertToPdf=false" .
-                "&signatureProfileId=$signatureProfileId" ,
+                "&signatureProfileId=$signatureProfileId",
             'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
             'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
@@ -454,11 +454,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             ];
 
             $curlResponse = CurlModel::exec([
-                'url' => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}",
+                'url'        => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}",
                 'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-                'headers' => ['Content-Type: application/json'],
-                'method' => 'PATCH',
-                'body' => json_encode($body)
+                'headers'    => ['Content-Type: application/json'],
+                'method'     => 'PATCH',
+                'body'       => json_encode($body)
             ]);
 
             if ($curlResponse['code'] != 200) {

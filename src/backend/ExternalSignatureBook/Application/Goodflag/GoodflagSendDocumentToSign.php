@@ -58,13 +58,13 @@ class GoodflagSendDocumentToSign
      * @throws GoodflagConfigNotFoundProblem
      * @throws GoodflagTemplateIdNotFound
      * @throws ParameterMustBeGreaterThanZeroException
-     * @throws RandomException
      * @throws ResourceDocserverDoesNotExistException
      * @throws ResourceDoesNotExistException
      * @throws ResourceFailedToGetDocumentFromDocserverException
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
+     * @throws RandomException
      */
     public function execute(
         int $resId,
@@ -117,8 +117,8 @@ class GoodflagSendDocumentToSign
 
         // 4.1 : Pour chaque document à signer, l'ajouter au circuit
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
-            $splittedKeyDoc = explode('_', $keyDoc);
-            if ($splittedKeyDoc[0] === 'mainDocument') {
+            $splitKeyDoc = explode('_', $keyDoc);
+            if ($splitKeyDoc[0] === 'mainDocument') {
                 $isMainResourceAttached = true;
                 $path = $document->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
                     $document->getPathInfo()['basename'];
@@ -139,10 +139,10 @@ class GoodflagSendDocumentToSign
 
             $this->goodflagApiService->addSignaturePositionsToDocumentPart($part['documents'][0]['id'], []);
 
-            if ($splittedKeyDoc[0] === 'mainDocument') {
+            if ($splitKeyDoc[0] === 'mainDocument') {
                 $sentResource['resource'] = $part['documents'][0]['id'];
             } else {
-                $sentResource['attachments'][$splittedKeyDoc[1]] = $part['documents'][0]['id'];
+                $sentResource['attachments'][$splitKeyDoc[1]] = $part['documents'][0]['id'];
             }
         }
 

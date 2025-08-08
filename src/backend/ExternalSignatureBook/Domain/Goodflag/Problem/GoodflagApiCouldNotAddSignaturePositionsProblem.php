@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Goodflag Goodflag Api Could Not Add Signature Positions Problem class
+ * @brief Goodflag Api Could Not Add Signature Positions Problem class
  * @author dev@maarch.org
  */
 

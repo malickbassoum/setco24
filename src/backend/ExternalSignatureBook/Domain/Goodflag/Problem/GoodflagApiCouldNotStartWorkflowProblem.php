@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Goodflag Goodflag Api Could Not Start Workflow Problem class
+ * @brief Goodflag Api Could Not Start Workflow Problem class
  * @author dev@maarch.org
  */
 

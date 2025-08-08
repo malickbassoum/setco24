@@ -8,7 +8,7 @@
  */
 
 /**
- * @brief Goodflag Goodflag Api Could Not Create Blob Problem class
+ * @brief Goodflag Api Could Not Create Blob Problem class
  * @author dev@maarch.org
  */
 
