@@ -169,6 +169,36 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $curlResponse['response']['items'];
     }
 
+
+    /**
+     * @param string $contactId
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveContactsProblem
+     * @throws Exception
+     */
+    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
+    {
+        $curlResponse = CurlModel::exec([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/contacts/" . $contactId,
+            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'headers'    => ['Content-Type: application/json'],
+            'method'     => 'GET'
+        ]);
+
+        if ($curlResponse['code'] != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve contacts failed',
+                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+            );
+            throw new GoodflagApiCouldNotRetrieveContactsProblem(
+                $curlResponse['errors'],
+                $curlResponse['code']
+            );
+        }
+
+        return $curlResponse['response'];
+    }
+
     /**
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception
@@ -210,14 +240,50 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $this->setCurrentUserInformations();
         }
 
-        $recipients = [];
+        $steps = [];
         foreach ($workflow->getSteps() as $step) {
-            $recipients[] = $step;
+            $currentStep = [
+                "stepType"           => "signature",
+                "recipients"         => [],
+                "validityPeriod"     => 8553600000,
+                "sendDownloadLink"   => true
+            ];
+            $isSignatureRequired = false;
+            foreach ($step as $workflowItem) {
+                $currentRecipient = [
+                    "consentPageId" => $workflowItem->getConsentPageId()
+                ];
+                if (!empty($workflowItem->getId())) {
+                    $currentRecipient['userId'] = $workflowItem->getId();
+                } else {
+                    $currentRecipient['firstName'] = $workflowItem->getFirstName();
+                    $currentRecipient['lastName'] = $workflowItem->getLastName();
+                    $currentRecipient['email'] = $workflowItem->getEmail();
+                    if (!empty($workflowItem->getPhone())) {
+                        $currentRecipient['phoneNumber'] = $workflowItem->getPhone();
+                    }
+                    if (!empty($workflowItem->getCountry())) {
+                        $currentRecipient['country'] = $workflowItem->getCountry();
+                    }
+                }
+
+                $currentStep['recipients'][] = $currentRecipient;
+
+                $isSignatureRequired = $workflowItem->isRequired();
+            }
+
+            if ($isSignatureRequired) {
+                $currentStep['requiredRecipients'] = count($currentStep['recipients']);
+            } else {
+                $currentStep['requiredRecipients'] = 1;
+            }
+
+            $steps[] = $currentStep;
         }
 
         $body = [
-            "name"       => $workflow->getName(),
-            "recipients" => $recipients,
+            "name"  => $workflow->getName(),
+            "steps" => $steps,
         ];
 
         $curlResponse = CurlModel::exec([

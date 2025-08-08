@@ -50,9 +50,12 @@ class GoodflagWorkflow implements GoodflagWorkflowInterface
         return $this->steps;
     }
 
-    public function addStep(GoodflagWorkflowItemInterface $step): self
+    public function addStep(GoodflagWorkflowItemInterface $step, int $numStep): self
     {
-        $this->steps[] = $step;
+        if (!array_key_exists($numStep, $this->steps)) {
+            $this->steps[$numStep] = [];
+        }
+        $this->steps[$numStep][] = $step;
         return $this;
     }
 }

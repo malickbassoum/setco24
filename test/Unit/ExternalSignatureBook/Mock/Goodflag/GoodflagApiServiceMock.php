@@ -427,4 +427,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         // TODO: Implement addSignaturePositionsToDocumentPart() method.
         return [];
     }
+
+    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveSpecificContact() method.
+        return [];
+    }
 }

@@ -16,9 +16,9 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 
 interface GoodflagWorkflowItemInterface
 {
-    public function getId(): string;
+    public function getId(): ?string;
 
-    public function setId(string $id): self;
+    public function setId(?string $id): self;
 
     public function getFirstname(): ?string;
 
@@ -43,4 +43,8 @@ interface GoodflagWorkflowItemInterface
     public function getConsentPageId(): ?string;
 
     public function setConsentPageId(?string $consentPageId): self;
+
+    public function isRequired(): bool;
+
+    public function setRequired(bool $isRequired): self;
 }

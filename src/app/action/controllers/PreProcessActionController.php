@@ -669,7 +669,9 @@ class PreProcessActionController
             }
 
             if (
-                in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
+                in_array($signatureBookEnabled, [
+                    'maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell', 'goodflag'
+                ])
             ) {
                 if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([

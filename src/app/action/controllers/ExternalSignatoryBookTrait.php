@@ -176,9 +176,8 @@ trait ExternalSignatoryBookTrait
                 $sendToGoodflag = GoodflagSendTocumentToSignFactory::create();
                 $sentInfo = $sendToGoodflag->execute(
                     $args['resId'],
-                    $args['templateId'],
-                    $args['steps'],
-                    $args['documentsToSign']
+                    $args['data']['templateId'],
+                    $args['data']['steps']
                 );
             }
             if (!empty($sentInfo['error'])) {

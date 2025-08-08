@@ -26,5 +26,5 @@ interface GoodflagWorkflowInterface
 
     public function getSteps(): array;
 
-    public function addStep(GoodflagWorkflowItemInterface $step): self;
+    public function addStep(GoodflagWorkflowItemInterface $step, int $numStep): self;
 }

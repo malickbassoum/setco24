@@ -18,20 +18,21 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowIt
 
 class GoodflagWorkflowItem implements GoodflagWorkflowItemInterface
 {
-    private string $id;
+    private ?string $id;
     private ?string $firstname;
     private ?string $lastname;
     private string $email;
     private ?string $phone;
     private ?string $country;
     private ?string $consentPageId;
+    private bool $isRequired = false;
 
-    public function getId(): string
+    public function getId(): ?string
     {
         return $this->id;
     }
 
-    public function setId(string $id): self
+    public function setId(?string $id): self
     {
         $this->id = $id;
         return $this;
@@ -100,6 +101,17 @@ class GoodflagWorkflowItem implements GoodflagWorkflowItemInterface
     public function setConsentPageId(?string $consentPageId): self
     {
         $this->consentPageId = $consentPageId;
+        return $this;
+    }
+
+    public function isRequired(): bool
+    {
+        return $this->isRequired;
+    }
+
+    public function setRequired(bool $isRequired): self
+    {
+        $this->isRequired = $isRequired;
         return $this;
     }
 }

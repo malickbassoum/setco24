@@ -14,22 +14,34 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
-use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
-use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflowItem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use Random\RandomException;
+use Resource\Domain\Exceptions\ConvertedResultException;
+use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
+use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
+use Resource\Domain\Exceptions\ResourceHasNoFileException;
+use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 
 class GoodflagSendDocumentToSign
 {
     public function __construct(
         private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
-        private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly AttachmentRepositoryInterface $attachmentRepository
+        public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
+        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory
     ) {
     }
 
@@ -37,42 +49,66 @@ class GoodflagSendDocumentToSign
      * @param int $resId
      * @param string $templateGoodflagId
      * @param array $steps
-     * @param array $documentsToSign
      * @return array
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
      * @throws GoodflagConfigNotFoundProblem
      * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
      * @throws RandomException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
      */
     public function execute(
         int $resId,
         string $templateGoodflagId,
-        array $steps,
-        array $documentsToSign
+        array $steps
     ): array {
         // Step 1 : Récupération de la configuration de Goodflag
         $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
         $this->goodflagApiService->setConfig($config);
         $templateGoodflag = $this->goodflagConfiguration->retrieveTemplateConfiguration($templateGoodflagId);
 
-        // Step 2 : Création du workflow
+        // Step 2 Extraire le workflow et les documents à signer depuis steps
+        $workflowAndDocsToSign = $this->prepareWorkflowAndDocsToSign($steps);
+
+        // Step 3 : Création du workflow
         $workflow = (new GoodflagWorkflow())
             ->setName($this->generateWorkflowName());
 
-        foreach ($steps as $step) {
-            $currentStep = (new GoodflagWorkflowItem())
-                ->setConsentPageId($templateGoodflag->getConsentPageId())
-                ->setEmail($step['email'])
-                ->setlastname($step['lastname'])
-                ->setfirstname($step['firstname']);
-            $workflow->addStep($currentStep);
+        foreach ($workflowAndDocsToSign['steps'] as $numStep => $step) {
+            foreach ($step as $itemStep) {
+                if (!empty($itemStep['userId'])) {
+                    $currentStep = (new GoodflagWorkflowItem())
+                        ->setId($itemStep['userId'])
+                        ->setRequired($itemStep['isSignatureRequired'] ?? false);
+                } else {
+                    $currentStep = (new GoodflagWorkflowItem())
+                        ->setId(null)
+                        ->setEmail($itemStep['email'])
+                        ->setPhone($itemStep['phoneNumber'] ?? null)
+                        ->setlastname($itemStep['lastname'])
+                        ->setfirstname($itemStep['firstname'])
+                        ->setCountry($itemStep['country'] ?? null)
+                        ->setRequired($itemStep['isSignatureRequired'] ?? false);
+                }
+                $currentStep->setConsentPageId($templateGoodflag->getConsentPageId());
+                $workflow->addStep($currentStep, $numStep);
+            }
         }
 
         $goodflagWorkflow = $this->goodflagApiService->createWorkflow($workflow);
         $workflow->setId($goodflagWorkflow['id']);
 
-        // Step 3 : Ajout du/des documents
-        // 3.1 : Récupération du document principal s'il n'est pas dans les pièces à signer
-        // et l'ajouter en tant qu'annexe au circuit
+        // Step 4 : Ajout du/des documents
+        $isMainResourceAttached = false;
 
         //requête 1 : /workflows/wfl_GVi7KGmJt2L5KoK2MGXAAgyH/blobs
         // Besoin du chemin du fichier seulement
@@ -83,13 +119,29 @@ class GoodflagSendDocumentToSign
         //requête 3 : /documents/doc_AiWCWkWtevdGzSNZN8bMNmB3
         // besoin des positions de signature
 
-        // 3.2 : Pour chaque document à signer, l'ajouter au circuit
+        // 4.1 : Pour chaque document à signer, l'ajouter au circuit
+        foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
+            if (str_starts_with($keyDoc, 'mainDocument_')) {
+                $isMainResourceAttached = true;
+            }
 
-        // Step 4 : Démarrer le workflow
+            $path = $document['path'];
+            $filename = $document['filename'];
+        }
+
+        // 4.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
+        // et l'ajouter en tant qu'annexe au circuit
+        if (!$isMainResourceAttached) {
+            $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
+            $path = $mainDocument['path'];
+            $filename = $mainDocument['filename'];
+        }
+
+        // Step 5 : Démarrer le workflow
         $this->goodflagApiService->startWorkflow($workflow);
 
         $sentResource = [
-            'resource' => null,
+            'resource'    => null,
             'attachments' => []
         ];
         return [
@@ -113,5 +165,82 @@ class GoodflagSendDocumentToSign
         $timestamp = time();
         $randomString = bin2hex(random_bytes(4));
         return "MaarchCourrier_{$timestamp}_{$randomString}";
+    }
+
+    /**
+     * @param array $bodySteps
+     * @return array|array[]
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ConvertedResultException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    private function prepareWorkflowAndDocsToSign(array $bodySteps): array
+    {
+        $result = [
+            'steps'           => [],
+            'resourcesToSign' => [],
+        ];
+
+        foreach ($bodySteps as $instanceStep) {
+            if (!array_key_exists($instanceStep['step'], $result['steps'])) {
+                $result['steps'][$instanceStep['step']] = [];
+            }
+
+            $keyDoc = ($instanceStep['mainDocument']) ? 'mainDocument_' : 'attachment_';
+            $keyDoc .= $instanceStep['resId'];
+
+            if (!array_key_exists($keyDoc, $result['resourcesToSign'])) {
+                if ($instanceStep['mainDocument']) {
+                    $document = $this->retrieveMainResourceFileFactory::create()->getResourceFile(
+                        $instanceStep['resId'],
+                        false
+                    );
+                } else {
+                    $document = $this->attachmentFileRetrieverFactory::create()->getById($instanceStep['resId'], false);
+                }
+                $result['resourcesToSign'][$keyDoc] = $document;
+            }
+
+            if (!empty($instanceStep['correspondentId'])) {
+                if (str_starts_with($instanceStep['correspondentId'], 'usr_')) {
+                    $result['steps'][$instanceStep['step']][] = [
+                        'userId'              => $instanceStep['correspondentId'],
+                        'isSignatureRequired' => $instanceStep['isSignatureRequired']
+                    ];
+                } else {
+                    $contactsInfos = $this->goodflagApiService->retrieveSpecificContact(
+                        $instanceStep['correspondentId']
+                    );
+
+                    $result['steps'][$instanceStep['step']][] = [
+                        'email'               => $contactsInfos['email'],
+                        'firstname'           => $contactsInfos['firstName'],
+                        'lastname'            => $contactsInfos['lastName'],
+                        'phoneNumber'         => $contactsInfos['phoneNumber'],
+                        'country'             => $contactsInfos['country'],
+                        'isSignatureRequired' => $instanceStep['isSignatureRequired']
+                    ];
+                }
+            } elseif (!empty($instanceStep['externalInformations'])) {
+                $result['steps'][$instanceStep['step']][] = [
+                    'email'               => $instanceStep['externalInformations']['email'],
+                    'firstname'           => $instanceStep['externalInformations']['firstname'],
+                    'lastname'            => $instanceStep['externalInformations']['lastname'],
+                    'phoneNumber'         => $instanceStep['externalInformations']['phone'],
+                    'isSignatureRequired' => $instanceStep['isSignatureRequired']
+                ];
+            }
+        }
+
+        return $result;
     }
 }
