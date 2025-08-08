@@ -3066,5 +3066,6 @@
   "step": "Etape",
   "signatoryRequired": "Signataire requis",
   "noSignatoryRequired": "Signataire non requis",
-  "reorganizeWorkflow": "Réorganiser le circuit"
+  "reorganizeWorkflow": "Réorganiser le circuit",
+  "goodflag": "Goodflag"
 }

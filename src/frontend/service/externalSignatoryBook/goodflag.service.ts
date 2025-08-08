@@ -22,6 +22,7 @@ export class GoodflagService {
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = false;
+    canAddSteps: boolean = true;
 
     userWorkflow = new UserWorkflow();
     signatureModes: string[] = ['sign'];

@@ -246,7 +246,7 @@ export class ExternalSignatoryBookManagerService {
         return this.componentStates.get(componentId) || null;
     }
 
-    clearComponentState(componentId: string): void {
-        this.componentStates.delete(componentId);
+    canAddSteps(): boolean {
+        return this.serviceInjected?.canAddSteps;
     }
 }

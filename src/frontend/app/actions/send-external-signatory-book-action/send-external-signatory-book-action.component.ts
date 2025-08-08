@@ -182,7 +182,6 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
-
                 this.notify.handleSoftErrors(err);
                 return of(false);
             })

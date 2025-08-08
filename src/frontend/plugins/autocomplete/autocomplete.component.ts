@@ -12,6 +12,9 @@ import {
     CreateExternalUserComponent
 } from '@appRoot/visa/externalVisaWorkflow/createExternalUser/create-external-user.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 
 @Component({
     selector: 'app-plugin-autocomplete',
@@ -126,10 +129,11 @@ export class PluginAutocompleteComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialog: MatDialog,
+        public actionService: ActionsService,
         private latinisePipe: LatinisePipe,
-        public actionService: ActionsService
+        private notify: NotificationService,
+        private externalSignatoryBookService: ExternalSignatoryBookManagerService
     ) {
     }
 
@@ -333,11 +337,11 @@ export class PluginAutocompleteComponent implements OnInit {
                         item_id: null,
                         item_type: 'userOtp',
                         labelToDisplay: `${data.otp.firstname} ${data.otp.lastname}`,
-                        picture: await this.actionService.getUserOtpIcon(data.otp.type),
+                        picture: await this.externalSignatoryBookService.getUserAvatar(data.otp.type),
                         hasPrivilege: true,
                         isValid: true,
                         externalId: {
-                            maarchParapheur: null
+                            [this.externalSignatoryBookService.signatoryBookEnabled]: null
                         },
                         externalInformations: data.otp,
                         role: data.otp.role,

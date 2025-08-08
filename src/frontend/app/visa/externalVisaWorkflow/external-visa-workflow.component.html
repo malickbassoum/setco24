@@ -84,7 +84,8 @@
                                           style="opacity:0.5;font-size: 125%;height: 15px;color: red;cursor: help;"></mat-icon>
                             </ng-container>
                         </div>
-                        <mat-form-field style="width: 140px !important;">
+                        <mat-form-field *ngIf="externalSignatoryBookManagerService.canAddSteps()"
+                                        style="width: 140px !important;">
                                 <mat-label>{{ 'lang.step' | translate }}</mat-label>
                                 <input matInput
                                        type="number"
@@ -123,8 +124,8 @@
                                 (click)="openCreateUserOtp(diffusion)" [title]="'lang.updateOtp' | translate">
                             <mat-icon class="fas fa-edit" color="primary"></mat-icon>
                         </button>
-                        <button mat-icon-button
-                                *ngIf="canManageUser()"
+                        <button *ngIf="externalSignatoryBookManagerService.canAddSteps() && canManageUser()"
+                                mat-icon-button
                                 name="isSignatureRequired"
                                 class="signature-requirement-btn"
                                 [title]="(diffusion.isSignatureRequired ? 'lang.signatoryRequired' : 'lang.noSignatoryRequired') | translate"
@@ -135,7 +136,6 @@
                             <mat-icon class="fas fa-pen-nib"
                                       style="color: #00000070"
                                       [class.signature-required]="diffusion.isSignatureRequired">
-
                             </mat-icon>
                         </button>
                         <button class="currentRoleButton" [class.readonly]="!adminMode"
