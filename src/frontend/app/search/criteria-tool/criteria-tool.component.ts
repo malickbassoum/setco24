@@ -109,7 +109,8 @@ export class CriteriaToolComponent implements OnInit {
         private dialog: MatDialog,
         private notify: NotificationService,
         private datePipe: DatePipe,
-        private latinisePipe: LatinisePipe
+        private latinisePipe: LatinisePipe,
+        private sortPipe: SortPipe
     ) {
         _activatedRoute.queryParams.subscribe(
             params => {
@@ -413,11 +414,253 @@ export class CriteriaToolComponent implements OnInit {
         return badges;
     }
 
+    set_meta_field(value: any): void {
+        this.searchTermControl.setValue(value);
+    }
+
+    set_doctype_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/doctypes').pipe(
+                tap((data: any) => {
+                    let arrValues: any[] = [];
+                    data.structure.forEach((doctype: any) => {
+                        if (doctype['doctypes_second_level_id'] === undefined) {
+                            arrValues.push({
+                                id: doctype.doctypes_first_level_id,
+                                label: doctype.doctypes_first_level_label,
+                                title: doctype.doctypes_first_level_label,
+                                disabled: true,
+                                isTitle: true,
+                                color: doctype.css_style
+                            });
+                            data.structure.filter((info: any) => info.doctypes_first_level_id === doctype.doctypes_first_level_id && info.doctypes_second_level_id !== undefined && info.description === undefined).forEach((secondDoctype: any) => {
+                                arrValues.push({
+                                    id: secondDoctype.doctypes_second_level_id,
+                                    label: '&nbsp;&nbsp;&nbsp;&nbsp;' + secondDoctype.doctypes_second_level_label,
+                                    title: secondDoctype.doctypes_second_level_label,
+                                    disabled: true,
+                                    isTitle: true,
+                                    color: secondDoctype.css_style
+                                });
+                                arrValues = arrValues.concat(data.structure.filter((infoDoctype: any) => infoDoctype.doctypes_second_level_id === secondDoctype.doctypes_second_level_id && infoDoctype.description !== undefined).map((infoType: any) => ({
+                                    id: infoType.type_id,
+                                    label: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + infoType.description,
+                                    title: infoType.description,
+                                    disabled: false,
+                                    isTitle: false,
+                                })));
+                            });
+                        }
+                    });
+                    elem.values = arrValues;
+                    elem.event = 'calcLimitDate';
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_priority_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/priorities').pipe(
+                tap((data: any) => {
+                    elem.values = data.priorities;
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_status_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/statuses').pipe(
+                tap((data: any) => {
+                    elem.values = data.statuses
+                        .filter((val: any) => val.can_be_searched === "Y")
+                        .map((val: any) => ({
+                            id: val.identifier,
+                            label: val.label_status
+                        }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_category_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/categories').pipe(
+                tap((data: any) => {
+                    elem.values = data.categories.map((val: any) => ({
+                        id: val.id,
+                        label: val.label
+                    }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_attachment_type_field(elem: any): Promise<boolean> {
+        elem.values = [];
+        return new Promise((resolve) => {
+            this.http.get('../rest/attachmentsTypes').pipe(
+                tap((data: any) => {
+                    Object.keys(data.attachmentsTypes).forEach(templateType => {
+                        elem.values.push({
+                            id: templateType,
+                            label: data.attachmentsTypes[templateType].label
+                        });
+                    });
+                    elem.values = this.sortPipe.transform(elem.values, 'label');
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_groupSign_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/groups').pipe(
+                tap((data: any) => {
+                    elem.values = data.groups.map((group: any) => ({
+                        id: group.id,
+                        label: group.group_desc
+                    }));
+                    elem.values = this.sortPipe.transform(elem.values, 'label');
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_destination_field(elem: any): Promise<boolean> {
+        elem.values = [];
+        return new Promise((resolve) => {
+            this.http.get('../rest/indexingModels/entities').pipe(
+                tap((data: any) => {
+                    let title = '';
+                    elem.values = elem.values.concat(data.entities.map((entity: any) => {
+                        title = entity.entity_label;
+
+                        for (let index = 0; index < entity.level; index++) {
+                            entity.entity_label = '&nbsp;&nbsp;&nbsp;&nbsp;' + entity.entity_label;
+                        }
+                        return {
+                            id: entity.id,
+                            title: title,
+                            label: entity.entity_label,
+                            disabled: false
+                        };
+                    }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_initiator_field(elem: any): Promise<boolean> {
+        elem.values = [];
+        return new Promise((resolve) => {
+            this.http.get('../rest/indexingModels/entities').pipe(
+                tap((data: any) => {
+                    let title = '';
+                    elem.values = elem.values.concat(data.entities.map((entity: any) => {
+                        title = entity.entity_label;
+
+                        for (let index = 0; index < entity.level; index++) {
+                            entity.entity_label = '&nbsp;&nbsp;&nbsp;&nbsp;' + entity.entity_label;
+                        }
+                        return {
+                            id: entity.id,
+                            title: title,
+                            label: entity.entity_label,
+                            disabled: false
+                        };
+                    }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    set_registeredMail_issuingSite_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/registeredMail/sites').pipe(
+                tap((data: any) => {
+                    elem.values = data['sites'].map((item: any) => ({
+                        id: item.id,
+                        label: `${item.label} (${item.accountNumber})`
+                    }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
     set_role_field(elem: any): void {
         elem.type = 'selectAutocomplete';
         elem.routeDatas = ['role_dest', 'role_visa', 'role_sign', 'role_visaInProgress'].indexOf(elem.identifier) > -1 ? ['/rest/autocomplete/users?serial=serialId'] : ['/rest/autocomplete/users?serial=serialId', '/rest/autocomplete/entities?serial=serialId'];
         elem.extraModel = ['type'];
         elem.returnValue = 'object';
+    }
+
+    set_senderDepartment_field(elem: any): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/departments').pipe(
+                tap((data: any) => {
+                    elem.values = [];
+                    Object.keys(data.departments).forEach(key => {
+                        elem.values.push({
+                            id: key,
+                            label: `${key} - ${data.departments[key]}`
+                        });
+                    });
+                    elem.values = this.sortPipe.transform(elem.values, 'label');
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 
     getSearchTemplates(): void {
