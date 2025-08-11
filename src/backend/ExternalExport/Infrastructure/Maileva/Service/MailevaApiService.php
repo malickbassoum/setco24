@@ -18,6 +18,8 @@ use Exception;
 use MaarchCourrier\Core\Domain\Contact\Port\ContactInterface;
 use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsInvalidProblem;
 use MaarchCourrier\Core\Domain\Contact\Problem\ContactEmailAddressIsRequiredProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactPostalAddressIsNotCompleteEnoughProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\ContactPostalAddressIsNotInFranceProblem;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Port\MailevaApiServiceInterface;
@@ -187,6 +189,8 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @return array
      * @throws ContactEmailAddressIsInvalidProblem
      * @throws ContactEmailAddressIsRequiredProblem
+     * @throws ContactPostalAddressIsNotCompleteEnoughProblem
+     * @throws ContactPostalAddressIsNotInFranceProblem
      */
     private function prepareRecipientForSendingBody(ContactInterface $recipient): array
     {
@@ -205,11 +209,11 @@ class MailevaApiService implements MailevaApiServiceInterface
         } else {
             $recipientEmail = $this->mailevaContactExporter->getEmailAddress($recipient);
             return [
-                "legal_status"  => 'INDIVIDUAL',
-                "first_name"    => $recipient->getFirstName(),
-                "last_name"     => $recipient->getLastName(),
-                "email"         => $recipientEmail,
-                "company"       => $recipient->getCompany() ?? ''
+                "legal_status" => 'INDIVIDUAL',
+                "first_name"   => $recipient->getFirstName(),
+                "last_name"    => $recipient->getLastName(),
+                "email"        => $recipientEmail,
+                "company"      => $recipient->getCompany() ?? ''
             ];
         }
     }
@@ -347,7 +351,9 @@ class MailevaApiService implements MailevaApiServiceInterface
     }
 
     /**
+     * @param string $id
      * @return array
+     * @throws MailevaApiCouldNotRetrieveSendersProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
      * @throws Exception
      */
@@ -430,6 +436,7 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @return string[]
      * @throws MailevaApiCouldNotDownloadDepositProofProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
      */
     public function downloadDepositProof(string $sendingId, string $recipientId): array
     {
@@ -463,6 +470,7 @@ class MailevaApiService implements MailevaApiServiceInterface
      * @return array
      * @throws MailevaApiCouldNotDownloadProofOfReceiptProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
      */
     public function downloadProofOfReceipt(string $sendingId, string $recipientId): array
     {
