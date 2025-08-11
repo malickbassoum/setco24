@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory;
 
+use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
@@ -25,6 +26,9 @@ use SrcCore\models\CoreConfigModel;
 
 class GoodflagSendDocumentToSignFactory
 {
+    /**
+     * @throws Exception
+     */
     public static function create(): GoodflagSendDocumentToSign
     {
         $configurationRepository = new ConfigurationRepository();
