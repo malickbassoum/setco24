@@ -23,6 +23,7 @@ class CurlRequest implements JsonSerializable
     private array $headers = [];
     private array $basicAuth = [];
     private ?string $authBearer = null;
+    private array $options = [];
     private array $body = [];
     private ?CurlResponse $curlResponse;
 
@@ -35,6 +36,7 @@ class CurlRequest implements JsonSerializable
         $request->setHeaders($array['headers'] ?? []);
         $request->setBasicAuth($array['basicAuth'] ?? []);
         (!empty($array['authBearer'])) ? $request->setAuthBearer($array['authBearer']) : $request->setAuthBearer(null);
+        $request->setOptions($array['options'] ?? []);
         (!empty($array['body'])) ? $request->setBody($array['body']) : $request->setBody([]);
 
         return $request;
@@ -93,6 +95,16 @@ class CurlRequest implements JsonSerializable
         }
     }
 
+    public function getOptions(): array
+    {
+        return $this->options;
+    }
+
+    public function setOptions(array $options): void
+    {
+        $this->options = $options;
+    }
+
     public function getBody(): array
     {
         return $this->body;
@@ -128,6 +140,7 @@ class CurlRequest implements JsonSerializable
         return [
             'url'      => $this->getUrl(),
             'method'   => $this->getMethod(),
+            'options'  => $this->getOptions(),
             'body'     => $this->getBody(),
             'response' => $this->getCurlResponse()
         ];

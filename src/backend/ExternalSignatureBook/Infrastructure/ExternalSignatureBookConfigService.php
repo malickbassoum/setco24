@@ -23,6 +23,10 @@ use SrcCore\models\CoreConfigModel;
 
 class ExternalSignatureBookConfigService implements ExternalSignatureBookConfigServiceInterface
 {
+    /**
+     * @return string
+     * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
+     */
     public function getEnable(): string
     {
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);

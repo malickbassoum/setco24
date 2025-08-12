@@ -140,12 +140,13 @@ trait ExternalSignatoryBookTrait
             $sentInfo = null;
             if ($config['id'] == 'maarchParapheur') {
                 $sentInfo = MaarchParapheurController::sendDatas([
-                    'config'      => $config,
-                    'resIdMaster' => $args['resId'],
-                    'objectSent'  => 'attachment',
-                    'userId'      => $GLOBALS['login'],
-                    'steps'       => $args['data']['steps'],
-                    'note'        => $args['note']['content'] ?? null
+                    'config'         => $config,
+                    'resIdMaster'    => $args['resId'],
+                    'processingUser' => $args['data']['processingUser'],
+                    'objectSent'     => 'attachment',
+                    'userId'         => $GLOBALS['login'],
+                    'steps'          => $args['data']['steps'],
+                    'note'           => $args['note']['content'] ?? null
                 ]);
             } elseif ($config['id'] == 'fastParapheur') {
                 $sentInfo = FastParapheurController::sendDatas([
