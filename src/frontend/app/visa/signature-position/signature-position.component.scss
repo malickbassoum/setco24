@@ -14,8 +14,8 @@
     position: absolute;
     width: 100%;
     z-index: 999;
-    top: 0px;
-    left: 0px;
+    top: 0;
+    left: 0;
     background: #ffffffd1;
 }
 
@@ -54,7 +54,7 @@
 
 .posSignButton {
     position: sticky;
-    top: 0px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
 }
@@ -209,4 +209,24 @@
     margin-right: -23px;
     font-size: 16px;
     margin-left: 9px;
+}
+
+button[disabled] {
+  cursor: not-allowed;
+}
+
+.signature-page {
+  font-size: 10px;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 20px;
+  cursor: pointer;
+}
+
+.date-page {
+  font-size: 10px;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 20px;
+  cursor: pointer;
 }

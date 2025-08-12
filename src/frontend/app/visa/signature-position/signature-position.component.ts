@@ -24,6 +24,7 @@ export class SignaturePositionComponent implements OnInit {
 
     currentUser: number = 0;
     currentPage: number = null;
+
     currentSignature: { positionX: number, positionY: number } = {
         positionX: 0,
         positionY: 0
@@ -31,6 +32,7 @@ export class SignaturePositionComponent implements OnInit {
 
     workingAreaWidth: number = 0;
     workingAreaHeight: number = 0;
+
     formatList: string[] = [
         'dd/MM/y',
         'dd-MM-y',
@@ -38,6 +40,7 @@ export class SignaturePositionComponent implements OnInit {
         'd MMM y',
         'd MMMM y',
     ];
+
     datefonts: string[] = [
         'Arial',
         'Verdana',
@@ -55,6 +58,7 @@ export class SignaturePositionComponent implements OnInit {
         'Times New Roman': 15,
         'Courier New': 13
     };
+
     signList: SignaturePositionInterface[] = [];
     dateList: DatePositionInterface[] = [];
 
@@ -130,13 +134,8 @@ export class SignaturePositionComponent implements OnInit {
             const body: { base64FileContent: string } = { base64FileContent: base64String };
 
             await this.handleApiRequest('POST', url, body);
-        } else if (this.data.resource.mainDocument) {
-            // GET request for main document
-            const url = `../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
-            await this.handleApiRequest('GET', url);
         } else {
-            // GET request for other attachments
-            const url = `../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
+            const url: string = this.data.resource.mainDocument ? `../rest/resources/${this.data.resource.resId}/thumbnail/${this.currentPage}` : `../rest/attachments/${this.data.resource.resId}/thumbnail/${this.currentPage}`;
             await this.handleApiRequest('GET', url);
         }
     }
@@ -186,15 +185,15 @@ export class SignaturePositionComponent implements OnInit {
     }
 
     moveSign(event: any): void {
-        const percentx = (event.x * 100) / this.workingAreaWidth;
-        const percenty = (event.y * 100) / this.workingAreaHeight;
+        const percentx: number = (event.x * 100) / this.workingAreaWidth;
+        const percenty: number = (event.y * 100) / this.workingAreaHeight;
         this.signList.filter((item: SignaturePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionX = percentx;
         this.signList.filter((item: SignaturePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionY = percenty;
     }
 
     moveDate(event: any): void {
-        const percentx = (event.x * 100) / this.workingAreaWidth;
-        const percenty = (event.y * 100) / this.workingAreaHeight;
+        const percentx: number = (event.x * 100) / this.workingAreaWidth;
+        const percenty: number = (event.y * 100) / this.workingAreaHeight;
         this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionX = percentx;
         this.dateList.filter((item: DatePositionInterface) => item.sequence === this.data.workflow[this.currentUser].sequence && item.page === this.currentPage)[0].positionY = percenty;
     }
@@ -298,10 +297,8 @@ export class SignaturePositionComponent implements OnInit {
         return objToSend;
     }
 
-    getUserPages() {
-        const allList = this.signList.concat(this.dateList);
-
-        return allList;
+    getUserPages(): (DatePositionInterface | SignaturePositionInterface)[] {
+        return this.signList.concat(this.dateList);
     }
 
     hasSign(userSequence: number, page: number): boolean {
@@ -377,7 +374,6 @@ export class SignaturePositionComponent implements OnInit {
     }
 
     getTitle(): string {
-        const title : string = this.data?.template ? this.data.template.title : this.data.resource.title;
-        return title;
+        return this.data?.template ? this.data.template.title : this.data.resource.title;
     }
 }
