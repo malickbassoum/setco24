@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagWorkflowDatabaseService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
@@ -49,7 +50,8 @@ class GoodflagSendDocumentToSignFactory
             $goodflagRetrieveConfiguration,
             $goodflagApiService,
             new RetrieveMainResourceFileFactory(),
-            new AttachmentFileRetrieverFactory()
+            new AttachmentFileRetrieverFactory(),
+            new GoodflagWorkflowDatabaseService($logger)
         );
     }
 }

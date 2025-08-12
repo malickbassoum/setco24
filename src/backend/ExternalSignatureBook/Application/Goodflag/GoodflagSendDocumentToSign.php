@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
@@ -24,6 +25,7 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflowItem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use Random\RandomException;
@@ -41,7 +43,8 @@ class GoodflagSendDocumentToSign
         private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
         public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
-        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory
+        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
+        public readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService
     ) {
     }
 
@@ -167,8 +170,11 @@ class GoodflagSendDocumentToSign
             );
         }
 
-        // Step 5 : Démarrer le workflow
+        // Step 5: Démarrer le workflow
         $this->goodflagApiService->startWorkflow($workflow);
+
+        // Step 6: Enregistrer les informations du workflow en BDD
+        $this->saveWorkflowToDatabase($resId, $workflow, $workflowAndDocsToSign['steps'], $sentResource);
 
         return [
             'sended' => [
@@ -280,5 +286,65 @@ class GoodflagSendDocumentToSign
         }
 
         return $result;
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function saveWorkflowToDatabase(
+        int $resId,
+        GoodflagWorkflow $workflow,
+        array $steps,
+        array $sentResource
+    ): void {
+        $workflowData = [];
+
+        foreach ($steps as $numStep => $step) {
+            foreach ($step as $itemStep) {
+                $workflowItem = [
+                    'step' => $numStep,
+                ];
+
+                if (!empty($itemStep['userId'])) {
+                    $workflowItem['id'] = $itemStep['userId'];
+                    $workflowItem['mode'] = 'sign';
+                    $workflowItem['type'] = 'goodflagUser';
+                } else {
+                    $workflowItem['mode'] = 'sign';
+                    $workflowItem['type'] = 'externalSignatory';
+                    $workflowItem['email'] = $itemStep['email'];
+                    if (!empty($itemStep['phoneNumber'])) {
+                        $workflowItem['phone'] = $itemStep['phoneNumber'];
+                    }
+                    $workflowItem['lastname'] = $itemStep['lastname'];
+                    $workflowItem['firstname'] = $itemStep['firstname'];
+                    if (!empty($itemStep['country'])) {
+                        $workflowItem['country'] = $itemStep['country'];
+                    }
+                }
+                $workflowItem['required'] = $itemStep['isSignatureRequired'] ?? false;
+                $workflowData[] = $workflowItem;
+            }
+        }
+
+        // Enregistrer pour le document principal s'il a été envoyé
+        if (!empty($sentResource['resource'])) {
+            $this->workflowDatabaseService->saveWorkflowInfosToDatabase(
+                $resId,
+                'letterbox_coll',
+                $workflow->getId(),
+                $workflowData
+            );
+        }
+
+        // Enregistrer pour les pièces jointes
+        foreach ($sentResource['attachments'] as $attachmentId => $goodflagDocumentId) {
+            $this->workflowDatabaseService->saveWorkflowInfosToDatabase(
+                (int)$attachmentId,
+                'attachments_coll',
+                $workflow->getId(),
+                $workflowData
+            );
+        }
     }
 }
