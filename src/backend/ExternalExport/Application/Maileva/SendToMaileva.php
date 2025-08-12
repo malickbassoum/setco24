@@ -315,7 +315,7 @@ class SendToMaileva
                     ($template->getOptions()['sendMode'] ?? '') === 'digital_registered_mail_with_AR';
             } elseif ($isEre) {
                 $body = array_merge($body, [
-                    'sender_id' => $template->getOptions()['senderId'],
+                    'sender_id'             => $template->getOptions()['senderId'],
                     'notification_language' => strtoupper($this->environment->getLanguageType()),
                 ]);
             }

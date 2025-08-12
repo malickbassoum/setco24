@@ -97,7 +97,7 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
 
     /**
      * @param string $sendingId
-     * @param array $recipient
+     * @param ContactInterface $recipient
      *
      * @return string[]
      * @throws MailevaApiCouldNotAddRecipientProblem
@@ -162,23 +162,23 @@ class MailevaApiServiceFake implements MailevaApiServiceInterface
 
         return [
             [
-                'id' => '1234-azerty',
-                'last_name' => 'DUPONT',
-                'first_name' => 'Jessica',
+                'id'           => '1234-azerty',
+                'last_name'    => 'DUPONT',
+                'first_name'   => 'Jessica',
                 'legal_status' => 'PROFESSIONAL',
-                'email' => 'test1@azerty.com',
+                'email'        => 'test1@azerty.com',
                 'company_name' => 'MAARCH',
-                'country' => 'FR'
+                'country'      => 'FR'
 
             ],
             [
-                'id' => '5678-qwerty',
-                'last_name' => 'MARTIN',
-                'first_name' => 'Jacques',
+                'id'           => '5678-qwerty',
+                'last_name'    => 'MARTIN',
+                'first_name'   => 'Jacques',
                 'legal_status' => 'INDIVIDUAL',
-                'email' => 'test2@qwerty.com',
+                'email'        => 'test2@qwerty.com',
                 'company_name' => '',
-                'country' => 'DE'
+                'country'      => 'DE'
             ]
         ];
     }
