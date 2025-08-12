@@ -3004,7 +3004,7 @@
   "invalidRgbColorArray": "Tableau de couleur RGB invalide",
   "invalidHexColorString": "Chaîne de couleur HEX non valide",
   "inconsistentPluginMsg": "Nous avons détecté que certains plugins installés sont incompatibles avec Maarch Courrier",
-  "inconsistentPluginsWarning": "Cela peut affecter le bon fonctionnement des applications. <br><br><i>Veuillez contacter votre administrateur technique afin de mettre à jour votre application.</i>",
+  "inconsistentPluginsWarning": "Cela peut affecter le bon fonctionnement de l'application. <br><br><i><b>Veuillez contacter votre administrateur technique afin de mettre à jour votre application.</b></i>",
   "ignoreWarning": "Ne plus afficher ce message",
   "senderRequired": "Le compte Maileva doit disposer d’un expéditeur enregistré.",
   "mailevaEreSenderNotFoundInTemplate": "L'expéditeur ERE de Maileva est introuvable dans le modèle",
