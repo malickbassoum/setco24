@@ -108,7 +108,7 @@ class WorkflowItem implements JsonSerializable
             'mode'        => $this->getMode(),
             'status'      => $this->getStatus(),
             'order'       => $this->getOrder(),
-            'processDate' => $this->getProcessDate()->format('Y-m-d H:i:s'),
+            'processDate' => $this->getProcessDate()?->format('Y-m-d H:i:s'),
             'isSystem'    => $this->isSystem()
         ];
     }

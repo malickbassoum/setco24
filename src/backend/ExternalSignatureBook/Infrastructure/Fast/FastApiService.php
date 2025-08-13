@@ -207,16 +207,19 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                             $fastParapheurUsers,
                             fn($v) => $v['email'] == $user['fastParapheurEmail']
                         );
+                        $fastUser = array_values($fastUser);
                         $userDisplay = "{$fastUser[0]['idToDisplay']} ({$user['name']})";
                     }
 
                     $workflowItem->setUserDisplay($userDisplay);
                 } elseif ($step['type'] == 'fastParapheurUserEmail') {
                     $fastUser = array_filter($fastParapheurUsers, fn($v) => $v['email'] == $step['id']);
+                    $fastUser = array_values($fastUser);
                     $workflowItem->setUserDisplay("Utilisateur Fast Parapheur ({$fastUser[0]['idToDisplay']})");
                 } elseif ($step['type'] == 'externalOTP') {
                     $workflowItem->setUserDisplay(_EXTERNAL_USER . " ({$step['firstname']} {$step['lastname']})");
                 }
+                $externalWorkflow[] = $workflowItem;
                 $workflowOrder++;
             }
         }
