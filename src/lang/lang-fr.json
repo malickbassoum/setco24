@@ -3027,5 +3027,6 @@
   "notificationNotFound": "Notification introuvable",
   "notificationIsDisabled": "Notification désactivée",
   "cannotLinkAnOtherUserMobileInformation": "Impossible de lier les informations mobiles d'un autre utilisateur",
-  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur"
+  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur",
+  "init": "Initiateur"
 }

@@ -59,7 +59,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<any> {
-        await this.workflowDetails();
+        if (this.adminMode) {
+            await this.workflowDetails();
+        }
 
         if (this.externalSignatoryBookManagerService.canAddExternalUser()) {
             const data: any = await this.externalSignatoryBookManagerService?.getOtpConfig();
@@ -164,8 +166,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                     hasPrivilege: true,
                     isValid: true,
                     delegatedBy: null,
-                    role: element.mode !== 'visa' ? element.signatureMode : 'visa',
-                    status: element.status
+                    role: !this.functions.empty(element.mode) ? (element.mode !== 'visa' ? (element.signatureMode ?? element.mode) : 'visa') : 'undefined',
+                    status: this.getStatus(element),
+                    isSystem: element.isSystem ?? false,
                 };
                 let externalId: string | number = element.userId;
                 if (this.functions.empty(element.userId) && !this.functions.empty(element.externalInformations)) {
@@ -458,6 +461,17 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                 });
             }
         }
+    }
+
+    getStatus(user: UserWorkflowInterface): string {
+        const signed: string = this.translate.instant('lang.signed').toLowerCase();
+        const refused: string = this.translate.instant('lang.refused').toLowerCase();
+        const status: string = user.status.toLowerCase();
+        if (status.includes(signed) || status.includes(refused)) {
+            return user.status.toLowerCase().includes(signed) ? 'VAL' : 'REF';
+        }
+
+        return user.status;
     }
 }
 

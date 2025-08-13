@@ -21,6 +21,7 @@ export class MaarchParapheurService {
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = true;
+    isMappingWithTechnicalStatus: boolean = true;
 
     otpConnectors: any [] = [];
 
@@ -29,7 +30,8 @@ export class MaarchParapheurService {
         public translate: TranslateService,
         private http: HttpClient,
         private notify: NotificationService
-    ) { }
+    ) {
+    }
 
     getWorkflowDetails(): Promise<any> {
         return new Promise((resolve) => {
@@ -118,7 +120,12 @@ export class MaarchParapheurService {
 
     getAutocompleteDatas(data: any): Promise<any> {
         return new Promise((resolve) => {
-            this.http.get(`..${this.autocompleteUsersRoute}`, { params: { 'search': data.user.mail, 'excludeAlreadyConnected': 'true' } })
+            this.http.get(`..${this.autocompleteUsersRoute}`, {
+                params: {
+                    'search': data.user.mail,
+                    'excludeAlreadyConnected': 'true'
+                }
+            })
                 .pipe(
                     tap((result: any) => {
                         resolve(result);

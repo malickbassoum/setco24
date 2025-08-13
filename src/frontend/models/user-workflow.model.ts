@@ -125,6 +125,8 @@ export interface UserWorkflowInterface {
      * current role
      */
     currentRole?: string;
+
+    isSystem?: boolean
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -152,6 +154,7 @@ export class UserWorkflow implements UserWorkflowInterface {
     signatureModes = ['visa', 'sign'];
     sequence?: number = null;
     currentRole?: string = '';
+    isSystem: boolean = false;
 
     constructor(json: any = null) {
         if (json) {

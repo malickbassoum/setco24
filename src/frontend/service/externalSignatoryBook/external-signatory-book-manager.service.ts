@@ -8,6 +8,7 @@ import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
 import { UserWorkflow } from '@models/user-workflow.model';
+
 @Injectable()
 
 export class ExternalSignatoryBookManagerService {
@@ -229,7 +230,7 @@ export class ExternalSignatoryBookManagerService {
         return this.componentStates.get(componentId) || null;
     }
 
-    clearComponentState(componentId: string): void {
-        this.componentStates.delete(componentId);
+    isMappingWithTechnicalStatus(): boolean {
+        return this.serviceInjected?.isMappingWithTechnicalStatus;
     }
 }
