@@ -95,7 +95,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
         }
         $linkedUsers = $assoc;
 
-        //$fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
+        $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
 
         $externalWorkflow = [];
         $mode = null;
@@ -106,7 +106,9 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 in_array($step['stateName'],
                     [
                         $this->config->getValidatedState(),
-                        $this->config->getValidatedVisaState()
+                        $this->config->getRefusedState(),
+                        $this->config->getValidatedVisaState(),
+                        $this->config->getRefusedVisaState()
                     ],
                     true
                 )
