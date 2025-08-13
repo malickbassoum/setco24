@@ -690,4 +690,4 @@ const _NOTIFICATION_NOT_FOUND = "Notification introuvable";
 const _NOTIFICATION_IS_DISABLED = "Notification désactivée";
 const _THE_STRING_TYPE_PARAMETER = "Le paramètre du type chaîne";
 const _MUST_HAVE_ONE_OF_THESE_VALUES = "doit avoir l'une de ces valeurs";
-const _SYSTEM = "Système";
+const _SYSTEM_ACTION = "Action Système";

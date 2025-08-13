@@ -25,7 +25,9 @@ use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
+use SrcCore\models\CoreConfigModel;
 
 class FastParapheurController
 {
@@ -40,6 +42,15 @@ class FastParapheurController
     {
         $queryParams = $request->getQueryParams();
 
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
         $entityRepository = new EntityRepository();
@@ -53,7 +64,7 @@ class FastParapheurController
             $mainRepository,
             new MainResourcePerimeterCheckerService(),
             new AttachmentRepository($userRepository, $mainRepository, $templateRepository, $contactRepository),
-            new FastApiService($retrieveConfig, new CurlService())
+            new FastApiService($logger, $retrieveConfig, new CurlService())
         ))->getByTypeAndId($queryParams['type'] ?? '', $args['id']);
 
         return $response->withJson($result);

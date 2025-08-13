@@ -24,12 +24,15 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurApiServic
 use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\WorkflowItem;
+use Psr\Log\LoggerInterface;
 use Resource\models\ResModel;
 use SrcCore\models\DatabaseModel;
+use User\models\UserModel;
 
 class FastApiService implements CommonExternalSignatureBookApiServiceInterface, FastParapheurApiServiceInterface
 {
     public function __construct(
+        private readonly LoggerInterface $logger,
         private readonly RetrieveConfig $retrieveFastConfig,
         private readonly CurlServiceInterface $curlService
     ) {
@@ -65,12 +68,13 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             !empty($externalState['signatureBookWorkflow']['fetchDate']) &&
             $fetchDate->getTimestamp() >= $timeAgo->getTimestamp()
         ) {
+            $newDate = $fetchDate->modify('+30 minutes');
+            $this->logger->warning("Time limit reached! Next retrieve time : {$newDate->format('d-m-Y H:i')}");
             return $resource->getExternalState()['signatureBookWorkflow']['data'];
         }
 
         $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
         $docHistory = $this->getHistory($resource->getExternalId()['signatureBookId']);
-
         $fastParapheurUsers = $this->getUsers();
 
         $linkedUsers = DatabaseModel::select([
@@ -95,12 +99,12 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
         }
         $linkedUsers = $assoc;
 
-        $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
+        $fastUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
 
         $externalWorkflow = [];
-        $mode = null;
-        for ($i = 0; $i < count($docHistory); $i++) {
-            $step = $docHistory[$i];
+        $workflowOrder = 1;
+        foreach ($docHistory as $step) {
+            $mode = $workflowOrder == 1 ? 'init' : null;
 
             if (
                 in_array($step['stateName'],
@@ -120,16 +124,17 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             $isSystemAction = false;
 
             if (
-                $fastUserFullName === '' ||
-                (!isset($linkedUsers[$fastUserFullName]) && !isset($fastParapheurUsers[$fastUserFullName]))
+                $fastUserFullName === '' &&
+                !isset($linkedUsers[$fastUserFullName]) && !isset($fastUsers[$fastUserFullName])
             ) {
                 // System action
                 $isSystemAction = true;
-                $fastUserFullName = _SYSTEM;
+                $fastUserFullName = _SYSTEM_ACTION;
                 $mcUser = ['id' => null, 'name' => ''];
             } else {
+
                 $lastKnowWorkflowStep = (count($externalWorkflow) - 1) >= 0 ?
-                    $externalWorkflow[count($externalWorkflow) - 1] : [];
+                    $externalWorkflow[count($externalWorkflow) - 1] : null;
 
                 if (
                     isset($linkedUsers[$fastUserFullName]) &&
@@ -140,12 +145,13 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                         'id'   => $linkedUsers[$fastUserFullName]['id'],
                         'name' => "({$linkedUsers[$fastUserFullName]['name']})"
                     ];
-                    unset($knowWorkflow[0]);
+                    array_shift($knowWorkflow);
                 } elseif (
-                    $lastKnowWorkflowStep instanceof WorkflowItem &&
-                    $lastKnowWorkflowStep->getUserDisplay() == _SYSTEM . " (-)" &&
+                    $lastKnowWorkflowStep !== null &&
+                    $lastKnowWorkflowStep->isSystem() &&
                     in_array($lastKnowWorkflowStep->getStatus(), ["OTP validé", "OTP signé"]) &&
-                    $knowWorkflow[0]['firstname'] . ' ' . $knowWorkflow[0]['lastname'] == $fastUserFullName
+                    ($knowWorkflow[0]['type'] ?? '') == 'externalOTP' &&
+                    "{$knowWorkflow[0]['firstname']} {$knowWorkflow[0]['lastname']}" == $fastUserFullName
                 ) {
                     // OTP
                     $fastUserFullName = _EXTERNAL_USER;
@@ -153,14 +159,14 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                         'id'   => null,
                         'name' => '(' . $knowWorkflow[0]['firstname'] . ' ' . $knowWorkflow[0]['lastname'] . ')'
                     ];
-                    unset($knowWorkflow[0]);
-                } elseif (isset($fastParapheurUsers[$fastUserFullName])) {
+                    array_shift($knowWorkflow);
+                } elseif (isset($fastUsers[$fastUserFullName])) {
                     // A known fast user (not linked)
                     $mcUser = ['id' => null, 'name' => "($fastUserFullName)"];
                     $fastUserFullName = "Utilisateur Fast Parapheur";
                 } else {
                     // Unknown user keep the original $fastUserFullName
-                    $mcUser = ['id' => null, 'name' => '(-)'];
+                    $mcUser = ['id' => null, 'name' => ''];
                 }
             }
 
@@ -170,9 +176,49 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 ->setUserDisplay(trim($fastUserFullName . ' ' . $mcUser['name'])) // fast username (MC linked username)
                 ->setMode($mode)
                 ->setStatus($step['stateName'])
-                ->setOrder($i+1)
+                ->setOrder($workflowOrder)
                 ->setProcessDate($processDate)
                 ->setIsSystem($isSystemAction);
+            $workflowOrder++;
+        }
+
+        if (!empty($knowWorkflow)) {
+            foreach ($knowWorkflow as $step) {
+                $status = $step['mode'] == 'sign' ? 'En attente de signature' : 'En attente de visa';
+                $workflowItem = (new WorkflowItem())
+                    ->setMode($step['mode'])
+                    ->setStatus($status)
+                    ->setOrder($workflowOrder)
+                    ->setIsSystem(false);
+
+                if ($step['type'] == 'maarchCourrierUserId') {
+                    $user = UserModel::getById([
+                        'id' => $step['id'],
+                        'select' => [
+                            'concat(firstname, \' \', lastname) as name',
+                            'external_id->>\'fastParapheur\' as "fastParapheurEmail"'
+                        ]
+                    ]);
+
+                    if (empty($user['fastParapheurEmail'])) {
+                        $userDisplay = $user['name'];
+                    } else {
+                        $fastUser = array_filter(
+                            $fastParapheurUsers,
+                            fn($v) => $v['email'] == $user['fastParapheurEmail']
+                        );
+                        $userDisplay = "{$fastUser[0]['idToDisplay']} ({$user['name']})";
+                    }
+
+                    $workflowItem->setUserDisplay($userDisplay);
+                } elseif ($step['type'] == 'fastParapheurUserEmail') {
+                    $fastUser = array_filter($fastParapheurUsers, fn($v) => $v['email'] == $step['id']);
+                    $workflowItem->setUserDisplay("Utilisateur Fast Parapheur ({$fastUser[0]['idToDisplay']})");
+                } elseif ($step['type'] == 'externalOTP') {
+                    $workflowItem->setUserDisplay(_EXTERNAL_USER . " ({$step['firstname']} {$step['lastname']})");
+                }
+                $workflowOrder++;
+            }
         }
 
         // Cache the workflow

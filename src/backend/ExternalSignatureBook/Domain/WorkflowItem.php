@@ -20,7 +20,7 @@ class WorkflowItem implements JsonSerializable
     private ?string $mode = null;
     private string $status;
     private int $order;
-    private DateTimeImmutable $processDate;
+    private ?DateTimeImmutable $processDate = null;
     private bool $isSystem = false;
 
     public function getUserId(): ?int
@@ -78,12 +78,12 @@ class WorkflowItem implements JsonSerializable
         return $this;
     }
 
-    public function getProcessDate(): DateTimeImmutable
+    public function getProcessDate(): ?DateTimeImmutable
     {
         return $this->processDate;
     }
 
-    public function setProcessDate(DateTimeImmutable $processDate): self
+    public function setProcessDate(?DateTimeImmutable $processDate): self
     {
         $this->processDate = $processDate;
         return $this;

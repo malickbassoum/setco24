@@ -669,4 +669,4 @@ const _NOTIFICATION_NOT_FOUND = "Notification not found";
 const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
 const _THE_STRING_TYPE_PARAMETER = "The string type parameter";
 const _MUST_HAVE_ONE_OF_THESE_VALUES = "must have one of these values";
-const _SYSTEM = "System";
+const _SYSTEM_ACTION = "System Action";

@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Problem\ResourceIsNotLinkedToAnExternalSignatureBookProblem;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
+use Psr\Log\LoggerInterface;
 
 class RetrieveDocumentWorkflow
 {
