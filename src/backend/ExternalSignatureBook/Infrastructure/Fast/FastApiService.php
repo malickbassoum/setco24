@@ -56,7 +56,9 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
      */
     public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
     {
-        $fetchDate = new DateTimeImmutable($resource->getExternalState()['signatureBookWorkflow']['fetchDate']);
+        $fetchDate = new DateTimeImmutable(
+            $resource->getExternalState()['signatureBookWorkflow']['fetchDate'] ?? 'now'
+        );
         $timeAgo = new DateTimeImmutable('-30 minutes');
 
         if (
