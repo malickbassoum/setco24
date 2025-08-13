@@ -66,25 +66,34 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             return $resource->getExternalState()['signatureBookWorkflow']['data'];
         }
 
+        $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
         $docHistory = $this->getHistory($resource->getExternalId()['signatureBookId']);
 
         $fastParapheurUsers = $this->getUsers();
-        $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
 
         $linkedUsers = DatabaseModel::select([
-            'select' => ['id', 'concat(firstname, \' \', lastname) as name'],
+            'select' => [
+                'id',
+                'concat(firstname, \' \', lastname) as name',
+                'external_id->>\'fastParapheur\' as fast_email'
+            ],
             'table'  => ['users'],
             'where'  => ['external_id->>\'fastParapheur\' IS NOT NULL']
         ]);
 
         $assoc = [];
         foreach ($linkedUsers as $u) {
-            $assoc[$u['name']] = [
-                'id'   => $u['id'],
-                'name' => $u['name'],
+            $fastUser = array_filter($fastParapheurUsers, fn($v) => $v['email'] == $u['fast_email']);
+            $fastUser = array_values($fastUser);
+            $assoc[$fastUser[0]['idToDisplay']] = [
+                'id'           => $u['id'],
+                'name'         => $u['name'],
+                'fastEmail'    => $fastUser[0]['email']
             ];
         }
         $linkedUsers = $assoc;
+
+        //$fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
 
         $externalWorkflow = [];
         $mode = null;
@@ -103,28 +112,58 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 $mode = $step['stateName'] === $this->config->getValidatedState() ? 'sign' : 'visa';
             }
 
-            $displayName  = trim($step['userFullname'] ?? '');
+            $fastUserFullName  = trim($step['userFullname'] ?? '');
             $isSystemAction = false;
 
             if (
-                $displayName === '' ||
-                (!isset($linkedUsers[$displayName]) && !isset($fastParapheurUsers[$displayName]))
+                $fastUserFullName === '' ||
+                (!isset($linkedUsers[$fastUserFullName]) && !isset($fastParapheurUsers[$fastUserFullName]))
             ) {
                 // System action
                 $isSystemAction = true;
-                $displayName = _SYSTEM;
-                $user = ['id' => null, 'name' => '-'];
+                $fastUserFullName = _SYSTEM;
+                $mcUser = ['id' => null, 'name' => '-'];
             } else {
-                // A known user (linked or not)
-                $user = $linkedUsers[$displayName] ?? ['id' => null, 'name' => '-'];
-            }
+                $lastKnowWorkflowStep = (count($externalWorkflow) - 1) >= 0 ?
+                    $externalWorkflow[count($externalWorkflow) - 1] : [];
 
-            $step['userFullname'] = $displayName;
+                if (
+                    isset($linkedUsers[$fastUserFullName]) &&
+                    $linkedUsers[$fastUserFullName]['fastEmail'] == $knowWorkflow[0]['id']
+                ) {
+                    // A known mc user (linked)
+                    $mcUser = [
+                        'id'   => $linkedUsers[$fastUserFullName]['id'],
+                        'name' => $linkedUsers[$fastUserFullName]['name']
+                    ];
+                    unset($knowWorkflow[0]);
+                } elseif (
+                    $lastKnowWorkflowStep instanceof WorkflowItem &&
+                    $lastKnowWorkflowStep->getUserDisplay() == _SYSTEM . " (-)" &&
+                    in_array($lastKnowWorkflowStep->getStatus(), ["OTP validé", "OTP signé"]) &&
+                    $knowWorkflow[0]['firstname'] . ' ' . $knowWorkflow[0]['lastname'] == $fastUserFullName
+                ) {
+                    // OTP
+                    $fastUserFullName = _EXTERNAL_USER;
+                    $mcUser = [
+                        'id'   => null,
+                        'name' => $knowWorkflow[0]['firstname'] . ' ' . $knowWorkflow[0]['lastname']
+                    ];
+                    unset($knowWorkflow[0]);
+                } elseif (isset($fastParapheurUsers[$fastUserFullName])) {
+                    // A known fast user (not linked)
+                    $mcUser = ['id' => null, 'name' => $fastUserFullName];
+                    $fastUserFullName = "Utilisateur Fast Parapheur";
+                } else {
+                    // Unknown user keep the original $fastUserFullName
+                    $mcUser = ['id' => null, 'name' => '-'];
+                }
+            }
 
             $processDate = new DateTimeImmutable($step['date']);
             $externalWorkflow[] = (new WorkflowItem())
-                ->setUserId($user['id'])
-                ->setUserDisplay($step['userFullname'] . ' (' . $user['name'] . ')')
+                ->setUserId($mcUser['id'])
+                ->setUserDisplay($fastUserFullName . ' (' . $mcUser['name'] . ')') // fast username (MC linked username)
                 ->setMode($mode)
                 ->setStatus($step['stateName'])
                 ->setOrder($i+1)

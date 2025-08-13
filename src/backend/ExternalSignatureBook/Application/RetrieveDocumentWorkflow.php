@@ -1,11 +1,11 @@
 <?php
 
-/*
+/**
  * Copyright Maarch since 2008 under licence GPLv3.
  * See the LICENCE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
- * @brief x class
+ * @brief Retrieve Document Workflow class
  * @author dev@maarch.org
  */
 
@@ -77,6 +77,7 @@ class RetrieveDocumentWorkflow
 
         $this->commonApiService->loadConfig();
 
+        // Depending on the external signature book, fetch the document workflow differently
         return $this->commonApiService->fetchDocumentWorkflow($resource);
     }
 }
