@@ -11,8 +11,6 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port;
 
-use DateTimeImmutable;
-
 interface FastParapheurApiServiceInterface
 {
     public function getHistory(string $externalDocumentId): array;

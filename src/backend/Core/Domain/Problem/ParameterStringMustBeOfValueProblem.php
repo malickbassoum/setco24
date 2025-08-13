@@ -11,8 +11,6 @@
 
 namespace MaarchCourrier\Core\Domain\Problem;
 
-use MaarchCourrier\Core\Domain\Problem\Problem;
-
 class ParameterStringMustBeOfValueProblem extends Problem
 {
     public function __construct(string $type, string $detail)
