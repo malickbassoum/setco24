@@ -88,20 +88,19 @@
                          class="workflowLineProcessDate" color="warn" title='{{diffusion.process_date | fullDate}}'>
                         {{ diffusion.status === 'STOP' ? ('lang.interrupted' | translate) : ('lang.refused' | translate) }} {{ diffusion.process_date | timeAgo : 'full' }}
                     </div>
-                    <div *ngIf="functions.empty(diffusion.process_date) && this.getLastVisaUser()?.status === 'REF'"
+                    <div *ngIf="functions.empty(diffusion.process_date) && this.getLastVisaUser()?.status === 'REF' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()"
                          class="workflowLineProcessDate" color="warn"
                          title='{{this.getLastVisaUser()?.process_date | fullDate}}'>
                         {{ 'lang.interrupted' | translate }} {{ this.getLastVisaUser()?.process_date | timeAgo : 'full' }}
                     </div>
                     <ng-container
-                            *ngIf="!functions.empty(diffusion.process_date) && !externalSignatoryBookManagerService.isMappingWithTechnicalStatus()">
+                            *ngIf="!adminMode && !externalSignatoryBookManagerService.isMappingWithTechnicalStatus()">
                         <div [class.refused-status]="diffusion.status === 'REF'"
                              [class.signed-status]="diffusion.status === 'VAL'"
-                             [title]="['REF', 'VAL'].indexOf(diffusion.status) > -1 ? (diffusion.status === 'VAL' ? ('lang.signed' | translate) : ('lang.refused' | translate)) : diffusion.status + ' | ' + diffusion.process_date"
+                             [title]="formatStatusWithProcessDate(diffusion)"
                              class="workflowLineProcessDate"
                              color="primary">
-                            {{ ['REF', 'VAL'].indexOf(diffusion.status) > -1 ? (diffusion.status === 'VAL' ? ('lang.signed' | translate) : ('lang.refused' | translate)) : diffusion.status }}
-                            | {{ diffusion.process_date }}
+                            {{ formatStatusWithProcessDate(diffusion) }}
                         </div>
                     </ng-container>
                 </div>

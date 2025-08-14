@@ -11,7 +11,6 @@ import { FunctionsService } from '@service/functions.service';
 })
 
 export class FastParapheurService {
-
     autocompleteUsersRoute: string = '/rest/autocomplete/fastParapheurUsers';
 
     canCreateUser: boolean = false;
@@ -23,10 +22,10 @@ export class FastParapheurService {
     canAddDateBlock: boolean = false;
     isMappingWithTechnicalStatus: boolean = false;
 
-    userWorkflow = new UserWorkflow();
+    userWorkflow: UserWorkflow = new UserWorkflow();
     signatureModes: string[] = [];
-    workflowTypes: any[] = [];
-    otpConnectors: any[] = [];
+    workflowTypes: { id: string, label: string }[] = [];
+    otpConnectors: { id: number, label: string, type: string }[] = [];
 
     constructor(
         private http: HttpClient,

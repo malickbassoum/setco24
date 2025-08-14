@@ -287,11 +287,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     isValidRole(indexWorkflow: any, role: string, currentRole: string): boolean {
         if (this.visaWorkflow.items.filter((item: any, index: any) => index > indexWorkflow && ['stamp'].indexOf(item.role) > -1).length > 0 && ['visa', 'stamp'].indexOf(currentRole) > -1 && ['visa', 'stamp'].indexOf(role) === -1) {
             return false;
-        } else if (this.visaWorkflow.items.filter((item: any, index: any) => index < indexWorkflow && ['visa', 'stamp'].indexOf(item.role) === -1).length > 0 && role === 'stamp') {
-            return false;
-        } else {
-            return true;
-        }
+        } else return !(this.visaWorkflow.items.filter((item: any, index: any) => index < indexWorkflow && ['visa', 'stamp'].indexOf(item.role) === -1).length > 0 && role === 'stamp');
     }
 
     openCreateUserOtp(item: any = null): void {
@@ -472,6 +468,17 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         }
 
         return user.status;
+    }
+
+    formatStatusWithProcessDate(user: UserWorkflowInterface): string {
+        let status: string = ['REF', 'VAL'].indexOf(user.status) > -1 ? (user.status === 'VAL' ? this.translate.instant('lang.signed') : this.translate.instant('lang.refused')) : user.status;
+        const processDate: string = user.process_date;
+
+        if (!this.functions.empty(processDate)) {
+            const [dateOnly, timeOnly] = user.process_date.split(' ');
+            status = `${status} | ${this.translate.instant('lang.dateTo')} ${dateOnly} ${this.translate.instant('lang.atRange')} ${timeOnly}`;
+        }
+        return status;
     }
 }
 
