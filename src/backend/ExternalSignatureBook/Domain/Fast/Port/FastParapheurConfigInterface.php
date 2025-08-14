@@ -11,7 +11,9 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port;
 
-interface FastParapheurConfigInterface
+use JsonSerializable;
+
+interface FastParapheurConfigInterface extends JsonSerializable
 {
     public function isIntegratedWorkflow(): bool;
     public function setIntegratedWorkflow(bool $value): self;

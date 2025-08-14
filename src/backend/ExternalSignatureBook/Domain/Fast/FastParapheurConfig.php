@@ -183,4 +183,24 @@ class FastParapheurConfig implements FastParapheurConfigInterface
         $this->refusedVisaState = $state;
         return $this;
     }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'enabled'            => $this->isEnabled,
+            'integratedWorkflow' => $this->integratedWorkflow,
+            'subscriberId'       => $this->subscriberId,
+            'optionOtp'          => $this->optionOtp,
+            'signatureModes'     => $this->signatureModes,
+            'workflowTypes'      => $this->workflowTypes,
+            'url'                => $this->url,
+            'certPath'           => $this->certPath,
+            'certPass'           => $this->certPass,
+            'certType'           => $this->certType,
+            'validatedState'     => $this->validatedState,
+            'refusedState'       => $this->refusedState,
+            'validatedVisaState' => $this->validatedVisaState,
+            'refusedVisaState'   => $this->refusedVisaState
+        ];
+    }
 }

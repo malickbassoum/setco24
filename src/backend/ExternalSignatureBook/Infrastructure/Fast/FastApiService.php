@@ -117,7 +117,8 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             $mode = $workflowOrder == 1 ? 'init' : null;
 
             if (
-                in_array($step['stateName'],
+                in_array(
+                    $step['stateName'],
                     [
                         $this->config->getValidatedState(),
                         $this->config->getRefusedState(),
@@ -142,7 +143,6 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 $fastUserFullName = _SYSTEM_ACTION;
                 $mcUser = ['id' => null, 'name' => ''];
             } else {
-
                 $lastKnowWorkflowStep = (count($externalWorkflow) - 1) >= 0 ?
                     $externalWorkflow[count($externalWorkflow) - 1] : null;
 
@@ -266,7 +266,8 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
     /**
      * @inheritDoc
      */
-    public function getHistory(string $externalDocumentId): array {
+    public function getHistory(string $externalDocumentId): array
+    {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
             'url'       => rtrim($this->config->getUrl(), '/') . "/documents/v2/$externalDocumentId/history",

@@ -906,9 +906,11 @@ class MaarchParapheurController
 
             if (in_array($state['status'], ['validated', 'refused'])) {
                 if ($state['status'] == 'validated' && in_array($state['mode'], ['sign', 'visa'])) {
-                    $signedDocument = MaarchParapheurController::getDocument(
-                        ['config' => $aArgs['config'], 'documentId' => $value['external_id'], 'status' => $state['status']]
-                    );
+                    $signedDocument = MaarchParapheurController::getDocument([
+                        'config'     => $aArgs['config'],
+                        'documentId' => $value['external_id'],
+                        'status'     => $state['status']
+                    ]);
                     $aArgs['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
                     $aArgs['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                     $aArgs['idsToRetrieve'][$version][$resId]['status'] = 'validated';

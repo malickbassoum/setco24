@@ -76,6 +76,5 @@ class RetrieveConfig
             ->setRefusedState($config['refusedState'] ?? '')
             ->setValidatedVisaState($config['validatedVisaState'] ?? '')
             ->setRefusedVisaState($config['refusedVisaState'] ?? '');
-
     }
 }
