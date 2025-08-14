@@ -57,7 +57,7 @@ class RetrieveDocumentWorkflow
         } else {
             $resource = $this->attachmentRepository->getAttachmentByResId($id);
             if ($resource === null) {
-                throw new AttachmentNotFoundProblem();
+                throw new AttachmentNotFoundProblem($id);
             }
             $check = $this->mainResourcePerimeterChecker->hasRightByResId(
                 $resource->getMainResource()->getResId(),

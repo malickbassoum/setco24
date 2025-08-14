@@ -48,11 +48,11 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
     }
 
     /**
-     * @return CommonExternalSignatureBookApiServiceInterface
+     * @return FastApiService
      * @throws FastParapheurMissingConfigProblem
      * @throws FastParapheurExternalSignatureBookIsNotEnabledProblem
      */
-    public function loadConfig(): CommonExternalSignatureBookApiServiceInterface
+    public function loadConfig(): FastApiService
     {
         $this->config = $this->retrieveFastConfig->get();
         if (!$this->config->isEnabled()) {

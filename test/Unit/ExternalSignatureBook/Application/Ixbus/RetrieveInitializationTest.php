@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Ixbus;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveInitialization;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Ixbus\IxbusApiServiceMock;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,7 @@ class RetrieveInitializationTest extends TestCase
     protected function setUp(): void
     {
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::IXBUS;
         $this->retrieveConfig = new RetrieveConfig(
             $this->externalSignatureBookConfigServiceMock
         );
@@ -43,7 +45,7 @@ class RetrieveInitializationTest extends TestCase
 
     public function testGetInitFromOldConfig(): void
     {
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useNewIxbusConfig = false;
         $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = true;
 
         $init = $this->retrieveInitialization->getInitialize();
