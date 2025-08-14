@@ -32,6 +32,7 @@ class RetrieveConfigTest extends TestCase
     protected function setUp(): void
     {
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::IXBUS;
         $this->retrieveConfig = new RetrieveConfig(
             $this->externalSignatureBookConfigServiceMock
         );
@@ -55,13 +56,12 @@ class RetrieveConfigTest extends TestCase
 
     public function testCanGetConfigurationFromOldFormat(): void
     {
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useNewIxbusConfig = false;
         $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = true;
 
         $config = $this->retrieveConfig->get();
 
         $this->assertNotEmpty($config);
-        $this->assertInstanceOf(IxbusConfigInterface::class, $config);
         $this->assertNotEmpty($config->getId());
         $this->assertNotEmpty($config->getTokenAPI());
         $this->assertNotEmpty($config->getUrl());
@@ -71,13 +71,12 @@ class RetrieveConfigTest extends TestCase
 
     public function testBothConfigFormatExpectToGetNewConfigFormat(): void
     {
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = true;
+        $this->externalSignatureBookConfigServiceMock->useNewIxbusConfig = true;
         $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = true;
 
         $config = $this->retrieveConfig->get();
 
         $this->assertNotEmpty($config);
-        $this->assertInstanceOf(IxbusConfigInterface::class, $config);
 
         $this->assertNotEmpty($config->getId());
         $this->assertEmpty($config->getTokenAPI());
@@ -105,7 +104,6 @@ class RetrieveConfigTest extends TestCase
         $config = $this->retrieveConfig->get();
 
         $this->assertNotEmpty($config);
-        $this->assertInstanceOf(IxbusConfigInterface::class, $config);
 
         $this->assertNotEmpty($config->getId());
         $this->assertEmpty($config->getTokenAPI());

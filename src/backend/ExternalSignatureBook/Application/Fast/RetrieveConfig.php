@@ -16,6 +16,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Fast\FastParapheurConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Problem\FastParapheurMissingConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookConfigServiceInterface;
+use SimpleXMLElement;
 
 class RetrieveConfig
 {
@@ -32,31 +33,31 @@ class RetrieveConfig
     {
         $xmlConfig = $this->externalSignatureBookConfigService->getConfigById(ExternalSignatureBookType::FAST);
 
-        $config = json_decode(json_encode($xmlConfig), true);
+        $integratedWorkflow = filter_var(
+            $xmlConfig->integratedWorkflow ?? 'false',
+            FILTER_VALIDATE_BOOLEAN
+        );
+        $optionOtp = filter_var(
+            $xmlConfig->optionOtp ?? 'false',
+            FILTER_VALIDATE_BOOLEAN
+        );
 
-        $integratedWorkflow = array_key_exists(
-            'integratedWorkflow',
-            $config ?? []
-        ) && $config['integratedWorkflow'] == 'true';
+        $this->configChecks($integratedWorkflow, $xmlConfig);
 
-        if (!array_key_exists('workflowTypes', $config)) {
-            throw new FastParapheurMissingConfigProblem('workflowTypes');
-        } elseif (!array_key_exists('subscriberId', $config)) {
-            throw new FastParapheurMissingConfigProblem('subscriberId');
-        } elseif (!array_key_exists('url', $config)) {
-            throw new FastParapheurMissingConfigProblem('url');
-        } elseif (!array_key_exists('certPath', $config)) {
-            throw new FastParapheurMissingConfigProblem('certPath');
-        } elseif (!array_key_exists('certPass', $config)) {
-            throw new FastParapheurMissingConfigProblem('certPass');
-        } elseif (!array_key_exists('certType', $config)) {
-            throw new FastParapheurMissingConfigProblem('certType');
-        } elseif (!array_key_exists('validatedState', $config)) {
-            throw new FastParapheurMissingConfigProblem('validatedState');
-        } elseif (!array_key_exists('refusedState', $config)) {
-            throw new FastParapheurMissingConfigProblem('refusedState');
-        } elseif (!array_key_exists('optionOtp', $config)) {
-            $config['optionOtp'] = 'false';
+        $signatureModes = [];
+        foreach ($xmlConfig->signatureModes->mode ?? [] as $mode) {
+            $signatureModes[] = [
+                'id'    => (string)$mode->id,
+                'label' => (string)$mode->label,
+            ];
+        }
+
+        $workflowTypes = [];
+        foreach ($xmlConfig->workflowTypes->type ?? [] as $type) {
+            $workflowTypes[] = [
+                'id'    => (string)$type->id,
+                'label' => (string)$type->label,
+            ];
         }
 
         return (new FastParapheurConfig())
@@ -64,17 +65,49 @@ class RetrieveConfig
                 $this->externalSignatureBookConfigService->getEnable() === ExternalSignatureBookType::FAST->value
             )
             ->setIntegratedWorkflow($integratedWorkflow)
-            ->setSubscriberId($config['subscriberId'])
-            ->setOptionOtp($config['optionOtp'] == 'true')
-            ->setSignatureModes($config['signatureModes'])
-            ->setWorkflowTypes($config['workflowTypes'])
-            ->setUrl($config['url'])
-            ->setCertPath($config['certPath'])
-            ->setCertPass($config['certPass'])
-            ->setCertType($config['certType'])
-            ->setValidatedState($config['validatedState'] ?? '')
-            ->setRefusedState($config['refusedState'] ?? '')
-            ->setValidatedVisaState($config['validatedVisaState'] ?? '')
-            ->setRefusedVisaState($config['refusedVisaState'] ?? '');
+            ->setSubscriberId($xmlConfig->subscriberId)
+            ->setOptionOtp($optionOtp)
+            ->setSignatureModes($signatureModes)
+            ->setWorkflowTypes($workflowTypes)
+            ->setUrl($xmlConfig->url)
+            ->setCertPath($xmlConfig->certPath)
+            ->setCertPass($xmlConfig->certPass ?? '')
+            ->setCertType($xmlConfig->certType)
+            ->setValidatedState($xmlConfig->validatedState)
+            ->setRefusedState($xmlConfig->refusedState)
+            ->setValidatedVisaState($xmlConfig->validatedVisaState)
+            ->setRefusedVisaState($xmlConfig->refusedVisaState);
+    }
+
+    /**
+     * @param bool             $isIntegratedWorkflow
+     * @param SimpleXMLElement $xmlConfig
+     *
+     * @return void
+     * @throws FastParapheurMissingConfigProblem
+     */
+    private function configChecks(bool $isIntegratedWorkflow, SimpleXMLElement $xmlConfig): void
+    {
+        if (empty($xmlConfig->subscriberId ?? null)) {
+            throw new FastParapheurMissingConfigProblem('subscriberId');
+        } elseif (empty($xmlConfig->url ?? null)) {
+            throw new FastParapheurMissingConfigProblem('url');
+        } elseif (empty($xmlConfig->certPath ?? null)) {
+            throw new FastParapheurMissingConfigProblem('certPath');
+        } elseif (empty($xmlConfig->certType ?? null)) {
+            throw new FastParapheurMissingConfigProblem('certType');
+        } elseif ($isIntegratedWorkflow && empty($xmlConfig->signatureModes ?? null)) {
+            throw new FastParapheurMissingConfigProblem('signatureModes');
+        } elseif ($isIntegratedWorkflow && empty($xmlConfig->workflowTypes ?? null)) {
+            throw new FastParapheurMissingConfigProblem('workflowTypes');
+        } elseif (empty($xmlConfig->validatedState ?? null)) {
+            throw new FastParapheurMissingConfigProblem('validatedState');
+        } elseif (empty($xmlConfig->refusedState ?? null)) {
+            throw new FastParapheurMissingConfigProblem('refusedState');
+        } elseif (empty($xmlConfig->validatedVisaState ?? null)) {
+            throw new FastParapheurMissingConfigProblem('validatedVisaState');
+        } elseif (empty($xmlConfig->refusedVisaState ?? null)) {
+            throw new FastParapheurMissingConfigProblem('refusedVisaState');
+        }
     }
 }

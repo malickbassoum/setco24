@@ -22,17 +22,22 @@ use SimpleXMLElement;
 
 class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookConfigServiceInterface
 {
-    public ExternalSignatureBookType $type = ExternalSignatureBookType::IXBUS;
+    public ExternalSignatureBookType $enabledType;
     public bool $doesExternalConfigFileExist = true;
     public bool $doesExternalSignatureBookConfigExist = true;
-    public bool $useIxbusConfig = true;
+    /**
+     * @var ExternalSignatureBookType $useConfig Need to be set in the test class
+     */
+    public ExternalSignatureBookType $useConfig;
     public bool $doesIxbusConfigHasInstances = true;
+    public bool $useNewIxbusConfig = true;
     public bool $useOldIxbusConfig = false;
+    private string $xmlConfigFromFile = '';
     public string $ixbusOldXmlConfigFromFile =
         "<tokenAPI>xxxxx-xxxxx-xxxx</tokenAPI>
         <url>test.url.com</url>
         <optionSendOfficeDocument>false</optionSendOfficeDocument>";
-    public string $ixbusXmlConfigFromFile =
+    public string $ixbusNewXmlConfigFromFile =
         "<instances>
             <instance>
                 <id>instance-1</id>
@@ -49,14 +54,71 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
                 <optionSendOfficeDocument>false</optionSendOfficeDocument>
             </instance>
         </instances>";
-    private string $xmlConfigFromFile = '';
+    public bool $isFastIntegrated = true;
+    public string $fastIntegratedXmlConfigFromFile =
+        "<id>fastParapheur</id>
+        <integratedWorkflow>true</integratedWorkflow>
+        <subscriberId>999</subscriberId>
+        <optionOtp>false</optionOtp>
+        <signatureModes>
+            <mode>
+                <id>visa</id>
+                <label>Visa</label>
+            </mode>
+            <mode>
+                <id>signature</id>
+                <label>Signataire</label>
+            </mode>
+            <!-- <mode>
+                <id>serverSignature</id>
+                <label>Signature Serveur</label>
+            </mode> -->
+        </signatureModes>
+        <workflowTypes>
+            <type>
+                <id>BUREAUTIQUE_PDF</id>
+                <label>Signature PADES</label>
+            </type>
+            <type>
+                <id>BUREAUTIQUE_XML</id>
+                <label>Signature XADES détaché</label>
+            </type>
+            <type>
+                <id>HELIOS_AVEC_TELETRANSMISSION</id>
+                <label>Signature PES avec télétransmission vers la DGFIP</label>
+            </type>
+            <type>
+                <id>HELIOS_SANS_TELETRANSMISSION</id>
+                <label>Signature PES sans télétransmission</label>
+            </type>
+        </workflowTypes>
+        <url>https://demo-parapheur.dfast.fr/parapheur-ws/rest/v1</url>
+        <certPath>fast-user-depot.p12</certPath>
+        <certPass></certPass>
+        <certType>P12</certType>
+        <validatedState>Signé</validatedState>
+        <refusedState>Refusé</refusedState>
+        <validatedVisaState>Visa approuvé</validatedVisaState>
+        <refusedVisaState>Visa désapprouvé</refusedVisaState>";
+    public string $fastNotIntegratedXmlConfigFromFile =
+        "<id>fastParapheur</id>
+        <integratedWorkflow>false</integratedWorkflow>
+        <subscriberId>999</subscriberId>
+        <url>https://demo-parapheur.dfast.fr/parapheur-ws/rest/v1</url>
+        <certPath>fast-user-depot.p12</certPath>
+        <certPass></certPass>
+        <certType>P12</certType>
+        <validatedState>Signé</validatedState>
+        <refusedState>Refusé</refusedState>
+        <validatedVisaState>Visa approuvé</validatedVisaState>
+        <refusedVisaState>Visa désapprouvé</refusedVisaState>";
 
     public function getEnable(): string
     {
         if (!$this->doesExternalConfigFileExist) {
             throw new ExternalSignatureBookConfigurationFileMissingOrEmptyProblem();
         }
-        return $this->type->value;
+        return $this->enabledType?->value ?? '';
     }
 
     public function getConfigById(ExternalSignatureBookType $type): SimpleXMLElement
@@ -69,19 +131,37 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
             throw new ExternalSignatureBookFailedToGetConfigurationOfIdProblem($type->value);
         }
 
-        if ($this->useIxbusConfig && !$this->useOldIxbusConfig) {
-            if (!$this->doesIxbusConfigHasInstances) {
-                $this->ixbusXmlConfigFromFile = '';
-            }
-            $this->xmlConfigFromFile .= "<id>ixbus</id>" . $this->ixbusXmlConfigFromFile;
-        } elseif (!$this->useIxbusConfig && $this->useOldIxbusConfig) {
-            $this->xmlConfigFromFile .= "<id>ixbus</id>" . $this->ixbusOldXmlConfigFromFile;
-        } elseif ($this->useIxbusConfig && $this->useOldIxbusConfig) {
-            $this->xmlConfigFromFile .= "<id>ixbus</id>" . $this->ixbusOldXmlConfigFromFile;
-            $this->xmlConfigFromFile .= $this->ixbusXmlConfigFromFile;
-        }
+        $this->xmlConfigFromFile .= match ($this->useConfig) {
+            ExternalSignatureBookType::IXBUS => $this->configForIxbus(),
+            ExternalSignatureBookType::FAST => $this->configForFast(),
+        };
 
         $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?><root>$this->xmlConfigFromFile</root>";
         return new SimpleXMLElement($xml);
+    }
+
+    private function configForIxbus(): string
+    {
+        $xmlConfig = '';
+        if ($this->useNewIxbusConfig && !$this->useOldIxbusConfig) {
+            if (!$this->doesIxbusConfigHasInstances) {
+                $this->ixbusNewXmlConfigFromFile = '';
+            }
+            $xmlConfig = "<id>ixbus</id>" . $this->ixbusNewXmlConfigFromFile;
+        } elseif (!$this->useNewIxbusConfig && $this->useOldIxbusConfig) {
+            $xmlConfig = "<id>ixbus</id>" . $this->ixbusOldXmlConfigFromFile;
+        } elseif ($this->useNewIxbusConfig && $this->useOldIxbusConfig) {
+            $xmlConfig = "<id>ixbus</id>" . $this->ixbusOldXmlConfigFromFile;
+            $xmlConfig .= $this->ixbusNewXmlConfigFromFile;
+        }
+        return $xmlConfig;
+    }
+
+    private function configForFast(): string
+    {
+        $xmlConfig = "<id>fastParapheur</id>";
+        $xmlConfig .= $this->isFastIntegrated ?
+            $this->fastIntegratedXmlConfigFromFile : $this->fastNotIntegratedXmlConfigFromFile;
+        return $xmlConfig;
     }
 }
