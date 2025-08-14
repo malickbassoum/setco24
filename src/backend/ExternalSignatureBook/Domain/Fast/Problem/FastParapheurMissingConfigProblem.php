@@ -17,7 +17,7 @@ class FastParapheurMissingConfigProblem extends Problem
 {
     public function __construct(string $paramName)
     {
-        $info = "Missing configuration '$paramName' in signature book configuration.";
+        $info = _MISSING_CONFIG . " '$paramName' " . _IN_THE_SIGNATURE_BOOK_CONFIG;
 
         parent::__construct(
             "Fast Parapheur: $info",

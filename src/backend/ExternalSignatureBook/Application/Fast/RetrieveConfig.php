@@ -60,6 +60,9 @@ class RetrieveConfig
         }
 
         return (new FastParapheurConfig())
+            ->setIsEnabled(
+                $this->externalSignatureBookConfigService->getEnable() === ExternalSignatureBookType::FAST->value
+            )
             ->setIntegratedWorkflow($integratedWorkflow)
             ->setSubscriberId($config['subscriberId'])
             ->setOptionOtp($config['optionOtp'] == 'true')

@@ -670,3 +670,7 @@ const _NOTIFICATION_IS_DISABLED = "Notification is disabled";
 const _THE_STRING_TYPE_PARAMETER = "The string type parameter";
 const _MUST_HAVE_ONE_OF_THESE_VALUES = "must have one of these values";
 const _SYSTEM_ACTION = "System Action";
+const _MISSING_CONFIG = "Missing configuration";
+const _IN_THE_SIGNATURE_BOOK_CONFIG = "in the signature book configuration";
+const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external signature book “Fast Parapheur” 
+is not enabled";

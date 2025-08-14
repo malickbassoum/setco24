@@ -22,6 +22,8 @@ use MaarchCourrier\Core\Domain\Problem\Curl\CurlRequestErrorProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Fast\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Problem\FastParapheurExternalSignatureBookIsNotEnabledProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Problem\FastParapheurMissingConfigProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\WorkflowItem;
 use Psr\Log\LoggerInterface;
@@ -45,9 +47,17 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
         return 'Fast Parapheur';
     }
 
+    /**
+     * @return CommonExternalSignatureBookApiServiceInterface
+     * @throws FastParapheurMissingConfigProblem
+     * @throws FastParapheurExternalSignatureBookIsNotEnabledProblem
+     */
     public function loadConfig(): CommonExternalSignatureBookApiServiceInterface
     {
         $this->config = $this->retrieveFastConfig->get();
+        if (!$this->config->isEnabled()) {
+            throw new FastParapheurExternalSignatureBookIsNotEnabledProblem();
+        }
         return $this;
     }
 
@@ -65,7 +75,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
         $timeAgo = new DateTimeImmutable('-30 minutes');
 
         if (
-            !empty($externalState['signatureBookWorkflow']['fetchDate']) &&
+            !empty($resource->getExternalState()['signatureBookWorkflow']['fetchDate']) &&
             $fetchDate->getTimestamp() >= $timeAgo->getTimestamp()
         ) {
             $newDate = $fetchDate->modify('+30 minutes');
@@ -75,7 +85,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
 
         $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
         $docHistory = $this->getHistory($resource->getExternalId()['signatureBookId']);
-        $fastParapheurUsers = $this->getUsers();
+        $fastParapheurUsers = $this->getUsers(format: true);
 
         $linkedUsers = DatabaseModel::select([
             'select' => [
@@ -254,12 +264,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
     }
 
     /**
-     * Before calling this method, you must check is the previous call was 30 minutes ago.
-     *
-     * @param string            $externalDocumentId
-     *
-     * @return array
-     * @throws CurlRequestErrorProblem
+     * @inheritDoc
      */
     public function getHistory(string $externalDocumentId): array {
         $curlRequest = new CurlRequest();
@@ -286,10 +291,9 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
     }
 
     /**
-     * @return array[] Array of an array with string keys 'idToDisplay' and 'email'
-     * @throws CurlRequestErrorProblem
+     * @inheritDoc
      */
-    public function getUsers(): array
+    public function getUsers(bool $format = false): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -313,6 +317,10 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
 
         if (empty($curlRequest->getCurlResponse()->getContentReturn()['users'] ?? null)) {
             return [];
+        }
+
+        if (!$format) {
+            return $curlRequest->getCurlResponse()->getContentReturn()['users'];
         }
 
         $users = [];

@@ -3029,5 +3029,6 @@
     "notificationIsDisabled": "Notification is disabled",
     "cannotLinkAnOtherUserMobileInformation": "Cannot link an other user mobile information",
     "cannotUnlinkAnOtherUserMobileInformation": "Cannot unlink an other user mobile information",
-    "init": "Initiator"
+    "init": "Initiator",
+    "theExternalSignatureBookFastParapheurIsNotEnabled": "The external signature book 'Fast Parapheur' is not enabled"
 }

@@ -691,3 +691,7 @@ const _NOTIFICATION_IS_DISABLED = "Notification désactivée";
 const _THE_STRING_TYPE_PARAMETER = "Le paramètre du type chaîne";
 const _MUST_HAVE_ONE_OF_THESE_VALUES = "doit avoir l'une de ces valeurs";
 const _SYSTEM_ACTION = "Action Système";
+const _MISSING_CONFIG = "Configuration manquante";
+const _IN_THE_SIGNATURE_BOOK_CONFIG = "dans la configuration signature book";
+const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "Le parapheur externe « Fast Parapheur » 
+n'est pas activé";

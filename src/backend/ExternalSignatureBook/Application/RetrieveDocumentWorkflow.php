@@ -20,7 +20,6 @@ use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Problem\ResourceIsNotLinkedToAnExternalSignatureBookProblem;
 use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
-use Psr\Log\LoggerInterface;
 
 class RetrieveDocumentWorkflow
 {
@@ -76,9 +75,8 @@ class RetrieveDocumentWorkflow
             );
         }
 
-        $this->commonApiService->loadConfig();
-
         // Depending on the external signature book, fetch the document workflow differently
+        $this->commonApiService->loadConfig();
         return $this->commonApiService->fetchDocumentWorkflow($resource);
     }
 }

@@ -15,6 +15,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port\FastParapheurConfigInt
 
 class FastParapheurConfig implements FastParapheurConfigInterface
 {
+    private bool $isEnabled = false;
     private bool $integratedWorkflow;
     private string $subscriberId;
     private bool $optionOtp;
@@ -28,6 +29,17 @@ class FastParapheurConfig implements FastParapheurConfigInterface
     private string $refusedState;
     private string $validatedVisaState;
     private string $refusedVisaState;
+
+    public function isEnabled(): bool
+    {
+        return $this->isEnabled;
+    }
+
+    public function setIsEnabled(bool $isEnabled): FastParapheurConfig
+    {
+        $this->isEnabled = $isEnabled;
+        return $this;
+    }
 
     public function isIntegratedWorkflow(): bool
     {

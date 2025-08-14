@@ -11,9 +11,25 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Fast\Port;
 
+use MaarchCourrier\Core\Domain\Problem\Curl\CurlRequestErrorProblem;
+
 interface FastParapheurApiServiceInterface
 {
+    /**
+     * Before calling this method, you must check is the previous call was 30 minutes ago.
+     *
+     * @param string $externalDocumentId
+     *
+     * @return array
+     * @throws CurlRequestErrorProblem
+     */
     public function getHistory(string $externalDocumentId): array;
 
-    public function getUsers(): array;
+    /**
+     * @param bool $format If true, format the result to return only "idToDisplay" and "email"
+     *
+     * @return array
+     * @throws CurlRequestErrorProblem
+     */
+    public function getUsers(bool $format = false): array;
 }
