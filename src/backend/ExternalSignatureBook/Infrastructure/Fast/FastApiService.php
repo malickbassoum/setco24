@@ -114,6 +114,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
         $externalWorkflow = [];
         $workflowOrder = 1;
         $historyStepWasRefused = false;
+        $historyStepRefuseDate = null;
 
         foreach ($docHistory as $step) {
             $mode = $workflowOrder == 1 ? 'init' : null;
@@ -187,6 +188,8 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             }
 
             $processDate = new DateTimeImmutable($step['date']);
+            $historyStepRefuseDate = $historyStepWasRefused ? $processDate : null;
+
             $externalWorkflow[] = (new WorkflowItem())
                 ->setUserId($mcUser['id'])
                 ->setUserDisplay(trim($fastUserFullName . ' ' . $mcUser['name'])) // fast username (MC linked username)
@@ -210,6 +213,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                     ->setMode($step['mode'])
                     ->setStatus($status)
                     ->setOrder($workflowOrder)
+                    ->setProcessDate($historyStepRefuseDate)
                     ->setIsSystem(false);
 
                 if ($step['type'] == 'maarchCourrierUserId') {
