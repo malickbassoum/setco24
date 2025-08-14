@@ -22,7 +22,7 @@ class ExternalSignatureBookConfigurationFileMissingOrEmptyProblem extends Proble
     {
         parent::__construct(
             _SIGNATORY_BOOK_CONFIG_MISSING_ERROR,
-            400
+            404
         );
     }
 }
