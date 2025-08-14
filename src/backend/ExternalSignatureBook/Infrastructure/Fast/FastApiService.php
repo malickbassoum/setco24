@@ -113,6 +113,8 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
 
         $externalWorkflow = [];
         $workflowOrder = 1;
+        $historyStepWasRefused = false;
+
         foreach ($docHistory as $step) {
             $mode = $workflowOrder == 1 ? 'init' : null;
 
@@ -128,6 +130,10 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                     true
                 )
             ) {
+                $historyStepWasRefused = in_array(
+                    $step['stateName'],
+                    [$this->config->getRefusedState(), $this->config->getRefusedVisaState()]
+                );
                 $mode = $step['stateName'] === $this->config->getValidatedState() ? 'sign' : 'visa';
             }
 
@@ -194,7 +200,12 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
 
         if (!empty($knowWorkflow)) {
             foreach ($knowWorkflow as $step) {
-                $status = $step['mode'] == 'sign' ? 'En attente de signature' : 'En attente de visa';
+                $modeIsSign = $step['mode'] == 'sign';
+                $status = $historyStepWasRefused
+                    ? ($modeIsSign ? $this->config->getRefusedState() : $this->config->getRefusedVisaState())
+                    : ($modeIsSign ? 'En attente de signature' : 'En attente de visa');
+
+
                 $workflowItem = (new WorkflowItem())
                     ->setMode($step['mode'])
                     ->setStatus($status)
