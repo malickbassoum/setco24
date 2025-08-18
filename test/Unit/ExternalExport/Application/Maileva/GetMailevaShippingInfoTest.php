@@ -38,6 +38,10 @@ class GetMailevaShippingInfoTest extends TestCase
         );
     }
 
+    /**
+     * @throws ParameterMustBeInteger
+     * @throws MainResourceOutOfPerimeterProblem
+     */
     public function testCanGetMailevaShippingInfoIfNoShippingFound()
     {
         $this->shippingRepositoryMock->shippingDoesExist = false;
@@ -47,6 +51,10 @@ class GetMailevaShippingInfoTest extends TestCase
         $this->assertCount(0, $result);
     }
 
+    /**
+     * @throws ParameterMustBeInteger
+     * @throws MainResourceOutOfPerimeterProblem
+     */
     public function testCannotGetMailevaShippingInfoIfRecipientIdIsEmptyAndSendModeIsEre()
     {
         $this->shippingRepositoryMock->isEreShipping = true;
@@ -55,6 +63,10 @@ class GetMailevaShippingInfoTest extends TestCase
         $this->getMailevaShippingInfo->execute(1, 1);
     }
 
+    /**
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ParameterMustBeInteger
+     */
     public function testCanGetMailevaShippingInfoWithShippingFoundAndSendModeIsEre()
     {
         $this->shippingRepositoryMock->isEreShipping = true;
@@ -83,6 +95,10 @@ class GetMailevaShippingInfoTest extends TestCase
         $this->assertCount(1, $result);
     }
 
+    /**
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ParameterMustBeInteger
+     */
     public function testCanGetMailevaShippingInfoWithShippingFoundAndSendModeIsNotEre()
     {
         $result = $this->getMailevaShippingInfo->execute(1, 1);

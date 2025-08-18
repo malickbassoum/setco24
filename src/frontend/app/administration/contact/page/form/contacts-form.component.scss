@@ -151,7 +151,27 @@
 
 .confidential-data {
   font-size: 14px;
-  color: var(--maarch-color-default);
+  color: gray;
   margin-left: 15px;
-  opacity: 0.5;
+  opacity: 0.6;
+}
+
+.confidential-data-info {
+  display: flex;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  font-size: 20px;
+  color: gray;
+  background: rgb(255 255 255 / 44%);
+  letter-spacing: 1px;
+}
+
+.hidden-address {
+  opacity: 0.3;
+  pointer-events: none;
 }
