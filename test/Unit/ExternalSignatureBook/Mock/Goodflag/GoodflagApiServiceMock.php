@@ -383,7 +383,31 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function setCurrentUserInformations(): void
     {
-        // TODO: Implement setCurrentUserInformations() method.
+        $returnCurlRequest = [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => false,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1749632650721,
+            "email"                      => "mc-test@maarch92.onmicrosoft.com",
+            "firstName"                  => "Test",
+            "groupId"                    => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
+            "id"                         => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1755509546117,
+            "lastName"                   => "Maarch",
+            "name"                       => "Test Maarch",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "a403c783-1686-4a7c-9767-61336efebcf5",
+            "tenantId"                   => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
+            "updated"                    => 1755509546117,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_5oUfNyGfuWJUZoefYNQWmfDA"
+            ]
+        ];
     }
 
     public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array

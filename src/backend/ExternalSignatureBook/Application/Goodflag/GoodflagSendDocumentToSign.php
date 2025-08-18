@@ -17,6 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
@@ -28,7 +29,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiService
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
-use Random\RandomException;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceDoesNotExistException;
@@ -42,17 +42,19 @@ class GoodflagSendDocumentToSign
     public function __construct(
         private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
-        public readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
-        public readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
-        public readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
+        private readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
+        private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService
     ) {
     }
+
 
     /**
      * @param int $resId
      * @param string $templateGoodflagId
      * @param array $steps
-     * @return array
+     * @return array[]
      * @throws AttachmentNotFoundProblem
      * @throws ConvertedResultException
      * @throws DocServerDoesNotExistProblem
@@ -67,7 +69,7 @@ class GoodflagSendDocumentToSign
      * @throws ResourceFingerPrintDoesNotMatchException
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
-     * @throws RandomException
+     * @throws Exception
      */
     public function execute(
         int $resId,
@@ -87,9 +89,10 @@ class GoodflagSendDocumentToSign
         // Step 2 Extraire le workflow et les documents à signer depuis steps
         $workflowAndDocsToSign = $this->prepareWorkflowAndDocsToSign($steps);
 
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
         // Step 3 : Création du workflow
         $workflow = (new GoodflagWorkflow())
-            ->setName($this->generateWorkflowName());
+            ->setName($this->generateWorkflowName($mainResource->getSubject()));
 
         foreach ($workflowAndDocsToSign['steps'] as $numStep => $step) {
             foreach ($step as $itemStep) {
@@ -158,6 +161,7 @@ class GoodflagSendDocumentToSign
             $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
             $path = $mainDocument->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
                 $mainDocument->getPathInfo()['basename'];
+            //Lors de l'envoi de la PJ, mettre un nom de fichier correspondant à l'objet plutôt que le nom du fichier technique
             $filename = $mainDocument->getPathInfo()['basename'];
 
             $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);
@@ -189,14 +193,13 @@ class GoodflagSendDocumentToSign
     /**
      * Generates a unique workflow name by combining a timestamp and a random string.
      *
-     * @return string Returns the generated workflow name in the format "MaarchCourrier_{timestamp}_{randomString}".
-     * @throws RandomException
+     * @param string $subject
+     * @return string Returns the generated workflow name.
      */
-    private function generateWorkflowName(): string
+    private function generateWorkflowName(string $subject): string
     {
         $timestamp = time();
-        $randomString = bin2hex(random_bytes(4));
-        return "MaarchCourrier_{$timestamp}_{$randomString}";
+        return "{$subject}_{$timestamp}";
     }
 
     /**
