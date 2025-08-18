@@ -81,7 +81,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->steps = [
             [
-                "correspondentId"      => "con_D8x2EFLLrB94TxTej8mvCH9g",
+                "correspondentId"      => "con_goodflagcontactid",
                 "resId"                => 100,
                 "mainDocument"         => false,
                 "sequence"             => 0,
@@ -100,6 +100,130 @@ class GoodflagSendDocumentToSignTest extends TestCase
                 "datePositions"        => [],
                 "externalInformations" => null,
                 "step"                 => 1,
+                "isSignatureRequired"  => true
+            ],
+            [
+                "correspondentId"      => "usr_goodflaguserid",
+                "resId"                => 100,
+                "mainDocument"         => false,
+                "sequence"             => 1,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 51.4,
+                        "positionY"    => 25.95473833097596,
+                        "mainDocument" => false,
+                        "resId"        => 1000
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => null,
+                "step"                 => 1,
+                "isSignatureRequired"  => true
+            ],
+            [
+                "resId"                => 100,
+                "mainDocument"         => false,
+                "sequence"             => 2,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 11.4,
+                        "positionY"    => 25.95473833097596,
+                        "mainDocument" => false,
+                        "resId"        => 1000
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => [
+                    "email"     => "emailcontacttest@mail.com",
+                    "phone"     => "+33012456789",
+                    "firstname" => "Bernard",
+                    "lastname"  => "PASCONTENT",
+                    "role"      => "sign",
+                    "sourceId"  => 1,
+                    "type"      => "goodflag",
+                ],
+                "step"                 => 2,
+                "isSignatureRequired"  => true
+            ],
+            [
+                "correspondentId"      => "con_goodflagcontactid",
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "sequence"             => 0,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 51.4,
+                        "positionY"    => 75.95473833097596,
+                        "mainDocument" => true,
+                        "resId"        => 100
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => null,
+                "step"                 => 1,
+                "isSignatureRequired"  => true
+            ],
+            [
+                "correspondentId"      => "usr_goodflaguserid",
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "sequence"             => 1,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 51.4,
+                        "positionY"    => 25.95473833097596,
+                        "mainDocument" => true,
+                        "resId"        => 100
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => null,
+                "step"                 => 1,
+                "isSignatureRequired"  => true
+            ],
+            [
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "sequence"             => 2,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 11.4,
+                        "positionY"    => 25.95473833097596,
+                        "mainDocument" => true,
+                        "resId"        => 100
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => [
+                    "email"     => "emailcontacttest@mail.com",
+                    "phone"     => "+33012456789",
+                    "firstname" => "Bernard",
+                    "lastname"  => "PASCONTENT",
+                    "role"      => "sign",
+                    "sourceId"  => 1,
+                    "type"      => "goodflag",
+                ],
+                "step"                 => 2,
                 "isSignatureRequired"  => true
             ]
         ];
@@ -130,6 +254,23 @@ class GoodflagSendDocumentToSignTest extends TestCase
             ->setSubject('Courrier Test');
     }
 
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testCannotExecuteActionIfGoodflagConfigurationNotFound(): void
     {
         $this->configurationRepository->doesExist = false;
@@ -138,12 +279,46 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->goodflagSendDocumentToSign->execute(100, 'test_91e9032f_20250718151447', $this->steps);
     }
 
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testCannotExecuteActionIfGoodflagTemplateNotFound(): void
     {
         $this->expectExceptionObject(new GoodflagTemplateIdNotFound('test_unexistant'));
         $this->goodflagSendDocumentToSign->execute(100, 'test_unexistant', $this->steps);
     }
 
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testCannotExecuteActionIfAttachmentFingerprintDoesNotMatch(): void
     {
         $this->fileSystemService->fingerPrint = 'NOT_MATCHING_FINGERPRINT';
@@ -173,7 +348,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
      */
-    public function testCanExecuteAction(): void
+    public function testCanExecuteActionWithMainResourceAndAttachment(): void
     {
         $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
 
@@ -187,5 +362,29 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertTrue($this->goodflagApiService->blobCreated);
         $this->assertTrue($this->goodflagApiService->partCreated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
+        $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
+        $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
+    }
+
+    public function testCanExecuteActionWithAttachmentOnly(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+
+        unset($this->steps[3]);
+        unset($this->steps[4]);
+        unset($this->steps[5]);
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+
+        $this->assertTrue($this->goodflagApiService->workflowCreated);
+        $this->assertTrue($this->goodflagApiService->blobCreated);
+        $this->assertTrue($this->goodflagApiService->partCreated);
+        $this->assertTrue($this->goodflagApiService->workflowStarted);
+        $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
+        $this->assertFalse($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
     }
 }

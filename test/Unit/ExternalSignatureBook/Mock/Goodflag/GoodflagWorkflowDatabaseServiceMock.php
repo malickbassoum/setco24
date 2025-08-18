@@ -18,13 +18,18 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDa
 
 class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseServiceInterface
 {
-    public bool $saveWorkflowInfosToDatabaseCalled = false;
+    public bool $saveWorkflowInfosToDatabaseCalledForLetterbox = false;
+    public bool $saveWorkflowInfosToDatabaseCalledForAttachment = false;
     public function saveWorkflowInfosToDatabase(
         int $resId,
         string $collId,
         string $workflowId,
         array $workflowData
     ): void {
-        $this->saveWorkflowInfosToDatabaseCalled = true;
+        if ($collId === 'attachments_coll') {
+            $this->saveWorkflowInfosToDatabaseCalledForAttachment = true;
+        } else {
+            $this->saveWorkflowInfosToDatabaseCalledForLetterbox = true;
+        }
     }
 }
