@@ -161,7 +161,7 @@ class GoodflagSendDocumentToSign
             $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
             $path = $mainDocument->getPathInfo()['dirname'] . DIRECTORY_SEPARATOR .
                 $mainDocument->getPathInfo()['basename'];
-            //Lors de l'envoi de la PJ, mettre un nom de fichier correspondant à l'objet plutôt que le nom du fichier technique
+            //Lors de l'envoi de la PJ, mettre un nom de fichier correspondant à l'objet plutôt que le nom du fichier
             $filename = $mainDocument->getPathInfo()['basename'];
 
             $blob = $this->goodflagApiService->createDocumentBlob($workflow, $path);

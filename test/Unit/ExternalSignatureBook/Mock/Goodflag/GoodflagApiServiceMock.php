@@ -19,14 +19,29 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiService
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
+    private GoodflagConfigInterface $goodflagConfig;
+    private ?string $curlRequestCreateWorkflowError = null;
+    private ?string $curlRequestRetrieveContactError = null;
+    private ?string $curlRequestBlobError = null;
+    private ?string $curlRequestPartError = null;
+
+    public bool $workflowCreated = false;
+    public bool $blobCreated = false;
+    public bool $partCreated = false;
+    public bool $workflowStarted = false;
+
     public function setConfig(
         GoodflagConfigInterface $goodflagConfig,
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void {
-        // TODO: Implement setConfig() method.
+        $this->goodflagConfig = $goodflagConfig;
     }
 
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
@@ -408,12 +423,31 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "grp_5oUfNyGfuWJUZoefYNQWmfDA"
             ]
         ];
+
+        $this->goodflagConfig->setUsrId($returnCurlRequest['id']);
+        $this->goodflagConfig->setTenantId($returnCurlRequest['tenantId']);
     }
 
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreateWorkflowProblem
+     */
     public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
-        // TODO: Implement createWorkflow() method.
-        return [];
+        if (!empty($this->curlRequestCreateWorkflowError)) {
+            throw new GoodflagApiCouldNotCreateWorkflowProblem(
+                $this->curlRequestCreateWorkflowError,
+                400
+            );
+        }
+
+        $this->workflowCreated = true;
+
+        return [
+            'id'   => 'wfl_cree_test_id',
+            'name' => 'Workflow test',
+        ];
     }
 
     public function retrieveUsers(?string $search): CurlErrorInterface|array
@@ -431,6 +465,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
         // TODO: Implement startWorkflow() method.
+        $this->workflowStarted = true;
         return [];
     }
 
@@ -438,8 +473,21 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         GoodflagWorkflowInterface $workflow,
         string $documentPath
     ): CurlErrorInterface|array {
-        // TODO: Implement createDocumentBlob() method.
-        return [];
+        if (!empty($this->curlRequestBlobError)) {
+            throw new GoodflagApiCouldNotCreateBlobProblem(
+                $this->curlRequestBlobError,
+                400
+            );
+        }
+
+        $this->blobCreated = true;
+
+        return [
+            "hash"       => "bSvmZldvO4hK9UF/0+C5QNHB7jyE/agprUMdSGfSYHA=",
+            "id"         => "blb_cree_id",
+            "tenantId"   => "ten_exempletenantId",
+            "workflowId" => "wfl_cree_test_id"
+        ];
     }
 
     public function createDocumentPart(
@@ -449,8 +497,64 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         string $documentFilename,
         bool $isAnnexDocument
     ): CurlErrorInterface|array {
-        // TODO: Implement createDocumentPart() method.
-        return [];
+        if (!empty($this->curlRequestPartError)) {
+            throw new GoodflagApiCouldNotCreatePartsProblem(
+                $this->curlRequestPartError,
+                400
+            );
+        }
+
+        $this->partCreated = true;
+
+        return [
+            "documents"          => [
+                [
+                    "confidentiality"      => false,
+                    "created"              => 1755527309344,
+                    "displayedParts"       => [
+                        [
+                            "contentType" => "application/pdf",
+                            "filename"    => "Réponse PASCONTENT.pdf",
+                            "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
+                            "isOriginal"  => true,
+                            "size"        => 221717
+                        ]
+                    ],
+                    "groupId"              => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
+                    "id"                   => "doc_dTFqWR7obXTJ3cxvv3byfzAz",
+                    "orderIndex"           => 1,
+                    "parts"                => [
+                        [
+                            "contentType" => "application/pdf",
+                            "filename"    => "Réponse PASCONTENT.pdf",
+                            "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
+                            "isOriginal"  => true,
+                            "size"        => 221717
+                        ]
+                    ],
+                    "signatureProfileId"   => "sip_BZinET7ifDRDSPjk53mzh7Tk",
+                    "tenantId"             => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
+                    "updated"              => 1755527309344,
+                    "userId"               => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
+                    "viewAuthorizedGroups" => [
+                        "grp_5oUfNyGfuWJUZoefYNQWmfDA"
+                    ],
+                    "viewAuthorizedUsers"  => [],
+                    "workflowId"           => "wfl_3APHQFgRcY2jh93ERaAhNNVv",
+                    "workflowName"         => "test"
+                ]
+            ],
+            "ignoredAttachments" => 0,
+            "parts"              => [
+                [
+                    "contentType" => "application/pdf",
+                    "filename"    => "Réponse PASCONTENT.pdf",
+                    "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
+                    "isOriginal"  => true,
+                    "size"        => 221717
+                ]
+            ]
+        ];
     }
 
     public function addSignaturePositionsToDocumentPart(
@@ -463,7 +567,26 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
     {
-        // TODO: Implement retrieveSpecificContact() method.
-        return [];
+        if (!empty($this->curlRequestRetrieveContactError)) {
+            throw new GoodflagApiCouldNotRetrieveContactsProblem(
+                $this->curlRequestRetrieveContactError,
+                400
+            );
+        }
+
+        return [
+            "comments"    => "",
+            "country"     => "FR",
+            "created"     => 1754488730764,
+            "email"       => "contact@email.com",
+            "firstName"   => "PrénomContact",
+            "id"          => $contactId,
+            "lastName"    => "NOMCONTACT",
+            "name"        => "PrénomContact NOMCONTACT",
+            "phoneNumber" => "",
+            "tenantId"    => "ten_exempletenantId",
+            "updated"     => 1754648808226,
+            "userId"      => "usr_exempleUsrId"
+        ];
     }
 }

@@ -14,15 +14,32 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
+use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
+use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use PHPUnit\Framework\TestCase;
+use Resource\Domain\Exceptions\ConvertedResultException;
+use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceDoesNotExistException;
+use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
+use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
+use Resource\Domain\Exceptions\ResourceHasNoFileException;
+use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
+
 class GoodflagSendDocumentToSignTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
@@ -31,6 +48,13 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
 
     public GoodflagSendDocumentToSign $goodflagSendDocumentToSign;
+
+    public RetrieveMainResourceFileFactoryMock $retrieveMainResourceFileFactory;
+    public AttachmentFileRetrieverFactoryMock $attachmentFileRetrieverFactory;
+    public FileSystemServiceMock $fileSystemService;
+
+    public array $steps = [];
+
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
@@ -40,13 +64,128 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->mainResourceRepository = new MainResourceRepositoryMock();
         $this->goodflagWorkflowDatabaseService = new GoodflagWorkflowDatabaseServiceMock();
 
+        $this->fileSystemService = new FileSystemServiceMock();
+        $this->retrieveMainResourceFileFactory = new RetrieveMainResourceFileFactoryMock();
+        $this->attachmentFileRetrieverFactory = new AttachmentFileRetrieverFactoryMock();
+
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+
         $this->goodflagSendDocumentToSign = new GoodflagSendDocumentToSign(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
             $this->mainResourceRepository,
-            new RetrieveMainResourceFileFactoryMock(),
-            new AttachmentFileRetrieverFactoryMock(),
+            $this->retrieveMainResourceFileFactory,
+            $this->attachmentFileRetrieverFactory,
             $this->goodflagWorkflowDatabaseService
         );
+
+        $this->steps = [
+            [
+                "correspondentId"      => "con_D8x2EFLLrB94TxTej8mvCH9g",
+                "resId"                => 100,
+                "mainDocument"         => false,
+                "sequence"             => 0,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => [
+                    [
+                        "sequence"     => 0,
+                        "page"         => 1,
+                        "positionX"    => 51.4,
+                        "positionY"    => 75.95473833097596,
+                        "mainDocument" => false,
+                        "resId"        => 1000
+                    ]
+                ],
+                "datePositions"        => [],
+                "externalInformations" => null,
+                "step"                 => 1,
+                "isSignatureRequired"  => true
+            ]
+        ];
+
+        $this->configurationRepository->configurationValue = [
+            "url"         => "https://urlGoodflag.com",
+            "templates"   => [
+                [
+                    "id"                 => "test_91e9032f_20250718151447",
+                    "label"              => "test",
+                    "description"        => "",
+                    "consentPageId"      => "cop_consentPageTest1",
+                    "signatureProfileId" => "sip_signatureProfileTest1"
+                ],
+                [
+                    "id"                 => "nouveau_template_780f5b02_20250718163312",
+                    "label"              => "Nouveau template",
+                    "description"        => "Description du template",
+                    "consentPageId"      => "cop_consentPageTest2",
+                    "signatureProfileId" => "sip_signatureProfileTest2"
+                ]
+            ],
+            "accessToken" => "act_accessTokenContent"
+        ];
+
+        $this->mainResourceRepository->mainResource = (new MainResource())
+            ->setResId(100)
+            ->setSubject('Courrier Test');
+    }
+
+    public function testCannotExecuteActionIfGoodflagConfigurationNotFound(): void
+    {
+        $this->configurationRepository->doesExist = false;
+
+        $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
+        $this->goodflagSendDocumentToSign->execute(100, 'test_91e9032f_20250718151447', $this->steps);
+    }
+
+    public function testCannotExecuteActionIfGoodflagTemplateNotFound(): void
+    {
+        $this->expectExceptionObject(new GoodflagTemplateIdNotFound('test_unexistant'));
+        $this->goodflagSendDocumentToSign->execute(100, 'test_unexistant', $this->steps);
+    }
+
+    public function testCannotExecuteActionIfAttachmentFingerprintDoesNotMatch(): void
+    {
+        $this->fileSystemService->fingerPrint = 'NOT_MATCHING_FINGERPRINT';
+
+        $this->expectExceptionObject(new DocumentFingerPrintDoesNotMatchInDocServerProblem());
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws ConvertedResultException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCanExecuteAction(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+
+        $this->assertTrue($this->goodflagApiService->workflowCreated);
+        $this->assertTrue($this->goodflagApiService->blobCreated);
+        $this->assertTrue($this->goodflagApiService->partCreated);
+        $this->assertTrue($this->goodflagApiService->workflowStarted);
     }
 }
