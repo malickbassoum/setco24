@@ -118,7 +118,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    async onSubmit() {
+    async onSubmit(): Promise<void> {
         if (this.hasEmptyOtpSignaturePosition()) {
             this.notify.error(this.translate.instant('lang.mustSign'));
         } else {
@@ -130,7 +130,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    async checkExternalSignatureBook() {
+    async checkExternalSignatureBook(): Promise<void> {
         this.loading = true;
         const data: any = await this.externalSignatoryBook.checkExternalSignatureBook(this.data);
         if (!this.functions.empty(data)) {
@@ -151,7 +151,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         this.loading = false;
     }
 
-    executeAction() {
+    executeAction(): void {
         let realResSelected: string[];
         let datas: any;
         if (this.functions.empty(this.externalSignatoryBook.signatoryBookEnabled)) {
@@ -205,7 +205,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    toggleIntegration(integrationId: string) {
+    toggleIntegration(integrationId: string): void {
         this.resourcesToSign = [];
         this.http.put('../rest/resourcesList/integrations', {
             resources: this.data.resIds,
@@ -230,7 +230,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true): void {
         if (state) {
             if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
                 this.resourcesToSign.push(
@@ -275,7 +275,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         return this.translate.instant('lang.sendToExternalSignatoryBook');
     }
 
-    async afterAttachmentToggle(data: { id: string, attachments: any[] }) {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }): Promise<void> {
         await this.checkExternalSignatureBook();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
         if (data.id === 'setInSignatureBook') {

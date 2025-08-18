@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
 import { FunctionsService } from '@service/functions.service';
 import { GoodFlagTemplateInterface } from "@models/goodflag.model";
+import { AuthService } from "@service/auth.service";
 
 @Injectable({
     providedIn: 'root'
@@ -33,8 +34,10 @@ export class GoodflagService {
         private http: HttpClient,
         private notify: NotificationService,
         private translate: TranslateService,
-        private functions: FunctionsService
+        private functions: FunctionsService,
+        private authService: AuthService
     ) {
+        this.canAddExternalUser = this.authService.externalSignatoryBook.optionOtp;
     }
 
     getWorkflowDetails(): Promise<GoodFlagTemplateInterface[]> {

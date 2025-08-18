@@ -66,7 +66,7 @@ export class MaarchParaphComponent implements OnInit {
         return this.externalSignatoryBookManagerService.isValidParaph(this.additionalsInfos, this.appExternalVisaWorkflow.getWorkflow(), this.resourcesToSign, this.appExternalVisaWorkflow.getUsersMissingInSignatureBook());
     }
 
-    openSignaturePosition(resource: any) {
+    openSignaturePosition(resource: any): void {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
             panelClass: ['maarch-modal', 'maarch-modal-template'],

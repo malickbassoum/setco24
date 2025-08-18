@@ -26,7 +26,7 @@ export class CreateExternalUserComponent implements OnInit {
 
     currentSource: any[] = [];
 
-    availableRoles: any[] = [
+    availableRoles: { id: string, label: string }[] = [
         {
             id: 'visa',
             label: this.translate.instant('lang.visaUser')
@@ -37,7 +37,7 @@ export class CreateExternalUserComponent implements OnInit {
         }
     ];
 
-    securityModes: any[] = [
+    securityModes: { id: string, label: string }[] = [
         {
             id: 'sms',
             label: this.translate.instant('lang.sms')
@@ -91,7 +91,7 @@ export class CreateExternalUserComponent implements OnInit {
         }
     }
 
-    async getConfig() {
+    async getConfig(): Promise<void> {
         const data: any = await this.externalSignatoryBookManagerService.getOtpConfig();
         if (!this.functions.empty(data)) {
             this.sources = data;
@@ -114,7 +114,7 @@ export class CreateExternalUserComponent implements OnInit {
         return this.sources.filter((item: any) => item.type === type);
     }
 
-    addOtpUser() {
+    addOtpUser(): void {
         if (['fast', 'goodflag'].indexOf(this.userOTP.type) > -1) {
             this.userOTP.availableRoles = this.userOTP.availableRoles.filter((item: any) => item !== 'visa');
         }
@@ -123,24 +123,24 @@ export class CreateExternalUserComponent implements OnInit {
         this.dialogRef.close({ otp: this.userOTP });
     }
 
-    isValidForm() {
+    isValidForm(): boolean {
         return Object.values(this.userOTP).every(item => (item !== '')) && this.validFormat();
     }
 
-    validFormat() {
+    validFormat(): boolean {
         const phoneRegex = /^((\+)33)[1-9](\d{2}){4}$/;
         const emailReegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
         return (!this.functions.empty(this.userOTP.phone) && this.userOTP.phone.trim().match(phoneRegex) !== null) && (!this.functions.empty(this.userOTP.email) && this.userOTP.email.trim().match(emailReegex) !== null);
     }
 
-    setCurrentSource(id: any) {
+    setCurrentSource(id: any): void {
         const selectedSource: any = this.sources.filter((item: any) => item.id === id)[0];
         this.userOTP.type = selectedSource.type;
         this.currentSource = [...new Set(selectedSource.securityModes)];
         this.userOTP.security = this.currentSource[0];
     }
 
-    getContact(item: any) {
+    getContact(item: any): void {
         if (item.type === 'user') {
             this.http.get('../rest/users/' + item.id).pipe(
                 tap((data: any) => {
@@ -172,13 +172,13 @@ export class CreateExternalUserComponent implements OnInit {
         }
     }
 
-    formatPhone() {
+    formatPhone(): void {
         if (this.userOTP.phone.length > 1 && this.userOTP.phone[0] === '0') {
             this.userOTP.phone = this.userOTP.phone.replace('0', '+33');
         }
     }
 
-    getCorrespondents() {
+    getCorrespondents(): void {
         this.http.get(`../rest/resources/${this.data.resId}?light=true`).pipe(
             tap((data: any) => {
                 if (data.categoryId === 'outgoing') {
@@ -198,7 +198,7 @@ export class CreateExternalUserComponent implements OnInit {
         ).subscribe();
     }
 
-    setCorrespondentsShorcuts(item: any, itemCategory: string) {
+    setCorrespondentsShorcuts(item: any, itemCategory: string): void {
         let objCorr = {};
         if (item.type === 'user') {
             this.http.get('../rest/users/' + item.id).pipe(
@@ -239,7 +239,7 @@ export class CreateExternalUserComponent implements OnInit {
         }
     }
 
-    setOtpInfoFromShortcut(item: any) {
+    setOtpInfoFromShortcut(item: any): void {
         this.userOTP.firstname = item.firstname;
         this.userOTP.lastname = item.lastname;
         this.userOTP.email = item.email;
@@ -247,7 +247,7 @@ export class CreateExternalUserComponent implements OnInit {
         this.formatPhone();
     }
 
-    getRegexPhone() {
+    getRegexPhone(): RegExp {
         // map country calling code with national number length
         const phonesMap = {
             '32': [8, 10],      // Belgium
