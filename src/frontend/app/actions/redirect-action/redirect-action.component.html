@@ -131,7 +131,7 @@
         </button>
         <button mat-raised-button mat-button
             [disabled]="loading"
-            [mat-dialog-close]="">
+            (click)="onCancel()">
             {{'lang.cancel' | translate}}
         </button>
     </div>
