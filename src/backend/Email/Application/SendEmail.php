@@ -237,10 +237,39 @@ class SendEmail
         $this->emailService->initialize($this->emailServerConfig, $email->getUser());
         $this->setSenderEmail($email);
         $this->emailService->setReplyToEmail($email->getSender()['replyTo'] ?? '');
+        $recipients = $email->getRecipients();
+        $cc = $email->getCc();
+        $cci = $email->getCci();
+
+        $emailRecipients = $emailsCc = $emailsCci = [];
+        foreach ($recipients as $recipient) {
+            if (!empty($recipient['email'])) {
+                $emailRecipients[] = $recipient['email'];
+            } elseif (filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+                $emailRecipients[] = $recipient;
+            }
+        }
+
+        foreach ($cc as $ccRecipient) {
+            if (!empty($ccRecipient['email'])) {
+                $emailsCc[] = $ccRecipient['email'];
+            } elseif (filter_var($ccRecipient, FILTER_VALIDATE_EMAIL)) {
+                $emailsCc[] = $ccRecipient;
+            }
+        }
+
+        foreach ($cci as $cciRecipient) {
+            if (!empty($cciRecipient['email'])) {
+                $emailsCci[] = $cciRecipient['email'];
+            } elseif (filter_var($cciRecipient, FILTER_VALIDATE_EMAIL)) {
+                $emailsCci[] = $cciRecipient;
+            }
+        }
+
         $this->emailService->setRecipients(
-            $email->getRecipients(),
-            $email->getCc(),
-            $email->getCci()
+            $emailRecipients,
+            $emailsCc,
+            $emailsCci
         );
         $this->emailService->setSubject($email->getObject());
         $this->emailService->setBody($email->getBody(), $email->isHtml());

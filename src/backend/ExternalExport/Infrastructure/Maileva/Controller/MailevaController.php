@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller;
 
+use Exception;
 use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
@@ -46,6 +47,7 @@ class MailevaController
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
      * @throws MailevaCouldNotGetAuthTokenProblem
+     * @throws Exception
      */
     public function getMailevaEreSenders(Request $request, Response $response, array $args): Response
     {
@@ -76,12 +78,17 @@ class MailevaController
             $afnorContactService
         );
 
+        $templateId = null;
+        if (!empty($queryParams['templateId'])) {
+            $templateId = (int)$queryParams['templateId'];
+        }
+
         $senders = (new MailevaEreGetSendersList(
             new MailevaConfiguration($configurationRepository),
             new MailevaApiService($logger, $mailevaContactExporter),
             new MailevaTemplateRepository()
         ))->execute(
-            $queryParams['templateId'] ?? null,
+            $templateId,
             $mailevaAuthentication
         );
 
@@ -97,6 +104,7 @@ class MailevaController
      * @throws MailevaIsDisabledProblem
      * @throws ParameterStringCanNotBeEmptyProblem
      * @throws MailevaShippingNotFoundProblem
+     * @throws Exception
      */
     public function downloadDepositProof(Request $request, Response $response, array $args): Response
     {
@@ -125,8 +133,8 @@ class MailevaController
         ))->downloadDepositProof($args['sendingId'], $args['recipientId']);
 
         return $response->withJson([
-            'encodedDocument'   => $document,
-            'filename'          => $filename
+            'encodedDocument' => $document,
+            'filename'        => $filename
         ]);
     }
 
@@ -139,6 +147,7 @@ class MailevaController
      * @throws MailevaIsDisabledProblem
      * @throws MailevaShippingNotFoundProblem
      * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws Exception
      */
     public function downloadProofOfReceipt(Request $request, Response $response, array $args): Response
     {
@@ -167,8 +176,8 @@ class MailevaController
         ))->downloadProofOfReceipt($args['sendingId'], $args['recipientId']);
 
         return $response->withJson([
-            'encodedDocument'   => $document,
-            'filename'          => $filename
+            'encodedDocument' => $document,
+            'filename'        => $filename
         ]);
     }
 }

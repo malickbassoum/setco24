@@ -5,6 +5,7 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 use DOMDocument;
 use DOMException;
 use DOMNode;
+use Exception;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Core\Infrastructure\LangService;
 use MaarchCourrier\SignatureBook\Domain\Port\ProofFileConstructorServiceInterface;
@@ -86,8 +87,9 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  array  $data
+     * @param array $data
      * @return string
+     * @throws Exception
      */
     public function makePdfFromArray(array $data): string
     {
@@ -121,10 +123,11 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  Fpdi  $pdf
-     * @param  array  $data
-     * @param  array  $dimensions
+     * @param Fpdi $pdf
+     * @param array $data
+     * @param array $dimensions
      * @return void
+     * @throws Exception
      */
     private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
     {
@@ -366,10 +369,11 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  Fpdi  $pdf
-     * @param  array  $data
-     * @param  array  $dimensions
+     * @param Fpdi $pdf
+     * @param array $data
+     * @param array $dimensions
      * @return void
+     * @throws Exception
      */
     private function addWorkflowInformations(Fpdi $pdf, array $data, array $dimensions): void
     {

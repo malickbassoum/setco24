@@ -22,6 +22,7 @@ use MaarchCourrier\ExternalExport\Application\MaarchMobile\UnlinkTokens;
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
@@ -59,7 +60,8 @@ class MaarchMobileController
         (new LinkToken(
             $logger,
             new AddHistoryRecord($logger, new HistoryRepository(), new NotificationsEventsService()),
-            new UserRepository()
+            new UserRepository(),
+            new CurrentUserInformations()
         ))->execute($args['id'], $body['mcm']['tokens'] ?? [], $body['mcm']['preferenceNotificationMCM'] ?? []);
 
         return $response->withStatus(204);
@@ -88,7 +90,8 @@ class MaarchMobileController
         (new UnlinkTokens(
             $logger,
             new AddHistoryRecord($logger, new HistoryRepository(), new NotificationsEventsService()),
-            new UserRepository()
+            new UserRepository(),
+            new CurrentUserInformations()
         ))->execute($args['id']);
 
         return $response->withStatus(204);
@@ -113,7 +116,8 @@ class MaarchMobileController
         (new UnlinkPreferenceNotification(
             $logger,
             new AddHistoryRecord($logger, new HistoryRepository(), new NotificationsEventsService()),
-            new UserRepository()
+            new UserRepository(),
+            new CurrentUserInformations()
         ))->execute($args['id']);
 
         return $response->withStatus(204);

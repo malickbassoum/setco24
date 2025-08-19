@@ -91,10 +91,14 @@
     </div>
     <mat-list style="display: flex; margin-left: 15px;">
         <mat-list-item>
-            <mat-slide-toggle color="primary" name="isConfidential"
-                              [(ngModel)]="isConfidential"
-                              [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
-                Données personnelles confidentielles
+            <mat-slide-toggle
+                    color="primary"
+                    name="isConfidential"
+                    [title]="'lang.confidentialPersonalData' | translate"
+                    [(ngModel)]="isConfidential"
+                    (ngModelChange)="setConfidentiality($event)"
+                    [disabled]="headerService.user.privileges.indexOf('update_confidential_contact_information') === -1">
+                {{ 'lang.confidentialPersonalData' | translate }}
             </mat-slide-toggle>
         </mat-list-item>
     </mat-list>
@@ -435,7 +439,8 @@
                         <ng-container *ngIf="unit.id === 'address' && addressBANMode && i === 0">
                             <mat-list-item>
                                 <p mat-line class="contact-content">
-                                    <mat-form-field appearance='outline' class="smallInput">
+                                    <mat-form-field *ngIf="!isConfidentialAddress()" appearance='outline'
+                                                    class="smallInput">
                                         <button mat-button matSuffix [matMenuTriggerFor]="menuDep"
                                                 (click)="$event.stopPropagation();"
                                                 [title]="'lang.targetDepartment' | translate">
@@ -487,8 +492,14 @@
                                         </mat-autocomplete>
                                     </mat-form-field>
                                     <mat-card style="margin:10px;" *ngIf="!emptyAddress()">
+                                        <span *ngIf="isConfidentialAddress()" class="confidential-data-info"
+                                              [title]="'lang.confidentialData' | translate">
+                                            <mat-icon style="margin-right: 7px" class="fas fa-user-lock"></mat-icon>
+                                            <span>{{ 'lang.confidentialData' | translate }}</span>
+                                        </span>
                                         <mat-list-item class="contact-address" (click)="goTo()"
-                                                       [title]="'lang.address' | translate">
+                                                       [title]="'lang.address' | translate"
+                                                       [class.hidden-address]="isConfidentialAddress()">
                                             <mat-icon mat-list-icon color="primary"
                                                       class="contact-group fas fa-map-marker-alt"></mat-icon>
                                             <p mat-line class="contact-content"

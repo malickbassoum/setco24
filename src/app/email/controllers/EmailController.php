@@ -17,6 +17,7 @@ namespace Email\controllers;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Configuration\models\ConfigurationModel;
+use Contact\models\ContactModel;
 use Convert\models\AdrModel;
 use Docserver\models\DocserverModel;
 use Email\models\EmailModel;
@@ -25,6 +26,7 @@ use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use History\models\HistoryModel;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
@@ -108,12 +110,76 @@ class EmailController
             $args['data']['sender']['email'] = $configuration['from'];
         }
 
+        $contactRepository = new ContactRepository();
+        $userRepository = new UserRepository();
+
+        $recipientsEmails = $ccEmails = $cciEmails = [];
+
+        foreach ($args['data']['recipients'] as $recipient) {
+            $currentRecipient = $recipient;
+            if (is_string($recipient)) {
+                $currentRecipient = [
+                    'type'  => 'email',
+                    'email' => $recipient
+                ];
+            } elseif ($recipient['type'] == 'contact') {
+                $currentRecipient['email'] = $contactRepository->getById($recipient['id'])->getEmail();
+            } elseif ($recipient['type'] == 'user') {
+                $currentRecipient['email'] = $userRepository->getUserById($recipient['id'])->getMail();
+            }
+
+
+            if (!empty($currentRecipient['email'])) {
+                $recipientsEmails[] = $currentRecipient;
+            }
+        }
+
+        if (!empty($args['data']['cc'])) {
+            foreach ($args['data']['cc'] as $cc) {
+                $currentCc = $cc;
+                if (is_string($cc)) {
+                    $currentCc = [
+                        'type'  => 'email',
+                        'email' => $cc
+                    ];
+                } elseif ($cc['type'] == 'contact') {
+                    $currentCc['email'] = $contactRepository->getById($cc['id'])->getEmail();
+                } elseif ($cc['type'] == 'user') {
+                    $currentCc['email'] = $userRepository->getUserById($cc['id'])->getMail();
+                }
+
+                if (!empty($currentCc['email'])) {
+                    $ccEmails[] = $currentCc;
+                }
+            }
+        }
+
+        if (!empty($args['data']['cci'])) {
+            foreach ($args['data']['cci'] as $cci) {
+                $currentCci = $cci;
+                if (is_string($cci)) {
+                    $currentCci = [
+                        'type'  => 'email',
+                        'email' => $cci
+                    ];
+                } elseif ($cci['type'] == 'contact') {
+                    $currentCci['email'] = $contactRepository->getById($cci['id'])->getEmail();
+                } elseif ($cci['type'] == 'user') {
+                    $currentCci['email'] = $userRepository->getUserById($cci['id'])->getMail();
+                }
+
+                if (!empty($currentCci['email'])) {
+                    $cciEmails[] = $currentCci;
+                }
+            }
+        }
+
         $id = EmailModel::create([
             'userId'            => $args['userId'],
             'sender'            => empty($args['data']['sender']) ? '{}' : json_encode($args['data']['sender']),
-            'recipients'        => empty($args['data']['recipients']) ? '[]' : json_encode($args['data']['recipients']),
-            'cc'                => empty($args['data']['cc']) ? '[]' : json_encode($args['data']['cc']),
-            'cci'               => empty($args['data']['cci']) ? '[]' : json_encode($args['data']['cci']),
+            'recipients'        => empty($recipientsEmails) ? '[]' : json_encode($recipientsEmails),
+            'cc'                => empty($ccEmails) ? '[]' : json_encode($ccEmails),
+            'cci'               => empty($cciEmails) ? '[]' : json_encode($cciEmails),
             'object'            => empty($args['data']['object']) ? null : $args['data']['object'],
             'body'              => empty($args['data']['body']) ? null : $args['data']['body'],
             'document'          => empty($args['data']['document']) ? null : json_encode($args['data']['document']),
@@ -129,9 +195,9 @@ class EmailController
                     ->setId($id)
                     ->setUser((new User())->setId($args['userId']))
                     ->setSender($args['data']['sender'])
-                    ->setRecipients($args['data']['recipients'])
-                    ->setCc($args['data']['cc'] ?? [])
-                    ->setCci($args['data']['cci'] ?? [])
+                    ->setRecipients($recipientsEmails)
+                    ->setCc($ccEmails)
+                    ->setCci($cciEmails)
                     ->setObject($args['data']['object'])
                     ->setBody($args['data']['body'])
                     ->setDocuments($args['data']['document'] ?? [])
@@ -395,6 +461,9 @@ class EmailController
             'document'     => $document
         ];
 
+        //Nettoyage et enrichissement des données pour la confidentialité
+        $email = $this->reformatEmailReturnUsingConfidentiality($email);
+
         return $response->withJson($email);
     }
 
@@ -598,10 +667,11 @@ class EmailController
 
         foreach ($emails as $key => $email) {
             $emails[$key]['sender'] = json_decode($email['sender']);
-            $emails[$key]['recipients'] = json_decode($email['recipients']);
-            $emails[$key]['cc'] = json_decode($email['cc']);
-            $emails[$key]['cci'] = json_decode($email['cci']);
+            $emails[$key]['recipients'] = json_decode($email['recipients'], true);
+            $emails[$key]['cc'] = json_decode($email['cc'], true);
+            $emails[$key]['cci'] = json_decode($email['cci'], true);
             $emails[$key]['document'] = json_decode($email['document']);
+            $emails[$key] = $this->reformatEmailReturnUsingConfidentiality($emails[$key]);
         }
 
         return $response->withJson(['emails' => $emails]);
@@ -1026,5 +1096,97 @@ class EmailController
         }
 
         return $hostname;
+    }
+
+    /**
+     * @param array $email
+     * @return array
+     * @throws Exception
+     */
+    private function reformatEmailReturnUsingConfidentiality(array $email): array
+    {
+        $returnEmail = $email;
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        foreach ($email['recipients'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['recipients'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['recipients'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['recipients'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['recipients'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        foreach ($email['cc'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['cc'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['cc'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['cc'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['cc'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        foreach ($email['cci'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnEmail['cci'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+                $returnEmail['cci'][$key]['email'] = [
+                    'confidential' => $isConfidentialContact
+                ];
+                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                    $returnEmail['cci'][$key]['email']['value'] = $recipient['email'];
+                }
+
+                $returnEmail['cci'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+            }
+        }
+
+        return $returnEmail;
     }
 }

@@ -57,6 +57,10 @@ class MailevaContactExporterTest extends TestCase
             ->setAddressCountry('France');
     }
 
+    /**
+     * @throws ContactPostalAddressIsNotCompleteEnoughProblem
+     * @throws ContactPostalAddressIsNotInFranceProblem
+     */
     public function testCannotBuildAddressIfContactCountryIsEmpty(): void
     {
         $this->contact = $this->contact->setAddressCountry(null);
@@ -64,6 +68,10 @@ class MailevaContactExporterTest extends TestCase
         $this->mailevaContactExporter->buildAfnorAddress($this->contact);
     }
 
+    /**
+     * @throws ContactPostalAddressIsNotCompleteEnoughProblem
+     * @throws ContactPostalAddressIsNotInFranceProblem
+     */
     public function testCannotBuildAddressThatIsNotInFrance(): void
     {
         $this->contact = $this->contact->setAddressCountry('Belgium');
@@ -75,13 +83,13 @@ class MailevaContactExporterTest extends TestCase
     {
         $this->initContact();
         return [
-            'address without the company' => [
+            'address without the company'                          => [
                 'contact' => $this->contact->setCompany(null),
             ],
             'address without the civility, firstname and lastname' => [
                 'contact' => $this->contact->setCivility(null)->setFirstName(null)->setLastName(null),
             ],
-            'address without the postcode and town' => [
+            'address without the postcode and town'                => [
                 'contact' => $this->contact->setAddressPostcode(null)->setAddressTown(null),
             ]
         ];
@@ -89,6 +97,10 @@ class MailevaContactExporterTest extends TestCase
 
     /**
      * @dataProvider contactProvider
+     * @param ContactInterface $contact
+     * @return void
+     * @throws ContactPostalAddressIsNotCompleteEnoughProblem
+     * @throws ContactPostalAddressIsNotInFranceProblem
      */
     public function testCannotBuildAddressThatIsNotCompleteEnough(ContactInterface $contact): void
     {
@@ -96,6 +108,10 @@ class MailevaContactExporterTest extends TestCase
         $this->mailevaContactExporter->buildAfnorAddress($contact);
     }
 
+    /**
+     * @throws ContactPostalAddressIsNotCompleteEnoughProblem
+     * @throws ContactPostalAddressIsNotInFranceProblem
+     */
     public function testCanBuildAddress(): void
     {
         $address = $this->mailevaContactExporter->buildAfnorAddress($this->contact);
@@ -107,6 +123,10 @@ class MailevaContactExporterTest extends TestCase
         );
     }
 
+    /**
+     * @throws ContactEmailAddressIsRequiredProblem
+     * @throws ContactEmailAddressIsInvalidProblem
+     */
     public function testCannotGetAnEmptyEmailExpectProblem(): void
     {
         $this->expectExceptionObject(new ContactEmailAddressIsRequiredProblem($this->contact));
@@ -117,16 +137,16 @@ class MailevaContactExporterTest extends TestCase
     {
         $this->initContact();
         return [
-            'null email' => [
+            'null email'         => [
                 'contact' => $this->contact->setEmail(null),
             ],
-            'empty email' => [
+            'empty email'        => [
                 'contact' => $this->contact->setEmail(''),
             ],
-            'invalid format' => [
+            'invalid format'     => [
                 'contact' => $this->contact->setEmail('test.example.com'),
             ],
-            'missing domain' => [
+            'missing domain'     => [
                 'contact' => $this->contact->setEmail('test@'),
             ],
             'multiple @ symbols' => [
@@ -135,7 +155,7 @@ class MailevaContactExporterTest extends TestCase
             'special characters' => [
                 'contact' => $this->contact->setEmail('test!@example.com'),
             ],
-            'missing username' => [
+            'missing username'   => [
                 'contact' => $this->contact->setEmail('@example.com'),
             ]
         ];
@@ -143,6 +163,10 @@ class MailevaContactExporterTest extends TestCase
 
     /**
      * @dataProvider invalidEmailContactsProvider
+     * @param ContactInterface $contact
+     * @return void
+     * @throws ContactEmailAddressIsInvalidProblem
+     * @throws ContactEmailAddressIsRequiredProblem
      */
     public function testCannotGetAnInvalidEmailExpectProblem(ContactInterface $contact): void
     {

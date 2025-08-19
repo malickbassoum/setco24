@@ -357,8 +357,13 @@ class AutoCompleteController
                 'fieldsNumber' => $fieldsNumber
             ]);
 
+            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+
             $contacts = ContactModel::get([
-                'select'  => ['id', 'email'],
+                'select'  => ['id', 'email', 'hidden_fields'],
                 'where'   => $requestData['where'],
                 'data'    => $requestData['data'],
                 'orderBy' => ['company', 'lastname NULLS FIRST'],
@@ -366,10 +371,16 @@ class AutoCompleteController
             ]);
 
             foreach ($contacts as $contact) {
+                $hiddenFields = json_decode($contact['hidden_fields'], true);
+                $isConfidentialContact = !empty($hiddenFields);
+
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
 
-                if ($searchOnEmails && empty($autoContact['email'])) {
-                    $autoContact['email'] = $contact['email'];
+                if ($searchOnEmails && empty($autoContact['email']['value'])) {
+                    $autoContact['email']['confidential'] = $isConfidentialContact;
+                    if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+                        $autoContact['email']['value'] = $contact['email'];
+                    }
                 }
 
                 $autocompleteContacts[] = $autoContact;
@@ -720,16 +731,16 @@ class AutoCompleteController
         }
 
         $users = DatabaseModel::select([
-            'select' => [
+            'select'   => [
                 'DISTINCT users.id',
                 'users.firstname',
                 'users.lastname',
                 'users.external_id',
                 'users.status'
             ],
-            'table' => ['users, usergroup_content'],
-            'where' => $requestData['where'],
-            'data' => $requestData['data'],
+            'table'    => ['users, usergroup_content'],
+            'where'    => $requestData['where'],
+            'data'     => $requestData['data'],
             'order_by' => ['users.lastname']
         ]);
 
@@ -891,7 +902,9 @@ class AutoCompleteController
                 'address_number',
                 'address_street',
                 'address_town',
-                'address_postcode'
+                'address_postcode',
+                'email',
+                'hidden_fields'
             ],
             'where'   => $requestData['where'],
             'data'    => $requestData['data'],
@@ -932,13 +945,34 @@ class AutoCompleteController
                 'address_additional2 as "addressAdditional2"',
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
-                'address_country as "addressCountry"'
+                'address_country as "addressCountry"',
+                'hidden_fields'
             ],
             'where'   => ['enabled = ?', $fields],
             'data'    => [true, $queryParams['search'] . '%'],
             'orderBy' => ['company', 'lastname'],
             'limit'   => 1
         ]);
+
+        if (!empty($contacts)) {
+            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+            $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
+            $isConfidentialContact = !empty($hiddenFields);
+
+            if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+                unset($contacts[0]['addressNumber']);
+                unset($contacts[0]['addressStreet']);
+                unset($contacts[0]['addressAdditional1']);
+                unset($contacts[0]['addressAdditional2']);
+                unset($contacts[0]['addressPostcode']);
+                unset($contacts[0]['addressTown']);
+                unset($contacts[0]['addressCountry']);
+            }
+            unset($contacts[0]['hidden_fields']);
+        }
 
         return $response->withJson($contacts);
     }
@@ -981,13 +1015,35 @@ class AutoCompleteController
                 'address_additional2 as "addressAdditional2"',
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
-                'address_country as "addressCountry"'
+                'address_country as "addressCountry"',
+                'hidden_fields'
             ],
             'where'   => ['enabled = ?', $firstnameField, $lastnameField],
             'data'    => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
             'orderBy' => ['company', 'lastname'],
             'limit'   => AutoCompleteController::TINY_LIMIT
         ]);
+
+        //Delete informations for confidential contact
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+        foreach ($contacts as $key => $contact) {
+            $hiddenFields = json_decode($contact['hidden_fields'], true);
+            $isConfidentialContact = !empty($hiddenFields);
+
+            if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+                unset($contacts[$key]['addressNumber']);
+                unset($contacts[$key]['addressStreet']);
+                unset($contacts[$key]['addressAdditional1']);
+                unset($contacts[$key]['addressAdditional2']);
+                unset($contacts[$key]['addressPostcode']);
+                unset($contacts[$key]['addressTown']);
+                unset($contacts[$key]['addressCountry']);
+            }
+            unset($contacts[$key]['hidden_fields']);
+        }
 
         return $response->withJson($contacts);
     }

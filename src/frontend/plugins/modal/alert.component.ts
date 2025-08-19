@@ -20,11 +20,11 @@ export class AlertComponent implements OnInit {
         public functions: FunctionsService,
         @Inject(MAT_DIALOG_DATA) public data: any,
     ) {
-        if (this.data.mode === null || this.data.mode === undefined) {
+        if (this.functions.empty(this.data.mode)) {
             this.data.mode = 'info';
         }
-        this.data.mode = 'alert-message-' + this.data.mode;
-        if (this.data.msg === null) {
+
+        if (this.functions.empty(this.data.msg)) {
             this.data.msg = '';
         }
     }

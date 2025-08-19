@@ -505,6 +505,7 @@ export class SignatureBookComponent implements OnDestroy {
                 title: this.translate.instant('lang.warning') + ' !',
                 msg: this.signatureBookService.pluginsVersionsWarning,
                 ignoreButton: this.translate.instant('lang.ignoreWarning'),
+                mode: 'warning'
 
             }
         });

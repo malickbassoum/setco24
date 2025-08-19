@@ -10,6 +10,7 @@ import { PluginManagerService } from "@service/plugin-manager.service";
 import { DatePipe } from "@angular/common";
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
 import { NotificationService } from "@service/notification/notification.service";
+import { FunctionsService } from "@service/functions.service";
 
 @Component({
     templateUrl: 'about-us.component.html',
@@ -31,11 +32,12 @@ export class AboutUsComponent implements OnInit {
         public translate: TranslateService,
         public http: HttpClient,
         public appService: AppService,
-        private pluginManagerService: PluginManagerService,
+        public signatureBookService: SignatureBookService,
         public dialogRef: MatDialogRef<AboutUsComponent>,
+        public functions: FunctionsService,
+        private pluginManagerService: PluginManagerService,
         private translateService: TranslateService,
         private datePipe: DatePipe,
-        private signatureBookService: SignatureBookService,
         private notificationService: NotificationService,
         iconReg: MatIconRegistry,
         sanitizer: DomSanitizer,
@@ -47,7 +49,7 @@ export class AboutUsComponent implements OnInit {
         this.applicationVersion = environment.VERSION;
         this.applicationDesc = environment.APP_DESC;
         this.currentYear = new Date().getFullYear();
-        this.getMaarchParapheurApiInfo();
+        await this.getMaarchParapheurApiInfo();
         await this.getPluginsInfo();
         this.loading = false;
     }
@@ -65,9 +67,15 @@ export class AboutUsComponent implements OnInit {
 
     async getPluginsInfo(): Promise<void> {
         try {
-            this.plugins = await this.pluginManagerService.getPluginsInfo(this.myPlugin);
+            this.plugins = this.plugins.concat(await this.pluginManagerService.getPluginsInfo(this.myPlugin));
         } catch (err) {
             this.notificationService.handleSoftErrors(err);
+        } finally {
+            this.signatureBookService.checkVersionsConsistency(environment.FULL_VERSION, {
+                fortify: this.plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-fortify').version,
+                pdftron: this.plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-pdftron').version,
+                mpApi: this.plugins.find((plugin: { name: string }) => plugin.name === 'maarch-parapheur-api').version,
+            });
         }
         this.myPlugin.detach();
     }
