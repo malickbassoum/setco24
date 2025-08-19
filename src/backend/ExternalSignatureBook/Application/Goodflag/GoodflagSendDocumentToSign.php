@@ -149,7 +149,7 @@ class GoodflagSendDocumentToSign
             );
 
             if ($splitKeyDoc[0] === 'mainDocument') {
-                $sentResource['resource'] = $part['documents'][0]['id'];
+                $sentResource['resource'][$resId] = $part['documents'][0]['id'];
             } else {
                 $sentResource['attachments'][$splitKeyDoc[1]] = $part['documents'][0]['id'];
             }
@@ -182,9 +182,7 @@ class GoodflagSendDocumentToSign
 
         return [
             'sended' => [
-                'letterbox_coll'   => [
-                    $resId => $sentResource['resource'] ?? null
-                ],
+                'letterbox_coll'   => $sentResource['resource'],
                 'attachments_coll' => $sentResource['attachments']
             ]
         ];

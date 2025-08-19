@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -24,6 +25,7 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocume
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
@@ -68,7 +70,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->retrieveMainResourceFileFactory = new RetrieveMainResourceFileFactoryMock();
         $this->attachmentFileRetrieverFactory = new AttachmentFileRetrieverFactoryMock();
 
-        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = null;
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = null;
 
         $this->goodflagSendDocumentToSign = new GoodflagSendDocumentToSign(
             $goodflagRetrieveConfiguration,
@@ -251,7 +254,15 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->mainResourceRepository->mainResource = (new MainResource())
             ->setResId(100)
-            ->setSubject('Courrier Test');
+            ->setSubject('Courrier Test')
+            ->setDocument(
+                (new Document())
+                    ->setDocserverId('docserver-id')
+                    ->setFileName('the-file.pdf')
+                    ->setPath('file-path/')
+                    ->setFileExtension('pdf')
+                    ->setFingerprint('FINGERPRINT_MAIN_DOCUMENT')
+            );
     }
 
     /**
@@ -322,6 +333,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public function testCannotExecuteActionIfAttachmentFingerprintDoesNotMatch(): void
     {
         $this->fileSystemService->fingerPrint = 'NOT_MATCHING_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
 
         $this->expectExceptionObject(new DocumentFingerPrintDoesNotMatchInDocServerProblem());
         $this->goodflagSendDocumentToSign->execute(
@@ -351,6 +363,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public function testCanExecuteActionWithMainResourceAndAttachment(): void
     {
         $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
 
         $this->goodflagSendDocumentToSign->execute(
             100,
@@ -369,6 +383,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public function testCanExecuteActionWithAttachmentOnly(): void
     {
         $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
 
         unset($this->steps[3]);
         unset($this->steps[4]);
