@@ -53,9 +53,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public GoodflagApiServiceMock $goodflagApiService;
     public MainResourceRepositoryMock $mainResourceRepository;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
-
     public GoodflagSendDocumentToSign $goodflagSendDocumentToSign;
-
     public RetrieveMainResourceFileFactoryMock $retrieveMainResourceFileFactory;
     public AttachmentFileRetrieverFactoryMock $attachmentFileRetrieverFactory;
     public FileSystemServiceMock $fileSystemService;
@@ -593,6 +591,9 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->assertTrue($this->goodflagApiService->blobCreated);
         $this->assertTrue($this->goodflagApiService->partCreated);
+        $this->assertSame(2, $this->goodflagApiService->nbPartToSign);
+        $this->assertSame(0, $this->goodflagApiService->nbPartAnnex);
+
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
@@ -619,6 +620,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->assertTrue($this->goodflagApiService->blobCreated);
         $this->assertTrue($this->goodflagApiService->partCreated);
+        $this->assertSame(1, $this->goodflagApiService->nbPartToSign);
+        $this->assertSame(1, $this->goodflagApiService->nbPartAnnex);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertFalse($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);

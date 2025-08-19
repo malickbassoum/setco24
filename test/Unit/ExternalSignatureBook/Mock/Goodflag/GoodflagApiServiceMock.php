@@ -35,6 +35,8 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
+    public int $nbPartToSign = 0;
+    public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
 
     public function setConfig(
@@ -464,7 +466,6 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
-        // TODO: Implement startWorkflow() method.
         $this->workflowStarted = true;
         return [];
     }
@@ -506,52 +507,16 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
         $this->partCreated = true;
 
+        if ($isAnnexDocument) {
+            $this->nbPartAnnex++;
+        } else {
+            $this->nbPartToSign++;
+        }
+
         return [
-            "documents"          => [
+            "documents" => [
                 [
-                    "confidentiality"      => false,
-                    "created"              => 1755527309344,
-                    "displayedParts"       => [
-                        [
-                            "contentType" => "application/pdf",
-                            "filename"    => "Réponse PASCONTENT.pdf",
-                            "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
-                            "isOriginal"  => true,
-                            "size"        => 221717
-                        ]
-                    ],
-                    "groupId"              => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
-                    "id"                   => "doc_dTFqWR7obXTJ3cxvv3byfzAz",
-                    "orderIndex"           => 1,
-                    "parts"                => [
-                        [
-                            "contentType" => "application/pdf",
-                            "filename"    => "Réponse PASCONTENT.pdf",
-                            "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
-                            "isOriginal"  => true,
-                            "size"        => 221717
-                        ]
-                    ],
-                    "signatureProfileId"   => "sip_BZinET7ifDRDSPjk53mzh7Tk",
-                    "tenantId"             => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
-                    "updated"              => 1755527309344,
-                    "userId"               => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
-                    "viewAuthorizedGroups" => [
-                        "grp_5oUfNyGfuWJUZoefYNQWmfDA"
-                    ],
-                    "viewAuthorizedUsers"  => [],
-                    "workflowId"           => "wfl_3APHQFgRcY2jh93ERaAhNNVv",
-                    "workflowName"         => "test"
-                ]
-            ],
-            "ignoredAttachments" => 0,
-            "parts"              => [
-                [
-                    "contentType" => "application/pdf",
-                    "filename"    => "Réponse PASCONTENT.pdf",
-                    "hash"        => "ChgnS0Q4KfFQIYMkBnyuef1j6szV19SmUK/eC8KSSGs=",
-                    "isOriginal"  => true,
-                    "size"        => 221717
+                    "id" => "doc_iddocumentgoodflag"
                 ]
             ]
         ];
