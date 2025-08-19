@@ -18,17 +18,23 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveCo
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use PHPUnit\Framework\TestCase;
 
 class GoodflagRetrieveConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagRetrieveConfiguration $goodflagRetrieveConfiguration;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($this->configurationRepository);
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
+            $this->configurationRepository,
+            $this->externalSignatureBookConfigServiceMock
+        );
 
         $this->configurationRepository->configurationValue = [
             "url"         => "https://urlGoodflag.com",
@@ -50,6 +56,11 @@ class GoodflagRetrieveConfigurationTest extends TestCase
             ],
             "accessToken" => "act_accessTokenContent"
         ];
+
+        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
+        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**
@@ -76,6 +87,9 @@ class GoodflagRetrieveConfigurationTest extends TestCase
             $this->configurationRepository->configurationValue['accessToken'],
             $goodflagConfig->getAccessToken()
         );
+        $this->assertEquals('8553600000', $goodflagConfig->getOptions()['validityPeriod']);
+        $this->assertEquals('86400000', $goodflagConfig->getOptions()['invitePeriod']);
+        $this->assertEquals('true', $goodflagConfig->getOptions()['optionOtp']);
     }
 
     /**

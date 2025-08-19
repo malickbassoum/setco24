@@ -31,4 +31,8 @@ interface GoodflagConfigInterface
     public function setUsrId(string $usrId): self;
 
     public function getUsrId(): ?string;
+
+    public function getOptions(): array;
+
+    public function setOptions(array $options): self;
 }

@@ -25,20 +25,26 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsent
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
 class GoodflagUpdateTemplateTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagUpdateTemplate $goodflagUpdateTemplate;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($this->configurationRepository);
+        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
+            $this->configurationRepository,
+            $this->externalSignatureBookConfigServiceMock
+        );
         $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService
@@ -79,6 +85,11 @@ class GoodflagUpdateTemplateTest extends TestCase
             ],
             "accessToken" => "act_accessTokenContent"
         ];
+
+        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
+        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**

@@ -34,6 +34,7 @@ use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
@@ -50,6 +51,7 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class GoodflagSendDocumentToSignTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public MainResourceRepositoryMock $mainResourceRepository;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
@@ -63,8 +65,12 @@ class GoodflagSendDocumentToSignTest extends TestCase
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($this->configurationRepository);
+        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
+            $this->configurationRepository,
+            $this->externalSignatureBookConfigServiceMock
+        );
 
         $this->mainResourceRepository = new MainResourceRepositoryMock();
         $this->goodflagWorkflowDatabaseService = new GoodflagWorkflowDatabaseServiceMock();
@@ -266,6 +272,11 @@ class GoodflagSendDocumentToSignTest extends TestCase
                     ->setFileExtension('pdf')
                     ->setFingerprint('FINGERPRINT_MAIN_DOCUMENT')
             );
+
+        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
+        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**

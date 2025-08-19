@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagWorkflowDatabaseService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
@@ -37,6 +38,7 @@ class GoodflagSendDocumentToSignFactory
     public static function create(): GoodflagSendDocumentToSign
     {
         $configurationRepository = new ConfigurationRepository();
+        $externalSignatureBookConfigService =  new ExternalSignatureBookConfigService();
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
 
@@ -47,7 +49,11 @@ class GoodflagSendDocumentToSignFactory
             CoreConfigModel::getCustomId()
         );
 
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($configurationRepository);
+        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
+            $configurationRepository,
+            $externalSignatureBookConfigService
+        );
+
         $goodflagApiService = new GoodflagApiService($logger);
 
         $userRepository = new UserRepository();

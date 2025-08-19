@@ -249,8 +249,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $currentStep = [
                 "stepType"         => "signature",
                 "recipients"       => [],
-                "validityPeriod"   => 8553600000, // A récupérer du XML
-                "invitePeriod"     => 86400000, // A récupérer du XML
+                "validityPeriod"   => $this->goodflagConfig->getOptions()['validityPeriod'] ?? 8553600000,
+                "invitePeriod"     => $this->goodflagConfig->getOptions()['invitePeriod'] ?? 86400000,
                 "maxInvites"       => 1,
                 "sendDownloadLink" => true
             ];

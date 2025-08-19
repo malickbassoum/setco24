@@ -26,6 +26,7 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
     public bool $doesExternalConfigFileExist = true;
     public bool $doesExternalSignatureBookConfigExist = true;
     public bool $useIxbusConfig = true;
+    public bool $useGoodflagConfig = false;
     public bool $doesIxbusConfigHasInstances = true;
     public bool $useOldIxbusConfig = false;
     public string $ixbusOldXmlConfigFromFile =
@@ -49,6 +50,11 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
                 <optionSendOfficeDocument>false</optionSendOfficeDocument>
             </instance>
         </instances>";
+
+    public string $goodflagXmlConfigFromFile =
+        "<validityPeriod>8553600000</validityPeriod>
+        <invitePeriod>86400000</invitePeriod>
+        <optionOtp>true</optionOtp>";
     private string $xmlConfigFromFile = '';
 
     public function getEnable(): string
@@ -79,6 +85,9 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         } elseif ($this->useIxbusConfig && $this->useOldIxbusConfig) {
             $this->xmlConfigFromFile .= "<id>ixbus</id>" . $this->ixbusOldXmlConfigFromFile;
             $this->xmlConfigFromFile .= $this->ixbusXmlConfigFromFile;
+        } elseif ($this->useGoodflagConfig) {
+            $this->xmlConfigFromFile .= "<id>goodflag</id>";
+            $this->xmlConfigFromFile .= $this->goodflagXmlConfigFromFile;
         }
 
         $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?><root>$this->xmlConfigFromFile</root>";
