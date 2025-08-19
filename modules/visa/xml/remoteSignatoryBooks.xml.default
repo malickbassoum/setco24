@@ -99,4 +99,10 @@
         <refusedSign>RejetSignataire</refusedSign>
         <postAction></postAction>
     </signatoryBook>
+    <signatoryBook>
+        <id>goodflag</id>
+        <validityPeriod>8553600000</validityPeriod> <!-- Durée de validité d'une étape 8553600000ms = 99 jours -->
+        <invitePeriod>86400000</invitePeriod>
+        <optionOtp>true</optionOtp>
+    </signatoryBook>
 </root>
