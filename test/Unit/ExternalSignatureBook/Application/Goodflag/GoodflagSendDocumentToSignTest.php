@@ -22,9 +22,14 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
@@ -330,12 +335,222 @@ class GoodflagSendDocumentToSignTest extends TestCase
      * @throws ResourceHasNoFileException
      * @throws ResourceNotFoundInDocserverException
      */
+    public function testCannotExecuteActionIfMainResourceNotFound(): void
+    {
+        $this->mainResourceRepository->mainResource = null;
+
+        $this->expectExceptionObject(new MainResourceDoesNotExistProblem());
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
     public function testCannotExecuteActionIfAttachmentFingerprintDoesNotMatch(): void
     {
         $this->fileSystemService->fingerPrint = 'NOT_MATCHING_FINGERPRINT';
         $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
 
         $this->expectExceptionObject(new DocumentFingerPrintDoesNotMatchInDocServerProblem());
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCannotExecuteActionIfMainResourceFingerprintDoesNotMatch(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+        $this->retrieveMainResourceFileFactory::$resourceFileMock->documentFingerprint = 'NOT_MATCHING_FINGERPRINT';
+
+        $this->expectExceptionObject(new ResourceFingerPrintDoesNotMatchException());
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCannotExecuteActionIfErrorOnGoodflagCreateWorkflowRequest(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagApiService->curlRequestCreateWorkflowError = 'Error on create workflow';
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotCreateWorkflowProblem(
+            'Error on create workflow',
+            400
+        ));
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCannotExecuteActionIfErrorOnGoodflagCreateBlobRequest(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagApiService->curlRequestBlobError = 'Error on create blob';
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotCreateBlobProblem(
+            'Error on create blob',
+            400
+        ));
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCannotExecuteActionIfErrorOnGoodflagCreatePartRequest(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagApiService->curlRequestPartError = 'Error on create parts';
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotCreatePartsProblem(
+            'Error on create parts',
+            400
+        ));
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testCannotExecuteActionIfErrorOnGoodflagRetrieveContactRequest(): void
+    {
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagApiService->curlRequestRetrieveContactError = 'Error on retrieve contact';
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveContactsProblem(
+            'Error on retrieve contact',
+            400
+        ));
+
         $this->goodflagSendDocumentToSign->execute(
             100,
             'test_91e9032f_20250718151447',
@@ -372,7 +587,10 @@ class GoodflagSendDocumentToSignTest extends TestCase
             $this->steps
         );
 
-        $this->assertTrue($this->goodflagApiService->workflowCreated);
+        $this->assertCount(2, $this->goodflagApiService->workflowCreated->getSteps());
+        $this->assertCount(2, $this->goodflagApiService->workflowCreated->getSteps()[1]);
+        $this->assertCount(1, $this->goodflagApiService->workflowCreated->getSteps()[2]);
+
         $this->assertTrue($this->goodflagApiService->blobCreated);
         $this->assertTrue($this->goodflagApiService->partCreated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
@@ -395,7 +613,10 @@ class GoodflagSendDocumentToSignTest extends TestCase
             $this->steps
         );
 
-        $this->assertTrue($this->goodflagApiService->workflowCreated);
+        $this->assertCount(2, $this->goodflagApiService->workflowCreated->getSteps());
+        $this->assertCount(2, $this->goodflagApiService->workflowCreated->getSteps()[1]);
+        $this->assertCount(1, $this->goodflagApiService->workflowCreated->getSteps()[2]);
+
         $this->assertTrue($this->goodflagApiService->blobCreated);
         $this->assertTrue($this->goodflagApiService->partCreated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);

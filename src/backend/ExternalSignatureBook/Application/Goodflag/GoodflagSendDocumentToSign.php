@@ -29,6 +29,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiService
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
 use Resource\Domain\Exceptions\ResourceDoesNotExistException;
@@ -86,10 +87,14 @@ class GoodflagSendDocumentToSign
         $this->goodflagApiService->setConfig($config);
         $templateGoodflag = $this->goodflagConfiguration->retrieveTemplateConfiguration($templateGoodflagId);
 
+        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
+        if (!$mainResource) {
+            throw new MainResourceDoesNotExistProblem();
+        }
+
         // Step 2 Extraire le workflow et les documents à signer depuis steps
         $workflowAndDocsToSign = $this->prepareWorkflowAndDocsToSign($steps);
 
-        $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);
         // Step 3 : Création du workflow
         $workflow = (new GoodflagWorkflow())
             ->setName($this->generateWorkflowName($mainResource->getSubject()));
@@ -224,9 +229,13 @@ class GoodflagSendDocumentToSign
             'signaturesPositions' => [],
         ];
 
+        // Tableau pour éviter les doublons de signataires par étape
+        $processedSignatories = [];
+
         foreach ($bodySteps as $instanceStep) {
             if (!array_key_exists($instanceStep['step'], $result['steps'])) {
                 $result['steps'][$instanceStep['step']] = [];
+                $processedSignatories[$instanceStep['step']] = [];
             }
 
             $keyDoc = ($instanceStep['mainDocument']) ? 'mainDocument_' : 'attachment_';
@@ -245,9 +254,15 @@ class GoodflagSendDocumentToSign
                 $result['signaturesPositions'][$keyDoc] = [];
             }
 
+            // Créer un identifiant unique pour le signataire selon son type
+            $signatoryKey = '';
+            $signatoryData = [];
+
             if (!empty($instanceStep['correspondentId'])) {
+                $signatoryKey = $instanceStep['correspondentId'];
+
                 if (str_starts_with($instanceStep['correspondentId'], 'usr_')) {
-                    $result['steps'][$instanceStep['step']][] = [
+                    $signatoryData = [
                         'userId'              => $instanceStep['correspondentId'],
                         'isSignatureRequired' => $instanceStep['isSignatureRequired']
                     ];
@@ -256,7 +271,7 @@ class GoodflagSendDocumentToSign
                         $instanceStep['correspondentId']
                     );
 
-                    $result['steps'][$instanceStep['step']][] = [
+                    $signatoryData = [
                         'email'               => $contactsInfos['email'],
                         'firstname'           => $contactsInfos['firstName'],
                         'lastname'            => $contactsInfos['lastName'],
@@ -266,13 +281,21 @@ class GoodflagSendDocumentToSign
                     ];
                 }
             } elseif (!empty($instanceStep['externalInformations'])) {
-                $result['steps'][$instanceStep['step']][] = [
+                // Pour les signataires externes, utiliser l'email comme clé unique
+                $signatoryKey = $instanceStep['externalInformations']['email'];
+                $signatoryData = [
                     'email'               => $instanceStep['externalInformations']['email'],
                     'firstname'           => $instanceStep['externalInformations']['firstname'],
                     'lastname'            => $instanceStep['externalInformations']['lastname'],
                     'phoneNumber'         => $instanceStep['externalInformations']['phone'],
                     'isSignatureRequired' => $instanceStep['isSignatureRequired']
                 ];
+            }
+
+            // Ajouter le signataire uniquement s'il n'existe pas déjà pour cette étape
+            if (!empty($signatoryKey) && !in_array($signatoryKey, $processedSignatories[$instanceStep['step']])) {
+                $result['steps'][$instanceStep['step']][] = $signatoryData;
+                $processedSignatories[$instanceStep['step']][] = $signatoryKey;
             }
 
             if (!empty($instanceStep['signaturePositions'])) {
@@ -288,6 +311,7 @@ class GoodflagSendDocumentToSign
 
         return $result;
     }
+
 
     /**
      * @throws Exception

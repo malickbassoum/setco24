@@ -27,12 +27,12 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
-    private ?string $curlRequestCreateWorkflowError = null;
-    private ?string $curlRequestRetrieveContactError = null;
-    private ?string $curlRequestBlobError = null;
-    private ?string $curlRequestPartError = null;
+    public ?string $curlRequestCreateWorkflowError = null;
+    public ?string $curlRequestRetrieveContactError = null;
+    public ?string $curlRequestBlobError = null;
+    public ?string $curlRequestPartError = null;
 
-    public bool $workflowCreated = false;
+    public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
     public bool $workflowStarted = false;
@@ -442,7 +442,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             );
         }
 
-        $this->workflowCreated = true;
+        $this->workflowCreated = $workflow;
 
         return [
             'id'   => 'wfl_cree_test_id',
