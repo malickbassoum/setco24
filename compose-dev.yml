@@ -89,7 +89,7 @@ services:
       VIRTUAL_HOST: "onlyoffice.courrier.local"
       JWT_ENABLED: 'false'
       ALLOW_PRIVATE_IP_ADDRESS: 'true'
-      USE_UNAUTHORIZED_STORAGE: 'true' # Needed avoid ssl verification with self-signed certificate
+      USE_UNAUTHORIZED_STORAGE: 'true' # Needed to avoid ssl verification with a self-signed certificate
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.onlyoffice.rule=Host(`onlyoffice.courrier.local`)"

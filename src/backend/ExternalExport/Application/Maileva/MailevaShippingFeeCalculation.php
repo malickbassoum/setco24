@@ -122,7 +122,7 @@ class MailevaShippingFeeCalculation
     }
 
     /**
-     * Calculates the shipping fee for a single mailing (pli) based on the total number of pages.
+     * Calculates the shipping fee for single mailing (pli) based on the total number of pages.
      *
      * The fee calculation for each mailing is defined as:
      *
@@ -145,8 +145,8 @@ class MailevaShippingFeeCalculation
             return (float)($template->getFee()['ereSendingPrice'] ?? 0.0);
         } else {
             $firstPagePrice = (float)($template->getFee()['firstPagePrice'] ?? 0.0);
-            $nextPagePrice  = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
-            $postagePrice   = (float)($template->getFee()['postagePrice'] ?? 0.0);
+            $nextPagePrice = (float)($template->getFee()['nextPagePrice'] ?? 0.0);
+            $postagePrice = (float)($template->getFee()['postagePrice'] ?? 0.0);
 
             $additionalPages = max(0, $totalPliPageCount - 1);
             $postageCost = $postagePrice * ceil($totalPliSheetCount / 4);

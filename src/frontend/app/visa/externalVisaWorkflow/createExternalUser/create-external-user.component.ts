@@ -129,8 +129,8 @@ export class CreateExternalUserComponent implements OnInit {
 
     validFormat(): boolean {
         const phoneRegex = /^((\+)33)[1-9](\d{2}){4}$/;
-        const emailReegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
-        return (!this.functions.empty(this.userOTP.phone) && this.userOTP.phone.trim().match(phoneRegex) !== null) && (!this.functions.empty(this.userOTP.email) && this.userOTP.email.trim().match(emailReegex) !== null);
+        const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+        return (!this.functions.empty(this.userOTP.phone) && this.userOTP.phone.trim().match(phoneRegex) !== null) && (!this.functions.empty(this.userOTP.email) && this.userOTP.email.trim().match(emailRegex) !== null);
     }
 
     setCurrentSource(id: any): void {
@@ -141,35 +141,20 @@ export class CreateExternalUserComponent implements OnInit {
     }
 
     getContact(item: any): void {
-        if (item.type === 'user') {
-            this.http.get('../rest/users/' + item.id).pipe(
-                tap((data: any) => {
-                    const phone: string = data.phone;
-                    this.userOTP.firstname = data.firstname;
-                    this.userOTP.lastname = data.lastname;
-                    this.userOTP.email = data.mail;
-                    this.userOTP.phone = phone !== undefined ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else if (item.type === 'contact') {
-            this.http.get('../rest/contacts/' + item.id).pipe(
-                tap((data: any) => {
-                    const phone: string = data.phone;
-                    this.userOTP.firstname = data.firstname;
-                    this.userOTP.lastname = data.lastname;
-                    this.userOTP.email = data.email;
-                    this.userOTP.phone = !this.functions.empty(phone) ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        }
+        const url: string = item.type === 'contact' ? '../rest/contacts/' + item.id : '../rest/users/' + item.id;
+        this.http.get(`${url}?otpTarget=true`).pipe(
+            tap((data: any) => {
+                const phone: string = data.phone;
+                this.userOTP.firstname = data.firstname;
+                this.userOTP.lastname = data.lastname;
+                this.userOTP.email = data[item.type === 'user' ? 'mail' : 'email'];
+                this.userOTP.phone = !this.functions.empty(phone) ? phone.replace(/( |\.|-)/g, '').replace('0', '+33') : '';
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     formatPhone(): void {
@@ -200,43 +185,24 @@ export class CreateExternalUserComponent implements OnInit {
 
     setCorrespondentsShorcuts(item: any, itemCategory: string): void {
         let objCorr = {};
-        if (item.type === 'user') {
-            this.http.get('../rest/users/' + item.id).pipe(
-                tap((data: any) => {
-                    objCorr = {
-                        title: this.translate.instant('lang.' + itemCategory),
-                        label: this.contactService.formatContact(data),
-                        firstname: data.firstname,
-                        lastname: data.lastname,
-                        email: data.mail,
-                        phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
-                    };
-                    this.correspondentShorcuts.push(objCorr);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else if (item.type === 'contact') {
-            this.http.get('../rest/contacts/' + item.id).pipe(
-                tap((data: any) => {
-                    objCorr = {
-                        title: this.translate.instant('lang.' + itemCategory),
-                        label: this.contactService.formatContact(data),
-                        firstname: data.firstname,
-                        lastname: data.lastname,
-                        email: data.email,
-                        phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
-                    };
-                    this.correspondentShorcuts.push(objCorr);
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        }
+        const url: string = item.type === 'user' ? '../rest/users/' + item.id : '../rest/contacts/' + item.id;
+        this.http.get(`${url}?otpTarget=true`).pipe(
+            tap((data: any) => {
+                objCorr = {
+                    title: this.translate.instant('lang.' + itemCategory),
+                    label: this.contactService.formatContact(data),
+                    firstname: data.firstname,
+                    lastname: data.lastname,
+                    email: data[item.type === 'user' ? 'mail' : 'email'],
+                    phone: !this.functions.empty(data.phone) ? data.phone.replace(/( |\.|-)/g, '').replace('0', '+33') : ''
+                };
+                this.correspondentShorcuts.push(objCorr);
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     setOtpInfoFromShortcut(item: any): void {
