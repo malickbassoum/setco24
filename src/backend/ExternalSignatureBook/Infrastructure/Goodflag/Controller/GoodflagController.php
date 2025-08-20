@@ -18,6 +18,7 @@ use Exception;
 use MaarchCourrier\Core\Domain\Problem\InvalidUrlFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetCorrespondents;
@@ -183,7 +184,7 @@ class GoodflagController
 
         $retrieveGoodflagConsentPages = (new GoodflagGetConsentPages(
             new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
-            new GoodflagApiService($logger)
+            new GoodflagApiService($logger, new CurlService())
         ))->execute();
         return $response->withJson($retrieveGoodflagConsentPages);
     }
@@ -209,7 +210,7 @@ class GoodflagController
 
         $retrieveGoodflagSignatureProfiles = (new GoodflagGetSignatureProfiles(
             new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
-            new GoodflagApiService($logger)
+            new GoodflagApiService($logger, new CurlService())
         ))->execute();
         return $response->withJson($retrieveGoodflagSignatureProfiles);
     }
@@ -236,7 +237,7 @@ class GoodflagController
 
         $retrieveGoodflagCorrespondents = (new GoodflagGetCorrespondents(
             new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
-            new GoodflagApiService($logger)
+            new GoodflagApiService($logger, new CurlService())
         ))->execute($queryParam['search'] ?? null);
 
         return $response->withJson($retrieveGoodflagCorrespondents);

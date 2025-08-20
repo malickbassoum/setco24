@@ -15,7 +15,9 @@
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
+use MaarchCourrier\Core\Domain\Port\CurlServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -25,6 +27,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveConsentPagesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInfosProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
@@ -40,8 +43,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param LoggerInterface $logger
      */
-    public function __construct(private readonly LoggerInterface $logger)
-    {
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly CurlServiceInterface $curlService
+    ) {
     }
 
     /**
@@ -63,53 +68,62 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      */
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
     {
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/signatureProfiles",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve signature profiles failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotRetrieveSignatureProfilesProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        return $curlResponse['response']['items'];
+        return $content['items'];
     }
 
     /**
      * @return CurlErrorInterface|array
-     * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
-     * @throws Exception
+     * @throws GoodflagApiCouldNotRetrieveConsentPagesProblem
      */
     public function retrieveConsentPages(): CurlErrorInterface|array
     {
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/consentPages",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve consent pages failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
-            throw new GoodflagApiCouldNotRetrieveSignatureProfilesProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+
+            throw new GoodflagApiCouldNotRetrieveConsentPagesProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        return $curlResponse['response']['items'];
+        return $content['items'];
     }
 
     /**
@@ -121,25 +135,30 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     public function retrieveContacts(?string $search): CurlErrorInterface|array
     {
         $filter = (!empty($search)) ? "?text=$search" : "";
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/contacts" . $filter,
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve contacts failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotRetrieveContactsProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        return $curlResponse['response']['items'];
+        return $content['items'];
     }
 
     /**
@@ -151,26 +170,31 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     {
         $filter = (!empty($search)) ? "&text=$search" : "";
 
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() .
                 "/api/users?items.isDisabled=false&sortBy=items.lastName" . $filter,
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve users failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotRetrieveUsersProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        return $curlResponse['response']['items'];
+        return $content['items'];
     }
 
 
@@ -182,25 +206,30 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      */
     public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
     {
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/contacts/" . $contactId,
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve contacts failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotRetrieveContactsProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        return $curlResponse['response'];
+        return $content;
     }
 
     /**
@@ -209,26 +238,31 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      */
     public function setCurrentUserInformations(): void
     {
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/users/me",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'method'     => 'GET'
+            'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Retrieve current user informations failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['errors']]
             );
+
             throw new GoodflagApiCouldNotRetrieveCurrentUserInfosProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['errors'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
 
-        $this->goodflagConfig->setUsrId($curlResponse['response']['id']);
-        $this->goodflagConfig->setTenantId($curlResponse['response']['tenantId']);
+        $this->goodflagConfig->setUsrId($content['id']);
+        $this->goodflagConfig->setTenantId($content['tenantId']);
     }
 
     /**
@@ -292,26 +326,32 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             "steps" => $steps,
         ];
 
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() .
                 "/api/users/" . $this->goodflagConfig->getUsrId() . "/workflows",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-            'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
-            'body'       => json_encode($body)
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken(),
+            'body'       => $body
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Workflow creation failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotCreateWorkflowProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
-        return $curlResponse['response'];
+
+        return $content;
     }
 
     /**
@@ -326,26 +366,31 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             "workflowStatus" => "started"
         ];
 
-        $curlResponse = CurlModel::exec([
-            'url'        => $this->goodflagConfig->getUrl() .
-                "/api/workflows/" . $workflow->getId(),
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-            'headers'    => ['Content-Type: application/json'],
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId(),
             'method'     => 'PATCH',
-            'body'       => json_encode($body)
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken(),
+            'body'       => $body
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Workflow start failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotStartWorkflowProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
-        return $curlResponse['response'];
+
+        return $content;
     }
 
     /**
@@ -359,25 +404,31 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         GoodflagWorkflowInterface $workflow,
         string $documentPath
     ): CurlErrorInterface|array {
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() . "/blobs",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-            'headers'    => ['Content-Type: application/octet-stream'],
             'method'     => 'POST',
+            'headers'    => ['Content-Type: application/octet-stream'],
+            'authBearer' => $this->goodflagConfig->getAccessToken(),
             'body'       => file_get_contents($documentPath)
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Document blob creation failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotCreateBlobProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
-        return $curlResponse['response'];
+
+        return $content;
     }
 
     /**
@@ -415,27 +466,33 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $signatureProfileId = $templateGoodflag->getSignatureProfileId();
         }
 
-        $curlResponse = CurlModel::exec([
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
                 "/blobs/parts?createDocuments=true&ignoreAttachments={$ignAttachments}&unzip=false&convertToPdf=false" .
                 "&signatureProfileId=$signatureProfileId",
-            'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-            'headers'    => ['Content-Type: application/json'],
             'method'     => 'POST',
-            'body'       => json_encode($body)
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken(),
+            'body'       => $body
         ]);
 
-        if ($curlResponse['code'] != 200) {
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
             $this->logger->error(
                 '[Goodflag API] Document parts creation failed',
-                ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
+
             throw new GoodflagApiCouldNotCreatePartsProblem(
-                $curlResponse['errors'],
-                $curlResponse['code']
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
             );
         }
-        return $curlResponse['response'];
+
+        return $content;
     }
 
     /**
@@ -453,22 +510,27 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 "pdfSignatureFields" => $signaturePositions
             ];
 
-            $curlResponse = CurlModel::exec([
+            $curlRequest = new CurlRequest();
+            $curlRequest = $curlRequest->createFromArray([
                 'url'        => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}",
-                'bearerAuth' => ['token' => $this->goodflagConfig->getAccessToken()],
-                'headers'    => ['Content-Type: application/json'],
                 'method'     => 'PATCH',
-                'body'       => json_encode($body)
+                'headers'    => ['Content-Type: application/json'],
+                'authBearer' => $this->goodflagConfig->getAccessToken(),
+                'body'       => $body
             ]);
 
-            if ($curlResponse['code'] != 200) {
+            $curlRequest = $this->curlService->call($curlRequest);
+            $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+            if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
                 $this->logger->error(
                     '[Goodflag API] Add signature positions failed',
-                    ['httpCode' => $curlResponse['code'], 'errors' => $curlResponse['errors']]
+                    ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
                 );
+
                 throw new GoodflagApiCouldNotAddSignaturePositionsProblem(
-                    $curlResponse['errors'],
-                    $curlResponse['code']
+                    $content['error'],
+                    $curlRequest->getCurlResponse()->getHttpCode()
                 );
             }
         }

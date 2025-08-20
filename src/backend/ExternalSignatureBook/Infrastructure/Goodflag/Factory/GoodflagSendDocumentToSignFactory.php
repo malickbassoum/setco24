@@ -17,6 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory;
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
@@ -54,7 +55,7 @@ class GoodflagSendDocumentToSignFactory
             $externalSignatureBookConfigService
         );
 
-        $goodflagApiService = new GoodflagApiService($logger);
+        $goodflagApiService = new GoodflagApiService($logger, new CurlService());
 
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
