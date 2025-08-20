@@ -34,7 +34,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
 use Psr\Log\LoggerInterface;
-use SrcCore\models\CurlModel;
 
 class GoodflagApiService implements GoodflagApiServiceInterface
 {
