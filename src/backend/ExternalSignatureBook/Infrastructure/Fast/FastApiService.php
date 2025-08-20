@@ -13,6 +13,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Fast;
 
 use Attachment\models\AttachmentModel;
 use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
@@ -28,6 +29,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBook
 use MaarchCourrier\ExternalSignatureBook\Domain\WorkflowItem;
 use Psr\Log\LoggerInterface;
 use Resource\models\ResModel;
+use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
 
@@ -82,6 +84,8 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
             $this->logger->warning("Time limit reached! Next retrieve time : {$newDate->format('d-m-Y H:i')}");
             return $resource->getExternalState()['signatureBookWorkflow']['data'];
         }
+
+        $appTimeZone = CoreConfigModel::getTimezone();
 
         $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
         $docHistory = $this->getHistory($resource->getExternalId()['signatureBookId']);
@@ -177,17 +181,21 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                         'name' => '(' . $knowWorkflow[0]['firstname'] . ' ' . $knowWorkflow[0]['lastname'] . ')'
                     ];
                     array_shift($knowWorkflow);
-                } elseif (isset($fastUsers[$fastUserFullName])) {
+                } elseif (
+                    isset($fastUsers[$fastUserFullName]) &&
+                    $fastUsers[$fastUserFullName] == $knowWorkflow[0]['id']
+                ) {
                     // A known fast user (not linked)
                     $mcUser = ['id' => null, 'name' => "($fastUserFullName)"];
-                    $fastUserFullName = "Utilisateur Fast Parapheur";
+                    $fastUserFullName = _PAST_PARAPHEUR_USER;
+                    array_shift($knowWorkflow);
                 } else {
                     // Unknown user keep the original $fastUserFullName
                     $mcUser = ['id' => null, 'name' => ''];
                 }
             }
 
-            $processDate = new DateTimeImmutable($step['date']);
+            $processDate = new DateTimeImmutable($step['date'], new DateTimeZone($appTimeZone));
             $historyStepRefuseDate = $historyStepWasRefused ? $processDate : null;
 
             $externalWorkflow[] = (new WorkflowItem())
@@ -240,7 +248,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 } elseif ($step['type'] == 'fastParapheurUserEmail') {
                     $fastUser = array_filter($fastParapheurUsers, fn($v) => $v['email'] == $step['id']);
                     $fastUser = array_values($fastUser);
-                    $workflowItem->setUserDisplay("Utilisateur Fast Parapheur ({$fastUser[0]['idToDisplay']})");
+                    $workflowItem->setUserDisplay(_PAST_PARAPHEUR_USER . " ({$fastUser[0]['idToDisplay']})");
                 } elseif ($step['type'] == 'externalOTP') {
                     $workflowItem->setUserDisplay(_EXTERNAL_USER . " ({$step['firstname']} {$step['lastname']})");
                 }

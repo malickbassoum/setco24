@@ -695,3 +695,4 @@ const _MISSING_CONFIG = "Configuration manquante";
 const _IN_THE_SIGNATURE_BOOK_CONFIG = "dans la configuration signature book";
 const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "Le parapheur externe « Fast Parapheur » 
 n'est pas activé";
+const _PAST_PARAPHEUR_USER = "Utilisateur Fast Parapheur";
