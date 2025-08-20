@@ -92,6 +92,7 @@ export class RedirectActionComponent implements OnInit {
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length === 0) {
             this.redirectMode = 'none';
             this.loading = false;
+            this.canBackToRedirect = false;
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length > 0) {
             this.loadEntities();
             this.canBackToRedirect = false;
@@ -401,16 +402,10 @@ export class RedirectActionComponent implements OnInit {
     }
 
     onCancel(): void {
-        if (this.redirectMode === '') {
+        if (this.redirectMode === '' || !this.canBackToRedirect) {
             this.dialogRef.close();
-        }
-        else {
-            if (this.canBackToRedirect) {
-                this.redirectMode = '';
-            }
-            else {
-                this.dialogRef.close();
-            }
+        } else {
+            this.redirectMode = '';
         }
     }
 }
