@@ -462,9 +462,16 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     getStatus(user: UserWorkflowInterface): string {
         const signed: string = this.translate.instant('lang.signed').toLowerCase();
         const refused: string = this.translate.instant('lang.refused').toLowerCase();
+        const visaRefused: string = this.translate.instant('lang.visaRefused').toLowerCase();
+        const visaApproved: string = this.translate.instant('lang.visaApproved').toLowerCase();
         const status: string = user.status.toLowerCase();
-        if (status.includes(signed) || status.includes(refused)) {
-            return user.status.toLowerCase().includes(signed) ? 'VAL' : 'REF';
+        if (
+            status.includes(signed) || status.includes(refused) ||
+            status.includes(visaRefused) || status.includes(visaApproved)
+        ) {
+            return (user.status.toLowerCase().includes(signed) || user.status.toLowerCase().includes(visaApproved)) ?
+                'VAL' :
+                'REF';
         }
 
         return user.status;

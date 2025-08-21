@@ -2284,6 +2284,8 @@
   "tileColor": "Couleur de la tuile",
   "model": "Modèle",
   "refused": "Refusé",
+  "visaRefused": "Visa désapprouvé",
+  "visaApproved": "Visa approuvé",
   "endStatus": "Ce document a été interrompu suite à une action de refus",
   "noTemplateFound": "Modèle de recherche introuvable",
   "chart_pie": "Diagramme circulaire",
