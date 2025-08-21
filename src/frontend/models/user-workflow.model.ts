@@ -62,6 +62,11 @@ export interface UserWorkflowInterface {
     status?: string;
 
     /**
+     * statusExternalParapheur
+     */
+    statusExternalParapheur?: string,
+
+    /**
      * Diffusion list type: 'VISA_CIRCUIT', 'AVIS_CIRCUIT', ...
      */
     difflist_type?: string;

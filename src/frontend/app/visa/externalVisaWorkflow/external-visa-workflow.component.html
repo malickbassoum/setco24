@@ -80,10 +80,6 @@
                                       style="opacity:0.5;font-size: 125%;height: 15px;color: red;cursor: help;"></mat-icon>
                         </ng-container>
                     </div>
-                    <div *ngIf="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
-                         class="workflowLineProcessDate" color="accent" title='{{diffusion.process_date | fullDate}}'>
-                        {{ diffusion.requested_signature ? ('lang.signedUserDate' | translate) : ('lang.approvedUserDate' | translate) }} {{ diffusion.process_date | timeAgo : 'full' }}
-                    </div>
                     <div *ngIf="!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()"
                          class="workflowLineProcessDate" color="warn" title='{{diffusion.process_date | fullDate}}'>
                         {{ diffusion.status === 'STOP' ? ('lang.interrupted' | translate) : ('lang.refused' | translate) }} {{ diffusion.process_date | timeAgo : 'full' }}
