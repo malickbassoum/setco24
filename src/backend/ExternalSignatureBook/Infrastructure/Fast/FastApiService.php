@@ -195,7 +195,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                 }
             }
 
-            $processDate = new DateTimeImmutable($step['date'], new DateTimeZone($appTimeZone));
+            $processDate = (new DateTimeImmutable($step['date']))->setTimezone(new DateTimeZone($appTimeZone));
             $historyStepRefuseDate = $historyStepWasRefused ? $processDate : null;
 
             $externalWorkflow[] = (new WorkflowItem())
