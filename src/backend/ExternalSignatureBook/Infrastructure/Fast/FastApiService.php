@@ -139,7 +139,10 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
                     $step['stateName'],
                     [$this->config->getRefusedState(), $this->config->getRefusedVisaState()]
                 );
-                $mode = $step['stateName'] === $this->config->getValidatedState() ? 'sign' : 'visa';
+                $mode = in_array(
+                    $step['stateName'],
+                    [$this->config->getValidatedState(), $this->config->getRefusedState()]
+                ) ? 'sign' : 'visa';
             }
 
             $fastUserFullName  = trim($step['userFullname'] ?? '');
