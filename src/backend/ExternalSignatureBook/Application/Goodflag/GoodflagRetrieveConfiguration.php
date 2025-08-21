@@ -46,7 +46,7 @@ class GoodflagRetrieveConfiguration
         $configuration = $configuration->getValue();
 
         $options = [];
-        foreach ($xml as $key => $optionValue) {
+        foreach ($xml->children() as $key => $optionValue) {
             if ($key !== 'id') {
                 $options[$key] = (string)$optionValue;
             }
