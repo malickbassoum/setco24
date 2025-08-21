@@ -29,7 +29,7 @@ class CurlService implements CurlServiceInterface
     {
         $bearerAuth = empty($curlRequest->getAuthBearer()) ? null : ['token' => $curlRequest->getAuthBearer()];
         $body = (empty($curlRequest->getBody()) ? null
-            : (is_array($curlRequest->getBody()))) ?  json_encode($curlRequest->getBody())
+            : (is_array($curlRequest->getBody()))) ? json_encode($curlRequest->getBody())
             : $curlRequest->getBody();
 
         $params = [

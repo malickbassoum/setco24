@@ -31,7 +31,6 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public ?string $curlRequestRetrieveContactError = null;
     public ?string $curlRequestBlobError = null;
     public ?string $curlRequestPartError = null;
-
     public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
@@ -470,6 +469,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return [];
     }
 
+    /**
+     * @throws GoodflagApiCouldNotCreateBlobProblem
+     */
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
         string $documentPath
@@ -491,6 +493,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
+    /**
+     * @throws GoodflagApiCouldNotCreatePartsProblem
+     */
     public function createDocumentPart(
         GoodflagWorkflowInterface $workflow,
         GoodflagInstanceConfigInterface $templateGoodflag,
@@ -530,6 +535,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return true;
     }
 
+    /**
+     * @throws GoodflagApiCouldNotRetrieveContactsProblem
+     */
     public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
     {
         if (!empty($this->curlRequestRetrieveContactError)) {

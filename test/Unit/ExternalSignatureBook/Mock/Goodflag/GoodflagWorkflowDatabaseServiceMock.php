@@ -20,6 +20,7 @@ class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseSer
 {
     public bool $saveWorkflowInfosToDatabaseCalledForLetterbox = false;
     public bool $saveWorkflowInfosToDatabaseCalledForAttachment = false;
+
     public function saveWorkflowInfosToDatabase(
         int $resId,
         string $collId,

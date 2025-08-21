@@ -57,6 +57,9 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         <optionOtp>true</optionOtp>";
     private string $xmlConfigFromFile = '';
 
+    /**
+     * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
+     */
     public function getEnable(): string
     {
         if (!$this->doesExternalConfigFileExist) {
@@ -65,6 +68,10 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         return $this->type->value;
     }
 
+    /**
+     * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
+     * @throws ExternalSignatureBookFailedToGetConfigurationOfIdProblem
+     */
     public function getConfigById(ExternalSignatureBookType $type): SimpleXMLElement
     {
         if (!$this->doesExternalConfigFileExist) {

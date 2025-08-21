@@ -444,10 +444,12 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->goodflagApiService->curlRequestCreateWorkflowError = 'Error on create workflow';
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotCreateWorkflowProblem(
-            'Error on create workflow',
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotCreateWorkflowProblem(
+                'Error on create workflow',
+                400
+            )
+        );
 
         $this->goodflagSendDocumentToSign->execute(
             100,
@@ -481,10 +483,12 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->goodflagApiService->curlRequestBlobError = 'Error on create blob';
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotCreateBlobProblem(
-            'Error on create blob',
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotCreateBlobProblem(
+                'Error on create blob',
+                400
+            )
+        );
 
         $this->goodflagSendDocumentToSign->execute(
             100,
@@ -518,10 +522,12 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->goodflagApiService->curlRequestPartError = 'Error on create parts';
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotCreatePartsProblem(
-            'Error on create parts',
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotCreatePartsProblem(
+                'Error on create parts',
+                400
+            )
+        );
 
         $this->goodflagSendDocumentToSign->execute(
             100,
@@ -555,10 +561,12 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->goodflagApiService->curlRequestRetrieveContactError = 'Error on retrieve contact';
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveContactsProblem(
-            'Error on retrieve contact',
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveContactsProblem(
+                'Error on retrieve contact',
+                400
+            )
+        );
 
         $this->goodflagSendDocumentToSign->execute(
             100,
@@ -610,6 +618,22 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceNotFoundInDocserverException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceDoesNotExistException
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     */
     public function testCanExecuteActionWithAttachmentOnly(): void
     {
         $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';

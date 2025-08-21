@@ -42,8 +42,8 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
 
         $externalState = [
             'signatureBookWorkflow' => [
-                'workflow' => $workflowData,
-                'fetchDate'  => (new DateTime())->format('c')
+                'workflow'  => $workflowData,
+                'fetchDate' => (new DateTime())->format('c')
             ]
         ];
 

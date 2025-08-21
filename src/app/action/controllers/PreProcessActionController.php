@@ -1440,7 +1440,6 @@ class PreProcessActionController
                                                 'chrono' => $resInfo['chrono'],
                                                 'reason' => 'theContactEmailAddressIsInvalid'
                                             ];
-                                            continue;
                                         }
                                     }
                                 }

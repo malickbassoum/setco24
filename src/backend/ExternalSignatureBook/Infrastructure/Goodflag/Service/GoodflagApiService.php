@@ -41,6 +41,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param LoggerInterface $logger
+     * @param CurlServiceInterface $curlService
      */
     public function __construct(
         private readonly LoggerInterface $logger,
