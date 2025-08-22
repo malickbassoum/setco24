@@ -28,7 +28,6 @@ use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
 use History\controllers\HistoryController;
 use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMessageBuilder;
 use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
-use Resource\controllers\ResController;
 use MaarchCourrier\ExternalSignatureBook\Application\Fast\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use Resource\controllers\StoreController;
