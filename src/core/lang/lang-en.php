@@ -675,7 +675,7 @@ const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Metadata has been added";
 const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE = "The document has been sent for signature";
 const _FAST_PARAPHEUR_MESSAGE_SIGNED = "The signer [USER_NAME] has signed the document";
 const _FAST_PARAPHEUR_MESSAGE_REFUSED = "The signer [USER_NAME] has refused the document";
-const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED = "The signature of the document [USER_NAME] has been validated by 
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED = "The signature of the document [USER_NAME] has been validated by
 our signature validator";
 const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "The signature verifier [USER_NAME] has rejected the signature";
 const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "The document has been sent for approval by a validator";
@@ -688,12 +688,20 @@ const _FAST_PARAPHEUR_MESSAGE_ACQUITTED_HELIOS = "The document has received acqu
 const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_FAST = "An error occurred while sending to the FAST platform";
 const _FAST_PARAPHEUR_MESSAGE_FAILURE_TREATMENT_FAST = "The FAST platform returned an error";
 const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_HELIOS = "An error occurred while sending the document to HELIOS";
-const _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET = "The document has been deposited and information regarding OTP steps 
+const _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET = "The document has been deposited and information regarding OTP steps
 has been set.";
-const _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED = "The client [USER_NAME] received their code, entered it on the OTP page, 
+const _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED = "The client [USER_NAME] received their code, entered it on the OTP page,
 and clicked the 'sign' button.";
 const _FAST_PARAPHEUR_MESSAGE_ARCHIVED = "The document has been archived in the electronic safe.";
-const _FAST_PARAPHEUR_MESSAGE_CLASSIFIED = "The document is at end-of-life, awaits no further action, 
+const _FAST_PARAPHEUR_MESSAGE_CLASSIFIED = "The document is at end-of-life, awaits no further action,
 and no longer appears on the dashboard";
 const _FAST_PARAPHEUR_MESSAGE_REPLACED = "The document has been replaced by another";
 #endregion
+const _THE_STRING_TYPE_PARAMETER = "The string type parameter";
+const _MUST_HAVE_ONE_OF_THESE_VALUES = "must have one of these values";
+const _SYSTEM_ACTION = "System Action";
+const _MISSING_CONFIG = "Missing configuration";
+const _IN_THE_SIGNATURE_BOOK_CONFIG = "in the signature book configuration";
+const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external signature book “Fast Parapheur”
+is not enabled";
+const _PAST_PARAPHEUR_USER = "Fast Parapheur User";

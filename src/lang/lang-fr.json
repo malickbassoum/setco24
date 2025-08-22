@@ -2284,6 +2284,8 @@
   "tileColor": "Couleur de la tuile",
   "model": "Modèle",
   "refused": "Refusé",
+  "visaRefused": "Visa désapprouvé",
+  "visaApproved": "Visa approuvé",
   "endStatus": "Ce document a été interrompu suite à une action de refus",
   "noTemplateFound": "Modèle de recherche introuvable",
   "chart_pie": "Diagramme circulaire",
@@ -3027,5 +3029,7 @@
   "notificationNotFound": "Notification introuvable",
   "notificationIsDisabled": "Notification désactivée",
   "cannotLinkAnOtherUserMobileInformation": "Impossible de lier les informations mobiles d'un autre utilisateur",
-  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur"
+  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur",
+  "init": "Initiateur",
+  "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé"
 }

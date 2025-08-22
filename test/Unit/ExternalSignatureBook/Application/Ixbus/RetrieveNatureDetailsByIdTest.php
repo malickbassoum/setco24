@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Ixbus;
 use MaarchCourrier\Core\Domain\CurlError;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveConfig;
 use MaarchCourrier\ExternalSignatureBook\Application\Ixbus\RetrieveNatureDetailsById;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusEditorUsersFromNatureApiServiceProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Problem\CouldNotGetIxbusNatureInfoFromApiServiceProblem;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
@@ -33,6 +34,7 @@ class RetrieveNatureDetailsByIdTest extends TestCase
     protected function setUp(): void
     {
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::IXBUS;
         $this->retrieveConfig = new RetrieveConfig(
             $this->externalSignatureBookConfigServiceMock
         );
