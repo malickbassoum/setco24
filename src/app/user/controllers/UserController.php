@@ -3596,6 +3596,31 @@ class UserController
             }
         }
 
+        if (!empty($body['absenceDate']['startDate'])) {
+            try {
+                $startDate = new DateTime($body['absenceDate']['startDate']);
+                $endDate = new DateTime($body['absenceDate']['endDate']);
+
+                if ($endDate <= $startDate) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'End date must be after start date']
+                    );
+                }
+
+                $today = new DateTime();
+                $today->setTime(0, 0, 0);
+                $startDate->setTime(0, 0, 0);
+
+                if ($startDate < $today) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'Start date cannot be in the past']
+                    );
+                }
+            } catch (Exception) {
+                return $response->withStatus(400)->withJson(['errors' => 'Invalid date format']);
+            }
+        }
+
         if (empty($body['redirectedBaskets'])) {
             $body['redirectedBaskets'] = [];
         }

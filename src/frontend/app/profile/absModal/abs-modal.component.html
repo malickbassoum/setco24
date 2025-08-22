@@ -22,8 +22,8 @@
                 <mat-form-field class="input-form input-date" floatLabel="never" (click)="picker.open()"
                     style="cursor:pointer;">
                     <mat-date-range-input [rangePicker]="picker" [min]="today">
-                        <input matStartDate [placeholder]="'lang.start' | translate" [value]="startDate" (dateChange)="startDate=$event.value; valueChanged = true">
-                        <input matEndDate [placeholder]="'lang.end' | translate" [value]="endDate" (dateChange)="endDate=$event.value">
+                        <input matStartDate [placeholder]="'lang.start' | translate" [value]="startDate" (dateChange)="startDate=$event.value; valueChanged = true" readonly>
+                        <input matEndDate [placeholder]="'lang.end' | translate" [value]="endDate" (dateChange)="endDate=$event.value" readonly>
                     </mat-date-range-input>
                     <mat-datepicker-toggle *ngIf="!startDate || !endDate; else elseBlock" matSuffix [for]="picker"></mat-datepicker-toggle>
                     <ng-template #elseBlock>
