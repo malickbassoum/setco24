@@ -27,6 +27,7 @@ use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -66,7 +67,7 @@ class SendEmailTest extends TestCase
 
     public function setUp(): void
     {
-        $sendByUser = new User();
+        $sendByUser = (new User())->setMode(UserMode::STANDARD);
         $this->email = (new Email())
             ->setId(1)
             ->setUser($sendByUser)

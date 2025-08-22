@@ -33,7 +33,6 @@ use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
-use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
@@ -191,9 +190,12 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
+                $userRepository = new UserRepository();
+                $user = $userRepository->getUserById($args['userId']);
+
                 $email = (new Email())
                     ->setId($id)
-                    ->setUser((new User())->setId($args['userId']))
+                    ->setUser($user)
                     ->setSender($args['data']['sender'])
                     ->setRecipients($recipientsEmails)
                     ->setCc($ccEmails)
@@ -220,7 +222,7 @@ class EmailController
                 $sendEmail->setEmailServerConfig($serverEmailConfig);
                 $didEmailSent = $sendEmail->execute($email);
 
-                $emailRepository = new EmailRepository(new UserRepository());
+                $emailRepository = new EmailRepository($userRepository);
                 $status = $didEmailSent ? 'SENT' : 'ERROR';
                 $emailRepository->updateEmail($email, ['status' => $status, 'send_date' => 'CURRENT_TIMESTAMP']);
 
