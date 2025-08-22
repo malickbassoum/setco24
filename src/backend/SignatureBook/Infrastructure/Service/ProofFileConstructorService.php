@@ -131,7 +131,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
      */
     private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
     {
-        $langService = new LangService();
+        $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];
 
         $imagesDirectory = 'src/frontend/assets/';
@@ -379,7 +379,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     {
         $imagesDirectory = 'src/frontend/assets/';
 
-        $langService = new LangService();
+        $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];
 
         $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];
