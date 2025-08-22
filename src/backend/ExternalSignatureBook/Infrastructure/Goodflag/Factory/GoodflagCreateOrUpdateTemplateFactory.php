@@ -16,11 +16,14 @@ namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory;
 
 use Exception;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCreateTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateTemplate;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
@@ -33,6 +36,7 @@ class GoodflagCreateOrUpdateTemplateFactory
     public static function create(string $mode): GoodflagCreateTemplate|GoodflagUpdateTemplate
     {
         $configurationRepository = new ConfigurationRepository();
+        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
 
@@ -43,8 +47,11 @@ class GoodflagCreateOrUpdateTemplateFactory
             CoreConfigModel::getCustomId()
         );
 
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration($configurationRepository);
-        $goodflagApiService = new GoodflagApiService($logger);
+        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
+            $configurationRepository,
+            $externalSignatureBookConfigService
+        );
+        $goodflagApiService = new GoodflagApiService($logger, new CurlService());
 
         $getSignaturesProfiles = new GoodflagGetSignatureProfiles(
             $goodflagRetrieveConfiguration,
@@ -56,17 +63,17 @@ class GoodflagCreateOrUpdateTemplateFactory
             $goodflagApiService
         );
 
+        $goodflagCheckTemplate = new GoodflagCheckTemplate($getSignaturesProfiles, $getConsentPages);
+
         if ($mode === 'create') {
             return new GoodflagCreateTemplate(
                 $configurationRepository,
-                $getSignaturesProfiles,
-                $getConsentPages
+                $goodflagCheckTemplate
             );
         } else {
             return new GoodflagUpdateTemplate(
                 $configurationRepository,
-                $getSignaturesProfiles,
-                $getConsentPages
+                $goodflagCheckTemplate
             );
         }
     }
