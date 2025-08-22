@@ -309,6 +309,7 @@ class GoodflagSendDocumentToSign
             }
         }
 
+        ksort($result['steps']);
         return $result;
     }
 
