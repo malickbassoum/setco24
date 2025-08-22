@@ -3036,6 +3036,14 @@
   "missingGoodflagConfig": "Configuration Goodflag non trouvée",
   "goodflagApiCouldNotRetrieveSignatureProfiles": "Impossible de récupérer les profils de signature Goodflag",
   "goodflagApiCouldNotRetrieveConsentPages": "Impossible de récupérer les pages de consentement Goodflag",
+  "goodflagApiCouldNotRetrieveUsers": "Impossible de récupérer les utilisateurs Goodflag",
+  "goodflagApiCouldNotRetrieveContacts": "Impossible de récupérer les contacts Goodflag",
+  "goodflagApiCouldNotCreateBlob": "Erreur lors de la création du blob du document sur Goodflag",
+  "goodflagApiCouldNotCreateParts": "Erreur lors de la création des parts du document sur Goodflag",
+  "goodflagApiCouldNotCreateWorkflow": "Erreur lors de la création de la liste de diffusion Goodflag",
+  "goodflagApiCouldNotAddSignaturePositions": "Erreur lors du prépositionnement des signatures sur Goodflag",
+  "goodflagApiCouldNotStartWorkflow": "Erreur du démarrage de la liste de diffusion Goodflag",
+  "goodflagApiCouldNotRetrieveCurrentUserInformations": "Impossible de récupérer les informations de l'utilisateur courant dans Goodflag",
   "goodflagConsentPageIdNotFound": "L'identifiant de la page de consentement n'existe pas sur Goodflag",
   "goodflagSignatureProfileIdNotFound": "L'identifiant du profil de signature n'existe pas sur Goodflag",
   "goodflagTemplateIdNotFound": "Le modèle Goodflag est introuvable",
@@ -3056,5 +3064,10 @@
   "notificationNotFound": "Notification introuvable",
   "notificationIsDisabled": "Notification désactivée",
   "cannotLinkAnOtherUserMobileInformation": "Impossible de lier les informations mobiles d'un autre utilisateur",
-  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur"
+  "cannotUnlinkAnOtherUserMobileInformation": "Impossible de dissocier les informations mobiles d'un autre utilisateur",
+  "step": "Etape",
+  "signatoryRequired": "Signataire requis",
+  "noSignatoryRequired": "Signataire non requis",
+  "reorganizeWorkflow": "Réorganiser le circuit",
+  "goodflag": "Goodflag"
 }

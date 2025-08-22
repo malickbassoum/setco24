@@ -18,14 +18,31 @@ use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
+    private GoodflagConfigInterface $goodflagConfig;
+    public ?string $curlRequestCreateWorkflowError = null;
+    public ?string $curlRequestRetrieveContactError = null;
+    public ?string $curlRequestBlobError = null;
+    public ?string $curlRequestPartError = null;
+    public ?GoodflagWorkflowInterface $workflowCreated = null;
+    public bool $blobCreated = false;
+    public bool $partCreated = false;
+    public int $nbPartToSign = 0;
+    public int $nbPartAnnex = 0;
+    public bool $workflowStarted = false;
+
     public function setConfig(
         GoodflagConfigInterface $goodflagConfig,
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void {
-        // TODO: Implement setConfig() method.
+        $this->goodflagConfig = $goodflagConfig;
     }
 
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
@@ -377,6 +394,172 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "verifyEmail"       => false,
                 "verifyPhoneNumber" => false
             ]
+        ];
+    }
+
+    public function setCurrentUserInformations(): void
+    {
+        $returnCurlRequest = [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => false,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1749632650721,
+            "email"                      => "mc-test@maarch92.onmicrosoft.com",
+            "firstName"                  => "Test",
+            "groupId"                    => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
+            "id"                         => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1755509546117,
+            "lastName"                   => "Maarch",
+            "name"                       => "Test Maarch",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "a403c783-1686-4a7c-9767-61336efebcf5",
+            "tenantId"                   => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
+            "updated"                    => 1755509546117,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_5oUfNyGfuWJUZoefYNQWmfDA"
+            ]
+        ];
+
+        $this->goodflagConfig->setUsrId($returnCurlRequest['id']);
+        $this->goodflagConfig->setTenantId($returnCurlRequest['tenantId']);
+    }
+
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreateWorkflowProblem
+     */
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        if (!empty($this->curlRequestCreateWorkflowError)) {
+            throw new GoodflagApiCouldNotCreateWorkflowProblem(
+                $this->curlRequestCreateWorkflowError,
+                400
+            );
+        }
+
+        $this->workflowCreated = $workflow;
+
+        return [
+            'id'   => 'wfl_cree_test_id',
+            'name' => 'Workflow test',
+        ];
+    }
+
+    public function retrieveUsers(?string $search): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveUsers() method.
+        return [];
+    }
+
+    public function retrieveContacts(?string $search): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveContacts() method.
+        return [];
+    }
+
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        $this->workflowStarted = true;
+        return [];
+    }
+
+    /**
+     * @throws GoodflagApiCouldNotCreateBlobProblem
+     */
+    public function createDocumentBlob(
+        GoodflagWorkflowInterface $workflow,
+        string $documentPath
+    ): CurlErrorInterface|array {
+        if (!empty($this->curlRequestBlobError)) {
+            throw new GoodflagApiCouldNotCreateBlobProblem(
+                $this->curlRequestBlobError,
+                400
+            );
+        }
+
+        $this->blobCreated = true;
+
+        return [
+            "hash"       => "bSvmZldvO4hK9UF/0+C5QNHB7jyE/agprUMdSGfSYHA=",
+            "id"         => "blb_cree_id",
+            "tenantId"   => "ten_exempletenantId",
+            "workflowId" => "wfl_cree_test_id"
+        ];
+    }
+
+    /**
+     * @throws GoodflagApiCouldNotCreatePartsProblem
+     */
+    public function createDocumentPart(
+        GoodflagWorkflowInterface $workflow,
+        GoodflagInstanceConfigInterface $templateGoodflag,
+        string $blobId,
+        string $documentFilename,
+        bool $isAnnexDocument
+    ): CurlErrorInterface|array {
+        if (!empty($this->curlRequestPartError)) {
+            throw new GoodflagApiCouldNotCreatePartsProblem(
+                $this->curlRequestPartError,
+                400
+            );
+        }
+
+        $this->partCreated = true;
+
+        if ($isAnnexDocument) {
+            $this->nbPartAnnex++;
+        } else {
+            $this->nbPartToSign++;
+        }
+
+        return [
+            "documents" => [
+                [
+                    "id" => "doc_iddocumentgoodflag"
+                ]
+            ]
+        ];
+    }
+
+    public function addSignaturePositionsToDocumentPart(
+        string $documentId,
+        array $signaturePositions
+    ): CurlErrorInterface|bool {
+        // TODO: Implement addSignaturePositionsToDocumentPart() method.
+        return true;
+    }
+
+    /**
+     * @throws GoodflagApiCouldNotRetrieveContactsProblem
+     */
+    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
+    {
+        if (!empty($this->curlRequestRetrieveContactError)) {
+            throw new GoodflagApiCouldNotRetrieveContactsProblem(
+                $this->curlRequestRetrieveContactError,
+                400
+            );
+        }
+
+        return [
+            "comments"    => "",
+            "country"     => "FR",
+            "created"     => 1754488730764,
+            "email"       => "contact@email.com",
+            "firstName"   => "PrénomContact",
+            "id"          => $contactId,
+            "lastName"    => "NOMCONTACT",
+            "name"        => "PrénomContact NOMCONTACT",
+            "phoneNumber" => "",
+            "tenantId"    => "ten_exempletenantId",
+            "updated"     => 1754648808226,
+            "userId"      => "usr_exempleUsrId"
         ];
     }
 }

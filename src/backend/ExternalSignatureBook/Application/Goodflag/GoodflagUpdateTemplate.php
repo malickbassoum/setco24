@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -26,8 +26,7 @@ class GoodflagUpdateTemplate
 {
     public function __construct(
         private readonly ConfigurationRepositoryInterface $configurationRepository,
-        private readonly GoodflagGetSignatureProfiles $getSignatureProfiles,
-        private readonly GoodflagGetConsentPages $getConsentPages
+        private readonly GoodflagCheckTemplate $checkTemplate
     ) {
     }
 
@@ -43,7 +42,7 @@ class GoodflagUpdateTemplate
      */
     public function execute(array $body, string $goodflagTemplateId): void
     {
-        if ($this->checkTemplate($body)) {
+        if ($this->checkTemplate->checkTemplate($body)) {
             $currentConfig = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
 
             $data = $currentConfig->getValue();
@@ -69,55 +68,5 @@ class GoodflagUpdateTemplate
 
             $this->configurationRepository->updateByPrivilege(new GoodflagPrivilege(), $data);
         }
-    }
-
-    /**
-     * @param array $body
-     * @return bool
-     * @throws GoodflagConsentPageInvalidProblem
-     * @throws GoodflagSignatureProfileInvalidProblem
-     * @throws ParameterStringCanNotBeEmptyProblem
-     * @throws GoodflagConfigNotFoundProblem
-     */
-    private function checkTemplate(array $body): bool
-    {
-        if (empty($body['label']) || !is_string($body['label'])) {
-            throw new ParameterStringCanNotBeEmptyProblem('label');
-        }
-
-        if (empty($body['consentPageId']) || !is_string($body['consentPageId'])) {
-            throw new ParameterStringCanNotBeEmptyProblem('consentPageId');
-        }
-
-        if (empty($body['signatureProfileId']) || !is_string($body['signatureProfileId'])) {
-            throw new ParameterStringCanNotBeEmptyProblem('signatureProfileId');
-        }
-
-        $consentPages = $this->getConsentPages->execute();
-        $consentPageIdValid = false;
-        foreach ($consentPages as $consentPage) {
-            if ($consentPage['id'] === $body['consentPageId']) {
-                $consentPageIdValid = true;
-                break;
-            }
-        }
-        if (!$consentPageIdValid) {
-            throw new GoodflagConsentPageInvalidProblem($body['consentPageId']);
-        }
-
-        $signatureProfiles = $this->getSignatureProfiles->execute();
-        $signatureProfileIdValid = false;
-        foreach ($signatureProfiles as $signatureProfile) {
-            if ($signatureProfile['id'] === $body['signatureProfileId']) {
-                $signatureProfileIdValid = true;
-                break;
-            }
-        }
-
-        if (!$signatureProfileIdValid) {
-            throw new GoodflagSignatureProfileInvalidProblem($body['signatureProfileId']);
-        }
-
-        return true;
     }
 }

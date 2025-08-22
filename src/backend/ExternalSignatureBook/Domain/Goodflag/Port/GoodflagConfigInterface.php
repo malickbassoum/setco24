@@ -23,4 +23,16 @@ interface GoodflagConfigInterface
     public function setAccessToken(string $accessToken): self;
 
     public function getAccessToken(): string;
+
+    public function setTenantId(?string $tenantId): self;
+
+    public function getTenantId(): ?string;
+
+    public function setUsrId(string $usrId): self;
+
+    public function getUsrId(): ?string;
+
+    public function getOptions(): array;
+
+    public function setOptions(array $options): self;
 }

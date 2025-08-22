@@ -6,6 +6,7 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatu
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
@@ -14,15 +15,26 @@ class GoodflagGetSignatureProfilesTest extends TestCase
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagGetSignatureProfiles $goodflagGetSignatureProfiles;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
+
         $this->goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            new GoodflagRetrieveConfiguration($this->configurationRepository),
+            new GoodflagRetrieveConfiguration(
+                $this->configurationRepository,
+                $this->externalSignatureBookConfigServiceMock
+            ),
             $this->goodflagApiService
         );
+
+        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
+        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**

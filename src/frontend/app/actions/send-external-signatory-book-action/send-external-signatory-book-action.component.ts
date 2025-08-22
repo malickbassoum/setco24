@@ -118,7 +118,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    async onSubmit() {
+    async onSubmit(): Promise<void> {
         if (this.hasEmptyOtpSignaturePosition()) {
             this.notify.error(this.translate.instant('lang.mustSign'));
         } else {
@@ -130,7 +130,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    async checkExternalSignatureBook() {
+    async checkExternalSignatureBook(): Promise<void> {
         this.loading = true;
         const data: any = await this.externalSignatoryBook.checkExternalSignatureBook(this.data);
         if (!this.functions.empty(data)) {
@@ -151,7 +151,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         this.loading = false;
     }
 
-    executeAction() {
+    executeAction(): void {
         let realResSelected: string[];
         let datas: any;
         if (this.functions.empty(this.externalSignatoryBook.signatoryBookEnabled)) {
@@ -160,7 +160,11 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         } else {
             realResSelected = this.externalSignatoryBook.getRessources(this.additionalsInfos);
             const workflow: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.getWorkflow();
-            datas = this.externalSignatoryBook.getDatas(workflow, this.resourcesToSign, this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType);
+            datas = this.externalSignatoryBook.getDatas(
+                workflow,
+                this.resourcesToSign,
+                this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType
+            );
         }
 
         this.http.put(this.data.processActionRoute, {
@@ -178,7 +182,6 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
-
                 this.notify.handleSoftErrors(err);
                 return of(false);
             })
@@ -202,7 +205,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    toggleIntegration(integrationId: string) {
+    toggleIntegration(integrationId: string): void {
         this.resourcesToSign = [];
         this.http.put('../rest/resourcesList/integrations', {
             resources: this.data.resIds,
@@ -227,7 +230,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true): void {
         if (state) {
             if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
                 this.resourcesToSign.push(
@@ -246,7 +249,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     hasEmptyOtpSignaturePosition(): boolean {
         if (this.authService.externalSignatoryBook.integratedWorkflow && this.externalSignatoryBook.allowedSignatoryBook.indexOf(this.authService.externalSignatoryBook?.id) > -1) {
-            const externalUsers: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.visaWorkflow.items.filter((user: any) => user.item_id === null && user.role === 'sign' && user.externalInformations.type !== 'fast');
+            const externalUsers: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.visaWorkflow.items.filter((user: any) => user.item_id === null && user.role === 'sign' && ['fast', 'goodflag'].indexOf(user.externalInformations.type) === -1);
             if (externalUsers.length > 0) {
                 let state: boolean = false;
                 this.resourcesToSign.forEach((resource: any) => {
@@ -272,7 +275,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         return this.translate.instant('lang.sendToExternalSignatoryBook');
     }
 
-    async afterAttachmentToggle(data: { id: string, attachments: any[] }) {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }): Promise<void> {
         await this.checkExternalSignatureBook();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
         if (data.id === 'setInSignatureBook') {

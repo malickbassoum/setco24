@@ -1,10 +1,12 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
- * @brief   ExternalSignatoryBookTrait
+ */
+
+/* @brief   ExternalSignatoryBookTrait
  * @author  dev <dev@maarch.org>
  * @ingroup core
  */
@@ -20,6 +22,7 @@ use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\FastParapheurController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use ExternalSignatoryBook\pastell\Infrastructure\SendDataToPastellFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagSendDocumentToSignFactory;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
@@ -171,6 +174,13 @@ trait ExternalSignatoryBookTrait
             } elseif ($config['id'] == 'pastell') {
                 $sendToPastell = SendDataToPastellFactory::sendDataToPastell();
                 $sentInfo = $sendToPastell->sendData($args['resId']);
+            } elseif ($config['id'] == 'goodflag') {
+                $sendToGoodflag = GoodflagSendDocumentToSignFactory::create();
+                $sentInfo = $sendToGoodflag->execute(
+                    $args['resId'],
+                    $args['data']['templateId'],
+                    $args['data']['steps']
+                );
             }
             if (!empty($sentInfo['error'])) {
                 return ['errors' => [$sentInfo['error']]];

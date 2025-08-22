@@ -26,4 +26,34 @@ interface GoodflagApiServiceInterface
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 
     public function retrieveConsentPages(): CurlErrorInterface|array;
+
+    public function retrieveUsers(?string $search): CurlErrorInterface|array;
+
+    public function retrieveContacts(?string $search): CurlErrorInterface|array;
+
+    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array;
+
+    public function setCurrentUserInformations(): void;
+
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+
+    public function createDocumentBlob(
+        GoodflagWorkflowInterface $workflow,
+        string $documentPath
+    ): CurlErrorInterface|array;
+
+    public function createDocumentPart(
+        GoodflagWorkflowInterface $workflow,
+        GoodflagInstanceConfigInterface $templateGoodflag,
+        string $blobId,
+        string $documentFilename,
+        bool $isAnnexDocument
+    ): CurlErrorInterface|array;
+
+    public function addSignaturePositionsToDocumentPart(
+        string $documentId,
+        array $signaturePositions
+    ): CurlErrorInterface|bool;
 }

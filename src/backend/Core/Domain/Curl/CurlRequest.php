@@ -23,7 +23,7 @@ class CurlRequest implements JsonSerializable
     private array $headers = [];
     private array $basicAuth = [];
     private ?string $authBearer = null;
-    private array $body = [];
+    private array|string $body = [];
     private ?CurlResponse $curlResponse;
 
     public function createFromArray(array $array = []): CurlRequest
@@ -93,12 +93,12 @@ class CurlRequest implements JsonSerializable
         }
     }
 
-    public function getBody(): array
+    public function getBody(): array|string
     {
         return $this->body;
     }
 
-    public function setBody(array $body): void
+    public function setBody(array|string $body): void
     {
         $this->body = $body;
     }

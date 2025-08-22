@@ -57,7 +57,9 @@ export class CreateExternalUserComponent implements OnInit {
         sourceId: '',
         type: '',
         role: 'sign',
-        availableRoles: this.availableRoles.map((role: any) => role.id)
+        availableRoles: this.availableRoles.map((role: any) => role.id),
+        step: null,
+        isSignatureRequired: false,
     };
 
     correspondentShorcuts: any[] = [];
@@ -113,9 +115,11 @@ export class CreateExternalUserComponent implements OnInit {
     }
 
     addOtpUser(): void {
-        if (this.userOTP.type === 'fast') {
+        if (['fast', 'goodflag'].indexOf(this.userOTP.type) > -1) {
             this.userOTP.availableRoles = this.userOTP.availableRoles.filter((item: any) => item !== 'visa');
         }
+        this.userOTP.step = this.data.step ?? this.userOTP.step;
+        this.userOTP.isSignatureRequired = this.data.isSignatureRequired ?? this.userOTP.isSignatureRequired;
         this.dialogRef.close({ otp: this.userOTP });
     }
 
@@ -153,13 +157,13 @@ export class CreateExternalUserComponent implements OnInit {
         ).subscribe();
     }
 
-    formatPhone() {
+    formatPhone(): void {
         if (this.userOTP.phone.length > 1 && this.userOTP.phone[0] === '0') {
             this.userOTP.phone = this.userOTP.phone.replace('0', '+33');
         }
     }
 
-    getCorrespondents() {
+    getCorrespondents(): void {
         this.http.get(`../rest/resources/${this.data.resId}?light=true`).pipe(
             tap((data: any) => {
                 if (data.categoryId === 'outgoing') {

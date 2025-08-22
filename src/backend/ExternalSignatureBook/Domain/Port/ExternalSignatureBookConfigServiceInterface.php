@@ -20,5 +20,6 @@ use SimpleXMLElement;
 interface ExternalSignatureBookConfigServiceInterface
 {
     public function getEnable(): string;
+
     public function getConfigById(ExternalSignatureBookType $type): SimpleXMLElement;
 }
