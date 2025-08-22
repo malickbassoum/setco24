@@ -19,14 +19,9 @@ use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFact
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
-use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
-use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\Contact\Problem\PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
-use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
-use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
-use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
@@ -35,6 +30,7 @@ use MaarchCourrier\ExternalExport\Application\Maileva\MailevaDocumentToSendPrepa
 use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
 use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaEreSenderNotFoundInTemplateProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
@@ -47,35 +43,19 @@ use MaarchCourrier\MainResource\Infrastructure\Repository\ResourceContactsReposi
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use Resource\Domain\Exceptions\ConvertedResultException;
-use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
-use Resource\Domain\Exceptions\ResourceDoesNotExistException;
-use Resource\Domain\Exceptions\ResourceFailedToGetDocumentFromDocserverException;
-use Resource\Domain\Exceptions\ResourceFingerPrintDoesNotMatchException;
-use Resource\Domain\Exceptions\ResourceHasNoFileException;
-use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 
 trait MailevaShippingTrait
 {
     /**
-     * @throws ConvertedResultException
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
+     * @param array $args
+     * @return array
      * @throws MailevaConfigNotFoundProblem
      * @throws MailevaIsDisabledProblem
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      * @throws Exception
      */
     public static function sendMailevaShippingAction(array $args): array

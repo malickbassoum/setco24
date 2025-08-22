@@ -230,9 +230,12 @@ class MailevaDownloadProofFileTest extends TestCase
     public function testReturnPotentialErrorsWhenDepositProofCannotBeRetrieved(): void
     {
         $this->mailevaApiServiceFake->couldDownloadDepositProof = false;
-        $this->expectExceptionObject(new MailevaApiCouldNotDownloadDepositProofProblem(
-            'Impossible de télécharger la preuve de dépôt',
-            500));
+        $this->expectExceptionObject(
+            new MailevaApiCouldNotDownloadDepositProofProblem(
+                'Impossible de télécharger la preuve de dépôt',
+                500
+            )
+        );
         $this->mailevaDownloadProofFile->downloadDepositProof('sending-id', 'recipient-id');
     }
 
@@ -246,9 +249,12 @@ class MailevaDownloadProofFileTest extends TestCase
     public function testReturnPotentialErrorsWhenProofOfReceiptCannotBeRetrieved(): void
     {
         $this->mailevaApiServiceFake->couldDownloadProofOfReceipt = false;
-        $this->expectExceptionObject(new MailevaApiCouldNotDownloadProofOfReceiptProblem(
-            'Impossible de télécharger la preuve de réception',
-            500));
+        $this->expectExceptionObject(
+            new MailevaApiCouldNotDownloadProofOfReceiptProblem(
+                'Impossible de télécharger la preuve de réception',
+                500
+            )
+        );
         $this->mailevaDownloadProofFile->downloadProofOfReceipt('sending-id', 'recipient-id');
     }
 

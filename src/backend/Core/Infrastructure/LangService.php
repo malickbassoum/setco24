@@ -13,6 +13,7 @@
 
 namespace MaarchCourrier\Core\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 use MaarchCourrier\Core\Domain\Port\LangServiceInterface;
 use SrcCore\controllers\LanguageController;
@@ -24,9 +25,20 @@ class LangService implements LangServiceInterface
     ) {
     }
 
+    /**
+     * @throws Exception
+     */
     public function getLanguage(): array
     {
         $lang = $this->environment->getLanguageType();
         return LanguageController::getLanguage(['language' => $lang]);
+    }
+
+    /**
+     * @return string
+     */
+    public function getLanguageType(): string
+    {
+        // TODO: Implement getLanguageType() method.
     }
 }

@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalExport\Application\Maileva;
 use DateTimeImmutable;
 use MaarchCourrier\Contact\Domain\Contact;
 use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
+use MaarchCourrier\Core\Domain\Contact\Problem\PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactMode;
 use MaarchCourrier\Core\Domain\MainResource\ResourceContactType;
@@ -33,6 +34,7 @@ use MaarchCourrier\ExternalExport\Application\Maileva\SendToMaileva;
 use MaarchCourrier\ExternalExport\Domain\Maileva\MailevaTemplate;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaConfigNotFoundProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaCouldNotGetAuthTokenProblem;
+use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaEreSenderNotFoundInTemplateProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaIsDisabledProblem;
 use MaarchCourrier\ExternalExport\Domain\Maileva\Problem\MailevaTemplateNotFoundProblem;
 use MaarchCourrier\MainResource\Domain\Integration;
@@ -169,22 +171,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      */
     public function testCannotSendToMailevaWithoutTheConfiguration(): void
     {
@@ -194,22 +186,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendToMailevaWithoutAnEnabledConfiguration(): void
     {
@@ -219,22 +201,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
+     * @return void
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendToMailevaWithoutMailevaTemplateConfiguration(): void
     {
@@ -244,22 +216,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendToMailevaWithoutAuthTokenFromMaileva(): void
     {
@@ -269,22 +231,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
+     * @return void
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testReturnPotentialErrorsWhenPreparingDocuments(): void
     {
@@ -322,22 +274,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testSendToMailevaEvenAnErrorWhenSenderAddressIsNotValid(): void
     {
@@ -357,22 +299,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenMailevaSendingCreation(): void
     {
@@ -392,22 +324,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingADocumentToMaileva(): void
     {
@@ -432,22 +354,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
+     * @return void
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingARecipientToMaileva(): void
     {
@@ -467,22 +379,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSettingOptionsToMaileva(): void
     {
@@ -502,22 +404,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
+     * @return void
+     * @throws MailevaConfigNotFoundProblem
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
      * @throws MailevaIsDisabledProblem
      * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws ResourceFailedToGetDocumentFromDocserverException
-     * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotSendDocumentToMailevaWhenAProblemOccurredWhenSendingToMaileva(): void
     {
@@ -537,22 +429,12 @@ class SendToMailevaTest extends TestCase
     }
 
     /**
-     * @throws ConvertedResultException
-     * @throws DocServerDoesNotExistProblem
-     * @throws AttachmentNotFoundProblem
-     * @throws ParameterMustBeGreaterThanZeroException
-     * @throws ResourceNotFoundInDocserverException
-     * @throws ResourceHasNoFileException
-     * @throws ResourceDoesNotExistException
-     * @throws FileNotFoundInDocServerProblem
-     * @throws ResourceDoesNotExistProblem
-     * @throws MailevaIsDisabledProblem
-     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
-     * @throws MailevaTemplateNotFoundProblem
-     * @throws ResourceDocserverDoesNotExistException
-     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @return void
      * @throws MailevaConfigNotFoundProblem
-     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws MailevaEreSenderNotFoundInTemplateProblem
+     * @throws MailevaIsDisabledProblem
+     * @throws MailevaTemplateNotFoundProblem
+     * @throws PrimaryEntityAddressOfCurrentUserIsNotFilledEnoughProblem
      */
     public function testCannotDeleteSendingFromMaileva(): void
     {

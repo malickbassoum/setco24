@@ -19,6 +19,12 @@
                     <i class="fas fa-plug primary"></i> {{ plugin.name }} <b>{{ plugin.version }}</b> {{ plugin.build }}
                 </em>
             </div>
+            <div>
+                <app-maarch-message *ngIf="!functions.empty(signatureBookService.pluginsVersionsWarning)"
+                        [mode]="'warning'"
+                        [content]="signatureBookService.pluginsVersionsWarning">
+                </app-maarch-message>
+            </div>
             <hr />
             <p><em>Copyright &copy; 2008-{{currentYear}} Maarch SAS {{'lang.groupeCompany' | translate}}</em></p>
             <p>{{'lang.maarchLicence' | translate}}
