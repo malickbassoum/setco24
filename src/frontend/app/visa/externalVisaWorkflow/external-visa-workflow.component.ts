@@ -168,6 +168,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                     delegatedBy: null,
                     role: !this.functions.empty(element.mode) ? (element.mode !== 'visa' ? (element.signatureMode ?? element.mode) : 'visa') : 'undefined',
                     status: this.getStatus(element),
+                    externalSignatureBookStatus: element.status,
                     isSystem: element.isSystem ?? false,
                 };
                 let externalId: string | number = element.userId;
@@ -478,7 +479,7 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     formatStatusWithProcessDate(user: UserWorkflowInterface): string {
-        let status: string = ['REF', 'VAL'].indexOf(user.status) > -1 ? (user.status === 'VAL' ? this.translate.instant('lang.signed') : this.translate.instant('lang.refused')) : user.status;
+        let status: string = ['REF', 'VAL'].indexOf(user.status) > -1 ? user.externalSignatureBookStatus : user.status;
         const processDate: string = user.process_date;
 
         if (!this.functions.empty(processDate)) {
