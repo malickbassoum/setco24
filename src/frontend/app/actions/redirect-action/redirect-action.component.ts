@@ -60,6 +60,8 @@ export class RedirectActionComponent implements OnInit {
     inLocalStorage: boolean = false;
     orphanEntitySerialIds: number[] = [];
 
+    canBackToRedirect: boolean = true;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -83,13 +85,20 @@ export class RedirectActionComponent implements OnInit {
             this.redirectMode = this.entities.filter((entity: any) => entity.allowed).length > 0 ? '' : 'user';
             this.changeDest({ option: { value: this.formatUser() } });
             this.loading = false;
+            this.canBackToRedirect = false;
+            if (this.entities.filter((entity: any) => entity.allowed).length > 0) {
+                this.canBackToRedirect = true;
+            }
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length === 0) {
             this.redirectMode = 'none';
             this.loading = false;
+            this.canBackToRedirect = false;
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length > 0) {
             this.loadEntities();
+            this.canBackToRedirect = false;
         } else if (this.userListRedirect.length > 0 && this.entities.filter((entity: any) => entity.allowed).length === 0) {
             this.loadDestUser();
+            this.canBackToRedirect = false;
         } else {
             this.loading = false;
         }
@@ -389,6 +398,14 @@ export class RedirectActionComponent implements OnInit {
         if (typeof value === 'string') {
             const filterValue = value.toLowerCase();
             return this.userListRedirect.filter(user => user.labelToDisplay.toLowerCase().indexOf(filterValue) >= 0);
+        }
+    }
+
+    onCancel(): void {
+        if (this.redirectMode === '' || !this.canBackToRedirect) {
+            this.dialogRef.close();
+        } else {
+            this.redirectMode = '';
         }
     }
 }
