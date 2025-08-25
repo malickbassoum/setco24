@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { catchError, of, tap } from 'rxjs';
-import { NotificationService } from '@service/notification/notification.service';
-import { TranslateService } from '@ngx-translate/core';
-import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
-import { FunctionsService } from '@service/functions.service';
-import { GoodFlagTemplateInterface } from "@models/goodflag.model";
-import { AuthService } from "@service/auth.service";
+import {Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {catchError, of, tap} from 'rxjs';
+import {NotificationService} from '@service/notification/notification.service';
+import {TranslateService} from '@ngx-translate/core';
+import {UserWorkflow, UserWorkflowInterface} from '@models/user-workflow.model';
+import {FunctionsService} from '@service/functions.service';
+import {GoodFlagTemplateInterface} from "@models/goodflag.model";
+import {AuthService} from "@service/auth.service";
 
 @Injectable({
     providedIn: 'root'
@@ -24,6 +24,7 @@ export class GoodflagService {
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = false;
     canAddSteps: boolean = true;
+    isMappingWithTechnicalStatus: boolean = false;
 
     userWorkflow = new UserWorkflow();
     signatureModes: string[] = ['sign'];
@@ -57,7 +58,7 @@ export class GoodflagService {
 
     getUserAvatar(): Promise<any> {
         return new Promise((resolve) => {
-            this.http.get('assets/goodflag.jpg', { responseType: 'blob' }).pipe(
+            this.http.get('assets/goodflag.jpg', {responseType: 'blob'}).pipe(
                 tap((response: any) => {
                     const reader = new FileReader();
                     reader.readAsDataURL(response);

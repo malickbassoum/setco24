@@ -61,8 +61,9 @@ class UnlinkTokens
                 tableName: 'users',
                 recordId: (string)$user->getId(),
                 eventId: 'userUpdate',
-                eventType: 'ADD',
-                info: "User tokens unlinked from Maarch Courrier Mobile"
+                eventType: 'DEL',
+                info: "User tokens unlinked from Maarch Courrier Mobile",
+                user: $user
             );
         }
     }

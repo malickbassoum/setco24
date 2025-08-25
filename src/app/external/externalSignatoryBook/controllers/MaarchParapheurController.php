@@ -121,7 +121,8 @@ class MaarchParapheurController
                 'typist',
                 'type_label',
                 'destination',
-                'filename'
+                'filename',
+                'category_id'
             ],
             'where'  => ['res_id = ?'],
             'data'   => [$aArgs['resIdMaster']]
@@ -904,12 +905,14 @@ class MaarchParapheurController
             $state = MaarchParapheurController::getState(['workflow' => $documentWorkflow]);
 
             if (in_array($state['status'], ['validated', 'refused'])) {
-                $signedDocument = MaarchParapheurController::getDocument(
-                    ['config' => $aArgs['config'], 'documentId' => $value['external_id'], 'status' => $state['status']]
-                );
-                $aArgs['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
-                $aArgs['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                 if ($state['status'] == 'validated' && in_array($state['mode'], ['sign', 'visa'])) {
+                    $signedDocument = MaarchParapheurController::getDocument([
+                        'config'     => $aArgs['config'],
+                        'documentId' => $value['external_id'],
+                        'status'     => $state['status']
+                    ]);
+                    $aArgs['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
+                    $aArgs['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                     $aArgs['idsToRetrieve'][$version][$resId]['status'] = 'validated';
                     $signedProofDocument = MaarchParapheurController::getDocumentProof(
                         ['config' => $aArgs['config'], 'documentId' => $value['external_id']]
@@ -1025,13 +1028,13 @@ class MaarchParapheurController
      */
     public static function getDocument(array $args): array
     {
-        $type = $args['status'] == 'validated' ? '?type=esign' : '';
+        $type = $args['status'] == 'validated' ? '&type=esign' : '';
         $response = CurlModel::exec([
             'url'       => rtrim(
                 $args['config']['data']['url'],
                 '/'
             ) . '/rest/documents/' . $args['documentId'] .
-                '/content' . $type,
+                '/content?mode=base64' . $type,
             'basicAuth' => [
                 'user'     => $args['config']['data']['userId'],
                 'password' => $args['config']['data']['password']

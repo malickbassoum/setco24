@@ -249,4 +249,8 @@ export class ExternalSignatoryBookManagerService {
     canAddSteps(): boolean {
         return this.serviceInjected?.canAddSteps;
     }
+
+    isMappingWithTechnicalStatus(): boolean {
+        return this.serviceInjected?.isMappingWithTechnicalStatus;
+    }
 }

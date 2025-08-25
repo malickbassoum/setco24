@@ -22,7 +22,7 @@ class ExternalSignatureBookFailedToGetConfigurationOfIdProblem extends Problem
     {
         parent::__construct(
             _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR . " : '$id'",
-            400,
+            404,
             [
                 'id' => $id
             ]

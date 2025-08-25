@@ -3,12 +3,11 @@
 </div>
 <mat-list *ngIf="!loading">
     <mat-form-field *ngIf="!functions.empty(workflowTypes)">
-        <mat-label>{{ (externalSignatoryBookManagerService.signatoryBookEnabled === 'goodflag' ? 'lang.goodflagTemplates' : 'lang.workflowType') | translate }}</mat-label>
+        <mat-label>{{ 'lang.workflowType' | translate }}</mat-label>
         <mat-select [(ngModel)]="workflowType" [title]="getWorkflowTypeLabel(workflowType)"
                     name="workflowTypes"
                     required>
             <mat-option *ngFor="let type of workflowTypes" [value]="type.id">
-                {{ type.label }}
                 {{ type.label }}
             </mat-option>
         </mat-select>
@@ -46,7 +45,7 @@
             {{ 'lang.cannotAddVisaCircuit' | translate }}
         </div>
         <mat-list-item *ngFor="let diffusion of visaWorkflow.items;let i=index" [cdkDragDisabled]="!canManageUser()"
-                       [class.interrupt]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL') || diffusion.status === 'END'"
+                       [class.interrupt]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()) || diffusion.status === 'END' || diffusion.status === 'REF'"
                        [class.notDraggable]="!canManageUser()" [class.notEditable]="!adminMode"
                        [class.processed]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
                        cdkDrag
@@ -125,7 +124,7 @@
                          class="workflowLineProcessDate" color="warn" title='{{diffusion.process_date | fullDate}}'>
                         {{ diffusion.status === 'STOP' ? ('lang.interrupted' | translate) : ('lang.refused' | translate) }} {{ diffusion.process_date | timeAgo : 'full' }}
                     </div>
-                    <div *ngIf="functions.empty(diffusion.process_date) && this.getLastVisaUser()?.status === 'REF'"
+                    <div *ngIf="functions.empty(diffusion.process_date) && this.getLastVisaUser()?.status === 'REF' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()"
                          class="workflowLineProcessDate" color="warn"
                          title='{{this.getLastVisaUser()?.process_date | fullDate}}'>
                         {{ 'lang.interrupted' | translate }} {{ this.getLastVisaUser()?.process_date | timeAgo : 'full' }}

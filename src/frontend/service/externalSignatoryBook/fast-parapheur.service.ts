@@ -11,22 +11,22 @@ import { FunctionsService } from '@service/functions.service';
 })
 
 export class FastParapheurService {
-
     autocompleteUsersRoute: string = '/rest/autocomplete/fastParapheurUsers';
 
     canCreateUser: boolean = false;
     canSynchronizeSignatures: boolean = false;
-    canViewWorkflow: boolean = false;
+    canViewWorkflow: boolean = true;
     canCreateTile: boolean = false;
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = false;
+    isMappingWithTechnicalStatus: boolean = false;
     canAddSteps: boolean = false;
 
-    userWorkflow = new UserWorkflow();
+    userWorkflow: UserWorkflow = new UserWorkflow();
     signatureModes: string[] = [];
-    workflowTypes: any[] = [];
-    otpConnectors: any[] = [];
+    workflowTypes: { id: string, label: string }[] = [];
+    otpConnectors: { id: number, label: string, type: string }[] = [];
 
     constructor(
         private http: HttpClient,
@@ -113,7 +113,7 @@ export class FastParapheurService {
         return new Promise((resolve) => {
             this.http.get(`../rest/documents/${resId}/fastParapheurWorkflow?type=${type}`).pipe(
                 tap((data: any) => {
-                    resolve(data);
+                    resolve({ workflow: data });
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);

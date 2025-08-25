@@ -17,5 +17,6 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain;
 enum ExternalSignatureBookType: string
 {
     case IXBUS = 'ixbus';
+    case FAST = 'fastParapheur';
     case GOODFLAG = 'goodflag';
 }

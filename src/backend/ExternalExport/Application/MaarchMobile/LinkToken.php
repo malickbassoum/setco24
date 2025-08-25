@@ -76,8 +76,9 @@ class LinkToken
             tableName: 'users',
             recordId: (string)$user->getId(),
             eventId: 'userUpdate',
-            eventType: 'ADD',
-            info: $info
+            eventType: 'UP',
+            info: $info,
+            user: $user
         );
     }
 }

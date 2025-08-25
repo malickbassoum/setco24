@@ -22,6 +22,7 @@ export class MaarchParapheurService {
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = true;
     canAddSteps: boolean = false;
+    isMappingWithTechnicalStatus: boolean = true;
 
     otpConnectors: any [] = [];
 

@@ -38,6 +38,7 @@ class CurlService implements CurlServiceInterface
             'headers'    => $curlRequest->getHeaders(),
             'basicAuth'  => $curlRequest->getBasicAuth(),
             'bearerAuth' => $bearerAuth,
+            'options'    => $curlRequest->getOptions(),
             'body'       => $body
         ];
 

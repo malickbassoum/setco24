@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\History\Infrastructure\Repository;
 
+use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\History\Domain\HistoryRecord;
 use MaarchCourrier\History\Domain\Port\HistoryRepositoryInterface;
@@ -24,7 +25,7 @@ class HistoryRepository implements HistoryRepositoryInterface
     /**
      * @throws Exception
      */
-    public function save(HistoryRecord $record): void
+    public function save(HistoryRecord $record, bool $useDatabaseDateTime = true): void
     {
         // 1) Gather all values
         $values = [
@@ -32,7 +33,8 @@ class HistoryRepository implements HistoryRepositoryInterface
             'record_id'  => $record->getRecordId(),
             'event_type' => $record->getEventType(),
             'user_id'    => $record->getUser()?->getId(),
-            'event_date' => 'CURRENT_TIMESTAMP',
+            'event_date' => $useDatabaseDateTime ?
+                'CURRENT_TIMESTAMP' : $record->getEventDate()->format('Y-m-d H:i:s.u'),
             'info'       => $record->getInfo(),
             'id_module'  => $record->getModuleId(),
             'remote_ip'  => $_SERVER['REMOTE_ADDR'] ?? null,
@@ -50,5 +52,26 @@ class HistoryRepository implements HistoryRepositoryInterface
             'table' => 'history',
             'columnsValues' => $columnsValues,
         ]);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function doesHistoryRecordExistFromInfoMsgAndEventDate(
+        string $info,
+        string|DateTimeImmutable $eventDate
+    ): bool {
+        if ($eventDate instanceof DateTimeImmutable) {
+            $eventDate = $eventDate->format('Y-m-d H:i:s.u');
+        }
+
+        $result = DatabaseModel::select([
+            'select' => ['*'],
+            'table'  => ['history'],
+            'where'  => ['info = ? AND event_date = ?'],
+            'data'   => [$info, $eventDate]
+        ]);
+
+        return !empty($result);
     }
 }

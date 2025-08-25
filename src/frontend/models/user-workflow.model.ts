@@ -135,6 +135,10 @@ export interface UserWorkflowInterface {
      * Indicates whether a signature is required for a specific operation or process.
      */
     isSignatureRequired?: boolean;
+
+    isSystem?: boolean;
+
+    externalSignatureBookStatus?: string;
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -164,6 +168,8 @@ export class UserWorkflow implements UserWorkflowInterface {
     currentRole?: string = '';
     step?: number = 1;
     isSignatureRequired?: boolean = false;
+    isSystem: boolean = false;
+    externalSignatureBookStatus: string = '';
 
     constructor(json: any = null) {
         if (json) {

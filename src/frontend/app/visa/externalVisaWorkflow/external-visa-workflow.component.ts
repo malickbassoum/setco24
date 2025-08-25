@@ -59,7 +59,9 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<any> {
-        await this.workflowDetails();
+        if (this.adminMode) {
+            await this.workflowDetails();
+        }
 
         if (this.externalSignatoryBookManagerService.canAddExternalUser()) {
             const data: any = await this.externalSignatoryBookManagerService?.getOtpConfig();
@@ -169,10 +171,12 @@ export class ExternalVisaWorkflowComponent implements OnInit {
                     hasPrivilege: true,
                     isValid: true,
                     delegatedBy: null,
-                    role: element.mode !== 'visa' ? element.signatureMode : 'visa',
-                    status: element.status,
                     step: step,
-                    isSignatureRequired: this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1
+                    isSignatureRequired: this.visaWorkflow.items.filter((user: UserWorkflowInterface) => user.step === step).length <= 1,
+                    role: !this.functions.empty(element.mode) ? (element.mode !== 'visa' ? (element.signatureMode ?? element.mode) : 'visa') : 'undefined',
+                    status: this.getStatus(element),
+                    externalSignatureBookStatus: element.status,
+                    isSystem: element.isSystem ?? false,
                 };
                 let externalId: string | number = element.userId;
                 if (this.functions.empty(element.userId) && !this.functions.empty(element.externalInformations)) {
@@ -670,6 +674,35 @@ export class ExternalVisaWorkflowComponent implements OnInit {
         items.forEach(item => {
             item.step = stepMap.get(item.step)!;
         });
+    }
+
+    getStatus(user: UserWorkflowInterface): string {
+        const signed: string = this.translate.instant('lang.signed').toLowerCase();
+        const refused: string = this.translate.instant('lang.refused').toLowerCase();
+        const visaRefused: string = this.translate.instant('lang.visaRefused').toLowerCase();
+        const visaApproved: string = this.translate.instant('lang.visaApproved').toLowerCase();
+        const status: string = user.status.toLowerCase();
+        if (
+            status.includes(signed) || status.includes(refused) ||
+            status.includes(visaRefused) || status.includes(visaApproved)
+        ) {
+            return (user.status.toLowerCase().includes(signed) || user.status.toLowerCase().includes(visaApproved)) ?
+                'VAL' :
+                'REF';
+        }
+
+        return user.status;
+    }
+
+    formatStatusWithProcessDate(user: UserWorkflowInterface): string {
+        let status: string = ['REF', 'VAL'].indexOf(user.status) > -1 ? user.externalSignatureBookStatus : user.status;
+        const processDate: string = user.process_date;
+
+        if (!this.functions.empty(processDate)) {
+            const [dateOnly, timeOnly] = user.process_date.split(' ');
+            status = `${status} | ${this.translate.instant('lang.dateTo')} ${dateOnly} ${this.translate.instant('lang.atRange')} ${timeOnly}`;
+        }
+        return status;
     }
 }
 

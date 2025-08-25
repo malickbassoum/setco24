@@ -175,6 +175,14 @@
   color: var(--maarch-color-primary);
 }
 
+.refused-status {
+  color: var(--maarch-color-danger) !important;
+}
+
+.signed-status {
+  color: var(--maarch-color-success) !important;
+}
+
 .signature-required {
   color: var(--maarch-color-secondary-dark) !important;
 }
