@@ -106,11 +106,7 @@ class FirstLevelController
         ]);
         $obj['firstLevel']['hasChildren'] = !empty($hasChildren);
 
-        if ($obj['firstLevel']['enabled'] == 'Y') {
-            $obj['firstLevel']['enabled'] = true;
-        } else {
-            $obj['firstLevel']['enabled'] = false;
-        }
+        $obj['firstLevel']['enabled'] = $obj['firstLevel']['enabled'] == 'Y';
 
         return $response->withJson($obj);
     }

@@ -897,7 +897,7 @@ class ListInstanceController
 
             $signaturePositionsMainDocument = [];
             $groupedByResId = [];
-            $ResIdMainDocument = null;
+            $resIdMainDocument = null;
 
             $templateRepository = new TemplateRepository();
             $mainResourceRepository = new MainResourceRepository(
@@ -932,7 +932,7 @@ class ListInstanceController
                 if (!empty($listInstanceSign['signature_positions'])) {
                     foreach ($listInstanceSign['signature_positions'] as $signaturePosition) {
                         if ($signaturePosition['mainDocument']) {
-                            $ResIdMainDocument = $signaturePosition['resId'];
+                            $resIdMainDocument = $signaturePosition['resId'];
                             $signaturePositionsMainDocument[] = [
                                 'page'      => $signaturePosition['page'],
                                 'sequence'  => $signaturePosition['sequence'],
@@ -953,7 +953,7 @@ class ListInstanceController
                     }
                 } elseif (!empty($originMainDocumentSignaturePositions) || !empty($attachmentsPositionByResId)) {
                     if (!empty($originMainDocumentSignaturePositions)) {
-                        $ResIdMainDocument = $resource['resId'];
+                        $resIdMainDocument = $resource['resId'];
 
                         foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
                             if (
@@ -1001,12 +1001,12 @@ class ListInstanceController
             }
 
             // Update for the main document
-            if (!empty($signaturePositionsMainDocument && !is_null($ResIdMainDocument))) {
+            if (!empty($signaturePositionsMainDocument && !is_null($resIdMainDocument))) {
                 $set['signature_positions'] = json_encode($signaturePositionsMainDocument);
                 ResModel::update([
                     'set'   => $set,
                     'where' => ['res_id = ?'],
-                    'data'  => [$ResIdMainDocument]
+                    'data'  => [$resIdMainDocument]
                 ]);
             }
 

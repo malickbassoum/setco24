@@ -46,11 +46,7 @@ class SecondLevelController
         ]);
         $doctype['secondLevel']['hasChildren'] = !empty($hasChildren);
 
-        if ($doctype['secondLevel']['enabled'] == 'Y') {
-            $doctype['secondLevel']['enabled'] = true;
-        } else {
-            $doctype['secondLevel']['enabled'] = false;
-        }
+        $doctype['secondLevel']['enabled'] = $doctype['secondLevel']['enabled'] == 'Y';
 
         $doctype['firstLevel'] = FirstLevelModel::get([
             'select'   => ['doctypes_first_level_id', 'doctypes_first_level_label'],
