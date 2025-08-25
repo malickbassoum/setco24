@@ -28,7 +28,9 @@ class CurlService implements CurlServiceInterface
     public function call(CurlRequest $curlRequest): CurlRequest
     {
         $bearerAuth = empty($curlRequest->getAuthBearer()) ? null : ['token' => $curlRequest->getAuthBearer()];
-        $body = empty($curlRequest->getBody()) ? null : json_encode($curlRequest->getBody());
+        $body = (empty($curlRequest->getBody()) ? null
+            : (is_array($curlRequest->getBody()))) ? json_encode($curlRequest->getBody())
+            : $curlRequest->getBody();
 
         $params = [
             'url'        => $curlRequest->getUrl(),

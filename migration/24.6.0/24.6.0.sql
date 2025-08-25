@@ -13,6 +13,8 @@ ALTER TABLE shippings ADD COLUMN maileva_template_id integer DEFAULT NULL;
 ALTER TABLE contacts DROP COLUMN IF EXISTS hidden_fields;
 ALTER TABLE contacts ADD COLUMN hidden_fields jsonb DEFAULT '[]';
 
+INSERT INTO configurations (privilege, value) VALUES ('admin_goodflag', '{}') ON CONFLICT (id) DO NOTHING;
+
 -- Grant new confidential contact information permissions to all user groups
 -- that currently have admin_contacts service access.
 -- This adds 'view_confidential_contact_information' and

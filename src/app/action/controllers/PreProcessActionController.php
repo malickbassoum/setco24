@@ -669,7 +669,14 @@ class PreProcessActionController
             }
 
             if (
-                in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
+                in_array($signatureBookEnabled, [
+                    'maarchParapheur',
+                    'fastParapheur',
+                    'iParapheur',
+                    'ixbus',
+                    'pastell',
+                    'goodflag'
+                ])
             ) {
                 if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([
@@ -1259,9 +1266,9 @@ class PreProcessActionController
                             )
                         ) {
                             $canNotSend[] = [
-                                'resId' => $valueResId,
-                                'chrono' => $attachment['chrono'],
-                                'reason' => 'theContactEmailAddressIsInvalid',
+                                'resId'                => $valueResId,
+                                'chrono'               => $attachment['chrono'],
+                                'reason'               => 'theContactEmailAddressIsInvalid',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
@@ -1429,11 +1436,10 @@ class PreProcessActionController
                                             )
                                         ) {
                                             $canNotSend[] = [
-                                                'resId'                => $valueResId,
-                                                'chrono'               => $resInfo['chrono'],
-                                                'reason'               => 'theContactEmailAddressIsInvalid'
+                                                'resId'  => $valueResId,
+                                                'chrono' => $resInfo['chrono'],
+                                                'reason' => 'theContactEmailAddressIsInvalid'
                                             ];
-                                            continue;
                                         }
                                     }
                                 }

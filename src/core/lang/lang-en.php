@@ -705,3 +705,10 @@ const _IN_THE_SIGNATURE_BOOK_CONFIG = "in the signature book configuration";
 const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external signature book “Fast Parapheur”
 is not enabled";
 const _PAST_PARAPHEUR_USER = "Fast Parapheur User";
+const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages from Goodflag API";
+const _INVALID_URL_VALUE = "This parameter must have a valid URL value";
+const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "This consent page ID does not exist in Goodflag API";
+const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "This signature profile ID does not exist in Goodflag API";
+const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Goodflag template ID not found";

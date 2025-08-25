@@ -17,9 +17,14 @@ namespace MaarchCourrier\Core\Domain\Configuration\Port;
 interface ConfigurationInterface
 {
     public function getId(): int;
+
     public function setId(int $id): self;
+
     public function getPrivilege(): string;
+
     public function setPrivilege(string $privilege): self;
+
     public function getValue(): array;
+
     public function setValue(array $value): self;
 }

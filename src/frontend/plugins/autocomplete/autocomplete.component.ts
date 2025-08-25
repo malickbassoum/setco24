@@ -1,16 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
-import { Input, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
-import { Observable, of, forkJoin } from 'rxjs';
-import { map, startWith, debounceTime, filter, switchMap, tap, exhaustMap, catchError } from 'rxjs/operators';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, debounceTime, exhaustMap, filter, map, startWith, switchMap, tap } from 'rxjs/operators';
 import { LatinisePipe } from 'ngx-pipes';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { ConfirmComponent } from '../modal/confirm.component';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { NotificationService } from '@service/notification/notification.service';
-import { CreateExternalUserComponent } from '@appRoot/visa/externalVisaWorkflow/createExternalUser/create-external-user.component';
+import {
+    CreateExternalUserComponent
+} from '@appRoot/visa/externalVisaWorkflow/createExternalUser/create-external-user.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 
 @Component({
     selector: 'app-plugin-autocomplete',
@@ -105,9 +109,16 @@ export class PluginAutocompleteComponent implements OnInit {
 
     listInfo: string;
 
-    type = {
+    type: { user: string, entity: string, contact: string } = {
         user: 'fa-user',
-        entity: 'fa-sitemap'
+        entity: 'fa-sitemap',
+        contact: 'fa-address-book',
+    };
+
+    typeLabel: { user: string, entity: string, contact: string } = {
+        user: this.translate.instant('lang.user'),
+        entity: this.translate.instant('lang.entityLabel'),
+        contact: this.translate.instant('lang.contact')
     };
 
     filteredOptions: Observable<string[]>;
@@ -118,15 +129,17 @@ export class PluginAutocompleteComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialog: MatDialog,
+        public actionService: ActionsService,
         private latinisePipe: LatinisePipe,
-        public actionService: ActionsService
-    ) { }
+        private notify: NotificationService,
+        private externalSignatoryBookService: ExternalSignatoryBookManagerService
+    ) {
+    }
 
     ngOnInit() {
         this.appearance = this.appearance === undefined ? 'legacy' : 'outline';
-        this.singleMode = this.singleMode === undefined ? false : true;
+        this.singleMode = this.singleMode !== undefined;
         this.labelPlaceholder = this.labelPlaceholder === undefined ? this.translate.instant('lang.chooseValue') : this.labelPlaceholder;
 
         if (this.control !== undefined) {
@@ -265,7 +278,15 @@ export class PluginAutocompleteComponent implements OnInit {
 
             newElem[this.targetSearchKey] = this.myControl.value;
 
-            this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.confirm'), msg: 'Voulez-vous créer cet élément <b>' + newElem[this.targetSearchKey] + '</b>&nbsp;?' } });
+            this.dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.confirm'),
+                    msg: 'Voulez-vous créer cet élément <b>' + newElem[this.targetSearchKey] + '</b>&nbsp;?'
+                }
+            });
 
             this.dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),
@@ -307,7 +328,7 @@ export class PluginAutocompleteComponent implements OnInit {
             panelClass: 'maarch-modal',
             disableClose: true,
             width: '500px',
-            data: { otpInfo : null, resId : this.resId }
+            data: { otpInfo: null, resId: this.resId }
         });
         dialogRef.afterClosed().pipe(
             tap(async (data: any) => {
@@ -316,11 +337,11 @@ export class PluginAutocompleteComponent implements OnInit {
                         item_id: null,
                         item_type: 'userOtp',
                         labelToDisplay: `${data.otp.firstname} ${data.otp.lastname}`,
-                        picture: await this.actionService.getUserOtpIcon(data.otp.type),
+                        picture: await this.externalSignatoryBookService.getUserAvatar(data.otp.type),
                         hasPrivilege: true,
                         isValid: true,
                         externalId: {
-                            maarchParapheur: null
+                            [this.externalSignatoryBookService.signatoryBookEnabled]: null
                         },
                         externalInformations: data.otp,
                         role: data.otp.role,

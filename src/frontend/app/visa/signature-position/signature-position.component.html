@@ -19,7 +19,7 @@
                                 <mat-chip-list>
                                     <ng-container *ngFor="let sign of signList">
                                         <mat-chip *ngIf="sign.sequence === user.sequence" color="primary"
-                                            style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px;cursor: pointer;"
+                                            class="signature-page"
                                             (click)="goToSignUserPage(i,sign.page)"
                                             [selected]="data.workflow[currentUser]?.sequence === sign.sequence && currentPage === sign.page">
                                             {{'lang.page' | translate}}
@@ -28,7 +28,7 @@
                                     </ng-container>
                                     <ng-container *ngFor="let date of dateList">
                                         <mat-chip *ngIf="!hasSign(i, date.page) && date.sequence === i" color="primary"
-                                            style="font-size: 10px; padding-top: 0px; padding-bottom: 0px; min-height: 20px; cursor: pointer;"
+                                            class="date-page"
                                             (click)="goToSignUserPage(i,date.page)"
                                             [selected]="currentUser === i && currentPage === date.page">
                                             {{'lang.page' | translate}}
@@ -65,7 +65,7 @@
                             [bounds]="myBounds"
                             [inBounds]="true"
                             (click)="data.workflow[currentUser]?.sequence !== sign.sequence ? goToSignUserPage(sign.sequence, currentPage) : false">
-                            <button style="position: absolute;top: -40px;right: 0px;"
+                            <button style="position: absolute;top: -40px;right: 0;"
                                 mat-icon-button
                                 color="warn"
                                 name="delete-stamp"
@@ -92,7 +92,7 @@
                             (endOffset)="moveDate($event);"
                             (click)="$event.stopPropagation();currentUser !== date.sequence ? goToSignUserPage(date.sequence, currentPage) : false"
                             (rzStop)="onResizeDateStop($event, indexSign);resizing=false;">
-                            <div style="position: absolute;top: -40px;right: 0px;">
+                            <div style="position: absolute;top: -40px;right: 0;">
                                 <button mat-icon-button color="primary" [matMenuTriggerFor]="menu">
                                     <mat-icon class="fas fa-cog"></mat-icon>
                                 </button>
@@ -110,7 +110,7 @@
                     </ng-container>
                 </div>
                 <ng-container *ngIf="!loading">
-                    <ng-container *ngIf="data?.isInternalParaph || data?.template; else elseTemplate">
+                    <ng-container *ngIf="data?.isInternalParaph || data?.template || !externalSignatoryBookManagerService.canAddDateBlock(); else elseTemplate">
                         <button *ngIf="!data?.template" mat-mini-fab color="primary" style="position: fixed;margin-top: 10px;margin-left: 10px;" name="add-signature-position"
                             (click)="initSign()"
                             [disabled]="userHasSignature()"

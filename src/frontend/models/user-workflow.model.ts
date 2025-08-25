@@ -126,6 +126,16 @@ export interface UserWorkflowInterface {
      */
     currentRole?: string;
 
+    /**
+     * Represents the increment or step value
+     */
+    step?: number;
+
+    /**
+     * Indicates whether a signature is required for a specific operation or process.
+     */
+    isSignatureRequired?: boolean;
+
     isSystem?: boolean;
 
     externalSignatureBookStatus?: string;
@@ -156,6 +166,8 @@ export class UserWorkflow implements UserWorkflowInterface {
     signatureModes = ['visa', 'sign'];
     sequence?: number = null;
     currentRole?: string = '';
+    step?: number = 1;
+    isSignatureRequired?: boolean = false;
     isSystem: boolean = false;
     externalSignatureBookStatus: string = '';
 

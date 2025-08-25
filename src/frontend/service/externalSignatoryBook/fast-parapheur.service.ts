@@ -21,6 +21,7 @@ export class FastParapheurService {
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = false;
     isMappingWithTechnicalStatus: boolean = false;
+    canAddSteps: boolean = false;
 
     userWorkflow: UserWorkflow = new UserWorkflow();
     signatureModes: string[] = [];

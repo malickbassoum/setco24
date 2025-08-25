@@ -2,14 +2,19 @@
  * Unit tests for AddUserEntityAsCopyActionComponent.
  */
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
 import { NotificationService } from '@service/notification/notification.service';
-import { AddUserEntityAsCopyActionComponent } from '@appRoot/actions/add-user-entity-as-copy/add-user-entity-as-copy.component';
+import {
+    AddUserEntityAsCopyActionComponent
+} from '@appRoot/actions/add-user-entity-as-copy/add-user-entity-as-copy.component';
 import { FoldersService } from '@appRoot/folder/folders.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { SharedModule } from '@appRoot/app-common.module';
@@ -17,6 +22,10 @@ import { DatePipe } from '@angular/common';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { FiltersListService } from '@service/filtersList.service';
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
+import { AdministrationService } from "@appRoot/administration/administration.service";
 
 describe('AddUserEntityAsCopyActionComponent', () => {
     let component: AddUserEntityAsCopyActionComponent;
@@ -64,7 +73,9 @@ describe('AddUserEntityAsCopyActionComponent', () => {
                         handleSoftErrors: jasmine.createSpy('handleSoftErrors'),
                         error: jasmine.createSpy('error')
                     }
-                }
+                },
+                ExternalSignatoryBookManagerService,
+                AdministrationService
             ]
         }).compileComponents();
 

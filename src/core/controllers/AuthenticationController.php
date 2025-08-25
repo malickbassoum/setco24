@@ -133,8 +133,21 @@ class AuthenticationController
         if (!empty($loadedXml)) {
             if (!empty((string)$loadedXml->signatoryBookEnabled)) {
                 $externalSignatoryBook['id'] = (string)$loadedXml->signatoryBookEnabled;
-                if ($externalSignatoryBook['id'] == 'maarchParapheur') {
+                if ($externalSignatoryBook['id'] == 'maarchParapheur' || $externalSignatoryBook['id'] == 'goodflag') {
                     $externalSignatoryBook['integratedWorkflow'] = true;
+
+                    if ($externalSignatoryBook['id'] == 'goodflag') {
+                        foreach ($loadedXml->signatoryBook as $value) {
+                            if ((string)$value->id === $externalSignatoryBook['id']) {
+                                $externalSignatoryBook['optionOtp'] =
+                                    filter_var(
+                                        (string)($value->optionOtp ?? ''),
+                                        FILTER_VALIDATE_BOOLEAN
+                                    );
+                                break;
+                            }
+                        }
+                    }
                 } else {
                     foreach ($loadedXml->signatoryBook as $value) {
                         if ((string)$value->id === $externalSignatoryBook['id']) {

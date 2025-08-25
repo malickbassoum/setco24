@@ -349,6 +349,15 @@ export class PrivilegeService {
             'unit': 'supervision',
             'style': 'fa fa-folder',
             'hasParams': false
+        },
+        {
+            'id': 'admin_goodflag',
+            'label': 'lang.adminGoodflag',
+            'comment': 'lang.GoodflagDesc',
+            'route': '/administration/goodflag',
+            'unit': 'supervision',
+            'style': 'goodflag',
+            'hasParams': false
         }
     ];
 

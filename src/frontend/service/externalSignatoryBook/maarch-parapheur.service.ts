@@ -21,6 +21,7 @@ export class MaarchParapheurService {
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = true;
+    canAddSteps: boolean = false;
     isMappingWithTechnicalStatus: boolean = true;
 
     otpConnectors: any [] = [];
@@ -216,11 +217,7 @@ export class MaarchParapheurService {
     }
 
     isValidParaph(additionalsInfos: any = null, workflow: any[] = [], resourcesToSign = [], userOtps = []) {
-        if (additionalsInfos.attachments.length === 0 || workflow.length === 0 || userOtps.length > 0 || resourcesToSign.length === 0) {
-            return false;
-        } else {
-            return true;
-        }
+        return !(additionalsInfos.attachments.length === 0 || workflow.length === 0 || userOtps.length > 0 || resourcesToSign.length === 0);
     }
 
     synchronizeSignatures(data: any) {

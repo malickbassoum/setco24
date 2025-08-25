@@ -166,7 +166,7 @@
 }
 
 .selected {
-  background: var(--maarch-color-secondary-opacity-50)
+  background: var(--maarch-color-secondary-opacity-50);
 }
 
 .readonly {
@@ -181,4 +181,17 @@
 
 .signed-status {
   color: var(--maarch-color-success) !important;
+}
+
+.signature-required {
+  color: var(--maarch-color-secondary-dark) !important;
+}
+
+.signature-requirement-btn {
+  margin-right: 5px;
+
+  &:disabled {
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+  }
 }
