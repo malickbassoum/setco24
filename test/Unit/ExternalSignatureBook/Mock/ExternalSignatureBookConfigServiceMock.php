@@ -32,6 +32,7 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
     public bool $doesIxbusConfigHasInstances = true;
     public bool $useNewIxbusConfig = true;
     public bool $useOldIxbusConfig = false;
+    public bool $useGoodflagConfig = false;
     private string $xmlConfigFromFile = '';
     public string $ixbusOldXmlConfigFromFile =
         "<tokenAPI>xxxxx-xxxxx-xxxx</tokenAPI>
@@ -113,6 +114,11 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         <validatedVisaState>Visa approuvé</validatedVisaState>
         <refusedVisaState>Visa désapprouvé</refusedVisaState>";
 
+    public string $goodflagXmlConfigFromFile =
+        "<validityPeriod>8553600000</validityPeriod>
+        <invitePeriod>86400000</invitePeriod>
+        <optionOtp>true</optionOtp>";
+
     /**
      * @throws ExternalSignatureBookConfigurationFileMissingOrEmptyProblem
      */
@@ -141,6 +147,7 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         $this->xmlConfigFromFile .= match ($this->useConfig) {
             ExternalSignatureBookType::IXBUS => $this->configForIxbus(),
             ExternalSignatureBookType::FAST => $this->configForFast(),
+            ExternalSignatureBookType::GOODFLAG => $this->configForGoodflag(),
         };
 
         $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?><root>$this->xmlConfigFromFile</root>";
@@ -169,6 +176,14 @@ class ExternalSignatureBookConfigServiceMock implements ExternalSignatureBookCon
         $xmlConfig = "<id>fastParapheur</id>";
         $xmlConfig .= $this->isFastIntegrated ?
             $this->fastIntegratedXmlConfigFromFile : $this->fastNotIntegratedXmlConfigFromFile;
+        return $xmlConfig;
+    }
+
+    private function configForGoodflag(): string
+    {
+        $xmlConfig = "<id>goodflag</id>";
+        $xmlConfig .= $this->goodflagXmlConfigFromFile;
+
         return $xmlConfig;
     }
 }

@@ -22,6 +22,7 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
@@ -66,6 +67,9 @@ class GoodflagSendDocumentToSignTest extends TestCase
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
+
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $this->configurationRepository,
@@ -272,11 +276,6 @@ class GoodflagSendDocumentToSignTest extends TestCase
                     ->setFileExtension('pdf')
                     ->setFingerprint('FINGERPRINT_MAIN_DOCUMENT')
             );
-
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
-        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**
