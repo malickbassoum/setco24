@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
@@ -33,6 +34,9 @@ class GoodflagGetConsentPagesTest extends TestCase
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
+
         $this->goodflagApiService = new GoodflagApiServiceMock();
 
         $this->goodflagGetConsentPages = new GoodflagGetConsentPages(
@@ -42,11 +46,6 @@ class GoodflagGetConsentPagesTest extends TestCase
             ),
             $this->goodflagApiService
         );
-
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
-        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**

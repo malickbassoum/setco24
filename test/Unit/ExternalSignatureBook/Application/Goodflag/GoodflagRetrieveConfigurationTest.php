@@ -15,6 +15,7 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
@@ -31,6 +32,9 @@ class GoodflagRetrieveConfigurationTest extends TestCase
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
+
         $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $this->configurationRepository,
             $this->externalSignatureBookConfigServiceMock
@@ -56,11 +60,6 @@ class GoodflagRetrieveConfigurationTest extends TestCase
             ],
             "accessToken" => "act_accessTokenContent"
         ];
-
-        $this->externalSignatureBookConfigServiceMock->useIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->doesIxbusConfigHasInstances = false;
-        $this->externalSignatureBookConfigServiceMock->useOldIxbusConfig = false;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
     }
 
     /**
