@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENCE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ExportSEDATrait
  * @author  dev <dev@maarch.org>
@@ -417,6 +417,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function saveMessage(array $args = []): array
     {
@@ -462,6 +463,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return null[]
+     * @throws Exception
      */
     public static function getFolderPath(array $args = []): array
     {
@@ -485,6 +487,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function getHistory(array $args = []): array
     {
@@ -556,6 +559,7 @@ trait ExportSEDATrait
     /**
      * @param array $args
      * @return string[]
+     * @throws Exception
      */
     public static function getNoteFilePath(array $args = []): array
     {

@@ -15,7 +15,7 @@ use setasign\Fpdi\Tcpdf\Fpdi;
 class ProofFileConstructorService implements ProofFileConstructorServiceInterface
 {
     /**
-     * @param  array  $docsToZip
+     * @param array $docsToZip
      * @return array|string[]
      */
     public function createZip(array $docsToZip): array
@@ -41,8 +41,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  array  $array
-     * @param  string  $rootElement
+     * @param array $array
+     * @param string $rootElement
      * @return string
      * @throws DOMException
      */
@@ -66,8 +66,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  array  $data
-     * @param  DOMNode  $xmlData
+     * @param array $data
+     * @param DOMNode $xmlData
      * @return void
      * @throws DOMException
      */

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -482,7 +482,8 @@ class EmailController
 
         $check = EmailController::controlCreateEmail(['userId' => $GLOBALS['id'], 'data' => $body]);
         if (!empty($check['errors'])) {
-            return $response->withStatus($check['code'])->withJson(['errors' => $check['errors']]);
+            $httpCode = isset($check['code']) ? (int)$check['code'] : 400;
+            return $response->withStatus($httpCode)->withJson(['errors' => $check['errors']]);
         }
 
         $configuration = ConfigurationModel::getByPrivilege([

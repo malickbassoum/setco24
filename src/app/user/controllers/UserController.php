@@ -261,7 +261,7 @@ class UserController
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
         if (!empty($loadedXml)) {
-            $signatoryBookEnabled = (string)$loadedXml->signatoryBookEnabled ?? null;
+            $signatoryBookEnabled = (string)$loadedXml->signatoryBookEnabled ?: null;
             if (
                 $user['mode'] != 'rest' && empty($user['external_id'][$signatoryBookEnabled]) &&
                 ($signatoryBookEnabled == 'maarchParapheur' || $signatoryBookEnabled == 'fastParapheur')
@@ -274,7 +274,7 @@ class UserController
                         $user['canLinkToExternalSignatoryBook'] = filter_var(
                             (string)$fastParapheurBlock->integratedWorkflow,
                             FILTER_VALIDATE_BOOLEAN
-                        ) ?? false;
+                        ) ?: false;
                     }
                 } else {
                     $user['canLinkToExternalSignatoryBook'] = true;
@@ -3476,6 +3476,8 @@ class UserController
         $signature = [];
 
         $value = json_decode($globalEmailSignatures['value'], true);
+        $signature = null;
+
         if (!empty($value['signatures'])) {
             $signature = [
                 'id'      => $args['id'],

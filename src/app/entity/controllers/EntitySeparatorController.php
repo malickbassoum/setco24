@@ -18,6 +18,7 @@ use Com\Tecnick\Barcode\Barcode;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\PngWriter;
 use Entity\models\EntityModel;
+use Exception;
 use Group\controllers\PrivilegeController;
 use Parameter\models\ParameterModel;
 use Respect\Validation\Validator;
@@ -29,12 +30,13 @@ use SrcCore\models\CoreConfigModel;
 class EntitySeparatorController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      *
      * @return Response
      * @throws \Com\Tecnick\Barcode\Exception
      * @throws \Com\Tecnick\Color\Exception
+     * @throws Exception
      */
     public function create(Request $request, Response $response): Response
     {
@@ -98,20 +100,20 @@ class EntitySeparatorController
                 $qrCodeResult = $pngWriter->write($qrCode);
                 $qrCodeResult = $qrCodeResult->getString();
 
-                $pdf->Image('@' . $qrCodeResult, 0, 40, 200, '', '', '', '', false, 300, 'C');
+                $pdf->Image('@' . $qrCodeResult, 0, 40, 200, 0, '', '', '', false, 300, 'C');
             } else {
                 $barcode = new Barcode();
                 $bobj = $barcode->getBarcodeObj(
                     'C128',                     // barcode type and additional comma-separated parameters
                     $prefix . $entityId,        // data string to encode
-                    -4,                         // bar width (use absolute or negative value as multiplication factor)
+                    -4,                         // bar width (use absolute or negative value as a multiplication factor)
                     -100,
-                    // bar height (use absolute or negative value as multiplication factor)
+                    // bar height (use absolute or negative value as a multiplication factor)
                     'black',                    // foreground color
                     [-2, -2, -2, -2]       // padding (use absolute or negative values as multiplication factors)
                 )->setBackgroundColor('white'); // background color
 
-                $pdf->Image('@' . $bobj->getPngData(), 0, 40, 200, '', '', '', '', false, 300, 'C');
+                $pdf->Image('@' . $bobj->getPngData(), 0, 40, 200, 0, '', '', '', false, 300, 'C');
             }
 
             $pdf->SetY($pdf->GetY() + 300);

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -118,11 +118,11 @@ class ChronoModel
     }
 
     /**
-     * @param $categoryId
+     * @param string $categoryId
      * @return string
      * @throws Exception
      */
-    public static function getChronoCategory($categoryId): string
+    public static function getChronoCategory(string $categoryId): string
     {
         $chronoIdName = "chrono_{$categoryId}_" . date('Y');
         $chronoSeqName = $chronoIdName . "_seq";
@@ -134,10 +134,10 @@ class ChronoModel
     }
 
     /**
-     * @param $categoryId
+     * @param string $categoryId
      * @return string
      */
-    public static function getChronoCategoryChar($categoryId): string
+    public static function getChronoCategoryChar(string $categoryId): string
     {
         if ($categoryId == 'incoming') {
             return 'A';
