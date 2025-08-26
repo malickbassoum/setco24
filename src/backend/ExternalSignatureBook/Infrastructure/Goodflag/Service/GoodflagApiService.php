@@ -24,14 +24,18 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInte
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotAddSignaturePositionsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotArchiveWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveConsentPagesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveCurrentUserInfosProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveSignatureProfilesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
 use Psr\Log\LoggerInterface;
 
@@ -535,5 +539,198 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             }
         }
         return true;
+    }
+
+    /**
+     * @param string $endPoint
+     * @param array $notifiedEvents
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotCreateWebhookProblem
+     */
+    public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
+    {
+        $body = [
+            'isGlobal'       => false,
+            'endpointUrl'    => $endPoint,
+            'notifiedEvents' => $notifiedEvents,
+        ];
+
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks",
+            'method'     => 'POST',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken(),
+            'body'       => $body
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Webhook creation failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotCreateWebhookProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    /**
+     * @param string $search
+     * @return CurlErrorInterface|bool
+     * @throws GoodflagApiCouldNotRetrieveWebhookProblem
+     */
+    public function isWebhookExists(string $search): CurlErrorInterface|bool
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks?text={$search}",
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve webhook failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['errors']]
+            );
+
+            throw new GoodflagApiCouldNotRetrieveWebhookProblem(
+                $content['errors'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return !empty($content['items']);
+    }
+
+    /**
+     * @param string $webhookEventId
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveWebhookProblem
+     */
+    public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/webhookEvents/{$webhookEventId}",
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve webhook event failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['errors']]
+            );
+
+            throw new GoodflagApiCouldNotRetrieveWebhookProblem(
+                $content['errors'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
+                "/downloadDocuments",
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/pdf'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Archive workflow failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
+                "/downloadEvidenceCertificate",
+            'method'     => 'PATCH',
+            'headers'    => ['Content-Type: application/pdf'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Archive workflow failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() . "/archive",
+            'method'     => 'PATCH',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Archive workflow failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotArchiveWorkflowProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
     }
 }

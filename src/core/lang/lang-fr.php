@@ -736,12 +736,18 @@ const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONTACTS_ = "Impossible de récupérer le
 const _GOODFLAG_API_COULD_NOT_CREATE_BLOB_ = "Erreur lors de la création du blob du document sur Goodflag";
 const _GOODFLAG_API_COULD_NOT_CREATE_PARTS_ = "Erreur lors de la création des parts du document sur Goodflag";
 const _GOODFLAG_API_COULD_NOT_ADD_SIGNATURE_POSITIONS_ = "Erreur lors du prépositionnement des signatures sur Goodflag";
-const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Erreur lors de la création de la liste de diffusion Goodflag";
-const _GOODFLAG_API_COULD_NOT_START_WORKFLOW_ = "Erreur du démarrage de la liste de diffusion Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Erreur lors de la création du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_START_WORKFLOW_ = "Erreur du démarrage du parapheur Goodflag";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATION_ = "Impossible de récupérer les informations de
 l'utilisateur courant dans Goodflag";
 const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
 const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consentement n'existe pas sur Goodflag";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
 const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Le modèle Goodflag est introuvable";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_ = "Erreur lors de la récupération du webhook";
+const _GOODFLAG_API_COULD_NOT_CREATE_WEBHOOK_ = "Erreur lors de la création du webhook";
+const _GOODFLAG_API_COULD_NOT_ARCHIVE_WORKFLOW_ = "Erreur lors de l'archivage du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Erreur lors du téléchargement du 
+certificat de preuve depuis Goodflag";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Erreur lors du téléchargement des documents depuis Goodflag";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";

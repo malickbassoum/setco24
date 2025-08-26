@@ -38,6 +38,7 @@ interface GoodflagApiServiceInterface
     public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
 
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
@@ -56,4 +57,19 @@ interface GoodflagApiServiceInterface
         string $documentId,
         array $signaturePositions
     ): CurlErrorInterface|bool;
+
+    public function createWebhook(
+        string $endPoint,
+        array $notifiedEvents
+    ): CurlErrorInterface|array;
+
+    public function isWebhookExists(string $search): CurlErrorInterface|bool;
+
+    public function retrieveWebhookEvent(
+        string $webhookEventId
+    ): CurlErrorInterface|array;
+
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
+
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
 }
