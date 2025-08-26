@@ -1,4 +1,13 @@
-import { Component, OnInit, NgZone, ViewChild, QueryList, ViewChildren, TemplateRef, ViewContainerRef } from '@angular/core';
+import {
+    Component,
+    NgZone,
+    OnInit,
+    QueryList,
+    TemplateRef,
+    ViewChild,
+    ViewChildren,
+    ViewContainerRef
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -7,7 +16,14 @@ import { HeaderService } from '@service/header.service';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { MatExpansionPanel } from '@angular/material/expansion';
 import { MatSidenav } from '@angular/material/sidenav';
-import { UntypedFormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn, UntypedFormBuilder } from '@angular/forms';
+import {
+    AbstractControl,
+    UntypedFormBuilder,
+    UntypedFormGroup,
+    ValidationErrors,
+    ValidatorFn,
+    Validators
+} from '@angular/forms';
 import { AppService } from '@service/app.service';
 import { FunctionsService } from '@service/functions.service';
 import { AuthService } from '@service/auth.service';
@@ -17,11 +33,15 @@ import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { of, Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 
 
 @Component({
     templateUrl: 'profile.component.html',
-    styleUrls: ['profile.component.scss']
+    styleUrls: ['profile.component.scss'],
+    providers: [ExternalSignatoryBookManagerService]
 })
 export class ProfileComponent implements OnInit {
 
@@ -162,7 +182,15 @@ export class ProfileComponent implements OnInit {
     }
 
     delBasketRedirection(basket: any, i: number) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: `${this.translate.instant('lang.deleteRedirection')}`, msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: `${this.translate.instant('lang.deleteRedirection')}`,
+                msg: this.translate.instant('lang.confirmAction')
+            }
+        });
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.delete('../rest/users/' + this.user.id + '/redirectedBaskets?redirectedBasketIds[]=' + basket.id)),
@@ -179,7 +207,15 @@ export class ProfileComponent implements OnInit {
     }
 
     delBasketAssignRedirection(basket: any, i: number) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: `${this.translate.instant('lang.deleteAssignation')}`, msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: `${this.translate.instant('lang.deleteAssignation')}`,
+                msg: this.translate.instant('lang.confirmAction')
+            }
+        });
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.delete('../rest/users/' + this.user.id + '/redirectedBaskets?redirectedBasketIds[]=' + basket.id)),
@@ -390,8 +426,8 @@ export class ProfileComponent implements OnInit {
 
     copyAuthToken() {
         const tokens = {
-            token : this.authService.getToken(),
-            refreshToken : this.authService.getRefreshToken()
+            token: this.authService.getToken(),
+            refreshToken: this.authService.getRefreshToken()
         };
         this.clipboardService.copy(JSON.stringify(tokens));
         this.notify.success(this.translate.instant('lang.authTokensCopied'));
