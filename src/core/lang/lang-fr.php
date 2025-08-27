@@ -753,4 +753,5 @@ const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Erreur lors du t
 certificat de preuve depuis Goodflag";
 const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Erreur lors du téléchargement des documents depuis Goodflag";
 const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Evénement webhook Goodflag non valide";
+const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "L'id du parapheur Goodflag est introuvable dans Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";

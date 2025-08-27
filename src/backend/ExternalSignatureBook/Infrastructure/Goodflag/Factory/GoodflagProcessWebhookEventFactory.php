@@ -26,7 +26,10 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveCo
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagWorkflowDatabaseService;
+use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\LogsController;
@@ -72,13 +75,20 @@ class GoodflagProcessWebhookEventFactory
             new ContactRepository()
         );
 
+        $addHistoryRecord = new AddHistoryRecord(
+            $logger,
+            new HistoryRepository(),
+            new NotificationsEventsService()
+        );
+
         return new GoodflagProcessWebhookEvent(
             $goodflagRetrieveConfiguration,
             $goodflagApiService,
             $goodflagCheckWebhookEvent,
             $mainResourceRepository,
             $attachmentRepository,
-            new GoodflagWorkflowDatabaseService($logger)
+            new GoodflagWorkflowDatabaseService($logger),
+            $addHistoryRecord
         );
     }
 }

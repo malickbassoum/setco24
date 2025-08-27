@@ -6,10 +6,14 @@ use DateTime;
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
+use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class GoodflagProcessWebhookEvent
 {
@@ -19,7 +23,8 @@ class GoodflagProcessWebhookEvent
         private readonly GoodflagCheckWebhookEvent $checkWebhookEvent,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepository $attachmentRepository,
-        private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService
+        private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
+        private readonly AddHistoryRecord $addHistory
     ) {
     }
 
@@ -39,12 +44,13 @@ class GoodflagProcessWebhookEvent
             $this->goodflagApiService->setConfig($config);
 
             $webhookEvent = $this->goodflagApiService->retrieveWebhookEvent($webhookEventId);
+            $historyEvent = null;
             if ($eventType === 'recipientRefused') {
-                $this->processRefuseEvent($webhookEvent['workflowId']);
+                $historyEvent = $this->processRefuseEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'recipientFinished') {
-                $this->processSignEvent($webhookEvent['workflowId']);
+                $historyEvent = $this->processSignEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowStopped') {
-                $this->goodflagApiService->archiveWorkflow($webhookEvent['workflowId']);
+                $historyEvent = $this->processWorkflowStoppedEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowFinished') {
                 // TODO : Récupération des documents signés
                 // TODO : Création de la version signée de la pièce
@@ -52,10 +58,21 @@ class GoodflagProcessWebhookEvent
                 // TODO : Ajout du faisceau de preuves en tant que PJ
                 // TODO : Archivage du workflow goodflag
 
-                $this->goodflagApiService->archiveWorkflow($webhookEvent['workflowId']);
+                $historyEvent = $this->processWorkflowFinishedEvent($webhookEvent['workflowId']);
             }
 
-            // TODO : Ajout dans l'historique
+            if (!empty($historyEvent)) {
+                $superAdmin = (new UserRepository())->getSuperAdmin();
+                $this->addHistory->add(
+                    tableName: $historyEvent['tableName'],
+                    recordId: $historyEvent['resId'],
+                    eventId: '1',
+                    eventType: 'ACTION#1',
+                    info: $historyEvent['message'],
+                    eventDate: $historyEvent['eventDate'],
+                    user: $superAdmin
+                );
+            }
         } else {
             throw new GoodflagWehbookEventNotValid($webhookEventId);
         }
@@ -63,10 +80,10 @@ class GoodflagProcessWebhookEvent
 
     /**
      * @param string $workflowId
-     * @return void
-     * @throws Exception
+     * @return array
+     * @throws GoodflagWorkflowIdNotFound
      */
-    private function processRefuseEvent(string $workflowId): void
+    private function processRefuseEvent(string $workflowId): array
     {
         $workflow = $this->goodflagApiService->retrieveWorkflow($workflowId);
 
@@ -89,22 +106,23 @@ class GoodflagProcessWebhookEvent
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
         $currentWorkflow = [];
+        $resIdMainResource = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
             foreach ($documents['resources'] as $doc) {
                 $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
                 $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
-
+                $resIdMainResource = $mainResource->getResId();
                 break;
             }
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
             foreach ($documents['attachments'] as $doc) {
                 $attachment = $this->attachmentRepository->getAttachmentByResId($doc['res_id']);
                 $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
-
+                $resIdMainResource = $attachment->getMainResource()->getResId();
                 break;
             }
         } else {
-            throw new Exception('No workflow found');
+            throw new GoodflagWorkflowIdNotFound($workflowId);
         }
 
         foreach ($currentWorkflow['workflow'] as $key => $workflowStep) {
@@ -128,14 +146,23 @@ class GoodflagProcessWebhookEvent
         );
 
         // TODO : Ajout de la note avec le motif
+
+        return [
+            'tableName' => 'letterbox_coll',
+            'resId'     => $resIdMainResource,
+            'eventDate' => (new DateTime())
+                ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
+                ->format('c'),
+            'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientEmail']
+        ];
     }
 
     /**
      * @param string $workflowId
-     * @return void
-     * @throws Exception
+     * @return array
+     * @throws GoodflagWorkflowIdNotFound
      */
-    private function processSignEvent(string $workflowId): void
+    private function processSignEvent(string $workflowId): array
     {
         $workflow = $this->goodflagApiService->retrieveWorkflow($workflowId);
 
@@ -157,24 +184,24 @@ class GoodflagProcessWebhookEvent
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
         $currentWorkflow = [];
+        $resIdSigned = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
             foreach ($documents['resources'] as $doc) {
                 $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
                 $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
-
+                $resIdSigned = $mainResource->getResId();
                 break;
             }
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
             foreach ($documents['attachments'] as $doc) {
                 $attachment = $this->attachmentRepository->getAttachmentByResId($doc['res_id']);
                 $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
-
+                $resIdSigned = $attachment->getMainResource()->getResId();
                 break;
             }
         } else {
-            throw new Exception('No workflow found');
+            throw new GoodflagWorkflowIdNotFound($workflowId);
         }
-
 
         foreach ($currentWorkflow['workflow'] as $key => $workflowStep) {
             if (
@@ -194,5 +221,34 @@ class GoodflagProcessWebhookEvent
             $workflowId,
             $currentWorkflow['workflow']
         );
+
+        return [
+            'tableName' => 'letterbox_coll',
+            'resId'     => $resIdSigned,
+            'eventDate' => (new DateTime())
+                ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
+                ->format('c'),
+            'message' => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientEmail']
+        ];
+    }
+
+    /**
+     * @param string $workflowId
+     * @return array
+     */
+    private function processWorkflowStoppedEvent(string $workflowId): array
+    {
+        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+        return [];
+    }
+
+    /**
+     * @param string $workflowId
+     * @return array
+     */
+    private function processWorkflowFinishedEvent(string $workflowId): array
+    {
+        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+        return [];
     }
 }
