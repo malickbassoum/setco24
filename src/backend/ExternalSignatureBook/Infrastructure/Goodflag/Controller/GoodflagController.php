@@ -97,12 +97,15 @@ class GoodflagController
      * @throws GoodflagSignatureProfileInvalidProblem
      * @throws GoodflagTemplateIdNotFound
      * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws Exception
      */
     public function createTemplate(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
         if (!empty($body)) {
             $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('create');
+
+            $body['webhookEndpoint'] = CoreConfigModel::getApplicationUrl() . '/rest/goodflag/webhook';
             $goodflagCreateTemplate->execute($body);
         }
         return $response->withStatus(201);

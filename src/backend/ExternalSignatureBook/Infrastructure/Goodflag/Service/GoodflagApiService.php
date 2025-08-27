@@ -546,18 +546,24 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param array $notifiedEvents
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotCreateWebhookProblem
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      */
     public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
     {
+        if (empty($this->goodflagConfig->getUsrId())) {
+            $this->setCurrentUserInformations();
+        }
+
         $body = [
-            'isGlobal'       => false,
+            'isGlobal'       => true,
             'endpointUrl'    => $endPoint,
             'notifiedEvents' => $notifiedEvents,
         ];
 
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks",
+            'url'        => $this->goodflagConfig->getUrl() .
+                "/api/tenants/{$this->goodflagConfig->getTenantId()}/webhooks",
             'method'     => 'POST',
             'headers'    => ['Content-Type: application/json'],
             'authBearer' => $this->goodflagConfig->getAccessToken(),
@@ -589,9 +595,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      */
     public function isWebhookExists(string $search): CurlErrorInterface|bool
     {
+        $hostname = parse_url($search, PHP_URL_HOST);
+
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks?text={$search}",
+            'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks?text={$hostname}",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
             'authBearer' => $this->goodflagConfig->getAccessToken()
@@ -612,7 +620,12 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             );
         }
 
-        return !empty($content['items']);
+        foreach ($content['items'] as $webhook) {
+            if ($webhook['endpointUrl'] == $search) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

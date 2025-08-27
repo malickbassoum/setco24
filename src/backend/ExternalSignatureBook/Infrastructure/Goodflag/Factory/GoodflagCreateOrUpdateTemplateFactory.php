@@ -68,7 +68,8 @@ class GoodflagCreateOrUpdateTemplateFactory
         if ($mode === 'create') {
             return new GoodflagCreateTemplate(
                 $configurationRepository,
-                $goodflagCheckTemplate
+                $goodflagCheckTemplate,
+                $goodflagApiService
             );
         } else {
             return new GoodflagUpdateTemplate(

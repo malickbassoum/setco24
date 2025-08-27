@@ -562,4 +562,40 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "userId"      => "usr_exempleUsrId"
         ];
     }
+
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        // TODO: Implement archiveWorkflow() method.
+        return [];
+    }
+
+    public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
+    {
+        // TODO: Implement createWebhook() method.
+        return [];
+    }
+
+    public function isWebhookExists(string $search): CurlErrorInterface|bool
+    {
+        // TODO: Implement isWebhookExists() method.
+        return true;
+    }
+
+    public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveWebhookEvent() method.
+        return [];
+    }
+
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        // TODO: Implement downloadDocuments() method.
+        return "";
+    }
+
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        // TODO: Implement downloadEvidenceCertificate() method.
+        return "";
+    }
 }
