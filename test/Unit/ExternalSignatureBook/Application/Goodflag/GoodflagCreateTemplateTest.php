@@ -66,7 +66,8 @@ class GoodflagCreateTemplateTest extends TestCase
 
         $this->goodflagCreateTemplate = new GoodflagCreateTemplate(
             $this->configurationRepository,
-            $goodflagCheckTemplate
+            $goodflagCheckTemplate,
+            $this->goodflagApiService
         );
 
         $this->configurationRepository->configurationValue = [

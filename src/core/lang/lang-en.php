@@ -720,5 +720,5 @@ const _GOODFLAG_API_COULD_NOT_ARCHIVE_WORKFLOW_ = "Could not archive workflow in
 const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Could not download evidence certificate 
 from Goodflag API";
 const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Could not download documents from Goodflag API";
-const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Goodflag webhook event is not valid";;
+const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Goodflag webhook event is not valid";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";

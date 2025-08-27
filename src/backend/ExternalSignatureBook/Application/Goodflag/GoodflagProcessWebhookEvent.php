@@ -44,7 +44,6 @@ class GoodflagProcessWebhookEvent
             } elseif ($eventType === 'recipientFinished') {
                 $this->processSignEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowStopped') {
-                // TODO : Archivage du workflow goodflag
                 $this->goodflagApiService->archiveWorkflow($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowFinished') {
                 // TODO : Récupération des documents signés
