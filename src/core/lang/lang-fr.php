@@ -745,9 +745,12 @@ const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consent
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
 const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Le modèle Goodflag est introuvable";
 const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_ = "Erreur lors de la récupération du webhook";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_EVENT_ = "Erreur lors de la récupération de l'événement webhook";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WORKFLOW_ = "Erreur lors de la récupération du parapheur Goodflag";
 const _GOODFLAG_API_COULD_NOT_CREATE_WEBHOOK_ = "Erreur lors de la création du webhook";
 const _GOODFLAG_API_COULD_NOT_ARCHIVE_WORKFLOW_ = "Erreur lors de l'archivage du parapheur Goodflag";
 const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Erreur lors du téléchargement du 
 certificat de preuve depuis Goodflag";
 const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Erreur lors du téléchargement des documents depuis Goodflag";
+const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Evénement webhook Goodflag non valide";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";

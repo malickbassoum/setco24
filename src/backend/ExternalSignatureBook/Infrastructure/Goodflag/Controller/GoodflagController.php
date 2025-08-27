@@ -31,6 +31,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatu
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagCreateOrUpdateTemplateFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagProcessWebhookEventFactory;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
@@ -244,5 +245,32 @@ class GoodflagController
         ))->execute($queryParam['search'] ?? null);
 
         return $response->withJson($retrieveGoodflagCorrespondents);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws Exception
+     */
+    public function processWebhook(Request $request, Response $response): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $body = $request->getParsedBody();
+        if (!empty($body)) {
+            $goodflagProcessWebhookEvent = GoodflagProcessWebhookEventFactory::create();
+            $goodflagProcessWebhookEvent->execute($body['webhookEventId'], $body['eventType']);
+        }
+
+        return $response->withStatus(204);
     }
 }

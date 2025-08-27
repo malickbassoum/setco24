@@ -70,6 +70,8 @@ class GoodflagCreateTemplate
                 $this->goodflagApiService->setConfig($goodflagConfig);
 
                 $notifiedEvents = [
+                    'recipientRefused',
+                    'recipientFinished',
                     'workflowStopped',
                     'workflowFinished'
                 ];
@@ -78,6 +80,12 @@ class GoodflagCreateTemplate
         }
     }
 
+    /**
+     * @param string $label
+     * @param string $consentPageId
+     * @param string $signatureProfileId
+     * @return string
+     */
     private function generateGoodflagTemplateId(
         string $label,
         string $consentPageId,

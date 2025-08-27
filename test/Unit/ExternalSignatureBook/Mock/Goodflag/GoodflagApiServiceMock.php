@@ -45,6 +45,12 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         $this->goodflagConfig = $goodflagConfig;
     }
 
+
+    public function getConfig(): GoodflagConfigInterface
+    {
+        return $this->goodflagConfig;
+    }
+
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
     {
         return [
@@ -566,6 +572,13 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
         // TODO: Implement archiveWorkflow() method.
+        return [];
+    }
+
+
+    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveWorkflow() method.
         return [];
     }
 

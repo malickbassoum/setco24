@@ -33,4 +33,15 @@ class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseSer
             $this->saveWorkflowInfosToDatabaseCalledForLetterbox = true;
         }
     }
+
+    public function retrieveResourcesByWorkflowId(string $workflowId): array
+    {
+        // TODO: Implement retrieveResourcesByWorkflowId() method.
+        return [];
+    }
+
+    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
+    {
+        // TODO: Implement updateWorkflowStateInDatabase() method.
+    }
 }

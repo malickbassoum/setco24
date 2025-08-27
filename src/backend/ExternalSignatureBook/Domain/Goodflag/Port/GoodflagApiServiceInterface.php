@@ -23,6 +23,8 @@ interface GoodflagApiServiceInterface
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void;
 
+    public function getConfig(): GoodflagConfigInterface;
+
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 
     public function retrieveConsentPages(): CurlErrorInterface|array;
@@ -39,6 +41,7 @@ interface GoodflagApiServiceInterface
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array;
 
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
