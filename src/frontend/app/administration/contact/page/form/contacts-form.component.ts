@@ -922,7 +922,7 @@ export class ContactsFormComponent implements OnInit {
     }
 
     checkCompany(field: any): void {
-        if (this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1) {
+        if (!this.isConfidential || (this.isConfidential && this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1)) {
             if (field.id === 'company' && field.control.value !== '' && (this.companyFound === null || this.companyFound.company !== field.control.value)) {
                 this.http.get(`../rest/autocomplete/contacts/company?search=${field.control.value}`).pipe(
                     tap(() => this.companyFound = null),
