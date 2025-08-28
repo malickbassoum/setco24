@@ -569,6 +569,11 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
+    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
+    {
+        return [];
+    }
+
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
         // TODO: Implement archiveWorkflow() method.

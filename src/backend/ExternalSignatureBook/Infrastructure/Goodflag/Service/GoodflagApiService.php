@@ -242,6 +242,34 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/users/" . $userId,
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Retrieve user failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotRetrieveUsersProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
     /**
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception

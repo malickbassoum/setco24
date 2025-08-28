@@ -47,4 +47,14 @@ class NoteRepositoryMock implements NoteRepositoryInterface
         }
         return $notes;
     }
+
+    public function add(NoteInterface $note): void
+    {
+        // TODO: Implement add() method.
+    }
+
+    public function delete(NoteInterface $note): void
+    {
+        // TODO: Implement delete() method.
+    }
 }

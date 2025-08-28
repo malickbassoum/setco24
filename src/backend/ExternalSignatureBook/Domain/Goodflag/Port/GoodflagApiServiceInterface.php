@@ -34,6 +34,7 @@ interface GoodflagApiServiceInterface
     public function retrieveContacts(?string $search): CurlErrorInterface|array;
 
     public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array;
+    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array;
 
     public function setCurrentUserInformations(): void;
 

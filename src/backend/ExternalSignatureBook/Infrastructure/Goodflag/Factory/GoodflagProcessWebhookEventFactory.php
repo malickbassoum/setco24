@@ -29,6 +29,7 @@ use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\Goodfla
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Note\Infrastructure\Repository\NoteRepository;
 use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -88,7 +89,8 @@ class GoodflagProcessWebhookEventFactory
             $mainResourceRepository,
             $attachmentRepository,
             new GoodflagWorkflowDatabaseService($logger),
-            $addHistoryRecord
+            $addHistoryRecord,
+            new NoteRepository($userRepository)
         );
     }
 }

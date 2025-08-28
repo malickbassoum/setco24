@@ -13,6 +13,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
 use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\Note\Domain\Port\NoteRepositoryInterface;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
 class GoodflagProcessWebhookEvent
@@ -24,7 +25,8 @@ class GoodflagProcessWebhookEvent
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly AttachmentRepository $attachmentRepository,
         private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
-        private readonly AddHistoryRecord $addHistory
+        private readonly AddHistoryRecord $addHistory,
+        private readonly NoteRepositoryInterface $noteRepository
     ) {
     }
 
@@ -56,7 +58,6 @@ class GoodflagProcessWebhookEvent
                 // TODO : Création de la version signée de la pièce
                 // TODO : Récupération du faisceau de preuves
                 // TODO : Ajout du faisceau de preuves en tant que PJ
-                // TODO : Archivage du workflow goodflag
 
                 $historyEvent = $this->processWorkflowFinishedEvent($webhookEvent['workflowId']);
             }
@@ -136,6 +137,14 @@ class GoodflagProcessWebhookEvent
                     ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
                     ->format('c');
                 $currentWorkflow['workflow'][$key]['note'] = $relativeStep['noteContent'];
+
+                if (!empty($workflowStep['firstname']) || !empty($workflowStep['lastname'])) {
+                    $relativeStep['recipientName'] =
+                        trim($workflowStep['firstname'] . ' ' . $workflowStep['lastname']);
+                } elseif (!empty($workflowStep['id'])) {
+                    $goodflagUser = $this->goodflagApiService->retrieveSpecificUser($workflowStep['id']);
+                    $relativeStep['recipientName'] = $goodflagUser['firstName'] . ' ' . $goodflagUser['lastName'];
+                }
                 break;
             }
         }
@@ -145,15 +154,17 @@ class GoodflagProcessWebhookEvent
             $currentWorkflow['workflow']
         );
 
-        // TODO : Ajout de la note avec le motif
+        if (!empty($relativeStep['noteContent'])) {
+            //TODO : création de la note
+        }
 
         return [
-            'tableName' => 'letterbox_coll',
+            'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
             'eventDate' => (new DateTime())
                 ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
                 ->format('c'),
-            'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientEmail']
+            'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
 
@@ -213,6 +224,15 @@ class GoodflagProcessWebhookEvent
                 $currentWorkflow['workflow'][$key]['processedDate'] = (new DateTime())
                     ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
                     ->format('c');
+
+                if (!empty($workflowStep['firstname']) || !empty($workflowStep['lastname'])) {
+                    $relativeStep['recipientName'] =
+                        trim($workflowStep['firstname'] . ' ' . $workflowStep['lastname']);
+                } elseif (!empty($workflowStep['id'])) {
+                    $goodflagUser = $this->goodflagApiService->retrieveSpecificUser($workflowStep['id']);
+                    $relativeStep['recipientName'] = $goodflagUser['firstName'] . ' ' . $goodflagUser['lastName'];
+                }
+
                 break;
             }
         }
@@ -223,12 +243,12 @@ class GoodflagProcessWebhookEvent
         );
 
         return [
-            'tableName' => 'letterbox_coll',
+            'tableName' => 'res_letterbox',
             'resId'     => $resIdSigned,
             'eventDate' => (new DateTime())
                 ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
                 ->format('c'),
-            'message' => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientEmail']
+            'message' => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
 
