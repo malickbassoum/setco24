@@ -176,6 +176,7 @@ class GoodflagProcessWebhookEvent
         if (!empty($relativeStep['noteContent'])) {
             $superAdmin = (new UserRepository())->getSuperAdmin();
             $note = (new Note())
+                ->setIdentifier($resIdMainResource)
                 ->setCreator($superAdmin)
                 ->setCreationDate(new DateTimeImmutable($eventDate))
                 ->setNoteText("[Goodflag] Motif de refus par {$relativeStep['recipientName']} " .

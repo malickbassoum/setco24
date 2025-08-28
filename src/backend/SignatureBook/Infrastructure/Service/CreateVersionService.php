@@ -41,9 +41,14 @@ class CreateVersionService implements CreateVersionServiceInterface
         }
 
         if (!empty($mainResource->getFilename())) {
+            $type = 'DOC';
+            if ((isset($infos['isSignedFile']) && $infos['isSignedFile'] === true)) {
+                $type = 'SIGN';
+            }
+
             AdrModel::createDocumentAdr([
                 'resId'        => $mainResource->getResId(),
-                'type'         => 'DOC',
+                'type'         => $type,
                 'docserverId'  => $mainResource->getDocument()->getDocserverId(),
                 'path'         => $mainResource->getDocument()->getPath(),
                 'filename'     => $mainResource->getFilename(),
@@ -113,6 +118,11 @@ class CreateVersionService implements CreateVersionServiceInterface
             $attachment->setIsAnnotated(false);
         }
 
+        $type = $attachment->getType()->getType();
+        if (isset($infos['isSignedFile']) && $infos['isSignedFile'] === true) {
+            $type = 'signed_response';
+        }
+
         $data = [
             'title'               => $attachment->getTitle(),
             'encodedFile'         => $infos['encodedFile'],
@@ -121,7 +131,7 @@ class CreateVersionService implements CreateVersionServiceInterface
             'typist'              => $attachment->getTypist()->getId(),
             'resIdMaster'         => $attachment->getMainResource()->getResId(),
             'chrono'              => $attachment->getChrono(),
-            'type'                => $attachment->getType()->getType(),
+            'type'                => $type,
             'originId'            => $originId,
             'recipientId'         => !empty($attachment->getRecipient()) ? $attachment->getRecipient()->getId() : null,
             'recipientType'       => $attachment->getRecipientType(),

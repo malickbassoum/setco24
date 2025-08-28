@@ -14,6 +14,9 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
@@ -25,10 +28,17 @@ class GoodflagRetrieveAndSaveSignedFile
         private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
         private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly CreateVersionServiceInterface $createVersionService
     ) {
     }
 
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return void
+     * @throws ResourceDoesNotExistProblem
+     */
     public function execute(GoodflagWorkflowInterface $workflow): void
     {
         // Récupération des documents concernés par le workflow
@@ -39,21 +49,41 @@ class GoodflagRetrieveAndSaveSignedFile
 
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
             foreach ($documents['resources'] as $doc) {
+                $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
+                if ($mainResource === null) {
+                    throw new ResourceDoesNotExistProblem();
+                }
+
                 $documentId = $doc['documentid'];
                 $goodflagDocument = $this->goodflagApiService->retrieveDocument($documentId);
                 $hashPart = $this->hashToHex($goodflagDocument['parts'][0]['hash']);
 
                 $signedDoc = base64_encode($this->goodflagApiService->downloadDocumentPart($documentId, $hashPart));
+
+                $this->createVersionService->createVersionForResource(
+                    $mainResource,
+                    ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true],
+                );
             }
         }
 
         if (isset($documents['attachments']) && count($documents['attachments']) > 0) {
             foreach ($documents['attachments'] as $doc) {
+                $attachment = $this->attachmentRepository->getAttachmentByResId($doc['res_id']);
+                if ($attachment === null) {
+                    throw new ResourceDoesNotExistProblem();
+                }
+
                 $documentId = $doc['documentid'];
                 $goodflagDocument = $this->goodflagApiService->retrieveDocument($documentId);
                 $hashPart = $this->hashToHex($goodflagDocument['parts'][0]['hash']);
 
                 $signedDoc = base64_encode($this->goodflagApiService->downloadDocumentPart($documentId, $hashPart));
+
+                $this->createVersionService->createVersionForAttachment(
+                    $attachment,
+                    ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true]
+                );
             }
         }
     }

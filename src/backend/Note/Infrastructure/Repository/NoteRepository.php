@@ -79,7 +79,7 @@ class NoteRepository implements NoteRepositoryInterface
     public function add(NoteInterface $note): int
     {
         return NoteModel::create([
-            'resId'     => $note->getId(),
+            'resId'     => $note->getIdentifier(),
             'user_id'   => $note->getCreator()->getId(),
             'note_text' => $note->getNoteText()
         ]);

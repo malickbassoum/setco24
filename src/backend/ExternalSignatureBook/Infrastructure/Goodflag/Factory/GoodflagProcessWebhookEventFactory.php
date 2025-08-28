@@ -88,6 +88,8 @@ class GoodflagProcessWebhookEventFactory
             $goodflagRetrieveConfiguration,
             $goodflagApiService,
             new GoodflagWorkflowDatabaseService($logger),
+            $mainResourceRepository,
+            $attachmentRepository,
             new CreateVersionService()
         );
 
