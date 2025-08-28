@@ -469,9 +469,10 @@ class ListTemplateController
                     $listTemplateItems[$itemKey]['status'] = $user['status'];
                     $listTemplateItems[$itemKey]['labelToDisplay'] = "{$user['firstname']} {$user['lastname']}";
                     if (empty($queryParams['maarchParapheur']) && empty($queryParams['fastParapheur'])) {
-                        $listTemplateItems[$itemKey]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(
+                        $primaryEntity = UserModel::getPrimaryEntityById(
                             ['id' => $value['item_id'], 'select' => ['entity_label']]
-                        )['entity_label'];
+                        );
+                        $listTemplateItems[$itemKey]['descriptionToDisplay'] = $primaryEntity['entity_label'] ?? '';
                     } else {
                         $listTemplateItems[$itemKey]['descriptionToDisplay'] = '';
                     }

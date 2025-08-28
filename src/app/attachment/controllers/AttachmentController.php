@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -126,6 +126,8 @@ class AttachmentController
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
+        $queryParams = $request->getQueryParams();
+
         $attachment = AttachmentModel::getById([
             'id'     => $args['id'],
             'select' => [

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -16,6 +16,7 @@ namespace ExportSeda\controllers;
 
 // phpcs:disable
 require 'vendor/autoload.php';
+
 // phpcs:enable
 
 use Attachment\models\AttachmentModel;
@@ -37,10 +38,13 @@ try {
 } catch (Exception $e) {
     echo "[ExportSedaScript][Exception] {$e->getMessage()}";
 }
+
 // phpcs:enable
 
 class ExportSedaScript
 {
+    use ExportSEDATrait;
+
     /**
      * @param array $args
      *
@@ -60,7 +64,7 @@ class ExportSedaScript
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return true
      * @throws Exception
      */
@@ -72,7 +76,7 @@ class ExportSedaScript
 
         $currentUser = UserModel::getById(['id' => $args['data']['userId'], 'select' => ['user_id']]);
         $GLOBALS['login'] = $currentUser['user_id'];
-        $GLOBALS['id']    = $args['data']['userId'];
+        $GLOBALS['id'] = $args['data']['userId'];
 
         $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_export_seda']);
         $config = [];
@@ -162,10 +166,10 @@ class ExportSedaScript
 
         foreach ($args['data']['resources'] as $resId) {
             $resourceData = $resources[$resId];
-            $entity       = $entities[$resourceData['destination']];
-            $doctype      = $doctypes[$resourceData['type_id']];
+            $entity = $entities[$resourceData['destination']];
+            $doctype = $doctypes[$resourceData['type_id']];
 
-            $sedaPackage = ExportSedaTrait::makeSedaPackage([
+            $sedaPackage = self::makeSedaPackage([
                 'resource'               => $resourceData,
                 'attachments'            => $attachmentsData[$resId] ?? [],
                 'config'                 => $config,
@@ -176,7 +180,7 @@ class ExportSedaScript
                 'entityArchiveRecipient' => $args['data']['entityArchiveRecipient']
             ]);
 
-            $elementSend  = ExportSEDATrait::sendSedaPackage([
+            $elementSend = self::sendSedaPackage([
                 'messageId'       => $sedaPackage['messageId'],
                 'config'          => $config,
                 'encodedFilePath' => $sedaPackage['encodedFilePath'],
@@ -201,9 +205,9 @@ class ExportSedaScript
             } else {
                 ResModel::update(
                     [
-                        'set' => ['status' => $args['data']['successStatus']],
+                        'set'   => ['status' => $args['data']['successStatus']],
                         'where' => ['res_id = ?'],
-                        'data' => [$resId]
+                        'data'  => [$resId]
                     ]
                 );
                 LogsController::add([

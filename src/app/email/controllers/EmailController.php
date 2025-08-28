@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -33,7 +33,6 @@ use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
-use MaarchCourrier\User\Domain\User;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
@@ -191,9 +190,12 @@ class EmailController
         $isSent = ['success' => 'success'];
         if ($args['data']['status'] != 'DRAFT') {
             if ($args['data']['status'] == 'EXPRESS') {
+                $userRepository = new UserRepository();
+                $user = $userRepository->getUserById($args['userId']);
+
                 $email = (new Email())
                     ->setId($id)
-                    ->setUser((new User())->setId($args['userId']))
+                    ->setUser($user)
                     ->setSender($args['data']['sender'])
                     ->setRecipients($recipientsEmails)
                     ->setCc($ccEmails)
@@ -220,7 +222,7 @@ class EmailController
                 $sendEmail->setEmailServerConfig($serverEmailConfig);
                 $didEmailSent = $sendEmail->execute($email);
 
-                $emailRepository = new EmailRepository(new UserRepository());
+                $emailRepository = new EmailRepository($userRepository);
                 $status = $didEmailSent ? 'SENT' : 'ERROR';
                 $emailRepository->updateEmail($email, ['status' => $status, 'send_date' => 'CURRENT_TIMESTAMP']);
 
@@ -480,7 +482,8 @@ class EmailController
 
         $check = EmailController::controlCreateEmail(['userId' => $GLOBALS['id'], 'data' => $body]);
         if (!empty($check['errors'])) {
-            return $response->withStatus($check['code'])->withJson(['errors' => $check['errors']]);
+            $httpCode = isset($check['code']) ? (int)$check['code'] : 400;
+            return $response->withStatus($httpCode)->withJson(['errors' => $check['errors']]);
         }
 
         $configuration = ConfigurationModel::getByPrivilege([

@@ -15,7 +15,7 @@ use setasign\Fpdi\Tcpdf\Fpdi;
 class ProofFileConstructorService implements ProofFileConstructorServiceInterface
 {
     /**
-     * @param  array  $docsToZip
+     * @param array $docsToZip
      * @return array|string[]
      */
     public function createZip(array $docsToZip): array
@@ -41,8 +41,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  array  $array
-     * @param  string  $rootElement
+     * @param array $array
+     * @param string $rootElement
      * @return string
      * @throws DOMException
      */
@@ -66,8 +66,8 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     }
 
     /**
-     * @param  array  $data
-     * @param  DOMNode  $xmlData
+     * @param array $data
+     * @param DOMNode $xmlData
      * @return void
      * @throws DOMException
      */
@@ -131,7 +131,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
      */
     private function addGeneralDocumentInfo(Fpdi $pdf, array $data, array $dimensions): void
     {
-        $langService = new LangService();
+        $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];
 
         $imagesDirectory = 'src/frontend/assets/';
@@ -379,7 +379,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     {
         $imagesDirectory = 'src/frontend/assets/';
 
-        $langService = new LangService();
+        $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];
 
         $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];

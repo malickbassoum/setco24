@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   SecondLevelController
  * @author  dev <dev@maarch.org>
@@ -46,13 +46,7 @@ class SecondLevelController
         ]);
         $doctype['secondLevel']['hasChildren'] = !empty($hasChildren);
 
-        if (!empty($doctype['secondLevel'])) {
-            if ($doctype['secondLevel']['enabled'] == 'Y') {
-                $doctype['secondLevel']['enabled'] = true;
-            } else {
-                $doctype['secondLevel']['enabled'] = false;
-            }
-        }
+        $doctype['secondLevel']['enabled'] = $doctype['secondLevel']['enabled'] == 'Y';
 
         $doctype['firstLevel'] = FirstLevelModel::get([
             'select'   => ['doctypes_first_level_id', 'doctypes_first_level_label'],

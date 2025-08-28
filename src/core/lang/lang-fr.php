@@ -744,3 +744,4 @@ const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
 const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consentement n'existe pas sur Goodflag";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
 const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Le modèle Goodflag est introuvable";
+const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";

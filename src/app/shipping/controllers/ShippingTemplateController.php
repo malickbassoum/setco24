@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ShippingTemplateController
  * @author  dev <dev@maarch.org>
@@ -150,6 +150,8 @@ class ShippingTemplateController
                 ShippingTemplateController::isSubscribed(['accountId' => $shippingInfo['account']['id']]));
         unset($shippingInfo['subscriptions']);
 
+        $senders = [];
+
         if ($shippingInfo['options']['sendMode'] == 'ere') {
             $logConfig = LogsController::getLogConfig();
             $logTypeInfo = LogsController::getLogType('logTechnique');
@@ -267,9 +269,10 @@ class ShippingTemplateController
                     return $response->withStatus(400)->withJson(['errors' => $subscriptions['errors']]);
                 }
                 $body['subscriptions'] = $subscriptions['subscriptions'];
+                $iat = (int)$subscriptions['iat'];
                 $tokenMinIat = date_create_from_format(
                     'U',
-                    $subscriptions['iat'] - 1
+                    (string)($iat - 1)
                 ); // apply -1 to allow the new notifications but not those before
                 $tokenMinIat = date_format($tokenMinIat, 'c');
                 ShippingTemplateModel::update([
@@ -348,7 +351,8 @@ class ShippingTemplateController
                 return $response->withStatus(400)->withJson(['errors' => $subscriptions['errors']]);
             }
             $body['subscriptions'] = $subscriptions['subscriptions'];
-            $body['token_min_iat'] = date_create_from_format('U', $subscriptions['iat'] - 1);
+            $iat = (int)$subscriptions['iat'];
+            $body['token_min_iat'] = date_create_from_format('U', (string)($iat - 1));
             $body['token_min_iat'] = date_format($body['token_min_iat'], 'c');
         } elseif (!$body['subscribed'] && $alreadySubscribed) {
             $subscriptions = ShippingTemplateController::unsubscribeFromNotifications($body);
@@ -1097,7 +1101,7 @@ class ShippingTemplateController
             return ['errors' => 'Maileva configuration is disabled'];
         }
         $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        $maarchUrl = rtrim($configFile['config']['maarchUrl'], '/') ?? null;
+        $maarchUrl = rtrim($configFile['config']['maarchUrl'], '/');
         if (empty($maarchUrl)) {
             return ['errors' => 'maarchUrl is not configured'];
         }
@@ -1139,7 +1143,7 @@ class ShippingTemplateController
                         'errors' => 'Maileva POST/subscriptions returned HTTP ' .
                             $curlResponse['code'] .
                             '; ' .
-                            json_encode($curlResponse['response'], true)
+                            json_encode($curlResponse['response'], JSON_THROW_ON_ERROR)
                     ];
                 }
 
@@ -1158,7 +1162,7 @@ class ShippingTemplateController
                     $subscriptions
                 )
             )
-        ) ?? [];
+        );
 
         return ['subscriptions' => $subscriptions, 'jwt' => $jwt, 'iat' => $iat];
     }

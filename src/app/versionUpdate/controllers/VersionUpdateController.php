@@ -136,9 +136,8 @@ class VersionUpdateController
     /**
      * @param Request $request
      * @param Response $response
-     * @return mixed
+     * @return Response
      * @throws Exception
-     * @codeCoverageIgnore
      */
     public function update(Request $request, Response $response): Response
     {
@@ -308,6 +307,7 @@ class VersionUpdateController
      * Get any tag folders that are superior to the current database version
      * @param string $migrationFolderPath The location of migration folder
      * @return  array   Return 'errors' for unexpected errors | Return 'folders' with the list of folders
+     * @throws Exception
      */
     public static function getAvailableFolders(string $migrationFolderPath = 'migration'): array
     {
@@ -510,7 +510,7 @@ class VersionUpdateController
     }
 
     /**
-     * Main function to run php files
+     * Main function to run PHP files
      * @param string[] $folderFiles
      * @param string $tagVersion
      * @return  int[]       Array of numbers with 'numberOfFiles', 'success', 'errors' and 'rollback'
@@ -537,16 +537,42 @@ class VersionUpdateController
 
             $numberOfFiles++;
             $filePath = "migration/$tagVersion/$fileName";
-            $migrationClass = require $filePath;
-            $migration = new $migrationClass();
 
-            if (empty($migration) || !$migration instanceof AutoUpdateInterface) {
+            try {
+                $migrationClass = require $filePath;
+
+                if (!is_string($migrationClass) || !class_exists($migrationClass)) {
+                    LogsController::add([
+                        'isTech'    => true,
+                        'moduleId'  => 'Version Update',
+                        'eventId'   => 'Run Scripts By Tag',
+                        'level'     => 'CRITICAL',
+                        'eventType' => "Could not find 'AutoUpdateInterface' of an anonymous class from '$filePath'"
+                    ]);
+                    $errors++;
+                    continue;
+                }
+
+                $migration = new $migrationClass();
+
+                if (!$migration instanceof AutoUpdateInterface) {
+                    LogsController::add([
+                        'isTech'    => true,
+                        'moduleId'  => 'Version Update',
+                        'eventId'   => 'Run Scripts By Tag',
+                        'level'     => 'CRITICAL',
+                        'eventType' => "Class '$migrationClass' from '$filePath' does not implement AutoUpdateInterface"
+                    ]);
+                    $errors++;
+                    continue;
+                }
+            } catch (Throwable $th) {
                 LogsController::add([
                     'isTech'    => true,
                     'moduleId'  => 'Version Update',
                     'eventId'   => 'Run Scripts By Tag',
                     'level'     => 'CRITICAL',
-                    'eventType' => "Could not find 'AutoUpdateInterface' of an anonymous class from '$filePath'"
+                    'eventType' => "Error loading migration file '$filePath': " . $th->getMessage()
                 ]);
                 $errors++;
                 continue;

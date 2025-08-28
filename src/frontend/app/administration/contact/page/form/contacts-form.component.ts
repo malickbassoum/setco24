@@ -432,7 +432,7 @@ export class ContactsFormComponent implements OnInit {
         this.loading = true;
 
         this.currentRoute = this.activatedRoute.snapshot['_routerState'].url;
-        this.fromAdministration = this.currentRoute.includes('administration') ? true : false;
+        this.fromAdministration = this.currentRoute.includes('administration');
 
         this.initBanSearch();
 
@@ -922,24 +922,26 @@ export class ContactsFormComponent implements OnInit {
     }
 
     checkCompany(field: any): void {
-        if (field.id === 'company' && field.control.value !== '' && (this.companyFound === null || this.companyFound.company !== field.control.value)) {
-            this.http.get(`../rest/autocomplete/contacts/company?search=${field.control.value}`).pipe(
-                tap(() => this.companyFound = null),
-                filter((data: any) => data.length > 0),
-                tap((data) => {
-                    if (!this.functions.empty(data[0].addressNumber) || !this.functions.empty(data[0].addressStreet) || !this.functions.empty(data[0].addressPostcode) || !this.functions.empty(data[0].addressTown) || !this.functions.empty(data[0].addressCountry)) {
-                        this.companyFound = data[0];
-                    }
+        if (!this.isConfidential || (this.isConfidential && this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1)) {
+            if (field.id === 'company' && field.control.value !== '' && (this.companyFound === null || this.companyFound.company !== field.control.value)) {
+                this.http.get(`../rest/autocomplete/contacts/company?search=${field.control.value}`).pipe(
+                    tap(() => this.companyFound = null),
+                    filter((data: any) => data.length > 0),
+                    tap((data) => {
+                        if (!this.functions.empty(data[0].addressNumber) || !this.functions.empty(data[0].addressStreet) || !this.functions.empty(data[0].addressPostcode) || !this.functions.empty(data[0].addressTown) || !this.functions.empty(data[0].addressCountry)) {
+                            this.companyFound = data[0];
+                        }
 
-                }),
-                // finalize(() => this.loading = false),
-                catchError((err: any) => {
-                    this.notify.handleErrors(err);
-                    return of(false);
-                })
-            ).subscribe();
-        } else if (field.id === 'company' && field.control.value === '') {
-            this.companyFound = null;
+                    }),
+                    // finalize(() => this.loading = false),
+                    catchError((err: any) => {
+                        this.notify.handleErrors(err);
+                        return of(false);
+                    })
+                ).subscribe();
+            } else if (field.id === 'company' && field.control.value === '') {
+                this.companyFound = null;
+            }
         }
     }
 

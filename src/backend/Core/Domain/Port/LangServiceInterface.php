@@ -16,5 +16,6 @@ namespace MaarchCourrier\Core\Domain\Port;
 interface LangServiceInterface
 {
     public function getLanguageType(): string;
+
     public function getLanguage(): array;
 }

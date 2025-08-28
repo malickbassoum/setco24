@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
  * @brief   FirstLevelController
@@ -106,14 +106,7 @@ class FirstLevelController
         ]);
         $obj['firstLevel']['hasChildren'] = !empty($hasChildren);
 
-
-        if (!empty($obj)) {
-            if ($obj['firstLevel']['enabled'] == 'Y') {
-                $obj['firstLevel']['enabled'] = true;
-            } else {
-                $obj['firstLevel']['enabled'] = false;
-            }
-        }
+        $obj['firstLevel']['enabled'] = $obj['firstLevel']['enabled'] == 'Y';
 
         return $response->withJson($obj);
     }

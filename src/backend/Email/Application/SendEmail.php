@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -26,6 +26,7 @@ use MaarchCourrier\Core\Domain\Note\Problem\CouldNotFindNotesProblem;
 use MaarchCourrier\Core\Domain\Problem\Configuration\EmailServerConfigurationNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -126,7 +127,9 @@ class SendEmail
             $email->getSender()['email'] : $this->emailServerConfig->getValue()['from'];
 
         if (empty($email->getSender()['entityId'] ?? null)) {
-            $emailFromName = $email->getUser()->getFullName();
+            $emailFromName = !in_array($email->getUser()->getMode(), [UserMode::VISIBLE_ROOT, UserMode::INVISIBLE_ROOT])
+                ? $email->getUser()->getFullName()
+                : null;
         } else {
             $entity = $this->entityRepository->getEntityById($email->getSender()['entityId']);
             $emailFromName = !empty($entity) ? $entity->getShortLabel() : null;
@@ -171,7 +174,9 @@ class SendEmail
                     $factory = $this->retrieveMainResourceFileFactory::create();
                     $mainResourceFileInfo = $factory->getResourceFile($email->getDocuments()['id'], false);
                 }
-                $name = "{$mainResourceFileInfo->getFormatFilename()}.{$mainResourceFileInfo->getOriginalFormat()}";
+                $pathInfo = $mainResourceFileInfo->getPathInfo();
+                $extension = $pathInfo['extension'];
+                $name = "{$mainResourceFileInfo->getFormatFilename()}.{$extension}";
 
                 $attachments[] = [
                     'fileContent' => $mainResourceFileInfo->getFileContent(),

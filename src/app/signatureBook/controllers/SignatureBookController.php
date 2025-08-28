@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -160,7 +160,7 @@ class SignatureBookController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     private static function getIncomingMailAndAttachmentsForSignatureBook(array $aArgs): array
@@ -667,8 +667,8 @@ class SignatureBookController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/config.xml']);
-        $width = (int)$loadedXml->CONFIG->width_blocsign ?? 150;
-        $height = (int)$loadedXml->CONFIG->height_blocsign ?? 100;
+        $width = (int)$loadedXml->CONFIG->width_blocsign ?: 150;
+        $height = (int)$loadedXml->CONFIG->height_blocsign ?: 100;
         $tmpPath = CoreConfigModel::getTmpPath();
 
         $command = "java -jar modules/visa/dist/SignPdf.jar {$pathToDocument} {$signaturePath}" .
@@ -938,8 +938,8 @@ class SignatureBookController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/config.xml']);
-        $width = (int)$loadedXml->CONFIG->width_blocsign ?? 150;
-        $height = (int)$loadedXml->CONFIG->height_blocsign ?? 100;
+        $width = (int)$loadedXml->CONFIG->width_blocsign ?: 150;
+        $height = (int)$loadedXml->CONFIG->height_blocsign ?: 100;
         $tmpPath = CoreConfigModel::getTmpPath();
 
         $command = "java -jar modules/visa/dist/SignPdf.jar {$pathToDocument} {$signaturePath}" .
