@@ -616,4 +616,16 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         // TODO: Implement downloadEvidenceCertificate() method.
         return "";
     }
+
+    public function retrieveDocument(string $documentId): CurlErrorInterface|array
+    {
+        // TODO: Implement retrieveDocument() method.
+        return [];
+    }
+
+    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
+    {
+        // TODO: Implement downloadDocumentPart() method.
+        return "";
+    }
 }

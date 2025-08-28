@@ -126,13 +126,13 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
         $resources = [];
 
         $resources['resources'] = ResModel::get([
-            'select' => ['res_id'],
+            'select' => ['res_id', 'external_id->>\'signatureBookId\' as documentId'],
             'where'  => ['external_id->>\'goodflag\' = ?'],
             'data'   => [$workflowId]
         ]);
 
         $resources['attachments'] = AttachmentModel::get([
-            'select' => ['res_id'],
+            'select' => ['res_id', 'external_id->>\'signatureBookId\' as documentId'],
             'where'  => ['external_id->>\'goodflag\' = ?'],
             'data'   => [$workflowId]
         ]);

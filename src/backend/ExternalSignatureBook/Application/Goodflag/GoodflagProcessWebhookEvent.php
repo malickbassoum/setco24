@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Goodflag Process Webhook Event class
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use DateTime;
@@ -28,7 +40,8 @@ class GoodflagProcessWebhookEvent
         private readonly AttachmentRepository $attachmentRepository,
         private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
         private readonly AddHistoryRecord $addHistory,
-        private readonly NoteRepositoryInterface $noteRepository
+        private readonly NoteRepositoryInterface $noteRepository,
+        private readonly GoodflagRetrieveAndSaveSignedFile $goodflagRetrieveAndSaveSignedFile
     ) {
     }
 
@@ -56,8 +69,6 @@ class GoodflagProcessWebhookEvent
             } elseif ($eventType === 'workflowStopped') {
                 $historyEvent = $this->processWorkflowStoppedEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowFinished') {
-                // TODO : Récupération des documents signés
-                // TODO : Création de la version signée de la pièce
                 // TODO : Récupération du faisceau de preuves
                 // TODO : Ajout du faisceau de preuves en tant que PJ
 
@@ -281,7 +292,10 @@ class GoodflagProcessWebhookEvent
      */
     private function processWorkflowFinishedEvent(string $workflowId): array
     {
-        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+        $workflow = (new GoodflagWorkflow())->setId($workflowId);
+        $this->goodflagRetrieveAndSaveSignedFile->execute($workflow);
+
+        //$this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
         return [];
     }
 }

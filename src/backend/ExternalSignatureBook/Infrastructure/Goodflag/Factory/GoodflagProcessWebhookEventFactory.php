@@ -22,6 +22,7 @@ use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagProcessWebhookEvent;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveAndSaveSignedFile;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
@@ -31,6 +32,7 @@ use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
 use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\Note\Infrastructure\Repository\NoteRepository;
 use MaarchCourrier\Notification\Infrastructure\Service\NotificationsEventsService;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\CreateVersionService;
 use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\LogsController;
@@ -82,6 +84,13 @@ class GoodflagProcessWebhookEventFactory
             new NotificationsEventsService()
         );
 
+        $goodflagRetrieveAndSaveSignedFile = new GoodflagRetrieveAndSaveSignedFile(
+            $goodflagRetrieveConfiguration,
+            $goodflagApiService,
+            new GoodflagWorkflowDatabaseService($logger),
+            new CreateVersionService()
+        );
+
         return new GoodflagProcessWebhookEvent(
             $goodflagRetrieveConfiguration,
             $goodflagApiService,
@@ -90,7 +99,8 @@ class GoodflagProcessWebhookEventFactory
             $attachmentRepository,
             new GoodflagWorkflowDatabaseService($logger),
             $addHistoryRecord,
-            new NoteRepository($userRepository)
+            new NoteRepository($userRepository),
+            $goodflagRetrieveAndSaveSignedFile
         );
     }
 }

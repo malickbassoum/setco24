@@ -21,7 +21,7 @@ use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use Resource\controllers\StoreController;
 use SrcCore\models\CoreConfigModel;
 

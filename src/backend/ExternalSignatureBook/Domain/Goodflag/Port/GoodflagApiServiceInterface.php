@@ -73,7 +73,11 @@ interface GoodflagApiServiceInterface
         string $webhookEventId
     ): CurlErrorInterface|array;
 
+    public function retrieveDocument(string $documentId): CurlErrorInterface|array;
+
     public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
+
+    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string;
 
     public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
 }

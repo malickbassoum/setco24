@@ -29,6 +29,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadDocumentsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveConsentPagesProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
@@ -757,14 +758,18 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
-    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    /**
+     * @param string $documentId
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     */
+    public function retrieveDocument(string $documentId): CurlErrorInterface|array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
-                "/downloadDocuments",
+            'url'        => $this->goodflagConfig->getUrl() . "/api/documents/" . $documentId,
             'method'     => 'GET',
-            'headers'    => ['Content-Type: application/pdf'],
+            'headers'    => ['Content-Type: application/json'],
             'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
@@ -777,7 +782,69 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
 
-            throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
+            throw new GoodflagApiCouldNotDownloadDocumentsProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|string
+     * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     */
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
+                "/downloadDocuments",
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/pdf', 'Accept: application/zip'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Archive workflow failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotDownloadDocumentsProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
+    {
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}/parts/{$hashPart}",
+            'method'     => 'GET',
+            'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
+            'authBearer' => $this->goodflagConfig->getAccessToken()
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Archive workflow failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotDownloadDocumentsProblem(
                 $content['error'],
                 $curlRequest->getCurlResponse()->getHttpCode()
             );
@@ -793,7 +860,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
                 "/downloadEvidenceCertificate",
             'method'     => 'PATCH',
-            'headers'    => ['Content-Type: application/pdf'],
+            'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
             'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);
 
