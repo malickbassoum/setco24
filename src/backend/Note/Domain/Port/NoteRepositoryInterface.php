@@ -24,6 +24,6 @@ interface NoteRepositoryInterface
      * @return NoteInterface[]
      */
     public function getNotesByIds(array $ids): array;
-    public function add(NoteInterface $note): void;
+    public function add(NoteInterface $note): int;
     public function delete(NoteInterface $note): void;
 }

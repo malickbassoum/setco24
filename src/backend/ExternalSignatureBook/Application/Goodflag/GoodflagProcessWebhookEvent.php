@@ -3,6 +3,7 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use DateTime;
+use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
@@ -13,6 +14,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
 use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\Note\Domain\Note;
 use MaarchCourrier\Note\Domain\Port\NoteRepositoryInterface;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
@@ -79,10 +81,12 @@ class GoodflagProcessWebhookEvent
         }
     }
 
+
     /**
      * @param string $workflowId
      * @return array
      * @throws GoodflagWorkflowIdNotFound
+     * @throws Exception
      */
     private function processRefuseEvent(string $workflowId): array
     {
@@ -154,16 +158,25 @@ class GoodflagProcessWebhookEvent
             $currentWorkflow['workflow']
         );
 
+        $eventDate = (new DateTime())
+            ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
+            ->format('c');
+
         if (!empty($relativeStep['noteContent'])) {
-            //TODO : création de la note
+            $superAdmin = (new UserRepository())->getSuperAdmin();
+            $note = (new Note())
+                ->setCreator($superAdmin)
+                ->setCreationDate(new DateTimeImmutable($eventDate))
+                ->setNoteText("[Goodflag] Motif de refus par {$relativeStep['recipientName']} " .
+                    ": {$relativeStep['noteContent']}");
+
+            $this->noteRepository->add($note);
         }
 
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
-            'eventDate' => (new DateTime())
-                ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
-                ->format('c'),
+            'eventDate' => $eventDate,
             'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
