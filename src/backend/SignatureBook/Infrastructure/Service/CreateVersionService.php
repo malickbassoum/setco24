@@ -17,12 +17,14 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use Docserver\controllers\DocserverController;
 use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use Resource\controllers\StoreController;
+use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
 
 class CreateVersionService implements CreateVersionServiceInterface
@@ -41,14 +43,9 @@ class CreateVersionService implements CreateVersionServiceInterface
         }
 
         if (!empty($mainResource->getFilename())) {
-            $type = 'DOC';
-            if ((isset($infos['isSignedFile']) && $infos['isSignedFile'] === true)) {
-                $type = 'SIGN';
-            }
-
             AdrModel::createDocumentAdr([
                 'resId'        => $mainResource->getResId(),
-                'type'         => $type,
+                'type'         => 'DOC',
                 'docserverId'  => $mainResource->getDocument()->getDocserverId(),
                 'path'         => $mainResource->getDocument()->getPath(),
                 'filename'     => $mainResource->getFilename(),
@@ -93,6 +90,49 @@ class CreateVersionService implements CreateVersionServiceInterface
             'moduleId'  => 'resource',
             'eventId'   => 'fileModification'
         ]);
+
+        return ['success' => true];
+    }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param array $infos
+     * @return string[]|true[]
+     * @throws Exception
+     */
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): array
+    {
+        if (empty($infos['encodedFile'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
+        }
+
+        if (empty($infos['format'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
+        }
+
+        $storeResult = DocserverController::storeResourceOnDocServer([
+            'collId'          => 'letterbox_coll',
+            'docserverTypeId' => 'DOC',
+            'encodedResource' => $infos['encodedFile'],
+            'format'          => strtolower($infos['format'])
+        ]);
+
+        AdrModel::createDocumentAdr([
+            'resId'          => $mainResource->getResId(),
+            'type'           => 'SIGN',
+            'docserverId'    => $storeResult['docserver_id'],
+            'path'           => $storeResult['directory'],
+            'filename'       => $storeResult['file_destination_name'],
+            'version'        => $mainResource->getVersion() + 1,
+            'fingerprint'    => $storeResult['fingerPrint'],
+            'is_annotated'   => $mainResource->isAnnotated()
+        ]);
+
+        ResModel::update([
+            'set' => ['version' => $mainResource->getVersion() + 1],
+            'where' => ['res_id = ?'],
+            'data' => [$mainResource->getResId()]]
+        );
 
         return ['success' => true];
     }

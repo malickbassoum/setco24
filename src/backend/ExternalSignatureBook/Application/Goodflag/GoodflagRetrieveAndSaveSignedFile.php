@@ -60,7 +60,7 @@ class GoodflagRetrieveAndSaveSignedFile
 
                 $signedDoc = base64_encode($this->goodflagApiService->downloadDocumentPart($documentId, $hashPart));
 
-                $this->createVersionService->createVersionForResource(
+                $this->createVersionService->createSignedVersionForResource(
                     $mainResource,
                     ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true],
                 );

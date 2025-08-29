@@ -20,5 +20,6 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 interface CreateVersionServiceInterface
 {
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array;
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): array;
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array;
 }

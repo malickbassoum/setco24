@@ -11,6 +11,7 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
     public bool $mainResourceUpdated = false;
     public bool $attachmentUpdated = false;
     public int $newId = 101;
+
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
@@ -24,6 +25,12 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
         $this->mainResourceUpdated = true;
 
         return ['success' => true];
+    }
+
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): array
+    {
+        // TODO: Implement createSignedVersionForResource() method.
+        return [];
     }
 
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array

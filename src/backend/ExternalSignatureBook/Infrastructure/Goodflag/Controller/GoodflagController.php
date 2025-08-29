@@ -268,7 +268,7 @@ class GoodflagController
         $body = $request->getParsedBody();
         if (!empty($body)) {
             $goodflagProcessWebhookEvent = GoodflagProcessWebhookEventFactory::create();
-            $goodflagProcessWebhookEvent->execute($body['webhookEventId'], $body['eventType']);
+            $goodflagProcessWebhookEvent->execute($body['id'], $body['eventType']);
         }
 
         return $response->withStatus(204);
