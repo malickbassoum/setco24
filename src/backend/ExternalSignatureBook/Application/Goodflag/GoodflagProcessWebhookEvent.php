@@ -19,6 +19,7 @@ use DateTimeImmutable;
 use Exception;
 use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
@@ -49,12 +50,14 @@ class GoodflagProcessWebhookEvent
     /**
      * @param string $webhookEventId
      * @param string $eventType
+     * @param int $timestampEvent
      * @return void
      * @throws GoodflagConfigNotFoundProblem
      * @throws GoodflagWehbookEventNotValid
-     * @throws Exception
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
      */
-    public function execute(string $webhookEventId, string $eventType): void
+    public function execute(string $webhookEventId, string $eventType, int $timestampEvent): void
     {
         if ($this->checkWebhookEvent->isValid($webhookEventId)) {
             $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
@@ -69,21 +72,22 @@ class GoodflagProcessWebhookEvent
             } elseif ($eventType === 'workflowStopped') {
                 $historyEvent = $this->processWorkflowStoppedEvent($webhookEvent['workflowId']);
             } elseif ($eventType === 'workflowFinished') {
-                // TODO : Récupération du faisceau de preuves
-                // TODO : Ajout du faisceau de preuves en tant que PJ
-
                 $historyEvent = $this->processWorkflowFinishedEvent($webhookEvent['workflowId']);
             }
 
             if (!empty($historyEvent)) {
                 $superAdmin = (new UserRepository())->getSuperAdmin();
+                $eventDate = (new DateTime())
+                    ->setTimestamp($timestampEvent / 1000)
+                    ->format('c');
+
                 $this->addHistory->add(
                     tableName: $historyEvent['tableName'],
                     recordId: $historyEvent['resId'],
                     eventId: '1',
                     eventType: 'ACTION#1',
                     info: $historyEvent['message'],
-                    eventDate: $historyEvent['eventDate'],
+                    eventDate: $eventDate,
                     user: $superAdmin
                 );
             }
@@ -188,7 +192,6 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
-            'eventDate' => $eventDate,
             'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
@@ -270,9 +273,6 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdSigned,
-            'eventDate' => (new DateTime())
-                ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
-                ->format('c'),
             'message' => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
@@ -290,13 +290,18 @@ class GoodflagProcessWebhookEvent
     /**
      * @param string $workflowId
      * @return array
+     * @throws ResourceDoesNotExistProblem
      */
     private function processWorkflowFinishedEvent(string $workflowId): array
     {
         $workflow = (new GoodflagWorkflow())->setId($workflowId);
-        $this->goodflagRetrieveAndSaveSignedFile->execute($workflow);
+        $resIdMainResource = $this->goodflagRetrieveAndSaveSignedFile->execute($workflow);
 
-        //$this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
-        return [];
+        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+        return [
+            'tableName' => 'res_letterbox',
+            'resId'     => $resIdMainResource,
+            'message' => '[Goodflag] Parapheur terminé'
+        ];
     }
 }

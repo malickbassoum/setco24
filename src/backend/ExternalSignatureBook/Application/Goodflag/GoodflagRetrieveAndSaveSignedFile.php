@@ -36,17 +36,17 @@ class GoodflagRetrieveAndSaveSignedFile
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return void
+     * @return int
      * @throws ResourceDoesNotExistProblem
      */
-    public function execute(GoodflagWorkflowInterface $workflow): void
+    public function execute(GoodflagWorkflowInterface $workflow): int
     {
         // Récupération des documents concernés par le workflow
         // Etape 1 : Récupération des pièces signées
         // Etape 2 : Sauvegarde des pièces en tant que nouvelles versions
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflow->getId());
-
+        $resIdMainResource = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
             foreach ($documents['resources'] as $doc) {
                 $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
@@ -64,6 +64,8 @@ class GoodflagRetrieveAndSaveSignedFile
                     $mainResource,
                     ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true],
                 );
+
+                $resIdMainResource = $mainResource->getResId();
             }
         }
 
@@ -84,8 +86,12 @@ class GoodflagRetrieveAndSaveSignedFile
                     $attachment,
                     ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true]
                 );
+
+                $resIdMainResource = $attachment->getMainResource()->getResId();
             }
         }
+
+        return $resIdMainResource;
     }
 
     private function hashToHex(string $hash): string
