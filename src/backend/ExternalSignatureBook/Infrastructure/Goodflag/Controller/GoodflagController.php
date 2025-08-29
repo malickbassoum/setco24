@@ -256,15 +256,6 @@ class GoodflagController
      */
     public function processWebhook(Request $request, Response $response): Response
     {
-        $logConfig = LogsController::getLogConfig();
-        $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger(
-            $logConfig,
-            $logTypeInfo,
-            false,
-            CoreConfigModel::getCustomId()
-        );
-
         $body = $request->getParsedBody();
         if (!empty($body)) {
             $goodflagProcessWebhookEvent = GoodflagProcessWebhookEventFactory::create();

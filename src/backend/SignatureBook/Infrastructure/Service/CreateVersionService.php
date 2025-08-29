@@ -131,8 +131,8 @@ class CreateVersionService implements CreateVersionServiceInterface
         ResModel::update([
             'set' => ['version' => $mainResource->getVersion() + 1],
             'where' => ['res_id = ?'],
-            'data' => [$mainResource->getResId()]]
-        );
+            'data' => [$mainResource->getResId()]
+        ]);
 
         return ['success' => true];
     }
