@@ -37,6 +37,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public array $webhookEvent = [];
 
     public function setConfig(
         GoodflagConfigInterface $goodflagConfig,
@@ -601,8 +602,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
     {
-        // TODO: Implement retrieveWebhookEvent() method.
-        return [];
+        return $this->webhookEvent;
     }
 
     public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string

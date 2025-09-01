@@ -21,6 +21,7 @@ use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 
 class GoodflagRetrieveAndSaveSignedFile
 {
@@ -38,9 +39,13 @@ class GoodflagRetrieveAndSaveSignedFile
      * @param GoodflagWorkflowInterface $workflow
      * @return int
      * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagConfigNotFoundProblem
      */
     public function execute(GoodflagWorkflowInterface $workflow): int
     {
+        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
+        $this->goodflagApiService->setConfig($config);
+
         // Récupération des documents concernés par le workflow
         // Etape 1 : Récupération des pièces signées
         // Etape 2 : Sauvegarde des pièces en tant que nouvelles versions
