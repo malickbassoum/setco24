@@ -1,28 +1,29 @@
-<app-maarch-sb-information *ngIf="!loading" [position]="position" [documentData]="documentData"></app-maarch-sb-information>
+<app-maarch-sb-information *ngIf="!loading"
+                           [documentData]="documentData"
+                           [position]="position">
+</app-maarch-sb-information>
 <div class="sbContent-container">
-    <div *ngIf="loading" class="loading">
+    <div *ngIf="loading" aria-live="polite" class="loading" role="status">
         <mat-spinner style="margin:auto;"></mat-spinner>
     </div>
     <ng-container #myPlugin></ng-container>
-
     <app-document-viewer
-        *ngIf="!pluginInstance && documentData && position === 'left' && !loading"
-        class="doc-viewer-class"
-        [editMode]="false"
-        [resId]="documentData.resId"
-        [mode]="documentType === 'attachments' ? 'attachment' : 'mainDocument'"
-        [title]="documentData?.chrono ? documentData.chrono + ' - ' + documentData.title : documentData.title">
+            *ngIf="!pluginInstance && documentData && position === 'left' && !loading"
+            [editMode]="false"
+            [mode]="documentType === 'attachments' ? 'attachment' : 'mainDocument'"
+            [resId]="documentData.resId"
+            [title]="documentData?.chrono ? documentData.chrono + ' - ' + documentData.title : documentData.title"
+            class="doc-viewer-class">
     </app-document-viewer>
 
-    <div class="empty-doc" *ngIf="!documentData && !loading">
+    <div *ngIf="!documentData && !loading" aria-live="polite" class="empty-doc" role="status">
         <ng-container *ngIf="position === 'right'">
-            <i class="fa-solid fa-file-signature"></i>
+            <mat-icon aria-hidden="true" class="fa-solid fa-file-signature"></mat-icon>
             <div>{{ 'lang.noDocumentToSign' | translate }}</div>
         </ng-container>
         <ng-container *ngIf="position === 'left'">
-            <i class="far fa-times-circle"></i>
-            <div>{{'lang.noAnnex' | translate}}
-            </div>
+            <mat-icon aria-hidden="true" class="far fa-times-circle"></mat-icon>
+            <div>{{ 'lang.noAnnex' | translate }}</div>
         </ng-container>
     </div>
 </div>
