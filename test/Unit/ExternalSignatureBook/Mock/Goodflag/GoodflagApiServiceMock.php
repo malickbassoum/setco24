@@ -23,12 +23,14 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
     public ?string $curlRequestCreateWorkflowError = null;
     public ?string $curlRequestRetrieveContactError = null;
+    public ?string $curlRequestRetrieveWebhookEventError = null;
     public ?string $curlRequestBlobError = null;
     public ?string $curlRequestPartError = null;
     public ?GoodflagWorkflowInterface $workflowCreated = null;
@@ -415,7 +417,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "email"                      => "mc-test@maarch92.onmicrosoft.com",
             "firstName"                  => "Test",
             "groupId"                    => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
-            "id"                         => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
+            "id"                         => "usr_currentUserId",
             "isDisabled"                 => false,
             "lastLogin"                  => 1755509546117,
             "lastName"                   => "Maarch",
@@ -424,7 +426,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "phoneNumber"                => "",
             "signAllowed"                => true,
             "subject"                    => "a403c783-1686-4a7c-9767-61336efebcf5",
-            "tenantId"                   => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
+            "tenantId"                   => "ten_currentUserTenantId",
             "updated"                    => 1755509546117,
             "userGroupedInvitationsMode" => true,
             "viewAuthorizedGroups"       => [
@@ -602,6 +604,12 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
     {
+        if (!empty($this->curlRequestRetrieveWebhookEventError)) {
+            throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+                $this->curlRequestRetrieveWebhookEventError,
+                400
+            );
+        }
         return $this->webhookEvent;
     }
 
