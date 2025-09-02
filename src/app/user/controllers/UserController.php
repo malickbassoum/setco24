@@ -111,12 +111,19 @@ class UserController
                         'mode',
                         'external_id'
                     ],
-                    'where'  => ['users_entities.entity_id in (?)', 'status != ?'],
-                    'data'   => [$entities, 'DEL']
+                    'where'  => ['users_entities.entity_id in (?)', 'status != ?', 'mode NOT IN (?)'],
+                    'data'   => [$entities, 'DEL', ['root_visible', 'root_invisible']]
                 ]);
             }
             $usersNoEntities = UserEntityModel::getUsersWithoutEntities(
-                ['select' => ['id', 'users.user_id', 'firstname', 'lastname', 'status', 'mail', 'mode', 'external_id']]
+                [
+                    'select' => [
+                        'id', 'users.user_id', 'firstname', 'lastname',
+                        'status', 'mail', 'mode', 'external_id'
+                    ],
+                    'where'  => ['mode NOT IN (?)'],
+                    'data'   => [['root_visible', 'root_invisible']],
+                ],
             );
             $users = array_merge($users, $usersNoEntities);
         }
@@ -515,6 +522,12 @@ class UserController
         }
 
         $user = UserModel::getById(['id' => $aArgs['id'], 'select' => ['status', 'mode']]);
+        if (
+            in_array($user['mode'], ['root_visible', 'root_invisible']) &&
+            !UserController::isRoot(['id' => $GLOBALS['id']])
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
+        }
 
         $set = [
             'firstname' => $body['firstname'],
