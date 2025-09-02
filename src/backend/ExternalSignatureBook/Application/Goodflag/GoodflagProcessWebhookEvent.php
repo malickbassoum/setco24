@@ -290,6 +290,7 @@ class GoodflagProcessWebhookEvent
     /**
      * @param string $workflowId
      * @return array
+     * @throws GoodflagConfigNotFoundProblem
      * @throws ResourceDoesNotExistProblem
      */
     private function processWorkflowFinishedEvent(string $workflowId): array

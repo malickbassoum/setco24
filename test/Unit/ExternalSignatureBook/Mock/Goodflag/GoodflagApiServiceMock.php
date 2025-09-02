@@ -43,6 +43,8 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public bool $webhookCreated = false;
+    public bool $workflowArchived = false;
     public array $webhookEvent = [];
     public array $currentWorkflow = [];
 
@@ -684,7 +686,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
-        // TODO: Implement archiveWorkflow() method.
+        $this->workflowArchived = true;
         return [];
     }
 
@@ -702,7 +704,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
     {
-        // TODO: Implement createWebhook() method.
+        $this->webhookCreated = true;
         return [];
     }
 
@@ -737,13 +739,45 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function retrieveDocument(string $documentId): CurlErrorInterface|array
     {
-        // TODO: Implement retrieveDocument() method.
-        return [];
+        return [
+            "confidentiality"      => false,
+            "created"              => 1756384833060,
+            "displayedParts"       => [
+                [
+                    "contentType" => "application/pdf",
+                    "filename"    => "pj_file.pdf",
+                    "hash"        => "4cqgVy3lS63DDLHW0HcekVEHh6Vjpf5Bq4AHddlA9Xs=",
+                    "isOriginal"  => false,
+                    "size"        => 267331
+                ]
+            ],
+            "groupId"              => "grp_currentGroupId",
+            "id"                   => "doc_document_id",
+            "orderIndex"           => 1,
+            "parts"                => [
+                [
+                    "contentType" => "application/pdf",
+                    "filename"    => "pj_file.pdf",
+                    "hash"        => "4cqgVy3lS63DDLHW0HcekVEHh6Vjpf5Bq4AHddlA9Xs=",
+                    "isOriginal"  => false,
+                    "size"        => 267331
+                ]
+            ],
+            "signatureProfileId"   => "sip_currentSignatureProfileId",
+            "tenantId"             => "ten_currentTenantId",
+            "updated"              => 1756384887315,
+            "userId"               => "usr_currentUserId",
+            "viewAuthorizedGroups" => [
+                "grp_currentGroupId"
+            ],
+            "viewAuthorizedUsers"  => [],
+            "workflowId"           => "wfl_workflow_id",
+            "workflowName"         => "Current Workflow Name"
+        ];
     }
 
     public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
     {
-        // TODO: Implement downloadDocumentPart() method.
-        return "";
+        return "content_signed_of_part";
     }
 }
