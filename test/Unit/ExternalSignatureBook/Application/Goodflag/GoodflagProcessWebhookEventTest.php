@@ -24,6 +24,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
 use MaarchCourrier\History\Application\AddHistoryRecord;
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
@@ -43,6 +44,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
+    public HistoryRepositoryMock $historyRepositoryMock;
 
     protected function setUp(): void
     {
@@ -67,6 +69,8 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $mainResourceRepository = new MainResourceRepositoryMock();
         $attachmentRepository = new AttachmentRepositoryMock();
 
+        $this->historyRepositoryMock = new HistoryRepositoryMock();
+
         $this->goodflagProcessWebhookEvent = new GoodflagProcessWebhookEvent(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
@@ -74,7 +78,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
             $mainResourceRepository,
             $attachmentRepository,
             $this->goodflagWorkflowDatabaseService,
-            new AddHistoryRecord($logger, new HistoryRepositoryMock(), new NotificationsEventsServiceSpy()),
+            new AddHistoryRecord($logger, $this->historyRepositoryMock, new NotificationsEventsServiceSpy()),
             new NoteRepositoryMock(),
             new GoodflagRetrieveAndSaveSignedFile(
                 $goodflagRetrieveConfiguration,
@@ -85,35 +89,18 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 new CreateVersionServiceMock()
             )
         );
-    }
 
-    /**
-     * @return void
-     * @throws GoodflagWehbookEventNotValid
-     * @throws ResourceDoesNotExistProblem
-     * @throws GoodflagConfigNotFoundProblem
-     * @throws GoodflagWorkflowIdNotFound
-     */
-    public function testCannotProcessWebhookEventIfWebhookIsInvalid(): void
-    {
-        $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
-        $this->expectExceptionObject(new GoodflagWehbookEventNotValid('webhook_event_id'));
-        $this->goodflagProcessWebhookEvent->execute(
-            'webhook_event_id',
-            'recipientRefused',
-            time()
-        );
-    }
+        $this->goodflagApiService->webhookEvent = [
+            "id"         => "usr_currentUserId",
+            "tenantId"   => "ten_currentUserTenantId",
+            "userId"     => "usr_currentUserId",
+            "webhookId"  => "wbh_Q3Ep94TizPZjSGqXLom3R5Kf",
+            "workflowId" => "wfl_workflow_id",
+            "eventType"  => "workflowFinished",
+            "created"    => time(),
+            "updated"    => time()
+        ];
 
-    /**
-     * @return void
-     * @throws GoodflagConfigNotFoundProblem
-     * @throws GoodflagWehbookEventNotValid
-     * @throws GoodflagWorkflowIdNotFound
-     * @throws ResourceDoesNotExistProblem
-     */
-    public function testCanProcessRecipientRefusedEvent(): void
-    {
         $this->goodflagApiService->currentWorkflow = [
             "created" => 1756384832318,
             "started" => 1756384833583,
@@ -162,6 +149,41 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ],
             "updated" => 1756385809899
         ];
+
+        $mainResourceRepository->mainResource = (new MainResource())->setResId(1)
+            ->setExternalId(['goodflag' => 'wfl_workflow_id', 'signatureBookId' => 'doc_document_id'])
+            ->setExternalState(
+                [
+                    "signatureBookWorkflow" => [
+                        "workflow" => [
+                            [
+                                "mode" => "sign",
+                                "step" => 1,
+                                "type" => "externalSignatory",
+                                "email" => "mailContact@mail.fr",
+                                "country" => "FR",
+                                "lastname" => "NomContact",
+                                "required" => true,
+                                "firstname" => "PrenomContact"
+                            ]
+                        ],
+                        "fetchDate" => "2025-08-29T14:35:51+02:00"
+                    ]
+                ]
+            );
+    }
+
+    /**
+     * @return void
+     * @throws GoodflagWehbookEventNotValid
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     */
+    public function testCannotProcessWebhookEventIfWebhookIsInvalid(): void
+    {
+        $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
+        $this->expectExceptionObject(new GoodflagWehbookEventNotValid('webhook_event_id'));
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientRefused',
@@ -169,10 +191,91 @@ class GoodflagProcessWebhookEventTest extends TestCase
         );
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
+    public function testCanProcessRecipientRefusedEvent(): void
+    {
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 1]
+        ];
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"        => 1756384833625,
+                "operation"      => "invite",
+                "recipientEmail" => "mailContact@mail.fr"
+            ],
+            [
+                "created"        => 1756384887326,
+                "reason"         => "Motif de refus",
+                "operation"      => "refuse",
+                "recipientEmail" => "mailContact@mail.fr"
+            ],
+            [
+                "created"        => 1756384887326,
+                "operation"      => "notifyRecipientRefused",
+                "recipientEmail" => "mailContact@mail.fr"
+            ]
+        ];
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'recipientRefused',
+            time()
+        );
+
+        $this->assertTrue($this->historyRepositoryMock->isHistorySaved);
+        $this->assertEquals(
+            "[Goodflag] Refus de signature du parapheur par PrenomContact NomContact",
+            $this->historyRepositoryMock->newRecord->getInfo()
+        );
+    }
+
     public function testCannotProcessRecipientRefusedEventIfWorkflowIdIsNotFound(): void
     {
-        $this->goodflagApiService->currentWorkflow = [];
-        $this->expectExceptionObject(new GoodflagWorkflowIdNotFound('webhook_event_id'));
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [];
+        $this->goodflagWorkflowDatabaseService->attachmentsWithWorkflowId = [];
+
+        $this->goodflagApiService->webhookEvent['eventType'] = 'recipientRefused';
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"        => 1756384833625,
+                "operation"      => "invite",
+                "recipientEmail" => "mailContact@mail.fr"
+            ],
+            [
+                "created"        => 1756384887326,
+                "reason"         => "Motif de refus",
+                "operation"      => "refuse",
+                "recipientEmail" => "mailContact@mail.fr"
+            ],
+            [
+                "created"        => 1756384887326,
+                "operation"      => "notifyRecipientRefused",
+                "recipientEmail" => "mailContact@mail.fr"
+            ]
+        ];
+
+        $this->expectExceptionObject(new GoodflagWorkflowIdNotFound('wfl_workflow_id'));
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientRefused',
