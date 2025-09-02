@@ -1,6 +1,9 @@
-<app-maarch-sb-information *ngIf="!loading"
-                           [documentData]="documentData"
-                           [position]="position">
+<app-maarch-sb-information
+        *ngIf="!loading"
+        [attr.aria-label]="'lang.mailInformations' | translate"
+        [documentData]="documentData"
+        [position]="position"
+        role="region">
 </app-maarch-sb-information>
 <div class="sbContent-container">
     <div *ngIf="loading" aria-live="polite" class="loading" role="status">
@@ -9,11 +12,13 @@
     <ng-container #myPlugin></ng-container>
     <app-document-viewer
             *ngIf="!pluginInstance && documentData && position === 'left' && !loading"
+            [attr.aria-label]="documentData?.chrono ? documentData.chrono + ' - ' + documentData.title : documentData.title"
             [editMode]="false"
             [mode]="documentType === 'attachments' ? 'attachment' : 'mainDocument'"
             [resId]="documentData.resId"
             [title]="documentData?.chrono ? documentData.chrono + ' - ' + documentData.title : documentData.title"
-            class="doc-viewer-class">
+            class="doc-viewer-class"
+            role="application">
     </app-document-viewer>
 
     <div *ngIf="!documentData && !loading" aria-live="polite" class="empty-doc" role="status">

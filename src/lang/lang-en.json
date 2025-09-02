@@ -3075,5 +3075,7 @@
     "signatoryRequired": "Signatory required",
     "noSignatoryRequired": "Signatory not required",
     "reorganizeWorkflow": "Reorganize the circuit",
-    "goodflag": "Goodflag"
+    "goodflag": "Goodflag",
+    "basketResources": "List of mail from the basket",
+    "docToSign": "Document to sign"
 }
