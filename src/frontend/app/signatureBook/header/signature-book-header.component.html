@@ -36,7 +36,7 @@
                 <mat-icon aria-hidden="true" class="fa fa-angle-left" style="height: auto"></mat-icon>
                 <span style="margin-left: 18px;">{{ 'lang.prevParaph' | translate }}</span>
             </button>
-            <div style="display: flex;flex-direction: column;font-size: 10px;color: white;align-items: center;">
+            <div class="mark-as-target-action-mass">
                 <mat-checkbox
                         (change)="toggleCurrentResource($event.checked)"
                         [attr.aria-label]="'lang.markAsTargetActionMass' | translate"

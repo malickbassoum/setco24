@@ -7,7 +7,8 @@
     <div [attr.aria-label]="title"
          [title]="title"
          class="title">
-        <button (click)="changeBlockState(!bannerOpened);$event.stopPropagation()"
+        <button
+                (click)="changeBlockState(!bannerOpened);$event.stopPropagation()"
                 *ngIf="documentData.fileInformation !== null"
                 [attr.aria-expanded]="bannerOpened"
                 [attr.aria-label]="(!bannerOpened ? 'lang.showInformationsBlock' : 'lang.hideInformationsBlock') | translate"
