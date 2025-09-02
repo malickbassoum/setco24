@@ -38,6 +38,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
 use Psr\Log\LoggerInterface;
 
@@ -463,7 +464,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param string $workflowId
      * @return CurlErrorInterface|array
-     * @throws GoodflagApiCouldNotArchiveWorkflowProblem
+     * @throws GoodflagApiCouldNotRetrieveWorkflowProblem
      */
     public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
     {
@@ -484,7 +485,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
             );
 
-            throw new GoodflagApiCouldNotArchiveWorkflowProblem(
+            throw new GoodflagApiCouldNotRetrieveWorkflowProblem(
                 $content['error'],
                 $curlRequest->getCurlResponse()->getHttpCode()
             );

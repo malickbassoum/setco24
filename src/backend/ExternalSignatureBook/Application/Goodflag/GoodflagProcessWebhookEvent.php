@@ -17,7 +17,7 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
-use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
@@ -38,7 +38,7 @@ class GoodflagProcessWebhookEvent
         private readonly GoodflagApiServiceInterface $goodflagApiService,
         private readonly GoodflagCheckWebhookEvent $checkWebhookEvent,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
-        private readonly AttachmentRepository $attachmentRepository,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
         private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
         private readonly AddHistoryRecord $addHistory,
         private readonly NoteRepositoryInterface $noteRepository,
