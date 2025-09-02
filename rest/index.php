@@ -716,6 +716,7 @@ $app->delete('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\I
 $app->get('/goodflag/consentPages', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConsentPages');
 $app->get('/goodflag/signatureProfiles', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getSignatureProfiles');
 $app->post('/goodflag/webhook', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':processWebhook');
+$app->get('/goodflag/{goodflagWorkflowId}/downloadEvidenceCertificate', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':downloadEvidenceCertificate');
 
 $app->get('/externalConnectionsEnabled', \SrcCore\controllers\CoreController::class . ':externalConnectionsEnabled');
 

@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDownloadEvidenceCertificate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetCorrespondents;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
@@ -263,5 +264,39 @@ class GoodflagController
         }
 
         return $response->withStatus(204);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function downloadEvidenceCertificate(Request $request, Response $response, array $args): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $configurationRepository = new ConfigurationRepository();
+        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
+
+        $document = (new GoodflagDownloadEvidenceCertificate(
+            new GoodflagRetrieveConfiguration($configurationRepository, $externalSignatureBookConfigService),
+            new GoodflagApiService($logger, new CurlService())
+        ))->execute($args['goodflagWorkflowId']);
+
+        $filename = "evidenceProof_{$args['goodflagWorkflowId']}.pdf";
+        return $response->withJson([
+            'encodedDocument' => base64_encode($document),
+            'filename'        => $filename
+        ]);
     }
 }

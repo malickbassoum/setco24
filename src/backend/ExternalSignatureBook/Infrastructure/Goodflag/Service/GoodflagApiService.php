@@ -860,7 +860,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() .
                 "/downloadEvidenceCertificate",
-            'method'     => 'PATCH',
+            'method'     => 'GET',
             'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
             'authBearer' => $this->goodflagConfig->getAccessToken()
         ]);

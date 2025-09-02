@@ -1,0 +1,29 @@
+<?php
+
+namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
+
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+
+class GoodflagDownloadEvidenceCertificate
+{
+    public function __construct(
+        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
+        private readonly GoodflagApiServiceInterface $goodflagApiService
+    ) {
+    }
+
+    /**
+     * @param string $workflowId
+     * @return string
+     * @throws GoodflagConfigNotFoundProblem
+     */
+    public function execute(string $workflowId): string
+    {
+        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
+        $this->goodflagApiService->setConfig($config);
+
+        return $this->goodflagApiService->downloadEvidenceCertificate((new GoodflagWorkflow())->setId($workflowId));
+    }
+}
