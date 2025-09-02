@@ -50,6 +50,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
     public HistoryRepositoryMock $historyRepositoryMock;
     public NoteRepositoryMock $noteRepositoryMock;
+    public CreateVersionServiceMock $createVersionServiceMock;
+    public MainResourceRepositoryMock $mainResourceRepository;
+    public AttachmentRepositoryMock $attachmentRepository;
 
     protected function setUp(): void
     {
@@ -71,18 +74,20 @@ class GoodflagProcessWebhookEventTest extends TestCase
         );
 
         $this->goodflagWorkflowDatabaseService = new GoodflagWorkflowDatabaseServiceMock();
-        $mainResourceRepository = new MainResourceRepositoryMock();
-        $attachmentRepository = new AttachmentRepositoryMock();
+        $this->mainResourceRepository = new MainResourceRepositoryMock();
+        $this->attachmentRepository = new AttachmentRepositoryMock();
 
         $this->historyRepositoryMock = new HistoryRepositoryMock();
         $this->noteRepositoryMock = new NoteRepositoryMock();
+
+        $this->createVersionServiceMock = new CreateVersionServiceMock();
 
         $this->goodflagProcessWebhookEvent = new GoodflagProcessWebhookEvent(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
             $goodflagCheckWebhookEvent,
-            $mainResourceRepository,
-            $attachmentRepository,
+            $this->mainResourceRepository,
+            $this->attachmentRepository,
             $this->goodflagWorkflowDatabaseService,
             new AddHistoryRecord($logger, $this->historyRepositoryMock, new NotificationsEventsServiceSpy()),
             $this->noteRepositoryMock,
@@ -90,9 +95,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 $goodflagRetrieveConfiguration,
                 $this->goodflagApiService,
                 $this->goodflagWorkflowDatabaseService,
-                $mainResourceRepository,
-                $attachmentRepository,
-                new CreateVersionServiceMock()
+                $this->mainResourceRepository,
+                $this->attachmentRepository,
+                $this->createVersionServiceMock,
             )
         );
 
@@ -156,7 +161,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
             "updated" => 1756385809899
         ];
 
-        $mainResourceRepository->mainResource = (new MainResource())->setResId(100)
+        $this->mainResourceRepository->mainResource = (new MainResource())->setResId(100)
             ->setExternalId(['goodflag' => 'wfl_workflow_id', 'signatureBookId' => 'doc_document_id'])
             ->setExternalState(
                 [
@@ -178,12 +183,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 ]
             );
 
-        $attachmentRepository->attachment = (new Attachment())
+        $this->attachmentRepository->attachment = (new Attachment())
             ->setResId(1)
             ->setTitle('Demande de document')
             ->setChrono('MAARCH/2024/1')
             ->setStatus('A_TRA')
-            ->setMainResource($mainResourceRepository->mainResource)
+            ->setMainResource($this->mainResourceRepository->mainResource)
             ->setRelation(1)
             ->setType(
                 (new AttachmentType())
@@ -201,8 +206,8 @@ class GoodflagProcessWebhookEventTest extends TestCase
             )
             ->setCreationDate(new DateTimeImmutable())
             ->setModificationDate(new DateTimeImmutable())
-            ->setExternalId($mainResourceRepository->mainResource->getExternalId())
-            ->setExternalState($mainResourceRepository->mainResource->getExternalState());
+            ->setExternalId($this->mainResourceRepository->mainResource->getExternalId())
+            ->setExternalState($this->mainResourceRepository->mainResource->getExternalState());
     }
 
     /**
@@ -637,6 +642,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
             $this->historyRepositoryMock->newRecord->getInfo()
         );
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
+
+        $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
+        $this->assertFalse($this->createVersionServiceMock->attachmentUpdated);
     }
 
     public function testCanProcessWorkflowFinishedEventForAttachment(): void
@@ -690,5 +698,61 @@ class GoodflagProcessWebhookEventTest extends TestCase
             $this->historyRepositoryMock->newRecord->getInfo()
         );
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
+        $this->assertTrue($this->createVersionServiceMock->attachmentUpdated);
+        $this->assertFalse($this->createVersionServiceMock->mainResourceUpdated);
+    }
+
+    public function testCannotProcessWorkflowFinishedIfMainResourceNotFound(): void
+    {
+        $this->mainResourceRepository->mainResource = null;
+
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100, "documentid" => "doc_document_id"]
+        ];
+        $this->goodflagApiService->webhookEvent['eventType'] = 'workflowFinished';
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ]
+        ];
+
+        $this->expectExceptionObject(new ResourceDoesNotExistProblem());
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'workflowFinished',
+            time()
+        );
+    }
+
+    public function testCannotProcessWorkflowFinishedIfAttachmentNotFound(): void
+    {
+        $this->attachmentRepository->attachmentNotExists = true;
+
+        $this->goodflagWorkflowDatabaseService->attachmentsWithWorkflowId = [
+            ["res_id" => 100, "documentid" => "doc_document_id"]
+        ];
+        $this->goodflagApiService->webhookEvent['eventType'] = 'workflowFinished';
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ]
+        ];
+
+        $this->expectExceptionObject(new ResourceDoesNotExistProblem());
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'workflowFinished',
+            time()
+        );
     }
 }

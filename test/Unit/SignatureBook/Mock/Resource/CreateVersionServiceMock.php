@@ -29,8 +29,17 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
 
     public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
-        // TODO: Implement createSignedVersionForResource() method.
-        return [];
+        if (empty($infos['encodedFile'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
+        }
+
+        if (empty($infos['format'])) {
+            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
+        }
+
+        $this->mainResourceUpdated = true;
+
+        return ['success' => true];
     }
 
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
