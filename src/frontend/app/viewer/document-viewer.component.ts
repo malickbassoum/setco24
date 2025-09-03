@@ -1683,16 +1683,34 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    async downloadProof(data: { resId: number, chrono: string }): Promise<void> {
-        this.downloadingProof = true;
-        await this.signatureBookService.downloadProof(data, false).then(() => this.downloadingProof = false);
-    }
-
     canDownloadProof(): boolean {
         return this.resId !== null &&
-            !this.functions.empty(this.externalId?.internalParapheur) &&
             this.file?.subinfos?.signedDocVersions &&
-            this.signatureBookService.config.isNewInternalParaph &&
-            this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+            (
+                (
+                    !this.functions.empty(this.externalId?.internalParapheur) &&
+                    this.signatureBookService.config.isNewInternalParaph &&
+                    this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+                )
+                ||
+                !this.functions.empty(this.externalId[this.externalSignatoryBook.signatoryBookEnabled])
+            )
     }
+
+    async downloadProof(data: { resId: number; chrono: string; externalId: Record<string, any> }): Promise<void> {
+        this.downloadingProof = true;
+
+        try {
+            const externalId = data.externalId[this.externalSignatoryBook.signatoryBookEnabled];
+
+            if (this.functions.empty(externalId)) {
+                await this.signatureBookService.downloadProof(data, false);
+            } else {
+                await this.externalSignatoryBook.downloadProof(externalId);
+            }
+        } finally {
+            this.downloadingProof = false;
+        }
+    }
+
 }

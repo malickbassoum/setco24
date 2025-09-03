@@ -241,6 +241,12 @@ export class FastParapheurService {
         return true;
     }
 
+    downloadProof(fastParapheurWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            resolve(true);
+        })
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     synchronizeSignatures(data: any) {
         /**
