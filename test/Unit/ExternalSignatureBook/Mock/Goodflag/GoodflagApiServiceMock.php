@@ -25,6 +25,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
@@ -37,6 +38,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public ?string $curlRequestRetrieveWorkflowError = null;
     public ?string $curlRequestBlobError = null;
     public ?string $curlRequestPartError = null;
+    public ?string $curlRequestWebhookError = null;
     public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
@@ -45,6 +47,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public bool $workflowStarted = false;
     public bool $webhookCreated = false;
     public bool $workflowArchived = false;
+    public bool $webhookExists = false;
     public array $webhookEvent = [];
     public array $currentWorkflow = [];
 
@@ -681,7 +684,38 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
     {
-        return [];
+        if (!empty($this->curlRequestRetrieveUserError)) {
+            throw new GoodflagApiCouldNotRetrieveUsersProblem(
+                $this->curlRequestRetrieveUserError,
+                400
+            );
+        }
+
+        return [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => false,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1749632650721,
+            "email"                      => "mailUser@mail.fr",
+            "firstName"                  => "PrenomUser",
+            "groupId"                    => "grp_currentGroupId",
+            "id"                         => "usr_recipientUserId",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1756889870541,
+            "lastName"                   => "NomUser",
+            "name"                       => "PrenomUser NomUser",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "current-subject-id",
+            "tenantId"                   => "ten_currentTenantId",
+            "updated"                    => 1756889870541,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_currentGroupId"
+            ]
+        ];
     }
 
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
@@ -708,10 +742,20 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return [];
     }
 
+    /**
+     * @param string $search
+     * @return CurlErrorInterface|bool
+     * @throws GoodflagApiCouldNotRetrieveWebhookProblem
+     */
     public function isWebhookExists(string $search): CurlErrorInterface|bool
     {
-        // TODO: Implement isWebhookExists() method.
-        return true;
+        if (!empty($this->curlRequestWebhookError)) {
+            throw new GoodflagApiCouldNotRetrieveWebhookProblem(
+                $this->curlRequestWebhookError,
+                400
+            );
+        }
+        return $this->webhookExists;
     }
 
     public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array

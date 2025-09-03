@@ -24,6 +24,7 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagProcessWeb
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveAndSaveSignedFile;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
@@ -344,6 +345,123 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
     }
 
+    public function testCanProcessRecipientRefusedEventWithUserRecipient(): void
+    {
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100]
+        ];
+
+        $externalState = $this->mainResourceRepository->mainResource->getExternalState();
+        $externalState['signatureBookWorkflow']['workflow'][0]['id'] = 'usr_recipientUserId';
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['email']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['lastname']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['firstname']);
+        $this->mainResourceRepository->mainResource->setExternalState($externalState);
+
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"         => 1756384833625,
+                "operation"       => "invite",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "reason"          => "Motif de refus",
+                "operation"       => "refuse",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "operation"       => "notifyRecipientRefused",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ]
+        ];
+
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'recipientRefused',
+            time()
+        );
+
+        $this->assertTrue($this->historyRepositoryMock->isHistorySaved);
+        $this->assertEquals(
+            "[Goodflag] Refus de signature du parapheur par PrenomUser NomUser",
+            $this->historyRepositoryMock->newRecord->getInfo()
+        );
+        $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
+        $this->assertEquals(
+            "[Goodflag] Motif de refus par PrenomUser NomUser : Motif de refus",
+            $this->noteRepositoryMock->newNote->getNoteText()
+        );
+        $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
+    }
+
+    public function testCannotProcessRecipientRefusedEventWithUserRecipientOnRetrieveUserError(): void
+    {
+        $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100]
+        ];
+
+        $externalState = $this->mainResourceRepository->mainResource->getExternalState();
+        $externalState['signatureBookWorkflow']['workflow'][0]['id'] = 'usr_recipientUserId';
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['email']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['lastname']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['firstname']);
+        $this->mainResourceRepository->mainResource->setExternalState($externalState);
+
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"         => 1756384833625,
+                "operation"       => "invite",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "reason"          => "Motif de refus",
+                "operation"       => "refuse",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "operation"       => "notifyRecipientRefused",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ]
+        ];
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
+            "Error on retrieve user",
+            400
+        ));
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'recipientRefused',
+            time()
+        );
+    }
+
     /**
      * @return void
      * @throws GoodflagConfigNotFoundProblem
@@ -499,6 +617,118 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
     }
 
+    public function testCanProcessRecipientFinishedEventWithUserRecipient(): void
+    {
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100]
+        ];
+
+        $externalState = $this->mainResourceRepository->mainResource->getExternalState();
+        $externalState['signatureBookWorkflow']['workflow'][0]['id'] = 'usr_recipientUserId';
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['email']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['lastname']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['firstname']);
+        $this->mainResourceRepository->mainResource->setExternalState($externalState);
+
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"         => 1756384833625,
+                "operation"       => "invite",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"        => 1756384887326,
+                "evidenceId"     => "evi_evidenceProofId",
+                "operation"      => "sign",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "operation"       => "notifyRecipientRefused",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ]
+        ];
+
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'recipientFinished',
+            time()
+        );
+
+        $this->assertTrue($this->historyRepositoryMock->isHistorySaved);
+        $this->assertEquals(
+            "[Goodflag] Signature du parapheur par PrenomUser NomUser",
+            $this->historyRepositoryMock->newRecord->getInfo()
+        );
+        $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
+    }
+
+    public function testCannotProcessRecipientFinishedEventWithUserRecipientOnRetrieveUserError(): void
+    {
+        $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100]
+        ];
+
+        $externalState = $this->mainResourceRepository->mainResource->getExternalState();
+        $externalState['signatureBookWorkflow']['workflow'][0]['id'] = 'usr_recipientUserId';
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['email']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['lastname']);
+        unset($externalState['signatureBookWorkflow']['workflow'][0]['firstname']);
+        $this->mainResourceRepository->mainResource->setExternalState($externalState);
+
+        $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
+            [
+                "created"   => 1756384833583,
+                "operation" => "start"
+            ],
+            [
+                "created"   => 1756384833583,
+                "operation" => "notifyWorkflowStarted"
+            ],
+            [
+                "created"         => 1756384833625,
+                "operation"       => "invite",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"        => 1756384887326,
+                "evidenceId"     => "evi_evidenceProofId",
+                "operation"      => "sign",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ],
+            [
+                "created"         => 1756384887326,
+                "operation"       => "notifyRecipientFinished",
+                "recipientEmail"  => "mailContact@mail.fr",
+                "recipientUserId" => "usr_recipientUserId"
+            ]
+        ];
+
+        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
+            "Error on retrieve user",
+            400
+        ));
+        $this->goodflagProcessWebhookEvent->execute(
+            'webhook_event_id',
+            'recipientFinished',
+            time()
+        );
+    }
+
     /**
      * @return void
      * @throws GoodflagConfigNotFoundProblem
@@ -548,6 +778,13 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertFalse($this->historyRepositoryMock->isHistorySaved);
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCanProcessWorkflowStoppedEvent(): void
     {
         $this->goodflagApiService->webhookEvent['eventType'] = 'workflowStopped';
@@ -591,6 +828,13 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertTrue($this->goodflagApiService->workflowArchived);
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCanProcessWorkflowFinishedEventForMainResource(): void
     {
         $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
@@ -647,6 +891,13 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertFalse($this->createVersionServiceMock->attachmentUpdated);
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCanProcessWorkflowFinishedEventForAttachment(): void
     {
         $this->goodflagWorkflowDatabaseService->attachmentsWithWorkflowId = [
@@ -702,6 +953,13 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertFalse($this->createVersionServiceMock->mainResourceUpdated);
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCannotProcessWorkflowFinishedIfMainResourceNotFound(): void
     {
         $this->mainResourceRepository->mainResource = null;
@@ -729,6 +987,13 @@ class GoodflagProcessWebhookEventTest extends TestCase
         );
     }
 
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWehbookEventNotValid
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     */
     public function testCannotProcessWorkflowFinishedIfAttachmentNotFound(): void
     {
         $this->attachmentRepository->attachmentNotExists = true;
