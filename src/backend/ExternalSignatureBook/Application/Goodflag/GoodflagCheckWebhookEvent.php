@@ -53,8 +53,6 @@ class GoodflagCheckWebhookEvent
             return false;
         }
 
-        // TODO : Tester si le workflow renvoyé par l'event $webhookEvent['workflowId'] correspond bien à un circuit
-
         return true;
     }
 }

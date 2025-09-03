@@ -244,6 +244,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    /**
+     * @param string $userId
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveUsersProblem
+     */
     public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
     {
         $curlRequest = new CurlRequest();
@@ -433,6 +438,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotArchiveWorkflowProblem
+     */
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
         $curlRequest = new CurlRequest();
@@ -826,6 +836,12 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    /**
+     * @param string $documentId
+     * @param string $hashPart
+     * @return CurlErrorInterface|string
+     * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     */
     public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
     {
         $curlRequest = new CurlRequest();
@@ -854,6 +870,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return CurlErrorInterface|string
+     * @throws GoodflagApiCouldNotDownloadEvidenceCertificateProblem
+     */
     public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
     {
         $curlRequest = new CurlRequest();

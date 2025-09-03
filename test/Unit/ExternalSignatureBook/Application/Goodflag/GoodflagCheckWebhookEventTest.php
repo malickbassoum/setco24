@@ -112,11 +112,4 @@ class GoodflagCheckWebhookEventTest extends TestCase
 
         $this->assertFalse($isValid);
     }
-
-    /*public function testWebhookIsInvalidIfWebhookEventWorkflowIdIsNotFound(): void
-    {
-        $isValid = $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
-
-        $this->assertFalse($isValid);
-    }*/
 }

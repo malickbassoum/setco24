@@ -22,6 +22,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowIn
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
@@ -39,6 +40,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public ?string $curlRequestBlobError = null;
     public ?string $curlRequestPartError = null;
     public ?string $curlRequestWebhookError = null;
+    public ?string $curlRequestWebhookErrorDownloadCertificate = null;
     public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
@@ -777,8 +779,14 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
     {
-        // TODO: Implement downloadEvidenceCertificate() method.
-        return "";
+        if (!empty($this->curlRequestWebhookErrorDownloadCertificate)) {
+            throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
+                $this->curlRequestWebhookErrorDownloadCertificate,
+                400
+            );
+        }
+
+        return "content_certificate";
     }
 
     public function retrieveDocument(string $documentId): CurlErrorInterface|array
