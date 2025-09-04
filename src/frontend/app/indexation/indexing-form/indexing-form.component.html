@@ -42,36 +42,46 @@
                         <div *ngIf="field.unit === category" [cdkDragData]="field" cdkDrag cdkDragLockAxis="y"
                              class="fieldRow">
                             <div *ngIf="(!adminMode && !appService.getViewMode()) || adminMode" class="fieldLabel">
-                                <i *ngIf="adminMode" [title]="'lang.move' | translate"
-                                   cdkDragHandle class="fas fa-bars fa-2x" color="primary"
-                                   style="cursor: move"></i>&nbsp;
+                                <mat-icon *ngIf="adminMode" [title]="'lang.move' | translate"
+                                          aria-hidden="true" cdkDragHandle class="fas fa-bars fa-2x" color="primary"
+                                          style="cursor: move"></mat-icon>&nbsp;
                                 {{ field.label }}
-                                <button *ngIf="adminMode" [matMenuTriggerFor]="fieldActions" mat-icon-button>
-                                    <mat-icon class="fa fa-ellipsis-v" color="secondary"></mat-icon>
+                                <button *ngIf="adminMode"
+                                        [attr.aria-expanded]="false" [attr.aria-haspopup]="'menu'"
+                                        [matMenuTriggerFor]="fieldActions"
+                                        mat-icon-button>
+                                    <mat-icon aria-hidden="true" class="fa fa-ellipsis-v" color="secondary"></mat-icon>
                                 </button>
-                                <mat-menu #fieldActions="matMenu" [class]="'parametersFieldsMenu'">
+                                <mat-menu #fieldActions="matMenu" [class]="'parametersFieldsMenu'" role="menu">
                                     <button (click)="field.mandatory = !field.mandatory" *ngIf="!field.system"
-                                            mat-menu-item>
+                                            [attr.aria-required]="field.mandatory"
+                                            [title]="!field.mandatory ? 'lang.mandatoryField' : 'lang.optionalField' | translate"
+                                            mat-menu-item
+                                            role="menuitem">
                                         <span *ngIf="!field.mandatory">{{ 'lang.mandatoryField' | translate }}</span>
                                         <span *ngIf="field.mandatory">{{ 'lang.optionalField' | translate }}</span>
                                     </button>
-                                    <mat-divider *ngIf="!field.system"></mat-divider>
-                                    <button (click)="enableField(field, true)" *ngIf="!field.enabled" mat-menu-item>
+                                    <mat-divider *ngIf="!field.system" aria-hidden="true"></mat-divider>
+                                    <button (click)="enableField(field, true)" *ngIf="!field.enabled"
+                                            [title]="'lang.enableField' | translate"
+                                            mat-menu-item role="menuitem">
                                         <span>{{ 'lang.enableField' | translate }}</span>
                                     </button>
-                                    <button (click)="enableField(field, false)" *ngIf="field.enabled" mat-menu-item>
+                                    <button (click)="enableField(field, false)" *ngIf="field.enabled"
+                                            [title]="'lang.disableField' | translate"
+                                            mat-menu-item role="menuitem">
                                         <span>{{ 'lang.disableField' | translate }}</span>
                                     </button>
                                     <button (click)="openValuesSelector(field)"
                                             *ngIf="!field.SQLMode && field.identifier === 'doctype'"
-                                            mat-menu-item>
+                                            [title]="'lang.chooseValues' | translate" mat-menu-item role="menuitem">
                                         <span>{{ 'lang.chooseValues' | translate }}</span>
                                     </button>
-                                    <mat-divider *ngIf="!field.system"></mat-divider>
+                                    <mat-divider *ngIf="!field.system" aria-hidden="true"></mat-divider>
                                     <button (click)="removeItem('indexingModels_'+category,field,i)" *ngIf="!field.system && field.identifier.indexOf('registeredMail_') === -1 && ((currentCategory === 'registeredMail' && field.identifier !== 'departureDate') ||
                                             currentCategory !== 'registeredMail')"
-                                            mat-menu-item>
-                                        <mat-icon class="fa fa-trash" color="warn"></mat-icon>
+                                            [title]="'lang.delete' | translate" mat-menu-item role="menuitem">
+                                        <mat-icon aria-hidden="true" class="fa fa-trash" color="warn"></mat-icon>
                                         <span>{{ 'lang.delete' | translate }}</span>
                                     </button>
                                 </mat-menu>
@@ -84,13 +94,15 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
-                                        </mat-icon>
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary"></mat-icon>
                                     </button>
                                     <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
                                                     class="input-form">
-                                        <mat-label *ngIf="appService.getViewMode()">{{ field.label }}</mat-label>
-                                        <textarea [formControl]="arrFormControl[field.identifier]"
+                                        <mat-label *ngIf="appService.getViewMode()"
+                                                   [title]="field.label">{{ field.label }}
+                                        </mat-label>
+                                        <textarea [attr.aria-required]="field.mandatory"
+                                                  [formControl]="arrFormControl[field.identifier]"
                                                   [id]="field.identifier"
                                                   [placeholder]="!adminMode ? ('lang.typeValue' | translate) : ('lang.defaultValue' | translate)"
                                                   cdkTextareaAutosize
@@ -103,12 +115,13 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
-                                        </mat-icon>
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary"></mat-icon>
                                     </button>
                                     <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
                                                     class="input-form">
-                                        <mat-label *ngIf="appService.getViewMode()">{{ field.label }}</mat-label>
+                                        <mat-label *ngIf="appService.getViewMode()"
+                                                   [title]="field.label">{{ field.label }}
+                                        </mat-label>
                                         <input [formControl]="arrFormControl[field.identifier]" [id]="field.identifier"
                                                [placeholder]="!adminMode ? ('lang.typeValue' | translate) : ('lang.defaultValue' | translate)"
                                                matInput
@@ -121,17 +134,19 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary">
                                         </mat-icon>
                                     </button>
-                                    <app-plugin-select-search (afterSelected)="launchEvent($event, field)"
-                                                              [datas]="field.values"
-                                                              [formControlSelect]="arrFormControl[field.identifier]"
-                                                              [id]="field.identifier"
-                                                              [label]="field.label"
-                                                              [placeholderLabel]="!adminMode ? ('lang.chooseValue' | translate) : ('lang.defaultValue' | translate)"
-                                                              [showResetOption]="adminMode || !field.mandatory"
-                                                              style="width:100%;">
+                                    <app-plugin-select-search
+                                            (afterSelected)="launchEvent($event, field)"
+                                            [attr.aria-required]="field.mandatory"
+                                            [datas]="field.values"
+                                            [formControlSelect]="arrFormControl[field.identifier]"
+                                            [id]="field.identifier"
+                                            [label]="field.label"
+                                            [placeholderLabel]="!adminMode ? ('lang.chooseValue' | translate) : ('lang.defaultValue' | translate)"
+                                            [showResetOption]="adminMode || !field.mandatory"
+                                            style="width:100%;">
                                     </app-plugin-select-search>
                                 </ng-container>
                                 <ng-container *ngIf="field.type === 'date'">
@@ -139,7 +154,7 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary">
                                         </mat-icon>
                                     </button>
                                     <button (click)="$event.stopPropagation();toggleTodayDate(field);"
@@ -149,7 +164,8 @@
                                             mat-button mat-icon-button
                                             matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="{{field.today ? 'far fa-bell-slash' : 'far fa-bell'}}"
+                                        <mat-icon aria-hidden="true"
+                                                  class="{{field.today ? 'far fa-bell-slash' : 'far fa-bell'}}"
                                                   color="primary">
                                         </mat-icon>
                                     </button>
@@ -158,13 +174,15 @@
                                             color="primary" mat-icon-button
                                             matPrefix
                                             style="position: absolute;left: -40px; cursor: help;">
-                                        <mat-icon class="fas fa-circle-info"></mat-icon>
+                                        <mat-icon aria-hidden="true" class="fas fa-circle-info"></mat-icon>
                                     </button>
                                     <mat-form-field (click)="picker.open()"
                                                     [floatLabel]="appService.getViewMode() ? '' : 'never'"
                                                     class="input-form input-date"
                                                     style="cursor:pointer;">
-                                        <mat-label *ngIf="appService.getViewMode()">{{ field.label }}</mat-label>
+                                        <mat-label *ngIf="appService.getViewMode()"
+                                                   [title]="field.label">{{ field.label }}
+                                        </mat-label>
                                         <input (dateChange)="launchEvent($event, field)"
                                                [formControl]="arrFormControl[field.identifier]"
                                                [id]="field.identifier" [matDatepicker]="picker"
@@ -173,9 +191,10 @@
                                                [placeholder]="!adminMode ? ('lang.chooseDate' | translate) : ('lang.defaultValue' | translate)"
                                                matInput readonly
                                                style="cursor:pointer;">
-                                        <mat-datepicker-toggle *ngIf="!arrFormControl[field.identifier].value"
-                                                               [for]="picker"
-                                                               matSuffix>
+                                        <mat-datepicker-toggle
+                                                *ngIf="!arrFormControl[field.identifier].value"
+                                                [for]="picker"
+                                                matSuffix>
                                         </mat-datepicker-toggle>
                                         <mat-datepicker #picker [touchUi]="appService.getViewMode()"></mat-datepicker>
                                         <button (click)="$event.stopPropagation();arrFormControl[field.identifier].reset();"
@@ -184,7 +203,7 @@
                                                 mat-button
                                                 mat-icon-button
                                                 matSuffix>
-                                            <mat-icon class="fa fa-calendar-times" color="warn">
+                                            <mat-icon aria-hidden="true" class="fa fa-calendar-times" color="warn">
                                             </mat-icon>
                                         </button>
                                     </mat-form-field>
@@ -194,19 +213,22 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary">
                                         </mat-icon>
                                     </button>
                                     <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
                                                     class="input-form input-radio">
                                         <mat-label *ngIf="appService.getViewMode()">{{ field.label }}</mat-label>
                                         <input matInput style="display: none;">
-                                        <mat-radio-group [formControl]="arrFormControl[field.identifier]"
+                                        <mat-radio-group [attr.aria-required]="field.mandatory"
+                                                         [formControl]="arrFormControl[field.identifier]"
                                                          class="radio-form"
                                                          color="primary">
-                                            <mat-radio-button *ngFor="let value of field.values"
-                                                              [disabled]="value.disabled"
-                                                              [value]="value.id">
+                                            <mat-radio-button
+                                                    *ngFor="let value of field.values"
+                                                    [attr.aria-label]="value.label"
+                                                    [disabled]="value.disabled"
+                                                    [value]="value.id">
                                                 {{ value.label }}
                                             </mat-radio-button>
                                         </mat-radio-group>
@@ -217,21 +239,26 @@
                                             [title]="'lang.bddModeCustomFieldMsg' | translate" color="primary" disabled
                                             mat-button mat-icon-button matPrefix
                                             style="position: absolute;left: -40px;">
-                                        <mat-icon class="fas fa-database" color="primary">
-                                        </mat-icon>
+                                        <mat-icon aria-hidden="true" class="fas fa-database" color="primary"></mat-icon>
                                     </button>
                                     <div class="input-form checkbox-form">
-                                        <mat-selection-list #shoes [formControl]="arrFormControl[field.identifier]"
-                                                            class="div-list">
+                                        <mat-selection-list
+                                            #shoes
+                                            [attr.aria-required]="field.mandatory"
+                                            [formControl]="arrFormControl[field.identifier]"
+                                            class="div-list">
                                             <mat-list-option *ngFor="let value of field.values" [value]="value.id"
                                                              checkboxPosition="before" color="primary">
                                                 {{ value.label }}
                                             </mat-list-option>
                                         </mat-selection-list>
                                     </div>
-                                    <mat-chip-list [disabled]="field.system && adminMode"
-                                                   class="checkbox-selected-list">
-                                        <mat-chip *ngFor="let chip of shoes.selectedOptions.selected" selected>
+                                    <mat-chip-list
+                                            [disabled]="field.system && adminMode"
+                                            class="checkbox-selected-list">
+                                        <mat-chip *ngFor="let chip of shoes.selectedOptions.selected"
+                                                  [title]="getCheckboxListLabel(chip.value, field.values)"
+                                                  selected>
                                             {{ getCheckboxListLabel(chip.value, field.values) }}
                                         </mat-chip>
                                     </mat-chip-list>
@@ -244,13 +271,14 @@
                                     </app-plugin-autocomplete>
                                 </ng-container>-->
                                 <ng-container *ngIf="['senders','recipients'].indexOf(field.identifier) > -1">
-                                    <app-contact-autocomplete #appContactAutocomplete
-                                                              (afterContactSelected)="selectedContact($event, field.identifier)"
-                                                              (removeContactEvent)="checkRemovedItem($event)"
-                                                              (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
-                                                              [controlAutocomplete]="arrFormControl[field.identifier]"
-                                                              [id]="field.identifier"
-                                                              style="width:100%;">
+                                    <app-contact-autocomplete
+                                        #appContactAutocomplete
+                                        (afterContactSelected)="selectedContact($event, field.identifier)"
+                                        (removeContactEvent)="checkRemovedItem($event)"
+                                        (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
+                                        [controlAutocomplete]="arrFormControl[field.identifier]"
+                                        [id]="field.identifier"
+                                        style="width:100%;">
                                     </app-contact-autocomplete>
                                 </ng-container>
                                 <ng-container *ngIf="field.identifier === 'folders'">
@@ -262,67 +290,75 @@
                                     </app-tag-input>
                                 </ng-container>
                                 <ng-container *ngIf="field.type === 'banAutocomplete'">
-                                    <app-address-ban-input [adminMode]="adminMode"
-                                                           [controlAutocomplete]="arrFormControl[field.identifier]"
-                                                           style="width:100%;">
+                                    <app-address-ban-input
+                                            [adminMode]="adminMode"
+                                            [controlAutocomplete]="arrFormControl[field.identifier]"
+                                            style="width:100%;">
                                     </app-address-ban-input>
                                 </ng-container>
                                 <ng-container *ngIf="field.type === 'contact'">
-                                    <app-contact-autocomplete (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
-                                                              [controlAutocomplete]="arrFormControl[field.identifier]"
-                                                              [id]="field.identifier"
-                                                              style="width:100%;">
+                                    <app-contact-autocomplete
+                                            (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
+                                            [controlAutocomplete]="arrFormControl[field.identifier]"
+                                            [id]="field.identifier"
+                                            style="width:100%;">
                                     </app-contact-autocomplete>
                                 </ng-container>
                                 <ng-container *ngIf="field.identifier === 'registeredMail_issuingSite'">
-                                    <app-issuing-site-input #appIssuingSiteInput
-                                                            (afterSelected)="launchEvent($event, field)"
-                                                            [control]="arrFormControl[field.identifier]"
-                                                            [registedMailType]="arrFormControl['registeredMail_type'].value"
-                                                            [showResetOption]="adminMode || !field.mandatory"
-                                                            style="width:100%;">
+                                    <app-issuing-site-input
+                                        #appIssuingSiteInput
+                                        (afterSelected)="launchEvent($event, field)"
+                                        [control]="arrFormControl[field.identifier]"
+                                        [registedMailType]="arrFormControl['registeredMail_type'].value"
+                                        [showResetOption]="adminMode || !field.mandatory"
+                                        style="width:100%;">
                                     </app-issuing-site-input>
                                 </ng-container>
                                 <ng-container *ngIf="field.identifier === 'registeredMail_recipient'">
-                                    <app-contact-autocomplete (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
-                                                              *ngIf="mode === 'indexation'"
-                                                              [controlAutocomplete]="arrFormControl[field.identifier]"
-                                                              [exclusion]="'?noUsers=true&noEntities=true&noContactsGroups=true'"
-                                                              [id]="field.identifier"
-                                                              [singleMode]="true"
-                                                              style="width:100%;">
+                                    <app-contact-autocomplete
+                                            (retrieveDocumentEvent)="retrieveDocumentEvent.emit()"
+                                            *ngIf="mode === 'indexation'"
+                                            [controlAutocomplete]="arrFormControl[field.identifier]"
+                                            [exclusion]="'?noUsers=true&noEntities=true&noContactsGroups=true'"
+                                            [id]="field.identifier"
+                                            [singleMode]="true"
+                                            style="width:100%;">
                                     </app-contact-autocomplete>
 
-                                    <app-registered-mail-recipient-input #appRegisteredMailRecipientInput
-                                                                         *ngIf="mode !== 'indexation'"
-                                                                         [control]="arrFormControl[field.identifier]"
-                                                                         [registeredMailType]="arrFormControl['registeredMail_type'].value"
-                                                                         style="width:100%;">
+                                    <app-registered-mail-recipient-input
+                                        #appRegisteredMailRecipientInput
+                                        *ngIf="mode !== 'indexation'"
+                                        [control]="arrFormControl[field.identifier]"
+                                        [registeredMailType]="arrFormControl['registeredMail_type'].value"
+                                        style="width:100%;">
                                     </app-registered-mail-recipient-input>
                                 </ng-container>
                             </div>
                             <div class="fieldState">
-                                <i *ngIf="adminMode || (arrFormControl[field.identifier].hasError('required') && arrFormControl[field.identifier].untouched)"
-                                   [class.noMandatory]="!field.mandatory"
-                                   class="fas fa-asterisk fieldRequired"></i>
-                                <i *ngIf="!adminMode && arrFormControl[field.identifier].touched && arrFormControl[field.identifier].hasError('required')"
-                                   class="fas fa-exclamation-triangle fieldError"></i>
-                                <i *ngIf="!adminMode && arrFormControl[field.identifier].valid && !isEmptyField(field)"
-                                   class="fas fa-check fieldFull"></i>
+                                <mat-icon
+                                        *ngIf="adminMode || (arrFormControl[field.identifier].hasError('required') && arrFormControl[field.identifier].untouched)"
+                                        [class.noMandatory]="!field.mandatory" aria-hidden="true"
+                                        class="fas fa-asterisk fieldRequired"></mat-icon>
+                                <mat-icon
+                                        *ngIf="!adminMode && arrFormControl[field.identifier].touched && arrFormControl[field.identifier].hasError('required')"
+                                        aria-hidden="true" class="fas fa-exclamation-triangle fieldError"></mat-icon>
+                                <mat-icon
+                                        *ngIf="!adminMode && arrFormControl[field.identifier].valid && !isEmptyField(field)"
+                                        aria-hidden="true" class="fas fa-check fieldFull"></mat-icon>
                             </div>
                         </div>
-                        <div *ngIf="hasLinkedRes && field.identifier === 'senders'" class="linkRes">
+                        <div *ngIf="hasLinkedRes && field.identifier === 'senders'" [title]="msgToDisplay"
+                             class="linkRes" role="region">
                             {{ msgToDisplay }}
                             <ng-container><a
-                                    (click)="openSearchResourceModal()"
+                                    (click)="openSearchResourceModal()" [attr.aria-label]="'lang.seeMore' | translate"
                                     style="cursor: pointer; display: contents; font-weight: bold; font-size: 14px;">{{ 'lang.seeMore' | translate }}</a>
                             </ng-container>
                         </div>
                         <div
                                 *ngIf="field.identifier === 'destination' && !adminMode && arrFormControl['destination'].value > 0 && !hideDiffusionList">
                             <mat-divider></mat-divider>
-                            <div style="padding: 10px;font-size: 16px;color: #135F7F;letter-spacing: 2px;font-weight: bold;display: flex;
-                                align-items: center;">
+                            <div class="diffusion-list-container" role="region">
                                 <div style="display: flex;flex: 1;align-items: center;">
                                     {{ 'lang.diffusionList' | translate }}
                                     <button (click)="appDiffusionsList.switchMode()"
@@ -332,24 +368,30 @@
                                         <mat-icon class="fa fa-edit"></mat-icon>
                                     </button>
                                 </div>
-                                <div class="fieldState" style="width: 20px;padding: 0px;">
-                                    <i *ngIf="adminMode || (arrFormControl['diffusionList'].hasError('required') && arrFormControl['diffusionList'].untouched)"
-                                       [class.noMandatory]="!field.mandatory"
-                                       class="fas fa-asterisk fieldRequired"></i>
-                                    <i *ngIf="!adminMode && arrFormControl['diffusionList'].touched && arrFormControl['diffusionList'].status === 'INVALID'"
-                                       class="fas fa-exclamation-triangle fieldError"></i>
-                                    <i *ngIf="!adminMode && arrFormControl['diffusionList'].valid && !isEmptyField(field)"
-                                       class="fas fa-check fieldFull"></i>
+                                <div class="fieldState" style="width: 20px;padding: 0;">
+                                    <mat-icon
+                                            *ngIf="adminMode || (arrFormControl['diffusionList'].hasError('required') && arrFormControl['diffusionList'].untouched)"
+                                            [class.noMandatory]="!field.mandatory" aria-hidden="true"
+                                            class="fas fa-asterisk fieldRequired"></mat-icon>
+                                    <mat-icon
+                                            *ngIf="!adminMode && arrFormControl['diffusionList'].touched && arrFormControl['diffusionList'].status === 'INVALID'"
+                                            aria-hidden="true"
+                                            class="fas fa-exclamation-triangle fieldError"></mat-icon>
+                                    <mat-icon
+                                            *ngIf="!adminMode && arrFormControl['diffusionList'].valid && !isEmptyField(field)"
+                                            aria-hidden="true" class="fas fa-check fieldFull"></mat-icon>
                                 </div>
                             </div>
-                            <app-diffusions-list #appDiffusionsList (triggerEvent)="changeDestination($event)"
-                                                 [allowedEntities]="field.allowedEntities"
-                                                 [category]="currentCategory"
-                                                 [customDiffusion]="customDiffusion"
-                                                 [diffFormControl]="arrFormControl['diffusionList']"
-                                                 [entityId]="arrFormControl[field.identifier].value" [resId]="resId"
-                                                 [selfDest]="selfDest"
-                                                 [target]="'indexation'">
+                            <app-diffusions-list
+                                #appDiffusionsList
+                                (triggerEvent)="changeDestination($event)"
+                                [allowedEntities]="field.allowedEntities"
+                                [category]="currentCategory"
+                                [customDiffusion]="customDiffusion"
+                                [diffFormControl]="arrFormControl['diffusionList']"
+                                [entityId]="arrFormControl[field.identifier].value" [resId]="resId"
+                                [selfDest]="selfDest"
+                                [target]="'indexation'">
                             </app-diffusions-list>
                             <mat-divider></mat-divider>
                         </div>

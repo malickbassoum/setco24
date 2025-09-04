@@ -21,8 +21,8 @@
     position: absolute;
     top: -18px;
     left: 20px;
-    padding: 0px;
-    margin: 0px;
+    padding: 0;
+    margin: 0;
     color: var(--maarch-color-primary);
 
     &-divider {
@@ -134,7 +134,7 @@
 
   ::ng-deep.mat-form-field-infix {
     display: flex;
-    padding-top: 0px;
+    padding-top: 0;
     padding-bottom: 5px;
   }
 
@@ -166,7 +166,7 @@
   }
 
   ::ng-deep.mat-form-field-wrapper {
-    padding: 0px;
+    padding: 0;
   }
 
   /*textarea.cdk-textarea-autosize-measuring {
@@ -307,7 +307,7 @@
   }
 
   ::ng-deep.mat-form-field-wrapper {
-    padding: 0px;
+    padding: 0;
   }
 
   textarea.cdk-textarea-autosize-measuring {
@@ -341,7 +341,7 @@
   padding-right: 20px;
 
   ::ng-deep.mat-form-field-infix {
-    padding: 0px;
+    padding: 0;
     padding-bottom: 5px;
   }
 }
@@ -477,8 +477,8 @@
   background: white;
   transition: all 0.1s;
   border: solid 1px var(--maarch-color-primary);
-  /*border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
+  /*border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   border-top-left-radius: 30px;
   border-top-right-radius: 30px;*/
 }
@@ -496,8 +496,8 @@
 
 .button-form[aria-expanded=true] {
   transition: all 0.1s;
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   border-top-left-radius: 30px;
   border-top-right-radius: 30px;
 }
@@ -510,8 +510,8 @@
   min-height: auto;
 
   .mat-menu-content {
-    padding-top: 0px;
-    padding-bottom: 0px;
+    padding-top: 0;
+    padding-bottom: 0;
 
     .mat-menu-item {
       transition: all 0.1s;
@@ -538,7 +538,7 @@
 
 .div-list {
 
-  padding: 0px;
+  padding: 0;
   max-height: 150px;
   overflow: auto;
 
@@ -553,7 +553,7 @@
 
 .checkbox-form {
   width: 100%;
-  padding: 0px;
+  padding: 0;
   border: solid 1px var(--maarch-color-primary);
   border-radius: 30px;
   overflow: hidden;
@@ -600,7 +600,7 @@
 .input-radio {
   ::ng-deep.mat-form-field-infix {
     overflow: auto;
-    padding-top: 0px;
+    padding-top: 0;
   }
 
   ::ng-deep.mat-form-field-flex {
@@ -608,7 +608,7 @@
   }
 
   ::ng-deep.mat-form-field-label {
-    top: 0px;
+    top: 0;
     font-size: 12px;
   }
 }
@@ -678,8 +678,8 @@
   }
 
   .mat-input-element {
-    padding: 0px;
-    margin: 0px;
+    padding: 0;
+    margin: 0;
     color: var(--maarch-color-primary);
   }
 
@@ -690,7 +690,7 @@
   }
 
   ::ng-deep.mat-form-field-label {
-    left: 0px;
+    left: 0;
   }
 }
 
@@ -710,4 +710,14 @@
   justify-content: flex-end;
   margin-top: 10px;
   margin-bottom: -20px;
+}
+
+.diffusion-list-container {
+  padding: 10px;
+  font-size: 16px;
+  color: #135F7F;
+  letter-spacing: 2px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
 }
