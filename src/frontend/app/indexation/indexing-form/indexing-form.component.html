@@ -32,9 +32,9 @@
             </div>
             <div class="content" role="group">
                 <div (cdkDropListDropped)="drop($event)"
+                     [attr.aria-label]="'indexingModelsCustomFieldsList_' + category"
                      [cdkDropListConnectedTo]="['indexingModelsCustomFieldsList_mail','indexingModelsCustomFieldsList_contact','indexingModelsCustomFieldsList_process','indexingModelsCustomFieldsList_classifying','customFieldsList','fieldsList']"
-                     [cdkDropListData]="this['indexingModels_'+category]"
-                     [cdkDropListDisabled]="!adminMode" aria-label="indexingModelsCustomFieldsList_{{category}}"
+                     [cdkDropListData]="this['indexingModels_'+category]" [cdkDropListDisabled]="!adminMode"
                      cdkDropList
                      class="indexingModelsCustomFieldsList" id="indexingModelsCustomFieldsList_{{category}}"
                      style="min-height: 50px;">
