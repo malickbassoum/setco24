@@ -15,9 +15,12 @@
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\Core\Domain\Port\CurlServiceInterface;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -40,37 +43,44 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use Psr\Log\LoggerInterface;
 
-class GoodflagApiService implements GoodflagApiServiceInterface
+class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterface, GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
 
     /**
      * @param LoggerInterface $logger
      * @param CurlServiceInterface $curlService
+     * @param GoodflagRetrieveConfiguration $goodflagConfiguration
      */
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly CurlServiceInterface $curlService
+        private readonly CurlServiceInterface $curlService,
+        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration
     ) {
     }
 
-    /**
-     * @param GoodflagConfigInterface $goodflagConfig
-     * @param GoodflagInstanceConfigInterface|null $goodflagInstanceConfig
-     * @return void
-     */
-    public function setConfig(
-        GoodflagConfigInterface $goodflagConfig,
-        ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
-    ): void {
-        $this->goodflagConfig = $goodflagConfig;
+    public function getName(): string
+    {
+        return 'Goodflag';
     }
 
-    public function getConfig(): GoodflagConfigInterface
+    /**
+     * @return CommonExternalSignatureBookApiServiceInterface
+     * @throws GoodFlagExternalSignatureBookIsNotEnabledProblem
+     * @throws GoodflagConfigNotFoundProblem
+     */
+    public function loadConfig(): CommonExternalSignatureBookApiServiceInterface
     {
-        return $this->goodflagConfig;
+        $this->goodflagConfig = $this->goodflagConfiguration->retrieveAccountConfiguration();
+        if (!$this->goodflagConfig->isEnabled()) {
+            throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
+        }
+        return $this;
     }
 
     /**
@@ -902,5 +912,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         }
 
         return $content;
+    }
+
+    public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
+    {
+        return ['fetch workflow'];
     }
 }

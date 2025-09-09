@@ -18,13 +18,6 @@ use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 
 interface GoodflagApiServiceInterface
 {
-    public function setConfig(
-        GoodflagConfigInterface $goodflagConfig,
-        ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
-    ): void;
-
-    public function getConfig(): GoodflagConfigInterface;
-
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 
     public function retrieveConsentPages(): CurlErrorInterface|array;

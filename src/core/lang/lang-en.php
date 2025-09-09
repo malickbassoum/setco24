@@ -702,7 +702,7 @@ const _MUST_HAVE_ONE_OF_THESE_VALUES = "must have one of these values";
 const _SYSTEM_ACTION = "System Action";
 const _MISSING_CONFIG = "Missing configuration";
 const _IN_THE_SIGNATURE_BOOK_CONFIG = "in the signature book configuration";
-const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external signature book “Fast Parapheur”
+const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external signature book 'Fast Parapheur'
 is not enabled";
 const _PAST_PARAPHEUR_USER = "Fast Parapheur User";
 const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
@@ -723,3 +723,4 @@ const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Could not download document
 const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Goodflag webhook event is not valid";
 const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "Workflow ID not found in Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";
+const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "The external signature book 'GoodFlad' is not enabled";

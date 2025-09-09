@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Controller\MaarchMobileController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Fast\FastParapheurController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
@@ -698,6 +699,7 @@ $app->get('/messageExchangesInitialization', \MessageExchange\controllers\SendMe
 
 //ExternalSignatoryBooks
 $app->get('/documents/{id}/maarchParapheurWorkflow', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getWorkflow');
+$app->get('/documents/{id}/goodFlagWorkflow', GoodflagController::class . ':getWorkflow');
 $app->get('/documents/{id}/fastParapheurWorkflow', FastParapheurController::class . ':getWorkflow');
 $app->get('/fastParapheurWorkflowDetails', \ExternalSignatoryBook\controllers\FastParapheurController::class . ':getWorkflowDetails');
 $app->get('/maarchParapheurOtp', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getOtpList');

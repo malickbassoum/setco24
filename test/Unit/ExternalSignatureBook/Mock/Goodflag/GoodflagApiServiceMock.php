@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag;
 
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -24,12 +26,13 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 
-class GoodflagApiServiceMock implements GoodflagApiServiceInterface
+class GoodflagApiServiceMock implements CommonExternalSignatureBookApiServiceInterface, GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
     public ?string $curlRequestCreateWorkflowError = null;
@@ -53,17 +56,14 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public array $webhookEvent = [];
     public array $currentWorkflow = [];
 
-    public function setConfig(
-        GoodflagConfigInterface $goodflagConfig,
-        ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
-    ): void {
-        $this->goodflagConfig = $goodflagConfig;
+    public function getName(): string
+    {
+        return 'Goodflag';
     }
 
-
-    public function getConfig(): GoodflagConfigInterface
+    public function loadConfig(): GoodflagApiServiceMock
     {
-        return $this->goodflagConfig;
+        return $this;
     }
 
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
@@ -831,5 +831,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
     {
         return "content_signed_of_part";
+    }
+
+    public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
+    {
+        // TODO: Implement fetchDocumentWorkflow() method.
     }
 }

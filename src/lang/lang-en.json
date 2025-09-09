@@ -3076,5 +3076,6 @@
     "noSignatoryRequired": "Signatory not required",
     "reorganizeWorkflow": "Reorganize the circuit",
     "goodflag": "Goodflag",
-    "confidentialContact": "Confidential contact"
+    "confidentialContact": "Confidential contact",
+    "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled"
 }

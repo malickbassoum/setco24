@@ -53,6 +53,9 @@ class GoodflagRetrieveConfiguration
         }
 
         return (new GoodflagConfig())
+            ->setIsEnabled(
+                $this->externalSignatureBookConfigService->getEnable() === ExternalSignatureBookType::GOODFLAG->value
+            )
             ->setUrl($configuration['url'] ?? '')
             ->setAccessToken($configuration['accessToken'] ?? '')
             ->setOptions($options);

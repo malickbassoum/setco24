@@ -3075,5 +3075,6 @@
   "goodflagWorkflow": "Circuit de visa Goodflag",
   "init": "Initiateur",
   "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé",
-  "confidentialContact": "Contact confidentiel"
+  "confidentialContact": "Contact confidentiel",
+  "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé"
 }
