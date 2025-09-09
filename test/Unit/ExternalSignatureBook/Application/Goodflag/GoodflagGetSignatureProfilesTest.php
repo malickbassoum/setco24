@@ -31,8 +31,7 @@ class GoodflagGetSignatureProfilesTest extends TestCase
             new GoodflagRetrieveConfiguration(
                 $this->configurationRepository,
                 $this->externalSignatureBookConfigServiceMock
-            ),
-            $this->goodflagApiService
+            )
         );
     }
 

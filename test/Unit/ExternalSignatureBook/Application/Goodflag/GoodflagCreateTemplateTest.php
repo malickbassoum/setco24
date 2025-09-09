@@ -50,20 +50,9 @@ class GoodflagCreateTemplateTest extends TestCase
             $this->externalSignatureBookConfigServiceMock
         );
 
-        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagGetConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagCheckTemplate = new GoodflagCheckTemplate(
-            $goodflagGetSignatureProfiles,
-            $goodflagGetConsentPages
-        );
+        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($goodflagRetrieveConfiguration);
+        $goodflagGetConsentPages = new GoodflagGetConsentPages($goodflagRetrieveConfiguration);
+        $goodflagCheckTemplate = new GoodflagCheckTemplate($goodflagGetSignatureProfiles, $goodflagGetConsentPages);
 
         $this->goodflagCreateTemplate = new GoodflagCreateTemplate(
             $this->configurationRepository,

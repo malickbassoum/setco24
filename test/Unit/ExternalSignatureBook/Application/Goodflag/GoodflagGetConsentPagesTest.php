@@ -43,8 +43,7 @@ class GoodflagGetConsentPagesTest extends TestCase
             new GoodflagRetrieveConfiguration(
                 $this->configurationRepository,
                 $this->externalSignatureBookConfigServiceMock
-            ),
-            $this->goodflagApiService
+            )
         );
     }
 
