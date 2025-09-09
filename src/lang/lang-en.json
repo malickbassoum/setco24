@@ -3075,5 +3075,14 @@
     "signatoryRequired": "Signatory required",
     "noSignatoryRequired": "Signatory not required",
     "reorganizeWorkflow": "Reorganize the circuit",
-    "goodflag": "Goodflag"
+    "goodflag": "Goodflag",
+    "validityPeriod": "Validity period of a stage (in days)",
+    "invitePeriod": "Validity period of an invitation (in days)",
+    "validityPeriodRequired": "The validity period is mandatory.",
+    "validityPeriodMin": "The validity period must be greater than 0.",
+    "goodflagStatus": "Goodflag Status",
+    "workflowFinished": "Signature completed",
+    "workflowStopped": "Arrested signatorybook",
+    "statusAssociation": "Association of statutes",
+    "allowExternalUsers": "Allow adding external users (OTP users)"
 }

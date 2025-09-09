@@ -10,8 +10,10 @@ import { MatLegacyPaginator as MatPaginator } from "@angular/material/legacy-pag
 import { MatSort } from "@angular/material/sort";
 import { GoodFlagConfigurationInterface, GoodFlagTemplateInterface } from "@models/goodflag.model";
 import { ConfirmComponent } from "@plugins/modal/confirm.component";
-import { exhaustMap, filter } from "rxjs/operators";
+import { exhaustMap, filter, map } from "rxjs/operators";
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { FunctionsService } from "@service/functions.service";
+import { NgModel, UntypedFormControl } from "@angular/forms";
 
 @Component({
     templateUrl: './goodflag-list-administration.component.html',
@@ -27,13 +29,27 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     goodflagConfig: GoodFlagConfigurationInterface = {
         url: '',
-        accessToken: ''
+        accessToken: '',
+        options: {
+            optionOtp: true,
+            validityPeriod: null,
+            invitePeriod: null,
+            workflowFinished: null,
+            workflowStopped: null
+        }
     };
+
+    workflowFinished = new UntypedFormControl('');
+    workflowStopped = new UntypedFormControl('');
+
+    defaultValidityPeriod: number = 8553600000;
+    defaultInvitePeriod: number = 86400000;
 
     displayedColumns: string[] = ['label', 'description', 'actions'];
     filterColumns: string[] = ['label', 'description'];
 
     templates: GoodFlagTemplateInterface[] = [];
+    statuses: { id: number, label: string }[] = [];
 
     dialogRef: MatDialogRef<ConfirmComponent>;
 
@@ -42,6 +58,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
         public translate: TranslateService,
         public headerService: HeaderService,
         public adminService: AdministrationService,
+        public functions: FunctionsService,
         private viewContainerRef: ViewContainerRef,
         private http: HttpClient,
         private notifications: NotificationService,
@@ -53,6 +70,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
         this.loading = true;
         this.headerService.setHeader(`${this.translate.instant('lang.administration')} ${this.translate.instant('lang.adminGoodflag')}`);
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
+        await this.getStatuses();
         await Promise.all([this.getConfiguration(), this.getTemplates()]).finally(() => this.loading = false);
     }
 
@@ -61,6 +79,14 @@ export class GoodflagListAdministrationComponent implements OnInit {
             this.http.get('../rest/goodflag/configuration').pipe(
                 tap((res: GoodFlagConfigurationInterface) => {
                     this.goodflagConfig = res;
+                    this.goodflagConfig.options.validityPeriod = this.functions.msToDays(
+                        this.functions.empty(this.goodflagConfig.options.validityPeriod) ? this.defaultValidityPeriod : this.goodflagConfig.options.validityPeriod
+                    );
+
+                    this.goodflagConfig.options.invitePeriod = this.functions.msToDays(
+                        this.functions.empty(this.goodflagConfig.options.invitePeriod) ? this.defaultInvitePeriod : this.goodflagConfig.options.invitePeriod
+                    );
+
                     resolve();
                 }),
                 catchError((err: any) => {
@@ -91,8 +117,11 @@ export class GoodflagListAdministrationComponent implements OnInit {
         })
     }
 
-    saveConfiguration(): void {
-        this.http.put('../rest/goodflag/configuration', this.goodflagConfig).pipe(
+    saveConfiguration(ngModel: NgModel = null): void {
+        if (!this.functions.empty(ngModel) && ngModel?.invalid) {
+            return;
+        }
+        this.http.put('../rest/goodflag/configuration', this.formatGoodflagConfig()).pipe(
             tap(() => {
                 this.notifications.success(this.translate.instant('lang.modificationsProcessed'));
             }),
@@ -126,5 +155,38 @@ export class GoodflagListAdministrationComponent implements OnInit {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    formatGoodflagConfig(): GoodFlagConfigurationInterface {
+        return {
+            ...this.goodflagConfig,
+            options: {
+                ...this.goodflagConfig.options,
+                validityPeriod: this.functions.daysToms(this.goodflagConfig.options.validityPeriod),
+                invitePeriod: this.functions.daysToms(this.goodflagConfig.options.invitePeriod),
+                workflowFinished: this.workflowFinished.value,
+                workflowStopped: this.workflowStopped.value
+            }
+        }
+    }
+
+    getStatuses(): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get('../rest/statuses').pipe(
+                map((res: { statuses }) => res.statuses),
+                tap((statuses: any) => {
+                    this.statuses = statuses.map((status: any) => ({
+                        id: status.id,
+                        label: status.label_status
+                    }));
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notifications.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        })
     }
 }

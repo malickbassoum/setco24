@@ -9,6 +9,13 @@ export interface GoodFlagTemplateInterface {
 export interface GoodFlagConfigurationInterface {
     url: string;
     accessToken: string;
+    options: {
+        optionOtp: boolean;
+        validityPeriod: number;
+        invitePeriod: number;
+        workflowFinished: string;
+        workflowStopped: string;
+    }
 }
 
 export interface ConsentPageInterface {
