@@ -3076,5 +3076,6 @@
   "init": "Initiateur",
   "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé",
   "confidentialContact": "Contact confidentiel",
-  "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé"
+  "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé",
+  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag"
 }

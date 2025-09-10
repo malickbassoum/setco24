@@ -14,6 +14,8 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
@@ -47,6 +49,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use Psr\Log\LoggerInterface;
+use SrcCore\models\CoreConfigModel;
 
 class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterface, GoodflagApiServiceInterface
 {
@@ -916,6 +919,33 @@ class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterfa
 
     public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
     {
-        return ['fetch workflow'];
+        $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
+        $appTimeZone = CoreConfigModel::getTimezone();
+
+        $externalWorkflow = [];
+
+        foreach ($knowWorkflow as $step) {
+            $processDate = empty($step['processedDate']) ?
+                null : (new DateTimeImmutable($step['processedDate']))->setTimezone(new DateTimeZone($appTimeZone));
+
+            $workflowItem = [
+                'userId'      => null,
+                'mode'        => $step['mode'] == 'sign' ? 'signature' : 'approval',
+                'status'      => $step['status'] ?? _UNKNOWN_STATUS,
+                'order'       => $step['step'],
+                'processDate' => $processDate?->format('Y-m-d H:i:s')
+            ];
+
+            if ($step['type'] == 'goodflagUser') {
+                //$goodflagUser = $this->retrieveSpecificUser($step['id']);
+                //$workflowItem['userDisplay'] = "_GOODFLAG_USER" . " ({$goodflagUser['name']})";
+                $workflowItem['userDisplay'] = "_GOODFLAG_USER" . " (Full name of the user)";
+            } elseif ($step['type'] == 'externalSignatory') {
+                $workflowItem['userDisplay'] = _EXTERNAL_USER . " ({$step['firstname']} {$step['lastname']})";
+            }
+            $externalWorkflow[] = $workflowItem;
+        }
+
+        return $externalWorkflow;
     }
 }

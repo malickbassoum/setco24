@@ -3077,5 +3077,6 @@
     "reorganizeWorkflow": "Reorganize the circuit",
     "goodflag": "Goodflag",
     "confidentialContact": "Confidential contact",
-    "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled"
+    "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled",
+    "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API"
 }

@@ -756,3 +756,4 @@ const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Evénement webhook Goodflag non vali
 const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "L'id du parapheur Goodflag est introuvable dans Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";
 const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "Le parapheur externe « GoodFlag » n'est pas activé";
+const _GOODFLAG_API_COULD_NOT_FETCH_WORKFLOW_ = "Erreur lors de la récupération de la liste de diffusion Goodflag";
