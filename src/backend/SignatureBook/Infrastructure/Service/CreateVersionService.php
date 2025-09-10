@@ -22,6 +22,7 @@ use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -97,17 +98,17 @@ class CreateVersionService implements CreateVersionServiceInterface
     /**
      * @param MainResourceInterface $mainResource
      * @param array $infos
-     * @return string[]|true[]
+     * @throws ParameterCannotBeEmptyProblem
      * @throws Exception
      */
-    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): array
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): void
     {
         if (empty($infos['encodedFile'])) {
-            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
+            throw new ParameterCannotBeEmptyProblem('encodedFile');
         }
 
         if (empty($infos['format'])) {
-            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
+            throw new ParameterCannotBeEmptyProblem('format');
         }
 
         $storeResult = DocserverController::storeResourceOnDocServer([
@@ -133,21 +134,24 @@ class CreateVersionService implements CreateVersionServiceInterface
             'where' => ['res_id = ?'],
             'data' => [$mainResource->getResId()]
         ]);
-
-        return ['success' => true];
     }
 
+
     /**
+     * @param AttachmentInterface $attachment
+     * @param array $infos
+     * @return array
+     * @throws ParameterCannotBeEmptyProblem
      * @throws Exception
      */
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
-            return ['errors' => '[CreateVersionService createVersionForAttachment] encodedFile is mandatory'];
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
         }
 
         if (empty($infos['format'])) {
-            return ['errors' => '[CreateVersionService createVersionForAttachment] format is mandatory'];
+            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
         }
 
         $originId = $attachment->getOriginId() ?? $attachment->getResId();

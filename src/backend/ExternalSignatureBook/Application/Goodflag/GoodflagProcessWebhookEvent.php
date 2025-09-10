@@ -125,22 +125,14 @@ class GoodflagProcessWebhookEvent
         }
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
-        $currentWorkflow = [];
-        $resIdMainResource = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
-            foreach ($documents['resources'] as $doc) {
-                $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
-                $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
-                $resIdMainResource = $mainResource->getResId();
-                break;
-            }
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($documents['resources'][0]['res_id']);
+            $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
+            $resIdMainResource = $mainResource->getResId();
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
-            foreach ($documents['attachments'] as $doc) {
-                $attachment = $this->attachmentRepository->getAttachmentByResId($doc['res_id']);
-                $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
-                $resIdMainResource = $attachment->getMainResource()->getResId();
-                break;
-            }
+            $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+            $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
+            $resIdMainResource = $attachment->getMainResource()->getResId();
         } else {
             throw new GoodflagWorkflowIdNotFound($workflowId);
         }
@@ -222,22 +214,14 @@ class GoodflagProcessWebhookEvent
         }
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
-        $currentWorkflow = [];
-        $resIdSigned = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
-            foreach ($documents['resources'] as $doc) {
-                $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
-                $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
-                $resIdSigned = $mainResource->getResId();
-                break;
-            }
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($documents['resources'][0]['res_id']);
+            $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
+            $resIdSigned = $mainResource->getResId();
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
-            foreach ($documents['attachments'] as $doc) {
-                $attachment = $this->attachmentRepository->getAttachmentByResId($doc['res_id']);
-                $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
-                $resIdSigned = $attachment->getMainResource()->getResId();
-                break;
-            }
+            $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+            $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
+            $resIdSigned = $attachment->getMainResource()->getResId();
         } else {
             throw new GoodflagWorkflowIdNotFound($workflowId);
         }
@@ -280,11 +264,27 @@ class GoodflagProcessWebhookEvent
     /**
      * @param string $workflowId
      * @return array
+     * @throws GoodflagWorkflowIdNotFound
      */
     private function processWorkflowStoppedEvent(string $workflowId): array
     {
+        $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
+        if (isset($documents['resources']) && count($documents['resources']) > 0) {
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($documents['resources'][0]['res_id']);
+            $resIdMainResource = $mainResource->getResId();
+        } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
+            $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+            $resIdMainResource = $attachment->getMainResource()->getResId();
+        } else {
+            throw new GoodflagWorkflowIdNotFound($workflowId);
+        }
+
         $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
-        return [];
+        return [
+            'tableName' => 'res_letterbox',
+            'resId'     => $resIdMainResource,
+            'message' => '[Goodflag] Parapheur stoppé'
+        ];
     }
 
     /**

@@ -787,6 +787,10 @@ class GoodflagProcessWebhookEventTest extends TestCase
      */
     public function testCanProcessWorkflowStoppedEvent(): void
     {
+        $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
+            ["res_id" => 100]
+        ];
+
         $this->goodflagApiService->webhookEvent['eventType'] = 'workflowStopped';
         $this->goodflagApiService->currentWorkflow['steps'][0]['logs'] = [
             [

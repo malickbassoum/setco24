@@ -256,11 +256,38 @@ class GoodflagController
      * @throws Exception
      */
     public function processWebhook(Request $request, Response $response): Response
-    {
+    {$logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
         $body = $request->getParsedBody();
-        if (!empty($body)) {
+        if (!empty($body) && isset($body['eventType']) && isset($body['id']) && isset($body['created'])) {
             $goodflagProcessWebhookEvent = GoodflagProcessWebhookEventFactory::create();
             $goodflagProcessWebhookEvent->execute($body['id'], $body['eventType'], $body['created']);
+        } else {
+            $logger->error('Webhook event not valid');
+            if (isset($body['eventType'])) {
+                $logger->info('Webhook event type: ' . $body['eventType']);
+            } else {
+                $logger->error('Webhook event type not set');
+            }
+
+            if (isset($body['id'])) {
+                $logger->info('Webhook event id: ' . $body['id']);
+            } else {
+                $logger->error('Webhook event id not set');
+            }
+
+            if (isset($body['created'])) {
+                $logger->info('Webhook event created: ' . $body['created']);
+            } else {
+                $logger->error('Webhook event created not set');
+            }
         }
 
         return $response->withStatus(204);
