@@ -26,6 +26,8 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
@@ -50,6 +52,8 @@ class GoodflagApiServiceMock implements CommonExternalSignatureBookApiServiceInt
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public bool $doesConfigExist = true;
+    public bool $isEnabled = true;
     public bool $webhookCreated = false;
     public bool $workflowArchived = false;
     public bool $webhookExists = false;
@@ -61,8 +65,19 @@ class GoodflagApiServiceMock implements CommonExternalSignatureBookApiServiceInt
         return 'Goodflag';
     }
 
+    /**
+     * @return $this
+     * @throws GoodFlagExternalSignatureBookIsNotEnabledProblem
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function loadConfig(): GoodflagApiServiceMock
     {
+        if (!$this->doesConfigExist) {
+            throw new GoodflagConfigNotFoundProblem();
+        }
+        if (!$this->isEnabled) {
+            throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
+        }
         return $this;
     }
 

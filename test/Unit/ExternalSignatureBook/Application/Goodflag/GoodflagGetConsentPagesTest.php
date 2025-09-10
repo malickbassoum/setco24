@@ -15,36 +15,25 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
-use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
 class GoodflagGetConsentPagesTest extends TestCase
 {
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagGetConsentPages $goodflagGetConsentPages;
     public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
-        $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
         $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
         $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
-
         $this->goodflagApiService = new GoodflagApiServiceMock();
-
-        $this->goodflagGetConsentPages = new GoodflagGetConsentPages(
-            new GoodflagRetrieveConfiguration(
-                $this->configurationRepository,
-                $this->externalSignatureBookConfigServiceMock
-            )
-        );
+        $this->goodflagGetConsentPages = new GoodflagGetConsentPages($this->goodflagApiService);
     }
 
     /**
@@ -53,7 +42,7 @@ class GoodflagGetConsentPagesTest extends TestCase
      */
     public function testCannotRetrieveConsentPagesIfGoodflagConfigurationNotFound(): void
     {
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagGetConsentPages->execute();
     }
