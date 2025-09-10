@@ -34,6 +34,7 @@ use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\Goodfla
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
+use SrcCore\controllers\PasswordController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 
@@ -48,9 +49,15 @@ class GoodflagController
     public function getConfiguration(Request $request, Response $response): Response
     {
         $retrieveGoodflagConfiguration = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository(),
-            new ExternalSignatureBookConfigService()
+            new ConfigurationRepository()
         ))->retrieveAccountConfiguration();
+
+        $accessToken = $retrieveGoodflagConfiguration->getAccessToken();
+        if (!empty($accessToken)) {
+            $retrieveGoodflagConfiguration->setAccessToken(PasswordController::decrypt([
+                'encryptedData' => $accessToken
+            ]));
+        }
         return $response->withJson($retrieveGoodflagConfiguration);
     }
 
@@ -60,11 +67,16 @@ class GoodflagController
      * @return Response
      * @throws InvalidUrlFormatProblem
      * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws Exception
      */
     public function updateConfiguration(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
         if (!empty($body)) {
+            $body['accessToken'] = !empty($body['accessToken'])
+                ? PasswordController::encrypt(['dataToEncrypt' => $body['accessToken']])
+                : "";
+
             (new GoodflagUpdateConfiguration(
                 new ConfigurationRepository()
             ))->execute($body);
@@ -82,8 +94,7 @@ class GoodflagController
     public function getTemplates(Request $request, Response $response): Response
     {
         $retrieveGoodflagTemplates = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository(),
-            new ExternalSignatureBookConfigService()
+            new ConfigurationRepository()
         ))->retrieveListTemplates();
         return $response->withJson($retrieveGoodflagTemplates);
     }
@@ -119,8 +130,7 @@ class GoodflagController
     public function getTemplateById(Request $request, Response $response, array $args): Response
     {
         $template = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository(),
-            new ExternalSignatureBookConfigService()
+            new ConfigurationRepository()
         ))->retrieveTemplateConfiguration($args['id']);
         return $response->withJson($template);
     }
@@ -183,7 +193,7 @@ class GoodflagController
         );
 
         $retrieveGoodflagConsentPages = (new GoodflagGetConsentPages(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
             new GoodflagApiService($logger, new CurlService())
         ))->execute();
         return $response->withJson($retrieveGoodflagConsentPages);
@@ -209,7 +219,7 @@ class GoodflagController
         );
 
         $retrieveGoodflagSignatureProfiles = (new GoodflagGetSignatureProfiles(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
             new GoodflagApiService($logger, new CurlService())
         ))->execute();
         return $response->withJson($retrieveGoodflagSignatureProfiles);
@@ -236,7 +246,7 @@ class GoodflagController
         $queryParam = $request->getQueryParams();
 
         $retrieveGoodflagCorrespondents = (new GoodflagGetCorrespondents(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository(), new ExternalSignatureBookConfigService()),
+            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
             new GoodflagApiService($logger, new CurlService())
         ))->execute($queryParam['search'] ?? null);
 

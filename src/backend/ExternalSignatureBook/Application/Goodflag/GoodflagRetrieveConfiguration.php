@@ -26,8 +26,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookConfig
 class GoodflagRetrieveConfiguration
 {
     public function __construct(
-        private readonly ConfigurationRepositoryInterface $configurationRepository,
-        private readonly ExternalSignatureBookConfigServiceInterface $externalSignatureBookConfigService
+        private readonly ConfigurationRepositoryInterface $configurationRepository
     ) {
     }
 
@@ -42,20 +41,12 @@ class GoodflagRetrieveConfiguration
             throw new GoodflagConfigNotFoundProblem();
         }
 
-        $xml = $this->externalSignatureBookConfigService->getConfigById(ExternalSignatureBookType::GOODFLAG);
         $configuration = $configuration->getValue();
-
-        $options = [];
-        foreach ($xml->children() as $key => $optionValue) {
-            if ($key !== 'id') {
-                $options[$key] = (string)$optionValue;
-            }
-        }
 
         return (new GoodflagConfig())
             ->setUrl($configuration['url'] ?? '')
             ->setAccessToken($configuration['accessToken'] ?? '')
-            ->setOptions($options);
+            ->setOptions($configuration['options'] ?? []);
     }
 
     /**

@@ -50,13 +50,15 @@ class GoodflagUpdateConfiguration
         if ($configuration == null) {
             $data = [
                 'url'         => $body['url'],
-                'accessToken' => $body['accessToken']
+                'accessToken' => $body['accessToken'],
+                'options'     => $body['options'] ?? []
             ];
             $this->configurationRepository->createByPrivilege(new GoodflagPrivilege(), $data);
         } else {
             $data = $configuration->getValue();
             $data['url'] = $body['url'];
             $data['accessToken'] = $body['accessToken'];
+            $data['options'] = $body['options'] ?? [];
 
             $this->configurationRepository->updateByPrivilege(new GoodflagPrivilege(), $data);
         }

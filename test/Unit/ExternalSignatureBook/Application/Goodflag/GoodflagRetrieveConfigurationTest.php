@@ -26,18 +26,13 @@ class GoodflagRetrieveConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagRetrieveConfiguration $goodflagRetrieveConfiguration;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
 
         $this->configurationRepository->configurationValue = [
@@ -57,6 +52,11 @@ class GoodflagRetrieveConfigurationTest extends TestCase
                     "consentPageId"      => "cop_consentPageTest2",
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
+            ],
+            'options'     => [
+                'validityPeriod' => '8553600000',
+                'invitePeriod'   => '86400000',
+                'optionOtp'      => true,
             ],
             "accessToken" => "act_accessTokenContent"
         ];

@@ -36,7 +36,6 @@ class GoodflagCreateOrUpdateTemplateFactory
     public static function create(string $mode): GoodflagCreateTemplate|GoodflagUpdateTemplate
     {
         $configurationRepository = new ConfigurationRepository();
-        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
 
@@ -48,8 +47,7 @@ class GoodflagCreateOrUpdateTemplateFactory
         );
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $configurationRepository,
-            $externalSignatureBookConfigService
+            $configurationRepository
         );
         $goodflagApiService = new GoodflagApiService($logger, new CurlService());
 
