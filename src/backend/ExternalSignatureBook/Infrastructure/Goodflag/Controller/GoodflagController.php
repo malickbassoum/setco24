@@ -256,7 +256,8 @@ class GoodflagController
      * @throws Exception
      */
     public function processWebhook(Request $request, Response $response): Response
-    {$logConfig = LogsController::getLogConfig();
+    {
+        $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
         $logger = LogsController::initMonologLogger(
             $logConfig,

@@ -16,7 +16,7 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
-            throw new ParameterCannotBeEmptyProblem('encodedFile');
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
         }
 
         if (empty($infos['format'])) {
@@ -32,7 +32,6 @@ class CreateVersionServiceMock implements CreateVersionServiceInterface
      * @param MainResourceInterface $mainResource
      * @param array $infos
      * @return void
-     * @throws ParameterCannotBeEmptyProblem
      */
     public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): void
     {
