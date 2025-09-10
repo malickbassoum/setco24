@@ -62,11 +62,11 @@
                                         <mat-label>{{ 'lang.accessToken' | translate }}</mat-label>
                                         <input (blur)="saveConfiguration()" [(ngModel)]="goodflagConfig.accessToken"
                                                [placeholder]="'lang.accessToken' | translate"
+                                               [required]="!accessTokenAlreadySaved"
                                                [title]="'lang.accessToken' | translate"
                                                id="accessToken"
                                                matInput
                                                name="accessToken"
-                                               required
                                                type="text"
                                         >
                                     </mat-form-field>
