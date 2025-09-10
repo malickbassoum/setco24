@@ -3086,5 +3086,6 @@
     "statusAssociation": "Association of statutes",
     "allowExternalUsers": "Allow adding external users (OTP users)",
     "goodflagConfig": "Instance Settings",
-    "goodflagConfigDesc": "Authentication, validity period and statuses"
+    "goodflagConfigDesc": "Authentication, validity period and statuses",
+    "authConfig": "Authentication settings"
 }

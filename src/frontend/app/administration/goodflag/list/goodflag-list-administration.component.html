@@ -3,14 +3,14 @@
         <mat-nav-list>
             <h3 mat-subheader>{{ 'lang.actions' | translate }}</h3>
             <a mat-list-item routerLink="/administration/goodflag/new">
-                <mat-icon class="fa fa-plus" color="primary" mat-list-icon></mat-icon>
+                <mat-icon aria-hidden="true" class="fa fa-plus" color="primary" mat-list-icon></mat-icon>
                 <p mat-line>
                     {{ 'lang.add' | translate }}
                 </p>
             </a>
         </mat-nav-list>
     </ng-template>
-    <mat-sidenav-content>
+    <mat-sidenav-content role="main">
         <div class="bg-head">
             <div [class.customContainerRight]="appService.getViewMode()" class="bg-head-title">
                 <div class="bg-head-title-label">
@@ -26,21 +26,21 @@
         <div [class.fullContainer]="appService.getViewMode()" class="container">
             <div class="container-content">
                 <div *ngIf="loading" class="loading">
-                    <mat-spinner style="margin:auto;"></mat-spinner>
+                    <mat-spinner aria-live="polite" role="status" style="margin:auto;"></mat-spinner>
                 </div>
                 <mat-accordion style="margin: 10px;">
                     <mat-expansion-panel [disabled]="loading" expanded>
                         <mat-expansion-panel-header>
-                            <mat-panel-title style="font-weight: 500">
+                            <mat-panel-title [title]="'lang.goodflagConfig' | translate" style="font-weight: 500">
                                 {{ 'lang.goodflagConfig' | translate }}
                             </mat-panel-title>
-                            <mat-panel-description>
+                            <mat-panel-description [title]="'lang.goodflagConfigDesc' | translate">
                                 {{ 'lang.goodflagConfigDesc' | translate }}
                             </mat-panel-description>
                         </mat-expansion-panel-header>
                         <div class="formType" style="margin-top: 20px;">
-                            <div class="formType-title">
-                                Paramètres d'authentification
+                            <div [title]="'lang.authConfig' | translate" class="formType-title">
+                                {{ 'lang.authConfig' | translate }}
                             </div>
                             <div style="width: 100%;">
                                 <div class="col-md-6">
@@ -85,6 +85,7 @@
                                                (blur)="saveConfiguration(validityPeriodModel)"
                                                [(ngModel)]="goodflagConfig.options.validityPeriod"
                                                [title]="'lang.validityPeriod' | translate"
+                                               aria-describedby="validityPeriodError"
                                                id="validityPeriod"
                                                matInput
                                                min="1"
@@ -93,7 +94,9 @@
                                                type="number"
                                         >
                                         <mat-error
-                                                *ngIf="validityPeriodModel.invalid && (validityPeriodModel.dirty || validityPeriodModel.touched)">
+                                                *ngIf="validityPeriodModel.invalid && (validityPeriodModel.dirty || validityPeriodModel.touched)"
+                                                id="validityPeriodError"
+                                                role="alert">
                                         <span *ngIf="validityPeriodModel.errors?.['required']">
                                             {{ 'lang.validityPeriodRequired' | translate }}
                                         </span>
@@ -111,6 +114,7 @@
                                                [(ngModel)]="goodflagConfig.options.invitePeriod"
                                                [placeholder]="'lang.invitePeriod' | translate"
                                                [title]="'lang.invitePeriod' | translate"
+                                               aria-describedby="invitePeriodError"
                                                id="invitePeriod"
                                                matInput
                                                min="1"
@@ -119,7 +123,9 @@
                                                type="number"
                                         >
                                         <mat-error
-                                                *ngIf="invitePeriodModel.invalid && (invitePeriodModel.dirty || invitePeriodModel.touched)">
+                                                *ngIf="invitePeriodModel.invalid && (invitePeriodModel.dirty || invitePeriodModel.touched)"
+                                                id="invitePeriodError"
+                                                role="alert">
                                         <span *ngIf="invitePeriodModel.errors?.['required']">
                                             {{ 'lang.validityPeriodRequired' | translate }}
                                         </span>
@@ -182,8 +188,9 @@
                         </div>
                         <div style="margin-top: 20px;">
                             <mat-slide-toggle
-                                    (ngModelChange)="saveConfiguration()"
+                                    (ngModelChange)="goodflagConfig.options.optionOtp = $event; saveConfiguration()"
                                     [(ngModel)]="goodflagConfig.options.optionOtp"
+                                    [attr.aria-label]="'lang.allowExternalUsers' | translate"
                                     [checked]="goodflagConfig.options.optionOtp"
                                     [title]="'lang.allowExternalUsers' | translate"
                                     color="primary"
@@ -197,15 +204,17 @@
                     <div class="row">
                         <div class="col-md-6 col-xs-6">
                             <mat-form-field>
-                                <input [formControl]="adminService.getFilterField()" matInput
-                                       placeholder="{{'lang.filterBy' | translate}}">
+                                <input
+                                        [formControl]="adminService.getFilterField()"
+                                        [placeholder]="'lang.filterBy' | translate"
+                                        matInput>
                                 <button (click)="adminService.searchTerm.setValue('')"
                                         *ngIf="adminService.searchTerm.value !== ''"
                                         [title]="'lang.clearFilter' | translate"
                                         aria-label="Clear" mat-button
                                         mat-icon-button
                                         matSuffix>
-                                    <mat-icon class="fas fa-times" style="color:#B3B3B3"></mat-icon>
+                                    <mat-icon aria-hidden="true" class="fas fa-times" style="color:#B3B3B3"></mat-icon>
                                 </button>
                             </mat-form-field>
                         </div>
@@ -223,7 +232,8 @@
                         <ng-container matColumnDef="label">
                             <mat-header-cell *matHeaderCellDef
                                              [class.hide-for-mobile]="appService.getViewMode()"
-                                             mat-sort-header>
+                                             mat-sort-header
+                                             role="columnheader">
                                 {{ 'lang.label' | translate }}
                             </mat-header-cell>
                             <mat-cell *matCellDef="let element" [class.hide-for-mobile]="appService.getViewMode()">
@@ -233,7 +243,8 @@
                         <ng-container matColumnDef="description">
                             <mat-header-cell *matHeaderCellDef
                                              [class.hide-for-mobile]="appService.getViewMode()"
-                                             mat-sort-header>
+                                             mat-sort-header
+                                             role="columnheader">
                                 {{ 'lang.description' | translate }}
                             </mat-header-cell>
                             <mat-cell *matCellDef="let element" [class.hide-for-mobile]="appService.getViewMode()">
@@ -241,13 +252,15 @@
                             </mat-cell>
                         </ng-container>
                         <ng-container matColumnDef="actions">
-                            <mat-header-cell *matHeaderCellDef style="flex:none"></mat-header-cell>
+                            <mat-header-cell *matHeaderCellDef role="columnheader" style="flex:none"></mat-header-cell>
                             <mat-cell *matCellDef="let element" style="flex:none;justify-content: flex-end;">
                                 <button (click)="$event.stopPropagation(); deleteAccount(element.id)"
+                                        [attr.aria-label]="'lang.delete' | translate"
                                         [matTooltip]="'lang.delete' | translate"
                                         color="warn"
                                         mat-icon-button>
-                                    <mat-icon aria-hidden="true" class="fa fa-trash-alt fa-2x"></mat-icon>
+                                    <mat-icon aria-hidden="true"
+                                              class="fa fa-trash-alt fa-2x"></mat-icon>
                                 </button>
                             </mat-cell>
                         </ng-container>

@@ -50,7 +50,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     templates: GoodFlagTemplateInterface[] = [];
     statuses: { id: number, label: string }[] = [];
-
+    
     dialogRef: MatDialogRef<ConfirmComponent>;
 
     constructor(
@@ -79,6 +79,9 @@ export class GoodflagListAdministrationComponent implements OnInit {
             this.http.get('../rest/goodflag/configuration').pipe(
                 tap((res: GoodFlagConfigurationInterface) => {
                     this.goodflagConfig = res;
+                    if (typeof this.goodflagConfig.options.optionOtp === 'string') {
+                        this.goodflagConfig.options.optionOtp = this.goodflagConfig.options.optionOtp === 'true';
+                    }
                     this.goodflagConfig.options.validityPeriod = this.functions.msToDays(
                         this.functions.empty(this.goodflagConfig.options.validityPeriod) ? this.defaultValidityPeriod : this.goodflagConfig.options.validityPeriod
                     );
