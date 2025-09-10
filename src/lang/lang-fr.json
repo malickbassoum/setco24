@@ -3083,5 +3083,7 @@
   "workflowFinished": "Parapheur terminé",
   "workflowStopped": "Parapheur arrêté",
   "statusAssociation": "Association des statuts",
-  "allowExternalUsers": "Autoriser l'ajout d'utilisateurs externes (utilisateurs OTP)"
+  "allowExternalUsers": "Autoriser l'ajout d'utilisateurs externes (utilisateurs OTP)",
+  "goodflagConfig": "Paramètres de l'instance",
+  "goodflagConfigDesc": "Authentification, durée de validité et statuts"
 }

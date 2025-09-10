@@ -28,161 +28,173 @@
                 <div *ngIf="loading" class="loading">
                     <mat-spinner style="margin:auto;"></mat-spinner>
                 </div>
-                <mat-card *ngIf="!loading" class="card-app-content">
-                    <div class="formType" style="margin-top: 20px;">
-                        <div class="formType-title">
-                            Paramètres d'authentification
-                        </div>
-                        <div style="width: 100%;">
-                            <div class="col-md-6">
-                                <mat-form-field appearance="outline">
-                                    <mat-label>{{ 'lang.goodflagUrl' | translate }}</mat-label>
-                                    <input (blur)="saveConfiguration()" [(ngModel)]="goodflagConfig.url"
-                                           [title]="'lang.goodflagUrl' | translate"
-                                           id="goodflagUrl"
-                                           matInput
-                                           name="goodflagUrl"
-                                           placeholder="https://goodflag/api/"
-                                           required
-                                           type="text"
-                                    >
-                                </mat-form-field>
+                <mat-accordion style="margin: 10px;">
+                    <mat-expansion-panel [disabled]="loading" expanded>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title style="font-weight: 500">
+                                {{ 'lang.goodflagConfig' | translate }}
+                            </mat-panel-title>
+                            <mat-panel-description>
+                                {{ 'lang.goodflagConfigDesc' | translate }}
+                            </mat-panel-description>
+                        </mat-expansion-panel-header>
+                        <div class="formType" style="margin-top: 20px;">
+                            <div class="formType-title">
+                                Paramètres d'authentification
                             </div>
-                            <div class="col-md-6">
-                                <mat-form-field appearance="outline">
-                                    <mat-label>{{ 'lang.accessToken' | translate }}</mat-label>
-                                    <input (blur)="saveConfiguration()" [(ngModel)]="goodflagConfig.accessToken"
-                                           [placeholder]="'lang.accessToken' | translate"
-                                           [title]="'lang.accessToken' | translate"
-                                           id="accessToken"
-                                           matInput
-                                           name="accessToken"
-                                           required
-                                           type="text"
-                                    >
-                                </mat-form-field>
+                            <div style="width: 100%;">
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>{{ 'lang.goodflagUrl' | translate }}</mat-label>
+                                        <input (blur)="saveConfiguration()" [(ngModel)]="goodflagConfig.url"
+                                               [title]="'lang.goodflagUrl' | translate"
+                                               id="goodflagUrl"
+                                               matInput
+                                               name="goodflagUrl"
+                                               placeholder="https://goodflag/api/"
+                                               required
+                                               type="text"
+                                        >
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>{{ 'lang.accessToken' | translate }}</mat-label>
+                                        <input (blur)="saveConfiguration()" [(ngModel)]="goodflagConfig.accessToken"
+                                               [placeholder]="'lang.accessToken' | translate"
+                                               [title]="'lang.accessToken' | translate"
+                                               id="accessToken"
+                                               matInput
+                                               name="accessToken"
+                                               required
+                                               type="text"
+                                        >
+                                    </mat-form-field>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="formType" style="margin-top: 20px;">
-                        <div class="formType-title">
-                            Paramètres de validité
-                        </div>
-                        <div style="width: 100%;">
-                            <div class="col-md-6">
-                                <mat-form-field appearance="outline">
-                                    <mat-label>{{ 'lang.validityPeriod' | translate }}</mat-label>
-                                    <input #validityPeriodModel="ngModel"
-                                           (blur)="saveConfiguration(validityPeriodModel)"
-                                           [(ngModel)]="goodflagConfig.options.validityPeriod"
-                                           [title]="'lang.validityPeriod' | translate"
-                                           id="validityPeriod"
-                                           matInput
-                                           min="1"
-                                           name="validityPeriod"
-                                           required
-                                           type="number"
-                                    >
-                                    <mat-error
-                                            *ngIf="validityPeriodModel.invalid && (validityPeriodModel.dirty || validityPeriodModel.touched)">
+                        <div class="formType" style="margin-top: 20px;">
+                            <div class="formType-title">
+                                Paramètres de validité
+                            </div>
+                            <div style="width: 100%;">
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>{{ 'lang.validityPeriod' | translate }}</mat-label>
+                                        <input #validityPeriodModel="ngModel"
+                                               (blur)="saveConfiguration(validityPeriodModel)"
+                                               [(ngModel)]="goodflagConfig.options.validityPeriod"
+                                               [title]="'lang.validityPeriod' | translate"
+                                               id="validityPeriod"
+                                               matInput
+                                               min="1"
+                                               name="validityPeriod"
+                                               required
+                                               type="number"
+                                        >
+                                        <mat-error
+                                                *ngIf="validityPeriodModel.invalid && (validityPeriodModel.dirty || validityPeriodModel.touched)">
                                         <span *ngIf="validityPeriodModel.errors?.['required']">
                                             {{ 'lang.validityPeriodRequired' | translate }}
                                         </span>
-                                        <span *ngIf="validityPeriodModel.errors?.['min']">
+                                            <span *ngIf="validityPeriodModel.errors?.['min']">
                                             {{ 'lang.validityPeriodMin' | translate }}
                                         </span>
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-                            <div class="col-md-6">
-                                <mat-form-field appearance="outline">
-                                    <mat-label>{{ 'lang.invitePeriod' | translate }}</mat-label>
-                                    <input #invitePeriodModel="ngModel"
-                                           (blur)="saveConfiguration(invitePeriodModel)"
-                                           [(ngModel)]="goodflagConfig.options.invitePeriod"
-                                           [placeholder]="'lang.invitePeriod' | translate"
-                                           [title]="'lang.invitePeriod' | translate"
-                                           id="invitePeriod"
-                                           matInput
-                                           min="1"
-                                           name="invitePeriod"
-                                           required
-                                           type="number"
-                                    >
-                                    <mat-error
-                                            *ngIf="invitePeriodModel.invalid && (invitePeriodModel.dirty || invitePeriodModel.touched)">
+                                        </mat-error>
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>{{ 'lang.invitePeriod' | translate }}</mat-label>
+                                        <input #invitePeriodModel="ngModel"
+                                               (blur)="saveConfiguration(invitePeriodModel)"
+                                               [(ngModel)]="goodflagConfig.options.invitePeriod"
+                                               [placeholder]="'lang.invitePeriod' | translate"
+                                               [title]="'lang.invitePeriod' | translate"
+                                               id="invitePeriod"
+                                               matInput
+                                               min="1"
+                                               name="invitePeriod"
+                                               required
+                                               type="number"
+                                        >
+                                        <mat-error
+                                                *ngIf="invitePeriodModel.invalid && (invitePeriodModel.dirty || invitePeriodModel.touched)">
                                         <span *ngIf="invitePeriodModel.errors?.['required']">
                                             {{ 'lang.validityPeriodRequired' | translate }}
                                         </span>
-                                        <span *ngIf="invitePeriodModel.errors?.['min']">
+                                            <span *ngIf="invitePeriodModel.errors?.['min']">
                                             {{ 'lang.validityPeriodMin' | translate }}
                                         </span>
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="formType" style="margin-top: 20px;">
-                        <div class="formType-title">
-                            {{ 'lang.statusAssociation' | translate }}
-                        </div>
-                        <div style="width: 100%;">
-                            <div class="row status-container">
-                                <div class="col-md-4" style="margin-left: 20px">
-                                    <mat-form-field>
-                                        <mat-label>{{ 'lang.goodflagStatus' | translate }}</mat-label>
-                                        <input [value]="'lang.workflowFinished' | translate" matInput readonly>
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
-                                <div class="col-md-4">
-                                    <app-plugin-select-search
-                                            (afterSelected)="saveConfiguration()"
-                                            [class]="''"
-                                            [datas]="statuses"
-                                            [formControlSelect]="workflowFinished"
-                                            [id]="'statusId'"
-                                            [label]="'lang.associatedStatus' | translate"
-                                            [placeholderLabel]="'lang.chooseValue' | translate"
-                                            [showLabel]="true"
-                                            style="width:100%;">
-                                    </app-plugin-select-search>
-                                </div>
                             </div>
-                            <div class="row status-container">
-                                <div class="col-md-4" style="margin-left: 20px">
-                                    <mat-form-field>
-                                        <mat-label>{{ 'lang.goodflagStatus' | translate }}</mat-label>
-                                        <input [value]="'lang.workflowStopped' | translate" matInput readonly>
-                                    </mat-form-field>
+                        </div>
+                        <div class="formType" style="margin-top: 20px;">
+                            <div class="formType-title">
+                                {{ 'lang.statusAssociation' | translate }}
+                            </div>
+                            <div style="width: 100%;">
+                                <div class="row status-container">
+                                    <div class="col-md-6" style="margin-left: 20px">
+                                        <mat-form-field>
+                                            <mat-label>{{ 'lang.goodflagStatus' | translate }}</mat-label>
+                                            <input [value]="'lang.workflowFinished' | translate" matInput readonly>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-md-6" style="margin-right: 10px;">
+                                        <app-plugin-select-search
+                                                (afterSelected)="saveConfiguration()"
+                                                [class]="''"
+                                                [datas]="statuses"
+                                                [formControlSelect]="workflowFinished"
+                                                [id]="'statusId'"
+                                                [label]="'lang.associatedStatus' | translate"
+                                                [placeholderLabel]="'lang.chooseValue' | translate"
+                                                [showLabel]="true"
+                                                style="width:100%;">
+                                        </app-plugin-select-search>
+                                    </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <app-plugin-select-search
-                                            (afterSelected)="saveConfiguration()"
-                                            [class]="''"
-                                            [datas]="statuses"
-                                            [formControlSelect]="workflowStopped"
-                                            [id]="'statusId'"
-                                            [label]="'lang.associatedStatus' | translate"
-                                            [placeholderLabel]="'lang.chooseValue' | translate"
-                                            [showLabel]="true"
-                                            style="width:100%;">
-                                    </app-plugin-select-search>
+                                <div class="row status-container">
+                                    <div class="col-md-6" style="margin-left: 20px">
+                                        <mat-form-field>
+                                            <mat-label>{{ 'lang.goodflagStatus' | translate }}</mat-label>
+                                            <input [value]="'lang.workflowStopped' | translate" matInput readonly>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-md-6" style="margin-right: 10px;">
+                                        <app-plugin-select-search
+                                                (afterSelected)="saveConfiguration()"
+                                                [class]="''"
+                                                [datas]="statuses"
+                                                [formControlSelect]="workflowStopped"
+                                                [id]="'statusId'"
+                                                [label]="'lang.associatedStatus' | translate"
+                                                [placeholderLabel]="'lang.chooseValue' | translate"
+                                                [showLabel]="true"
+                                                style="width:100%;">
+                                        </app-plugin-select-search>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div style="margin-top: 20px;">
-                        <mat-slide-toggle
-                                (ngModelChange)="saveConfiguration()"
-                                [(ngModel)]="goodflagConfig.options.optionOtp"
-                                [checked]="goodflagConfig.options.optionOtp"
-                                [title]="'lang.allowExternalUsers' | translate"
-                                color="primary"
-                        >
-                            {{ 'lang.allowExternalUsers' | translate }}
-                        </mat-slide-toggle>
-                    </div>
-                    <div class="row" style="margin-top: 20px;">
+                        <div style="margin-top: 20px;">
+                            <mat-slide-toggle
+                                    (ngModelChange)="saveConfiguration()"
+                                    [(ngModel)]="goodflagConfig.options.optionOtp"
+                                    [checked]="goodflagConfig.options.optionOtp"
+                                    [title]="'lang.allowExternalUsers' | translate"
+                                    color="primary"
+                            >
+                                {{ 'lang.allowExternalUsers' | translate }}
+                            </mat-slide-toggle>
+                        </div>
+                    </mat-expansion-panel>
+                </mat-accordion>
+                <mat-card *ngIf="!loading" class="card-app-content">
+                    <div class="row">
                         <div class="col-md-6 col-xs-6">
                             <mat-form-field>
                                 <input [formControl]="adminService.getFilterField()" matInput

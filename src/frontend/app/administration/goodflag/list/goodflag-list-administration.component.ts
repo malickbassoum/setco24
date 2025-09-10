@@ -34,8 +34,8 @@ export class GoodflagListAdministrationComponent implements OnInit {
             optionOtp: true,
             validityPeriod: null,
             invitePeriod: null,
-            workflowFinished: null,
-            workflowStopped: null
+            workflowFinishedStatus: null,
+            workflowStoppedStatus: null
         }
     };
 
@@ -164,8 +164,8 @@ export class GoodflagListAdministrationComponent implements OnInit {
                 ...this.goodflagConfig.options,
                 validityPeriod: this.functions.daysToms(this.goodflagConfig.options.validityPeriod),
                 invitePeriod: this.functions.daysToms(this.goodflagConfig.options.invitePeriod),
-                workflowFinished: this.workflowFinished.value,
-                workflowStopped: this.workflowStopped.value
+                workflowFinishedStatus: this.workflowFinished.value,
+                workflowStoppedStatus: this.workflowStopped.value
             }
         }
     }
@@ -175,7 +175,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
             this.http.get('../rest/statuses').pipe(
                 map((res: { statuses }) => res.statuses),
                 tap((statuses: any) => {
-                    this.statuses = statuses.map((status: any) => ({
+                    this.statuses = statuses.map((status: { id: string, label_status: string }) => ({
                         id: status.id,
                         label: status.label_status
                     }));
@@ -187,6 +187,6 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     return of(false);
                 })
             ).subscribe();
-        })
+        });
     }
 }

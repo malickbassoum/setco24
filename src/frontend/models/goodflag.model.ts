@@ -13,8 +13,8 @@ export interface GoodFlagConfigurationInterface {
         optionOtp: boolean;
         validityPeriod: number;
         invitePeriod: number;
-        workflowFinished: string;
-        workflowStopped: string;
+        workflowFinishedStatus: string;
+        workflowStoppedStatus: string;
     }
 }
 
