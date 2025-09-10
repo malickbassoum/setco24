@@ -85,8 +85,14 @@ class NoteRepository implements NoteRepositoryInterface
         ]);
     }
 
+    /**
+     * @throws Exception
+     */
     public function delete(NoteInterface $note): void
     {
-        // TODO: Implement delete() method.
+        NoteModel::delete([
+            'where' => ['id = ?'],
+            'data'  => [$note->getId()]
+        ]);
     }
 }
