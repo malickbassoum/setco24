@@ -2744,10 +2744,6 @@ class ContactController
             'userId'      => $GLOBALS['id']
         ]);
 
-        if ($canViewConfidential) {
-            return;
-        }
-
         $confidentialParams = ContactParameterModel::get([
             'select' => ['identifier'],
             'where'  => ['confidential = ?'],
@@ -2762,15 +2758,52 @@ class ContactController
                     array_flip(self::MAPPING_FIELDS)
                 );
                 if (isset($contact[$contactFieldName])) {
-                    $contact[$contactFieldName] = null;
+                    if ($canViewConfidential) {
+                        // Si l'utilisateur peut voir les informations confidentielles,
+                        // on structure le champ avec value et confidential
+                        $contact[$contactFieldName] = [
+                            'value'        => $contact[$contactFieldName],
+                            'confidential' => true
+                        ];
+                    } else {
+                        // Si l'utilisateur ne peut pas voir, on ne met que le flag confidential
+                        $contact[$contactFieldName] = [
+                            'confidential' => true
+                        ];
+                    }
                 }
             } elseif (str_contains($paramName, 'contactCustomField_')) {
                 if (isset($contact['customFields'])) {
                     $customId = explode('_', $paramName)[1];
                     if (array_key_exists($customId, $contact['customFields'])) {
-                        $contact['customFields'][$customId] = null;
+                        if ($canViewConfidential) {
+                            $contact['customFields'][$customId] = [
+                                'value'        => $contact['customFields'][$customId],
+                                'confidential' => true
+                            ];
+                        } else {
+                            $contact['customFields'][$customId] = [
+                                'confidential' => true
+                            ];
+                        }
                     }
                 }
+            }
+        }
+
+        // Pour les champs non confidentiels d'un contact confidentiel,
+        // on structure aussi avec value et confidential = false
+        $allContactFields = array_keys(self::MAPPING_FIELDS);
+        foreach ($allContactFields as $fieldName) {
+            $contactFieldName = array_search($fieldName, array_flip(self::MAPPING_FIELDS));
+            if (
+                !in_array($fieldName, $confidentialParams) && isset($contact[$contactFieldName]) &&
+                !is_array($contact[$contactFieldName])
+            ) {
+                $contact[$contactFieldName] = [
+                    'value'        => $contact[$contactFieldName],
+                    'confidential' => false
+                ];
             }
         }
     }
