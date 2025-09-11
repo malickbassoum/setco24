@@ -240,4 +240,10 @@ export class MaarchParapheurService {
     canAttachSummarySheet(visaWorkflow: any[]): boolean {
         return true;
     }
+
+    downloadProof(maarchParapheurWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            resolve(true);
+        })
+    }
 }

@@ -253,4 +253,8 @@ export class ExternalSignatoryBookManagerService {
     isMappingWithTechnicalStatus(): boolean {
         return this.serviceInjected?.isMappingWithTechnicalStatus;
     }
+
+    async downloadProof(id: string): Promise<void> {
+        await this.serviceInjected?.downloadProof(id);
+    }
 }

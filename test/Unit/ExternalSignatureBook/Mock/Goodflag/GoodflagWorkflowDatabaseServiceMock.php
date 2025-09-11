@@ -21,6 +21,9 @@ class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseSer
     public bool $saveWorkflowInfosToDatabaseCalledForLetterbox = false;
     public bool $saveWorkflowInfosToDatabaseCalledForAttachment = false;
 
+    public array $resourcesWithWorkflowId = [];
+    public array $attachmentsWithWorkflowId = [];
+
     public function saveWorkflowInfosToDatabase(
         int $resId,
         string $collId,
@@ -32,5 +35,18 @@ class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseSer
         } else {
             $this->saveWorkflowInfosToDatabaseCalledForLetterbox = true;
         }
+    }
+
+    public function retrieveResourcesByWorkflowId(string $workflowId): array
+    {
+        return [
+            'resources'   => $this->resourcesWithWorkflowId,
+            'attachments' => $this->attachmentsWithWorkflowId
+        ];
+    }
+
+    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
+    {
+        // TODO: Implement updateWorkflowStateInDatabase() method.
     }
 }

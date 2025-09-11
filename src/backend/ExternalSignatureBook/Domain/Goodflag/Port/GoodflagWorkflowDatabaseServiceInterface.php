@@ -30,4 +30,11 @@ interface GoodflagWorkflowDatabaseServiceInterface
         string $workflowId,
         array $workflowData
     ): void;
+
+    public function retrieveResourcesByWorkflowId(string $workflowId): array;
+
+    public function updateWorkflowStateInDatabase(
+        string $workflowId,
+        array $workflowData
+    ): void;
 }
