@@ -60,13 +60,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $logger = new NullLogger();
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
 
         $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent(

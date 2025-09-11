@@ -22,7 +22,6 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
@@ -35,7 +34,6 @@ use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
@@ -52,7 +50,6 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class GoodflagSendDocumentToSignTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public MainResourceRepositoryMock $mainResourceRepository;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
@@ -66,14 +63,10 @@ class GoodflagSendDocumentToSignTest extends TestCase
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
 
         $this->mainResourceRepository = new MainResourceRepositoryMock();

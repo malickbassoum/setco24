@@ -16,11 +16,9 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
@@ -29,19 +27,14 @@ class GoodflagCheckWebhookEventTest extends TestCase
     public GoodflagCheckWebhookEvent $goodflagCheckWebhookEvent;
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
 
         $this->goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent(
@@ -61,6 +54,9 @@ class GoodflagCheckWebhookEventTest extends TestCase
         ];
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function testWebhookIsValid(): void
     {
         $isValid = $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
@@ -78,6 +74,9 @@ class GoodflagCheckWebhookEventTest extends TestCase
         $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function testWebhookIsInvalidIfErrorOnWebhookEventRetrieval(): void
     {
         $this->goodflagApiService->curlRequestRetrieveWebhookEventError = "Error on retrieve webhook event";
@@ -88,6 +87,9 @@ class GoodflagCheckWebhookEventTest extends TestCase
         $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function testWebhookIsInvalidIfWebhookEventIsNotFound(): void
     {
         $this->goodflagApiService->webhookEvent = [];
@@ -95,6 +97,9 @@ class GoodflagCheckWebhookEventTest extends TestCase
         $this->assertFalse($isValid);
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function testWebhookIsInvalidIfTenantIdIsNotOur(): void
     {
         $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
@@ -103,6 +108,9 @@ class GoodflagCheckWebhookEventTest extends TestCase
         $this->assertFalse($isValid);
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     */
     public function testWebhookIsInvalidIfWebhookEventCreationDateIsTooOld(): void
     {
         $this->goodflagApiService->webhookEvent['created'] = time() - 1000000;

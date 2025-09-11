@@ -55,10 +55,14 @@ class GoodflagController
         ))->retrieveAccountConfiguration();
 
         $accessToken = $retrieveGoodflagConfiguration->getAccessToken();
+        $goodflagConfiguration = $retrieveGoodflagConfiguration->jsonSerialize();
         if (!empty($accessToken)) {
             $retrieveGoodflagConfiguration->setAccessToken("");
+            $goodflagConfiguration['accessToken'] = "";
+            $goodflagConfiguration['accessTokenAlreadySet'] = true;
         }
-        return $response->withJson($retrieveGoodflagConfiguration);
+
+        return $response->withJson($goodflagConfiguration);
     }
 
     /**

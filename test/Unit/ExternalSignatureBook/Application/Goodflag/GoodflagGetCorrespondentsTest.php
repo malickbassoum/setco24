@@ -31,18 +31,13 @@ class GoodflagGetCorrespondentsTest extends TestCase
     public GoodflagGetCorrespondents $goodflagGetCorrespondents;
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
 
         $this->goodflagGetCorrespondents = new GoodflagGetCorrespondents(

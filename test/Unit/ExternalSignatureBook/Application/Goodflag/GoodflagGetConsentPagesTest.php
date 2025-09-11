@@ -28,21 +28,16 @@ class GoodflagGetConsentPagesTest extends TestCase
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagGetConsentPages $goodflagGetConsentPages;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
 
         $this->goodflagGetConsentPages = new GoodflagGetConsentPages(
             new GoodflagRetrieveConfiguration(
-                $this->configurationRepository,
-                $this->externalSignatureBookConfigServiceMock
+                $this->configurationRepository
             ),
             $this->goodflagApiService
         );

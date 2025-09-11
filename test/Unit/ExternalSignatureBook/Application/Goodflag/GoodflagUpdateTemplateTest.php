@@ -33,21 +33,16 @@ use PHPUnit\Framework\TestCase;
 class GoodflagUpdateTemplateTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagUpdateTemplate $goodflagUpdateTemplate;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            $this->configurationRepository
         );
         $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
             $goodflagRetrieveConfiguration,
