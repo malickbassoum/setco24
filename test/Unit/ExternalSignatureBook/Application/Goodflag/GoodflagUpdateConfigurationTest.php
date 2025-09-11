@@ -71,13 +71,30 @@ class GoodflagUpdateConfigurationTest extends TestCase
      * @throws InvalidUrlFormatProblem
      * @throws ParameterStringCanNotBeEmptyProblem
      */
-    public function testCannotUpdateConfigurationIfAccessTokenIsNotSet(): void
+    public function testCannotCreateConfigurationIfAccessTokenIsNotSet(): void
     {
+        $this->configurationRepository->configurationValue = [];
+        $this->configurationRepository->doesExist = false;
+
         $body = [
             "url" => "https://urlGoodflag.com"
         ];
         $this->expectExceptionObject(new ParameterStringCanNotBeEmptyProblem('accessToken'));
         $this->goodflagUpdateConfiguration->execute($body);
+    }
+
+    /**
+     * @return void
+     * @throws InvalidUrlFormatProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     */
+    public function testCanUpdateConfigurationIfAccessTokenIsNotSet(): void
+    {
+        $body = [
+            "url" => "https://urlGoodflag.com"
+        ];
+        $this->goodflagUpdateConfiguration->execute($body);
+        $this->assertTrue($this->configurationRepository->isUpdated);
     }
 
     /**

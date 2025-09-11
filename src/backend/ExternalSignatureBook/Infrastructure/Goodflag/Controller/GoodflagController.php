@@ -54,9 +54,7 @@ class GoodflagController
 
         $accessToken = $retrieveGoodflagConfiguration->getAccessToken();
         if (!empty($accessToken)) {
-            $retrieveGoodflagConfiguration->setAccessToken(PasswordController::decrypt([
-                'encryptedData' => $accessToken
-            ]));
+            $retrieveGoodflagConfiguration->setAccessToken("");
         }
         return $response->withJson($retrieveGoodflagConfiguration);
     }
