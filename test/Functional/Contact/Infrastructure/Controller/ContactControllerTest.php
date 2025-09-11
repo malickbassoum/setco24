@@ -694,7 +694,15 @@ class ContactControllerTest extends CourrierTestCase
 
         $this->bodyContact = $this->getContactDetails();
 
-        $this->bodyContact['email']['value'] = 'emailupdated@toto.fr';
+        if (is_array($this->bodyContact['email']) && isset($this->bodyContact['email']['value'])) {
+            $this->bodyContact['email']['value'] = 'emailupdated@toto.fr';
+        } else {
+            // Si pas de clé 'value' (utilisateur sans privilège), on structure manuellement
+            $this->bodyContact['email'] = [
+                'value' => 'emailupdated@toto.fr',
+                'confidential' => true
+            ];
+        }
 
         $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
         $contactController = new ContactController();

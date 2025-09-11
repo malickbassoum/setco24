@@ -2445,6 +2445,33 @@ class ContactController
 
         $otherInfo = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay} - {$address}" .
             (!empty($sector) ? " - {$sector}" : '');
+
+        $isConfidential = !empty($contactData['is_confidential']);
+        $canViewConfidential = false;
+        if ($isConfidential) {
+            $canViewConfidential = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+        }
+        if ($isConfidential) {
+            if ($canViewConfidential) {
+                $emailField = [
+                    'value'        => $contactData['email'] ?? null,
+                    'confidential' => true
+                ];
+            } else {
+                $emailField = [
+                    'confidential' => true
+                ];
+            }
+        } else {
+            $emailField = [
+                'value'        => $contactData['email'] ?? '',
+                'confidential' => false
+            ];
+        }
+
         $contact = [
             'type'           => 'contact',
             'id'             => $contactData['id'],
@@ -2454,7 +2481,7 @@ class ContactController
             'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
             'otherInfo'      => $otherInfo,
             'thresholdLevel' => $thresholdLevel,
-            'email'          => $contactData['email'] ?? ''
+            'email'          => $emailField
         ];
 
         return ['contact' => $contact];

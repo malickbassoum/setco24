@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -15,6 +15,7 @@
 namespace Functional\Core\Infrastructure\Controller;
 
 use Contact\controllers\ContactController;
+use Contact\models\ContactModel;
 use Exception;
 use Group\models\PrivilegeModel;
 use MaarchCourrier\Tests\CourrierTestCase;
@@ -128,6 +129,19 @@ class AutocompleteControllerTest extends CourrierTestCase
      */
     public function testCannotGetConfidentialContactOnGetCorrespondantsAutocompletionWithoutViewPrivilege(): void
     {
+
+        if (!empty($this->bodyContact['lastname'])) {
+            $existing = ContactModel::get([
+                'select' => ['id'],
+                'where'  => ['lastname = ?'],
+                'data'   => [$this->bodyContact['lastname']]
+            ]);
+            if (!empty($existing)) {
+                $toDelete = array_column($existing, 'id');
+                ContactModel::delete(['where' => ['id in (?)'], 'data' => [$toDelete]]);
+            }
+        }
+
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -198,6 +212,18 @@ class AutocompleteControllerTest extends CourrierTestCase
      */
     public function testCanGetConfidentialContactOnGetCorrespondantsAutocompletionWithViewPrivilege(): void
     {
+        if (!empty($this->bodyContact['lastname'])) {
+            $existing = ContactModel::get([
+                'select' => ['id'],
+                'where'  => ['lastname = ?'],
+                'data'   => [$this->bodyContact['lastname']]
+            ]);
+            if (!empty($existing)) {
+                $toDelete = array_column($existing, 'id');
+                ContactModel::delete(['where' => ['id in (?)'], 'data' => [$toDelete]]);
+            }
+        }
+
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 
@@ -373,6 +399,28 @@ class AutocompleteControllerTest extends CourrierTestCase
      */
     public function testCannotGetConfidentialContactOnGetCompanyAutocompletionWithoutViewPrivilege(): void
     {
+        $criteria = [];
+        $data = [];
+        if (!empty($this->bodyContact['company'])) {
+            $criteria[] = 'company = ?';
+            $data[] = $this->bodyContact['company'];
+        }
+        if (!empty($this->bodyContact['lastname'])) {
+            $criteria[] = 'lastname = ?';
+            $data[] = $this->bodyContact['lastname'];
+        }
+        if (!empty($criteria)) {
+            $existing = ContactModel::get([
+                'select' => ['id'],
+                'where'  => $criteria,
+                'data'   => $data
+            ]);
+            if (!empty($existing)) {
+                $toDelete = array_column($existing, 'id');
+                ContactModel::delete(['where' => ['id in (?)'], 'data' => [$toDelete]]);
+            }
+        }
+
         $this->bodyContact['isConfidential'] = true;
         $this->createNewContact();
 

@@ -1121,12 +1121,11 @@ class EmailController
                     UserModel::getLabelledUserById(['id' => $recipient['id']]);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'is_confidential'],
                     'id'     => $recipient['id']
                 ]);
 
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidentialContact = !empty($hiddenFields);
+                $isConfidentialContact = !empty($contact['is_confidential']);
                 $returnEmail['recipients'][$key]['email'] = [
                     'confidential' => $isConfidentialContact
                 ];
@@ -1146,12 +1145,12 @@ class EmailController
                     UserModel::getLabelledUserById(['id' => $recipient['id']]);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'is_confidential'],
                     'id'     => $recipient['id']
                 ]);
 
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidentialContact = !empty($hiddenFields);
+                $isConfidentialContact = !empty($contact['is_confidential']);
+                ;
                 $returnEmail['cc'][$key]['email'] = [
                     'confidential' => $isConfidentialContact
                 ];
@@ -1171,12 +1170,11 @@ class EmailController
                     UserModel::getLabelledUserById(['id' => $recipient['id']]);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'is_confidential'],
                     'id'     => $recipient['id']
                 ]);
 
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidentialContact = !empty($hiddenFields);
+                $isConfidentialContact = !empty($contact['is_confidential']);
                 $returnEmail['cci'][$key]['email'] = [
                     'confidential' => $isConfidentialContact
                 ];
