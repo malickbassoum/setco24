@@ -624,7 +624,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @throws Exception
      */
     public function addSignaturePositionsToDocumentPart(
-        string $documentId,        array $signaturePositions
+        string $documentId,
+        array $signaturePositions
     ): bool {
         if (!empty($signaturePositions)) {
             $body = [
@@ -947,7 +948,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 $status = _UNKNOWN_STATUS;
             }
 
-                $workflowItem = [
+            $workflowItem = [
                 'userId'      => null,
                 'mode'        => $step['mode'] == 'sign' ? 'signature' : 'approval',
                 'status'      => $status,
