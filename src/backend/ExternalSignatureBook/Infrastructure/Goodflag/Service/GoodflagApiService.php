@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
+use DateInvalidTimeZoneException;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
@@ -940,18 +941,25 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $processDate = empty($step['processedDate']) ?
                 null : (new DateTimeImmutable($step['processedDate']))->setTimezone(new DateTimeZone($appTimeZone));
 
-            $workflowItem = [
+            if (!empty($step['status']) == 'signed') {
+                $status = _SIGNED;
+            } elseif (!empty($step['status']) == 'refused') {
+                $status = _REFUSED;
+            } else {
+                $status = _UNKNOWN_STATUS;
+            }
+
+                $workflowItem = [
                 'userId'      => null,
                 'mode'        => $step['mode'] == 'sign' ? 'signature' : 'approval',
-                'status'      => $step['status'] ?? _UNKNOWN_STATUS,
+                'status'      => $status,
                 'order'       => $step['step'],
                 'processDate' => $processDate?->format('Y-m-d H:i:s')
             ];
 
             if ($step['type'] == 'goodflagUser') {
-                //$goodflagUser = $this->retrieveSpecificUser($step['id']);
-                //$workflowItem['userDisplay'] = "_GOODFLAG_USER" . " ({$goodflagUser['name']})";
-                $workflowItem['userDisplay'] = "_GOODFLAG_USER" . " (Full name of the user)";
+                $goodflagUser = $this->retrieveSpecificUser($step['id']);
+                $workflowItem['userDisplay'] = _GOODFLAG_USER . " ({$goodflagUser['name']})";
             } elseif ($step['type'] == 'externalSignatory') {
                 $workflowItem['userDisplay'] = _EXTERNAL_USER . " ({$step['firstname']} {$step['lastname']})";
             }

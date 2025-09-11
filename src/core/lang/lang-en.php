@@ -488,6 +488,7 @@ define('_STAMP', 'Stamp');
 define('_OTP_SIGN_YOUSIGN', 'Signatory (YouSign)');
 define('_OTP_VISA_YOUSIGN', 'Visa user (YouSign)');
 define('_SIGNED', 'Signed');
+const _REFUSED = 'Refused';
 define('_VALIDATED', 'Validated');
 define('_NO_SENDER_EMAIL', "No email set to send electronic AR");
 define('_SIZE', "Size");
@@ -724,4 +725,4 @@ const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Goodflag webhook event is not valid"
 const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "Workflow ID not found in Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";
 const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "The external signature book 'GoodFlad' is not enabled";
-const _GOODFLAG_API_COULD_NOT_FETCH_WORKFLOW_ = "Could not fetch workflow from Goodflag API";
+const _GOODFLAG_USER = "Goodflag User";
