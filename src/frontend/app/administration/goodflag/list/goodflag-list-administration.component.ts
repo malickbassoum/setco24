@@ -39,8 +39,8 @@ export class GoodflagListAdministrationComponent implements OnInit {
         }
     };
 
-    workflowFinished = new UntypedFormControl('');
-    workflowStopped = new UntypedFormControl('');
+    workflowFinishedStatus = new UntypedFormControl('');
+    workflowStoppedStatus = new UntypedFormControl('');
 
     defaultValidityPeriod: number = 8553600000;
     defaultInvitePeriod: number = 86400000;
@@ -91,6 +91,9 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     this.goodflagConfig.options.invitePeriod = this.functions.msToDays(
                         this.functions.empty(this.goodflagConfig.options.invitePeriod) ? this.defaultInvitePeriod : this.goodflagConfig.options.invitePeriod
                     );
+
+                    this.workflowFinishedStatus.setValue(this.goodflagConfig.options.workflowFinishedStatus ?? '');
+                    this.workflowStoppedStatus.setValue(this.goodflagConfig.options.workflowStoppedStatus ?? '');
 
                     resolve();
                 }),
@@ -169,8 +172,8 @@ export class GoodflagListAdministrationComponent implements OnInit {
                 ...this.goodflagConfig.options,
                 validityPeriod: this.functions.daysToms(this.goodflagConfig.options.validityPeriod),
                 invitePeriod: this.functions.daysToms(this.goodflagConfig.options.invitePeriod),
-                workflowFinishedStatus: this.workflowFinished.value,
-                workflowStoppedStatus: this.workflowStopped.value
+                workflowFinishedStatus: this.workflowFinishedStatus.value,
+                workflowStoppedStatus: this.workflowStoppedStatus.value
             }
         }
     }
