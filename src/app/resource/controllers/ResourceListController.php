@@ -499,7 +499,7 @@ class ResourceListController
         if (!empty($actions)) {
             $actions = ActionModel::get(
                 [
-                    'select'  => ['id', 'label_action', 'component'],
+                    'select'  => ['id', 'label_action', 'component', 'parameters'],
                     'where'   => ['id in (?)'],
                     'data'    => [$actions],
                     'orderBy' => ["id = {$defaultAction} DESC", 'label_action']
@@ -532,6 +532,7 @@ class ResourceListController
                     }
                 }
                 $actions[$key]['label'] = $action['label_action'];
+                $actions[$key]['parameters'] = json_decode($action['parameters']);
                 unset($actions[$key]['label_action']);
             }
         }
