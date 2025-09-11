@@ -270,7 +270,7 @@ class ContactController
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : '{}',
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
-            'is_confidential'     => !empty($body['isConfidential']),
+            'is_confidential'     => !empty($body['isConfidential']) ? 'true' : 'false',
         ];
 
         $id = ContactModel::create($contactData);
@@ -347,7 +347,7 @@ class ContactController
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
             'sector'             => $rawContact['sector'],
-            'is_confidential'    => !empty($body['isConfidential']),
+            'is_confidential'    => $rawContact['is_confidential'],
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -559,15 +559,9 @@ class ContactController
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : null,
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
-            'lad_indexation'      => 'false'
+            'lad_indexation'      => 'false',
+            'is_confidential'     => !empty($body['is_confidential']) ? 'true' : 'false',
         ];
-
-        $confidentialFieldsMapping = array_intersect_key(self::MAPPING_FIELDS, array_flip($confidentialParams));
-        foreach ($confidentialFieldsMapping as $dbField) {
-            if (isset($contactNewValues[$dbField])) {
-                unset($contactNewValues[$dbField]);
-            }
-        }
 
         ContactModel::update([
             'set'   => $contactNewValues,

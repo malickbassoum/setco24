@@ -959,7 +959,7 @@ class AutoCompleteController
                 unset($contacts[0]['addressTown']);
                 unset($contacts[0]['addressCountry']);
             }
-            unset($contacts[0]['is_confidential']);;
+            unset($contacts[0]['is_confidential']);
         }
 
         return $response->withJson($contacts);
@@ -1029,7 +1029,7 @@ class AutoCompleteController
                 unset($contacts[$key]['addressTown']);
                 unset($contacts[$key]['addressCountry']);
             }
-            unset($contacts[$key]['is_confidential']);;
+            unset($contacts[$key]['is_confidential']);
         }
 
         return $response->withJson($contacts);

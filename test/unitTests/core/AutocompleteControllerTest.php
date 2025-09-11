@@ -62,7 +62,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         $aArgs = [
-            'search'                 => 'manfred',
+            'search'                  => 'manfred',
             'excludeAlreadyConnected' => 'true'
         ];
         $fullRequest = $request->withQueryParams($aArgs);
