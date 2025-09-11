@@ -23,7 +23,6 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsent
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateTemplate;
-use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;

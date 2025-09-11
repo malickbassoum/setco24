@@ -112,6 +112,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveConsentPagesProblem
+     * @throws Exception
      */
     public function retrieveConsentPages(): CurlErrorInterface|array
     {
@@ -259,6 +260,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $userId
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveUsersProblem
+     * @throws Exception
      */
     public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
     {
@@ -267,7 +269,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/users/" . $userId,
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -459,6 +463,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param GoodflagWorkflowInterface $workflow
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotArchiveWorkflowProblem
+     * @throws Exception
      */
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
     {
@@ -467,7 +472,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() . "/archive",
             'method'     => 'PATCH',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -492,6 +499,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $workflowId
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveWorkflowProblem
+     * @throws Exception
      */
     public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
     {
@@ -500,7 +508,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflowId,
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -677,6 +687,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotCreateWebhookProblem
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
+     * @throws Exception
      */
     public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
     {
@@ -696,7 +707,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 "/api/tenants/{$this->goodflagConfig->getTenantId()}/webhooks",
             'method'     => 'POST',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken(),
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ]),
             'body'       => $body
         ]);
 
@@ -722,6 +735,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $search
      * @return CurlErrorInterface|bool
      * @throws GoodflagApiCouldNotRetrieveWebhookProblem
+     * @throws Exception
      */
     public function isWebhookExists(string $search): CurlErrorInterface|bool
     {
@@ -732,7 +746,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/webhooks?text={$hostname}",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -762,6 +778,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $webhookEventId
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotRetrieveWebhookEventProblem
+     * @throws Exception
      */
     public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
     {
@@ -770,7 +787,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/webhookEvents/{$webhookEventId}",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -796,6 +815,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $documentId
      * @return CurlErrorInterface|array
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     * @throws Exception
      */
     public function retrieveDocument(string $documentId): CurlErrorInterface|array
     {
@@ -804,7 +824,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/documents/" . $documentId,
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -829,6 +851,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param GoodflagWorkflowInterface $workflow
      * @return CurlErrorInterface|string
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     * @throws Exception
      */
     public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
     {
@@ -838,7 +861,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 "/downloadDocuments",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/pdf', 'Accept: application/zip'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -864,6 +889,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $hashPart
      * @return CurlErrorInterface|string
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
+     * @throws Exception
      */
     public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
     {
@@ -872,7 +898,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             'url'        => $this->goodflagConfig->getUrl() . "/api/documents/{$documentId}/parts/{$hashPart}",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
@@ -897,6 +925,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param GoodflagWorkflowInterface $workflow
      * @return CurlErrorInterface|string
      * @throws GoodflagApiCouldNotDownloadEvidenceCertificateProblem
+     * @throws Exception
      */
     public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
     {
@@ -906,7 +935,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 "/downloadEvidenceCertificate",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/pdf', 'Accept: application/pdf'],
-            'authBearer' => $this->goodflagConfig->getAccessToken()
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ])
         ]);
 
         $curlRequest = $this->curlService->call($curlRequest);
