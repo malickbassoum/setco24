@@ -363,7 +363,7 @@ class AutoCompleteController
             ]);
 
             $contacts = ContactModel::get([
-                'select'  => ['id', 'email', 'hidden_fields'],
+                'select'  => ['id', 'email'],
                 'where'   => $requestData['where'],
                 'data'    => $requestData['data'],
                 'orderBy' => ['company', 'lastname NULLS FIRST'],

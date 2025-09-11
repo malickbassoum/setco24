@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -69,18 +69,6 @@ class ContactController
         'phone'              => 'phone',
         'notes'              => 'notes',
         'sector'             => 'sector'
-    ];
-
-    public const PERSONAL_INFOS_FIELDS = [
-        'addressNumber',
-        'addressStreet',
-        'addressAdditional1',
-        'addressAdditional2',
-        'addressPostcode',
-        'addressTown',
-        'addressCountry',
-        'email',
-        'phone'
     ];
 
     /**
@@ -150,7 +138,6 @@ class ContactController
                 'address_country as "addressCountry"',
                 'enabled',
                 'sector',
-                'hidden_fields',
                 'count(1) OVER()'
             ],
             'where'   => $requestData['where'] ?? null,
@@ -184,12 +171,6 @@ class ContactController
             }
         }
 
-        // Reformater les contacts avec la confidentialité
-        foreach ($contacts as $numContact => $contact) {
-            $contacts[$numContact] = $this->formatContactWithConfidentiality($contact);
-            unset($contacts[$numContact]['hidden_fields']);
-        }
-
         return $response->withJson(['contacts' => $contacts, 'count' => $count]);
     }
 
@@ -209,31 +190,6 @@ class ContactController
         }
 
         $body = $request->getParsedBody();
-
-        $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
-                'privilegeId' => 'update_confidential_contact_information',
-                'userId'      => $GLOBALS['id']
-            ]) ||
-            PrivilegeController::hasPrivilege([
-                'privilegeId' => 'admin_contacts',
-                'userId'      => $GLOBALS['id']
-            ]);
-
-        if (
-            !empty($body['isConfidential']) &&
-            $body['isConfidential'] == 'true' &&
-            !$canUpdateConfidentiality
-        ) {
-            return $response->withStatus(403)->withJson(['errors' => 'You cannot set a contact as confidential']);
-        }
-
-        foreach ($body as $keyField => $valueField) {
-            if (in_array($keyField, self::PERSONAL_INFOS_FIELDS) && is_array($valueField)) {
-                $body[$keyField] = $valueField['value'] ?? null;
-            } else {
-                $body[$keyField] = $valueField;
-            }
-        }
 
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
@@ -283,13 +239,15 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
-        if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
-            $hiddenFields = json_encode(self::PERSONAL_INFOS_FIELDS);
-        } else {
-            $hiddenFields = '[]';
-        }
+        $confidentialParams = ContactParameterModel::get([
+            'select' => ['identifier'],
+            'where'  => ['confidential = ?'],
+            'data'   => [true]
+        ]);
+        $confidentialParams = array_column($confidentialParams, 'identifier');
+        $confidentialFieldsMapping = array_intersect_key(self::MAPPING_FIELDS, array_flip($confidentialParams));
 
-        $id = ContactModel::create([
+        $contactData = [
             'civility'            => $body['civility'] ?? null,
             'firstname'           => $body['firstname'] ?? null,
             'lastname'            => $body['lastname'] ?? null,
@@ -311,9 +269,16 @@ class ContactController
             'enabled'             => 'true',
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : '{}',
             'external_id'         => $externalId,
-            'sector'              => $sector['label'] ?? null,
-            'hidden_fields'       => $hiddenFields
-        ]);
+            'sector'              => $sector['label'] ?? null
+        ];
+
+        foreach ($confidentialFieldsMapping as $dbField) {
+            if (isset($contactData[$dbField])) {
+                unset($contactData[$dbField]);
+            }
+        }
+
+        $id = ContactModel::create($contactData);
 
         $historyInfoContact = '';
         if (!empty($body['firstname']) || !empty($body['lastname'])) {
@@ -386,8 +351,7 @@ class ContactController
                 true
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
-            'sector'             => $rawContact['sector'],
-            'hidden_fields'      => $rawContact['hidden_fields']
+            'sector'             => $rawContact['sector']
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -436,20 +400,6 @@ class ContactController
                 count($inAttachments);
         }
 
-
-        $hiddenFields = (!empty($rawContact['hidden_fields']))
-            ? json_decode($rawContact['hidden_fields'], true)
-            : [];
-
-        $isCurrentContactConfidential = !empty($hiddenFields);
-
-        $contact['isConfidential'] = $isCurrentContactConfidential;
-
-        if (empty($queryParams['otpTarget'])) {
-            $contact = $this->formatContactWithConfidentiality($contact);
-        }
-        unset($contact['hidden_fields']);
-
         return $response->withJson($contact);
     }
 
@@ -475,32 +425,29 @@ class ContactController
 
         $body = $request->getParsedBody();
 
-        // refaire le body en fonction des clés => objet
+        // refaire le body en fonction des clés → objet
         $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['*']]);
         if (empty($contact)) {
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
 
-        $hiddenFields = (!empty($contact['hidden_fields']))
-            ? json_decode($contact['hidden_fields'], true)
-            : [];
-        $isCurrentContactConfidential = !empty($hiddenFields);
+        $confidentialParams = ContactParameterModel::get([
+            'select' => ['identifier'],
+            'where'  => ['confidential = ?'],
+            'data'   => [true]
+        ]);
+        $confidentialParams = array_column($confidentialParams, 'identifier');
 
         $canViewConfidentiality = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
 
-        $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'update_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
-
         // Set old values for personal informations if user can't see confidential contact
         foreach ($body as $keyField => $valueField) {
-            if (in_array($keyField, self::PERSONAL_INFOS_FIELDS)) {
+            if (in_array($keyField, $confidentialParams)) {
                 if (is_array($valueField) && !isset($valueField['value'])) {
-                    if ($isCurrentContactConfidential && !$canViewConfidentiality) {
+                    if (!$canViewConfidentiality) {
                         return $response->withStatus(403)->withJson([
                             'errors' => 'Forbidden to update personal informations fields for this contact'
                         ]);
@@ -537,7 +484,7 @@ class ContactController
                 } elseif (isset($valueField['value'])) {
                     $body[$keyField] = $valueField['value'];
                 } else { //Support old update body format
-                    if ($isCurrentContactConfidential && !$canViewConfidentiality) {
+                    if (!$canViewConfidentiality) {
                         return $response->withStatus(400)->withJson([
                             'errors' => 'Bad format for personal informations fields in body'
                         ]);
@@ -553,7 +500,7 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
-        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['communication_means', 'hidden_fields']]);
+        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['communication_means']]);
         if (empty($contact)) {
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
@@ -592,21 +539,6 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
-        if (!empty($body['isConfidential']) && $body['isConfidential'] == 'true') {
-            $hiddenFields = json_encode(self::PERSONAL_INFOS_FIELDS);
-            $contactSetAsConfidential = true;
-        } else {
-            $hiddenFields = '[]';
-            $contactSetAsConfidential = false;
-        }
-
-        if (
-            !$canUpdateConfidentiality &&
-            ($isCurrentContactConfidential != $contactSetAsConfidential)
-        ) {
-            return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
-        }
-
         $contactNewValues = [
             'civility'            => $body['civility'] ?? null,
             'firstname'           => $body['firstname'] ?? null,
@@ -629,9 +561,15 @@ class ContactController
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : null,
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
-            'lad_indexation'      => 'false',
-            'hidden_fields'       => $hiddenFields
+            'lad_indexation'      => 'false'
         ];
+
+        $confidentialFieldsMapping = array_intersect_key(self::MAPPING_FIELDS, array_flip($confidentialParams));
+        foreach ($confidentialFieldsMapping as $dbField) {
+            if (isset($contactNewValues[$dbField])) {
+                unset($contactNewValues[$dbField]);
+            }
+        }
 
         ContactModel::update([
             'set'   => $contactNewValues,
@@ -876,7 +814,14 @@ class ContactController
     {
         $contactsFilling = ContactFillingModel::get();
         $contactParameters = ContactParameterModel::get([
-            'select'  => ['*'],
+            'select'  => [
+                'id',
+                'identifier',
+                'mandatory',
+                'filling',
+                'searchable',
+                'displayable'
+            ],
             'orderBy' => [
                 'identifier=\'civility\' desc, ' .
                 'identifier=\'firstname\' desc, ' .
@@ -1027,13 +972,9 @@ class ContactController
                     'address_postcode as "addressPostcode"',
                     'address_town as "addressTown"',
                     'address_country as "addressCountry"',
-                    'hidden_fields'
                 ],
                 'id'     => $args['id']
             ]);
-
-            $contact = $this->formatContactWithConfidentiality($contact);
-            unset($contact['hidden_fields']);
         } elseif ($args['type'] == 'user') {
             $contact = UserModel::getById(['id' => $args['id'], 'select' => ['firstname', 'lastname']]);
         } elseif ($args['type'] == 'entity') {
@@ -1092,11 +1033,11 @@ class ContactController
                 if (
                     str_contains($ratingColumn['identifier'], 'contactCustomField_') &&
                     !empty(
-                        $customFields[str_replace(
-                            "contactCustomField_",
-                            "",
-                            $ratingColumn['identifier']
-                        )]
+                    $customFields[str_replace(
+                        "contactCustomField_",
+                        "",
+                        $ratingColumn['identifier']
+                    )]
                     )
                 ) {
                     $percent++;
@@ -1390,8 +1331,8 @@ class ContactController
         $duplicatesQuery = "SELECT " . implode(', ', $fields) . ' FROM contacts WHERE ' . implode(' AND ', $where);
 
         // Create a query that will have the number of duplicates for each duplicate group
-        // this is needed to avoid getting result that only appears once in the result list
-        // (and the function dense_rank cannot be used in group by)
+        // this is needed to avoid getting a result that only appears once in the result list
+        // (and the function dense_rank cannot be used in a group by)
         $duplicatesCountQuery = 'SELECT duplicate_id, count(*) as duplicate_count FROM (' . $duplicatesQuery .
             ') as duplicates_id group by duplicate_id';
 
@@ -1583,7 +1524,7 @@ class ContactController
             'data'  => [$body['duplicates'], 'contact']
         ]);
 
-        $contactsgroupsList = ContactGroupListModel::get(
+        $contactsGroupsList = ContactGroupListModel::get(
             [
                 'select' => ['contacts_groups_id'],
                 'where'  => ['correspondent_id in (?)', 'correspondent_type = ?'],
@@ -1597,17 +1538,17 @@ class ContactController
             ]
         );
 
-        $contactsgroupsWhereContactIs = ContactGroupListModel::get(
+        $contactsGroupsWhereContactIs = ContactGroupListModel::get(
             [
                 'select' => ['contacts_groups_id'],
                 'where'  => ['correspondent_id = ?', 'correspondent_type = ?'],
                 'data'   => [$args['id'], 'contact']
             ]
         );
-        $contactsgroupsWhereContactIs = array_column($contactsgroupsWhereContactIs, 'contacts_groups_id');
+        $contactsGroupsWhereContactIs = array_column($contactsGroupsWhereContactIs, 'contacts_groups_id');
 
-        foreach ($contactsgroupsList as $value) {
-            if (!in_array($value['contacts_groups_id'], $contactsgroupsWhereContactIs)) {
+        foreach ($contactsGroupsList as $value) {
+            if (!in_array($value['contacts_groups_id'], $contactsGroupsWhereContactIs)) {
                 ContactGroupListModel::create([
                     'contacts_groups_id' => $value['contacts_groups_id'],
                     'correspondent_id'   => $args['id'],
@@ -1836,7 +1777,7 @@ class ContactController
                     if (str_contains($frontField, 'contactCustomField_')) {
                         $customId = explode('_', $frontField)[1];
                         // Check custom field format
-                        $type = $customTypes[(string)$customId];
+                        $type = $customTypes[$customId];
                         if ($type == 'checkbox' && !Validator::arrayType()->validate($contact[$frontField])) {
                             $errors[] = [
                                 'error'     => "Argument {$frontField} is not an array for contact {$key}",
@@ -2110,8 +2051,7 @@ class ContactController
                         true
                     ) : null,
                     'externalId'         => json_decode($contactRaw['external_id'], true),
-                    'sector'             => $contactRaw['sector'],
-                    'hidden_fields'      => $contactRaw['hidden_fields']
+                    'sector'             => $contactRaw['sector']
                 ];
 
                 if (!empty($contactRaw['communication_means'])) {
@@ -2123,9 +2063,6 @@ class ContactController
                 $filling = ContactController::getFillingRate(['contactId' => $resourceContact['item_id']]);
 
                 $contact['fillingRate'] = $filling;
-
-                $contact = (new ContactController())->formatContactWithConfidentiality($contact);
-                unset($contact['hidden_fields']);
             } elseif ($resourceContact['type'] == 'user') {
                 $user = UserModel::getById(['id' => $resourceContact['item_id']]);
 
@@ -2486,18 +2423,6 @@ class ContactController
 
         $sector = $args['contact']['sector'] ?? '';
 
-        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
-
-        $hiddenFields = (!empty($args['contact']['hidden_fields']))
-            ? json_decode($args['contact']['hidden_fields'], true)
-            : [];
-        $isConfidentialContact = !empty($hiddenFields);
-
-
-        $email = $args['contact']['email'] ?? '';
         $otherInfo = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay} - {$address}" .
             (!empty($sector) ? " - {$sector}" : '');
         $contact = [
@@ -2509,20 +2434,8 @@ class ContactController
             'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
             'otherInfo'      => $otherInfo,
             'thresholdLevel' => $thresholdLevel,
-            'email'          => [
-                "value"        => $email,
-                'confidential' => $isConfidentialContact
-            ]
+            'email'          => $args['contact']['email'] ?? ''
         ];
-
-        if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
-            $contact['address'] = '';
-            unset($contact['email']['value']);
-            $contact['idToDisplay'] = $contactToDisplay;
-            $contact['otherInfo'] = empty($address)
-                ? $contactToDisplay
-                : $contactToDisplay . (!empty($sector) ? " - {$sector}" : '');
-        }
 
         return ['contact' => $contact];
     }
@@ -2555,7 +2468,6 @@ class ContactController
             $displayableStdParameters[] = 'custom_fields';
         }
 
-        $displayableStdParameters[] = 'hidden_fields';
         $rawContact = ContactModel::getById(['id' => $args['id'], 'select' => $displayableStdParameters]);
         $contact = [
             'type'     => 'contact',
@@ -2568,8 +2480,13 @@ class ContactController
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
-        $hiddenFields = json_decode($rawContact['hidden_fields'], true);
-        $isConfidentialContact = !empty($hiddenFields);
+
+        $confidentialParams = ContactParameterModel::get([
+            'select' => ['identifier'],
+            'where'  => ['confidential = ?'],
+            'data'   => [true]
+        ]);
+        $confidentialParams = array_column($confidentialParams, 'identifier');
 
         if (in_array('civility', $displayableStdParameters)) {
             $contact['civility'] = null;
@@ -2644,11 +2561,8 @@ class ContactController
 
         $returnContact = [];
         foreach ($contact as $key => $value) {
-            if (in_array($key, self::PERSONAL_INFOS_FIELDS)) {
-                if (
-                    $canViewConfidentialContactInformation ||
-                    !$isConfidentialContact
-                ) {
+            if (in_array($key, $confidentialParams)) {
+                if ($canViewConfidentialContactInformation) {
                     $returnContact[$key] = $value;
                 }
             } else {
@@ -2758,6 +2672,7 @@ class ContactController
      * @param int $contactId
      * @return void
      * @throws Zend_Search_Lucene_Exception
+     * @throws Exception
      */
     private function deleteContactInLadIndex(int $contactId): void
     {
@@ -2793,34 +2708,5 @@ class ContactController
                 }
             }
         }
-    }
-
-    /**
-     * @param array $contact
-     * @return array
-     * @throws Exception
-     */
-    public function formatContactWithConfidentiality(array $contact): array
-    {
-        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
-
-        $hiddenFields = json_decode($contact['hidden_fields'], true);
-        $isConfidentialContact = !empty($hiddenFields);
-
-        foreach ($contact as $key => $value) {
-            if ($key != 'filling' && in_array($key, self::PERSONAL_INFOS_FIELDS)) {
-                $contact[$key] = [
-                    'confidential' => $isConfidentialContact
-                ];
-                if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
-                    $contact[$key]['value'] = $value;
-                }
-            }
-        }
-
-        return $contact;
     }
 }
