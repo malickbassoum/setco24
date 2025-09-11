@@ -28,11 +28,14 @@ use User\models\UserModel;
 
 class CourrierTestCase extends TestCase
 {
+    /**
+     * @throws Exception
+     */
     protected function tearDown(): void
     {
         parent::tearDown();
 
-        // Force to log as superadmin at the end of every tests
+        // Force to log as superadmin at the end of every test
         $this->connectAsUser('superadmin');
     }
 
@@ -42,6 +45,9 @@ class CourrierTestCase extends TestCase
         DatabasePDO::reset();
     }
 
+    /**
+     * @throws Exception
+     */
     public function connectAsUser(string $login): void
     {
         $GLOBALS['login'] = $login;

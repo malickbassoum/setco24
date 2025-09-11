@@ -893,7 +893,7 @@ class AutoCompleteController
                 'address_town',
                 'address_postcode',
                 'email',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => $requestData['where'],
             'data'    => $requestData['data'],
@@ -935,7 +935,7 @@ class AutoCompleteController
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
                 'address_country as "addressCountry"',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => ['enabled = ?', $fields],
             'data'    => [true, $queryParams['search'] . '%'],
@@ -948,8 +948,7 @@ class AutoCompleteController
                 'privilegeId' => 'view_confidential_contact_information',
                 'userId'      => $GLOBALS['id']
             ]);
-            $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
+            $isConfidentialContact = $contacts[0]['is_confidential'];
 
             if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
                 unset($contacts[0]['addressNumber']);
@@ -960,7 +959,7 @@ class AutoCompleteController
                 unset($contacts[0]['addressTown']);
                 unset($contacts[0]['addressCountry']);
             }
-            unset($contacts[0]['hidden_fields']);
+            unset($contacts[0]['is_confidential']);;
         }
 
         return $response->withJson($contacts);
@@ -1005,7 +1004,7 @@ class AutoCompleteController
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
                 'address_country as "addressCountry"',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => ['enabled = ?', $firstnameField, $lastnameField],
             'data'    => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
@@ -1019,8 +1018,7 @@ class AutoCompleteController
             'userId'      => $GLOBALS['id']
         ]);
         foreach ($contacts as $key => $contact) {
-            $hiddenFields = json_decode($contact['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
+            $isConfidentialContact = $contact['is_confidential'];
 
             if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
                 unset($contacts[$key]['addressNumber']);
@@ -1031,7 +1029,7 @@ class AutoCompleteController
                 unset($contacts[$key]['addressTown']);
                 unset($contacts[$key]['addressCountry']);
             }
-            unset($contacts[$key]['hidden_fields']);
+            unset($contacts[$key]['is_confidential']);;
         }
 
         return $response->withJson($contacts);
@@ -1078,7 +1076,6 @@ class AutoCompleteController
         foreach ($addressWords as $key => $value) {
             if (mb_strlen($value) <= 2 && !is_numeric($value)) {
                 unset($addressWords[$key]);
-                continue;
             }
         }
         $data['address'] = implode(' ', $addressWords);

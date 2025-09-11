@@ -2379,40 +2379,66 @@ class ContactController
         ValidatorModel::arrayType($args, ['contact']);
         ValidatorModel::boolType($args, ['color']);
 
+        $contactData = $args['contact'];
+        if (!empty($contactData['is_confidential'])) {
+            $canViewConfidential = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+
+            if (!$canViewConfidential) {
+                $confidentialParams = ContactParameterModel::get([
+                    'select' => ['identifier'],
+                    'where'  => ['confidential = ?'],
+                    'data'   => [true]
+                ]);
+                $confidentialParams = array_column($confidentialParams, 'identifier');
+
+                foreach ($confidentialParams as $paramName) {
+                    if (isset(self::MAPPING_FIELDS[$paramName])) {
+                        $dbField = self::MAPPING_FIELDS[$paramName];
+                        if (isset($contactData[$dbField])) {
+                            $contactData[$dbField] = null;
+                        }
+                    }
+                }
+            }
+        }
+
         if (!empty($args['color'])) {
-            $rate = ContactController::getFillingRate(['contactId' => $args['contact']['id']]);
+            $rate = ContactController::getFillingRate(['contactId' => $contactData['id']]);
         }
         $thresholdLevel = empty($rate['thresholdLevel']) ? '' : $rate['thresholdLevel'];
 
         $address = '';
 
-        if (!empty($args['contact']['address_number'])) {
-            $address .= $args['contact']['address_number'] . ' ';
+        if (!empty($contactData['address_number'])) {
+            $address .= $contactData['address_number'] . ' ';
         }
-        if (!empty($args['contact']['address_street'])) {
-            $address .= $args['contact']['address_street'] . ' ';
+        if (!empty($contactData['address_street'])) {
+            $address .= $contactData['address_street'] . ' ';
         }
-        if (!empty($args['contact']['address_postcode'])) {
-            $address .= $args['contact']['address_postcode'] . ' ';
+        if (!empty($contactData['address_postcode'])) {
+            $address .= $contactData['address_postcode'] . ' ';
         }
-        if (!empty($args['contact']['address_town'])) {
-            $address .= $args['contact']['address_town'] . ' ';
+        if (!empty($contactData['address_town'])) {
+            $address .= $contactData['address_town'] . ' ';
         }
-        if (!empty($args['contact']['address_country'])) {
-            $address .= $args['contact']['address_country'];
+        if (!empty($contactData['address_country'])) {
+            $address .= $contactData['address_country'];
         }
 
         $contactName = '';
-        if (!empty($args['contact']['firstname'])) {
-            $contactName .= $args['contact']['firstname'] . ' ';
+        if (!empty($contactData['firstname'])) {
+            $contactName .= $contactData['firstname'] . ' ';
         }
-        if (!empty($args['contact']['lastname'])) {
-            $contactName .= $args['contact']['lastname'] . ' ';
+        if (!empty($contactData['lastname'])) {
+            $contactName .= $contactData['lastname'] . ' ';
         }
 
         $company = '';
-        if (!empty($args['contact']['company'])) {
-            $company = $args['contact']['company'];
+        if (!empty($contactData['company'])) {
+            $company = $contactData['company'];
 
             if (!empty($contactName)) {
                 $company = '(' . $company . ')';
@@ -2421,20 +2447,20 @@ class ContactController
 
         $contactToDisplay = trim($contactName . $company);
 
-        $sector = $args['contact']['sector'] ?? '';
+        $sector = $contactData['sector'] ?? '';
 
         $otherInfo = empty($address) ? "{$contactToDisplay}" : "{$contactToDisplay} - {$address}" .
             (!empty($sector) ? " - {$sector}" : '');
         $contact = [
             'type'           => 'contact',
-            'id'             => $args['contact']['id'],
+            'id'             => $contactData['id'],
             'contact'        => $contactToDisplay,
             'address'        => $address,
             'sector'         => $sector,
             'idToDisplay'    => "{$contactToDisplay}<br/>{$address}",
             'otherInfo'      => $otherInfo,
             'thresholdLevel' => $thresholdLevel,
-            'email'          => $args['contact']['email'] ?? ''
+            'email'          => $contactData['email'] ?? ''
         ];
 
         return ['contact' => $contact];
