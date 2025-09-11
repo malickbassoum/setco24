@@ -18,7 +18,7 @@ export class GoodflagService {
 
     canCreateUser: boolean = false;
     canSynchronizeSignatures: boolean = false;
-    canViewWorkflow: boolean = false;
+    canViewWorkflow: boolean = true;
     canCreateTile: boolean = false;
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
@@ -93,9 +93,18 @@ export class GoodflagService {
         });
     }
 
-    loadWorkflow() {
+    loadWorkflow(resId: number, type: string) {
         return new Promise((resolve) => {
-            resolve([]);
+            this.http.get(`../rest/documents/${resId}/goodFlagWorkflow?type=${type}`).pipe(
+                tap((data: any) => {
+                    resolve({ workflow: data });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 

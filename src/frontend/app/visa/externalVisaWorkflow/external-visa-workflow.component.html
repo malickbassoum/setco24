@@ -96,7 +96,7 @@
                                           style="opacity:0.5;font-size: 125%;height: 15px;color: red;cursor: help;"></mat-icon>
                             </ng-container>
                         </div>
-                        <mat-form-field *ngIf="externalSignatoryBookManagerService.canAddSteps()"
+                        <mat-form-field *ngIf="externalSignatoryBookManagerService.canAddSteps() && adminMode"
                                         style="width: 140px !important;">
                                 <mat-label>{{ 'lang.step' | translate }}</mat-label>
                                 <input (input)="sanitizeStep($event, diffusion)"
