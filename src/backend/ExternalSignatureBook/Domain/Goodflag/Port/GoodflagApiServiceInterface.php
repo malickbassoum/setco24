@@ -14,34 +14,33 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 
-use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 
 interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServiceInterface
 {
-    public function retrieveSignatureProfiles(): CurlErrorInterface|array;
+    public function retrieveSignatureProfiles(): array;
 
-    public function retrieveConsentPages(): CurlErrorInterface|array;
+    public function retrieveConsentPages(): array;
 
-    public function retrieveUsers(?string $search): CurlErrorInterface|array;
+    public function retrieveUsers(?string $search): array;
 
-    public function retrieveContacts(?string $search): CurlErrorInterface|array;
+    public function retrieveContacts(?string $search): array;
 
-    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array;
-    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array;
+    public function retrieveSpecificContact(string $contactId): array;
+    public function retrieveSpecificUser(string $userId): array;
 
     public function setCurrentUserInformations(): void;
 
-    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): array;
 
-    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
-    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
-    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array;
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): array;
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array;
+    public function retrieveWorkflow(string $workflowId): array;
 
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
         string $documentPath
-    ): CurlErrorInterface|array;
+    ): array;
 
     public function createDocumentPart(
         GoodflagWorkflowInterface $workflow,
@@ -49,29 +48,29 @@ interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServ
         string $blobId,
         string $documentFilename,
         bool $isAnnexDocument
-    ): CurlErrorInterface|array;
+    ): array;
 
     public function addSignaturePositionsToDocumentPart(
         string $documentId,
         array $signaturePositions
-    ): CurlErrorInterface|bool;
+    ): bool;
 
     public function createWebhook(
         string $endPoint,
         array $notifiedEvents
-    ): CurlErrorInterface|array;
+    ): array;
 
-    public function isWebhookExists(string $search): CurlErrorInterface|bool;
+    public function isWebhookExists(string $search): bool;
 
     public function retrieveWebhookEvent(
         string $webhookEventId
-    ): CurlErrorInterface|array;
+    ): array;
 
-    public function retrieveDocument(string $documentId): CurlErrorInterface|array;
+    public function retrieveDocument(string $documentId): array;
 
-    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): string;
 
-    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string;
+    public function downloadDocumentPart(string $documentId, string $hashPart): string;
 
-    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): string;
 }

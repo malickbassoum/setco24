@@ -208,6 +208,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
     public function testCannotProcessWebhookEventIfWebhookIsInvalid(): void
     {
         $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
+        $this->goodflagApiService->webhookEvent['updated'] = time() - 500;
         $this->expectExceptionObject(new GoodflagWehbookEventNotValid('webhook_event_id'));
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',

@@ -14,14 +14,12 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service;
 
-use DateInvalidTimeZoneException;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\Core\Domain\Port\CurlServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
@@ -87,11 +85,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     }
 
     /**
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveSignatureProfilesProblem
      * @throws Exception
      */
-    public function retrieveSignatureProfiles(): CurlErrorInterface|array
+    public function retrieveSignatureProfiles(): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -120,10 +118,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     }
 
     /**
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveConsentPagesProblem
      */
-    public function retrieveConsentPages(): CurlErrorInterface|array
+    public function retrieveConsentPages(): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -153,11 +151,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string|null $search
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveContactsProblem
      * @throws Exception
      */
-    public function retrieveContacts(?string $search): CurlErrorInterface|array
+    public function retrieveContacts(?string $search): array
     {
         $filter = (!empty($search)) ? "?text=$search" : "";
         $curlRequest = new CurlRequest();
@@ -188,10 +186,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string|null $search
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws Exception
      */
-    public function retrieveUsers(?string $search): CurlErrorInterface|array
+    public function retrieveUsers(?string $search): array
     {
         $filter = (!empty($search)) ? "&text=$search" : "";
 
@@ -225,11 +223,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $contactId
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveContactsProblem
      * @throws Exception
      */
-    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
+    public function retrieveSpecificContact(string $contactId): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -259,10 +257,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $userId
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveUsersProblem
      */
-    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
+    public function retrieveSpecificUser(string $userId): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -325,12 +323,12 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotCreateWorkflowProblem
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception
      */
-    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         if (empty($this->goodflagConfig->getUsrId())) {
             $this->setCurrentUserInformations();
@@ -414,11 +412,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotStartWorkflowProblem
      * @throws Exception
      */
-    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         $body = [
             "workflowStatus" => "started"
@@ -453,10 +451,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotArchiveWorkflowProblem
      */
-    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -486,10 +484,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $workflowId
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveWorkflowProblem
      */
-    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
+    public function retrieveWorkflow(string $workflowId): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -520,14 +518,14 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param GoodflagWorkflowInterface $workflow
      * @param string $documentPath
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotCreateBlobProblem
      * @throws Exception
      */
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
         string $documentPath
-    ): CurlErrorInterface|array {
+    ): array {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId() . "/blobs",
@@ -561,7 +559,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param string $blobId
      * @param string $documentFilename
      * @param bool $isAnnexDocument
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotCreatePartsProblem
      * @throws Exception
      */
@@ -571,7 +569,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         string $blobId,
         string $documentFilename,
         bool $isAnnexDocument
-    ): CurlErrorInterface|array {
+    ): array {
         $body = [
             "parts" => [
                 [
@@ -622,13 +620,12 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param string $documentId
      * @param array $signaturePositions
-     * @return CurlErrorInterface|bool
+     * @return bool
      * @throws Exception
      */
     public function addSignaturePositionsToDocumentPart(
-        string $documentId,
-        array $signaturePositions
-    ): CurlErrorInterface|bool {
+        string $documentId,        array $signaturePositions
+    ): bool {
         if (!empty($signaturePositions)) {
             $body = [
                 "pdfSignatureFields" => $signaturePositions
@@ -664,11 +661,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param string $endPoint
      * @param array $notifiedEvents
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotCreateWebhookProblem
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      */
-    public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
+    public function createWebhook(string $endPoint, array $notifiedEvents): array
     {
         if (empty($this->goodflagConfig->getUsrId())) {
             $this->setCurrentUserInformations();
@@ -710,10 +707,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $search
-     * @return CurlErrorInterface|bool
+     * @return bool
      * @throws GoodflagApiCouldNotRetrieveWebhookProblem
      */
-    public function isWebhookExists(string $search): CurlErrorInterface|bool
+    public function isWebhookExists(string $search): bool
     {
         $hostname = parse_url($search, PHP_URL_HOST);
 
@@ -750,10 +747,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $webhookEventId
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveWebhookEventProblem
      */
-    public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
+    public function retrieveWebhookEvent(string $webhookEventId): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -791,10 +788,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $documentId
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
      */
-    public function retrieveDocument(string $documentId): CurlErrorInterface|array
+    public function retrieveDocument(string $documentId): array
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -824,10 +821,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|string
+     * @return string
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
      */
-    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): string
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -859,10 +856,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     /**
      * @param string $documentId
      * @param string $hashPart
-     * @return CurlErrorInterface|string
+     * @return string
      * @throws GoodflagApiCouldNotDownloadDocumentsProblem
      */
-    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
+    public function downloadDocumentPart(string $documentId, string $hashPart): string
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -892,10 +889,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|string
+     * @return string
      * @throws GoodflagApiCouldNotDownloadEvidenceCertificateProblem
      */
-    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): string
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -928,7 +925,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param MainResourceInterface|AttachmentInterface $resource
      *
      * @return array
-     * @throws DateInvalidTimeZoneException
+     * @throws Exception
+     * @throws GoodflagApiCouldNotRetrieveUsersProblem
      */
     public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
     {
