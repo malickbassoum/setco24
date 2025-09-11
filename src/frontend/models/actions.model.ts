@@ -15,6 +15,7 @@ export interface ActionInterface {
     categoryUse: string[],
     enabled?: boolean,
     default: boolean,
+    parameters?: any
 }
 
 export interface DataToSendActionInterface {
@@ -195,7 +196,8 @@ export interface DatasActionSendInterface {
     additionalInfo: {
         showToggle: boolean,
         inLocalStorage: boolean,
-        canGoToNextRes: boolean
+        canGoToNextRes: boolean,
+        inSignatureBook: boolean
     },
     docsToSign?: AttachmentInterface[],
     shippingData?: ShippingDataInterface,
