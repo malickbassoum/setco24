@@ -30,6 +30,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
     goodflagConfig: GoodFlagConfigurationInterface = {
         url: '',
         accessToken: '',
+        accessTokenAlreadySet: false,
         options: {
             optionOtp: true,
             validityPeriod: null,
@@ -50,7 +51,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     templates: GoodFlagTemplateInterface[] = [];
     statuses: { id: number, label: string }[] = [];
-    
+
     dialogRef: MatDialogRef<ConfirmComponent>;
 
     constructor(

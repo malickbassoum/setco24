@@ -3086,5 +3086,6 @@
   "allowExternalUsers": "Autoriser l'ajout d'utilisateurs externes (utilisateurs OTP)",
   "goodflagConfig": "Paramètres de l'instance",
   "goodflagConfigDesc": "Authentification, durée de validité et statuts",
-  "authConfig": "Paramètres d'authentification"
+  "authConfig": "Paramètres d'authentification",
+  "accessTokenModification": "Modifier le jeton d'accès"
 }

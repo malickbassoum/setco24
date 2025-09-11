@@ -60,12 +60,12 @@
                                 </div>
                                 <div class="col-md-6">
                                     <mat-form-field appearance="outline">
-                                        <mat-label>{{ 'lang.accessToken' | translate }}</mat-label>
+                                        <mat-label>{{ (!goodflagConfig.accessTokenAlreadySet ? 'lang.accessToken' : 'lang.accessTokenModification') | translate }}</mat-label>
                                         <input #accessTokenModel="ngModel"
                                                (blur)="saveConfiguration(accessTokenModel)"
                                                [(ngModel)]="goodflagConfig.accessToken"
-                                               [placeholder]="'lang.accessToken' | translate"
-                                               [title]="'lang.accessToken' | translate"
+                                               [placeholder]="(!goodflagConfig.accessTokenAlreadySet ? 'lang.accessToken' : 'lang.accessTokenModification') | translate"
+                                               [title]="(!goodflagConfig.accessTokenAlreadySet ? 'lang.accessToken' : 'lang.accessTokenModification') | translate"
                                                id="accessToken"
                                                matInput
                                                name="accessToken"
