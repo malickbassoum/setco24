@@ -22,10 +22,12 @@ class HistoryRepositoryMock implements HistoryRepositoryInterface
 {
     public bool $isHistorySaved = false;
     public bool $doesHistoryRecordExist = false;
+    public ?HistoryRecord $newRecord = null;
 
     public function save(HistoryRecord $record, bool $useDatabaseDateTime = true): void
     {
         $this->isHistorySaved = true;
+        $this->newRecord = $record;
     }
 
     /**

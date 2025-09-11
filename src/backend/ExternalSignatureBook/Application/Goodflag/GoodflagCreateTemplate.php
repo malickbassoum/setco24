@@ -16,7 +16,9 @@ namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsentPageInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
@@ -25,7 +27,8 @@ class GoodflagCreateTemplate
 {
     public function __construct(
         private readonly ConfigurationRepositoryInterface $configurationRepository,
-        private readonly GoodflagCheckTemplate $checkTemplate
+        private readonly GoodflagCheckTemplate $checkTemplate,
+        private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
 
@@ -55,9 +58,34 @@ class GoodflagCreateTemplate
                 'signatureProfileId' => $body['signatureProfileId']
             ];
             $this->configurationRepository->updateByPrivilege(new GoodflagPrivilege(), $data);
+
+            // Création du webhook côté Goodflag si celui-ci n'existe pas
+            if (
+                !empty($body['webhookEndpoint']) &&
+                !$this->goodflagApiService->isWebhookExists($body['webhookEndpoint'])
+            ) {
+                $goodflagConfig = (new GoodflagConfig())
+                    ->setUrl($data['url'])
+                    ->setAccessToken($data['accessToken']);
+                $this->goodflagApiService->setConfig($goodflagConfig);
+
+                $notifiedEvents = [
+                    'recipientRefused',
+                    'recipientFinished',
+                    'workflowStopped',
+                    'workflowFinished'
+                ];
+                $this->goodflagApiService->createWebhook($body['webhookEndpoint'], $notifiedEvents);
+            }
         }
     }
 
+    /**
+     * @param string $label
+     * @param string $consentPageId
+     * @param string $signatureProfileId
+     * @return string
+     */
     private function generateGoodflagTemplateId(
         string $label,
         string $consentPageId,

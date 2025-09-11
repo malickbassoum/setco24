@@ -21,6 +21,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Note\Domain\Note;
 use MaarchCourrier\Note\Domain\Port\NoteRepositoryInterface;
+use Note\models\NoteModel;
 use SrcCore\models\DatabaseModel;
 
 class NoteRepository implements NoteRepositoryInterface
@@ -68,5 +69,30 @@ class NoteRepository implements NoteRepositoryInterface
         }
 
         return $notes;
+    }
+
+    /**
+     * @param NoteInterface $note
+     * @return int
+     * @throws Exception
+     */
+    public function add(NoteInterface $note): int
+    {
+        return NoteModel::create([
+            'resId'     => $note->getIdentifier(),
+            'user_id'   => $note->getCreator()->getId(),
+            'note_text' => $note->getNoteText()
+        ]);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function delete(NoteInterface $note): void
+    {
+        NoteModel::delete([
+            'where' => ['id = ?'],
+            'data'  => [$note->getId()]
+        ]);
     }
 }

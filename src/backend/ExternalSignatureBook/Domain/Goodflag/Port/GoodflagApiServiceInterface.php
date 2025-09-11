@@ -23,6 +23,8 @@ interface GoodflagApiServiceInterface
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void;
 
+    public function getConfig(): GoodflagConfigInterface;
+
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 
     public function retrieveConsentPages(): CurlErrorInterface|array;
@@ -32,12 +34,15 @@ interface GoodflagApiServiceInterface
     public function retrieveContacts(?string $search): CurlErrorInterface|array;
 
     public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array;
+    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array;
 
     public function setCurrentUserInformations(): void;
 
     public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array;
+    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array;
 
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
@@ -56,4 +61,23 @@ interface GoodflagApiServiceInterface
         string $documentId,
         array $signaturePositions
     ): CurlErrorInterface|bool;
+
+    public function createWebhook(
+        string $endPoint,
+        array $notifiedEvents
+    ): CurlErrorInterface|array;
+
+    public function isWebhookExists(string $search): CurlErrorInterface|bool;
+
+    public function retrieveWebhookEvent(
+        string $webhookEventId
+    ): CurlErrorInterface|array;
+
+    public function retrieveDocument(string $documentId): CurlErrorInterface|array;
+
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
+
+    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string;
+
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string;
 }

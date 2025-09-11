@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDownloadEvidenceCertificate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetCorrespondents;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
@@ -31,6 +32,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatu
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagCreateOrUpdateTemplateFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagProcessWebhookEventFactory;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
@@ -106,12 +108,15 @@ class GoodflagController
      * @throws GoodflagSignatureProfileInvalidProblem
      * @throws GoodflagTemplateIdNotFound
      * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws Exception
      */
     public function createTemplate(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
         if (!empty($body)) {
             $goodflagCreateTemplate = GoodflagCreateOrUpdateTemplateFactory::create('create');
+
+            $body['webhookEndpoint'] = CoreConfigModel::getApplicationUrl() . '/rest/goodflag/webhook';
             $goodflagCreateTemplate->execute($body);
         }
         return $response->withStatus(201);
@@ -249,5 +254,85 @@ class GoodflagController
         ))->execute($queryParam['search'] ?? null);
 
         return $response->withJson($retrieveGoodflagCorrespondents);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws Exception
+     */
+    public function processWebhook(Request $request, Response $response): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $body = $request->getParsedBody();
+        if (!empty($body) && isset($body['eventType']) && isset($body['id']) && isset($body['created'])) {
+            $goodflagProcessWebhookEvent = GoodflagProcessWebhookEventFactory::create();
+            $goodflagProcessWebhookEvent->execute($body['id'], $body['eventType'], $body['created']);
+        } else {
+            $logger->error('Webhook event not valid');
+            if (isset($body['eventType'])) {
+                $logger->info('Webhook event type: ' . $body['eventType']);
+            } else {
+                $logger->error('Webhook event type not set');
+            }
+
+            if (isset($body['id'])) {
+                $logger->info('Webhook event id: ' . $body['id']);
+            } else {
+                $logger->error('Webhook event id not set');
+            }
+
+            if (isset($body['created'])) {
+                $logger->info('Webhook event created: ' . $body['created']);
+            } else {
+                $logger->error('Webhook event created not set');
+            }
+        }
+
+        return $response->withStatus(204);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public function downloadEvidenceCertificate(Request $request, Response $response, array $args): Response
+    {
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $configurationRepository = new ConfigurationRepository();
+        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
+
+        $document = (new GoodflagDownloadEvidenceCertificate(
+            new GoodflagRetrieveConfiguration($configurationRepository, $externalSignatureBookConfigService),
+            new GoodflagApiService($logger, new CurlService())
+        ))->execute($args['goodflagWorkflowId']);
+
+        $filename = "evidenceProof_{$args['goodflagWorkflowId']}.pdf";
+        return $response->withJson([
+            'encodedDocument' => base64_encode($document),
+            'filename'        => $filename
+        ]);
     }
 }
