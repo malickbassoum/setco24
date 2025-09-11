@@ -269,14 +269,9 @@ class ContactController
             'enabled'             => 'true',
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : '{}',
             'external_id'         => $externalId,
-            'sector'              => $sector['label'] ?? null
+            'sector'              => $sector['label'] ?? null,
+            'is_confidential'     => !empty($body['isConfidential']),
         ];
-
-        foreach ($confidentialFieldsMapping as $dbField) {
-            if (isset($contactData[$dbField])) {
-                unset($contactData[$dbField]);
-            }
-        }
 
         $id = ContactModel::create($contactData);
 
@@ -351,7 +346,8 @@ class ContactController
                 true
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
-            'sector'             => $rawContact['sector']
+            'sector'             => $rawContact['sector'],
+            'is_confidential'    => !empty($body['isConfidential']),
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -373,6 +369,8 @@ class ContactController
             }
             $contact['communicationMeans']['login'] = $communicationMeans['login'] ?? null;
         }
+
+        $this->hideConfidentialFields($contact);
 
         $filling = ContactController::getFillingRate(['contactId' => $rawContact['id']]);
         $contact['fillingRate'] = empty($filling) ? null : $filling;
@@ -1033,11 +1031,11 @@ class ContactController
                 if (
                     str_contains($ratingColumn['identifier'], 'contactCustomField_') &&
                     !empty(
-                    $customFields[str_replace(
-                        "contactCustomField_",
-                        "",
-                        $ratingColumn['identifier']
-                    )]
+                        $customFields[str_replace(
+                            "contactCustomField_",
+                            "",
+                            $ratingColumn['identifier']
+                        )]
                     )
                 ) {
                     $percent++;
@@ -2051,7 +2049,8 @@ class ContactController
                         true
                     ) : null,
                     'externalId'         => json_decode($contactRaw['external_id'], true),
-                    'sector'             => $contactRaw['sector']
+                    'sector'             => $contactRaw['sector'],
+                    'isConfidential'     => $contactRaw['is_confidential'],
                 ];
 
                 if (!empty($contactRaw['communication_means'])) {
@@ -2063,6 +2062,7 @@ class ContactController
                 $filling = ContactController::getFillingRate(['contactId' => $resourceContact['item_id']]);
 
                 $contact['fillingRate'] = $filling;
+                (new ContactController())->hideConfidentialFields($contact);
             } elseif ($resourceContact['type'] == 'user') {
                 $user = UserModel::getById(['id' => $resourceContact['item_id']]);
 
@@ -2705,6 +2705,51 @@ class ContactController
                         $index->delete($value);
                     }
                     $index->optimize();
+                }
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function hideConfidentialFields(array &$contact): void
+    {
+        if (empty($contact['isConfidential'])) {
+            return;
+        }
+
+        $canViewConfidential = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        if ($canViewConfidential) {
+            return;
+        }
+
+        $confidentialParams = ContactParameterModel::get([
+            'select' => ['identifier'],
+            'where'  => ['confidential = ?'],
+            'data'   => [true]
+        ]);
+        $confidentialParams = array_column($confidentialParams, 'identifier');
+
+        foreach ($confidentialParams as $paramName) {
+            if (isset(self::MAPPING_FIELDS[$paramName])) {
+                $contactFieldName = array_search(
+                    $paramName,
+                    array_flip(self::MAPPING_FIELDS)
+                );
+                if (isset($contact[$contactFieldName])) {
+                    $contact[$contactFieldName] = null;
+                }
+            } elseif (str_contains($paramName, 'contactCustomField_')) {
+                if (isset($contact['customFields'])) {
+                    $customId = explode('_', $paramName)[1];
+                    if (array_key_exists($customId, $contact['customFields'])) {
+                        $contact['customFields'][$customId] = null;
+                    }
                 }
             }
         }

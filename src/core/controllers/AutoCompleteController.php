@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -357,11 +357,6 @@ class AutoCompleteController
                 'fieldsNumber' => $fieldsNumber
             ]);
 
-            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-                'privilegeId' => 'view_confidential_contact_information',
-                'userId'      => $GLOBALS['id']
-            ]);
-
             $contacts = ContactModel::get([
                 'select'  => ['id', 'email'],
                 'where'   => $requestData['where'],
@@ -371,16 +366,10 @@ class AutoCompleteController
             ]);
 
             foreach ($contacts as $contact) {
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidentialContact = !empty($hiddenFields);
-
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
 
-                if ($searchOnEmails && empty($autoContact['email']['value'])) {
-                    $autoContact['email']['confidential'] = $isConfidentialContact;
-                    if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
-                        $autoContact['email']['value'] = $contact['email'];
-                    }
+                if ($searchOnEmails && empty($autoContact['email'])) {
+                    $autoContact['email'] = $contact['email'];
                 }
 
                 $autocompleteContacts[] = $autoContact;
