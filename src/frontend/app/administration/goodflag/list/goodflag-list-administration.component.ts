@@ -50,9 +50,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     templates: GoodFlagTemplateInterface[] = [];
     statuses: { id: number, label: string }[] = [];
-
-    accessTokenAlreadySaved: boolean = false;
-
+    
     dialogRef: MatDialogRef<ConfirmComponent>;
 
     constructor(
