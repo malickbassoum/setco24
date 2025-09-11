@@ -854,6 +854,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
         );
 
         $this->assertTrue($this->goodflagApiService->workflowArchived);
+        $this->assertSame('REJ_SIGN', $this->mainResourceRepository->newStatus);
     }
 
     /**
@@ -917,6 +918,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
 
         $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
         $this->assertFalse($this->createVersionServiceMock->attachmentUpdated);
+        $this->assertSame('EENV', $this->mainResourceRepository->newStatus);
     }
 
     /**
@@ -979,6 +981,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
         $this->assertTrue($this->createVersionServiceMock->attachmentUpdated);
         $this->assertFalse($this->createVersionServiceMock->mainResourceUpdated);
+        $this->assertSame('EENV', $this->mainResourceRepository->newStatus);
     }
 
     /**

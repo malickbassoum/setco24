@@ -44,7 +44,6 @@ class GoodflagUpdateConfiguration
 
         $configuration = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
         if ($configuration == null) {
-
             if (empty($body['accessToken']) || !is_string($body['accessToken'])) {
                 throw new ParameterStringCanNotBeEmptyProblem('accessToken');
             }
