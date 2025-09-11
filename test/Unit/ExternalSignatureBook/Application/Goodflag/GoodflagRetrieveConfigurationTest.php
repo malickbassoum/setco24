@@ -53,12 +53,14 @@ class GoodflagRetrieveConfigurationTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            'options'     => [
-                'validityPeriod' => '8553600000',
-                'invitePeriod'   => '86400000',
-                'optionOtp'      => true,
-            ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
     }
 
@@ -86,7 +88,7 @@ class GoodflagRetrieveConfigurationTest extends TestCase
             $this->configurationRepository->configurationValue['accessToken'],
             $goodflagConfig->getAccessToken()
         );
-        $this->assertEquals('8553600000', $goodflagConfig->getOptions()['validityPeriod']);
+        $this->assertEquals('604800000', $goodflagConfig->getOptions()['validityPeriod']);
         $this->assertEquals('86400000', $goodflagConfig->getOptions()['invitePeriod']);
         $this->assertEquals('true', $goodflagConfig->getOptions()['optionOtp']);
     }

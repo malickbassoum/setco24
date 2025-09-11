@@ -82,7 +82,14 @@ class GoodflagUpdateTemplateTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
     }
 

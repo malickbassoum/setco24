@@ -21,6 +21,7 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
     public bool $isSignatureBookLinkRemoved = false;
     public bool $doesExistOnView = true;
     public array $onViewMainResources = [];
+    public string $newStatus = "";
 
     /**
      * @param MainResourceInterface $mainResource
@@ -84,5 +85,10 @@ class MainResourceRepositoryMock implements MainResourceRepositoryInterface
             fn(array $value) => (new MainResource())->setResId($value['res_id']),
             $this->onViewMainResources
         );
+    }
+
+    public function updateMainResourceStatus(MainResourceInterface $mainResource, string $status): void
+    {
+        $this->newStatus = $status;
     }
 }
