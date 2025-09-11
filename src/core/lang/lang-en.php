@@ -712,4 +712,14 @@ const _INVALID_URL_VALUE = "This parameter must have a valid URL value";
 const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "This consent page ID does not exist in Goodflag API";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "This signature profile ID does not exist in Goodflag API";
 const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Goodflag template ID not found";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_ = "Could not retrieve webhook from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_EVENT_ = "Could not retrieve webhook event from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WORKFLOW_ = "Could not retrieve workflow from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_CREATE_WEBHOOK_ = "Could not create webhook from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_ARCHIVE_WORKFLOW_ = "Could not archive workflow in Goodflag API";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Could not download evidence certificate 
+from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Could not download documents from Goodflag API";
+const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Goodflag webhook event is not valid";
+const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "Workflow ID not found in Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";

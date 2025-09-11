@@ -12,7 +12,7 @@
  * @author dev@maarch.org
  */
 
-namespace MaarchCourrier\SignatureBook\Domain\Port\Workflow;
+namespace MaarchCourrier\Core\Domain\SignatureBook\Port;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
@@ -20,5 +20,6 @@ use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 interface CreateVersionServiceInterface
 {
     public function createVersionForResource(MainResourceInterface $mainResource, array $infos): array;
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): void;
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array;
 }

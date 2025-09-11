@@ -159,7 +159,7 @@
                         <mat-icon aria-hidden="true" class="fa fa-trash" color="warn"></mat-icon>
                         <span>{{ 'lang.removeFile' | translate }}</span>
                     </button>
-                    <button (click)="$event.stopPropagation(); downloadProof({resId: resId, chrono: chrono})"
+                    <button (click)="$event.stopPropagation(); downloadProof({resId: resId, chrono: chrono, externalId: externalId })"
                             *ngIf="!loading && canDownloadProof()"
                             [disabled]="downloadingProof"
                             [title]="'lang.downloadProof' | translate"

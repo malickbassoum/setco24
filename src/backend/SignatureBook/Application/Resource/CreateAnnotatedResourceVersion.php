@@ -19,7 +19,7 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
-use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\Resource\CannotCreateNewResourceVersionProblem;
 
 class CreateAnnotatedResourceVersion

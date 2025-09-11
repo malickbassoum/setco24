@@ -22,27 +22,48 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowIn
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 
 class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
     public ?string $curlRequestCreateWorkflowError = null;
     public ?string $curlRequestRetrieveContactError = null;
+    public ?string $curlRequestRetrieveUserError = null;
+    public ?string $curlRequestRetrieveWebhookEventError = null;
+    public ?string $curlRequestRetrieveWorkflowError = null;
     public ?string $curlRequestBlobError = null;
     public ?string $curlRequestPartError = null;
+    public ?string $curlRequestWebhookError = null;
+    public ?string $curlRequestWebhookErrorDownloadCertificate = null;
     public ?GoodflagWorkflowInterface $workflowCreated = null;
     public bool $blobCreated = false;
     public bool $partCreated = false;
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public bool $webhookCreated = false;
+    public bool $workflowArchived = false;
+    public bool $webhookExists = false;
+    public array $webhookEvent = [];
+    public array $currentWorkflow = [];
 
     public function setConfig(
         GoodflagConfigInterface $goodflagConfig,
         ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
     ): void {
         $this->goodflagConfig = $goodflagConfig;
+    }
+
+
+    public function getConfig(): GoodflagConfigInterface
+    {
+        return $this->goodflagConfig;
     }
 
     public function retrieveSignatureProfiles(): CurlErrorInterface|array
@@ -408,7 +429,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "email"                      => "mc-test@maarch92.onmicrosoft.com",
             "firstName"                  => "Test",
             "groupId"                    => "grp_5oUfNyGfuWJUZoefYNQWmfDA",
-            "id"                         => "usr_LyPdnCmyP74EvcNCwBfpfCVg",
+            "id"                         => "usr_currentUserId",
             "isDisabled"                 => false,
             "lastLogin"                  => 1755509546117,
             "lastName"                   => "Maarch",
@@ -417,7 +438,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "phoneNumber"                => "",
             "signAllowed"                => true,
             "subject"                    => "a403c783-1686-4a7c-9767-61336efebcf5",
-            "tenantId"                   => "ten_5Q7zXYfHM3xTM9iPP91bEmtK",
+            "tenantId"                   => "ten_currentUserTenantId",
             "updated"                    => 1755509546117,
             "userGroupedInvitationsMode" => true,
             "viewAuthorizedGroups"       => [
@@ -451,16 +472,116 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
+    /**
+     * @param string|null $search
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveUsersProblem
+     */
     public function retrieveUsers(?string $search): CurlErrorInterface|array
     {
-        // TODO: Implement retrieveUsers() method.
-        return [];
+        if (!empty($this->curlRequestRetrieveUserError)) {
+            throw new GoodflagApiCouldNotRetrieveUsersProblem(
+                $this->curlRequestRetrieveUserError,
+                400
+            );
+        }
+        return [
+            [
+                "approveAllowed"             => true,
+                "comanageAllowed"            => false,
+                "comments"                   => "",
+                "country"                    => "FR",
+                "created"                    => 1749632650721,
+                "email"                      => "mailUser1@toto.fr",
+                "firstName"                  => "PrénomUser1",
+                "groupId"                    => "grp_groupIdA",
+                "id"                         => "usr_UserId1",
+                "isDisabled"                 => false,
+                "lastLogin"                  => 1756478843142,
+                "lastName"                   => "NomUser1",
+                "name"                       => "PrénomUser1 NomUser1",
+                "organizationTitles"         => [],
+                "phoneNumber"                => "",
+                "signAllowed"                => true,
+                "subject"                    => "subject-id-1",
+                "tenantId"                   => "ten_currentTenantId",
+                "updated"                    => 1756478843142,
+                "userGroupedInvitationsMode" => true,
+                "viewAuthorizedGroups"       => [
+                    "grp_groupIdA"
+                ]
+            ],
+            [
+                "approveAllowed"             => true,
+                "comanageAllowed"            => true,
+                "comments"                   => "",
+                "country"                    => "FR",
+                "created"                    => 1750769698939,
+                "email"                      => "mailUser2@toto.fr",
+                "firstName"                  => "PrénomUser2",
+                "groupId"                    => "grp_groupIdB",
+                "id"                         => "usr_UserId2",
+                "isDisabled"                 => false,
+                "lastLogin"                  => 1751527600579,
+                "lastName"                   => "NomUser2",
+                "name"                       => "PrénomUser2 NomUser2",
+                "organizationTitles"         => [],
+                "phoneNumber"                => "",
+                "signAllowed"                => true,
+                "subject"                    => "subject-id-2",
+                "tenantId"                   => "ten_currentTenantId",
+                "updated"                    => 1751527600579,
+                "userGroupedInvitationsMode" => true,
+                "viewAuthorizedGroups"       => [
+                    "grp_groupIdB"
+                ]
+            ]
+        ];
     }
 
+    /**
+     * @param string|null $search
+     * @return CurlErrorInterface|array
+     * @throws GoodflagApiCouldNotRetrieveContactsProblem
+     */
     public function retrieveContacts(?string $search): CurlErrorInterface|array
     {
-        // TODO: Implement retrieveContacts() method.
-        return [];
+        if (!empty($this->curlRequestRetrieveContactError)) {
+            throw new GoodflagApiCouldNotRetrieveContactsProblem(
+                $this->curlRequestRetrieveContactError,
+                400
+            );
+        }
+        return [
+            [
+                "comments"    => "",
+                "country"     => "FR",
+                "created"     => 1754488730764,
+                "email"       => "contact1@mail.fr",
+                "firstName"   => "PrenomContact1",
+                "id"          => "con_contactId1",
+                "lastName"    => "NOMCONTACT1",
+                "name"        => "PrenomContact1 NOMCONTACT1",
+                "phoneNumber" => "",
+                "tenantId"    => "ten_currentTenantId",
+                "updated"     => 1754648808226,
+                "userId"      => "usr_currentUserId"
+            ],
+            [
+                "comments"    => "",
+                "country"     => "FR",
+                "created"     => 1754575878580,
+                "email"       => "contact2@mail.fr",
+                "firstName"   => "PrenomContact2",
+                "id"          => "con_contactId2",
+                "lastName"    => "NOMCONTACT2",
+                "name"        => "PrenomContact2 NOMCONTACT2",
+                "phoneNumber" => "",
+                "tenantId"    => "ten_currentTenantId",
+                "updated"     => 1754575878580,
+                "userId"      => "usr_currentUserId"
+            ]
+        ];
     }
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
@@ -561,5 +682,154 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
             "updated"     => 1754648808226,
             "userId"      => "usr_exempleUsrId"
         ];
+    }
+
+    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
+    {
+        if (!empty($this->curlRequestRetrieveUserError)) {
+            throw new GoodflagApiCouldNotRetrieveUsersProblem(
+                $this->curlRequestRetrieveUserError,
+                400
+            );
+        }
+
+        return [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => false,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1749632650721,
+            "email"                      => "mailUser@mail.fr",
+            "firstName"                  => "PrenomUser",
+            "groupId"                    => "grp_currentGroupId",
+            "id"                         => "usr_recipientUserId",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1756889870541,
+            "lastName"                   => "NomUser",
+            "name"                       => "PrenomUser NomUser",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "current-subject-id",
+            "tenantId"                   => "ten_currentTenantId",
+            "updated"                    => 1756889870541,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_currentGroupId"
+            ]
+        ];
+    }
+
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    {
+        $this->workflowArchived = true;
+        return [];
+    }
+
+
+    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
+    {
+        if (!empty($this->curlRequestRetrieveWorkflowError)) {
+            throw new GoodflagApiCouldNotRetrieveWorkflowProblem(
+                $this->curlRequestRetrieveWorkflowError,
+                400
+            );
+        }
+        return $this->currentWorkflow;
+    }
+
+    public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
+    {
+        $this->webhookCreated = true;
+        return [];
+    }
+
+    /**
+     * @param string $search
+     * @return CurlErrorInterface|bool
+     * @throws GoodflagApiCouldNotRetrieveWebhookProblem
+     */
+    public function isWebhookExists(string $search): CurlErrorInterface|bool
+    {
+        if (!empty($this->curlRequestWebhookError)) {
+            throw new GoodflagApiCouldNotRetrieveWebhookProblem(
+                $this->curlRequestWebhookError,
+                400
+            );
+        }
+        return $this->webhookExists;
+    }
+
+    public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
+    {
+        if (!empty($this->curlRequestRetrieveWebhookEventError)) {
+            throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+                $this->curlRequestRetrieveWebhookEventError,
+                400
+            );
+        }
+        return $this->webhookEvent;
+    }
+
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        // TODO: Implement downloadDocuments() method.
+        return "";
+    }
+
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    {
+        if (!empty($this->curlRequestWebhookErrorDownloadCertificate)) {
+            throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
+                $this->curlRequestWebhookErrorDownloadCertificate,
+                400
+            );
+        }
+
+        return "content_certificate";
+    }
+
+    public function retrieveDocument(string $documentId): CurlErrorInterface|array
+    {
+        return [
+            "confidentiality"      => false,
+            "created"              => 1756384833060,
+            "displayedParts"       => [
+                [
+                    "contentType" => "application/pdf",
+                    "filename"    => "pj_file.pdf",
+                    "hash"        => "4cqgVy3lS63DDLHW0HcekVEHh6Vjpf5Bq4AHddlA9Xs=",
+                    "isOriginal"  => false,
+                    "size"        => 267331
+                ]
+            ],
+            "groupId"              => "grp_currentGroupId",
+            "id"                   => "doc_document_id",
+            "orderIndex"           => 1,
+            "parts"                => [
+                [
+                    "contentType" => "application/pdf",
+                    "filename"    => "pj_file.pdf",
+                    "hash"        => "4cqgVy3lS63DDLHW0HcekVEHh6Vjpf5Bq4AHddlA9Xs=",
+                    "isOriginal"  => false,
+                    "size"        => 267331
+                ]
+            ],
+            "signatureProfileId"   => "sip_currentSignatureProfileId",
+            "tenantId"             => "ten_currentTenantId",
+            "updated"              => 1756384887315,
+            "userId"               => "usr_currentUserId",
+            "viewAuthorizedGroups" => [
+                "grp_currentGroupId"
+            ],
+            "viewAuthorizedUsers"  => [],
+            "workflowId"           => "wfl_workflow_id",
+            "workflowName"         => "Current Workflow Name"
+        ];
+    }
+
+    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
+    {
+        return "content_signed_of_part";
     }
 }

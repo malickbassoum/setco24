@@ -184,6 +184,26 @@ export class GoodflagService {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     synchronizeSignatures(data: any) {
     }
+
+    downloadProof(goodflagWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get(`../rest/goodflag/${goodflagWorkflowId}/downloadEvidenceCertificate`, { responseType: 'json' }).pipe(
+                tap((data: any) => {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = `data:application/pdf;base64,${data.encodedDocument}`;
+                    downloadLink.setAttribute('download', data.filename);
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
 }
 
 interface GoodflagCorrespondentInterface {
