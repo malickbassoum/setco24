@@ -283,8 +283,10 @@ class GoodflagProcessWebhookEvent
 
         $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
 
-        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowStoppedStatus'];
-        $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowStoppedStatus'] ?? null;
+        if ($status){
+            $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        }
 
         return [
             'tableName' => 'res_letterbox',
@@ -306,8 +308,10 @@ class GoodflagProcessWebhookEvent
 
         $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
 
-        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowFinishedStatus'];
-        $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowFinishedStatus'] ?? null;
+        if ($status) {
+            $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        }
 
         return [
             'tableName' => 'res_letterbox',
