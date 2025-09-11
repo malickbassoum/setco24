@@ -27,27 +27,16 @@ use PHPUnit\Framework\TestCase;
 class GoodflagCheckWebhookEventTest extends TestCase
 {
     public GoodflagCheckWebhookEvent $goodflagCheckWebhookEvent;
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
-        $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
         $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
         $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
-
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
-        );
-
-        $this->goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
+        $this->goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($this->goodflagApiService);
 
         $this->goodflagApiService->webhookEvent = [
             "id"         => "usr_currentUserId",
@@ -73,7 +62,7 @@ class GoodflagCheckWebhookEventTest extends TestCase
      */
     public function testCannotCheckWebhookValidationIfConfigurationIsMissing(): void
     {
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
@@ -98,9 +87,12 @@ class GoodflagCheckWebhookEventTest extends TestCase
     public function testWebhookIsInvalidIfTenantIdIsNotOur(): void
     {
         $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
-        $isValid = $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
-
-        $this->assertFalse($isValid);
+        $this->goodflagApiService->curlRequestRetrieveWebhookEventError = "The webhook event is not from the current tenant";
+        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+            "The webhook event is not from the current tenant",
+            400
+        ));
+        $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
 
     public function testWebhookIsInvalidIfWebhookEventCreationDateIsTooOld(): void

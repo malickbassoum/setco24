@@ -62,9 +62,9 @@ class GoodflagProcessWebhookEventFactory
             $configurationRepository,
             $externalSignatureBookConfigService
         );
-        $goodflagApiService = new GoodflagApiService($logger, new CurlService());
+        $goodflagApiService = new GoodflagApiService($logger, new CurlService(), $goodflagRetrieveConfiguration);
 
-        $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($goodflagRetrieveConfiguration, $goodflagApiService);
+        $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($goodflagApiService);
 
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
@@ -85,7 +85,6 @@ class GoodflagProcessWebhookEventFactory
         );
 
         $goodflagRetrieveAndSaveSignedFile = new GoodflagRetrieveAndSaveSignedFile(
-            $goodflagRetrieveConfiguration,
             $goodflagApiService,
             new GoodflagWorkflowDatabaseService($logger),
             $mainResourceRepository,
@@ -94,7 +93,6 @@ class GoodflagProcessWebhookEventFactory
         );
 
         return new GoodflagProcessWebhookEvent(
-            $goodflagRetrieveConfiguration,
             $goodflagApiService,
             $goodflagCheckWebhookEvent,
             $mainResourceRepository,

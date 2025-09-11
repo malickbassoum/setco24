@@ -344,12 +344,13 @@ class GoodflagController
             CoreConfigModel::getCustomId()
         );
 
-        $configurationRepository = new ConfigurationRepository();
-        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
+        $retrieveConfig = new GoodflagRetrieveConfiguration(
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
+        );
 
         $document = (new GoodflagDownloadEvidenceCertificate(
-            new GoodflagRetrieveConfiguration($configurationRepository, $externalSignatureBookConfigService),
-            new GoodflagApiService($logger, new CurlService())
+            new GoodflagApiService($logger, new CurlService(), $retrieveConfig)
         ))->execute($args['goodflagWorkflowId']);
 
         $filename = "evidenceProof_{$args['goodflagWorkflowId']}.pdf";

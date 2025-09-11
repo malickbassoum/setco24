@@ -15,8 +15,9 @@
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 
-interface GoodflagApiServiceInterface
+interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServiceInterface
 {
     public function retrieveSignatureProfiles(): CurlErrorInterface|array;
 

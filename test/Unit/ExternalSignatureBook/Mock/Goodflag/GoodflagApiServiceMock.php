@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
@@ -28,13 +29,12 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
-use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 
-class GoodflagApiServiceMock implements CommonExternalSignatureBookApiServiceInterface, GoodflagApiServiceInterface
+class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
     public ?string $curlRequestCreateWorkflowError = null;
@@ -78,6 +78,7 @@ class GoodflagApiServiceMock implements CommonExternalSignatureBookApiServiceInt
         if (!$this->isEnabled) {
             throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
         }
+        $this->goodflagConfig = new GoodflagConfig();
         return $this;
     }
 

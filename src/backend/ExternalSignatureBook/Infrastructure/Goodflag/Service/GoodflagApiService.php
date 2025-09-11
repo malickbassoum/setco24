@@ -47,11 +47,10 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
-use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 use Psr\Log\LoggerInterface;
 use SrcCore\models\CoreConfigModel;
 
-class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterface, GoodflagApiServiceInterface
+class GoodflagApiService implements GoodflagApiServiceInterface
 {
     private GoodflagConfigInterface $goodflagConfig;
 
@@ -73,11 +72,11 @@ class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterfa
     }
 
     /**
-     * @return CommonExternalSignatureBookApiServiceInterface
+     * @return GoodflagApiServiceInterface
      * @throws GoodFlagExternalSignatureBookIsNotEnabledProblem
      * @throws GoodflagConfigNotFoundProblem
      */
-    public function loadConfig(): CommonExternalSignatureBookApiServiceInterface
+    public function loadConfig(): GoodflagApiServiceInterface
     {
         $this->goodflagConfig = $this->goodflagConfiguration->retrieveAccountConfiguration();
         if (!$this->goodflagConfig->isEnabled()) {
@@ -779,6 +778,13 @@ class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterfa
             );
         }
 
+        if ($content['tenantId'] !== $this->goodflagConfig->getTenantId()) {
+            throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+                "The webhook event is not from the current tenant",
+                400
+            );
+        }
+
         return $content;
     }
 
@@ -917,6 +923,12 @@ class GoodflagApiService implements CommonExternalSignatureBookApiServiceInterfa
         return $content;
     }
 
+    /**
+     * @param MainResourceInterface|AttachmentInterface $resource
+     *
+     * @return array
+     * @throws DateInvalidTimeZoneException
+     */
     public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
     {
         $knowWorkflow = $resource->getExternalState()['signatureBookWorkflow']['workflow'] ?? [];
