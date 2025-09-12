@@ -338,9 +338,21 @@ class ContactControllerTest extends CourrierTestCase
 
         $newContact = $this->getContactDetails();
         $this->assertSame(true, $newContact['isConfidential']);
-        $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
-        $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
-        $this->assertSame($this->bodyContact['company'], $newContact['company']);
+
+        $this->assertIsArray($newContact['lastname']);
+        $this->assertArrayHasKey('confidential', $newContact['lastname']);
+        $this->assertArrayHasKey('value', $newContact['lastname']);
+        $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']['value']);
+
+        $this->assertIsArray($newContact['firstname']);
+        $this->assertArrayHasKey('confidential', $newContact['firstname']);
+        $this->assertArrayHasKey('value', $newContact['firstname']);
+        $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']['value']);
+
+        $this->assertIsArray($newContact['company']);
+        $this->assertArrayHasKey('confidential', $newContact['company']);
+        $this->assertArrayHasKey('value', $newContact['company']);
+        $this->assertSame($this->bodyContact['company'], $newContact['company']['value']);
 
         $this->assertIsArray($newContact['email']);
         $this->assertArrayHasKey('confidential', $newContact['email']);
@@ -694,15 +706,9 @@ class ContactControllerTest extends CourrierTestCase
 
         $this->bodyContact = $this->getContactDetails();
 
-        if (is_array($this->bodyContact['email']) && isset($this->bodyContact['email']['value'])) {
-            $this->bodyContact['email']['value'] = 'emailupdated@toto.fr';
-        } else {
-            // Si pas de clé 'value' (utilisateur sans privilège), on structure manuellement
-            $this->bodyContact['email'] = [
-                'value' => 'emailupdated@toto.fr',
-                'confidential' => true
-            ];
-        }
+        $this->bodyContact['email'] = [
+            'confidential' => true
+        ];
 
         $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
         $contactController = new ContactController();

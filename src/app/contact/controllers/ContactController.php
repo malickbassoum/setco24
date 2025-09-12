@@ -258,6 +258,12 @@ class ContactController
         $confidentialParams = array_column($confidentialParams, 'identifier');
         $confidentialFieldsMapping = array_intersect_key(self::MAPPING_FIELDS, array_flip($confidentialParams));
 
+        foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
+            if (isset($body[$frontField]) && is_array($body[$frontField]) && isset($body[$frontField]['value'])) {
+                $body[$frontField] = $body[$frontField]['value'];
+            }
+        }
+
         $contactData = [
             'civility'            => $body['civility'] ?? null,
             'firstname'           => $body['firstname'] ?? null,
@@ -503,6 +509,16 @@ class ContactController
             }
         }
 
+        if (!empty($contact['is_confidential']) && !$canViewConfidentiality) {
+            $allContactFields = array_keys(self::MAPPING_FIELDS);
+            foreach ($body as $keyField => $valueField) {
+                if (in_array($keyField, $allContactFields) && !is_array($valueField)) {
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Bad format for personal informations fields in body'
+                    ]);
+                }
+            }
+        }
 
         $control = ContactController::controlContact(['body' => $body]);
         if (!empty($control['errors'])) {
