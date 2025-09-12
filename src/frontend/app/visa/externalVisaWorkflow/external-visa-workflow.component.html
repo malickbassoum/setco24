@@ -13,18 +13,19 @@
         </mat-select>
     </mat-form-field>
     <div style="display: flex;">
-        <app-plugin-autocomplete (triggerEvent)="addItemToWorkflow($event)"
-                                 (updateVisaWorkflow)="updateVisaWorkflow($event)"
-                                 *ngIf="adminMode"
-                                 [connectorLength]="otpConfig"
-                                 [fromExternalWorkflow]="canAddExternalUser()"
-                                 [labelPlaceholder]="'lang.addPerson' | translate"
-                                 [resId]="resId"
-                                 [routeDatas]="getRouteDatas()"
-                                 [subInfoKey]="'email'"
-                                 [targetSearchKey]="'idToDisplay'"
-                                 appearance="outline"
-                                 style="flex: 1"
+        <app-plugin-autocomplete
+                (triggerEvent)="addItemToWorkflow($event)"
+                (updateVisaWorkflow)="updateVisaWorkflow($event)"
+                *ngIf="adminMode"
+                [connectorLength]="otpConfig"
+                [fromExternalWorkflow]="canAddExternalUser()"
+                [labelPlaceholder]="'lang.addPerson' | translate"
+                [resId]="resId"
+                [routeDatas]="getRouteDatas()"
+                [subInfoKey]="'email'"
+                [targetSearchKey]="'idToDisplay'"
+                appearance="outline"
+                style="flex: 1"
         >
         </app-plugin-autocomplete>
         <button (click)="reorganizeWorkflow()"
@@ -44,27 +45,31 @@
         <div *ngIf="!adminMode && visaWorkflow.items.length === 0" class="emptyContent">
             {{ 'lang.cannotAddVisaCircuit' | translate }}
         </div>
-        <mat-list-item *ngFor="let diffusion of visaWorkflow.items;let i=index" [cdkDragDisabled]="!canManageUser()"
-                       [class.interrupt]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()) || diffusion.status === 'END' || diffusion.status === 'REF'"
-                       [class.notDraggable]="!canManageUser()" [class.notEditable]="!adminMode"
-                       [class.processed]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
-                       cdkDrag
-                       class="columns workflow"
-                       disableRipple>
+        <mat-list-item
+                *ngFor="let diffusion of visaWorkflow.items;let i=index"
+                [cdkDragDisabled]="!canManageUser()"
+                [class.interrupt]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL' && externalSignatoryBookManagerService.isMappingWithTechnicalStatus()) || diffusion.status === 'END' || diffusion.status === 'REF'"
+                [class.notDraggable]="!canManageUser()"
+                [class.notEditable]="!adminMode"
+                [class.processed]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
+                cdkDrag
+                class="columns workflow"
+                disableRipple>
             <mat-icon *ngIf="(getCurrentVisaUserIndex() === i && !adminMode) && diffusion.status !== 'END'"
                       class="fa fa-chevron-right fa-2x" color="accent" mat-list-icon>
             </mat-icon>
-            <mat-icon [class.avatar]="!functions.empty(diffusion.picture)"
-                      [class.fa-user-friends]="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null"
-                      [class.fa-user-slash]="!diffusion.isValid"
-                      [class.fa-user]="functions.empty(diffusion.picture) && (diffusion.isValid || (diffusion.process_date === null && diffusion.delegatedBy === null))"
-                      [class.invalid]="!diffusion.hasPrivilege || !diffusion.isValid"
-                      [style.background-image]="!functions.empty(diffusion.picture) ? 'url('+diffusion.picture+')' : ''"
-                      [title]="!diffusion.isValid ? ('lang.userNotValid' | translate) : ''"
-                      class="fa fa-2x"
-                      color="primary"
-                      mat-list-icon
-                      style="position: relative;">
+            <mat-icon
+                    [class.avatar]="!functions.empty(diffusion.picture)"
+                    [class.fa-user-friends]="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null"
+                    [class.fa-user-slash]="!diffusion.isValid"
+                    [class.fa-user]="functions.empty(diffusion.picture) && (diffusion.isValid || (diffusion.process_date === null && diffusion.delegatedBy === null))"
+                    [class.invalid]="!diffusion.hasPrivilege || !diffusion.isValid"
+                    [style.background-image]="!functions.empty(diffusion.picture) ? 'url('+diffusion.picture+')' : ''"
+                    [title]="!diffusion.isValid ? ('lang.userNotValid' | translate) : ''"
+                    class="fa fa-2x"
+                    color="primary"
+                    mat-list-icon
+                    style="position: relative;">
             </mat-icon>
             <ng-container *ngIf="(!adminMode || !functions.empty(diffusion.process_date)) && diffusion.isValid">
                 <mat-icon
@@ -75,7 +80,7 @@
                         [class.fa-times]="diffusion.status === 'END'"
                         [class.invalid]="(!functions.empty(diffusion.process_date) && diffusion.status !== 'VAL') || diffusion.status === 'END'"
                         [class.valid]="!functions.empty(diffusion.process_date) && diffusion.status === 'VAL'"
-                        [title]="'lang.' + (diffusion.status | lowercase) + 'Status' | translate"
+                        [title]="getStatusTitle(diffusion)"
                         class="fa-2x fa"
                         mat-list-icon
                         style="opacity:0.5;"></mat-icon>
@@ -83,10 +88,11 @@
             <div class="workflowLine" mat-line>
                 <div class="workflowLineContainer">
                     <span>
-                        <div [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid"
-                             [title]="diffusion.labelToDisplay"
-                             class="workflowLineLabel"
-                             style="white-space: initial">
+                        <div
+                                [class.unauthorized]="!diffusion.hasPrivilege || !diffusion.isValid"
+                                [title]="diffusion.labelToDisplay"
+                                class="workflowLineLabel"
+                                style="white-space: initial">
                             {{ diffusion.labelToDisplay }}
                             <ng-container
                                     *ngIf="!functions.empty(diffusion.process_date) && diffusion.delegatedBy !== null">

@@ -677,18 +677,20 @@ export class ExternalVisaWorkflowComponent implements OnInit {
     }
 
     getStatus(user: UserWorkflowInterface): string {
-        const signed: string = this.translate.instant('lang.signed').toLowerCase();
-        const refused: string = this.translate.instant('lang.refused').toLowerCase();
-        const visaRefused: string = this.translate.instant('lang.visaRefused').toLowerCase();
-        const visaApproved: string = this.translate.instant('lang.visaApproved').toLowerCase();
-        const status: string = user.status.toLowerCase();
-        if (
-            status.includes(signed) || status.includes(refused) ||
-            status.includes(visaRefused) || status.includes(visaApproved)
-        ) {
-            return (user.status.toLowerCase().includes(signed) || user.status.toLowerCase().includes(visaApproved)) ?
-                'VAL' :
-                'REF';
+        if (!this.externalSignatoryBookManagerService.isMappingWithTechnicalStatus()) {
+            const signed: string = this.translate.instant('lang.signed').toLowerCase();
+            const refused: string = this.translate.instant('lang.refused').toLowerCase();
+            const visaRefused: string = this.translate.instant('lang.visaRefused').toLowerCase();
+            const visaApproved: string = this.translate.instant('lang.visaApproved').toLowerCase();
+            const status: string = user.status?.toLowerCase();
+            if (
+                status.includes(signed) || status.includes(refused) ||
+                status.includes(visaRefused) || status.includes(visaApproved)
+            ) {
+                return (user.status.toLowerCase().includes(signed) || user.status.toLowerCase().includes(visaApproved)) ?
+                    'VAL' :
+                    'REF';
+            }
         }
 
         return user.status;
@@ -703,6 +705,16 @@ export class ExternalVisaWorkflowComponent implements OnInit {
             status = `${status} | ${this.translate.instant('lang.dateTo')} ${dateOnly} ${this.translate.instant('lang.atRange')} ${timeOnly}`;
         }
         return status;
+    }
+
+    getStatusTitle(user: UserWorkflowInterface): string {
+        if (!this.externalSignatoryBookManagerService.isMappingWithTechnicalStatus() && ['VAL', 'REF'].indexOf(user.status) === -1) {
+            return this.translate.instant('lang.nullStatus');
+        }
+
+        const status: string | null = this.functions.empty(user.status) ? null : user.status.toLowerCase();
+
+        return this.translate.instant(`lang.${status}Status`);
     }
 }
 
