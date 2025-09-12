@@ -3075,5 +3075,6 @@
     "signatoryRequired": "Signatory required",
     "noSignatoryRequired": "Signatory not required",
     "reorganizeWorkflow": "Reorganize the circuit",
-    "goodflag": "Goodflag"
+    "goodflag": "Goodflag",
+    "digitalCertificateByDefault": "Check the digital certificate option by default"
 }

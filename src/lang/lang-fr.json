@@ -3075,5 +3075,5 @@
   "goodflagWorkflow": "Circuit de visa Goodflag",
   "init": "Initiateur",
   "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé",
-  "digitalCertificateByDefault": "L’option certificat électronique est cochée par défaut"
+  "digitalCertificateByDefault": "Cocher par défaut l’option certificat électronique"
 }
