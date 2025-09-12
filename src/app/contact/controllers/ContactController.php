@@ -1046,7 +1046,7 @@ class ContactController
                     'address_postcode as "addressPostcode"',
                     'address_town as "addressTown"',
                     'address_country as "addressCountry"',
-                    'is_confidential as isConfidential'
+                    'is_confidential as "isConfidential"'
                 ],
                 'id'     => $args['id']
             ]);
@@ -2380,7 +2380,10 @@ class ContactController
             return ['errors' => 'Body lastname or company is mandatory'];
         } elseif (!empty($validationBody['email']) && !filter_var($validationBody['email'], FILTER_VALIDATE_EMAIL)) {
             return ['errors' => 'Body email is not valid'];
-        } elseif (!empty($validationBody['phone']) && !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone'])) {
+        } elseif (
+            !empty($validationBody['phone']) &&
+            !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone'])
+        ) {
             return ['errors' => 'Body phone is not valid'];
         }
 
@@ -2410,7 +2413,11 @@ class ContactController
                 return ['errors' => 'Body customFields is not an array'];
             }
             $customFields = ContactCustomFieldListModel::get(
-                ['select' => ['count(1)'], 'where' => ['id in (?)'], 'data' => [array_keys($validationBody['customFields'])]]
+                [
+                    'select' => ['count(1)'],
+                    'where'  => ['id in (?)'],
+                    'data'   => [array_keys($validationBody['customFields'])]
+                ]
             );
             if (count($validationBody['customFields']) != $customFields[0]['count']) {
                 return ['errors' => 'Body customFields : One or more custom fields do not exist'];
