@@ -489,6 +489,7 @@ define('_OTP_SIGN_YOUSIGN', 'Signatory (YouSign)');
 define('_OTP_VISA_YOUSIGN', 'Visa user (YouSign)');
 define('_SIGNED', 'Signed');
 const _REFUSED = 'Refused';
+const _PENDING = 'Pending';
 define('_VALIDATED', 'Validated');
 define('_NO_SENDER_EMAIL', "No email set to send electronic AR");
 define('_SIZE', "Size");

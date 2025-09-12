@@ -944,13 +944,15 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 $status = _SIGNED;
             } elseif (!empty($step['status']) == 'refused') {
                 $status = _REFUSED;
+            } elseif ($processDate == null && empty($step['status'])) {
+                $status = _PENDING;
             } else {
                 $status = _UNKNOWN_STATUS;
             }
 
             $workflowItem = [
                 'userId'      => null,
-                'mode'        => $step['mode'] == 'sign' ? 'signature' : 'approval',
+                'mode'        => $step['mode'],
                 'status'      => $status,
                 'order'       => $step['step'],
                 'processDate' => $processDate?->format('Y-m-d H:i:s')
