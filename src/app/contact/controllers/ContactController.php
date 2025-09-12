@@ -566,9 +566,8 @@ class ContactController
         }
 
         if (!empty($contact['is_confidential']) && !$canViewConfidentiality) {
-            $allContactFields = array_keys(self::MAPPING_FIELDS);
             foreach ($body as $keyField => $valueField) {
-                if (in_array($keyField, $allContactFields) && !is_array($valueField)) {
+                if (in_array($keyField, $confidentialParams) && !is_array($valueField)) {
                     return $response->withStatus(400)->withJson([
                         'errors' => 'Bad format for personal informations fields in body'
                     ]);
@@ -2365,14 +2364,23 @@ class ContactController
 
         if (empty($body)) {
             return ['errors' => 'Body is not set or empty'];
-        } elseif (
-            !Validator::stringType()->notEmpty()->validate($body['lastname'] ?? null) &&
-            !Validator::stringType()->notEmpty()->validate($body['company'] ?? null)
+        }
+
+        $validationBody = $body;
+        foreach (ContactController::MAPPING_FIELDS as $frontField => $dbField) {
+            if (isset($validationBody[$frontField]['value']) && is_array($validationBody[$frontField])) {
+                $validationBody[$frontField] = $validationBody[$frontField]['value'];
+            }
+        }
+
+        if (
+            !Validator::stringType()->notEmpty()->validate($validationBody['lastname'] ?? null) &&
+            !Validator::stringType()->notEmpty()->validate($validationBody['company'] ?? null)
         ) {
             return ['errors' => 'Body lastname or company is mandatory'];
-        } elseif (!empty($body['email']) && !filter_var($body['email'], FILTER_VALIDATE_EMAIL)) {
+        } elseif (!empty($validationBody['email']) && !filter_var($validationBody['email'], FILTER_VALIDATE_EMAIL)) {
             return ['errors' => 'Body email is not valid'];
-        } elseif (!empty($body['phone']) && !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $body['phone'])) {
+        } elseif (!empty($validationBody['phone']) && !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone'])) {
             return ['errors' => 'Body phone is not valid'];
         }
 
@@ -2392,19 +2400,19 @@ class ContactController
         ];
 
         foreach ($lengthFields as $field) {
-            if (!empty($body[$field]) && !Validator::stringType()->length(1, 256)->validate($body[$field])) {
+            if (!empty($validationBody[$field]) && !Validator::stringType()->length(1, 256)->validate($body[$field])) {
                 return ['errors' => "Body {$field} length is not valid (1..256)"];
             }
         }
 
-        if (!empty($body['customFields'])) {
+        if (!empty($validationBody['customFields'])) {
             if (!Validator::arrayType()->notEmpty()->validate($body['customFields'])) {
                 return ['errors' => 'Body customFields is not an array'];
             }
             $customFields = ContactCustomFieldListModel::get(
-                ['select' => ['count(1)'], 'where' => ['id in (?)'], 'data' => [array_keys($body['customFields'])]]
+                ['select' => ['count(1)'], 'where' => ['id in (?)'], 'data' => [array_keys($validationBody['customFields'])]]
             );
-            if (count($body['customFields']) != $customFields[0]['count']) {
+            if (count($validationBody['customFields']) != $customFields[0]['count']) {
                 return ['errors' => 'Body customFields : One or more custom fields do not exist'];
             }
         }
@@ -2419,16 +2427,16 @@ class ContactController
         foreach ($mandatoryParameters as $mandatoryParameter) {
             if (str_contains($mandatoryParameter['identifier'], 'contactCustomField_')) {
                 $customId = explode('_', $mandatoryParameter['identifier'])[1];
-                if (empty($body['customFields'][$customId])) {
+                if (empty($validationBody['customFields'][$customId])) {
                     return ['errors' => "Body customFields[{$customId}] is mandatory"];
                 }
-            } elseif (empty($body[$mandatoryParameter['identifier']])) {
+            } elseif (empty($validationBody[$mandatoryParameter['identifier']])) {
                 return ['errors' => "Body {$mandatoryParameter['identifier']} is mandatory"];
             }
         }
 
-        if (!empty($body['externalId']['m2m'])) {
-            $businessId = explode("/", $body['externalId']['m2m']);
+        if (!empty($validationBody['externalId']['m2m'])) {
+            $businessId = explode("/", $validationBody['externalId']['m2m']);
             if (!AnnuaryController::isSiretNumber(['siret' => $businessId[0]])) {
                 return ['errors' => _EXTERNALID_M2M_VALIDATOR];
             }
