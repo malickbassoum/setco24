@@ -387,6 +387,23 @@ class ContactController
             $contact['communicationMeans']['login'] = $communicationMeans['login'] ?? null;
         }
 
+        $confidentialParams = ContactParameterModel::get([
+            'select' => ['identifier'],
+            'where'  => ['confidential = ?'],
+            'data'   => [true]
+        ]);
+        $confidentialParams = array_column($confidentialParams, 'identifier');
+
+        // Formater tous les champs confidentiels au format standard
+        foreach ($confidentialParams as $paramName) {
+            if (isset($contact[$paramName]) && !is_array($contact[$paramName])) {
+                $contact[$paramName] = [
+                    'value'        => $contact[$paramName],
+                    'confidential' => !empty($contact['isConfidential'])
+                ];
+            }
+        }
+
         $this->hideConfidentialFields($contact);
 
         $filling = ContactController::getFillingRate(['contactId' => $rawContact['id']]);
@@ -1050,6 +1067,19 @@ class ContactController
                 'addressCountry'  => ['value' => $rawContact['addressCountry']],
                 'isConfidential'  => $rawContact['isConfidential']
             ];
+
+            $confidentialParams = ContactParameterModel::get([
+                'select' => ['identifier'],
+                'where'  => ['confidential = ?'],
+                'data'   => [true]
+            ]);
+            $confidentialParams = array_column($confidentialParams, 'identifier');
+
+            foreach ($confidentialParams as $paramName) {
+                if (isset($contact[$paramName]) && is_array($contact[$paramName])) {
+                    $contact[$paramName]['confidential'] = !empty($contact['isConfidential']);
+                }
+            }
 
             $this->hideConfidentialFields($contact);
         } elseif ($args['type'] == 'user') {
@@ -2847,15 +2877,6 @@ class ContactController
      */
     private function hideConfidentialFields(array &$contact): void
     {
-        if (empty($contact['isConfidential'])) {
-            return;
-        }
-
-        $canViewConfidentiality = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $GLOBALS['id']
-        ]);
-
         $confidentialParams = ContactParameterModel::get([
             'select' => ['identifier'],
             'where'  => ['confidential = ?'],
@@ -2863,27 +2884,48 @@ class ContactController
         ]);
         $confidentialParams = array_column($confidentialParams, 'identifier');
 
-        if ($canViewConfidentiality) {
+        $canViewConfidentiality = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        // Si le contact est confidentiel ET que l'utilisateur n'a pas le privilège de visualisation
+        if (!empty($contact['isConfidential']) && !$canViewConfidentiality) {
             foreach ($confidentialParams as $paramName) {
                 if (isset($contact[$paramName])) {
-                    if (is_array($contact[$paramName]) && isset($contact[$paramName]['value'])) {
-                        continue;
-                    }
-
-                    $value = $contact[$paramName];
+                    // Masquer la valeur, mais garder l'indicateur de confidentialité
                     $contact[$paramName] = [
-                        'value'        => $value,
                         'confidential' => true
                     ];
+                    // Note : on ne met pas de clé 'value' pour indiquer que la valeur est masquée
                 }
             }
         } else {
+            // Contact non confidentiel OU utilisateur avec privilèges de visualisation
             foreach ($confidentialParams as $paramName) {
                 if (isset($contact[$paramName])) {
-                    $contact[$paramName] = [
-                        'value'        => null,
-                        'confidential' => true
-                    ];
+                    if (!is_array($contact[$paramName])) {
+                        // Transformer la valeur simple en format structuré
+                        $contact[$paramName] = [
+                            'value'        => $contact[$paramName],
+                            'confidential' => !empty($contact['isConfidential'])
+                        ];
+                    } elseif (!isset($contact[$paramName]['value'])) {
+                        // Si c'est un tableau masqué, mais qu'on a le droit de voir,
+                        // il faut récupérer la vraie valeur depuis la DB
+                        if (!empty($contact['id'])) {
+                            $dbFieldName = self::MAPPING_FIELDS[$paramName] ?? $paramName;
+                            $rawContact = ContactModel::getById([
+                                'id' => $contact['id'],
+                                'select' => [$dbFieldName]
+                            ]);
+                            $contact[$paramName] = [
+                                'value'        => $rawContact[$dbFieldName] ?? null,
+                                'confidential' => !empty($contact['isConfidential'])
+                            ];
+                        }
+                    }
+                    // Si c'est déjà au bon format avec 'value' et 'confidential', on ne touche pas
                 }
             }
         }
