@@ -958,7 +958,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsString($responseBody['company']);
         $this->assertSame($this->bodyContact['company'], $responseBody['company']);
 
-        $this->assertIsString($responseBody['email']);
+        $this->assertIsArray($responseBody['email']);
         $this->assertArrayHasKey('confidential', $responseBody['email']);
         $this->assertFalse($responseBody['email']['confidential']);
         $this->assertArrayHasKey('value', $responseBody['email']);
@@ -1035,7 +1035,7 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsString($responseBody['company']);
         $this->assertSame($this->bodyContact['company'], $responseBody['company']);
 
-        $this->assertIsString($responseBody['email']);
+        $this->assertIsArray($responseBody['email']);
         $this->assertArrayHasKey('confidential', $responseBody['email']);
         $this->assertTrue($responseBody['email']['confidential']);
         $this->assertArrayHasKey('value', $responseBody['email']);
