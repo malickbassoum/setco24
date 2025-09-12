@@ -364,7 +364,7 @@ class ContactController
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
             'sector'             => $rawContact['sector'],
-            'isConfidential'    => $rawContact['is_confidential'],
+            'isConfidential'     => $rawContact['is_confidential'],
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -457,7 +457,9 @@ class ContactController
                 ]);
 
                 if (!$canUpdateConfidentiality) {
-                    return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
+                    return $response->withStatus(403)->withJson(
+                        ['errors' => 'You cannot change contact confidentiality']
+                    );
                 }
             }
         }
@@ -614,7 +616,7 @@ class ContactController
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
             'lad_indexation'      => 'false',
-            'is_confidential'     => !empty($body['is_confidential']) ? 'true' : 'false',
+            'is_confidential'     => !empty($body['isConfidential']) ? 'true' : 'false',
         ];
 
         ContactModel::update([
@@ -2837,6 +2839,10 @@ class ContactController
     {
         $isContactConfidential = !empty($contact['isConfidential']) || !empty($contact['is_confidential']);
 
+        if (!$isContactConfidential) {
+            return;
+        }
+
         $canViewConfidential = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
@@ -2854,7 +2860,7 @@ class ContactController
             if (isset($contact[$fieldName]) && !is_array($contact[$fieldName])) {
                 $isParamConfidential = in_array($fieldName, $confidentialParams);
 
-                if ($isContactConfidential && $isParamConfidential) {
+                if ($isParamConfidential) {
                     if ($canViewConfidential) {
                         $contact[$fieldName] = [
                             'value'        => $contact[$fieldName],
@@ -2868,7 +2874,7 @@ class ContactController
                 } else {
                     $contact[$fieldName] = [
                         'value'        => $contact[$fieldName],
-                        'confidential' => ($isContactConfidential && $isParamConfidential)
+                        'confidential' => false
                     ];
                 }
             }
@@ -2880,7 +2886,7 @@ class ContactController
                     $paramName = 'contactCustomField_' . $customId;
                     $isParamConfidential = in_array($paramName, $confidentialParams);
 
-                    if ($isContactConfidential && $isParamConfidential) {
+                    if ($isParamConfidential) {
                         if ($canViewConfidential) {
                             $customFieldValue = [
                                 'value'        => $customFieldValue,
@@ -2894,7 +2900,7 @@ class ContactController
                     } else {
                         $customFieldValue = [
                             'value'        => $customFieldValue,
-                            'confidential' => ($isContactConfidential && $isParamConfidential)
+                            'confidential' => false
                         ];
                     }
                 }
