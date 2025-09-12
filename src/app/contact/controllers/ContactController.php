@@ -2897,44 +2897,30 @@ class ContactController
             'userId'      => $GLOBALS['id']
         ]);
 
-        // Si le contact est confidentiel ET que l'utilisateur n'a pas le privilège de visualisation
-        if (!empty($contact['isConfidential']) && !$canViewConfidentiality) {
-            foreach ($confidentialParams as $paramName) {
-                if (isset($contact[$paramName])) {
-                    // Masquer la valeur, mais garder l'indicateur de confidentialité
-                    $contact[$paramName] = [
-                        'confidential' => true
-                    ];
-                    // Note : on ne met pas de clé 'value' pour indiquer que la valeur est masquée
-                }
-            }
-        } else {
-            // Contact non confidentiel OU utilisateur avec privilèges de visualisation
-            foreach ($confidentialParams as $paramName) {
-                if (isset($contact[$paramName])) {
-                    if (!is_array($contact[$paramName])) {
-                        // Transformer la valeur simple en format structuré
-                        $contact[$paramName] = [
-                            'value'        => $contact[$paramName],
+        // Formater TOUS les champs (confidentiels ou non) au bon format
+        foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
+            if (isset($contact[$frontField])) {
+                if (in_array($frontField, $confidentialParams)) {
+                    // C'est un champ confidentiel
+                    $value = $contact[$frontField];
+                    if (is_array($value)) {
+                        // S'il est déjà un tableau (ex: format masqué), on ne fait rien
+                        continue;
+                    }
+                    if (!empty($contact['isConfidential']) && !$canViewConfidentiality) {
+                        // Masquer la valeur si nécessaire
+                        $contact[$frontField] = [
+                            'confidential' => true
+                        ];
+                    } else {
+                        // Afficher la valeur
+                        $contact[$frontField] = [
+                            'value'        => $value,
                             'confidential' => !empty($contact['isConfidential'])
                         ];
-                    } elseif (!isset($contact[$paramName]['value'])) {
-                        // Si c'est un tableau masqué, mais qu'on a le droit de voir,
-                        // il faut récupérer la vraie valeur depuis la DB
-                        if (!empty($contact['id'])) {
-                            $dbFieldName = self::MAPPING_FIELDS[$paramName] ?? $paramName;
-                            $rawContact = ContactModel::getById([
-                                'id' => $contact['id'],
-                                'select' => [$dbFieldName]
-                            ]);
-                            $contact[$paramName] = [
-                                'value'        => $rawContact[$dbFieldName] ?? null,
-                                'confidential' => !empty($contact['isConfidential'])
-                            ];
-                        }
                     }
-                    // Si c'est déjà au bon format avec 'value' et 'confidential', on ne touche pas
                 }
+                // Si le champ n'est pas dans $confidentialParams, il reste un string (comportement par défaut)
             }
         }
     }
