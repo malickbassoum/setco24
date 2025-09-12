@@ -2847,13 +2847,11 @@ class ContactController
      */
     private function hideConfidentialFields(array &$contact): void
     {
-        $isContactConfidential = !empty($contact['isConfidential']) || !empty($contact['is_confidential']);
-
-        if (!$isContactConfidential) {
+        if (empty($contact['isConfidential'])) {
             return;
         }
 
-        $canViewConfidential = PrivilegeController::hasPrivilege([
+        $canViewConfidentiality = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
@@ -2865,63 +2863,26 @@ class ContactController
         ]);
         $confidentialParams = array_column($confidentialParams, 'identifier');
 
-        $allContactFields = array_keys(self::MAPPING_FIELDS);
-        foreach ($allContactFields as $fieldName) {
-            if (isset($contact[$fieldName])) {
-                $isParamConfidential = in_array($fieldName, $confidentialParams);
-
-                // Si c'est déjà un array, extraire la valeur et nettoyer
-                $fieldValue = $contact[$fieldName];
-                if (is_array($fieldValue)) {
-                    $fieldValue = $fieldValue['value'] ?? null;
-                }
-
-                if ($isParamConfidential) {
-                    if ($canViewConfidential) {
-                        $contact[$fieldName] = [
-                            'value'        => $fieldValue,
-                            'confidential' => true
-                        ];
-                    } else {
-                        $contact[$fieldName] = [
-                            'confidential' => true
-                        ];
+        if ($canViewConfidentiality) {
+            foreach ($confidentialParams as $paramName) {
+                if (isset($contact[$paramName])) {
+                    if (is_array($contact[$paramName]) && isset($contact[$paramName]['value'])) {
+                        continue;
                     }
-                } else {
-                    $contact[$fieldName] = [
-                        'value'        => $fieldValue,
-                        'confidential' => false
+
+                    $value = $contact[$paramName];
+                    $contact[$paramName] = [
+                        'value'        => $value,
+                        'confidential' => true
                     ];
                 }
             }
-        }
-
-        if (isset($contact['customFields']) && is_array($contact['customFields'])) {
-            foreach ($contact['customFields'] as $customId => &$customFieldValue) {
-                $paramName = 'contactCustomField_' . $customId;
-                $isParamConfidential = in_array($paramName, $confidentialParams);
-
-                // Si c'est déjà un array, extraire la valeur
-                $fieldValue = $customFieldValue;
-                if (is_array($fieldValue)) {
-                    $fieldValue = $fieldValue['value'] ?? null;
-                }
-
-                if ($isParamConfidential) {
-                    if ($canViewConfidential) {
-                        $customFieldValue = [
-                            'value'        => $fieldValue,
-                            'confidential' => true
-                        ];
-                    } else {
-                        $customFieldValue = [
-                            'confidential' => true
-                        ];
-                    }
-                } else {
-                    $customFieldValue = [
-                        'value'        => $fieldValue,
-                        'confidential' => false
+        } else {
+            foreach ($confidentialParams as $paramName) {
+                if (isset($contact[$paramName])) {
+                    $contact[$paramName] = [
+                        'value'        => null,
+                        'confidential' => true
                     ];
                 }
             }
