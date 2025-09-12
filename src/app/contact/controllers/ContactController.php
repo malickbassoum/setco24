@@ -446,6 +446,22 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
 
+        if (isset($body['isConfidential'])) {
+            $newConfidentialityStatus = !empty($body['isConfidential']);
+            $currentConfidentialityStatus = !empty($contact['is_confidential']);
+
+            if ($newConfidentialityStatus !== $currentConfidentialityStatus) {
+                $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'update_confidential_contact_information',
+                    'userId'      => $GLOBALS['id']
+                ]);
+
+                if (!$canUpdateConfidentiality) {
+                    return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
+                }
+            }
+        }
+
         $confidentialParams = ContactParameterModel::get([
             'select' => ['identifier'],
             'where'  => ['confidential = ?'],
@@ -457,6 +473,17 @@ class ContactController
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
+
+        $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'update_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        if (isset($body['isConfidential']) && $body['isConfidential'] !== $contact['is_confidential']) {
+            if (!$canUpdateConfidentiality) {
+                return $response->withStatus(403)->withJson(['errors' => 'You cannot change contact confidentiality']);
+            }
+        }
 
         // Set old values for personal informations if user can't see confidential contact
         foreach ($body as $keyField => $valueField) {

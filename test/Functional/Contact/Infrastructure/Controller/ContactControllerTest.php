@@ -467,49 +467,49 @@ class ContactControllerTest extends CourrierTestCase
 
         $newContact = $this->getContactDetails();
         $this->assertSame(true, $newContact['isConfidential']);
-        $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
-        $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
-        $this->assertSame($this->bodyContact['company'], $newContact['company']);
+        $this->assertSame($newBodyContact['lastname'], $newContact['lastname']);
+        $this->assertSame($newBodyContact['firstname'], $newContact['firstname']);
+        $this->assertSame($newBodyContact['company'], $newContact['company']);
 
         $this->assertIsArray($newContact['email']);
         $this->assertArrayHasKey('confidential', $newContact['email']);
         $this->assertArrayHasKey('value', $newContact['email']);
-        $this->assertSame($this->bodyContact['email'], $newContact['email']['value']);
+        $this->assertSame($newBodyContact['email']['value'], $newContact['email']['value']);
 
         $this->assertIsArray($newContact['phone']);
         $this->assertArrayHasKey('confidential', $newContact['phone']);
         $this->assertArrayHasKey('value', $newContact['phone']);
-        $this->assertSame($this->bodyContact['phone'], $newContact['phone']['value']);
+        $this->assertSame($newBodyContact['phone']['value'], $newContact['phone']['value']);
 
         $this->assertIsArray($newContact['addressAdditional1']);
         $this->assertArrayHasKey('confidential', $newContact['addressAdditional1']);
         $this->assertArrayHasKey('value', $newContact['addressAdditional1']);
-        $this->assertSame($this->bodyContact['addressAdditional1'], $newContact['addressAdditional1']['value']);
+        $this->assertSame($newBodyContact['addressAdditional1']['value'], $newContact['addressAdditional1']['value']);
 
         $this->assertIsArray($newContact['addressNumber']);
         $this->assertArrayHasKey('confidential', $newContact['addressNumber']);
         $this->assertArrayHasKey('value', $newContact['addressNumber']);
-        $this->assertSame($this->bodyContact['addressNumber'], $newContact['addressNumber']['value']);
+        $this->assertSame($newBodyContact['addressNumber']['value'], $newContact['addressNumber']['value']);
 
         $this->assertIsArray($newContact['addressStreet']);
         $this->assertArrayHasKey('confidential', $newContact['addressStreet']);
         $this->assertArrayHasKey('value', $newContact['addressStreet']);
-        $this->assertSame($this->bodyContact['addressStreet'], $newContact['addressStreet']['value']);
+        $this->assertSame($newBodyContact['addressStreet']['value'], $newContact['addressStreet']['value']);
 
         $this->assertIsArray($newContact['addressPostcode']);
         $this->assertArrayHasKey('confidential', $newContact['addressPostcode']);
         $this->assertArrayHasKey('value', $newContact['addressPostcode']);
-        $this->assertSame($this->bodyContact['addressPostcode'], $newContact['addressPostcode']['value']);
+        $this->assertSame($newBodyContact['addressPostcode']['value'], $newContact['addressPostcode']['value']);
 
         $this->assertIsArray($newContact['addressTown']);
         $this->assertArrayHasKey('confidential', $newContact['addressTown']);
         $this->assertArrayHasKey('value', $newContact['addressTown']);
-        $this->assertSame($this->bodyContact['addressTown'], $newContact['addressTown']['value']);
+        $this->assertSame($newBodyContact['addressTown']['value'], $newContact['addressTown']['value']);
 
         $this->assertIsArray($newContact['addressCountry']);
         $this->assertArrayHasKey('confidential', $newContact['addressCountry']);
         $this->assertArrayHasKey('value', $newContact['addressCountry']);
-        $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']['value']);
+        $this->assertSame($newBodyContact['addressCountry']['value'], $newContact['addressCountry']['value']);
     }
 
     /**
