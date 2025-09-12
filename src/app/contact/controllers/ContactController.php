@@ -196,6 +196,17 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
+        if (!empty($body['isConfidential'])) {
+            $canUpdateConfidentiality = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'update_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+
+            if (!$canUpdateConfidentiality) {
+                return $response->withStatus(403)->withJson(['errors' => 'You cannot set a contact as confidential']);
+            }
+        }
+
         $currentUser = UserModel::getById(['id' => $GLOBALS['id'], 'select' => ['mode']]);
         if (!empty($body['email']) && $currentUser['mode'] == 'rest') {
             $contact = ContactModel::get(['select' => ['id'], 'where' => ['email = ?'], 'data' => [$body['email']]]);
