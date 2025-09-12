@@ -755,7 +755,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     {
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
-            'url'        => $this->goodflagConfig->getUrl() . "/api/webhookEvents/{$webhookEventId}",
+            'url'        => $this->goodflagConfig->getUrl() . "/api/webhookEvents/$webhookEventId",
             'method'     => 'GET',
             'headers'    => ['Content-Type: application/json'],
             'authBearer' => $this->goodflagConfig->getAccessToken()
@@ -778,6 +778,13 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         }
 
         if ($content['tenantId'] !== $this->goodflagConfig->getTenantId()) {
+            $this->logger->error(
+                '[Goodflag API] The webhook event is not from the current tenant',
+                [
+                    'fetchWebhookEventTenantId' => $content['tenantId'],
+                    'goodflagConfigTenantId' => $this->goodflagConfig->getTenantId()
+                ]
+            );
             throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(
                 "The webhook event is not from the current tenant",
                 400
