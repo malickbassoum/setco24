@@ -415,6 +415,14 @@ class ContactController
                 count($inAttachments);
         }
 
+        \SrcCore\controllers\LogsController::add([
+            'isTech'    => true,
+            'moduleId'  => 'contact',
+            'level'     => 'DEBUG',
+            'eventType' => 'DEBUG',
+            'eventId'   => 'CONTACT_FINAL_DEBUG: ' . json_encode($contact, JSON_PRETTY_PRINT)
+        ]);
+
         return $response->withJson($contact);
     }
 
@@ -535,6 +543,8 @@ class ContactController
                     }
                     $body[$keyField] = $valueField;
                 }
+            } elseif (is_array($valueField) && isset($valueField['value'])) {
+                $body[$keyField] = $valueField['value'];
             }
         }
 
@@ -2857,13 +2867,19 @@ class ContactController
 
         $allContactFields = array_keys(self::MAPPING_FIELDS);
         foreach ($allContactFields as $fieldName) {
-            if (isset($contact[$fieldName]) && !is_array($contact[$fieldName])) {
+            if (isset($contact[$fieldName])) {
                 $isParamConfidential = in_array($fieldName, $confidentialParams);
+
+                // Si c'est déjà un array, extraire la valeur et nettoyer
+                $fieldValue = $contact[$fieldName];
+                if (is_array($fieldValue)) {
+                    $fieldValue = $fieldValue['value'] ?? null;
+                }
 
                 if ($isParamConfidential) {
                     if ($canViewConfidential) {
                         $contact[$fieldName] = [
-                            'value'        => $contact[$fieldName],
+                            'value'        => $fieldValue,
                             'confidential' => true
                         ];
                     } else {
@@ -2873,7 +2889,7 @@ class ContactController
                     }
                 } else {
                     $contact[$fieldName] = [
-                        'value'        => $contact[$fieldName],
+                        'value'        => $fieldValue,
                         'confidential' => false
                     ];
                 }
@@ -2882,27 +2898,31 @@ class ContactController
 
         if (isset($contact['customFields']) && is_array($contact['customFields'])) {
             foreach ($contact['customFields'] as $customId => &$customFieldValue) {
-                if (!is_array($customFieldValue)) {
-                    $paramName = 'contactCustomField_' . $customId;
-                    $isParamConfidential = in_array($paramName, $confidentialParams);
+                $paramName = 'contactCustomField_' . $customId;
+                $isParamConfidential = in_array($paramName, $confidentialParams);
 
-                    if ($isParamConfidential) {
-                        if ($canViewConfidential) {
-                            $customFieldValue = [
-                                'value'        => $customFieldValue,
-                                'confidential' => true
-                            ];
-                        } else {
-                            $customFieldValue = [
-                                'confidential' => true
-                            ];
-                        }
+                // Si c'est déjà un array, extraire la valeur
+                $fieldValue = $customFieldValue;
+                if (is_array($fieldValue)) {
+                    $fieldValue = $fieldValue['value'] ?? null;
+                }
+
+                if ($isParamConfidential) {
+                    if ($canViewConfidential) {
+                        $customFieldValue = [
+                            'value'        => $fieldValue,
+                            'confidential' => true
+                        ];
                     } else {
                         $customFieldValue = [
-                            'value'        => $customFieldValue,
-                            'confidential' => false
+                            'confidential' => true
                         ];
                     }
+                } else {
+                    $customFieldValue = [
+                        'value'        => $fieldValue,
+                        'confidential' => false
+                    ];
                 }
             }
         }
