@@ -358,7 +358,7 @@ class ContactController
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
             'sector'             => $rawContact['sector'],
-            'is_confidential'    => $rawContact['is_confidential'],
+            'isConfidential'    => $rawContact['is_confidential'],
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -975,7 +975,7 @@ class ContactController
                     'address_postcode as "addressPostcode"',
                     'address_town as "addressTown"',
                     'address_country as "addressCountry"',
-                    'is_confidential'
+                    'is_confidential as isConfidential'
                 ],
                 'id'     => $args['id']
             ]);
@@ -993,7 +993,7 @@ class ContactController
                 'addressPostcode' => ['value' => $rawContact['addressPostcode']],
                 'addressTown'     => ['value' => $rawContact['addressTown']],
                 'addressCountry'  => ['value' => $rawContact['addressCountry']],
-                'is_confidential'  => $rawContact['is_confidential']
+                'isConfidential'  => $rawContact['isConfidential']
             ];
 
             $this->hideConfidentialFields($contact);
@@ -2074,7 +2074,7 @@ class ContactController
                     ) : null,
                     'externalId'         => json_decode($contactRaw['external_id'], true),
                     'sector'             => $contactRaw['sector'],
-                    'is_confidential'     => $contactRaw['is_confidential'],
+                    'isConfidential'     => $contactRaw['is_confidential'],
                 ];
 
                 if (!empty($contactRaw['communication_means'])) {
