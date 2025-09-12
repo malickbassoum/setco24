@@ -270,7 +270,7 @@ class ContactController
             'custom_fields'       => !empty($body['customFields']) ? json_encode($body['customFields']) : '{}',
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
-            'isConfidential'     => !empty($body['isConfidential']) ? 'true' : 'false',
+            'is_confidential'     => !empty($body['isConfidential']) ? 'true' : 'false',
         ];
 
         $id = ContactModel::create($contactData);
@@ -347,7 +347,7 @@ class ContactController
             ) : null,
             'externalId'         => json_decode($rawContact['external_id'], true),
             'sector'             => $rawContact['sector'],
-            'isConfidential'    => $rawContact['is_confidential'],
+            'is_confidential'    => $rawContact['is_confidential'],
         ];
 
         if (!empty($rawContact['civility'])) {
@@ -560,7 +560,7 @@ class ContactController
             'external_id'         => $externalId,
             'sector'              => $sector['label'] ?? null,
             'lad_indexation'      => 'false',
-            'isConfidential'     => !empty($body['is_confidential']) ? 'true' : 'false',
+            'is_confidential'     => !empty($body['is_confidential']) ? 'true' : 'false',
         ];
 
         ContactModel::update([
@@ -982,7 +982,7 @@ class ContactController
                 'addressPostcode' => ['value' => $rawContact['addressPostcode']],
                 'addressTown'     => ['value' => $rawContact['addressTown']],
                 'addressCountry'  => ['value' => $rawContact['addressCountry']],
-                'isConfidential'  => $rawContact['is_confidential']
+                'is_confidential'  => $rawContact['is_confidential']
             ];
 
             $this->hideConfidentialFields($contact);
@@ -2063,7 +2063,7 @@ class ContactController
                     ) : null,
                     'externalId'         => json_decode($contactRaw['external_id'], true),
                     'sector'             => $contactRaw['sector'],
-                    'isConfidential'     => $contactRaw['is_confidential'],
+                    'is_confidential'     => $contactRaw['is_confidential'],
                 ];
 
                 if (!empty($contactRaw['communication_means'])) {
