@@ -954,7 +954,7 @@ class ContactController
         }
 
         if ($args['type'] == 'contact') {
-            $contact = ContactModel::getById([
+            $rawContact = ContactModel::getById([
                 'select' => [
                     'firstname',
                     'lastname',
@@ -964,9 +964,28 @@ class ContactController
                     'address_postcode as "addressPostcode"',
                     'address_town as "addressTown"',
                     'address_country as "addressCountry"',
+                    'is_confidential'
                 ],
                 'id'     => $args['id']
             ]);
+
+            if (empty($rawContact)) {
+                return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
+            }
+
+            $contact = [
+                'firstname'       => $rawContact['firstname'],
+                'lastname'        => $rawContact['lastname'],
+                'company'         => $rawContact['company'],
+                'addressNumber'   => ['value' => $rawContact['addressNumber']],
+                'addressStreet'   => ['value' => $rawContact['addressStreet']],
+                'addressPostcode' => ['value' => $rawContact['addressPostcode']],
+                'addressTown'     => ['value' => $rawContact['addressTown']],
+                'addressCountry'  => ['value' => $rawContact['addressCountry']],
+                'isConfidential'  => $rawContact['is_confidential']
+            ];
+
+            $this->hideConfidentialFields($contact);
         } elseif ($args['type'] == 'user') {
             $contact = UserModel::getById(['id' => $args['id'], 'select' => ['firstname', 'lastname']]);
         } elseif ($args['type'] == 'entity') {
