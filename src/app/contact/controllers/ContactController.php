@@ -248,13 +248,13 @@ class ContactController
             $externalId = '{}';
         }
 
-        $sector = ContactController::getAddressSector($body);
-
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
             if (isset($body[$frontField]['value']) && is_array($body[$frontField])) {
                 $body[$frontField] = $body[$frontField]['value'];
             }
         }
+
+        $sector = ContactController::getAddressSector($body);
 
         $contactData = [
             'civility'            => $body['civility'] ?? null,
