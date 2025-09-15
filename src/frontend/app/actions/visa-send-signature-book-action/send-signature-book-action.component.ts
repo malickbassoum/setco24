@@ -86,13 +86,17 @@ export class SendSignatureBookActionComponent implements AfterViewInit, OnInit {
     }
 
     async ngOnInit() {
+        this.loading = true;
         if (!this.data.resource?.integrations?.inSignatureBook && this.data?.additionalInfo?.inSignatureBook && this.data?.resIds?.length === 1) {
             try {
-                this.toggleIntegration('inSignatureBook');
+                setTimeout(() => {
+                    this.toggleIntegration('inSignatureBook');
+                }, 0);
             } catch (err) {
                 this.notify.handleSoftErrors(err);
             }
         }
+        this.loading = false;
     }
 
     async ngAfterViewInit(): Promise<void> {
