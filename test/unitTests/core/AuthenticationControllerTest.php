@@ -44,7 +44,7 @@ class AuthenticationControllerTest extends CourrierTestCase
             new UserRepository(),
             new AuthenticateService(),
             new TokenService(),
-            new ApiTokenRepository()
+            new ApiTokenRepository(new UserRepository())
         ))->execute();
 
         $this->assertNotEmpty($user);
