@@ -494,4 +494,44 @@ describe('GoodflagService', () => {
             expect(notificationService.handleSoftErrors).toHaveBeenCalled();
         });
     });
+
+    describe('Error Handling', () => {
+        it('should handle HTTP errors gracefully across all methods', async () => {
+            // Start the async operations without awaiting
+            const workflowDetailsPromise = service.getWorkflowDetails();
+            const loadWorkflowPromise = service.loadWorkflow(123, 'attachment');
+            const autocompletePromise = service.getAutocompleteDatas({ user: { mail: 'bbain@maarch.org' } });
+            const downloadProofPromise = service.downloadProof('gd1234');
+
+            // Wait a tick to ensure HTTP requests are initiated
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            // Match and error all pending HTTP requests
+            const requests = httpMock.match(() => true);
+            expect(requests.length).toBe(4); // Verify we have 4 requests
+
+            requests.forEach(req => {
+                req.error(new ErrorEvent('Test error'));
+            });
+
+            // Wait for all promises to resolve
+            const results = await Promise.all([
+                workflowDetailsPromise,
+                loadWorkflowPromise,
+                autocompletePromise,
+                downloadProofPromise
+            ]);
+
+            // Verify that all methods handled errors gracefully
+            expect(results[0]).toEqual([]); // getWorkflowDetails returns templates or resolves to falsy on error
+            expect(results[1]).toBeNull(); // loadWorkflow returns null on error
+            expect(results[2]).toBeNull(); // getAutocompleteDatas returns null on error
+            expect(results[3]).toBeFalse(); // downloadProof returns false on error
+
+            // Verify error handling was called for each HTTP error
+            expect(notificationService.handleSoftErrors).toHaveBeenCalledTimes(4);
+            expect(notificationService.handleErrors).toHaveBeenCalledTimes(0);
+        });
+    });
+
 });

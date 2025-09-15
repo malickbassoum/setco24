@@ -49,6 +49,7 @@ export class GoodflagService {
                     resolve(templates);
                 }),
                 catchError((err: any) => {
+                    resolve([]);
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
