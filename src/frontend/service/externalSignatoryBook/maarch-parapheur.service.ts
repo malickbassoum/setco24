@@ -241,6 +241,7 @@ export class MaarchParapheurService {
         return true;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     downloadProof(maarchParapheurWorkflowId: string): Promise<boolean> {
         return new Promise((resolve) => {
             resolve(true);
