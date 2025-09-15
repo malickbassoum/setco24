@@ -759,3 +759,4 @@ const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "L'id du parapheur Goodflag est introuv
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";
 const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "Le parapheur externe « GoodFlag » n'est pas activé";
 const _GOODFLAG_USER = "Utilisateur Goodflag";
+const _WS_API_TOKEN_EXPIRATION_ALERT = "Alerte d'expiration du jeton d'API de service Web";

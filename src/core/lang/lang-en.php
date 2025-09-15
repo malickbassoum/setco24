@@ -727,3 +727,4 @@ const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "Workflow ID not found in Maarch Courri
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problem with fingerprint of document";
 const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "The external signature book 'GoodFlad' is not enabled";
 const _GOODFLAG_USER = "Goodflag User";
+const _WS_API_TOKEN_EXPIRATION_ALERT = "Web Service API Token Expiration Alert";

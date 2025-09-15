@@ -109,4 +109,12 @@ interface UserInterface extends JsonSerializable
     public function getMode(): UserMode;
 
     public function setMode(UserMode $mode): UserInterface;
+
+    public function getLongTimeToken(): array;
+
+    public function setLongTimeToken(array $longTimeToken): UserInterface;
+
+    public function getStatus(): string;
+
+    public function setStatus(string $status): UserInterface;
 }

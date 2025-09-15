@@ -22,8 +22,8 @@ class RevokeApiTokenActionFactory
 {
     public function revokeApiTokenAction(): RevokeApiTokenAction
     {
-        $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
+        $tokenRepository = new ApiTokenRepository($userRepository);
         return new RevokeApiTokenAction($tokenRepository, $userRepository);
     }
 }

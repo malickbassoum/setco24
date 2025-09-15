@@ -35,6 +35,11 @@ class ApiTokenRepositoryMock implements ApiTokenRepositoryInterface
         return $this->token;
     }
 
+    public function getAllTokens(): array
+    {
+        return [];
+    }
+
     public function save(ApiTokenInterface $token): void
     {
         $this->tokenSaved = true;

@@ -44,4 +44,8 @@
         <id>user_quota</id>
         <label>Quota</label>
     </event_type>
+    <event_type>
+        <id>ws_api_token_expiration_alert</id>
+        <label>_LANG_WS_API_TOKEN_EXPIRATION_ALERT</label>
+    </event_type>
 </root>

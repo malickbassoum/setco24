@@ -19,6 +19,7 @@ use MaarchCourrier\Core\Domain\Basket\Port\BasketInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\models\DatabaseModel;
@@ -57,17 +58,7 @@ class UserRepository implements UserRepositoryInterface
 
         $user = UserModel::getById([
             'id'     => $userId,
-            'select' => [
-                'id',
-                'user_id',
-                'firstName',
-                'lastName',
-                'mail',
-                'phone',
-                'external_id',
-                'signature_substitutes',
-                'mode'
-            ]
+            'select' => ['*']
         ]);
 
         if (empty($user)) {
@@ -203,6 +194,38 @@ class UserRepository implements UserRepositoryInterface
     {
         $user = UserModel::getByLogin(['select' => ['*'], 'login' => 'superadmin']);
         return User::createFromArray($user);
+    }
+
+    /**
+     * @return UserInterface[]
+     * @throws Exception
+     */
+    public function getRootUsers(): array
+    {
+        $data = DatabaseModel::select([
+            'select' => ['users.*'],
+            'table'  => ['users'],
+            'where'  => ['mode in (?)', 'status = ?'],
+            'data'   => [[UserMode::VISIBLE_ROOT->value, UserMode::INVISIBLE_ROOT->value], 'OK']
+        ]);
+
+        return empty($data) ? [] : array_map(fn(array $item) => User::createFromArray($item), $data);
+    }
+
+    /**
+     * @return UserInterface[]
+     * @throws Exception
+     */
+    public function getAllWebServiceUsers(): array
+    {
+        $data = DatabaseModel::select([
+            'select' => ['users.*'],
+            'table'  => ['users'],
+            'where'  => ['mode = ?'],
+            'data'   => [UserMode::REST->value]
+        ]);
+
+        return empty($data) ? [] : array_map(fn(array $item) => User::createFromArray($item), $data);
     }
 
     /**
