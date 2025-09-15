@@ -463,7 +463,7 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
 
-        if (isset($body['isConfidential'])) {
+        if ($body['isConfidential'] == 'true') {
             $newConfidentialityStatus = !empty($body['isConfidential']);
             $currentConfidentialityStatus = !empty($contact['is_confidential']);
 
