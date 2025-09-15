@@ -889,7 +889,6 @@ class ContactControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
 
-
         $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsInt($responseBody['resId']);

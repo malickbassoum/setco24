@@ -395,31 +395,11 @@ class ContactController
         $confidentialParams = array_column($confidentialParams, 'identifier');
 
         // Formater tous les champs confidentiels au format standard
-        /*foreach ($confidentialParams as $paramName) {
+        foreach ($confidentialParams as $paramName) {
             if (!is_array($contact[$paramName])) {
                 $contact[$paramName] = [
                     'value'        => $contact[$paramName],
                     'confidential' => !empty($contact['isConfidential'])
-                ];
-            }
-        }*/
-
-        $personalInfoFields = [
-            'addressNumber',
-            'addressStreet',
-            'addressAdditional1',
-            'addressAdditional2',
-            'addressPostcode',
-            'addressTown',
-            'addressCountry',
-            'email',
-            'phone'
-        ];
-        foreach ($personalInfoFields as $paramName) {
-            if (array_key_exists($paramName, $contact) && !is_array($contact[$paramName])) {
-                $contact[$paramName] = [
-                    'value'        => $contact[$paramName],
-                    'confidential' => !empty($contact['isConfidential']) || in_array($paramName, $confidentialParams),
                 ];
             }
         }
@@ -1159,11 +1139,11 @@ class ContactController
                 if (
                     str_contains($ratingColumn['identifier'], 'contactCustomField_') &&
                     !empty(
-                        $customFields[str_replace(
-                            "contactCustomField_",
-                            "",
-                            $ratingColumn['identifier']
-                        )]
+                    $customFields[str_replace(
+                        "contactCustomField_",
+                        "",
+                        $ratingColumn['identifier']
+                    )]
                     )
                 ) {
                     $percent++;
@@ -2937,13 +2917,9 @@ class ContactController
                         ];
                     } else {
                         // Afficher la valeur
-                        $contact[$frontField] = [
-                            'value'        => $value,
-                            'confidential' => !empty($contact['isConfidential'])
-                        ];
+                        $contact[$frontField] = $value;
                     }
                 }
-                // Si le champ n'est pas dans $confidentialParams, il reste un string (comportement par défaut)
             }
         }
     }
