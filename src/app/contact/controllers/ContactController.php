@@ -396,7 +396,7 @@ class ContactController
 
         // Formater tous les champs confidentiels au format standard
         foreach ($confidentialParams as $paramName) {
-            if (isset($contact[$paramName]) && !is_array($contact[$paramName])) {
+            if (!is_array($contact[$paramName])) {
                 $contact[$paramName] = [
                     'value'        => $contact[$paramName],
                     'confidential' => !empty($contact['isConfidential'])
@@ -2908,14 +2908,10 @@ class ContactController
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
             if (isset($contact[$frontField])) {
                 if (in_array($frontField, $confidentialParams)) {
-                    // C'est un champ confidentiel
                     $value = $contact[$frontField];
-                    if (is_array($value)) {
-                        // S'il est déjà un tableau (ex: format masqué), on ne fait rien
-                        continue;
-                    }
-                    if (!empty($contact['isConfidential']) && !$canViewConfidentiality) {
-                        // Masquer la valeur si nécessaire
+
+                    if ($contact['isConfidential'] && !$canViewConfidentiality) {
+                        // Masquer la valeur si confidentiel
                         $contact[$frontField] = [
                             'confidential' => true
                         ];
