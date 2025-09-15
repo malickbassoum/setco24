@@ -748,11 +748,17 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
     /**
      * @param string $webhookEventId
+     *
      * @return array
      * @throws GoodflagApiCouldNotRetrieveWebhookEventProblem
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      */
     public function retrieveWebhookEvent(string $webhookEventId): array
     {
+        if (empty($this->goodflagConfig->getUsrId())) {
+            $this->setCurrentUserInformations();
+        }
+
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
             'url'        => $this->goodflagConfig->getUrl() . "/api/webhookEvents/$webhookEventId",
