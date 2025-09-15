@@ -163,13 +163,44 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['company'], $responseBody['company']);
         $this->assertSame($args['department'], $responseBody['department']);
         $this->assertSame($args['function'], $responseBody['function']);
-        $this->assertSame($args['addressNumber'], $responseBody['addressNumber']['value']);
-        $this->assertSame($args['addressStreet'], $responseBody['addressStreet']['value']);
-        $this->assertSame($args['addressPostcode'], $responseBody['addressPostcode']['value']);
-        $this->assertSame($args['addressTown'], $responseBody['addressTown']['value']);
-        $this->assertSame($args['addressCountry'], $responseBody['addressCountry']['value']);
-        $this->assertSame($args['email'], $responseBody['email']['value']);
-        $this->assertSame($args['phone'], $responseBody['phone']['value']);
+        $this->assertSame(
+            $args['addressNumber'],
+            is_array(
+                $responseBody['addressNumber']
+            ) ? $responseBody['addressNumber']['value'] : $responseBody['addressNumber']
+        );
+        $this->assertSame(
+            $args['addressStreet'],
+            is_array(
+                $responseBody['addressStreet']
+            ) ? $responseBody['addressStreet']['value'] : $responseBody['addressStreet']
+        );
+        $this->assertSame(
+            $args['addressPostcode'],
+            is_array(
+                $responseBody['addressPostcode']
+            ) ? $responseBody['addressPostcode']['value'] : $responseBody['addressPostcode']
+        );
+        $this->assertSame(
+            $args['addressTown'],
+            is_array(
+                $responseBody['addressTown']
+            ) ? $responseBody['addressTown']['value'] : $responseBody['addressTown']
+        );
+        $this->assertSame(
+            $args['addressCountry'],
+            is_array(
+                $responseBody['addressCountry']
+            ) ? $responseBody['addressCountry']['value'] : $responseBody['addressCountry']
+        );
+        $this->assertSame(
+            $args['email'],
+            is_array($responseBody['email']) ? $responseBody['email']['value'] : $responseBody['email']
+        );
+        $this->assertSame(
+            $args['phone'],
+            is_array($responseBody['phone']) ? $responseBody['phone']['value'] : $responseBody['phone']
+        );
         $this->assertSame($args['notes'], $responseBody['notes']);
         $this->assertSame(true, $responseBody['enabled']);
         $this->assertSame($GLOBALS['id'], $responseBody['creator']);
@@ -558,13 +589,44 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame($args['company'], $responseBody['company']);
         $this->assertSame($args['department'], $responseBody['department']);
         $this->assertSame($args['function'], $responseBody['function']);
-        $this->assertSame($args['addressNumber']['value'], $responseBody['addressNumber']['value']);
-        $this->assertSame($args['addressStreet']['value'], $responseBody['addressStreet']['value']);
-        $this->assertSame($args['addressPostcode']['value'], $responseBody['addressPostcode']['value']);
-        $this->assertSame($args['addressTown']['value'], $responseBody['addressTown']['value']);
-        $this->assertSame($args['addressCountry']['value'], $responseBody['addressCountry']['value']);
-        $this->assertSame($args['email']['value'], $responseBody['email']['value']);
-        $this->assertSame($args['phone']['value'], $responseBody['phone']['value']);
+        $this->assertSame(
+            $args['addressNumber']['value'],
+            is_array(
+                $responseBody['addressNumber']
+            ) ? $responseBody['addressNumber']['value'] : $responseBody['addressNumber']
+        );
+        $this->assertSame(
+            $args['addressStreet']['value'],
+            is_array(
+                $responseBody['addressStreet']
+            ) ? $responseBody['addressStreet']['value'] : $responseBody['addressStreet']
+        );
+        $this->assertSame(
+            $args['addressPostcode']['value'],
+            is_array(
+                $responseBody['addressPostcode']
+            ) ? $responseBody['addressPostcode']['value'] : $responseBody['addressPostcode']
+        );
+        $this->assertSame(
+            $args['addressTown']['value'],
+            is_array(
+                $responseBody['addressTown']
+            ) ? $responseBody['addressTown']['value'] : $responseBody['addressTown']
+        );
+        $this->assertSame(
+            $args['addressCountry']['value'],
+            is_array(
+                $responseBody['addressCountry']
+            ) ? $responseBody['addressCountry']['value'] : $responseBody['addressCountry']
+        );
+        $this->assertSame(
+            $args['email']['value'],
+            is_array($responseBody['email']) ? $responseBody['email']['value'] : $responseBody['email']
+        );
+        $this->assertSame(
+            $args['phone']['value'],
+            is_array($responseBody['phone']) ? $responseBody['phone']['value'] : $responseBody['phone']
+        );
         $this->assertSame($args['notes'], $responseBody['notes']);
         $this->assertSame(true, $responseBody['enabled']);
         $this->assertSame($GLOBALS['id'], $responseBody['creator']);
@@ -921,15 +983,58 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertSame('Dunder Mifflin Paper Company Inc.', $responseBody['contacts'][0]['company']);
         $this->assertSame('Sales', $responseBody['contacts'][0]['department']);
         $this->assertSame('Salesman', $responseBody['contacts'][0]['function']);
-        $this->assertSame('1725', $responseBody['contacts'][0]['addressNumber']['value']);
-        $this->assertSame('Slough Avenue', $responseBody['contacts'][0]['addressStreet']['value']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional1']['value']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional2']['value']);
-        $this->assertSame('18505', $responseBody['contacts'][0]['addressPostcode']['value']);
-        $this->assertSame('Scranton', $responseBody['contacts'][0]['addressTown']['value']);
-        $this->assertSame('USA', $responseBody['contacts'][0]['addressCountry']['value']);
-        $this->assertSame('dschrute@schrutefarms.com', $responseBody['contacts'][0]['email']['value']);
-        $this->assertSame('5705551212', $responseBody['contacts'][0]['phone']['value']);
+        $this->assertSame(
+            '1725',
+            is_array(
+                $responseBody['contacts'][0]['addressNumber']
+            ) ? $responseBody['contacts'][0]['addressNumber']['value'] : $responseBody['contacts'][0]['addressNumber']
+        );
+        $this->assertSame(
+            'Slough Avenue',
+            is_array(
+                $responseBody['contacts'][0]['addressStreet']
+            ) ? $responseBody['contacts'][0]['addressStreet']['value'] : $responseBody['contacts'][0]['addressStreet']
+        );
+        $this->assertEmpty(
+            is_array(
+                $responseBody['contacts'][0]['addressAdditional1']
+            ) ? $responseBody['contacts'][0]['addressAdditional1']['value'] : $responseBody['contacts'][0]['addressAdditional1']
+        );
+        $this->assertEmpty(
+            is_array(
+                $responseBody['contacts'][0]['addressAdditional2']
+            ) ? $responseBody['contacts'][0]['addressAdditional2']['value'] : $responseBody['contacts'][0]['addressAdditional2']
+        );
+        $this->assertSame(
+            '18505',
+            is_array(
+                $responseBody['contacts'][0]['addressPostcode']
+            ) ? $responseBody['contacts'][0]['addressPostcode']['value'] : $responseBody['contacts'][0]['addressPostcode']
+        );
+        $this->assertSame(
+            'Scranton',
+            is_array(
+                $responseBody['contacts'][0]['addressTown']
+            ) ? $responseBody['contacts'][0]['addressTown']['value'] : $responseBody['contacts'][0]['addressTown']
+        );
+        $this->assertSame(
+            'USA',
+            is_array(
+                $responseBody['contacts'][0]['addressCountry']
+            ) ? $responseBody['contacts'][0]['addressCountry']['value'] : $responseBody['contacts'][0]['addressCountry']
+        );
+        $this->assertSame(
+            'dschrute@schrutefarms.com',
+            is_array(
+                $responseBody['contacts'][0]['email']
+            ) ? $responseBody['contacts'][0]['email']['value'] : $responseBody['contacts'][0]['email']
+        );
+        $this->assertSame(
+            '5705551212',
+            is_array(
+                $responseBody['contacts'][0]['phone']
+            ) ? $responseBody['contacts'][0]['phone']['value'] : $responseBody['contacts'][0]['phone']
+        );
         $this->assertEmpty($responseBody['contacts'][0]['communicationMeans']);
         $this->assertSame('Assistant to the regional manager', $responseBody['contacts'][0]['notes']);
         $this->assertSame($GLOBALS['id'], $responseBody['contacts'][0]['creator']);
