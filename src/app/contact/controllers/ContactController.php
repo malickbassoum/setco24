@@ -395,11 +395,31 @@ class ContactController
         $confidentialParams = array_column($confidentialParams, 'identifier');
 
         // Formater tous les champs confidentiels au format standard
-        foreach ($confidentialParams as $paramName) {
+        /*foreach ($confidentialParams as $paramName) {
             if (!is_array($contact[$paramName])) {
                 $contact[$paramName] = [
                     'value'        => $contact[$paramName],
                     'confidential' => !empty($contact['isConfidential'])
+                ];
+            }
+        }*/
+
+        $personalInfoFields = [
+            'addressNumber',
+            'addressStreet',
+            'addressAdditional1',
+            'addressAdditional2',
+            'addressPostcode',
+            'addressTown',
+            'addressCountry',
+            'email',
+            'phone'
+        ];
+        foreach ($personalInfoFields as $paramName) {
+            if (array_key_exists($paramName, $contact) && !is_array($contact[$paramName])) {
+                $contact[$paramName] = [
+                    'value'        => $contact[$paramName],
+                    'confidential' => !empty($contact['isConfidential']) || in_array($paramName, $confidentialParams),
                 ];
             }
         }
