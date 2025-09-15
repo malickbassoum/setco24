@@ -250,16 +250,8 @@ class ContactController
 
         $sector = ContactController::getAddressSector($body);
 
-        $confidentialParams = ContactParameterModel::get([
-            'select' => ['identifier'],
-            'where'  => ['confidential = ?'],
-            'data'   => [true]
-        ]);
-        $confidentialParams = array_column($confidentialParams, 'identifier');
-        $confidentialFieldsMapping = array_intersect_key(self::MAPPING_FIELDS, array_flip($confidentialParams));
-
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
-            if (isset($body[$frontField]) && is_array($body[$frontField]) && isset($body[$frontField]['value'])) {
+            if (isset($body[$frontField]['value']) && is_array($body[$frontField])) {
                 $body[$frontField] = $body[$frontField]['value'];
             }
         }
@@ -2403,7 +2395,10 @@ class ContactController
         ];
 
         foreach ($lengthFields as $field) {
-            if (!empty($validationBody[$field]) && !Validator::stringType()->length(1, 256)->validate($body[$field])) {
+            if (
+                !empty($validationBody[$field]) &&
+                !Validator::stringType()->length(1, 256)->validate($validationBody[$field])
+            ) {
                 return ['errors' => "Body {$field} length is not valid (1..256)"];
             }
         }
@@ -2905,7 +2900,7 @@ class ContactController
         ]);
 
         // Formater TOUS les champs (confidentiels ou non) au bon format
-        /*foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
+        foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
             if (isset($contact[$frontField])) {
                 if (in_array($frontField, $confidentialParams)) {
                     $value = $contact[$frontField];
@@ -2919,32 +2914,6 @@ class ContactController
                         // Afficher la valeur
                         $contact[$frontField] = $value;
                     }
-                }
-            }
-        }*/
-
-        foreach ($confidentialParams as $paramName) {
-            if (isset($contact[$paramName])) {
-                // Si le champ n'est pas déjà formaté en array
-                if (!is_array($contact[$paramName])) {
-                    if (isset($contact['isConfidential']) && $contact['isConfidential'] && !$canViewConfidentiality) {
-                        // Masquer la valeur si confidentiel et pas de privilège de vue
-                        $contact[$paramName] = [
-                            'confidential' => true
-                        ];
-                    } else {
-                        // Afficher la valeur dans le format attendu
-                        $contact[$paramName] = [
-                            'value'        => $contact[$paramName],
-                            'confidential' => !empty($contact['isConfidential'])
-                        ];
-                    }
-                    // Le champ est déjà formaté, vérifier s'il faut masquer la valeur
-                } elseif (isset($contact['isConfidential']) && $contact['isConfidential'] && !$canViewConfidentiality) {
-                    // Masquer la valeur si confidentiel et pas de privilège de vue
-                    $contact[$paramName] = [
-                        'confidential' => true
-                    ];
                 }
             }
         }

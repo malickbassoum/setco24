@@ -560,6 +560,7 @@ class ContactGroupController
                         'address_postcode',
                         'sector',
                         'enabled',
+                        'is_confidential'
                     ],
                     'id'     => $correspondent['correspondent_id']
                 ]);
