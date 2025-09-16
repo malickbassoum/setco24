@@ -611,7 +611,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body lastname or company is mandatory', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
@@ -633,7 +633,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body email is not valid', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
@@ -655,7 +655,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body phone is not valid', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
