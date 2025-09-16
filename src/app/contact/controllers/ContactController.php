@@ -2640,7 +2640,11 @@ class ContactController
             $displayableStdParameters[] = 'custom_fields';
         }
 
-        $rawContact = ContactModel::getById(['id' => $args['id'], 'select' => $displayableStdParameters]);
+        $selectParams = array_merge($displayableStdParameters, ['is_confidential']);
+        $rawContact = ContactModel::getById(['id' => $args['id'], 'select' => $selectParams]);
+
+        $isConfidential = $rawContact['is_confidential'];
+
         $contact = [
             'type'     => 'contact',
             'id'       => $args['id'],
@@ -2652,8 +2656,6 @@ class ContactController
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
-
-        $isConfidential = !empty($rawContact['is_confidential']);
 
         $confidentialParams = ContactParameterModel::get([
             'select' => ['identifier'],
