@@ -43,14 +43,20 @@
         </div>
         <div class="listModels">
             <div class="processTool">
-                <div (click)="isToolEnabled(module.id) ? changeTab(module.id) : false"
-                     *ngFor="let module of processTool"
-                     [class.processTool-module-active]="module.id === currentTool"
-                     [class.tool-disabled]="!isToolEnabled(module.id)"
-                     [title]="module.label"
-                     class="processTool-module jiggle"
-                     matRipple
-                     role="region">
+                <div
+                        *ngFor="let module of processTool"
+                        (click)="isToolEnabled(module.id) ? changeTab(module.id) : false"
+                        (keydown.enter)="isToolEnabled(module.id) ? changeTab(module.id) : false"
+                        (keydown.space)="isToolEnabled(module.id) ? changeTab(module.id) : false"
+                        [class.processTool-module-active]="module.id === currentTool"
+                        [class.tool-disabled]="!isToolEnabled(module.id)"
+                        [title]="module.label"
+                        class="processTool-module jiggle"
+                        matRipple
+                        tabindex="0"
+                        role="button"
+                        [attr.aria-disabled]="!isToolEnabled(module.id)"
+                >
                     <mat-icon *ngIf="module.count > 0" aria-hidden="true" class="fas fa-circle haveContent"></mat-icon>
                     <mat-icon [class]="module.icon" aria-hidden="true"></mat-icon>
                     <span>{{ module.label }}</span>
