@@ -34,4 +34,6 @@ interface ApiTokenRepositoryInterface
         DateTimeImmutable $creationDate,
         DateTimeImmutable $expirationDate
     ): string;
+
+    public function isFirstTokenSaved(ApiTokenInterface $token): bool;
 }

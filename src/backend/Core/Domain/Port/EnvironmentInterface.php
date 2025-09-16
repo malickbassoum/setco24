@@ -39,4 +39,10 @@ interface EnvironmentInterface
     public function getUniqueId(): string;
 
     public function getLanguageType(): string;
+
+    /**
+     * @param string $command
+     * @return array -> `[output: array, code: int]`
+     */
+    public function executeCommand(string $command): array;
 }

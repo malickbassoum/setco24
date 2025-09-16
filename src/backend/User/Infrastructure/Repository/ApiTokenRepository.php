@@ -147,4 +147,16 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
 
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
+
+    /**
+     * @param ApiTokenInterface $token
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public function isFirstTokenSaved(ApiTokenInterface $token): bool
+    {
+        $count = count($this->getAllTokens());
+        return $count === null || $count === 0;
+    }
 }

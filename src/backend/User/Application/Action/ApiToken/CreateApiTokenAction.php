@@ -17,10 +17,14 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
+use Exception;
+use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\UserMode;
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
+use MaarchCourrier\Notification\Application\CreateNotification;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
@@ -31,7 +35,9 @@ class CreateApiTokenAction
 {
     public function __construct(
         private readonly ApiTokenRepositoryInterface $apiTokenRepository,
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly DatabaseServiceInterface $databaseService,
+        private readonly CreateNotification $createNotification
     ) {
     }
 
@@ -73,8 +79,26 @@ class CreateApiTokenAction
             ->setCreationDate(new DateTimeImmutable())
             ->setExpirationDate($expirationDate);
 
+        $this->databaseService->beginTransaction();
         $this->apiTokenRepository->save($token);
 
+        if ($this->apiTokenRepository->isFirstTokenSaved($token)) {
+            try {
+                $this->createNotification->execute([
+                    'notification_id' => 'WS_API_TOKEN_ALERT',
+                    'description'     => "Alerter lorsque la fin de validité du jeton d'accès au API est proche",
+                    'is_enabled'      => 'Y',
+                    'event_id'        => 'ws_api_token_expiration_alert',
+                    'template_id'     => null,
+                    'diffusion_type'  => 'root_users'
+                ]);
+            } catch (Exception $e) {
+                $this->databaseService->rollbackTransaction();
+                throw $e;
+            }
+        }
+
+        $this->databaseService->commitTransaction();
         return $token;
     }
 }

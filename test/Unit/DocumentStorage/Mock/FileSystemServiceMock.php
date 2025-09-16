@@ -23,6 +23,7 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     public bool $doesFolderExist = true;
     public bool $doesFileExist = true;
     public bool $isFileContentSuccessful = true;
+    public bool $isPutFileContentSuccessful = true;
     public string $fingerPrint = '';
     public bool $isValidPdfFile = true;
     public int $numberOfPagesFromPdfFile = 1;
@@ -47,6 +48,14 @@ class FileSystemServiceMock implements FileSystemServiceInterface
     {
         if ($this->isFileContentSuccessful) {
             return "something in a file";
+        }
+        return false;
+    }
+
+    public function putFileContent(string $filePath, string $fileContent): false|int
+    {
+        if ($this->isPutFileContentSuccessful) {
+            return count($fileContent);
         }
         return false;
     }

@@ -22,6 +22,7 @@ class NotificationRepositoryMock implements NotificationRepositoryInterface
 {
     public bool $doesNotificationExist = true;
     public array $notificationsDatabaseArray = [];
+    public bool $didSaveIdDatabase = false;
 
     private function createNotificationFromArray(array $values): ?NotificationInterface
     {
@@ -47,5 +48,10 @@ class NotificationRepositoryMock implements NotificationRepositoryInterface
     {
         return $this->doesNotificationExist ?
             $this->createNotificationFromArray($this->notificationsDatabaseArray[0]) : null;
+    }
+
+    public function create(array $data): void
+    {
+        $this->didSaveIdDatabase = true;
     }
 }

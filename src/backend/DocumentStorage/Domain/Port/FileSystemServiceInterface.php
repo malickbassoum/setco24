@@ -25,6 +25,8 @@ interface FileSystemServiceInterface
 
     public function getFileContent(string $filePath): false|string;
 
+    public function putFileContent(string $filePath, string $fileContent): false|int;
+
     public function getFingerPrint(string $filePath, string $mode = ''): string;
 
     public function getNumberOfPagesFromPdfFile(string $filePath): int;

@@ -78,38 +78,38 @@ class ApiTokenExpirationNotificationBuilderScript
     {
         //1. fetch all webservice users with api token
         $apiTokenRepository = new ApiTokenRepository(new UserRepository());
-        $apiTokens = $apiTokenRepository->getAll();
+        $apiTokens = $apiTokenRepository->getAllTokens();
 
         //2. fetch tokens by expiration segment
         $now = new DateTimeImmutable();
-        $buckets = [
-            'expire_in_30_days' => [], // 15–30 days
-            'expire_in_14_days' => [], // 2–14 days
-            'expire_in_1_day'   => [], // 0–1 day (<= 24h)
-            'expired'           => []  // already past
-        ];
+        $buckets = [];
 
         foreach ($apiTokens as $token) {
             $exp = $token->getExpirationDate();
 
             $diff = $now->diff($exp);
             if ($diff->invert === 1) {
-                $buckets['expired'][] = $token;
+                $buckets['expired'][] = $token; // already past
                 continue;
             }
 
             $days = $diff->days;
 
-            if ($days <= 1) {
-                $buckets['expireIn1Day'][] = $token;    // 0–1 day
-            } elseif ($days <= 14) {
-                $buckets['expireIn14Days'][] = $token;  // 2–14
-            } elseif ($days <= 30) {
-                $buckets['expireIn30Days'][] = $token;  // 15–30
+            switch ($days) {
+                case $days <= 1:
+                    $buckets['expireIn1Day'][] = $token;    // 0–1 day (<= 24h)
+                    break;
+                case $days <= 14:
+                    $buckets['expireIn14Days'][] = $token;  // 2–14 days
+                    break;
+                case $days <= 30:
+                    $buckets['expireIn30Days'][] = $token;  // 15–30 days
+                    break;
             }
         }
 
-        //3. create notification
+        //3. create notification events
+
     }
 }
 
