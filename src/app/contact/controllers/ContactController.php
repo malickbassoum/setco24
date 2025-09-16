@@ -2653,6 +2653,8 @@ class ContactController
             'userId'      => $GLOBALS['id']
         ]);
 
+        $isConfidential = !empty($rawContact['is_confidential']);
+
         $confidentialParams = ContactParameterModel::get([
             'select' => ['identifier'],
             'where'  => ['confidential = ?'],
@@ -2734,7 +2736,7 @@ class ContactController
         $returnContact = [];
         foreach ($contact as $key => $value) {
             if (in_array($key, $confidentialParams)) {
-                if ($canViewConfidentialContactInformation) {
+                if ($canViewConfidentialContactInformation || !$isConfidential) {
                     $returnContact[$key] = $value;
                 }
             } else {
