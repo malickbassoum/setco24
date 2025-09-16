@@ -1058,6 +1058,8 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['contacts']);
         $this->assertNotEmpty($responseBody['contacts']);
 
+        var_dump($responseBody['contacts'][0]);
+
         $this->assertSame('user', $responseBody['contacts'][0]['type']);
         $this->assertSame('Charlie', $responseBody['contacts'][0]['firstname']);
         $this->assertSame('CHAPLIN', $responseBody['contacts'][0]['lastname']);
