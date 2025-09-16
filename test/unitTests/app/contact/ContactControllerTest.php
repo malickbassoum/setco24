@@ -1060,29 +1060,6 @@ class ContactControllerTest extends CourrierTestCase
 
         var_dump($responseBody['contacts'][0]);
 
-        $this->assertSame('user', $responseBody['contacts'][0]['type']);
-        $this->assertSame('Charlie', $responseBody['contacts'][0]['firstname']);
-        $this->assertSame('CHAPLIN', $responseBody['contacts'][0]['lastname']);
-        $this->assertEmpty($responseBody['contacts'][0]['company']);
-        $this->assertSame('Ville de Maarch-les-Bains', $responseBody['contacts'][0]['department']);
-        $this->assertEmpty($responseBody['contacts'][0]['function']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressNumber']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressStreet']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional1']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional2']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressPostcode']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressTown']);
-        $this->assertEmpty($responseBody['contacts'][0]['addressCountry']);
-        $this->assertSame('yourEmail@domain.com', $responseBody['contacts'][0]['email']);
-        $this->assertEmpty($responseBody['contacts'][0]['phone']);
-        $this->assertEmpty($responseBody['contacts'][0]['communicationMeans']);
-        $this->assertEmpty($responseBody['contacts'][0]['notes']);
-        $this->assertEmpty($responseBody['contacts'][0]['creator']);
-        $this->assertSame(true, $responseBody['contacts'][0]['enabled']);
-        $this->assertEmpty($responseBody['contacts'][0]['customFields']);
-        $this->assertEmpty($responseBody['contacts'][0]['externalId']);
-        $this->assertEmpty($responseBody['contacts'][0]['fillingRate']);
-
         $this->assertSame('entity', $responseBody['contacts'][1]['type']);
         $this->assertEmpty($responseBody['contacts'][1]['firstname']);
         $this->assertSame('Ville de Maarch-les-Bains', $responseBody['contacts'][1]['lastname']);
@@ -1105,6 +1082,29 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertEmpty($responseBody['contacts'][1]['customFields']);
         $this->assertEmpty($responseBody['contacts'][1]['externalId']);
         $this->assertEmpty($responseBody['contacts'][1]['fillingRate']);
+
+        $this->assertSame('user', $responseBody['contacts'][0]['type']);
+        $this->assertSame('Charlie', $responseBody['contacts'][0]['firstname']);
+        $this->assertSame('CHAPLIN', $responseBody['contacts'][0]['lastname']);
+        $this->assertEmpty($responseBody['contacts'][0]['company']);
+        $this->assertSame('Ville de Maarch-les-Bains', $responseBody['contacts'][0]['department']);
+        $this->assertEmpty($responseBody['contacts'][0]['function']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressNumber']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressStreet']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional1']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressAdditional2']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressPostcode']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressTown']);
+        $this->assertEmpty($responseBody['contacts'][0]['addressCountry']);
+        $this->assertSame('yourEmail@domain.com', $responseBody['contacts'][0]['email']);
+        $this->assertEmpty($responseBody['contacts'][0]['phone']);
+        $this->assertEmpty($responseBody['contacts'][0]['communicationMeans']);
+        $this->assertEmpty($responseBody['contacts'][0]['notes']);
+        $this->assertEmpty($responseBody['contacts'][0]['creator']);
+        $this->assertSame(true, $responseBody['contacts'][0]['enabled']);
+        $this->assertEmpty($responseBody['contacts'][0]['customFields']);
+        $this->assertEmpty($responseBody['contacts'][0]['externalId']);
+        $this->assertEmpty($responseBody['contacts'][0]['fillingRate']);
 
         // No contact type provided
         $response = $contactController->getByResId($request, new Response(), ['resId' => self::$resId]);
