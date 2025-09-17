@@ -953,9 +953,9 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $processDate = empty($step['processedDate']) ?
                 null : (new DateTimeImmutable($step['processedDate']))->setTimezone(new DateTimeZone($appTimeZone));
 
-            if (!empty($step['status']) == 'signed') {
+            if (!empty($step['status']) && $step['status'] == 'signed') {
                 $status = _SIGNED;
-            } elseif (!empty($step['status']) == 'refused') {
+            } elseif (!empty($step['status']) && $step['status'] == 'refused') {
                 $status = _REFUSED;
             } elseif ($processDate == null && empty($step['status'])) {
                 $status = _PENDING;
