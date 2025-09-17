@@ -23,9 +23,8 @@ use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\UserMode;
-use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
-use MaarchCourrier\Notification\Application\CreateNotification;
 use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
 use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
@@ -37,15 +36,19 @@ class CreateApiTokenAction
         private readonly ApiTokenRepositoryInterface $apiTokenRepository,
         private readonly UserRepositoryInterface $userRepository,
         private readonly DatabaseServiceInterface $databaseService,
-        private readonly CreateNotification $createNotification
+        private readonly ApiTokenScheduleServiceInterface $apiTokenScheduleService
     ) {
     }
 
     /**
-     * @throws UserDoesNotExistProblem
+     * @param int               $userId
+     * @param DateTimeImmutable $expirationDate
+     *
+     * @return ApiToken
      * @throws ExpirationDateMustBeInTheFutureProblem
-     * @throws UserHaveAlreadyTokenProblem
      * @throws TokenExpirationDateExceedProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserHaveAlreadyTokenProblem
      * @throws UserIsNotInRestModeProblem
      */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
@@ -84,14 +87,7 @@ class CreateApiTokenAction
 
         if ($this->apiTokenRepository->isFirstTokenSaved($token)) {
             try {
-                $this->createNotification->execute([
-                    'notification_id' => 'WS_API_TOKEN_ALERT',
-                    'description'     => "Alerter lorsque la fin de validité du jeton d'accès au API est proche",
-                    'is_enabled'      => 'Y',
-                    'event_id'        => 'ws_api_token_expiration_alert',
-                    'template_id'     => null,
-                    'diffusion_type'  => 'root_users'
-                ]);
+                $this->apiTokenScheduleService->createNotifAlert();
             } catch (Exception $e) {
                 $this->databaseService->rollbackTransaction();
                 throw $e;
