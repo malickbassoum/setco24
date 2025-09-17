@@ -26,7 +26,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagRetrieveAndSaveSignedFile
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
         private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
@@ -43,8 +42,7 @@ class GoodflagRetrieveAndSaveSignedFile
      */
     public function execute(GoodflagWorkflowInterface $workflow): int
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
 
         // Récupération des documents concernés par le workflow
         // Etape 1 : Récupération des pièces signées

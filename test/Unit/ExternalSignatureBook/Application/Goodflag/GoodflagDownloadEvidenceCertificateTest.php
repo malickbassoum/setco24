@@ -15,12 +15,9 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDownloadEvidenceCertificate;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
@@ -34,19 +31,7 @@ class GoodflagDownloadEvidenceCertificateTest extends TestCase
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
-
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $externalSignatureBookConfigServiceMock
-        );
-
-        $this->goodflagDownloadEvidenceCertificate = new GoodflagDownloadEvidenceCertificate(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
+        $this->goodflagDownloadEvidenceCertificate = new GoodflagDownloadEvidenceCertificate($this->goodflagApiService);
     }
 
     /**
@@ -55,7 +40,7 @@ class GoodflagDownloadEvidenceCertificateTest extends TestCase
      */
     public function testCannotRetrieveDownloadCertificateIfGoodflagConfigurationNotFound(): void
     {
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagDownloadEvidenceCertificate->execute('goodflag_workflow_id');
     }

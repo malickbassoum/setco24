@@ -29,26 +29,11 @@ use PHPUnit\Framework\TestCase;
 class GoodflagGetCorrespondentsTest extends TestCase
 {
     public GoodflagGetCorrespondents $goodflagGetCorrespondents;
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     protected function setUp(): void
     {
-        $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
-
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
-        );
-
-        $this->goodflagGetCorrespondents = new GoodflagGetCorrespondents(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
+        $this->goodflagGetCorrespondents = new GoodflagGetCorrespondents($this->goodflagApiService);
     }
 
     /**
@@ -57,7 +42,7 @@ class GoodflagGetCorrespondentsTest extends TestCase
      */
     public function testCannotRetrieveCorrespondantsIfConfigurationDoesNotExist(): void
     {
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagGetCorrespondents->execute();
     }

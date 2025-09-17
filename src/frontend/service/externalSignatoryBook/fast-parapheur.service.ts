@@ -241,6 +241,7 @@ export class FastParapheurService {
         return true;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     downloadProof(fastParapheurWorkflowId: string): Promise<boolean> {
         return new Promise((resolve) => {
             resolve(true);

@@ -55,7 +55,7 @@ class GoodflagSendDocumentToSignFactory
             $externalSignatureBookConfigService
         );
 
-        $goodflagApiService = new GoodflagApiService($logger, new CurlService());
+        $goodflagApiService = new GoodflagApiService($logger, new CurlService(), $goodflagRetrieveConfiguration);
 
         $userRepository = new UserRepository();
         $templateRepository = new TemplateRepository();
