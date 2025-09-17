@@ -2908,11 +2908,12 @@ class ContactController
             if (isset($contact[$frontField])) {
                 if (in_array($frontField, $confidentialParams)) {
                     if (is_array($contact[$frontField]) && isset($contact[$frontField]['confidential'])) {
-                        // Le champ est déjà formaté, ne pas le retraiter
-                        continue;
+                        // Le champ est déjà formaté, extraire la valeur originale
+                        $value = $contact[$frontField]['value'] ?? null;
+                    } else {
+                        // Le champ n'est pas encore formaté
+                        $value = $contact[$frontField];
                     }
-
-                    $value = $contact[$frontField];
 
                     if ($contact['isConfidential'] && !$canViewConfidentiality) {
                         // Masquer la valeur si confidentiel
