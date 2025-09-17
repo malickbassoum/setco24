@@ -31,3 +31,17 @@ ALTER TABLE contacts DROP COLUMN IF EXISTS hidden_fields;
 ALTER TABLE contacts_parameters DROP COLUMN IF EXISTS confidential;
 ALTER TABLE contacts_parameters ADD COLUMN confidential BOOLEAN NOT NULL DEFAULT false;
 
+-- Mise à jour des paramètres confidentiels par défaut
+UPDATE contacts_parameters
+SET confidential = true
+WHERE identifier IN (
+    'addressNumber',
+    'addressTown',
+    'addressPostcode',
+    'addressStreet',
+    'email',
+    'addressCountry',
+    'phone',
+    'addressAdditional1',
+    'addressAdditional2'
+);

@@ -390,8 +390,8 @@ class ContactController
         foreach ($confidentialParams as $paramName) {
             if (!is_array($contact[$paramName])) {
                 $contact[$paramName] = [
-                    'value'        => $contact[$paramName],
-                    'confidential' => !empty($contact['isConfidential'])
+                    'confidential' => !empty($contact['isConfidential']),
+                    'value'        => $contact[$paramName]
                 ];
             }
         }
@@ -2907,6 +2907,11 @@ class ContactController
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
             if (isset($contact[$frontField])) {
                 if (in_array($frontField, $confidentialParams)) {
+                    if (is_array($contact[$frontField]) && isset($contact[$frontField]['confidential'])) {
+                        // Le champ est déjà formaté, ne pas le retraiter
+                        continue;
+                    }
+
                     $value = $contact[$frontField];
 
                     if ($contact['isConfidential'] && !$canViewConfidentiality) {
@@ -2916,7 +2921,10 @@ class ContactController
                         ];
                     } else {
                         // Afficher la valeur
-                        $contact[$frontField] = $value;
+                        $contact[$frontField] = [
+                            'confidential' => false,
+                            'value'        => $value
+                        ];
                     }
                 }
             }
