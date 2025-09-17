@@ -2920,6 +2920,8 @@ class ContactController
                         $contact[$frontField] = [
                             'confidential' => true
                         ];
+                    } elseif ($contact['isConfidential'] && $canViewConfidentiality) {
+                        continue;
                     } else {
                         // Afficher la valeur
                         $contact[$frontField] = [
