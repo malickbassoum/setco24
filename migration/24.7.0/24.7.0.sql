@@ -5,12 +5,29 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
---DATABASE_BACKUP|contacts|usergroups_services|emails
+--DATABASE_BACKUP|contacts|contacts_parameters
 
+-- Ajout de la nouvelle colonne is_confidential si elle n'existe pas
 ALTER TABLE contacts DROP COLUMN IF EXISTS is_confidential;
 ALTER TABLE contacts ADD COLUMN is_confidential BOOLEAN NOT NULL DEFAULT false;
-UPDATE contacts SET is_confidential = true WHERE hidden_fields IS NOT NULL AND hidden_fields::text != '[]' AND hidden_fields::text != '{}';
+
+-- Migration des données AVANT de supprimer hidden_fields
+-- Vérification que la colonne existe
+DO $$
+    BEGIN
+        IF EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_name = 'contacts' AND column_name = 'hidden_fields') THEN
+            UPDATE contacts SET is_confidential = true
+            WHERE hidden_fields IS NOT NULL
+              AND hidden_fields::text != '[]'
+              AND hidden_fields::text != '{}';
+        END IF;
+    END $$;
+
+-- Suppression de hidden_fields
 ALTER TABLE contacts DROP COLUMN IF EXISTS hidden_fields;
 
+-- MAJ de contacts_parameters
 ALTER TABLE contacts_parameters DROP COLUMN IF EXISTS confidential;
 ALTER TABLE contacts_parameters ADD COLUMN confidential BOOLEAN NOT NULL DEFAULT false;
+
