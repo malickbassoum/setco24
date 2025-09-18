@@ -18,7 +18,9 @@ namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
+use MaarchCourrier\Tests\Unit\Core\Mock\DatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenScheduleServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\User\Application\Action\ApiToken\RevokeApiTokenAction;
@@ -28,15 +30,21 @@ class RevokeApiTokenActionTest extends CourrierTestCase
 {
     private ApiTokenRepositoryMock $apiTokenRepository;
     private UserRepositoryMock $userRepository;
+    private DatabaseServiceMock $databaseService;
+    private ApiTokenScheduleServiceMock $apiTokenScheduleService;
     private RevokeApiTokenAction $revokeApiTokenAction;
 
     protected function setUp(): void
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
+        $this->databaseService = new DatabaseServiceMock();
+        $this->apiTokenScheduleService = new ApiTokenScheduleServiceMock();
         $this->revokeApiTokenAction = new RevokeApiTokenAction(
             $this->apiTokenRepository,
-            $this->userRepository
+            $this->userRepository,
+            $this->databaseService,
+            $this->apiTokenScheduleService
         );
     }
 

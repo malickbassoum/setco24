@@ -1,5 +1,4 @@
 <?php
-declare(strict_types=1);
 
 /**
  * Copyright Maarch since 2008 under licence GPLv3.
@@ -9,6 +8,8 @@ declare(strict_types=1);
  * @brief Api Token Notification Service class
  * @author dev@maarch.org
  */
+
+declare(strict_types=1);
 
 namespace MaarchCourrier\User\Infrastructure;
 

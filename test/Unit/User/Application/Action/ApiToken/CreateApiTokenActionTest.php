@@ -19,8 +19,10 @@ namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 use DateTimeImmutable;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\UserMode;
+use MaarchCourrier\Tests\Unit\Core\Mock\DatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenScheduleServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\User\Application\Action\ApiToken\CreateApiTokenAction;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
@@ -34,6 +36,8 @@ class CreateApiTokenActionTest extends TestCase
 {
     private ApiTokenRepositoryMock $apiTokenRepository;
     private UserRepositoryMock $userRepository;
+    private DatabaseServiceMock $databaseService;
+    private ApiTokenScheduleServiceMock $apiTokenScheduleService;
     private CreateApiTokenAction $createApiTokenAction;
 
     public ApiTokenMock $token;
@@ -42,7 +46,14 @@ class CreateApiTokenActionTest extends TestCase
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
-        $this->createApiTokenAction = new CreateApiTokenAction($this->apiTokenRepository, $this->userRepository);
+        $this->databaseService = new DatabaseServiceMock();
+        $this->apiTokenScheduleService = new ApiTokenScheduleServiceMock();
+        $this->createApiTokenAction = new CreateApiTokenAction(
+            $this->apiTokenRepository,
+            $this->userRepository,
+            $this->databaseService,
+            $this->apiTokenScheduleService
+        );
 
         $this->token = new ApiTokenMock();
         $this->userRepository->doesUserExist = true;
