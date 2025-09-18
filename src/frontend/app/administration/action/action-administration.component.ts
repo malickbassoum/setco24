@@ -1,17 +1,17 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {ActivatedRoute, Router} from '@angular/router';
-import {TranslateService} from '@ngx-translate/core';
-import {NotificationService} from '@service/notification/notification.service';
-import {MatSidenav} from '@angular/material/sidenav';
-import {HeaderService} from '@service/header.service';
-import {AppService} from '@service/app.service';
-import {catchError, tap} from 'rxjs/operators';
-import {FunctionsService} from '@service/functions.service';
-import {NgForm, UntypedFormControl} from '@angular/forms';
-import {ActionPagesService} from '@service/actionPages.service';
-import {Observable, of} from 'rxjs';
-import {ActionAdminInfoInterface, ActionPagesInterface} from '@models/actions.model';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { NotificationService } from '@service/notification/notification.service';
+import { MatSidenav } from '@angular/material/sidenav';
+import { HeaderService } from '@service/header.service';
+import { AppService } from '@service/app.service';
+import { catchError, tap } from 'rxjs/operators';
+import { FunctionsService } from '@service/functions.service';
+import { NgForm, UntypedFormControl } from '@angular/forms';
+import { ActionPagesService } from '@service/actionPages.service';
+import { Observable, of } from 'rxjs';
+import { ActionAdminInfoInterface, ActionPagesInterface } from '@models/actions.model';
 
 
 @Component({
@@ -20,8 +20,8 @@ import {ActionAdminInfoInterface, ActionPagesInterface} from '@models/actions.mo
 })
 export class ActionAdministrationComponent implements OnInit {
 
-    @ViewChild('snav2', {static: true}) public sidenavRight: MatSidenav;
-    @ViewChild('actionsFormUp', {static: false}) actionsFormUp: NgForm;
+    @ViewChild('snav2', { static: true }) public sidenavRight: MatSidenav;
+    @ViewChild('actionsFormUp', { static: false }) actionsFormUp: NgForm;
 
     today: Date = new Date();
     creationMode: boolean;
@@ -36,7 +36,7 @@ export class ActionAdministrationComponent implements OnInit {
     loading: boolean = false;
     availableCustomFields: Array<any> = [];
     availableCustomFieldsClone: Array<any> = [];
-    customFieldsFormControl = new UntypedFormControl({value: '', disabled: false});
+    customFieldsFormControl = new UntypedFormControl({ value: '', disabled: false });
     selectedFieldsValue: Array<any> = [];
     selectedFieldsId: Array<any> = [];
     lockVisaCircuit: boolean;
@@ -48,8 +48,8 @@ export class ActionAdministrationComponent implements OnInit {
     digitalCertificateByDefault: boolean = true;
 
     availableFillCustomFields: Array<any> = [];
-    fillcustomFieldsFormControl = new UntypedFormControl({value: '', disabled: false});
-    selectedFieldItems = {selectedFieldsId: [], selectedFieldsValue: []};
+    fillcustomFieldsFormControl = new UntypedFormControl({ value: '', disabled: false });
+    selectedFieldItems = { selectedFieldsId: [], selectedFieldsValue: [] };
 
     selectedValue: any;
     arMode: any;
@@ -265,11 +265,11 @@ export class ActionAdministrationComponent implements OnInit {
         this.action.actionPageId = this.selectActionPageId.value;
         this.action.actionPageGroup = this.actionPages.filter(action => action.id === this.action.actionPageId)[0]?.category;
 
+        this.digitalCertificateByDefault = this.creationMode && this.action.actionPageId === 'visa_workflow';
+
         if (this.action.actionPageGroup === 'registeredMail') {
             this.action.actionCategories = ['registeredMail'];
         }
-
-        this.digitalCertificateByDefault = this.creationMode && this.action.actionPageId === 'visa_workflow';
 
         if (this.intermediateStatusActions.indexOf(this.action.actionPageId) !== -1) {
             this.selectSuccessStatusId.setValue('_NOSTATUS_');
@@ -511,14 +511,14 @@ export class ActionAdministrationComponent implements OnInit {
             this.selectedFieldItems.selectedFieldsValue.forEach((item: any) => {
                 if (!this.functions.empty(item.selectedValues)) {
                     item.selectedValues = (item.type === 'date' && item.today !== undefined && item.today) ? '_TODAY' : item.selectedValues;
-                    fillRequiredFields.push({id: item.id, value: item.selectedValues});
+                    fillRequiredFields.push({ id: item.id, value: item.selectedValues });
                 }
             });
-            this.action.parameters = {fillRequiredFields: fillRequiredFields};
+            this.action.parameters = { fillRequiredFields: fillRequiredFields };
         } else if (this.action.actionPageId === 'close_mail') {
-            this.action.parameters = {requiredFields: this.selectedFieldsId};
+            this.action.parameters = { requiredFields: this.selectedFieldsId };
         } else if (this.action.actionPageId === 'create_acknowledgement_receipt') {
-            this.action.parameters = {mode: this.arMode, canAddCopies: this.canAddCopies};
+            this.action.parameters = { mode: this.arMode, canAddCopies: this.canAddCopies };
         } else if (this.action.actionPageId === 'send_shipping') {
             const intermediateStatus = {
                 actionStatus: this.selectIntermidiateStatusId.value,
@@ -545,7 +545,7 @@ export class ActionAdministrationComponent implements OnInit {
                 keepDestForRedirection: this.keepDestForRedirection,
                 keepCopyForRedirection: this.keepCopyForRedirection,
                 keepOtherRoleForRedirection: this.keepOtherRoleForRedirection,
-                digitalCertificateByDefault: this.digitalCertificateByDefault,
+                digitalCertificateByDefault: this.digitalCertificateByDefault ?? true,
                 inSignatureBook: this.action.parameters.inSignatureBook ?? false,
             };
         }

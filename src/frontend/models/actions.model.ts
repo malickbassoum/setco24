@@ -158,7 +158,6 @@ export interface VisaCircuitActionObjectInterface {
         tmpUniqueId: string;
         fileContentWithAnnotations: string;
     }[],
-    digitalCertificate: boolean;
 }
 
 export interface ContinueVisaCircuitStampsInterface {
