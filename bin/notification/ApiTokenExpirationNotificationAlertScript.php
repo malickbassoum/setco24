@@ -47,8 +47,7 @@ class ApiTokenExpirationNotificationAlertScript
 
         $configPath = $options['config'];
         if (!is_file($configPath)) {
-            echo "Configuration file does not exist\n";
-            exit(1);
+            throw new Exception("Configuration file does not exist");
         }
         $config = json_decode(file_get_contents($configPath), true);
         // Use config values (e.g., customID, maarchUrl) if needed by infrastructure (e.g., chdir or base URLs)
@@ -138,7 +137,7 @@ class ApiTokenExpirationNotificationAlertScript
             'select' => ['emails.recipients', 'emails.object'],
             'table'  => ['users'],
             'where'  => ['status = ?', 'send_date IS NOT NULL', 'object LIKE ?'],
-            'data'   => ['SENT', 'OK', 'API Token Expire%']
+            'data'   => [EmailStatus::SENT->value, 'API Token Expire%']
         ]);
 
         foreach ($tokensOfAlert as $alert => $tokens) {
