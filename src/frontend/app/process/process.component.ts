@@ -299,11 +299,18 @@ export class ProcessComponent implements OnInit, OnDestroy {
         return new Promise((resolve) => {
             this.http.get(`../rest/resourcesList/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/actions?resId=${this.currentResourceInformations.resId}`).pipe(
                 map((data: any) => {
-                    data.actions = data.actions.map((action: any) => ({
+                    data.actions = data.actions.map((action: {
+                        id: number,
+                        label: string,
+                        component: string,
+                        categories: string[],
+                        parameters: {}
+                    }) => ({
                         id: action.id,
                         label: action.label,
                         component: action.component,
-                        categoryUse: action.categories
+                        categoryUse: action.categories,
+                        parameters: action.parameters
                     }));
                     return data;
                 }),

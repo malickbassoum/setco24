@@ -1,39 +1,33 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Goodflag Get Signature Profiles Test class
+ * @author dev@maarch.org
+ */
+
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
-use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
 class GoodflagGetSignatureProfilesTest extends TestCase
 {
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagGetSignatureProfiles $goodflagGetSignatureProfiles;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
-        $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
-
         $this->goodflagApiService = new GoodflagApiServiceMock();
-
-        $this->goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            new GoodflagRetrieveConfiguration(
-                $this->configurationRepository,
-                $this->externalSignatureBookConfigServiceMock
-            ),
-            $this->goodflagApiService
-        );
+        $this->goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($this->goodflagApiService);
     }
 
     /**
@@ -42,7 +36,7 @@ class GoodflagGetSignatureProfilesTest extends TestCase
      */
     public function testCannotRetrieveSignatureProfilesIfGoodflagConfigurationNotFound(): void
     {
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagGetSignatureProfiles->execute();
     }

@@ -312,10 +312,13 @@ export class ActionsService implements OnDestroy {
     }
 
     getDefaultAction(): any {
-        const objToSend: any = {
+        const objToSend: {
+            showToggle: boolean, inLocalStorage: boolean, canGoToNextRes: boolean, inSignatureBook?: boolean
+        } = {
             showToggle: false,
             inLocalStorage: false,
-            canGoToNextRes: false
+            canGoToNextRes: false,
+            inSignatureBook: this.currentAction?.parameters?.inSignatureBook ?? false
         };
         if (!this.functions.empty(this.currentResourceInformations.canGoToNextRes)) {
             // Check if the option is activated for the current basket

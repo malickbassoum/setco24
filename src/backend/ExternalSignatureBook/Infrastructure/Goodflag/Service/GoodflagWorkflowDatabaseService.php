@@ -76,4 +76,67 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
             ]
         );
     }
+
+    /**
+     * @param string $workflowId
+     * @param array $workflowData
+     * @return void
+     * @throws Exception
+     */
+    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
+    {
+        $externalState = [
+            'signatureBookWorkflow' => [
+                'workflow'  => $workflowData,
+                'fetchDate' => (new DateTime())->format('c')
+            ]
+        ];
+
+        ResModel::update([
+            'set'   => [
+                'external_state' => json_encode($externalState)
+            ],
+            'where'  => ['external_id->>\'goodflag\' = ?'],
+            'data'   => [$workflowId]
+        ]);
+
+        AttachmentModel::update([
+            'set'   => [
+                'external_state' => json_encode($externalState)
+            ],
+            'where'  => ['external_id->>\'goodflag\' = ?'],
+            'data'   => [$workflowId]
+        ]);
+
+        $this->logger->info(
+            '[Goodflag API] Workflow data updated to database',
+            [
+                'workflowId'      => $workflowId
+            ]
+        );
+    }
+
+    /**
+     * @param string $workflowId
+     * @return array
+     * @throws Exception
+     */
+    public function retrieveResourcesByWorkflowId(string $workflowId): array
+    {
+        $resources = [];
+
+        $resources['resources'] = ResModel::get([
+            'select' => ['res_id', 'external_id->>\'signatureBookId\' as documentId'],
+            'where'  => ['external_id->>\'goodflag\' = ?'],
+            'data'   => [$workflowId]
+        ]);
+
+        $resources['attachments'] = AttachmentModel::get([
+            'select' => ['res_id', 'external_id->>\'signatureBookId\' as documentId'],
+            'where'  => ['external_id->>\'goodflag\' = ?'],
+            'data'   => [$workflowId]
+        ]);
+
+        return $resources;
+    }
 }

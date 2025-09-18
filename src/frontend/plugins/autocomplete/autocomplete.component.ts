@@ -20,6 +20,7 @@ import {
     selector: 'app-plugin-autocomplete',
     templateUrl: 'autocomplete.component.html',
     styleUrls: ['autocomplete.component.scss', '../../app/indexation/indexing-form/indexing-form.component.scss'],
+    providers: [ExternalSignatoryBookManagerService]
 })
 export class PluginAutocompleteComponent implements OnInit {
     /**

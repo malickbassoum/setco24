@@ -20,7 +20,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagGetCorrespondents
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
@@ -32,9 +31,7 @@ class GoodflagGetCorrespondents
      */
     public function execute(?string $search = null): array
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
 
         $users = $this->goodflagApiService->retrieveUsers($search);
         $contacts = $this->goodflagApiService->retrieveContacts($search);

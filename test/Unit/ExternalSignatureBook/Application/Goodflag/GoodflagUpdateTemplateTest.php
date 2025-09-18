@@ -45,20 +45,8 @@ class GoodflagUpdateTemplateTest extends TestCase
         $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
-        );
-        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagGetConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
+        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($this->goodflagApiService);
+        $goodflagGetConsentPages = new GoodflagGetConsentPages($this->goodflagApiService);
         $goodflagCheckTemplate = new GoodflagCheckTemplate(
             $goodflagGetSignatureProfiles,
             $goodflagGetConsentPages
@@ -163,7 +151,7 @@ class GoodflagUpdateTemplateTest extends TestCase
             'consentPageId'      => 'azerty-uiop',
             'signatureProfileId' => 'qsdfgh-jklm'
         ];
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
 
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagUpdateTemplate->execute($body, "test_91e9032f_20250718151447");

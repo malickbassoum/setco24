@@ -54,6 +54,7 @@ import { AddressContactInterface } from "@models/contact.model";
     styleUrls: ['contacts-list-administration.component.scss'],
     providers: [ContactService]
 })
+
 export class ContactsListAdministrationComponent implements OnInit {
 
     @ViewChild('snav2', { static: true }) public sidenavRight: MatSidenav;
@@ -71,7 +72,7 @@ export class ContactsListAdministrationComponent implements OnInit {
 
     data: any;
 
-    displayedColumnsContact: string[] = ['filling', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+    displayedColumnsContact: string[] = ['filling', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
 
     isLoadingResults = true;
     allContacts: any = [];
@@ -218,9 +219,9 @@ export class ContactsListAdministrationComponent implements OnInit {
         });
 
         if (!this.functions.empty(data.contacts[0]) && !this.functions.empty(data.contacts[0].filling)) {
-            this.displayedColumnsContact = ['select', 'filling', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+            this.displayedColumnsContact = ['select', 'filling', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
         } else {
-            this.displayedColumnsContact = ['select', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+            this.displayedColumnsContact = ['select', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
         }
         return data;
     }
@@ -436,8 +437,17 @@ export class ContactsListAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    isConfidentialField(value: string): boolean {
-        return this.contactService.getConfidentialValue() === value;
+    isConfidentialContact(contact: AddressContactInterface & { phone: Field, email: Field }): boolean {
+        const filteredFields: Field[] = [];
+
+        Object.keys(contact).forEach((key: string) => {
+            if (this.contactService.confidentialFields.includes(key)) {
+                const field = (contact as any)[key] as Field;
+                if (field) filteredFields.push(field);
+            }
+        });
+
+        return filteredFields.every((item: { confidential: boolean }) => item.confidential);
     }
 
     private _filter(value: string): string[] {
@@ -445,6 +455,8 @@ export class ContactsListAdministrationComponent implements OnInit {
         return this.correspondentsGroups.filter((option: any) => this.latinisePipe.transform(this.translate.instant(option['label']).toLowerCase()).includes(filterValue));
     }
 }
+
+type Field = { confidential: boolean; value?: string | null };
 
 export interface ContactList {
     contacts: any[];

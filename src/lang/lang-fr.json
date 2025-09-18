@@ -3074,5 +3074,9 @@
   "goodflag": "Goodflag",
   "goodflagWorkflow": "Circuit de visa Goodflag",
   "init": "Initiateur",
-  "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé"
+  "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé",
+  "digitalCertificateByDefault": "Cocher par défaut l’option certificat électronique",
+  "confidentialContact": "Contact confidentiel",
+  "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé",
+  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag"
 }
