@@ -58,9 +58,6 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     public function getByUser(UserInterface $user): ?ApiToken
     {
         $user = $this->userRepository->getUserById($user->getId());
-        if (empty($user->getLongTimeToken())) {
-            return null;
-        }
 
         if (
             empty($user->getLongTimeToken()) || empty($user->getLongTimeToken()['token']) ||
@@ -82,6 +79,13 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         $users = $this->userRepository->getAllWebServiceUsers();
 
         foreach ($users as $user) {
+            if (
+                empty($user->getLongTimeToken()) || empty($user->getLongTimeToken()['token']) ||
+                empty($user->getLongTimeToken()['creation_date']) || empty($user->getLongTimeToken()['expiration_date'])
+            ) {
+                continue;
+            }
+
             $apiTokens[] = $this->createApiToken($user);
         }
 
@@ -146,17 +150,5 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         ];
 
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
-    }
-
-    /**
-     * @param ApiTokenInterface $token
-     *
-     * @return bool
-     * @throws Exception
-     */
-    public function isFirstTokenSaved(ApiTokenInterface $token): bool
-    {
-        $count = count($this->getAllTokens());
-        return $count === null || $count === 0;
     }
 }

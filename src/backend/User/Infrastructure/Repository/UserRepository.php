@@ -219,7 +219,7 @@ class UserRepository implements UserRepositoryInterface
     public function getAllWebServiceUsers(): array
     {
         $data = DatabaseModel::select([
-            'select' => ['users.*'],
+            'select' => ['*'],
             'table'  => ['users'],
             'where'  => ['mode = ?'],
             'data'   => [UserMode::REST->value]

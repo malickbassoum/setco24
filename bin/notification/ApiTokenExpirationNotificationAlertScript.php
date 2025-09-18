@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
@@ -24,11 +25,13 @@ use SrcCore\models\DatabasePDO;
 
 class ApiTokenExpirationNotificationAlertScript
 {
+    /**
+     * @throws Exception
+     */
     private static function controlOptions(array &$options): void
     {
         if (empty($options['c']) && empty($options['config'])) {
-            printf("Configuration file missing\n");
-            exit();
+            throw new Exception("Configuration file missing");
         } elseif (!empty($options['c']) && empty($options['config'])) {
             $options['config'] = $options['c'];
             unset($options['c']);

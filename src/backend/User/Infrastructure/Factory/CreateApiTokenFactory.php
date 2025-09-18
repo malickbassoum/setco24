@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\User\Infrastructure\Factory;
 
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
 use MaarchCourrier\User\Application\Action\ApiToken\CreateApiTokenAction;
+use MaarchCourrier\User\Infrastructure\ApiTokenScheduleService;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
@@ -24,6 +26,11 @@ class CreateApiTokenFactory
     {
         $userRepository = new UserRepository();
         $tokenRepository = new ApiTokenRepository($userRepository);
-        return new CreateApiTokenAction($tokenRepository, $userRepository);
+        return new CreateApiTokenAction(
+            $tokenRepository,
+            $userRepository,
+            new DatabaseService(),
+            new ApiTokenScheduleService()
+        );
     }
 }

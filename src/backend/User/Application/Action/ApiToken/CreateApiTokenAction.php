@@ -50,6 +50,7 @@ class CreateApiTokenAction
      * @throws UserDoesNotExistProblem
      * @throws UserHaveAlreadyTokenProblem
      * @throws UserIsNotInRestModeProblem
+     * @throws Exception
      */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
     {
@@ -85,7 +86,9 @@ class CreateApiTokenAction
         $this->databaseService->beginTransaction();
         $this->apiTokenRepository->save($token);
 
-        if ($this->apiTokenRepository->isFirstTokenSaved($token)) {
+        $count = count($this->apiTokenRepository->getAllTokens());
+
+        if ($count >= 1 && !$this->apiTokenScheduleService->doesNotifAlert()) {
             try {
                 $this->apiTokenScheduleService->createNotifAlert();
             } catch (Exception $e) {

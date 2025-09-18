@@ -14,4 +14,8 @@ namespace MaarchCourrier\User\Domain\Port;
 interface ApiTokenScheduleServiceInterface
 {
     public function createNotifAlert(): void;
+
+    public function doesNotifAlert(): bool;
+
+    public function deleteNotifAlert(): void;
 }
