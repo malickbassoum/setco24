@@ -25,6 +25,9 @@ use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
 use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -137,16 +140,12 @@ class AuthenticationController
                     $externalSignatoryBook['integratedWorkflow'] = true;
 
                     if ($externalSignatoryBook['id'] == 'goodflag') {
-                        foreach ($loadedXml->signatoryBook as $value) {
-                            if ((string)$value->id === $externalSignatoryBook['id']) {
-                                $externalSignatoryBook['optionOtp'] =
-                                    filter_var(
-                                        (string)($value->optionOtp ?? ''),
-                                        FILTER_VALIDATE_BOOLEAN
-                                    );
-                                break;
-                            }
-                        }
+                        $goodflagRetrieveConfiguration = (new GoodflagRetrieveConfiguration(
+                            new ConfigurationRepository(),
+                            new ExternalSignatureBookConfigService()
+                        ))->retrieveAccountConfiguration();
+
+                        $externalSignatoryBook['optionOtp'] = $goodflagRetrieveConfiguration->getOptions()['optionOtp'] ?? false;
                     }
                 } else {
                     foreach ($loadedXml->signatoryBook as $value) {

@@ -21,6 +21,7 @@ use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagWorkflowDatabaseService;
 use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
@@ -49,7 +50,8 @@ class GoodflagSendDocumentToSignFactory
         );
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $configurationRepository
+            $configurationRepository,
+            new ExternalSignatureBookConfigService()
         );
 
         $goodflagApiService = new GoodflagApiService($logger, new CurlService(), $goodflagRetrieveConfiguration);
