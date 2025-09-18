@@ -5,7 +5,6 @@ use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Domain\Port\EmailInterface;
-use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
@@ -216,21 +215,33 @@ class ApiTokenExpirationNotificationAlertScript
         $sendEmail = SendEmailFactory::create($logger);
         $sendEmail->setEmailServerConfig($serverEmailConfig);
 
+        $dbEmailsValues = [];
         foreach ($emails as $email) {
             $didEmailSent = $sendEmail->execute($email);
             if ($didEmailSent) {
+                $email->setStatus(EmailStatus::SENT);
                 $logger->info("Notification sent");
             } else {
+                $email->setStatus(EmailStatus::ERROR);
                 $logger->error("Could not send Notification");
             }
-
-            DatabaseModel::update([
-                'select' => ['emails'],
-                'table'  => ['emails'],
-                'where'  => ['mode in (?)', 'status = ?'],
-                'data'   => [[UserMode::VISIBLE_ROOT->value, UserMode::INVISIBLE_ROOT->value], 'OK']
-            ]);
+            $dbEmailsValues[] = [
+                'user_id'             => $email->getUser()->getId(),
+                'sender'              => json_encode($email->getSender()),
+                'recipients'          => json_encode($email->getRecipients()),
+                'cc'                  => json_encode($email->getCc()),
+                'cci'                 => json_encode($email->getCci()),
+                'object'              => $email->getObject(),
+                'body'                => $email->getBody(),
+                'document'            => json_encode($email->getDocuments()),
+                'is_html'             => $email->isHtml() ? 'true' : 'false',
+                'status'              => $email->getStatus(),
+                'message_exchange_id' => $email->getMessageExchangeId(),
+                'creation_date'       => 'CURRENT_TIMESTAMP'
+            ];
         }
+
+        DatabaseModel::insertMultiple(['table' => 'emails', 'columns' => [], 'values'  => $dbEmailsValues]);
     }
 }
 
