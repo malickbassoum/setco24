@@ -1824,6 +1824,8 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
+        $action = ActionModel::getById(['id' => $args['actionId'], 'select' => ['parameters']]);
+
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
         foreach ($attachmentsTypes as $type) {
@@ -2036,7 +2038,8 @@ class PreProcessActionController
         if ($env->isNewInternalParapheurEnabled()) {
             return $response->withJson([
                 'resourcesInformations' => $resourcesInformations,
-                'visaWorkflow'          => $visaWorkflows
+                'visaWorkflow'          => $visaWorkflows,
+                'parameters'            => json_decode($action['parameters'], true)
             ]);
         }
 

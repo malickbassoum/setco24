@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -6,7 +6,7 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { MatLegacyMenuTrigger as MatMenuTrigger } from '@angular/material/legacy-menu';
 import { Router } from '@angular/router';
 import { ActionsService } from './actions.service';
-import { ConfirmComponent } from '../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
 import { HeaderService } from '@service/header.service';
 import { FunctionsService } from '@service/functions.service';
@@ -63,7 +63,8 @@ export class ActionsListComponent {
         private headerService: HeaderService,
         private functionService: FunctionsService,
         public privilegeService: PrivilegeService,
-    ) { }
+    ) {
+    }
 
     open(x: number, y: number, row: any) {
         this.loadActionList();
@@ -164,7 +165,7 @@ export class ActionsListComponent {
 
     follow() {
         this.http.post('../rest/resources/follow', { resources: this.selectedRes }).pipe(
-            tap((data: any) =>  {
+            tap((data: any) => {
                 this.notify.success(this.translate.instant('lang.followedMail'));
                 this.headerService.nbResourcesFollowed += data.followed;
                 this.refreshList();
@@ -178,7 +179,7 @@ export class ActionsListComponent {
 
 
     toggleFreezing(value) {
-        this.http.put('../rest/archival/freezeRetentionRule', { resources: this.selectedRes, freeze : value }).pipe(
+        this.http.put('../rest/archival/freezeRetentionRule', { resources: this.selectedRes, freeze: value }).pipe(
             tap(() => {
                 if (value) {
                     this.notify.success(this.translate.instant('lang.retentionRuleFrozen'));
@@ -197,7 +198,7 @@ export class ActionsListComponent {
     }
 
     toogleBinding(value) {
-        this.http.put('../rest/archival/binding', { resources: this.selectedRes, binding : value }).pipe(
+        this.http.put('../rest/archival/binding', { resources: this.selectedRes, binding: value }).pipe(
             tap(() => {
                 if (value) {
                     this.notify.success(this.translate.instant('lang.bindingMail'));

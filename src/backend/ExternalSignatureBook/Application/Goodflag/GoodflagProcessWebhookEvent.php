@@ -34,7 +34,6 @@ use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 class GoodflagProcessWebhookEvent
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService,
         private readonly GoodflagCheckWebhookEvent $checkWebhookEvent,
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
@@ -61,8 +60,7 @@ class GoodflagProcessWebhookEvent
     public function execute(string $webhookEventId, string $eventType, int $timestampEvent): void
     {
         if ($this->checkWebhookEvent->isValid($webhookEventId)) {
-            $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-            $this->goodflagApiService->setConfig($config);
+            $this->goodflagApiService->loadConfig();
 
             $webhookEvent = $this->goodflagApiService->retrieveWebhookEvent($webhookEventId);
             $historyEvent = null;

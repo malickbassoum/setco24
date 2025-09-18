@@ -48,18 +48,9 @@ class GoodflagCreateOrUpdateTemplateFactory
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $configurationRepository
         );
-        $goodflagApiService = new GoodflagApiService($logger, new CurlService());
-
-        $getSignaturesProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $goodflagApiService
-        );
-
-        $getConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $goodflagApiService
-        );
-
+        $goodflagApiService = new GoodflagApiService($logger, new CurlService(), $goodflagRetrieveConfiguration);
+        $getSignaturesProfiles = new GoodflagGetSignatureProfiles($goodflagApiService);
+        $getConsentPages = new GoodflagGetConsentPages($goodflagApiService);
         $goodflagCheckTemplate = new GoodflagCheckTemplate($getSignaturesProfiles, $getConsentPages);
 
         if ($mode === 'create') {

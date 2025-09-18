@@ -3088,5 +3088,9 @@
     "goodflagConfig": "Instance Settings",
     "goodflagConfigDesc": "Authentication, validity period and statuses",
     "authConfig": "Authentication settings",
-    "accessTokenModification": "Change access token"
+    "accessTokenModification": "Change access token",
+    "digitalCertificateByDefault": "Check the digital certificate option by default",
+    "confidentialContact": "Confidential contact",
+    "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled",
+    "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API"
 }

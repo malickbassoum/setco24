@@ -44,6 +44,9 @@ class GoodflagCreateTemplate
     {
         if ($this->checkTemplate->checkTemplate($body)) {
             $currentConfig = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
+            if ($currentConfig == null) {
+                throw new GoodflagConfigNotFoundProblem();
+            }
 
             $data = $currentConfig->getValue();
             $data['templates'][] = [
@@ -67,7 +70,7 @@ class GoodflagCreateTemplate
                 $goodflagConfig = (new GoodflagConfig())
                     ->setUrl($data['url'])
                     ->setAccessToken($data['accessToken']);
-                $this->goodflagApiService->setConfig($goodflagConfig);
+                $this->goodflagApiService->loadConfig();
 
                 $notifiedEvents = [
                     'recipientRefused',

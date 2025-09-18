@@ -15,10 +15,16 @@
 namespace MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller;
 
 use Exception;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Authorization\Infrastructure\MainResourcePerimeterCheckerService;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Core\Domain\Attachment\AttachmentNotFoundProblem;
 use MaarchCourrier\Core\Domain\Problem\InvalidUrlFormatProblem;
 use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterStringMustBeOfValueProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDeleteTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagDownloadEvidenceCertificate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
@@ -26,14 +32,21 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetCorresp
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagUpdateConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Application\RetrieveDocumentWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsentPageInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+use MaarchCourrier\ExternalSignatureBook\Domain\Problem\ResourceIsNotLinkedToAnExternalSignatureBookProblem;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagCreateOrUpdateTemplateFactory;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagProcessWebhookEventFactory;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Service\GoodflagApiService;
+use MaarchCourrier\MainResource\Domain\Problem\MainResourceDoesNotExistProblem;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
 use SrcCore\controllers\PasswordController;
@@ -51,7 +64,8 @@ class GoodflagController
     public function getConfiguration(Request $request, Response $response): Response
     {
         $retrieveGoodflagConfiguration = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository()
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
         ))->retrieveAccountConfiguration();
 
         $accessToken = $retrieveGoodflagConfiguration->getAccessToken();
@@ -98,7 +112,8 @@ class GoodflagController
     public function getTemplates(Request $request, Response $response): Response
     {
         $retrieveGoodflagTemplates = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository()
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
         ))->retrieveListTemplates();
         return $response->withJson($retrieveGoodflagTemplates);
     }
@@ -137,7 +152,8 @@ class GoodflagController
     public function getTemplateById(Request $request, Response $response, array $args): Response
     {
         $template = (new GoodflagRetrieveConfiguration(
-            new ConfigurationRepository()
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
         ))->retrieveTemplateConfiguration($args['id']);
         return $response->withJson($template);
     }
@@ -200,8 +216,14 @@ class GoodflagController
         );
 
         $retrieveGoodflagConsentPages = (new GoodflagGetConsentPages(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
-            new GoodflagApiService($logger, new CurlService())
+            new GoodflagApiService(
+                $logger,
+                new CurlService(),
+                new GoodflagRetrieveConfiguration(
+                    new ConfigurationRepository(),
+                    new ExternalSignatureBookConfigService()
+                )
+            )
         ))->execute();
         return $response->withJson($retrieveGoodflagConsentPages);
     }
@@ -226,8 +248,14 @@ class GoodflagController
         );
 
         $retrieveGoodflagSignatureProfiles = (new GoodflagGetSignatureProfiles(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
-            new GoodflagApiService($logger, new CurlService())
+            new GoodflagApiService(
+                $logger,
+                new CurlService(),
+                new GoodflagRetrieveConfiguration(
+                    new ConfigurationRepository(),
+                    new ExternalSignatureBookConfigService()
+                )
+            )
         ))->execute();
         return $response->withJson($retrieveGoodflagSignatureProfiles);
     }
@@ -253,8 +281,14 @@ class GoodflagController
         $queryParam = $request->getQueryParams();
 
         $retrieveGoodflagCorrespondents = (new GoodflagGetCorrespondents(
-            new GoodflagRetrieveConfiguration(new ConfigurationRepository()),
-            new GoodflagApiService($logger, new CurlService())
+            new GoodflagApiService(
+                $logger,
+                new CurlService(),
+                new GoodflagRetrieveConfiguration(
+                    new ConfigurationRepository(),
+                    new ExternalSignatureBookConfigService()
+                )
+            )
         ))->execute($queryParam['search'] ?? null);
 
         return $response->withJson($retrieveGoodflagCorrespondents);
@@ -325,12 +359,13 @@ class GoodflagController
             CoreConfigModel::getCustomId()
         );
 
-        $configurationRepository = new ConfigurationRepository();
-        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
+        $retrieveConfig = new GoodflagRetrieveConfiguration(
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
+        );
 
         $document = (new GoodflagDownloadEvidenceCertificate(
-            new GoodflagRetrieveConfiguration($configurationRepository, $externalSignatureBookConfigService),
-            new GoodflagApiService($logger, new CurlService())
+            new GoodflagApiService($logger, new CurlService(), $retrieveConfig)
         ))->execute($args['goodflagWorkflowId']);
 
         $filename = "evidenceProof_{$args['goodflagWorkflowId']}.pdf";
@@ -338,5 +373,50 @@ class GoodflagController
             'encodedDocument' => base64_encode($document),
             'filename'        => $filename
         ]);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws AttachmentNotFoundProblem
+     * @throws ParameterStringMustBeOfValueProblem
+     * @throws ResourceIsNotLinkedToAnExternalSignatureBookProblem
+     * @throws MainResourceDoesNotExistProblem
+     */
+    public function getWorkflow(Request $request, Response $response, array $args): Response
+    {
+        $queryParams = $request->getQueryParams();
+
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
+
+        $userRepository = new UserRepository();
+        $templateRepository = new TemplateRepository();
+        $entityRepository = new EntityRepository();
+        $mainRepository = new MainResourceRepository($userRepository, $templateRepository, $entityRepository);
+        $contactRepository = new ContactRepository();
+
+        $retrieveConfig = new GoodflagRetrieveConfiguration(
+            new ConfigurationRepository(),
+            new ExternalSignatureBookConfigService()
+        );
+
+        $result = (new RetrieveDocumentWorkflow(
+            new CurrentUserInformations(),
+            $mainRepository,
+            new MainResourcePerimeterCheckerService(),
+            new AttachmentRepository($userRepository, $mainRepository, $templateRepository, $contactRepository),
+            new GoodflagApiService($logger, new CurlService(), $retrieveConfig)
+        ))->getByTypeAndId($queryParams['type'] ?? '', $args['id']);
+
+        return $response->withJson($result);
     }
 }

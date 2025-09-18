@@ -15,16 +15,19 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationRepositoryInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagPrivilege;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
+use MaarchCourrier\ExternalSignatureBook\Domain\Port\ExternalSignatureBookConfigServiceInterface;
 
 class GoodflagRetrieveConfiguration
 {
     public function __construct(
-        private readonly ConfigurationRepositoryInterface $configurationRepository
+        private readonly ConfigurationRepositoryInterface $configurationRepository,
+        private readonly ExternalSignatureBookConfigServiceInterface $externalSignatureBookConfigService
     ) {
     }
 
@@ -42,6 +45,9 @@ class GoodflagRetrieveConfiguration
         $configuration = $configuration->getValue();
 
         return (new GoodflagConfig())
+            ->setIsEnabled(
+                $this->externalSignatureBookConfigService->getEnable() === ExternalSignatureBookType::GOODFLAG->value
+            )
             ->setUrl($configuration['url'] ?? '')
             ->setAccessToken($configuration['accessToken'] ?? '')
             ->setOptions($configuration['options'] ?? []);

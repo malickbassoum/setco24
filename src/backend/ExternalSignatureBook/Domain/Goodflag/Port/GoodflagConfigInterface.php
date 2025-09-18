@@ -16,6 +16,10 @@ namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 
 interface GoodflagConfigInterface
 {
+    public function setIsEnabled(bool $isEnabled): self;
+
+    public function isEnabled(): bool;
+
     public function setUrl(string $url): self;
 
     public function getUrl(): string;

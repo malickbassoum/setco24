@@ -19,11 +19,23 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInte
 
 class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
 {
+    private bool $isEnabled = false;
     private string $url;
     private string $accessToken;
     private ?string $tenantId = null;
     private ?string $usrId = null;
     private array $options = [];
+
+    public function setIsEnabled(bool $isEnabled): self
+    {
+        $this->isEnabled = $isEnabled;
+        return $this;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->isEnabled;
+    }
 
     public function setUrl(string $url): self
     {

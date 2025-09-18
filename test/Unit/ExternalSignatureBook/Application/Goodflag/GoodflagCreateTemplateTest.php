@@ -19,12 +19,13 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckTempl
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCreateTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsentPageInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
 
@@ -33,30 +34,19 @@ class GoodflagCreateTemplateTest extends TestCase
     public GoodflagCreateTemplate $goodflagCreateTemplate;
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository
-        );
-
-        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagGetConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagCheckTemplate = new GoodflagCheckTemplate(
-            $goodflagGetSignatureProfiles,
-            $goodflagGetConsentPages
-        );
+        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($this->goodflagApiService);
+        $goodflagGetConsentPages = new GoodflagGetConsentPages($this->goodflagApiService);
+        $goodflagCheckTemplate = new GoodflagCheckTemplate($goodflagGetSignatureProfiles, $goodflagGetConsentPages);
 
         $this->goodflagCreateTemplate = new GoodflagCreateTemplate(
             $this->configurationRepository,

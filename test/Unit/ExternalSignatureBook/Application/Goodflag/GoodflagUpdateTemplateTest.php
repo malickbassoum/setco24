@@ -33,27 +33,20 @@ use PHPUnit\Framework\TestCase;
 class GoodflagUpdateTemplateTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
+    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagUpdateTemplate $goodflagUpdateTemplate;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
+        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
+        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
+        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository
-        );
-        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagGetConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
+        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($this->goodflagApiService);
+        $goodflagGetConsentPages = new GoodflagGetConsentPages($this->goodflagApiService);
         $goodflagCheckTemplate = new GoodflagCheckTemplate(
             $goodflagGetSignatureProfiles,
             $goodflagGetConsentPages
@@ -82,14 +75,7 @@ class GoodflagUpdateTemplateTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent",
-            "options"     => [
-                "optionOtp"              => true,
-                "invitePeriod"           => 86400000,
-                "validityPeriod"         => 604800000,
-                "workflowStoppedStatus"  => "REJ_SIGN",
-                "workflowFinishedStatus" => "EENV"
-            ]
+            "accessToken" => "act_accessTokenContent"
         ];
     }
 
@@ -165,7 +151,7 @@ class GoodflagUpdateTemplateTest extends TestCase
             'consentPageId'      => 'azerty-uiop',
             'signatureProfileId' => 'qsdfgh-jklm'
         ];
-        $this->configurationRepository->doesExist = false;
+        $this->goodflagApiService->doesConfigExist = false;
 
         $this->expectExceptionObject(new GoodflagConfigNotFoundProblem());
         $this->goodflagUpdateTemplate->execute($body, "test_91e9032f_20250718151447");

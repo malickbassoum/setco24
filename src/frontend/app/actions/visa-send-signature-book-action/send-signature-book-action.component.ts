@@ -1,10 +1,14 @@
-import { Component, Inject, ViewChild, AfterViewInit, EventEmitter, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
-import { tap, finalize, catchError, filter } from 'rxjs/operators';
+import { catchError, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceInterface, VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
@@ -16,7 +20,6 @@ import { MatSidenav } from '@angular/material/sidenav';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { AppService } from '@service/app.service';
 import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { SignaturePositionInterface } from '@models/signature-position.model';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { DatasActionSendInterface } from "@models/actions.model";
@@ -25,7 +28,7 @@ import { DatasActionSendInterface } from "@models/actions.model";
     templateUrl: 'send-signature-book-action.component.html',
     styleUrls: ['send-signature-book-action.component.scss'],
 })
-export class SendSignatureBookActionComponent implements AfterViewInit {
+export class SendSignatureBookActionComponent implements AfterViewInit, OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
@@ -79,7 +82,22 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         public signatureBookService: SignatureBookService,
         private sessionStorage: SessionStorageService,
         private notify: NotificationService,
-    ) { }
+    ) {
+    }
+
+    async ngOnInit() {
+        this.loading = true;
+        if (!this.data.resource?.integrations?.inSignatureBook && this.data?.additionalInfo?.inSignatureBook && this.data?.resIds?.length === 1) {
+            try {
+                setTimeout(() => {
+                    this.toggleIntegration('inSignatureBook');
+                }, 0);
+            } catch (err) {
+                this.notify.handleSoftErrors(err);
+            }
+        }
+        this.loading = false;
+    }
 
     async ngAfterViewInit(): Promise<void> {
         if (this.data.resIds.length === 0) {
@@ -296,7 +314,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     toggleIntegration(integrationId: string): void {
         this.loading = true;
-        this.http.put('../rest/resourcesList/integrations', { resources: this.data.resIds, integrations: { [integrationId]: !this.data.resource.integrations[integrationId] } }).pipe(
+        this.http.put('../rest/resourcesList/integrations', {
+            resources: this.data.resIds,
+            integrations: { [integrationId]: !this.data.resource.integrations[integrationId] }
+        }).pipe(
             tap(async () => {
                 this.data.resource.integrations[integrationId] = !this.data.resource.integrations[integrationId];
                 await this.checkSignatureBook();
@@ -320,7 +341,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         ).subscribe();
     }
 
-    async afterAttachmentToggle(data: {id: string, attachments: any[]}): Promise<void> {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }): Promise<void> {
         await this.checkSignatureBook();
         this.loadWorkflowEntity();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
@@ -330,7 +351,11 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             if (this.data.resource.integrations.inSignatureBook) {
                 this.toggleDocToSign(true, this.data.resource, true);
             }
-            const signableAttachments: any[] = data.attachments.filter((attachment: { signable: boolean, inSignatureBook: boolean, status: string }) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
+            const signableAttachments: any[] = data.attachments.filter((attachment: {
+                signable: boolean,
+                inSignatureBook: boolean,
+                status: string
+            }) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
             signableAttachments.forEach((attachment: any) => {
                 this.toggleDocToSign(true, attachment, false);
             });
@@ -340,10 +365,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     isValidAction(): boolean {
         return !this.noResourceToProcess &&
-                this.appVisaWorkflow !== undefined &&
-                !this.appVisaWorkflow.emptyWorkflow() &&
-                !this.appVisaWorkflow.workflowEnd() &&
-                !this.appVisaWorkflow.workflowParametersNotValid();
+            this.appVisaWorkflow !== undefined &&
+            !this.appVisaWorkflow.emptyWorkflow() &&
+            !this.appVisaWorkflow.workflowEnd() &&
+            !this.appVisaWorkflow.workflowParametersNotValid();
     }
 
     onSidenavStateChanged(): void {
@@ -395,7 +420,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         });
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
-            tap((res: {signaturePositions: SignaturePositionInterface[]}) => {
+            tap((res: { signaturePositions: SignaturePositionInterface[] }) => {
                 this.appVisaWorkflow.setPositionsWorkflow(resource, res);
                 this.signaturePositions.filter((data: SignaturePositionInterface) => data.resId === resource.resId).forEach((item: SignaturePositionInterface) => {
                     item.isFromTemplate = false;
@@ -411,7 +436,10 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
     }
 
     hasPositions(resource: ResourceInterface): boolean {
-        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: { resId: number, mainDocument: boolean }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
+        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: {
+            resId: number,
+            mainDocument: boolean
+        }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 
     setSignaturePositions(): void {

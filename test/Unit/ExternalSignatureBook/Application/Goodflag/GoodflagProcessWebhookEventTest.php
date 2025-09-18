@@ -61,14 +61,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
 
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository
-        );
-
-        $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
+        $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($this->goodflagApiService);
 
         $this->goodflagWorkflowDatabaseService = new GoodflagWorkflowDatabaseServiceMock();
         $this->mainResourceRepository = new MainResourceRepositoryMock();
@@ -80,7 +73,6 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->createVersionServiceMock = new CreateVersionServiceMock();
 
         $this->goodflagProcessWebhookEvent = new GoodflagProcessWebhookEvent(
-            $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
             $goodflagCheckWebhookEvent,
             $this->mainResourceRepository,
@@ -89,7 +81,6 @@ class GoodflagProcessWebhookEventTest extends TestCase
             new AddHistoryRecord($logger, $this->historyRepositoryMock, new NotificationsEventsServiceSpy()),
             $this->noteRepositoryMock,
             new GoodflagRetrieveAndSaveSignedFile(
-                $goodflagRetrieveConfiguration,
                 $this->goodflagApiService,
                 $this->goodflagWorkflowDatabaseService,
                 $this->mainResourceRepository,
