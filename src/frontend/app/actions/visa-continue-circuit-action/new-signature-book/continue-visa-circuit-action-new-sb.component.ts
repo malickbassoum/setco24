@@ -149,7 +149,17 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
                     { resources: this.data.resIds }
                 )
                 .pipe(
-                    tap((data: any) => {
+                    tap((data: {
+                        parameters: { digitalCertificateByDefault: boolean },
+                        resourcesInformations: {
+                            warning: { res_id: number, alt_identifier: string, reason: string }[],
+                            error: { res_id: number, alt_identifier: string, reason: string }[],
+                            success: { res_id: number, alt_identifier: string, reason: string }[]
+                        },
+                        visaWorkflow: UserWorkflowInterface[]
+                    }) => {
+                        this.parameters.digitalCertificate = data?.parameters?.digitalCertificateByDefault ?? true;
+
                         if (!this.functions.empty(data.resourcesInformations.warning)) {
                             this.resourcesWarnings = (data.resourcesInformations.warning as any[]).filter((warning: any) => warning.reason !== 'userHasntSigned');
                         }

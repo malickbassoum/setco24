@@ -85,6 +85,7 @@ export interface ActionAdminInfoInterface {
         keepCopyForRedirection?: boolean,
         keepOtherRoleForRedirection?: boolean,
         filterAbsentUsers?: boolean,
+        digitalCertificateByDefault?: boolean,
         inSignatureBook?: boolean;
 
         fillRequiredFields?: {
@@ -157,6 +158,7 @@ export interface VisaCircuitActionObjectInterface {
         tmpUniqueId: string;
         fileContentWithAnnotations: string;
     }[],
+    digitalCertificate: boolean;
 }
 
 export interface ContinueVisaCircuitStampsInterface {

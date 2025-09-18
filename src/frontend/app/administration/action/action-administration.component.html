@@ -503,34 +503,50 @@
                                 <mat-slide-toggle
                                         (change)="toogleFilterAbsent(action)"
                                         [(ngModel)]="action.parameters.filterAbsentUsers"
-                                        [checked]="action.parameters.filterAbsentUsers" [title]="'lang.filterAbsentUsersDesc' | translate"
+                                        [checked]="action.parameters.filterAbsentUsers"
+                                        [title]="'lang.filterAbsentUsersDesc' | translate"
                                         color="primary"
                                         id="filterAbsentUsers"
                                         name="actionFilterAbsentUsers">
                                     {{ 'lang.filterAbsentUsers' | translate }}
                                 </mat-slide-toggle>
                             </div>
-                            <div *ngIf="action.actionPageId === 'send_to_visa'" class="col-md-6">
-                                <mat-slide-toggle
-                                        [(ngModel)]="action.parameters.inSignatureBook"
-                                        [checked]="action.parameters.inSignatureBook"
-                                        [title]="'lang.inSignatureBook_doc' | translate"
-                                        color="primary"
-                                        id="filterAbsentUsers"
-                                        name="actionFilterAbsentUsers">
-                                    {{ 'lang.inSignatureBook_doc' | translate }}
-                                </mat-slide-toggle>
-                            </div>
-                            <div *ngIf="action.actionPageId === 'send_to_visa'" class="col-sm-6"
+                            <ng-container *ngIf="action.actionPageId === 'send_to_visa'">
+                                <div class="col-md-6">
+                                    <mat-slide-toggle
+                                            [(ngModel)]="action.parameters.inSignatureBook"
+                                            [checked]="action.parameters.inSignatureBook"
+                                            [title]="'lang.inSignatureBook_doc' | translate"
+                                            color="primary"
+                                            id="filterAbsentUsers"
+                                            name="actionFilterAbsentUsers">
+                                        {{ 'lang.inSignatureBook_doc' | translate }}
+                                    </mat-slide-toggle>
+                                </div>
+                                <div class="col-sm-6"
+                                     style="text-align:center;">
+                                    <mat-slide-toggle
+                                            (change)="toggleVisaCircuit(action)"
+                                            [(ngModel)]="action.parameters.lockVisaCircuit"
+                                            [checked]="action.parameters.lockVisaCircuit"
+                                            [title]="'lang.actionLockVisaCircuitDesc' | translate"
+                                            color="primary"
+                                            id="actionLockVisaCircuit"
+                                            name="actionLockVisaCircuit">
+                                        {{ 'lang.actionLockVisaCircuit' | translate }}
+                                    </mat-slide-toggle>
+                                </div>
+                            </ng-container>
+                            <div *ngIf="action.actionPageId === 'visa_workflow'" class="col-sm-6"
                                  style="text-align:center;">
                                 <mat-slide-toggle
-                                        (change)="toggleVisaCircuit(action)"
-                                        [(ngModel)]="action.parameters.lockVisaCircuit"
-                                        [checked]="action.parameters.lockVisaCircuit" [title]="'lang.actionLockVisaCircuitDesc' | translate"
+                                        [(ngModel)]="digitalCertificateByDefault"
+                                        [checked]="digitalCertificateByDefault"
+                                        [title]="'lang.digitalCertificateByDefault' | translate"
                                         color="primary"
-                                        id="actionLockVisaCircuit"
-                                        name="actionLockVisaCircuit">
-                                    {{ 'lang.actionLockVisaCircuit' | translate }}
+                                        id="digitalCertificateByDefault"
+                                        name="digitalCertificateByDefault">
+                                    {{ 'lang.digitalCertificateByDefault' | translate }}
                                 </mat-slide-toggle>
                             </div>
                         </div>
@@ -538,7 +554,8 @@
                             <div class="col-sm-12">
                                 <mat-form-field>
                                     <mat-select
-                                            [(ngModel)]="action.actionCategories" [placeholder]="'lang.chooseCategoryAssociation' | translate"
+                                            [(ngModel)]="action.actionCategories"
+                                            [placeholder]="'lang.chooseCategoryAssociation' | translate"
                                             [title]="'lang.chooseCategoryAssociation' | translate"
                                             id="categorieslist"
                                             multiple
