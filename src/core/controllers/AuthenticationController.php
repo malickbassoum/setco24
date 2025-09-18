@@ -145,7 +145,8 @@ class AuthenticationController
                             new ExternalSignatureBookConfigService()
                         ))->retrieveAccountConfiguration();
 
-                        $externalSignatoryBook['optionOtp'] = $goodflagRetrieveConfiguration->getOptions()['optionOtp'] ?? false;
+                        $externalSignatoryBook['optionOtp'] =
+                            $goodflagRetrieveConfiguration->getOptions()['optionOtp'] ?? false;
                     }
                 } else {
                     foreach ($loadedXml->signatoryBook as $value) {
