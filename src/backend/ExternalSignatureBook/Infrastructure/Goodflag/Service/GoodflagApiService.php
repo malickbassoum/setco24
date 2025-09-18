@@ -71,6 +71,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return 'Goodflag';
     }
 
+    public function getConfig(): GoodflagConfigInterface
+    {
+        return $this->goodflagConfig;
+    }
+
     /**
      * @return GoodflagApiServiceInterface
      * @throws GoodFlagExternalSignatureBookIsNotEnabledProblem

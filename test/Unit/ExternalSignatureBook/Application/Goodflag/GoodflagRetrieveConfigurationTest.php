@@ -32,7 +32,8 @@ class GoodflagRetrieveConfigurationTest extends TestCase
         $this->configurationRepository = new ConfigurationRepositoryMock();
 
         $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository
+            $this->configurationRepository,
+            new ExternalSignatureBookConfigServiceMock()
         );
 
         $this->configurationRepository->configurationValue = [

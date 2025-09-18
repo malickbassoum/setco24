@@ -18,6 +18,8 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBook
 
 interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServiceInterface
 {
+    public function getConfig(): GoodflagConfigInterface;
+
     public function retrieveSignatureProfiles(): array;
 
     public function retrieveConsentPages(): array;

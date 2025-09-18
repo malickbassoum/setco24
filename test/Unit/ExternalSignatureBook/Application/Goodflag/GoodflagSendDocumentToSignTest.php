@@ -34,6 +34,7 @@ use MaarchCourrier\Tests\app\resource\Mock\ResourceFileMock;
 use MaarchCourrier\Tests\Unit\Attachment\AttachmentFileRetrieverFactoryMock;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\DocumentStorage\Mock\FileSystemServiceMock;
+use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
@@ -66,7 +67,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository
+            $this->configurationRepository,
+            new ExternalSignatureBookConfigServiceMock()
         );
 
         $this->mainResourceRepository = new MainResourceRepositoryMock();

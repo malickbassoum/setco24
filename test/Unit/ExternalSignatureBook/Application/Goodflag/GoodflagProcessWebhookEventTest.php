@@ -22,8 +22,6 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagProcessWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveAndSaveSignedFile;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
@@ -31,8 +29,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflo
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
-use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\History\Mock\HistoryRepositoryMock;
@@ -46,7 +42,6 @@ use Psr\Log\NullLogger;
 class GoodflagProcessWebhookEventTest extends TestCase
 {
     public GoodflagProcessWebhookEvent $goodflagProcessWebhookEvent;
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
     public HistoryRepositoryMock $historyRepositoryMock;
@@ -58,7 +53,6 @@ class GoodflagProcessWebhookEventTest extends TestCase
     protected function setUp(): void
     {
         $logger = new NullLogger();
-        $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
 
         $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($this->goodflagApiService);
@@ -196,34 +190,6 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ->setModificationDate(new DateTimeImmutable())
             ->setExternalId($this->mainResourceRepository->mainResource->getExternalId())
             ->setExternalState($this->mainResourceRepository->mainResource->getExternalState());
-
-        $this->configurationRepository->configurationValue = [
-            "url"         => "https://urlGoodflag.com",
-            "templates"   => [
-                [
-                    "id"                 => "test_91e9032f_20250718151447",
-                    "label"              => "test",
-                    "description"        => "Description du template 1",
-                    "consentPageId"      => "cop_consentPageTest1",
-                    "signatureProfileId" => "sip_signatureProfileTest1"
-                ],
-                [
-                    "id"                 => "nouveau_template_780f5b02_20250718163312",
-                    "label"              => "Nouveau template",
-                    "description"        => "Description du template",
-                    "consentPageId"      => "cop_consentPageTest2",
-                    "signatureProfileId" => "sip_signatureProfileTest2"
-                ]
-            ],
-            "accessToken" => "act_accessTokenContent",
-            "options"     => [
-                "optionOtp"              => true,
-                "invitePeriod"           => 86400000,
-                "validityPeriod"         => 604800000,
-                "workflowStoppedStatus"  => "REJ_SIGN",
-                "workflowFinishedStatus" => "EENV"
-            ]
-        ];
     }
 
     /**
@@ -235,7 +201,8 @@ class GoodflagProcessWebhookEventTest extends TestCase
      */
     public function testCannotProcessWebhookEventIfWebhookIsInvalid(): void
     {
-        $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
+        $this->goodflagApiService->webhookEvent['created'] = time() - 1000000;
+        $this->goodflagApiService->webhookEvent['updated'] = time() - 1000000;
         $this->expectExceptionObject(new GoodflagWehbookEventNotValid('webhook_event_id'));
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',

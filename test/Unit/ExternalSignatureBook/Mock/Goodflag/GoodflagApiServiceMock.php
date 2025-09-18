@@ -78,8 +78,22 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         if (!$this->isEnabled) {
             throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
         }
-        $this->goodflagConfig = new GoodflagConfig();
+        $this->goodflagConfig = (new GoodflagConfig())
+            ->setUrl('https://urlGoodflag.com')
+            ->setAccessToken("act_accessTokenContent")
+            ->setOptions([
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]);
         return $this;
+    }
+
+    public function getConfig(): GoodflagConfigInterface
+    {
+        return $this->goodflagConfig;
     }
 
     public function retrieveSignatureProfiles(): array
