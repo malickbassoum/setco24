@@ -2912,7 +2912,12 @@ class ContactController
                         $value = $contact[$frontField]['value'] ?? null;
                     } else {
                         // Le champ n'est pas encore formaté
-                        $value = $contact[$frontField];
+                        $value = $contact[$frontField] ?? null;
+
+                        $contact[$frontField] = [
+                            'value' => $value,
+                            'confidential' => $contact['isConfidential']
+                        ];
                     }
 
                     if ($contact['isConfidential'] && !$canViewConfidentiality) {
