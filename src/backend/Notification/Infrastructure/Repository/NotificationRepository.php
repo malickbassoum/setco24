@@ -64,30 +64,4 @@ class NotificationRepository implements NotificationRepositoryInterface
 
         return !empty($notif[0]) ? $this->createNotificationFromArray($notif[0]) : null;
     }
-
-    /**
-     * @param array $data
-     *
-     * @return void
-     * @throws Exception
-     */
-    public function create(array $data): void
-    {
-        DatabaseModel::insert([
-            'table'         => 'notifications',
-            'columnsValues' => [
-                'notification_id'      => $data['notification_id'],
-                'description'          => $data['description'],
-                'is_enabled'           => $data['is_enabled'],
-                'event_id'             => $data['event_id'],
-                'notification_mode'    => $data['notification_mode'],
-                'template_id'          => $data['template_id'],
-                'diffusion_type'       => $data['diffusion_type'],
-                'diffusion_properties' => $data['diffusion_properties'],
-                'attachfor_type'       => $data['attachfor_type'] ?? null,
-                'attachfor_properties' => $data['attachfor_properties'],
-                'send_as_recap'        => !empty($data['send_as_recap']) ? 'true' : 'false'
-            ]
-        ]);
-    }
 }

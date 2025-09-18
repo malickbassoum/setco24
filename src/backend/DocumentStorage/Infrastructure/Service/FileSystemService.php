@@ -51,14 +51,6 @@ class FileSystemService implements FileSystemServiceInterface
         return file_get_contents($filePath);
     }
 
-    /**
-     * @return false|int The function returns the number of bytes that were written to the file, or false on failure.
-     */
-    public function putFileContent(string $filePath, string $fileContent): false|int
-    {
-        return file_put_contents($filePath, $fileContent);
-    }
-
     public function getFingerPrint(string $filePath, string $mode = ''): string
     {
         if (empty($mode) || $mode == 'NONE') {

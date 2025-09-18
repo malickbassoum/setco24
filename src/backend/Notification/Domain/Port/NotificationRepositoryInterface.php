@@ -19,6 +19,4 @@ use MaarchCourrier\Core\Domain\Notification\Port\NotificationInterface;
 interface NotificationRepositoryInterface
 {
     public function getByStringId(string $stringId): ?NotificationInterface;
-
-    public function create(array $data): void;
 }

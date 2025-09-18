@@ -191,15 +191,9 @@ abstract class NotificationModelAbstract
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'config/event_type.xml']);
         if ($loadedXml) {
             foreach ($loadedXml->event_type as $eventType) {
-                if (str_starts_with($eventType->label, '_LANG_')) {
-                    $constName = preg_replace('/^_LANG_/', '_', (string)$eventType->label, 1);
-                    $label = constant($constName);
-                } else {
-                    $label = (string)$eventType->label;
-                }
                 $events[] = [
                     'id'           => (string)$eventType->id,
-                    'label_action' => $label
+                    'label_action' => (string)$eventType->label
                 ];
             }
         }
@@ -283,13 +277,6 @@ abstract class NotificationModelAbstract
             'label'          => 'Contact du document',
             'add_attachment' => 'true',
             'function'       => 'getRecipientsByContact'
-        );
-
-        $diffusionTypes[] = array(
-            'id'             => 'admin_user',
-            'label'          => 'Utilisateur administrateur',
-            'add_attachment' => 'true',
-            'function'       => 'getRecipientsOfAdminUsers'
         );
 
         return $diffusionTypes;

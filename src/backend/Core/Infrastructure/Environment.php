@@ -128,13 +128,4 @@ class Environment implements EnvironmentInterface
     {
         return CoreConfigModel::getLanguage();
     }
-
-    /**
-     * @inheritDoc
-     */
-    public function executeCommand(string $command): array
-    {
-        exec($command, $output, $code);
-        return ['output' => $output, 'code' => $code];
-    }
 }

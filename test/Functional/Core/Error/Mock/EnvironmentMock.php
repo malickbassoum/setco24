@@ -88,13 +88,4 @@ class EnvironmentMock implements EnvironmentInterface
     {
         return "fr";
     }
-
-    /**
-     * @param string $command
-     * @return array -> `[output: array, code: int]`
-     */
-    public function executeCommand(string $command): array
-    {
-        return ['output' => [], 'code' => 0];
-    }
 }

@@ -16,7 +16,6 @@
 namespace Notification\controllers;
 
 use Exception;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Notification\models\NotificationModel;
 use SrcCore\models\DatabaseModel;
 use User\models\UserModel;
@@ -659,22 +658,6 @@ class DiffusionTypesController
         if ($args['request'] == 'recipients') {
             $aUsers = explode(",", $args['notification']['diffusion_properties']);
             return UserModel::get(['select' => ['distinct *'], 'where' => ['id in (?)'], 'data' => [$aUsers]]);
-        } else {
-            return [];
-        }
-    }
-
-    /**
-     * @param array $args
-     *
-     * @return array
-     * @throws Exception
-     */
-    public static function getRecipientsOfAdminUsers(array $args): array
-    {
-        if ($args['request'] == 'recipients') {
-            $rootUsers = (new UserRepository())->getRootUsers();
-            return json_decode(json_encode($rootUsers), true);
         } else {
             return [];
         }
