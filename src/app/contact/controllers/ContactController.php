@@ -650,7 +650,7 @@ class ContactController
         if (!empty($historyInfoContact) && !empty($body['company'])) {
             $historyInfoContact .= ' (' . $body['company'] . ')';
         } else {
-            $historyInfoContact .= $body['company'];
+            $historyInfoContact .= $body['company'] ?? '';
         }
 
         HistoryController::add([
