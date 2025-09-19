@@ -15,6 +15,7 @@ export interface ActionInterface {
     categoryUse: string[],
     enabled?: boolean,
     default: boolean,
+    parameters?: any
 }
 
 export interface DataToSendActionInterface {
@@ -84,6 +85,8 @@ export interface ActionAdminInfoInterface {
         keepCopyForRedirection?: boolean,
         keepOtherRoleForRedirection?: boolean,
         filterAbsentUsers?: boolean,
+        digitalCertificateByDefault?: boolean,
+        inSignatureBook?: boolean;
 
         fillRequiredFields?: {
             id: string,
@@ -135,11 +138,13 @@ export interface ActionAdminInfoInterface {
 }
 
 export interface VisaCircuitActionDataToSendInterface extends DataToSendActionInterface {
-    data : VisaCircuitActionObjectInterface;
+    data: VisaCircuitActionObjectInterface;
 }
 
 export interface VisaCircuitActionObjectInterface {
-    [key:number]: {
+    digitalCertificate: boolean;
+
+    [key: number]: {
         resId: number;
         resIdMaster: number;
         isAttachment: boolean;
@@ -153,7 +158,6 @@ export interface VisaCircuitActionObjectInterface {
         tmpUniqueId: string;
         fileContentWithAnnotations: string;
     }[],
-    digitalCertificate: boolean;
 }
 
 export interface ContinueVisaCircuitStampsInterface {
@@ -167,7 +171,7 @@ export interface ContinueVisaCircuitStampsInterface {
 }
 
 export interface MessageActionInterface {
-    id : string;
+    id: string;
     data?: any;
 }
 
@@ -175,7 +179,8 @@ export class MessageAction implements MessageActionInterface {
     id: string = '';
     data?: any = null;
 
-    constructor() {}
+    constructor() {
+    }
 }
 
 export interface DatasActionSendInterface {
@@ -192,7 +197,8 @@ export interface DatasActionSendInterface {
     additionalInfo: {
         showToggle: boolean,
         inLocalStorage: boolean,
-        canGoToNextRes: boolean
+        canGoToNextRes: boolean,
+        inSignatureBook: boolean
     },
     docsToSign?: AttachmentInterface[],
     shippingData?: ShippingDataInterface,

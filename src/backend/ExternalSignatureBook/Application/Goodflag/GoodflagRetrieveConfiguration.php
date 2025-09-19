@@ -42,20 +42,15 @@ class GoodflagRetrieveConfiguration
             throw new GoodflagConfigNotFoundProblem();
         }
 
-        $xml = $this->externalSignatureBookConfigService->getConfigById(ExternalSignatureBookType::GOODFLAG);
         $configuration = $configuration->getValue();
 
-        $options = [];
-        foreach ($xml->children() as $key => $optionValue) {
-            if ($key !== 'id') {
-                $options[$key] = (string)$optionValue;
-            }
-        }
-
         return (new GoodflagConfig())
+            ->setIsEnabled(
+                $this->externalSignatureBookConfigService->getEnable() === ExternalSignatureBookType::GOODFLAG->value
+            )
             ->setUrl($configuration['url'] ?? '')
             ->setAccessToken($configuration['accessToken'] ?? '')
-            ->setOptions($options);
+            ->setOptions($configuration['options'] ?? []);
     }
 
     /**

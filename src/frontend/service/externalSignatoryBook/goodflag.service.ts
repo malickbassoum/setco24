@@ -1,12 +1,12 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {catchError, of, tap} from 'rxjs';
-import {NotificationService} from '@service/notification/notification.service';
-import {TranslateService} from '@ngx-translate/core';
-import {UserWorkflow, UserWorkflowInterface} from '@models/user-workflow.model';
-import {FunctionsService} from '@service/functions.service';
-import {GoodFlagTemplateInterface} from "@models/goodflag.model";
-import {AuthService} from "@service/auth.service";
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { catchError, of, tap } from 'rxjs';
+import { NotificationService } from '@service/notification/notification.service';
+import { TranslateService } from '@ngx-translate/core';
+import { UserWorkflow, UserWorkflowInterface } from '@models/user-workflow.model';
+import { FunctionsService } from '@service/functions.service';
+import { GoodFlagTemplateInterface } from "@models/goodflag.model";
+import { AuthService } from "@service/auth.service";
 
 @Injectable({
     providedIn: 'root'
@@ -18,7 +18,7 @@ export class GoodflagService {
 
     canCreateUser: boolean = false;
     canSynchronizeSignatures: boolean = false;
-    canViewWorkflow: boolean = false;
+    canViewWorkflow: boolean = true;
     canCreateTile: boolean = false;
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
@@ -49,6 +49,7 @@ export class GoodflagService {
                     resolve(templates);
                 }),
                 catchError((err: any) => {
+                    resolve([]);
                     this.notify.handleSoftErrors(err);
                     return of(false);
                 })
@@ -58,7 +59,7 @@ export class GoodflagService {
 
     getUserAvatar(): Promise<any> {
         return new Promise((resolve) => {
-            this.http.get('assets/goodflag.jpg', {responseType: 'blob'}).pipe(
+            this.http.get('assets/goodflag.jpg', { responseType: 'blob' }).pipe(
                 tap((response: any) => {
                     const reader = new FileReader();
                     reader.readAsDataURL(response);
@@ -93,9 +94,18 @@ export class GoodflagService {
         });
     }
 
-    loadWorkflow() {
+    loadWorkflow(resId: number, type: string) {
         return new Promise((resolve) => {
-            resolve([]);
+            this.http.get(`../rest/documents/${resId}/goodFlagWorkflow?type=${type}`).pipe(
+                tap((data: any) => {
+                    resolve({ workflow: data });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 
@@ -183,6 +193,26 @@ export class GoodflagService {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     synchronizeSignatures(data: any) {
+    }
+
+    downloadProof(goodflagWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get(`../rest/goodflag/${goodflagWorkflowId}/downloadEvidenceCertificate`, { responseType: 'json' }).pipe(
+                tap((data: any) => {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = `data:application/pdf;base64,${data.encodedDocument}`;
+                    downloadLink.setAttribute('download', data.filename);
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 }
 

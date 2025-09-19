@@ -19,8 +19,8 @@ use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckTempl
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCreateTemplate;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetConsentPages;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagGetSignatureProfiles;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConsentPageInvalidProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagSignatureProfileInvalidProblem;
@@ -44,29 +44,14 @@ class GoodflagCreateTemplateTest extends TestCase
         $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
         $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
-        $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
-            $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
-        );
-
-        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagGetConsentPages = new GoodflagGetConsentPages(
-            $goodflagRetrieveConfiguration,
-            $this->goodflagApiService
-        );
-
-        $goodflagCheckTemplate = new GoodflagCheckTemplate(
-            $goodflagGetSignatureProfiles,
-            $goodflagGetConsentPages
-        );
+        $goodflagGetSignatureProfiles = new GoodflagGetSignatureProfiles($this->goodflagApiService);
+        $goodflagGetConsentPages = new GoodflagGetConsentPages($this->goodflagApiService);
+        $goodflagCheckTemplate = new GoodflagCheckTemplate($goodflagGetSignatureProfiles, $goodflagGetConsentPages);
 
         $this->goodflagCreateTemplate = new GoodflagCreateTemplate(
             $this->configurationRepository,
-            $goodflagCheckTemplate
+            $goodflagCheckTemplate,
+            $this->goodflagApiService
         );
 
         $this->configurationRepository->configurationValue = [
@@ -87,7 +72,14 @@ class GoodflagCreateTemplateTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
     }
 
@@ -262,5 +254,91 @@ class GoodflagCreateTemplateTest extends TestCase
                 $this->assertEquals($body['signatureProfileId'], $template['signatureProfileId']);
             }
         }
+    }
+
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws GoodflagConsentPageInvalidProblem
+     */
+    public function testCanCreateWebhookOnTemplateCreationAndWebhookNonExistant(): void
+    {
+        $body = [
+            'label'              => 'Template goodflag test 2',
+            'consentPageId'      => 'azerty-uiop',
+            'signatureProfileId' => 'qsdfgh-jklm',
+            'webhookEndpoint'    => 'https://webhook.com/endpoint'
+        ];
+
+        $this->goodflagCreateTemplate->execute($body);
+
+        $this->assertTrue($this->goodflagApiService->webhookCreated);
+    }
+
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws GoodflagConsentPageInvalidProblem
+     */
+    public function testWebhookNotCreatedIfAlreadyExistant(): void
+    {
+        $this->goodflagApiService->webhookExists = true;
+        $body = [
+            'label'              => 'Template goodflag test 2',
+            'consentPageId'      => 'azerty-uiop',
+            'signatureProfileId' => 'qsdfgh-jklm',
+            'webhookEndpoint'    => 'https://webhook.com/endpoint'
+        ];
+
+        $this->goodflagCreateTemplate->execute($body);
+
+        $this->assertFalse($this->goodflagApiService->webhookCreated);
+    }
+
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws GoodflagConsentPageInvalidProblem
+     */
+    public function testWebhookNotCreatedIfEndpointIsEmpty(): void
+    {
+        $body = [
+            'label'              => 'Template goodflag test 2',
+            'consentPageId'      => 'azerty-uiop',
+            'signatureProfileId' => 'qsdfgh-jklm'
+        ];
+
+        $this->goodflagCreateTemplate->execute($body);
+
+        $this->assertFalse($this->goodflagApiService->webhookCreated);
+    }
+
+    /**
+     * @return void
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagConsentPageInvalidProblem
+     * @throws GoodflagSignatureProfileInvalidProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     */
+    public function testCannotCreateWebhookOnTemplateCreationAndWebhookIfRequestError(): void
+    {
+        $this->goodflagApiService->curlRequestWebhookError = "Error on retrieve webhook event";
+        $body = [
+            'label'              => 'Template goodflag test 2',
+            'consentPageId'      => 'azerty-uiop',
+            'signatureProfileId' => 'qsdfgh-jklm',
+            'webhookEndpoint'    => 'https://webhook.com/endpoint'
+        ];
+
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveWebhookProblem(
+                "Error on retrieve webhook event",
+                400
+            )
+        );
+        $this->goodflagCreateTemplate->execute($body);
     }
 }

@@ -20,7 +20,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagGetConsentPages
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
@@ -31,11 +30,8 @@ class GoodflagGetConsentPages
      */
     public function execute(): array
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
         $consentPages = $this->goodflagApiService->retrieveConsentPages();
-
         return array_filter($consentPages, fn($page) => $this->filterConsentPages($page));
     }
 

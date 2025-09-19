@@ -17,12 +17,15 @@ namespace MaarchCourrier\SignatureBook\Infrastructure\Service;
 use Attachment\models\AttachmentModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use Docserver\controllers\DocserverController;
 use Exception;
 use History\controllers\HistoryController;
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\SignatureBook\Domain\Port\Workflow\CreateVersionServiceInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterCannotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use Resource\controllers\StoreController;
+use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
 
 class CreateVersionService implements CreateVersionServiceInterface
@@ -93,16 +96,62 @@ class CreateVersionService implements CreateVersionServiceInterface
     }
 
     /**
+     * @param MainResourceInterface $mainResource
+     * @param array $infos
+     * @throws ParameterCannotBeEmptyProblem
+     * @throws Exception
+     */
+    public function createSignedVersionForResource(MainResourceInterface $mainResource, array $infos): void
+    {
+        if (empty($infos['encodedFile'])) {
+            throw new ParameterCannotBeEmptyProblem('encodedFile');
+        }
+
+        if (empty($infos['format'])) {
+            throw new ParameterCannotBeEmptyProblem('format');
+        }
+
+        $storeResult = DocserverController::storeResourceOnDocServer([
+            'collId'          => 'letterbox_coll',
+            'docserverTypeId' => 'DOC',
+            'encodedResource' => $infos['encodedFile'],
+            'format'          => strtolower($infos['format'])
+        ]);
+
+        AdrModel::createDocumentAdr([
+            'resId'          => $mainResource->getResId(),
+            'type'           => 'SIGN',
+            'docserverId'    => $storeResult['docserver_id'],
+            'path'           => $storeResult['directory'],
+            'filename'       => $storeResult['file_destination_name'],
+            'version'        => $mainResource->getVersion() + 1,
+            'fingerprint'    => $storeResult['fingerPrint'],
+            'is_annotated'   => $mainResource->isAnnotated()
+        ]);
+
+        ResModel::update([
+            'set' => ['version' => $mainResource->getVersion() + 1],
+            'where' => ['res_id = ?'],
+            'data' => [$mainResource->getResId()]
+        ]);
+    }
+
+
+    /**
+     * @param AttachmentInterface $attachment
+     * @param array $infos
+     * @return array
+     * @throws ParameterCannotBeEmptyProblem
      * @throws Exception
      */
     public function createVersionForAttachment(AttachmentInterface $attachment, array $infos): array
     {
         if (empty($infos['encodedFile'])) {
-            return ['errors' => '[CreateVersionService createVersionForAttachment] encodedFile is mandatory'];
+            return ['errors' => '[CreateVersionService createVersionForResource] encodedFile is mandatory'];
         }
 
         if (empty($infos['format'])) {
-            return ['errors' => '[CreateVersionService createVersionForAttachment] format is mandatory'];
+            return ['errors' => '[CreateVersionService createVersionForResource] format is mandatory'];
         }
 
         $originId = $attachment->getOriginId() ?? $attachment->getResId();
@@ -113,6 +162,11 @@ class CreateVersionService implements CreateVersionServiceInterface
             $attachment->setIsAnnotated(false);
         }
 
+        $type = $attachment->getType()->getType();
+        if (isset($infos['isSignedFile']) && $infos['isSignedFile'] === true) {
+            $type = 'signed_response';
+        }
+
         $data = [
             'title'               => $attachment->getTitle(),
             'encodedFile'         => $infos['encodedFile'],
@@ -121,7 +175,7 @@ class CreateVersionService implements CreateVersionServiceInterface
             'typist'              => $attachment->getTypist()->getId(),
             'resIdMaster'         => $attachment->getMainResource()->getResId(),
             'chrono'              => $attachment->getChrono(),
-            'type'                => $attachment->getType()->getType(),
+            'type'                => $type,
             'originId'            => $originId,
             'recipientId'         => !empty($attachment->getRecipient()) ? $attachment->getRecipient()->getId() : null,
             'recipientType'       => $attachment->getRecipientType(),

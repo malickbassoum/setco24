@@ -79,17 +79,22 @@ abstract class UserEntityModelAbstract
      */
     public static function getUsersWithoutEntities(array $aArgs): array
     {
-        ValidatorModel::arrayType($aArgs, ['select']);
+        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 
-        $aUsersEntities = DatabaseModel::select([
+        $where = $aArgs['where'] ?? [];
+        $where[] = 'users_entities IS NULL';
+        $where[] = 'status != ?';
+
+        $data = $aArgs['data'] ?? [];
+        $data[] = 'DEL';
+
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['users', 'users_entities'],
             'left_join' => ['users.id = users_entities.user_id'],
-            'where'     => ['users_entities IS NULL', 'status != ?'],
-            'data'      => ['DEL']
+            'where'     => $where,
+            'data'      => $data
         ]);
-
-        return $aUsersEntities;
     }
 
     /**

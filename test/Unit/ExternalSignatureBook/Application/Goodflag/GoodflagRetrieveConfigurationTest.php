@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -15,7 +15,6 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagTemplateIdNotFound;
 use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
@@ -26,18 +25,14 @@ class GoodflagRetrieveConfigurationTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagRetrieveConfiguration $goodflagRetrieveConfiguration;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
 
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            new ExternalSignatureBookConfigServiceMock()
         );
 
         $this->configurationRepository->configurationValue = [
@@ -58,7 +53,14 @@ class GoodflagRetrieveConfigurationTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
     }
 
@@ -86,7 +88,7 @@ class GoodflagRetrieveConfigurationTest extends TestCase
             $this->configurationRepository->configurationValue['accessToken'],
             $goodflagConfig->getAccessToken()
         );
-        $this->assertEquals('8553600000', $goodflagConfig->getOptions()['validityPeriod']);
+        $this->assertEquals('604800000', $goodflagConfig->getOptions()['validityPeriod']);
         $this->assertEquals('86400000', $goodflagConfig->getOptions()['invitePeriod']);
         $this->assertEquals('true', $goodflagConfig->getOptions()['optionOtp']);
     }

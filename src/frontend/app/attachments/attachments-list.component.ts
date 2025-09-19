@@ -302,7 +302,7 @@ export class AttachmentsListComponent implements OnInit {
 
     createAttachment() {
         this.headerService.setResIdMaster(this.resId);
-        
+
         this.dialogRef = this.dialog.open(AttachmentCreateComponent, {
             disableClose: true,
             panelClass: 'attachment-modal-container',
@@ -446,13 +446,28 @@ export class AttachmentsListComponent implements OnInit {
 
         const internalParaphId: number = attachment?.external_id?.internalParapheur;
         return attachment.status === 'SIGN' &&
-            !this.functions.empty(internalParaphId) &&
-            this.signatureBookService.config.isNewInternalParaph &&
-            this.privilegeService.hasCurrentUserPrivilege('download_proof_file');
+            (
+                (!this.functions.empty(internalParaphId) &&
+                    this.signatureBookService.config.isNewInternalParaph &&
+                    this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+                ) ||
+                (!this.functions.empty(attachment.external_id[this.externalSignatoryBook.signatoryBookEnabled]))
+            );
     }
 
-    async downloadProof(data: { resId: number, chrono: string }): Promise<void> {
+    async downloadProof(data: { resId: number; chrono: string; external_id: Record<string, any> }): Promise<void> {
         this.downloadingProof = true;
-        await this.signatureBookService.downloadProof(data, true).then(() => this.downloadingProof = false);
+
+        try {
+            const externalId = data.external_id[this.externalSignatoryBook.signatoryBookEnabled];
+
+            if (this.functions.empty(externalId)) {
+                await this.signatureBookService.downloadProof(data, true);
+            } else {
+                await this.externalSignatoryBook.downloadProof(externalId);
+            }
+        } finally {
+            this.downloadingProof = false;
+        }
     }
 }

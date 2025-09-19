@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
 use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
 use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Controller\MaarchMobileController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Fast\FastParapheurController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController;
 use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
@@ -123,7 +124,7 @@ $app->delete('/attachmentsTypes/{id}', \Attachment\controllers\AttachmentTypeCon
 $app->get('/autocomplete/users', \SrcCore\controllers\AutoCompleteController::class . ':getUsers');
 $app->get('/autocomplete/maarchParapheurUsers', \SrcCore\controllers\AutoCompleteController::class . ':getMaarchParapheurUsers');
 $app->get('/autocomplete/fastParapheurUsers', \SrcCore\controllers\AutoCompleteController::class . ':getFastParapheurUsers');
-$app->get('/autocomplete/goodflag', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getCorrespondents');
+$app->get('/autocomplete/goodflag', GoodflagController::class . ':getCorrespondents');
 $app->get('/autocomplete/correspondents', \SrcCore\controllers\AutoCompleteController::class . ':getCorrespondents');
 $app->get('/autocomplete/contacts', \SrcCore\controllers\AutoCompleteController::class . ':getContacts');
 $app->get('/autocomplete/contacts/company', \SrcCore\controllers\AutoCompleteController::class . ':getContactsCompany');
@@ -698,6 +699,7 @@ $app->get('/messageExchangesInitialization', \MessageExchange\controllers\SendMe
 
 //ExternalSignatoryBooks
 $app->get('/documents/{id}/maarchParapheurWorkflow', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getWorkflow');
+$app->get('/documents/{id}/goodFlagWorkflow', GoodflagController::class . ':getWorkflow');
 $app->get('/documents/{id}/fastParapheurWorkflow', FastParapheurController::class . ':getWorkflow');
 $app->get('/fastParapheurWorkflowDetails', \ExternalSignatoryBook\controllers\FastParapheurController::class . ':getWorkflowDetails');
 $app->get('/maarchParapheurOtp', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getOtpList');
@@ -706,15 +708,17 @@ $app->get('/externalSignatureBooks/enabled', \ExternalSignatoryBook\controllers\
 $app->get('/externalSummary/{resId}', \ExternalSummary\controllers\SummaryController::class . ':getByResId');
 $app->get('/externalSignatureBook/ixbus/instance/{instanceId}/natures', IxbusNaturesController::class . ':get');
 $app->get('/ixbus/natureDetails/{natureId}', IxbusNaturesController::class . ':getById');
-$app->get('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConfiguration');
-$app->put('/goodflag/configuration', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateConfiguration');
-$app->get('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplates');
-$app->post('/goodflag/templates', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':createTemplate');
-$app->get('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getTemplateById');
-$app->put('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':updateTemplate');
-$app->delete('/goodflag/templates/{id}', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':deleteTemplate');
-$app->get('/goodflag/consentPages', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getConsentPages');
-$app->get('/goodflag/signatureProfiles', \MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController::class . ':getSignatureProfiles');
+$app->get('/goodflag/configuration', GoodflagController::class . ':getConfiguration');
+$app->put('/goodflag/configuration', GoodflagController::class . ':updateConfiguration');
+$app->get('/goodflag/templates', GoodflagController::class . ':getTemplates');
+$app->post('/goodflag/templates', GoodflagController::class . ':createTemplate');
+$app->get('/goodflag/templates/{id}', GoodflagController::class . ':getTemplateById');
+$app->put('/goodflag/templates/{id}', GoodflagController::class . ':updateTemplate');
+$app->delete('/goodflag/templates/{id}', GoodflagController::class . ':deleteTemplate');
+$app->get('/goodflag/consentPages', GoodflagController::class . ':getConsentPages');
+$app->get('/goodflag/signatureProfiles', GoodflagController::class . ':getSignatureProfiles');
+$app->post('/goodflag/webhook', GoodflagController::class . ':processWebhook');
+$app->get('/goodflag/{goodflagWorkflowId}/downloadEvidenceCertificate', GoodflagController::class . ':downloadEvidenceCertificate');
 
 $app->get('/externalConnectionsEnabled', \SrcCore\controllers\CoreController::class . ':externalConnectionsEnabled');
 

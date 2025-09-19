@@ -23,6 +23,7 @@ use MaarchCourrier\User\Domain\User;
 class NoteRepositoryMock implements NoteRepositoryInterface
 {
     public bool $isNotesFound = true;
+    public ?NoteInterface $newNote = null;
 
     /**
      * @param int[] $ids
@@ -46,5 +47,16 @@ class NoteRepositoryMock implements NoteRepositoryInterface
                 ->setNoteText("Test note $id");
         }
         return $notes;
+    }
+
+    public function add(NoteInterface $note): int
+    {
+        $this->newNote = $note;
+        return 0;
+    }
+
+    public function delete(NoteInterface $note): void
+    {
+        // TODO: Implement delete() method.
     }
 }
