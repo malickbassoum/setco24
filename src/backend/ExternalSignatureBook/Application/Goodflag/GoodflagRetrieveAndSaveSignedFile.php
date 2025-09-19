@@ -38,7 +38,6 @@ class GoodflagRetrieveAndSaveSignedFile
     /**
      * @param GoodflagWorkflowInterface $workflow
      * @return MainResourceInterface
-     * @throws GoodflagConfigNotFoundProblem
      * @throws ResourceDoesNotExistProblem
      */
     public function execute(GoodflagWorkflowInterface $workflow): MainResourceInterface
@@ -46,8 +45,8 @@ class GoodflagRetrieveAndSaveSignedFile
         $this->goodflagApiService->loadConfig();
 
         // Récupération des documents concernés par le workflow
-        // Etape 1 : Récupération des pièces signées
-        // Etape 2 : Sauvegarde des pièces en tant que nouvelles versions
+        // Étape 1 : Récupération des pièces signées
+        // Étape 2 : Sauvegarde des pièces en tant que nouvelles versions
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflow->getId());
         $mainResource = null;

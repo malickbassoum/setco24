@@ -835,7 +835,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 '[Goodflag API] The webhook event is not from the current tenant',
                 [
                     'fetchWebhookEventTenantId' => $content['tenantId'],
-                    'goodflagConfigTenantId' => $this->goodflagConfig->getTenantId()
+                    'goodflagConfigTenantId'    => $this->goodflagConfig->getTenantId()
                 ]
             );
             throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(

@@ -327,6 +327,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCanProcessRecipientRefusedEventWithUserRecipient(): void
     {
         $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
@@ -389,6 +395,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCannotProcessRecipientRefusedEventWithUserRecipientOnRetrieveUserError(): void
     {
         $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
@@ -433,10 +445,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ]
         ];
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
-            "Error on retrieve user",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveUsersProblem(
+                "Error on retrieve user",
+                400
+            )
+        );
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientRefused',
@@ -599,6 +613,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCanProcessRecipientFinishedEventWithUserRecipient(): void
     {
         $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
@@ -628,9 +648,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 "recipientUserId" => "usr_recipientUserId"
             ],
             [
-                "created"        => 1756384887326,
-                "evidenceId"     => "evi_evidenceProofId",
-                "operation"      => "sign",
+                "created"         => 1756384887326,
+                "evidenceId"      => "evi_evidenceProofId",
+                "operation"       => "sign",
                 "recipientEmail"  => "mailContact@mail.fr",
                 "recipientUserId" => "usr_recipientUserId"
             ],
@@ -656,6 +676,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCannotProcessRecipientFinishedEventWithUserRecipientOnRetrieveUserError(): void
     {
         $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
@@ -686,9 +712,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 "recipientUserId" => "usr_recipientUserId"
             ],
             [
-                "created"        => 1756384887326,
-                "evidenceId"     => "evi_evidenceProofId",
-                "operation"      => "sign",
+                "created"         => 1756384887326,
+                "evidenceId"      => "evi_evidenceProofId",
+                "operation"       => "sign",
                 "recipientEmail"  => "mailContact@mail.fr",
                 "recipientUserId" => "usr_recipientUserId"
             ],
@@ -700,10 +726,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ]
         ];
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
-            "Error on retrieve user",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveUsersProblem(
+                "Error on retrieve user",
+                400
+            )
+        );
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientFinished',
