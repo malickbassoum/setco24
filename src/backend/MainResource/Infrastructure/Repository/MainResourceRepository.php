@@ -278,4 +278,16 @@ class MainResourceRepository implements MainResourceRepositoryInterface
 
         return $this->getMainResourcesByResIds($resourceIds);
     }
+
+    /**
+     * @throws Exception
+     */
+    public function updateMainResourceStatus(MainResourceInterface $mainResource, string $status): void
+    {
+        ResModel::update([
+            'set'   => ['status' => $status],
+            'where' => ['res_id = ?'],
+            'data'  => [$mainResource->getResId()]
+        ]);
+    }
 }

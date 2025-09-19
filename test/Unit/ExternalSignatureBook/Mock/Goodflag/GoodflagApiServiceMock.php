@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag;
 
-use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagInstanceConfigInterface;
@@ -24,6 +26,8 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadEvidenceCertificateProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveContactsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
@@ -47,26 +51,51 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public bool $doesConfigExist = true;
+    public bool $isEnabled = true;
     public bool $webhookCreated = false;
     public bool $workflowArchived = false;
     public bool $webhookExists = false;
     public array $webhookEvent = [];
     public array $currentWorkflow = [];
 
-    public function setConfig(
-        GoodflagConfigInterface $goodflagConfig,
-        ?GoodflagInstanceConfigInterface $goodflagInstanceConfig = null
-    ): void {
-        $this->goodflagConfig = $goodflagConfig;
+    public function getName(): string
+    {
+        return 'Goodflag';
     }
 
+    /**
+     * @return $this
+     * @throws GoodFlagExternalSignatureBookIsNotEnabledProblem
+     * @throws GoodflagConfigNotFoundProblem
+     */
+    public function loadConfig(): GoodflagApiServiceMock
+    {
+        if (!$this->doesConfigExist) {
+            throw new GoodflagConfigNotFoundProblem();
+        }
+        if (!$this->isEnabled) {
+            throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
+        }
+        $this->goodflagConfig = (new GoodflagConfig())
+            ->setUrl('https://urlGoodflag.com')
+            ->setAccessToken("act_accessTokenContent")
+            ->setOptions([
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]);
+        return $this;
+    }
 
     public function getConfig(): GoodflagConfigInterface
     {
         return $this->goodflagConfig;
     }
 
-    public function retrieveSignatureProfiles(): CurlErrorInterface|array
+    public function retrieveSignatureProfiles(): array
     {
         return [
             [
@@ -189,7 +218,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
-    public function retrieveConsentPages(): CurlErrorInterface|array
+    public function retrieveConsentPages(): array
     {
         return [
             [
@@ -452,10 +481,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotCreateWorkflowProblem
      */
-    public function createWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function createWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         if (!empty($this->curlRequestCreateWorkflowError)) {
             throw new GoodflagApiCouldNotCreateWorkflowProblem(
@@ -474,10 +503,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     /**
      * @param string|null $search
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveUsersProblem
      */
-    public function retrieveUsers(?string $search): CurlErrorInterface|array
+    public function retrieveUsers(?string $search): array
     {
         if (!empty($this->curlRequestRetrieveUserError)) {
             throw new GoodflagApiCouldNotRetrieveUsersProblem(
@@ -541,10 +570,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     /**
      * @param string|null $search
-     * @return CurlErrorInterface|array
+     * @return array
      * @throws GoodflagApiCouldNotRetrieveContactsProblem
      */
-    public function retrieveContacts(?string $search): CurlErrorInterface|array
+    public function retrieveContacts(?string $search): array
     {
         if (!empty($this->curlRequestRetrieveContactError)) {
             throw new GoodflagApiCouldNotRetrieveContactsProblem(
@@ -584,7 +613,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
-    public function startWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function startWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         $this->workflowStarted = true;
         return [];
@@ -596,7 +625,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function createDocumentBlob(
         GoodflagWorkflowInterface $workflow,
         string $documentPath
-    ): CurlErrorInterface|array {
+    ): array {
         if (!empty($this->curlRequestBlobError)) {
             throw new GoodflagApiCouldNotCreateBlobProblem(
                 $this->curlRequestBlobError,
@@ -623,7 +652,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         string $blobId,
         string $documentFilename,
         bool $isAnnexDocument
-    ): CurlErrorInterface|array {
+    ): array {
         if (!empty($this->curlRequestPartError)) {
             throw new GoodflagApiCouldNotCreatePartsProblem(
                 $this->curlRequestPartError,
@@ -651,7 +680,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function addSignaturePositionsToDocumentPart(
         string $documentId,
         array $signaturePositions
-    ): CurlErrorInterface|bool {
+    ): bool {
         // TODO: Implement addSignaturePositionsToDocumentPart() method.
         return true;
     }
@@ -659,7 +688,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     /**
      * @throws GoodflagApiCouldNotRetrieveContactsProblem
      */
-    public function retrieveSpecificContact(string $contactId): CurlErrorInterface|array
+    public function retrieveSpecificContact(string $contactId): array
     {
         if (!empty($this->curlRequestRetrieveContactError)) {
             throw new GoodflagApiCouldNotRetrieveContactsProblem(
@@ -684,7 +713,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
-    public function retrieveSpecificUser(string $userId): CurlErrorInterface|array
+    /**
+     * @throws GoodflagApiCouldNotRetrieveUsersProblem
+     */
+    public function retrieveSpecificUser(string $userId): array
     {
         if (!empty($this->curlRequestRetrieveUserError)) {
             throw new GoodflagApiCouldNotRetrieveUsersProblem(
@@ -720,14 +752,17 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
-    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): CurlErrorInterface|array
+    public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         $this->workflowArchived = true;
         return [];
     }
 
 
-    public function retrieveWorkflow(string $workflowId): CurlErrorInterface|array
+    /**
+     * @throws GoodflagApiCouldNotRetrieveWorkflowProblem
+     */
+    public function retrieveWorkflow(string $workflowId): array
     {
         if (!empty($this->curlRequestRetrieveWorkflowError)) {
             throw new GoodflagApiCouldNotRetrieveWorkflowProblem(
@@ -738,7 +773,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return $this->currentWorkflow;
     }
 
-    public function createWebhook(string $endPoint, array $notifiedEvents): CurlErrorInterface|array
+    public function createWebhook(string $endPoint, array $notifiedEvents): array
     {
         $this->webhookCreated = true;
         return [];
@@ -746,10 +781,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     /**
      * @param string $search
-     * @return CurlErrorInterface|bool
+     * @return bool
      * @throws GoodflagApiCouldNotRetrieveWebhookProblem
      */
-    public function isWebhookExists(string $search): CurlErrorInterface|bool
+    public function isWebhookExists(string $search): bool
     {
         if (!empty($this->curlRequestWebhookError)) {
             throw new GoodflagApiCouldNotRetrieveWebhookProblem(
@@ -760,7 +795,10 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return $this->webhookExists;
     }
 
-    public function retrieveWebhookEvent(string $webhookEventId): CurlErrorInterface|array
+    /**
+     * @throws GoodflagApiCouldNotRetrieveWebhookEventProblem
+     */
+    public function retrieveWebhookEvent(string $webhookEventId): array
     {
         if (!empty($this->curlRequestRetrieveWebhookEventError)) {
             throw new GoodflagApiCouldNotRetrieveWebhookEventProblem(
@@ -771,13 +809,16 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return $this->webhookEvent;
     }
 
-    public function downloadDocuments(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    public function downloadDocuments(GoodflagWorkflowInterface $workflow): string
     {
         // TODO: Implement downloadDocuments() method.
         return "";
     }
 
-    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): CurlErrorInterface|string
+    /**
+     * @throws GoodflagApiCouldNotDownloadEvidenceCertificateProblem
+     */
+    public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): string
     {
         if (!empty($this->curlRequestWebhookErrorDownloadCertificate)) {
             throw new GoodflagApiCouldNotDownloadEvidenceCertificateProblem(
@@ -789,7 +830,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return "content_certificate";
     }
 
-    public function retrieveDocument(string $documentId): CurlErrorInterface|array
+    public function retrieveDocument(string $documentId): array
     {
         return [
             "confidentiality"      => false,
@@ -828,8 +869,14 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
-    public function downloadDocumentPart(string $documentId, string $hashPart): CurlErrorInterface|string
+    public function downloadDocumentPart(string $documentId, string $hashPart): string
     {
         return "content_signed_of_part";
+    }
+
+    public function fetchDocumentWorkflow(MainResourceInterface|AttachmentInterface $resource): array
+    {
+        // TODO: Implement fetchDocumentWorkflow() method.
+        return [];
     }
 }

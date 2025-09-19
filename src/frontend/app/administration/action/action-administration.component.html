@@ -1,7 +1,7 @@
 <mat-sidenav-container autosize class="maarch-container">
     <mat-sidenav-content>
         <div class="bg-head">
-            <div class="bg-head-title" [class.customContainerRight]="appService.getViewMode()">
+            <div [class.customContainerRight]="appService.getViewMode()" class="bg-head-title">
                 <div class="bg-head-title-label">
                     <app-header-left></app-header-left>
                 </div>
@@ -9,250 +9,308 @@
                     <app-header-right></app-header-right>
                 </div>
             </div>
-            <div class="bg-head-content" [class.fullContainer]="appService.getViewMode()">
+            <div [class.fullContainer]="appService.getViewMode()" class="bg-head-content">
             </div>
         </div>
-        <div class="container" [class.fullContainer]="appService.getViewMode()">
+        <div [class.fullContainer]="appService.getViewMode()" class="container">
             <div class="container-content">
                 <div *ngIf="loading" style="display:flex;height:100%;">
                     <mat-spinner style="margin:auto;"></mat-spinner>
                 </div>
                 <mat-card *ngIf="!loading" class="card-app-content">
                     <div *ngIf="action?.is_system === true" class="alert alert-danger" role="alert">
-                        <b>{{'lang.isSystemAction' | translate}} !</b> {{'lang.doNotModifyUnlessExpert' | translate}}
+                        <b>{{ 'lang.isSystemAction' | translate }}
+                            !</b> {{ 'lang.doNotModifyUnlessExpert' | translate }}
                     </div>
-                    <form class="form-horizontal" (ngSubmit)="onSubmit()" #actionsFormUp="ngForm">
+                    <form #actionsFormUp="ngForm" (ngSubmit)="onSubmit()" class="form-horizontal">
                         <div class="form-group">
                             <div class="col-sm-12">
                                 <mat-form-field>
-                                    <input matInput [(ngModel)]="action.label_action" required name="action_name"
-                                        id="action_name" title="{{'lang.label' | translate}}" type="text"
-                                        placeholder="{{'lang.label' | translate}}" maxlength="255">
+                                    <input
+                                            [(ngModel)]="action.label_action"
+                                            [placeholder]="'lang.label' | translate"
+                                            [title]="'lang.label' | translate"
+                                            id="action_name"
+                                            matInput
+                                            maxlength="255"
+                                            name="action_name" required
+                                            type="text"
+                                    >
                                 </mat-form-field>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-sm-12">
-                                <app-plugin-select-search [showLabel]="true" [class]="''"
-                                    [id]="'actionPageId'"
-                                    [label]="'lang.actionCarriedOut' | translate"
-                                    [placeholderLabel]="'lang.actionCarriedOut' | translate"
-                                    [formControlSelect]="selectActionPageId" [datas]="actionPages"
-                                    [optGroupList]="group" [optGroupTarget]="'category'" (afterSelected)="getCustomFields()" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="getCustomFields()" [class]="''"
+                                        [datas]="actionPages"
+                                        [formControlSelect]="selectActionPageId"
+                                        [id]="'actionPageId'"
+                                        [label]="'lang.actionCarriedOut' | translate"
+                                        [optGroupList]="group"
+                                        [optGroupTarget]="'category'"
+                                        [placeholderLabel]="'lang.actionCarriedOut' | translate"
+                                        [showLabel]="true" style="width:100%;">
                                 </app-plugin-select-search>
                             </div>
                         </div>
-                        <div class="form-group" *ngIf="action.actionPageId === 'close_mail'">
+                        <div *ngIf="action.actionPageId === 'close_mail'" class="form-group">
                             <div class="col-sm-12">
-                                <app-plugin-select-search [showLabel]="true" [class]="''"
-                                    [label]="'lang.checkEmptyFields' | translate"
-                                    [placeholderLabel]="(!this.functions.empty(availableCustomFields) ? 'lang.checkEmptyFields' : 'lang.emptyListOfCustomFields') | translate"
-                                    [formControlSelect]="customFieldsFormControl" [datas]="availableCustomFields"
-                                    (afterSelected)="getSelectedFields()" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="getSelectedFields()" [class]="''"
+                                        [datas]="availableCustomFields"
+                                        [formControlSelect]="customFieldsFormControl"
+                                        [label]="'lang.checkEmptyFields' | translate"
+                                        [placeholderLabel]="(!this.functions.empty(availableCustomFields) ? 'lang.checkEmptyFields' : 'lang.emptyListOfCustomFields') | translate"
+                                        [showLabel]="true" style="width:100%;">
                                 </app-plugin-select-search>
                                 <mat-chip-list class="checkbox-selected-list">
-                                    <mat-chip *ngFor="let fieldValue of selectedFieldsValue; let i = index" selected
-                                        [removable]="true" (removed)="removeSelectedFields(i)">
-                                        {{fieldValue}}
-                                        <mat-icon matChipRemove class="fa fa-times-circle"></mat-icon>
+                                    <mat-chip (removed)="removeSelectedFields(i)"
+                                              *ngFor="let fieldValue of selectedFieldsValue; let i = index"
+                                              [removable]="true" selected>
+                                        {{ fieldValue }}
+                                        <mat-icon class="fa fa-times-circle" matChipRemove></mat-icon>
                                     </mat-chip>
                                 </mat-chip-list>
                             </div>
                         </div>
-                        <div class="form-group" *ngIf="action.actionPageId === 'confirm_status'">
+                        <div *ngIf="action.actionPageId === 'confirm_status'" class="form-group">
                             <div class="col-sm-12">
-                                <app-plugin-select-search [showLabel]="true" [class]="''"
-                                    [label]="'lang.fieldsToUpdate' | translate"
-                                    [placeholderLabel]="(!this.functions.empty(availableFillCustomFields) ? 'lang.fieldsToUpdate' : 'lang.emptyListOfCustomFields') | translate"
-                                    [formControlSelect]="fillcustomFieldsFormControl" [datas]="availableFillCustomFields"
-                                    (afterSelected)="getSelectedFieldsToFill()" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="getSelectedFieldsToFill()" [class]="''"
+                                        [datas]="availableFillCustomFields"
+                                        [formControlSelect]="fillcustomFieldsFormControl"
+                                        [label]="'lang.fieldsToUpdate' | translate"
+                                        [placeholderLabel]="(!this.functions.empty(availableFillCustomFields) ? 'lang.fieldsToUpdate' : 'lang.emptyListOfCustomFields') | translate"
+                                        [showLabel]="true"
+                                        style="width:100%;">
                                 </app-plugin-select-search>
                                 <div class="checkbox-selected-list">
                                     <div *ngFor="let fieldItemValue of selectedFieldItems.selectedFieldsValue; let i = index">
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'string'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                            <mat-form-field class="action-admin-input-form"
-                                                [floatLabel]="appService.getViewMode() ? '' : 'never'">
-                                                <textarea [id]="fieldItemValue.id" matInput cdkTextareaAutosize
-                                                    [(ngModel)]="fieldItemValue.selectedValues"
-                                                    [ngModelOptions]="{standalone: true}"
-                                                    class="subject"
-                                                    style="margin-left: 20px;"></textarea>
+                                        <div *ngIf="fieldItemValue.type === 'string'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
+                                                            class="action-admin-input-form">
+                                                <textarea [(ngModel)]="fieldItemValue.selectedValues"
+                                                          [id]="fieldItemValue.id" [ngModelOptions]="{standalone: true}"
+                                                          cdkTextareaAutosize
+                                                          class="subject"
+                                                          matInput
+                                                          style="margin-left: 20px;"></textarea>
                                                 <mat-placeholder class="placeholder" style="margin-left: 15px;">
-                                                    {{fieldItemValue.selectedValues ? '' : 'lang.typeValue' | translate}}
+                                                    {{ fieldItemValue.selectedValues ? '' : 'lang.typeValue' | translate }}
                                                 </mat-placeholder>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;bottom: 30px;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;bottom: 30px;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </mat-form-field>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'integer'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                            <mat-form-field class="action-admin-input-form input-integer"
-                                                [floatLabel]="appService.getViewMode() ? '' : 'never'">
-                                                <input [id]="fieldItemValue.id" type="number" matInput
-                                                    [(ngModel)]="fieldItemValue.selectedValues"
-                                                    [ngModelOptions]="{standalone: true}"
-                                                    style="margin-right: 10px;margin-left: 20px;"
-                                                    min="0" step="0.1">
+                                        <div *ngIf="fieldItemValue.type === 'integer'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
+                                                            class="action-admin-input-form input-integer">
+                                                <input [(ngModel)]="fieldItemValue.selectedValues"
+                                                       [id]="fieldItemValue.id" [ngModelOptions]="{standalone: true}"
+                                                       matInput
+                                                       min="0"
+                                                       step="0.1"
+                                                       style="margin-right: 10px;margin-left: 20px;" type="number">
                                                 <mat-placeholder class="placeholder" style="margin-left: 15px;">
-                                                    {{fieldItemValue.selectedValues ? '' : 'lang.defaultValue' | translate}}
+                                                    {{ fieldItemValue.selectedValues ? '' : 'lang.defaultValue' | translate }}
                                                 </mat-placeholder>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;bottom: 30px;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;bottom: 30px;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </mat-form-field>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'select'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                            <mat-form-field class="action-admin-input-form"
-                                                [floatLabel]="appService.getViewMode() ? '' : 'never'">
+                                        <div *ngIf="fieldItemValue.type === 'select'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
+                                                            class="action-admin-input-form">
                                                 <mat-select
-                                                    [(ngModel)]="fieldItemValue.selectedValues"
-                                                    [ngModelOptions]="{standalone: true}"
-                                                    style="margin-left: 15px;">
-                                                    <mat-option *ngFor="let optionItem of fieldItemValue.values; let i = index" [value]="optionItem.label">
-                                                        {{optionItem.label}}
+                                                        [(ngModel)]="fieldItemValue.selectedValues"
+                                                        [ngModelOptions]="{standalone: true}"
+                                                        style="margin-left: 15px;">
+                                                    <mat-option
+                                                            *ngFor="let optionItem of fieldItemValue.values; let i = index"
+                                                            [value]="optionItem.label">
+                                                        {{ optionItem.label }}
                                                     </mat-option>
                                                 </mat-select>
                                                 <mat-placeholder class="placeholder" style="margin-left: 15px;">
-                                                    {{fieldItemValue.selectedValues ? '' : 'lang.defaultValue' | translate}}
+                                                    {{ fieldItemValue.selectedValues ? '' : 'lang.defaultValue' | translate }}
                                                 </mat-placeholder>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;bottom: 30px;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;bottom: 30px;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </mat-form-field>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'date'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
+                                        <div *ngIf="fieldItemValue.type === 'date'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
                                             <div class="row" style="display: flex;">
                                                 <div class="col-md-1 col-sm-1" style="margin-top: 5px;">
-                                                    <button mat-button color="primary" matPreffix mat-icon-button type="button"
-                                                        (click)="$event.stopPropagation();toggleTodayDate(fieldItemValue);"
-                                                        [title]="'lang.todayDate' | translate"
-                                                        style="margin-bottom: 5px;">
-                                                        <mat-icon color="primary"
-                                                            class="{{fieldItemValue.today ? 'far fa-bell-slash' : 'far fa-bell'}}">
+                                                    <button (click)="$event.stopPropagation();toggleTodayDate(fieldItemValue);"
+                                                            [title]="'lang.todayDate' | translate" color="primary"
+                                                            mat-button
+                                                            mat-icon-button
+                                                            matPreffix
+                                                            style="margin-bottom: 5px;"
+                                                            type="button">
+                                                        <mat-icon
+                                                                class="{{fieldItemValue.today ? 'far fa-bell-slash' : 'far fa-bell'}}"
+                                                                color="primary">
                                                         </mat-icon>
                                                     </button>
                                                 </div>
                                                 <div class="col-md-11 col-sm-11">
-                                                    <mat-form-field class="action-admin-input-form input-date" (click)="picker.open()"
-                                                        style="cursor:pointer;">
-                                                        <input [id]="fieldItemValue.id"
-                                                            matInput [matDatepicker]="picker"
-                                                            placeholder="{{fieldItemValue.selectedValues ? '' : 'lang.chooseDate' | translate}}"
-                                                            [min]="today"
-                                                            [ngModel]="fieldItemValue.selectedValues"
-                                                            [ngModelOptions]="{standalone: true}"
-                                                            (dateChange)="onDateChange($event, fieldItemValue)"
-                                                            readonly style="cursor:pointer;">
-                                                        <mat-datepicker-toggle matSuffix [for]="picker"
-                                                            *ngIf="!fieldItemValue.selectedValues"></mat-datepicker-toggle>
-                                                        <mat-datepicker [touchUi]="appService.getViewMode()" #picker></mat-datepicker>
-                                                        <button mat-button color="warn" matSuffix mat-icon-button
-                                                            *ngIf="fieldItemValue.selectedValues"
-                                                            (click)="$event.stopPropagation();resetFieldItemValue(fieldItemValue, i);"
-                                                            [title]="'lang.eraseValue' | translate">
-                                                            <mat-icon color="warn" class="fa fa-calendar-times"></mat-icon>
+                                                    <mat-form-field (click)="picker.open()"
+                                                                    class="action-admin-input-form input-date"
+                                                                    style="cursor:pointer;">
+                                                        <input (dateChange)="onDateChange($event, fieldItemValue)"
+                                                               [id]="fieldItemValue.id" [matDatepicker]="picker"
+                                                               [min]="today"
+                                                               [ngModelOptions]="{standalone: true}"
+                                                               [ngModel]="fieldItemValue.selectedValues"
+                                                               matInput
+                                                               placeholder="{{fieldItemValue.selectedValues ? '' : 'lang.chooseDate' | translate}}"
+                                                               readonly style="cursor:pointer;">
+                                                        <mat-datepicker-toggle *ngIf="!fieldItemValue.selectedValues"
+                                                                               [for]="picker"
+                                                                               matSuffix></mat-datepicker-toggle>
+                                                        <mat-datepicker #picker
+                                                                        [touchUi]="appService.getViewMode()"></mat-datepicker>
+                                                        <button (click)="$event.stopPropagation();resetFieldItemValue(fieldItemValue, i);"
+                                                                *ngIf="fieldItemValue.selectedValues"
+                                                                [title]="'lang.eraseValue' | translate" color="warn"
+                                                                mat-button
+                                                                mat-icon-button
+                                                                matSuffix>
+                                                            <mat-icon class="fa fa-calendar-times"
+                                                                      color="warn"></mat-icon>
                                                         </button>
-                                                        <button mat-button color="warn" matSuffix mat-icon-button
-                                                            [title]="'lang.deleteField' | translate"
-                                                            style="position: absolute;bottom: 35px;"
-                                                            (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                            <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                        <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                                [title]="'lang.deleteField' | translate" color="warn"
+                                                                mat-button
+                                                                mat-icon-button
+                                                                matSuffix
+                                                                style="position: absolute;bottom: 35px;">
+                                                            <mat-icon class="fa fa-times-circle"
+                                                                      color="warn"></mat-icon>
                                                         </button>
                                                     </mat-form-field>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'radio'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                            <mat-form-field class="action-admin-input-form input-radio"
-                                                [floatLabel]="appService.getViewMode() ? '' : 'never'">
+                                        <div *ngIf="fieldItemValue.type === 'radio'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <mat-form-field [floatLabel]="appService.getViewMode() ? '' : 'never'"
+                                                            class="action-admin-input-form input-radio">
                                                 <input matInput style="display: none;">
-                                                <mat-radio-group class="action-admin-radio-form" color="primary" aria-label="Select an option"
-                                                    [(ngModel)]="fieldItemValue.selectedValues"
-                                                    [ngModelOptions]="{standalone: true}">
-                                                    <mat-radio-button *ngFor="let value of fieldItemValue.values" [value]="value.label">
-                                                        {{value.label}}
+                                                <mat-radio-group [(ngModel)]="fieldItemValue.selectedValues"
+                                                                 [ngModelOptions]="{standalone: true}"
+                                                                 aria-label="Select an option"
+                                                                 class="action-admin-radio-form"
+                                                                 color="primary">
+                                                    <mat-radio-button *ngFor="let value of fieldItemValue.values"
+                                                                      [value]="value.label">
+                                                        {{ value.label }}
                                                     </mat-radio-button>
                                                 </mat-radio-group>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;bottom: 30px;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;bottom: 30px;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </mat-form-field>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'checkbox'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                            <div class="action-admin-input-form action-admin-checkbox-form" style="border-radius: 10px;">
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;top: -11px;right: 0;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                        <div *ngIf="fieldItemValue.type === 'checkbox'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <div class="action-admin-input-form action-admin-checkbox-form"
+                                                 style="border-radius: 10px;">
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;top: -11px;right: 0;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
-                                                <mat-selection-list #shoes class="div-list"
-                                                    [(ngModel)]="fieldItemValue.selectedValues"
-                                                    [ngModelOptions]="{standalone: true}">
-                                                    <mat-list-option color="primary" *ngFor="let value of fieldItemValue.values"
-                                                        style="width: 300px;"
-                                                        [value]="value.label" checkboxPosition="before">
-                                                        {{value.label}}
+                                                <mat-selection-list #shoes [(ngModel)]="fieldItemValue.selectedValues"
+                                                                    [ngModelOptions]="{standalone: true}"
+                                                                    class="div-list">
+                                                    <mat-list-option *ngFor="let value of fieldItemValue.values"
+                                                                     [value]="value.label"
+                                                                     checkboxPosition="before"
+                                                                     color="primary" style="width: 300px;">
+                                                        {{ value.label }}
                                                     </mat-list-option>
                                                 </mat-selection-list>
-                                                <mat-divider style="position: inherit;"
-                                                    *ngIf="shoes.selectedOptions.selected.length > 0" ></mat-divider>
+                                                <mat-divider *ngIf="shoes.selectedOptions.selected.length > 0"
+                                                             style="position: inherit;"></mat-divider>
                                                 <mat-chip-list class="action-admin-checkbox-selected-list">
-                                                    <mat-chip *ngFor="let chip of shoes.selectedOptions.selected" selected>
-                                                        {{getCheckboxListLabel(chip.value, fieldItemValue.values)}}
+                                                    <mat-chip *ngFor="let chip of shoes.selectedOptions.selected"
+                                                              selected>
+                                                        {{ getCheckboxListLabel(chip.value, fieldItemValue.values) }}
                                                     </mat-chip>
                                                 </mat-chip-list>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;" *ngIf="fieldItemValue.type === 'contact'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
+                                        <div *ngIf="fieldItemValue.type === 'contact'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
                                             <div class="action-admin-input-form action-admin-contact-form">
-                                                <app-contact-autocomplete [id]="fieldItemValue.id"
-                                                    style="width:100%;"
-                                                    [controlAutocomplete]="fieldItemValue.formControl"
-                                                    (afterContactSelected)="selectedContact($event, fieldItemValue)"
-                                                    (removeContactEvent)="removeContactEvent($event, fieldItemValue)">
+                                                <app-contact-autocomplete
+                                                        (afterContactSelected)="selectedContact($event, fieldItemValue)"
+                                                        (removeContactEvent)="removeContactEvent($event, fieldItemValue)"
+                                                        [controlAutocomplete]="fieldItemValue.formControl"
+                                                        [id]="fieldItemValue.id"
+                                                        style="width:100%;">
                                                 </app-contact-autocomplete>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;top: -10px;right: 0;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;top: -10px;right: 0;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 col-sm-6" style="margin-bottom: 10px;"  *ngIf="fieldItemValue.type === 'banAutocomplete'">
-                                            <mat-label>{{fieldItemValue.label}}</mat-label>
-                                                <div class="action-admin-input-form action-admin-banauto-form">
-                                                    <app-address-ban-input [id]="fieldItemValue.id"
-                                                    style="width:100%;"
-                                                    [controlAutocomplete]="fieldItemValue.formControl"
-                                                    (afterAddressBanSelected)="selectedAddressBan($event, fieldItemValue)"
-                                                    (removeAddressBanEvent)="removeAddressBanEvent($event, fieldItemValue)">
+                                        <div *ngIf="fieldItemValue.type === 'banAutocomplete'" class="col-md-4 col-sm-6"
+                                             style="margin-bottom: 10px;">
+                                            <mat-label>{{ fieldItemValue.label }}</mat-label>
+                                            <div class="action-admin-input-form action-admin-banauto-form">
+                                                <app-address-ban-input
+                                                        (afterAddressBanSelected)="selectedAddressBan($event, fieldItemValue)"
+                                                        (removeAddressBanEvent)="removeAddressBanEvent($event, fieldItemValue)"
+                                                        [controlAutocomplete]="fieldItemValue.formControl"
+                                                        [id]="fieldItemValue.id"
+                                                        style="width:100%;">
                                                 </app-address-ban-input>
-                                                <button mat-button color="warn" matSuffix mat-icon-button
-                                                    [title]="'lang.deleteField' | translate"
-                                                    style="position: absolute;top: -10px;right: 0;"
-                                                    (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);">
-                                                    <mat-icon color="warn" class="fa fa-times-circle"></mat-icon>
+                                                <button (click)="$event.stopPropagation();removeSelectedFieldsToFill(i);"
+                                                        [title]="'lang.deleteField' | translate" color="warn" mat-button
+                                                        mat-icon-button
+                                                        matSuffix
+                                                        style="position: absolute;top: -10px;right: 0;">
+                                                    <mat-icon class="fa fa-times-circle" color="warn"></mat-icon>
                                                 </button>
                                             </div>
                                         </div>
@@ -260,97 +318,140 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group" *ngIf="intermediateStatusActions.indexOf(action.actionPageId) !== -1">
+                        <div *ngIf="intermediateStatusActions.indexOf(action.actionPageId) !== -1" class="form-group">
                             <div *ngIf="action.actionPageId === 'send_shipping'" class="col-sm-6">
-                                <app-plugin-select-search [showLabel]="true" [class]="''" [title]="'lang.intermediateStatus' | translate"
-                                    [label]="'lang.intermediateStatus' | translate"
-                                    [placeholderLabel]="'lang.intermediateStatus' | translate"
-                                    [formControlSelect]="selectIntermidiateStatusId" [datas]="statuses"
-                                    [required]="true"
-                                    (afterSelected)="intermediateStatus = selectIntermidiateStatusId.value" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="intermediateStatus = selectIntermidiateStatusId.value"
+                                        [class]="''"
+                                        [datas]="statuses"
+                                        [formControlSelect]="selectIntermidiateStatusId"
+                                        [label]="'lang.intermediateStatus' | translate"
+                                        [placeholderLabel]="'lang.intermediateStatus' | translate"
+                                        [required]="true"
+                                        [showLabel]="true"
+                                        [title]="'lang.intermediateStatus' | translate"
+                                        style="width:100%;">
                                 </app-plugin-select-search>
                             </div>
                             <!-- Maileva status -->
-                            <div *ngIf="action.actionPageId === 'send_shipping'"  class="col-sm-6">
-                                <app-select-with-filter #intermediateStatus [required]="true"
-                                    name="linkedIntermediateStatus" [label]="'lang.mailevaStatus' | translate"
-                                    [(ngModel)]="intermediateSelectedStatus" [array]="intermediateStatusParams.data" [multiple]="true" (selectionChange)="getSelectedStatus($event, 'intermediateStatus')">
+                            <div *ngIf="action.actionPageId === 'send_shipping'" class="col-sm-6">
+                                <app-select-with-filter
+                                    #intermediateStatus
+                                    (selectionChange)="getSelectedStatus($event, 'intermediateStatus')"
+                                    [(ngModel)]="intermediateSelectedStatus"
+                                    [array]="intermediateStatusParams.data"
+                                    [label]="'lang.mailevaStatus' | translate"
+                                    [multiple]="true"
+                                    [required]="true"
+                                    name="linkedIntermediateStatus">
                                 </app-select-with-filter>
                             </div>
                             <!--  -->
                             <div [class]="action.actionPageId === 'send_shipping' ? 'col-sm-6' : 'col-sm-12'">
-                                <app-plugin-select-search [showLabel]="true" [class]="''" [title]="'lang.finalStatusAlt' | translate"
-                                    [label]="'lang.finalStatus' | translate"
-                                    [placeholderLabel]="'lang.finalStatusAlt' | translate"
-                                    [formControlSelect]="selectSuccessStatusId" [datas]="statuses"
-                                    [required]="true"
-                                    (afterSelected)="successStatus = selectSuccessStatusId.value" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="successStatus = selectSuccessStatusId.value"
+                                        [class]="''"
+                                        [datas]="statuses"
+                                        [formControlSelect]="selectSuccessStatusId"
+                                        [label]="'lang.finalStatus' | translate"
+                                        [placeholderLabel]="'lang.finalStatusAlt' | translate"
+                                        [required]="true"
+                                        [showLabel]="true"
+                                        [title]="'lang.finalStatusAlt' | translate"
+                                        style="width:100%;">
                                 </app-plugin-select-search>
                             </div>
                             <!-- Maileva status -->
-                            <div *ngIf="action.actionPageId === 'send_shipping'"  class="col-sm-6">
-                                <app-select-with-filter #finalStatus [required]="true"
-                                    name="linkedFinalStatus" [label]="'lang.mailevaStatus' | translate"
-                                    [(ngModel)]="finalSelectedStatus" [array]="finalStatusParams.data" [multiple]="true" (selectionChange)="getSelectedStatus($event, 'finalStatus')">
+                            <div *ngIf="action.actionPageId === 'send_shipping'" class="col-sm-6">
+                                <app-select-with-filter
+                                    #finalStatus
+                                    (selectionChange)="getSelectedStatus($event, 'finalStatus')"
+                                    [(ngModel)]="finalSelectedStatus"
+                                    [array]="finalStatusParams.data"
+                                    [label]="'lang.mailevaStatus' | translate"
+                                    [multiple]="true"
+                                    [required]="true"
+                                    name="linkedFinalStatus">
                                 </app-select-with-filter>
                             </div>
                             <!--  -->
                             <div [class]="action.actionPageId === 'send_shipping' ? 'col-sm-6' : 'col-sm-12'">
-                                <app-plugin-select-search [showLabel]="true" [class]="''" [title]="'lang.errorStatusAlt' | translate"
-                                    [label]="'lang.errorStatus' | translate"
-                                    [placeholderLabel]="'lang.errorStatusAlt' | translate"
-                                    [formControlSelect]="selectErrorStatusId" [datas]="statuses"
-                                    [required]="true"
-                                    (afterSelected)="errorStatus = selectErrorStatusId.value" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="errorStatus = selectErrorStatusId.value"
+                                        [class]="''"
+                                        [datas]="statuses"
+                                        [formControlSelect]="selectErrorStatusId"
+                                        [label]="'lang.errorStatus' | translate"
+                                        [placeholderLabel]="'lang.errorStatusAlt' | translate"
+                                        [required]="true"
+                                        [showLabel]="true"
+                                        [title]="'lang.errorStatusAlt' | translate"
+                                        style="width:100%;">
                                 </app-plugin-select-search>
                             </div>
                             <!-- Maileva status -->
-                            <div *ngIf="action.actionPageId === 'send_shipping'"  class="col-sm-6">
-                                <app-select-with-filter #errorStatus [required]="true"
-                                    name="linkedErrorStatus" [label]="'lang.mailevaStatus' | translate"
-                                    [(ngModel)]="errorSelectedStatus" [array]="errorStatusParams.data" [multiple]="true" (selectionChange)="getSelectedStatus($event, 'errorStatus')">
+                            <div *ngIf="action.actionPageId === 'send_shipping'" class="col-sm-6">
+                                <app-select-with-filter
+                                    #errorStatus
+                                    (selectionChange)="getSelectedStatus($event, 'errorStatus')"
+                                    [(ngModel)]="errorSelectedStatus"
+                                    [array]="errorStatusParams.data"
+                                    [label]="'lang.mailevaStatus' | translate"
+                                    [multiple]="true"
+                                    [required]="true"
+                                    name="linkedErrorStatus">
                                 </app-select-with-filter>
                             </div>
                             <!--  -->
-                            <em class="col-sm-12" *ngIf="action.actionPageId !== 'sendToRecordManagement'">{{'lang.intermediateStatusMailing' | translate}}</em>
+                            <em *ngIf="action.actionPageId !== 'sendToRecordManagement'"
+                                class="col-sm-12">{{ 'lang.intermediateStatusMailing' | translate }}</em>
                         </div>
-                        <div class="form-group" *ngIf="action.actionPageId === 'create_acknowledgement_receipt'">
+                        <div *ngIf="action.actionPageId === 'create_acknowledgement_receipt'" class="form-group">
                             <div class="col-sm-12">
                                 <mat-form-field>
-                                    <mat-select [required]="action.actionPageId === 'create_acknowledgement_receipt'"
-                                        id="generateARmode" name="generateARmode"
-                                        title="{{'lang.generateARMode' | translate}}"
-                                        placeholder="{{'lang.generateARMode' | translate}}" [(ngModel)]="arMode">
-                                        <mat-option value="auto">{{'lang.autoAR' | translate}}</mat-option>
-                                        <mat-option value="manual">{{'lang.manualAR' | translate}}</mat-option>
-                                        <mat-option value="both">{{'lang.bothAR' | translate}}</mat-option>
+                                    <mat-select [(ngModel)]="arMode"
+                                                [required]="action.actionPageId === 'create_acknowledgement_receipt'"
+                                                id="generateARmode"
+                                                name="generateARmode"
+                                                placeholder="{{'lang.generateARMode' | translate}}"
+                                                title="{{'lang.generateARMode' | translate}}">
+                                        <mat-option value="auto">{{ 'lang.autoAR' | translate }}</mat-option>
+                                        <mat-option value="manual">{{ 'lang.manualAR' | translate }}</mat-option>
+                                        <mat-option value="both">{{ 'lang.bothAR' | translate }}</mat-option>
                                     </mat-select>
                                 </mat-form-field>
                             </div>
                             <div class="col-sm-12">
-                                <mat-slide-toggle name="canAddCopies" title="{{'lang.canAddCopies' | translate}}"
-                                    id="canAddCopies" color="primary" [(ngModel)]="canAddCopies"
-                                    [checked]="canAddCopies">
-                                    {{'lang.canAddCopies' | translate}}</mat-slide-toggle>
+                                <mat-slide-toggle [(ngModel)]="canAddCopies" [checked]="canAddCopies"
+                                                  color="primary" id="canAddCopies" name="canAddCopies"
+                                                  title="{{'lang.canAddCopies' | translate}}">
+                                    {{ 'lang.canAddCopies' | translate }}
+                                </mat-slide-toggle>
                             </div>
                         </div>
-                        <div class="form-group" *ngIf="action.actionPageId !== 'reconcile' && action.actionPageId !== 'send_shipping'">
+                        <div *ngIf="action.actionPageId !== 'reconcile' && action.actionPageId !== 'send_shipping'"
+                             class="form-group">
                             <div class="col-sm-12">
-                                <app-plugin-select-search [showLabel]="true" [class]="''"
-                                    [label]="intermediateStatusActions.indexOf(action.actionPageId) !== -1 ? ('lang.intermediateStatus' | translate) : ('lang.associatedStatus' | translate)"
-                                    [placeholderLabel]="'lang.associatedStatus' | translate"
-                                    [formControlSelect]="selectStatusId" [datas]="statuses"
-                                    (afterSelected)="action.id_status = selectStatusId.value" style="width:100%;">
+                                <app-plugin-select-search
+                                        (afterSelected)="action.id_status = selectStatusId.value"
+                                        [class]="''"
+                                        [datas]="statuses"
+                                        [formControlSelect]="selectStatusId"
+                                        [label]="intermediateStatusActions.indexOf(action.actionPageId) !== -1 ? ('lang.intermediateStatus' | translate) : ('lang.associatedStatus' | translate)"
+                                        [placeholderLabel]="'lang.associatedStatus' | translate"
+                                        [showLabel]="true"
+                                        style="width:100%;">
                                 </app-plugin-select-search>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-sm-12">
                                 <mat-form-field>
-                                    <mat-select id="keyword" name="keyword" title="{{'lang.keyword' | translate}}"
-                                        placeholder="{{'lang.keyword' | translate}}" [(ngModel)]="action.keyword">
+                                    <mat-select [(ngModel)]="action.keyword" id="keyword" name="keyword"
+                                                placeholder="{{'lang.keyword' | translate}}"
+                                                title="{{'lang.keyword' | translate}}">
                                         <mat-option *ngFor="let keyword of keywordsList" [value]="keyword.value">
-                                            {{keyword.label}}
+                                            {{ keyword.label }}
                                         </mat-option>
                                     </mat-select>
                                 </mat-form-field>
@@ -358,51 +459,112 @@
                         </div>
                         <div class="form-group">
                             <div class="col-sm-6" style="text-align:center;">
-                                <mat-slide-toggle name="history" title="{{'lang.actionHistoryDesc' | translate}}"
-                                    id="history" color="primary" [(ngModel)]="action.history"
-                                    [checked]="action.history === 'Y'">
-                                    {{'lang.actionHistory' | translate}}</mat-slide-toggle>
+                                <mat-slide-toggle [(ngModel)]="action.history" [checked]="action.history === 'Y'"
+                                                  color="primary" id="history" name="history"
+                                                  title="{{'lang.actionHistoryDesc' | translate}}">
+                                    {{ 'lang.actionHistory' | translate }}
+                                </mat-slide-toggle>
                             </div>
-                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'redirect'">
-                                <mat-slide-toggle name="actionKeepDestForRedirection" title="{{'lang.keepDestForRedirectionDesc' | translate}}"
-                                                  id="actionKeepDestForRedirection" color="primary" [(ngModel)]="action.parameters.keepDestForRedirection"
-                                                  [checked]="action.parameters.keepDestForRedirection" (change)="toogleKeepDest(action)">
-                                    {{'lang.keepDestForRedirection' | translate}}</mat-slide-toggle>
+                            <div *ngIf="action.actionPageId === 'redirect'" class="col-sm-6" style="text-align:center;">
+                                <mat-slide-toggle (change)="toogleKeepDest(action)"
+                                                  [(ngModel)]="action.parameters.keepDestForRedirection"
+                                                  [checked]="action.parameters.keepDestForRedirection" color="primary"
+                                                  id="actionKeepDestForRedirection"
+                                                  name="actionKeepDestForRedirection"
+                                                  title="{{'lang.keepDestForRedirectionDesc' | translate}}">
+                                    {{ 'lang.keepDestForRedirection' | translate }}
+                                </mat-slide-toggle>
                             </div>
-                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'redirect'">
-                                <mat-slide-toggle name="actionKeepCopForRedirection" title="{{'lang.keepCopyForRedirectionDesc' | translate}}"
-                                                  id="actionKeepCopForRedirection" color="primary" [(ngModel)]="action.parameters.keepCopyForRedirection"
-                                                  [checked]="action.parameters.keepCopyForRedirection" (change)="toogleKeepCop(action)">
-                                    {{'lang.keepCopyForRedirection' | translate}}</mat-slide-toggle>
+                            <div *ngIf="action.actionPageId === 'redirect'" class="col-sm-6" style="text-align:center;">
+                                <mat-slide-toggle
+                                        (change)="toogleKeepCop(action)"
+                                        [(ngModel)]="action.parameters.keepCopyForRedirection"
+                                        [checked]="action.parameters.keepCopyForRedirection"
+                                        [title]="'lang.keepCopyForRedirectionDesc' | translate"
+                                        color="primary"
+                                        id="actionKeepCopForRedirection"
+                                        name="actionKeepCopForRedirection">
+                                    {{ 'lang.keepCopyForRedirection' | translate }}
+                                </mat-slide-toggle>
                             </div>
-                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'redirect'">
-                                <mat-slide-toggle name="actionKeepOtherRoleForRedirection" title="{{'lang.keepOtherRoleForRedirectionDesc' | translate}}"
-                                                  id="actionKeepOtherRoleForRedirection" color="primary" [(ngModel)]="action.parameters.keepOtherRoleForRedirection"
-                                                  [checked]="action.parameters.keepOtherRoleForRedirection" (change)="toogleKeepOther(action)">
-                                    {{'lang.keepOtherRoleForRedirection' | translate}}</mat-slide-toggle>
+                            <div *ngIf="action.actionPageId === 'redirect'" class="col-sm-6" style="text-align:center;">
+                                <mat-slide-toggle
+                                        (change)="toogleKeepOther(action)"
+                                        [(ngModel)]="action.parameters.keepOtherRoleForRedirection"
+                                        [checked]="action.parameters.keepOtherRoleForRedirection"
+                                        [title]="'lang.keepOtherRoleForRedirectionDesc' | translate"
+                                        color="primary"
+                                        id="actionKeepOtherRoleForRedirection"
+                                        name="actionKeepOtherRoleForRedirection">
+                                    {{ 'lang.keepOtherRoleForRedirection' | translate }}
+                                </mat-slide-toggle>
                             </div>
-                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'redirect'">
-                                <mat-slide-toggle name="actionFilterAbsentUsers" title="{{'lang.filterAbsentUsersDesc' | translate}}"
-                                                  id="filterAbsentUsers" color="primary" [(ngModel)]="action.parameters.filterAbsentUsers"
-                                                  [checked]="action.parameters.filterAbsentUsers" (change)="toogleFilterAbsent(action)">
-                                    {{'lang.filterAbsentUsers' | translate}}</mat-slide-toggle>
+                            <div *ngIf="action.actionPageId === 'redirect'" class="col-sm-6" style="text-align:center;">
+                                <mat-slide-toggle
+                                        (change)="toogleFilterAbsent(action)"
+                                        [(ngModel)]="action.parameters.filterAbsentUsers"
+                                        [checked]="action.parameters.filterAbsentUsers"
+                                        [title]="'lang.filterAbsentUsersDesc' | translate"
+                                        color="primary"
+                                        id="filterAbsentUsers"
+                                        name="actionFilterAbsentUsers">
+                                    {{ 'lang.filterAbsentUsers' | translate }}
+                                </mat-slide-toggle>
                             </div>
-                            <div class="col-sm-6" style="text-align:center;" *ngIf="action.actionPageId === 'send_to_visa'">
-                                <mat-slide-toggle name="actionLockVisaCircuit" title="{{'lang.actionLockVisaCircuitDesc' | translate}}"
-                                                  id="actionLockVisaCircuit" color="primary" [(ngModel)]="action.parameters.lockVisaCircuit"
-                                                  [checked]="action.parameters.lockVisaCircuit" (change)="toggleVisaCircuit(action)">
-                                    {{'lang.actionLockVisaCircuit' | translate}}</mat-slide-toggle>
+                            <ng-container *ngIf="action.actionPageId === 'send_to_visa'">
+                                <div class="col-md-6">
+                                    <mat-slide-toggle
+                                            [(ngModel)]="action.parameters.inSignatureBook"
+                                            [checked]="action.parameters.inSignatureBook"
+                                            [title]="'lang.inSignatureBook_doc' | translate"
+                                            color="primary"
+                                            id="filterAbsentUsers"
+                                            name="actionFilterAbsentUsers">
+                                        {{ 'lang.inSignatureBook_doc' | translate }}
+                                    </mat-slide-toggle>
+                                </div>
+                                <div class="col-sm-6"
+                                     style="text-align:center;">
+                                    <mat-slide-toggle
+                                            (change)="toggleVisaCircuit(action)"
+                                            [(ngModel)]="action.parameters.lockVisaCircuit"
+                                            [checked]="action.parameters.lockVisaCircuit"
+                                            [title]="'lang.actionLockVisaCircuitDesc' | translate"
+                                            color="primary"
+                                            id="actionLockVisaCircuit"
+                                            name="actionLockVisaCircuit">
+                                        {{ 'lang.actionLockVisaCircuit' | translate }}
+                                    </mat-slide-toggle>
+                                </div>
+                            </ng-container>
+                            <div *ngIf="action.actionPageId === 'visa_workflow'" class="col-sm-6"
+                                 style="text-align:center;">
+                                <mat-slide-toggle
+                                        [(ngModel)]="digitalCertificateByDefault"
+                                        [checked]="digitalCertificateByDefault"
+                                        [title]="'lang.digitalCertificateByDefault' | translate"
+                                        color="primary"
+                                        id="digitalCertificateByDefault"
+                                        name="digitalCertificateByDefault">
+                                    {{ 'lang.digitalCertificateByDefault' | translate }}
+                                </mat-slide-toggle>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-sm-12">
                                 <mat-form-field>
-                                    <mat-select id="categorieslist" name="categorieslist"
-                                        title="{{'lang.chooseCategoryAssociation' | translate}}"
-                                        placeholder="{{'lang.chooseCategoryAssociation' | translate}}"
-                                        [(ngModel)]="action.actionCategories" multiple required>
-                                        <mat-option *ngFor="let category of categoriesList" [value]="category.id" [disabled]="category.id !== 'registeredMail' && action.actionPageGroup === 'registeredMail'">
-                                            {{category.label}}
+                                    <mat-select
+                                            [(ngModel)]="action.actionCategories"
+                                            [placeholder]="'lang.chooseCategoryAssociation' | translate"
+                                            [title]="'lang.chooseCategoryAssociation' | translate"
+                                            id="categorieslist"
+                                            multiple
+                                            name="categorieslist"
+                                            required>
+                                        <mat-option *ngFor="let category of categoriesList"
+                                                    [disabled]="category.id !== 'registeredMail' && action.actionPageGroup === 'registeredMail'"
+                                                    [value]="category.id">
+                                            {{ category.label }}
                                         </mat-option>
                                     </mat-select>
                                 </mat-form-field>
@@ -410,8 +572,10 @@
                         </div>
                         <div class="form-group">
                             <div class="col-sm-12" style="text-align:center;">
-                                <button mat-raised-button color="primary" type="submit"
-                                    [disabled]="!actionsFormUp.form.valid || !checkCurrentFieldValue()">{{'lang.save' | translate}}</button>
+                                <button [disabled]="!actionsFormUp.form.valid || !checkCurrentFieldValue()"
+                                        color="primary" mat-raised-button
+                                        type="submit">{{ 'lang.save' | translate }}
+                                </button>
                             </div>
                         </div>
                     </form>

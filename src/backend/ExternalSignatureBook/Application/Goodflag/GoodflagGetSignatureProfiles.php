@@ -20,7 +20,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagGetSignatureProfiles
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
@@ -31,9 +30,7 @@ class GoodflagGetSignatureProfiles
      */
     public function execute(): array
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
         $signatureProfiles = $this->goodflagApiService->retrieveSignatureProfiles();
 
         return array_filter($signatureProfiles, fn($profile) => $this->filterSignatureProfiles($profile));

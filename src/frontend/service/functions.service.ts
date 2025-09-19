@@ -377,4 +377,12 @@ export class FunctionsService {
     booleanToYesNo(value: boolean): string {
         return value ? this.translate.instant('lang.yes') : this.translate.instant('lang.no');
     }
+
+    msToDays(ms: number): number {
+        return ms / (1000 * 60 * 60 * 24);
+    }
+
+    daysToms(days: number): number {
+        return days * 24 * 60 * 60 * 1000;
+    }
 }

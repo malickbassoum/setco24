@@ -491,6 +491,8 @@ define('_STAMP', 'Griffe');
 define('_OTP_SIGN_YOUSIGN', 'Signataire (YouSign)');
 define('_OTP_VISA_YOUSIGN', 'Viseur (YouSign)');
 define('_SIGNED', 'Signé');
+const _REFUSED = 'Refusé';
+const _PENDING = 'En attente de signature';
 define('_VALIDATED', 'Validé');
 define('_NO_SENDER_EMAIL', "Aucun courriel défini pour envoyer les AR électronique");
 define('_SIZE', "Taille");
@@ -755,3 +757,5 @@ const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Erreur lors du télécharge
 const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Evénement webhook Goodflag non valide";
 const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "L'id du parapheur Goodflag est introuvable dans Maarch Courrier";
 const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";
+const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "Le parapheur externe « GoodFlag » n'est pas activé";
+const _GOODFLAG_USER = "Utilisateur Goodflag";

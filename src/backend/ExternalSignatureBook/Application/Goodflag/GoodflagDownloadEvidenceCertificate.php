@@ -21,7 +21,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigN
 class GoodflagDownloadEvidenceCertificate
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
@@ -33,9 +32,7 @@ class GoodflagDownloadEvidenceCertificate
      */
     public function execute(string $workflowId): string
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-        $this->goodflagApiService->setConfig($config);
-
+        $this->goodflagApiService->loadConfig();
         return $this->goodflagApiService->downloadEvidenceCertificate((new GoodflagWorkflow())->setId($workflowId));
     }
 }

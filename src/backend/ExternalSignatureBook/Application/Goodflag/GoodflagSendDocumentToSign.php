@@ -83,8 +83,7 @@ class GoodflagSendDocumentToSign
         ];
 
         // Step 1 : Récupération de la configuration de Goodflag
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
         $templateGoodflag = $this->goodflagConfiguration->retrieveTemplateConfiguration($templateGoodflagId);
 
         $mainResource = $this->mainResourceRepository->getMainResourceByResId($resId);

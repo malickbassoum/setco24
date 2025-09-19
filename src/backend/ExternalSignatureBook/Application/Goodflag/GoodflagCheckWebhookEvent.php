@@ -15,12 +15,10 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 
 class GoodflagCheckWebhookEvent
 {
     public function __construct(
-        private readonly GoodflagRetrieveConfiguration $goodflagConfiguration,
         private readonly GoodflagApiServiceInterface $goodflagApiService
     ) {
     }
@@ -28,21 +26,15 @@ class GoodflagCheckWebhookEvent
     /**
      * @param string $webhookEventId
      * @return bool
-     * @throws GoodflagConfigNotFoundProblem
      */
     public function isValid(string $webhookEventId): bool
     {
-        $config = $this->goodflagConfiguration->retrieveAccountConfiguration();
-        $this->goodflagApiService->setConfig($config);
+        $this->goodflagApiService->loadConfig();
 
         $this->goodflagApiService->setCurrentUserInformations();
 
         $webhookEvent = $this->goodflagApiService->retrieveWebhookEvent($webhookEventId);
-        if (!$webhookEvent) {
-            return false;
-        }
-
-        if ($webhookEvent['tenantId'] !== $this->goodflagApiService->getConfig()->getTenantId()) {
+        if (empty($webhookEvent)) {
             return false;
         }
 

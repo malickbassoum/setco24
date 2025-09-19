@@ -139,6 +139,8 @@ export interface UserWorkflowInterface {
     isSystem?: boolean;
 
     externalSignatureBookStatus?: string;
+
+    idToDisplay?: string;
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -170,6 +172,7 @@ export class UserWorkflow implements UserWorkflowInterface {
     isSignatureRequired?: boolean = false;
     isSystem: boolean = false;
     externalSignatureBookStatus: string = '';
+    idToDisplay: string = '';
 
     constructor(json: any = null) {
         if (json) {
