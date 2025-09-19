@@ -15,13 +15,13 @@
 namespace MaarchCourrier\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\SignatureBook\Port\CreateVersionServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 
 class GoodflagRetrieveAndSaveSignedFile
 {
@@ -36,20 +36,19 @@ class GoodflagRetrieveAndSaveSignedFile
 
     /**
      * @param GoodflagWorkflowInterface $workflow
-     * @return int
+     * @return MainResourceInterface
      * @throws ResourceDoesNotExistProblem
-     * @throws GoodflagConfigNotFoundProblem
      */
-    public function execute(GoodflagWorkflowInterface $workflow): int
+    public function execute(GoodflagWorkflowInterface $workflow): MainResourceInterface
     {
         $this->goodflagApiService->loadConfig();
 
         // Récupération des documents concernés par le workflow
-        // Etape 1 : Récupération des pièces signées
-        // Etape 2 : Sauvegarde des pièces en tant que nouvelles versions
+        // Étape 1 : Récupération des pièces signées
+        // Étape 2 : Sauvegarde des pièces en tant que nouvelles versions
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflow->getId());
-        $resIdMainResource = null;
+        $mainResource = null;
         if (isset($documents['resources']) && count($documents['resources']) > 0) {
             foreach ($documents['resources'] as $doc) {
                 $mainResource = $this->mainResourceRepository->getMainResourceByResId($doc['res_id']);
@@ -67,8 +66,6 @@ class GoodflagRetrieveAndSaveSignedFile
                     $mainResource,
                     ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true],
                 );
-
-                $resIdMainResource = $mainResource->getResId();
             }
         }
 
@@ -90,11 +87,11 @@ class GoodflagRetrieveAndSaveSignedFile
                     ['encodedFile' => $signedDoc, 'format' => 'pdf', 'isSignedFile' => true]
                 );
 
-                $resIdMainResource = $attachment->getMainResource()->getResId();
+                $mainResource = $attachment->getMainResource();
             }
         }
 
-        return $resIdMainResource;
+        return $mainResource;
     }
 
     private function hashToHex(string $hash): string

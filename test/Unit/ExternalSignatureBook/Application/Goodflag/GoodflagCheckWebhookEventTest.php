@@ -15,11 +15,9 @@
 namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Application\Goodflag;
 
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckWebhookEvent;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookEventProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
-use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use PHPUnit\Framework\TestCase;
@@ -56,10 +54,6 @@ class GoodflagCheckWebhookEventTest extends TestCase
         $this->assertTrue($isValid);
     }
 
-    /**
-     * @return void
-     * @throws GoodflagConfigNotFoundProblem
-     */
     public function testCannotCheckWebhookValidationIfConfigurationIsMissing(): void
     {
         $this->goodflagApiService->doesConfigExist = false;
@@ -70,10 +64,12 @@ class GoodflagCheckWebhookEventTest extends TestCase
     public function testWebhookIsInvalidIfErrorOnWebhookEventRetrieval(): void
     {
         $this->goodflagApiService->curlRequestRetrieveWebhookEventError = "Error on retrieve webhook event";
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveWebhookEventProblem(
-            "Error on retrieve webhook event",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+                "Error on retrieve webhook event",
+                400
+            )
+        );
         $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
 
@@ -88,10 +84,12 @@ class GoodflagCheckWebhookEventTest extends TestCase
     {
         $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
         $this->goodflagApiService->curlRequestRetrieveWebhookEventError = "The webhook event is not from the current tenant";
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveWebhookEventProblem(
-            "The webhook event is not from the current tenant",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveWebhookEventProblem(
+                "The webhook event is not from the current tenant",
+                400
+            )
+        );
         $this->goodflagCheckWebhookEvent->isValid('webhook_event_id');
     }
 

@@ -97,7 +97,6 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
         return [
             'url'         => $this->getUrl(),
             'accessToken' => $this->getAccessToken(),
-            'tenantId'    => $this->getTenantId(),
             'usrId'       => $this->getUsrId(),
             'options'     => $this->getOptions()
         ];

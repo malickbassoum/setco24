@@ -38,4 +38,6 @@ interface MainResourceRepositoryInterface
      * @return MainResourceInterface[]
      */
     public function getOnViewByClause(array $where, array $data): array;
+
+    public function updateMainResourceStatus(MainResourceInterface $mainResource, string $status): void;
 }

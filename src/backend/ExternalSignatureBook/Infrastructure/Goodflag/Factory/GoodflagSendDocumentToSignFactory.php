@@ -39,7 +39,6 @@ class GoodflagSendDocumentToSignFactory
     public static function create(): GoodflagSendDocumentToSign
     {
         $configurationRepository = new ConfigurationRepository();
-        $externalSignatureBookConfigService = new ExternalSignatureBookConfigService();
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
 
@@ -52,7 +51,7 @@ class GoodflagSendDocumentToSignFactory
 
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $configurationRepository,
-            $externalSignatureBookConfigService
+            new ExternalSignatureBookConfigService()
         );
 
         $goodflagApiService = new GoodflagApiService($logger, new CurlService(), $goodflagRetrieveConfiguration);

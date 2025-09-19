@@ -22,7 +22,6 @@ use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatc
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagSendDocumentToSign;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
@@ -52,7 +51,6 @@ use Resource\Domain\Exceptions\ResourceNotFoundInDocserverException;
 class GoodflagSendDocumentToSignTest extends TestCase
 {
     public ConfigurationRepositoryMock $configurationRepository;
-    public ExternalSignatureBookConfigServiceMock $externalSignatureBookConfigServiceMock;
     public GoodflagApiServiceMock $goodflagApiService;
     public MainResourceRepositoryMock $mainResourceRepository;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
@@ -66,14 +64,11 @@ class GoodflagSendDocumentToSignTest extends TestCase
     protected function setUp(): void
     {
         $this->configurationRepository = new ConfigurationRepositoryMock();
-        $this->externalSignatureBookConfigServiceMock = new ExternalSignatureBookConfigServiceMock();
-        $this->externalSignatureBookConfigServiceMock->useConfig = ExternalSignatureBookType::GOODFLAG;
-        $this->externalSignatureBookConfigServiceMock->useGoodflagConfig = true;
 
         $this->goodflagApiService = new GoodflagApiServiceMock();
         $goodflagRetrieveConfiguration = new GoodflagRetrieveConfiguration(
             $this->configurationRepository,
-            $this->externalSignatureBookConfigServiceMock
+            new ExternalSignatureBookConfigServiceMock()
         );
 
         $this->mainResourceRepository = new MainResourceRepositoryMock();
@@ -262,7 +257,14 @@ class GoodflagSendDocumentToSignTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
 
         $this->mainResourceRepository->mainResource = (new MainResource())

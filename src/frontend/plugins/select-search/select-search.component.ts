@@ -1,20 +1,26 @@
 import {
     AfterViewInit,
-    Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, QueryList,
-    ViewChild,
-    Renderer2,
+    Component,
+    DoCheck,
+    ElementRef,
+    EventEmitter,
+    Input,
+    OnDestroy,
+    OnInit,
     Output,
-    DoCheck
+    QueryList,
+    Renderer2,
+    ViewChild
 } from '@angular/core';
 import { ControlValueAccessor, UntypedFormControl } from '@angular/forms';
 import { MatLegacyOption as MatOption } from '@angular/material/legacy-core';
 import { MatLegacySelect as MatSelect } from '@angular/material/legacy-select';
-import { take, takeUntil, startWith, map } from 'rxjs/operators';
-import { Subject, ReplaySubject, Observable } from 'rxjs';
+import { map, startWith, take, takeUntil } from 'rxjs/operators';
+import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { LatinisePipe } from 'ngx-pipes';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
-import { SortPipe } from '../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { FunctionsService } from '@service/functions.service';
 
 @Component({
@@ -103,14 +109,6 @@ export class PluginSelectSearchComponent implements OnInit, OnDestroy, AfterView
     /** Subject that emits when the component has been destroyed. */
     private _onDestroy = new Subject<void>();
 
-    /** Current search value */
-    get value(): string {
-        return this._value;
-    }
-    private _value: string;
-
-
-
     constructor(
         public translate: TranslateService,
         private latinisePipe: LatinisePipe,
@@ -118,14 +116,25 @@ export class PluginSelectSearchComponent implements OnInit, OnDestroy, AfterView
         public appService: AppService,
         public functions: FunctionsService,
         private sortPipe: SortPipe
-    ) { }
+    ) {
+    }
+
+    private _value: string;
+
+    /** Current search value */
+    get value(): string {
+        return this._value;
+    }
 
     // TODO : REWORK THIS BEHAVIOR
+
     // eslint-disable-next-line @typescript-eslint/ban-types, @typescript-eslint/no-unused-vars
-    onChange: Function = (_: any) => { };
+    onChange: Function = (_: any) => {
+    };
     // TODO : REWORK THIS BEHAVIOR
     // eslint-disable-next-line @typescript-eslint/ban-types, @typescript-eslint/no-unused-vars
-    onTouched: Function = (_: any) => { };
+    onTouched: Function = (_: any) => {
+    };
 
     ngOnInit() {
         if (this.multiple) {
@@ -304,6 +313,7 @@ export class PluginSelectSearchComponent implements OnInit, OnDestroy, AfterView
     registerOnChange(fn: Function) {
         this.onChange = fn;
     }
+
     // TODO : REWORK THIS BEHAVIOR
     // eslint-disable-next-line @typescript-eslint/ban-types
     registerOnTouched(fn: Function) {
@@ -461,7 +471,7 @@ export class PluginSelectSearchComponent implements OnInit, OnDestroy, AfterView
 
             return this.datasClone.filter((option: any) => (
                 option['isTitle'] &&
-                group.indexOf(option['id']) > -1) ||
+                    group.indexOf(option['id']) > -1) ||
                 (group.indexOf(option['group']) > -1 || this.latinisePipe.transform(option['label'].toLowerCase()).includes(filterValue)));
         } else {
             return this.datasClone;

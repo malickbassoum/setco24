@@ -42,21 +42,22 @@ class GoodflagUpdateConfiguration
             throw new InvalidUrlFormatProblem($body['url']);
         }
 
-        if (empty($body['accessToken']) || !is_string($body['accessToken'])) {
-            throw new ParameterStringCanNotBeEmptyProblem('accessToken');
-        }
-
         $configuration = $this->configurationRepository->getByPrivilege(new GoodflagPrivilege());
         if ($configuration == null) {
+            if (empty($body['accessToken']) || !is_string($body['accessToken'])) {
+                throw new ParameterStringCanNotBeEmptyProblem('accessToken');
+            }
             $data = [
                 'url'         => $body['url'],
-                'accessToken' => $body['accessToken']
+                'accessToken' => $body['accessToken'],
+                'options'     => $body['options'] ?? []
             ];
             $this->configurationRepository->createByPrivilege(new GoodflagPrivilege(), $data);
         } else {
             $data = $configuration->getValue();
             $data['url'] = $body['url'];
-            $data['accessToken'] = $body['accessToken'];
+            $data['accessToken'] = !empty($body['accessToken']) ? $body['accessToken'] : $data['accessToken'];
+            $data['options'] = $body['options'] ?? [];
 
             $this->configurationRepository->updateByPrivilege(new GoodflagPrivilege(), $data);
         }

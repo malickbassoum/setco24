@@ -22,8 +22,6 @@ use MaarchCourrier\DocumentStorage\Domain\Document;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagCheckWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagProcessWebhookEvent;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveAndSaveSignedFile;
-use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
-use MaarchCourrier\ExternalSignatureBook\Domain\ExternalSignatureBookType;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveUsersProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
@@ -31,8 +29,6 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflo
 use MaarchCourrier\History\Application\AddHistoryRecord;
 use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
-use MaarchCourrier\Tests\Unit\Core\Mock\ConfigurationRepositoryMock;
-use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\ExternalSignatureBookConfigServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiServiceMock;
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\History\Mock\HistoryRepositoryMock;
@@ -46,7 +42,6 @@ use Psr\Log\NullLogger;
 class GoodflagProcessWebhookEventTest extends TestCase
 {
     public GoodflagProcessWebhookEvent $goodflagProcessWebhookEvent;
-    public ConfigurationRepositoryMock $configurationRepository;
     public GoodflagApiServiceMock $goodflagApiService;
     public GoodflagWorkflowDatabaseServiceMock $goodflagWorkflowDatabaseService;
     public HistoryRepositoryMock $historyRepositoryMock;
@@ -58,7 +53,6 @@ class GoodflagProcessWebhookEventTest extends TestCase
     protected function setUp(): void
     {
         $logger = new NullLogger();
-        $this->configurationRepository = new ConfigurationRepositoryMock();
         $this->goodflagApiService = new GoodflagApiServiceMock();
 
         $goodflagCheckWebhookEvent = new GoodflagCheckWebhookEvent($this->goodflagApiService);
@@ -207,8 +201,8 @@ class GoodflagProcessWebhookEventTest extends TestCase
      */
     public function testCannotProcessWebhookEventIfWebhookIsInvalid(): void
     {
-        $this->goodflagApiService->webhookEvent['tenantId'] = 'ten_badTenantId';
-        $this->goodflagApiService->webhookEvent['updated'] = time() - 500;
+        $this->goodflagApiService->webhookEvent['created'] = time() - 1000000;
+        $this->goodflagApiService->webhookEvent['updated'] = time() - 1000000;
         $this->expectExceptionObject(new GoodflagWehbookEventNotValid('webhook_event_id'));
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
@@ -333,6 +327,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCanProcessRecipientRefusedEventWithUserRecipient(): void
     {
         $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
@@ -395,6 +395,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->noteRepositoryMock->newNote->getIdentifier());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCannotProcessRecipientRefusedEventWithUserRecipientOnRetrieveUserError(): void
     {
         $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
@@ -439,10 +445,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ]
         ];
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
-            "Error on retrieve user",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveUsersProblem(
+                "Error on retrieve user",
+                400
+            )
+        );
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientRefused',
@@ -605,6 +613,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCanProcessRecipientFinishedEventWithUserRecipient(): void
     {
         $this->goodflagWorkflowDatabaseService->resourcesWithWorkflowId = [
@@ -634,9 +648,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 "recipientUserId" => "usr_recipientUserId"
             ],
             [
-                "created"        => 1756384887326,
-                "evidenceId"     => "evi_evidenceProofId",
-                "operation"      => "sign",
+                "created"         => 1756384887326,
+                "evidenceId"      => "evi_evidenceProofId",
+                "operation"       => "sign",
                 "recipientEmail"  => "mailContact@mail.fr",
                 "recipientUserId" => "usr_recipientUserId"
             ],
@@ -662,6 +676,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
     }
 
+    /**
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagWorkflowIdNotFound
+     * @throws ResourceDoesNotExistProblem
+     * @throws GoodflagWehbookEventNotValid
+     */
     public function testCannotProcessRecipientFinishedEventWithUserRecipientOnRetrieveUserError(): void
     {
         $this->goodflagApiService->curlRequestRetrieveUserError = "Error on retrieve user";
@@ -692,9 +712,9 @@ class GoodflagProcessWebhookEventTest extends TestCase
                 "recipientUserId" => "usr_recipientUserId"
             ],
             [
-                "created"        => 1756384887326,
-                "evidenceId"     => "evi_evidenceProofId",
-                "operation"      => "sign",
+                "created"         => 1756384887326,
+                "evidenceId"      => "evi_evidenceProofId",
+                "operation"       => "sign",
                 "recipientEmail"  => "mailContact@mail.fr",
                 "recipientUserId" => "usr_recipientUserId"
             ],
@@ -706,10 +726,12 @@ class GoodflagProcessWebhookEventTest extends TestCase
             ]
         ];
 
-        $this->expectExceptionObject(new GoodflagApiCouldNotRetrieveUsersProblem(
-            "Error on retrieve user",
-            400
-        ));
+        $this->expectExceptionObject(
+            new GoodflagApiCouldNotRetrieveUsersProblem(
+                "Error on retrieve user",
+                400
+            )
+        );
         $this->goodflagProcessWebhookEvent->execute(
             'webhook_event_id',
             'recipientFinished',
@@ -818,6 +840,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
         );
 
         $this->assertTrue($this->goodflagApiService->workflowArchived);
+        $this->assertSame('REJ_SIGN', $this->mainResourceRepository->newStatus);
     }
 
     /**
@@ -881,6 +904,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
 
         $this->assertTrue($this->createVersionServiceMock->mainResourceUpdated);
         $this->assertFalse($this->createVersionServiceMock->attachmentUpdated);
+        $this->assertSame('EENV', $this->mainResourceRepository->newStatus);
     }
 
     /**
@@ -943,6 +967,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
         $this->assertEquals(100, $this->historyRepositoryMock->newRecord->getRecordId());
         $this->assertTrue($this->createVersionServiceMock->attachmentUpdated);
         $this->assertFalse($this->createVersionServiceMock->mainResourceUpdated);
+        $this->assertSame('EENV', $this->mainResourceRepository->newStatus);
     }
 
     /**

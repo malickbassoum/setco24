@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -16,7 +16,6 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
-use MaarchCourrier\Core\Domain\Port\CurlErrorInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -78,8 +77,22 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         if (!$this->isEnabled) {
             throw new GoodFlagExternalSignatureBookIsNotEnabledProblem();
         }
-        $this->goodflagConfig = new GoodflagConfig();
+        $this->goodflagConfig = (new GoodflagConfig())
+            ->setUrl('https://urlGoodflag.com')
+            ->setAccessToken("act_accessTokenContent")
+            ->setOptions([
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]);
         return $this;
+    }
+
+    public function getConfig(): GoodflagConfigInterface
+    {
+        return $this->goodflagConfig;
     }
 
     public function retrieveSignatureProfiles(): array
@@ -700,6 +713,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         ];
     }
 
+    /**
+     * @throws GoodflagApiCouldNotRetrieveUsersProblem
+     */
     public function retrieveSpecificUser(string $userId): array
     {
         if (!empty($this->curlRequestRetrieveUserError)) {
@@ -743,6 +759,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     }
 
 
+    /**
+     * @throws GoodflagApiCouldNotRetrieveWorkflowProblem
+     */
     public function retrieveWorkflow(string $workflowId): array
     {
         if (!empty($this->curlRequestRetrieveWorkflowError)) {
@@ -796,6 +815,9 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
         return "";
     }
 
+    /**
+     * @throws GoodflagApiCouldNotDownloadEvidenceCertificateProblem
+     */
     public function downloadEvidenceCertificate(GoodflagWorkflowInterface $workflow): string
     {
         if (!empty($this->curlRequestWebhookErrorDownloadCertificate)) {

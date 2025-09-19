@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -48,7 +48,14 @@ class GoodflagUpdateConfigurationTest extends TestCase
                     "signatureProfileId" => "sip_signatureProfileTest2"
                 ]
             ],
-            "accessToken" => "act_accessTokenContent"
+            "accessToken" => "act_accessTokenContent",
+            "options"     => [
+                "optionOtp"              => true,
+                "invitePeriod"           => 86400000,
+                "validityPeriod"         => 604800000,
+                "workflowStoppedStatus"  => "REJ_SIGN",
+                "workflowFinishedStatus" => "EENV"
+            ]
         ];
     }
 
@@ -71,13 +78,30 @@ class GoodflagUpdateConfigurationTest extends TestCase
      * @throws InvalidUrlFormatProblem
      * @throws ParameterStringCanNotBeEmptyProblem
      */
-    public function testCannotUpdateConfigurationIfAccessTokenIsNotSet(): void
+    public function testCannotCreateConfigurationIfAccessTokenIsNotSet(): void
     {
+        $this->configurationRepository->configurationValue = [];
+        $this->configurationRepository->doesExist = false;
+
         $body = [
             "url" => "https://urlGoodflag.com"
         ];
         $this->expectExceptionObject(new ParameterStringCanNotBeEmptyProblem('accessToken'));
         $this->goodflagUpdateConfiguration->execute($body);
+    }
+
+    /**
+     * @return void
+     * @throws InvalidUrlFormatProblem
+     * @throws ParameterStringCanNotBeEmptyProblem
+     */
+    public function testCanUpdateConfigurationIfAccessTokenIsNotSet(): void
+    {
+        $body = [
+            "url" => "https://urlGoodflag.com"
+        ];
+        $this->goodflagUpdateConfiguration->execute($body);
+        $this->assertTrue($this->configurationRepository->isUpdated);
     }
 
     /**
