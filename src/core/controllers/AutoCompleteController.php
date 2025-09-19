@@ -367,26 +367,24 @@ class AutoCompleteController
 
             foreach ($contacts as $contact) {
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
-                $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege(
-                    [
-                        'privilegeId' => 'view_confidential_contact_information',
-                        'userId'      => $GLOBALS['id']
-                    ]
-                );
+                $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'view_confidential_contact_information',
+                    'userId'      => $GLOBALS['id']
+                ]);
 
-                $hasService = PrivilegeController::hasPrivilege(
-                    [
-                        'privilegeId' => 'admin_contacts',
-                        'userId'      => $GLOBALS['id']
-                    ]
-                );
+                $hasService = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'admin_contacts',
+                    'userId'      => $GLOBALS['id']
+                ]);
 
                 $emailValue = $contact['email'];
 
                 if ($searchOnEmails && empty($autoContact['email'])) {
                     $autoContact['email'] = [
-                        'value' => !$contact['is_confidential'] || ($contact['is_confidential'] && ($canViewConfidentialContactInformation || $hasService)) ? $emailValue : null,
-                        'confidential'  => $contact['is_confidential']
+                        'value'        => !$contact['is_confidential'] ||
+                        ($contact['is_confidential'] && ($canViewConfidentialContactInformation || $hasService)) ?
+                            $emailValue : null,
+                        'confidential' => $contact['is_confidential']
                     ];
                 }
 
