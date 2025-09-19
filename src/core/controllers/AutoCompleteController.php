@@ -382,8 +382,7 @@ class AutoCompleteController
                 if ($searchOnEmails && empty($autoContact['email'])) {
                     $autoContact['email'] = [
                         'value'        => !$contact['is_confidential'] ||
-                        ($contact['is_confidential'] && ($canViewConfidentialContactInformation || $hasService)) ?
-                            $emailValue : null,
+                        ($canViewConfidentialContactInformation || $hasService) ? $emailValue : null,
                         'confidential' => $contact['is_confidential']
                     ];
                 }
