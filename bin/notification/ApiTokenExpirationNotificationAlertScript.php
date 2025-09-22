@@ -187,16 +187,16 @@ class ApiTokenExpirationNotificationAlertScript
 
                 if ($alert === 'expireIn1Day') {
                     $object = _API_TOKEN_EXPIRES_TOMORROW;
-                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_TOMORROW;
+                    $body .= _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_TOMORROW;
                 } elseif ($alert === 'expireIn14Days') {
                     $object = _API_TOKEN_EXPIRES_IN_14_DAYS_OR_LESS;
-                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_14_DAYS;
+                    $body .= _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_14_DAYS;
                 } elseif ($alert === 'expireIn30Days') {
                     $object = _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS;
-                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_30_DAYS;
+                    $body .= _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS;
                 } else {
                     $object = _API_TOKEN_EXPIRED;
-                    $body .= _YOUR_PERSONAL_API_TOKEN_HAS_EXPIRE;
+                    $body .= _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE;
                 }
 
                 $rootUserBody .= "<tr><td $borderStyle>{$token->getCreationDate()->format('Y-m-d H:i:s')}</td>";
@@ -228,7 +228,7 @@ class ApiTokenExpirationNotificationAlertScript
         }
 
         // create the summary email for root users
-        $rootUserBody = _EMAIL_HEADER_OF_ROOT_USER_FOR_API_TOKEN_EXPIRATION . "<br/>$rootUserBody<br/><br/>";
+        $rootUserBody = _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION . "<br/>$rootUserBody<br/><br/>";
 
         foreach ($rootUsers as $rootUser) {
             $emails[] = (new Email())

@@ -737,13 +737,13 @@ const _TOKEN_CREATION_DATE = "Token creation date";
 const _USER_FULL_NAME = "User full name";
 const _USER_EMAIL = "User email";
 const _HELLO = "Hello";
-const _EMAIL_HEADER_OF_ROOT_USER_FOR_API_TOKEN_EXPIRATION = "Hello<br/><br/>
-Please find below a summary of alerts regarding API token expiration:";
-const _YOUR_PERSONAL_API_TOKEN_HAS_EXPIRE = "Your personal API token <b>has expired</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_TOMORROW = "Your personal API token will <b>expire tomorrow</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Your personal API token will <b>expire in about 14 days 
+const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Hello<br/><br/>
+Please find below a summary of alerts regarding access token expiration:";
+const _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE = "Your personal access token <b>has expired</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_TOMORROW = "Your personal access token will <b>expire tomorrow</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Your personal access token will <b>expire in about 14 days 
 or less</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Your personal API token will <b>expire in about 30 days 
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Your personal access token will <b>expire in about 30 days 
 or less</b>.";
 const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/>Contact your administrator to renew your token, 
 if necessary.<br/><br/>";

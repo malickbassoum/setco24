@@ -769,13 +769,13 @@ const _TOKEN_CREATION_DATE = "Date de création du jeton";
 const _USER_FULL_NAME = "Nom complet de l'utilisateur";
 const _USER_EMAIL = "E-mail de l'utilisateur";
 const _HELLO = "Bonjour";
-const _EMAIL_HEADER_OF_ROOT_USER_FOR_API_TOKEN_EXPIRATION = "Bonjour<br/><br/>
-Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons API :";
-const _YOUR_PERSONAL_API_TOKEN_HAS_EXPIRE = "Votre jeton API personnel <b>a expiré</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_TOMORROW = "Votre jeton API personnel <b>expirera demain</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Votre jeton API personnel <b>expirera dans environ 14 jours 
+const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Bonjour<br/><br/>
+Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons d'accès :";
+const _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE = "Votre jeton d'accès personnel <b>a expiré</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_TOMORROW = "Votre jeton d'accès personnel <b>expirera demain</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Votre jeton d'accès personnel <b>expirera dans environ 14 jours 
 ou moins</b>.";
-const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Votre jeton API personnel <b>expirera dans environ 30 jours 
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Votre jeton d'accès personnel <b>expirera dans environ 30 jours 
 ou moins</b>.";
 const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/><br/>Contactez votre administrateur pour renouveler votre jeton, 
 si nécessaire.<br/><br/>";
