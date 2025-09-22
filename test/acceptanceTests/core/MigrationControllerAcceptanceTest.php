@@ -90,6 +90,7 @@ class MigrationControllerAcceptanceTest extends CourrierTestCase
 
         $output     = [];
         $iterator   = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directoryToScan), \RecursiveIteratorIterator::SELF_FIRST);
+        $iterator->setMaxDepth(1); // limit depth to one level below
 
         foreach (iterator_to_array($iterator) as $file) {
             if ($file->isFile() && $file->getExtension() === 'php') {
