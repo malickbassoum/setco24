@@ -1,0 +1,112 @@
+<?php
+
+/**
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief   Token API Alert Configuration script
+ * @author  dev@maarch.org
+ */
+
+declare(strict_types=1);
+
+namespace Migration\_24_6_0;
+
+require 'vendor/autoload.php';
+
+use Configuration\models\ConfigurationModel;
+use Exception;
+use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
+use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
+use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
+use MaarchCourrier\User\Infrastructure\ApiTokenScheduleService;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use SrcCore\interfaces\AutoUpdateInterface;
+use SrcCore\models\CoreConfigModel;
+use Throwable;
+
+class TokenApiAlertConfiguration implements AutoUpdateInterface
+{
+    private array $crontabBackup = [];
+    private UserRepositoryInterface $userRepository;
+    private ApiTokenRepositoryInterface $apiTokenRepository;
+    private DatabaseServiceInterface $databaseService;
+    private ApiTokenScheduleServiceInterface $apiTokenScheduleService;
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function backup(): void
+    {
+        try {
+            exec("crontab -l", $this->crontabBackup);
+        } catch (Throwable $th) {
+            throw new Exception($th->getMessage() . ". Trace : " . $th->getTraceAsString());
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function update(): void
+    {
+        try {
+            $this->init();
+
+            $this->databaseService->beginTransaction();
+            $count = count($this->apiTokenRepository->getAllTokens());
+
+            if ($count >= 1 && !$this->apiTokenScheduleService->doesNotifAlert()) {
+                $this->apiTokenScheduleService->createNotifAlert();
+            }
+            $this->databaseService->commitTransaction();
+        } catch (Throwable $th) {
+            $this->databaseService->rollbackTransaction();
+            throw new Exception($th->getMessage() . ". Trace : " . $th->getTraceAsString());
+        }
+    }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    public function rollback(): void
+    {
+        try {
+            $output = '';
+
+            if (!empty($this->crontabBackup)) {
+                foreach ($this->crontabBackup as $l) {
+                    $output .= "$l\n";
+                }
+            }
+
+            $output = preg_replace("!\n+$!", "\n", $output);
+            file_put_contents('/tmp/crontab.plain', print_r($this->crontabBackup, true));
+            file_put_contents('/tmp/crontab.txt', $output);
+
+            exec('crontab /tmp/crontab.txt');
+        } catch (Throwable $th) {
+            throw new Exception($th->getMessage() . ". Trace : " . $th->getTraceAsString());
+        }
+    }
+
+    private function init(): void
+    {
+        $this->userRepository = new UserRepository();
+        $this->apiTokenRepository = new ApiTokenRepository($this->userRepository);
+        $this->databaseService = new DatabaseService();
+        $this->apiTokenScheduleService = new ApiTokenScheduleService();
+    }
+}
+
+return TokenApiAlertConfiguration::class;
