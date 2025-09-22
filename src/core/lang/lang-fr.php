@@ -760,3 +760,22 @@ const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique 
 const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "Le parapheur externe « GoodFlag » n'est pas activé";
 const _GOODFLAG_USER = "Utilisateur Goodflag";
 const _WS_API_TOKEN_EXPIRATION_ALERT = "Alerte d'expiration du jeton d'API de service Web";
+const _API_TOKEN_EXPIRES_TOMORROW = 'Le jeton API expire demain';
+const _API_TOKEN_EXPIRES_IN_14_DAYS_OR_LESS = 'Le jeton API expire dans 14 jours ou moins';
+const _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS = 'Jeton API expire dans 30 jours ou moins';
+const _API_TOKEN_EXPIRED = 'Jeton API expiré';
+const _SUMMARY_OF_API_TOKEN_EXPIRATION = "Résumé de l'expiration du jeton API";
+const _TOKEN_CREATION_DATE = "Date de création du jeton";
+const _USER_FULL_NAME = "Nom complet de l'utilisateur";
+const _USER_EMAIL = "E-mail de l'utilisateur";
+const _HELLO = "Bonjour";
+const _EMAIL_HEADER_OF_ROOT_USER_FOR_API_TOKEN_EXPIRATION = "Bonjour<br/><br/>
+Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons API :";
+const _YOUR_PERSONAL_API_TOKEN_HAS_EXPIRE = "Votre jeton API personnel <b>a expiré</b>.";
+const _YOUR_PERSONAL_API_TOKEN_EXPIRE_TOMORROW = "Votre jeton API personnel <b>expirera demain</b>.";
+const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Votre jeton API personnel <b>expirera dans environ 14 jours 
+ou moins</b>.";
+const _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Votre jeton API personnel <b>expirera dans environ 30 jours 
+ou moins</b>.";
+const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/><br/>Contactez votre administrateur pour renouveler votre jeton, 
+si nécessaire.<br/><br/>";

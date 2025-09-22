@@ -1,18 +1,4 @@
 <?php
-declare(strict_types=1);
-
-use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
-use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
-use MaarchCourrier\Email\Domain\Email;
-use MaarchCourrier\Email\Domain\EmailStatus;
-use MaarchCourrier\Email\Domain\Port\EmailInterface;
-use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
-use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
-use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
-use Psr\Log\LoggerInterface;
-use SrcCore\controllers\LogsController;
-use SrcCore\models\DatabaseModel;
-use SrcCore\models\DatabasePDO;
 
 /**
  * Copyright Maarch since 2008 under licence GPLv3.
@@ -22,6 +8,23 @@ use SrcCore\models\DatabasePDO;
  * @brief API Token Expiration Notification Alert Script class
  * @author dev@maarch.org
  */
+
+declare(strict_types=1);
+
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
+use MaarchCourrier\Email\Domain\Email;
+use MaarchCourrier\Email\Domain\EmailStatus;
+use MaarchCourrier\Email\Domain\Port\EmailInterface;
+use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
+use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use Psr\Log\LoggerInterface;
+use SrcCore\controllers\LogsController;
+use SrcCore\models\CoreConfigModel;
+use SrcCore\models\DatabaseModel;
+use SrcCore\models\DatabasePDO;
 
 class ApiTokenExpirationNotificationAlertScript
 {
@@ -60,6 +63,11 @@ class ApiTokenExpirationNotificationAlertScript
         // phpcs:enable
 
         $GLOBALS['customId'] = $config['config']['customID'] ?? null;  // if needed by models
+        $language = CoreConfigModel::getLanguage();
+        if (file_exists("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php")) {
+            require_once("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php");
+        }
+        require_once("src/core/lang/lang-$language.php");
         new DatabasePDO(['customId' => $GLOBALS['customId']]);
         // Load language files, etc., as needed (this part could also be encapsulated or omitted if not critical)
 
@@ -78,6 +86,7 @@ class ApiTokenExpirationNotificationAlertScript
 
         } catch (Exception $e) {
             $logger->error("Error processing notification: " . $e->getMessage(), ['exceptionTrace' => $e->getTrace()]);
+            throw new $e("Error processing notification: " . $e->getMessage());
         }
     }
 
@@ -90,6 +99,16 @@ class ApiTokenExpirationNotificationAlertScript
         //2. fetch tokens by expiration segment
         $now = new DateTimeImmutable();
         $buckets = [];
+
+        usort($apiTokens, static function (ApiTokenInterface $a, ApiTokenInterface $b) use ($now): int {
+            $aExpired = $a->getExpirationDate() < $now;
+            $bExpired = $b->getExpirationDate() < $now;
+
+            if ($aExpired !== $bExpired) {
+                return $aExpired ? -1 : 1; // first the expired ones
+            }
+            return $a->getExpirationDate() <=> $b->getExpirationDate();
+        });
 
         foreach ($apiTokens as $token) {
             $exp = $token->getExpirationDate();
@@ -131,39 +150,58 @@ class ApiTokenExpirationNotificationAlertScript
         }
 
         $emails = [];
-        $rootUserSubject = 'Report of API Token Expiration';
         $rootUserBody = '';
         $adminUser = (new UserRepository())->getSuperAdmin();
         $rootUsers = (new UserRepository())->getRootUsers();
 
         $oldEmails = DatabaseModel::select([
-            'select' => ['emails.recipients', 'emails.object'],
-            'table'  => ['users'],
+            'select' => ['recipients', 'object'],
+            'table'  => ['emails'],
             'where'  => ['status = ?', 'send_date IS NOT NULL', 'object LIKE ?'],
             'data'   => [EmailStatus::SENT->value, 'API Token Expire%']
         ]);
 
+        $borderStyle = "style=\"border:1px solid black;padding:5px;\"";
+
         foreach ($tokensOfAlert as $alert => $tokens) {
+            $pinSpanStyle = "height:7px;display:inline-block;border-radius:10px;padding:5px 8px;margin-right:5px;";
+            $rootUserBody .= match ($alert) {
+                'expireIn1Day' => "<h3><span style=\"{$pinSpanStyle}background:orange;\"></span> " .
+                    _API_TOKEN_EXPIRES_TOMORROW . "</h3>",
+                'expireIn14Days' => "<h3><span style=\"{$pinSpanStyle}background:yellow;\"></span> " .
+                    _API_TOKEN_EXPIRES_IN_14_DAYS_OR_LESS . "</h3>",
+                'expireIn30Days' => "<h3><span style=\"{$pinSpanStyle}background:yellow;\"></span> " .
+                    _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS . "</h3>",
+                default => "<h3><span style=\"{$pinSpanStyle}background:red;\"></span> " .
+                    _API_TOKEN_EXPIRED . "</h3>"
+            };
+
+            $rootUserBody .= "<h3></h3>";
+            $rootUserBody .= "<table style=\"width:100%; border:1px solid black;\">";
+            $rootUserBody .= "<tr><th $borderStyle>" . _TOKEN_CREATION_DATE . "</th>";
+            $rootUserBody .= "<th $borderStyle>" . _USER_FULL_NAME . "</th>";
+            $rootUserBody .= "<th $borderStyle>" . _USER_EMAIL . "</th></tr>";
+
             foreach ($tokens as $token) {
-                $body = "Hello<br/><br/>";
+                $body = _HELLO . " {$token->getUser()->getFullName()}<br/><br/>";
 
                 if ($alert === 'expireIn1Day') {
-                    $object = 'API Token Expires tomorrow';
-                    $body .= "Your API token will expire tomorrow.";
-                    $rootUserBody .= "API Token Expires tomorrow: {$token->getUser()->getFullName()} - {$token->getUser()->getMail()}<br/>";
+                    $object = _API_TOKEN_EXPIRES_TOMORROW;
+                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_TOMORROW;
                 } elseif ($alert === 'expireIn14Days') {
-                    $object = 'API Token Expires in 14 days';
-                    $body .= "Your API token will expire in 14 days.";
-                    $rootUserBody .= "API Token Expires in 14 days: {$token->getUser()->getFullName()} - {$token->getUser()->getMail()}<br/>";
+                    $object = _API_TOKEN_EXPIRES_IN_14_DAYS_OR_LESS;
+                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_14_DAYS;
                 } elseif ($alert === 'expireIn30Days') {
-                    $object = 'API Token Expires in 30 days';
-                    $body .= "Your API token will expire in 30 days.";
-                    $rootUserBody .= "API Token Expires in 30 days: {$token->getUser()->getFullName()} - {$token->getUser()->getMail()}<br/>";
+                    $object = _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS;
+                    $body .= _YOUR_PERSONAL_API_TOKEN_EXPIRE_IN_ABOUT_30_DAYS;
                 } else {
-                    $object = 'API Token Expired';
-                    $body .= "Your API token has expired.";
-                    $rootUserBody .= "API Token Expired: {$token->getUser()->getFullName()} - {$token->getUser()->getMail()}<br/>";
+                    $object = _API_TOKEN_EXPIRED;
+                    $body .= _YOUR_PERSONAL_API_TOKEN_HAS_EXPIRE;
                 }
+
+                $rootUserBody .= "<tr><td $borderStyle>{$token->getCreationDate()->format('Y-m-d H:i:s')}</td>";
+                $rootUserBody .= "<td $borderStyle>{$token->getUser()->getFullName()}</td>";
+                $rootUserBody .= "<td $borderStyle>{$token->getUser()->getMail()}</td></tr>";
 
                 foreach ($oldEmails as $oldEmail) {
                     if (
@@ -174,21 +212,23 @@ class ApiTokenExpirationNotificationAlertScript
                     }
                 }
 
-                $body .= "<br/>Contact your administrator to renew your token, if necessary.<br/><br/>";
+                $body .= _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN;
 
                 $emails[] = (new Email())
                     ->setUser($adminUser)
                     ->setStatus(EmailStatus::EXPRESS)
                     ->setCreationDate(new DateTimeImmutable())
-                    ->setRecipients([$token->getUser()->getEmail()])
+                    ->setRecipients([$token->getUser()->getMail()])
                     ->setObject($object)
                     ->setIsHtml(true)
                     ->setBody($body);
             }
+
+            $rootUserBody .= "</table><br/>";
         }
 
         // create the summary email for root users
-        $rootUserBody = "Hello<br/><br/>Below is a summary of API Token expiration alerts:<br/>$rootUserBody";
+        $rootUserBody = _EMAIL_HEADER_OF_ROOT_USER_FOR_API_TOKEN_EXPIRATION . "<br/>$rootUserBody<br/><br/>";
 
         foreach ($rootUsers as $rootUser) {
             $emails[] = (new Email())
@@ -196,7 +236,7 @@ class ApiTokenExpirationNotificationAlertScript
                 ->setStatus(EmailStatus::EXPRESS)
                 ->setCreationDate(new DateTimeImmutable())
                 ->setRecipients([$rootUser->getMail()])
-                ->setObject($rootUserSubject)
+                ->setObject(_SUMMARY_OF_API_TOKEN_EXPIRATION)
                 ->setIsHtml(true)
                 ->setBody($rootUserBody);
         }
@@ -237,13 +277,30 @@ class ApiTokenExpirationNotificationAlertScript
                 'body'                => $email->getBody(),
                 'document'            => json_encode($email->getDocuments()),
                 'is_html'             => $email->isHtml() ? 'true' : 'false',
-                'status'              => $email->getStatus(),
+                'status'              => $email->getStatus()->value,
                 'message_exchange_id' => $email->getMessageExchangeId(),
                 'creation_date'       => 'CURRENT_TIMESTAMP'
             ];
         }
 
-        DatabaseModel::insertMultiple(['table' => 'emails', 'columns' => [], 'values'  => $dbEmailsValues]);
+        DatabaseModel::insertMultiple([
+            'table' => 'emails',
+            'columns' => [
+                'user_id',
+                'sender',
+                'recipients',
+                'cc',
+                'cci',
+                'object',
+                'body',
+                'document',
+                'is_html',
+                'status',
+                'message_exchange_id' ,
+                'creation_date'
+            ],
+            'values'  => $dbEmailsValues
+        ]);
     }
 }
 
