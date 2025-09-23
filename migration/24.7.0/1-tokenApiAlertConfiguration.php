@@ -102,6 +102,13 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
 
     private function init(): void
     {
+        $language = CoreConfigModel::getLanguage();
+        if (file_exists("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php")) {
+            require_once("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php");
+        }
+        require_once("src/core/lang/lang-$language.php");
+        // Load language files...
+
         $this->userRepository = new UserRepository();
         $this->apiTokenRepository = new ApiTokenRepository($this->userRepository);
         $this->databaseService = new DatabaseService();

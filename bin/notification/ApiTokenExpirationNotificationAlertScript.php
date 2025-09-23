@@ -69,7 +69,7 @@ class ApiTokenExpirationNotificationAlertScript
         }
         require_once("src/core/lang/lang-$language.php");
         new DatabasePDO(['customId' => $GLOBALS['customId']]);
-        // Load language files, etc., as needed (this part could also be encapsulated or omitted if not critical)
+        // Load language files, etc., as needed
 
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');

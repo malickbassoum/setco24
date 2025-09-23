@@ -84,7 +84,9 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
         $crontab = NotificationScheduleModel::getCrontab(['setHiddenValue' => false]);
         $crontabScriptInfo = array_filter(
             $crontab,
-            fn(array $value) => $value['state'] == 'normal' && str_contains($value['cmd'], self::CRON_TAG)
+            fn(array $value) => isset($value['state'])
+                && $value['state'] == 'normal'
+                && str_contains($value['cmd'], self::CRON_TAG)
         );
         return !empty($crontabScriptInfo);
     }
