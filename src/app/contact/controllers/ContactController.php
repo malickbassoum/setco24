@@ -109,7 +109,8 @@ class ContactController
                 'address_additional2',
                 'address_postcode',
                 'address_town',
-                'address_country'
+                'address_country',
+                'is_confidential'
             ];
             $fieldsNumber = count($fields);
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
@@ -138,7 +139,8 @@ class ContactController
                 'address_country as "addressCountry"',
                 'enabled',
                 'sector',
-                'count(1) OVER()'
+                'count(1) OVER()',
+                'is_confidential as "isConfidential"'
             ],
             'where'   => $requestData['where'] ?? null,
             'data'    => $requestData['data'] ?? null,
@@ -161,6 +163,10 @@ class ContactController
             $contacts[$key]['isUsed'] = $contactsUsed[$contact['id']];
 
             $contacts[$key]['filling'] = $filling;
+
+            $this->hideConfidentialFields($contact);
+
+            $contacts[$key] = $contact;
         }
         if (!empty($queryParams['orderBy']) && $queryParams['orderBy'] == 'filling') {
             usort($contacts, function ($a, $b) {
