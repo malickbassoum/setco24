@@ -67,7 +67,8 @@ class AuthenticationController
         'GET/languages/{lang}',
         'GET/languages',
         'POST/administration/shippings/{id}/notifications',
-        'POST/signatureBook/webhook'
+        'POST/signatureBook/webhook',
+        'POST/goodflag/webhook'
     ];
 
     /**
