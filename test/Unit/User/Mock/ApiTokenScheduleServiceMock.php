@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See the LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  * @brief Api Token Schedule Service Mock class

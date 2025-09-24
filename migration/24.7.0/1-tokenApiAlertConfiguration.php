@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -18,11 +18,9 @@ namespace Migration\_24_6_0;
 
 require 'vendor/autoload.php';
 
-use Configuration\models\ConfigurationModel;
 use Exception;
 use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
-use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
 use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
 use MaarchCourrier\User\Infrastructure\ApiTokenScheduleService;
@@ -35,7 +33,6 @@ use Throwable;
 class TokenApiAlertConfiguration implements AutoUpdateInterface
 {
     private array $crontabBackup = [];
-    private UserRepositoryInterface $userRepository;
     private ApiTokenRepositoryInterface $apiTokenRepository;
     private DatabaseServiceInterface $databaseService;
     private ApiTokenScheduleServiceInterface $apiTokenScheduleService;
@@ -100,6 +97,9 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private function init(): void
     {
         $language = CoreConfigModel::getLanguage();
@@ -109,8 +109,8 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
         require_once("src/core/lang/lang-$language.php");
         // Load language files...
 
-        $this->userRepository = new UserRepository();
-        $this->apiTokenRepository = new ApiTokenRepository($this->userRepository);
+        $userRepository = new UserRepository();
+        $this->apiTokenRepository = new ApiTokenRepository($userRepository);
         $this->databaseService = new DatabaseService();
         $this->apiTokenScheduleService = new ApiTokenScheduleService();
     }

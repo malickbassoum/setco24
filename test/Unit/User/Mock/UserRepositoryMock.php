@@ -97,8 +97,8 @@ class UserRepositoryMock implements UserRepositoryInterface
 
         if ($this->isMaarchCourrierMobileEnabled) {
             $this->userArray['external_id'] = [
-                'tokenMCM'              => ['token1', 'token2'],
-                'preferenceNotifMCM'    => ['bannette1', 'bannette2']
+                'tokenMCM'           => ['token1', 'token2'],
+                'preferenceNotifMCM' => ['bannette1', 'bannette2']
             ];
         }
 

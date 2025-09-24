@@ -34,7 +34,6 @@ class RevokeApiTokenAction
     ) {
     }
 
-
     /**
      * @throws UserDoesNotExistProblem
      * @throws UserTokenNotFoundProblem

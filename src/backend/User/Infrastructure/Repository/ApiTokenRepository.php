@@ -33,6 +33,9 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
     ) {
     }
 
+    /**
+     * @throws Exception
+     */
     private function createApiToken(UserInterface $user): ApiToken
     {
         $token = new ApiToken();

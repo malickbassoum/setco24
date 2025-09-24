@@ -41,7 +41,7 @@ class CreateApiTokenAction
     }
 
     /**
-     * @param int               $userId
+     * @param int $userId
      * @param DateTimeImmutable $expirationDate
      *
      * @return ApiToken

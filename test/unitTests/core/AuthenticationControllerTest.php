@@ -1,7 +1,7 @@
 <?php
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   AuthenticationControllerTest
  * @author  dev <dev@maarch.org>
@@ -13,6 +13,7 @@ namespace MaarchCourrier\Tests\core;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Exception\GuzzleException;
 use MaarchCourrier\Authentication\Application\ApiAuthentication;
 use MaarchCourrier\Authentication\Infrastructure\AuthenticateService;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
@@ -54,6 +55,7 @@ class AuthenticationControllerTest extends CourrierTestCase
 
     /**
      * @throws Exception
+     * @throws GuzzleException
      */
     public function testAuthenticate(): void
     {
@@ -181,6 +183,7 @@ class AuthenticationControllerTest extends CourrierTestCase
 
     /**
      * @throws Exception
+     * @throws GuzzleException
      */
     public function testAuthenticateWithExternalIdInToken(): void
     {

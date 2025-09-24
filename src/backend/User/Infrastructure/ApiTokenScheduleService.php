@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See the LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  * @brief Api Token Notification Service class
@@ -26,6 +26,7 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
 
     /**
      * Persist a crontab state (create or delete) through the NotificationScheduleModel.
+     * @throws Exception
      */
     private function crontabAction(array $crontabValues): void
     {
@@ -37,8 +38,8 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
      * Build the cron entry payload understood by NotificationScheduleModel.
      *
      * @param 'normal'|'deleted' $state
-     * @param string             $scriptPath
-     * @param string             $configPath
+     * @param string $scriptPath
+     * @param string $configPath
      *
      * @return array
      */
@@ -54,12 +55,12 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
         return [
             'state' => $state, // "normal" to create, "deleted" to remove
             // Every day at 00:00 server time (cron semantics).
-            'm'    => '0',
-            'h'    => '0',
-            'dom'  => '*',
-            'mon'  => '*',
-            'dow'  => '*',
-            'cmd'  => $cmd,
+            'm'     => '0',
+            'h'     => '0',
+            'dom'   => '*',
+            'mon'   => '*',
+            'dow'   => '*',
+            'cmd'   => $cmd,
         ];
     }
 

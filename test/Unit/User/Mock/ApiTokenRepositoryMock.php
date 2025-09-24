@@ -55,8 +55,11 @@ class ApiTokenRepositoryMock implements ApiTokenRepositoryInterface
         $this->lastUsedDateUpdated = true;
     }
 
-    public function generateToken(int $userId, DateTimeImmutable $creationDate, DateTimeImmutable $expirationDate): string
-    {
+    public function generateToken(
+        int $userId,
+        DateTimeImmutable $creationDate,
+        DateTimeImmutable $expirationDate
+    ): string {
         return $this->generatedToken;
     }
 }

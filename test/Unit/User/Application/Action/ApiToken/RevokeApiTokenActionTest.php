@@ -30,24 +30,25 @@ class RevokeApiTokenActionTest extends CourrierTestCase
 {
     private ApiTokenRepositoryMock $apiTokenRepository;
     private UserRepositoryMock $userRepository;
-    private DatabaseServiceMock $databaseService;
-    private ApiTokenScheduleServiceMock $apiTokenScheduleService;
     private RevokeApiTokenAction $revokeApiTokenAction;
 
     protected function setUp(): void
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
-        $this->databaseService = new DatabaseServiceMock();
-        $this->apiTokenScheduleService = new ApiTokenScheduleServiceMock();
+        $databaseService = new DatabaseServiceMock();
+        $apiTokenScheduleService = new ApiTokenScheduleServiceMock();
         $this->revokeApiTokenAction = new RevokeApiTokenAction(
             $this->apiTokenRepository,
             $this->userRepository,
-            $this->databaseService,
-            $this->apiTokenScheduleService
+            $databaseService,
+            $apiTokenScheduleService
         );
     }
 
+    /**
+     * @throws UserTokenNotFoundProblem
+     */
     public function testExecuteThrowsProblemWhenUserDoesNotExist(): void
     {
         $this->userRepository->user = null;
@@ -57,6 +58,9 @@ class RevokeApiTokenActionTest extends CourrierTestCase
         $this->revokeApiTokenAction->execute(0);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     */
     public function testExecuteThrowsProblemWhenUserHasNoToken(): void
     {
         $this->apiTokenRepository->token = null;
@@ -66,6 +70,10 @@ class RevokeApiTokenActionTest extends CourrierTestCase
         $this->revokeApiTokenAction->execute(1);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserTokenNotFoundProblem
+     */
     public function testExecuteRevokesTokenSuccessfully(): void
     {
         $this->apiTokenRepository->token = new ApiTokenMock();
@@ -74,4 +82,4 @@ class RevokeApiTokenActionTest extends CourrierTestCase
 
         $this->assertTrue($this->apiTokenRepository->tokenDeleted);
     }
-} 
+}

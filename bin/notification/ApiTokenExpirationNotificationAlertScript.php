@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See the LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  * @brief API Token Expiration Notification Alert Script class
@@ -83,13 +83,15 @@ class ApiTokenExpirationNotificationAlertScript
             $emails = self::buildEmails($tokensOfAlert);
             //3. send all emails
             self::sendAllEmails($logger, $emails);
-
         } catch (Exception $e) {
             $logger->error("Error processing notification: " . $e->getMessage(), ['exceptionTrace' => $e->getTrace()]);
             throw new $e("Error processing notification: " . $e->getMessage());
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private static function processApiTokens(): array
     {
         //1. fetch all webservice users with api token
@@ -245,7 +247,7 @@ class ApiTokenExpirationNotificationAlertScript
     }
 
     /**
-     * @param LoggerInterface  $logger
+     * @param LoggerInterface $logger
      * @param EmailInterface[] $emails
      *
      * @return void
@@ -284,7 +286,7 @@ class ApiTokenExpirationNotificationAlertScript
         }
 
         DatabaseModel::insertMultiple([
-            'table' => 'emails',
+            'table'   => 'emails',
             'columns' => [
                 'user_id',
                 'sender',
@@ -296,7 +298,7 @@ class ApiTokenExpirationNotificationAlertScript
                 'document',
                 'is_html',
                 'status',
-                'message_exchange_id' ,
+                'message_exchange_id',
                 'creation_date'
             ],
             'values'  => $dbEmailsValues
