@@ -4,7 +4,8 @@
     <mat-select #test (selectionChange)="launchEvent($event)" [disabled]="disabled" [formControl]="formControlSelect"
                 [id]="id" [multiple]="multiple" [placeholder]="placeholderLabel"
                 [required]="required"
-                [title]="functions.empty(formControlSelect.value) ? '' : getLabel(formControlSelect.value)">
+                [title]="functions.empty(formControlSelect.value) ? '' : getLabel(formControlSelect.value)"
+                [attr.aria-label]="functions.empty(formControlSelect.value) ? '' : getLabel(formControlSelect.value)">
         <mat-select-trigger *ngIf="multiple">
             {{ formControlSelect.value.length > 0 ? getFirstDataLabel() : '' }}
             <span *ngIf="formControlSelect.value?.length > 1" class="multipleLabels">
@@ -36,14 +37,23 @@
         <div *ngIf="value && _options?.length === 0 && datas.length > 5" class="mat-select-search-no-entries-found">
             {{ 'lang.noResult' | translate }}
         </div>
-        <mat-option (onSelectionChange)="selectChange($event)" *ngIf="showResetOption" [value]="emptyData()">
+        <mat-option
+                    (onSelectionChange)="selectChange($event)"
+                    *ngIf="showResetOption" [value]="emptyData()">
             ({{ 'lang.emptyValue' | translate }})
         </mat-option>
-        <mat-option (onSelectionChange)="selectChange($event)" *ngFor="let value of filteredDatas | async"
-                    [class.fixPos]="value.isTitle && datas.length > 5"
-                    [class.opt-group]="value.isTitle" [disabled]="value.disabled"
-                    [style.color]="value.color" [title]="value.title !== undefined ? value.title : value.label"
-                    [value]="returnValue === 'id' ? value.id : value">
+        <mat-option
+                (onSelectionChange)="selectChange($event)"
+                *ngFor="let value of filteredDatas | async; let i = index"
+                [class.fixPos]="value.isTitle && datas.length > 5"
+                [class.opt-group]="value.isTitle"
+                [disabled]="value.disabled"
+                [style.color]="value.color"
+                [title]="value.title !== undefined ? value.title : value.label"
+                [attr.aria-label]="value.title !== undefined ? value.title : value.label"
+                [value]="returnValue === 'id' ? value.id : value"
+                tabindex="0"
+        >
             <span [innerHTML]="value.label"></span>
         </mat-option>
     </mat-select>
