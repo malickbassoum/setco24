@@ -3092,5 +3092,7 @@
     "digitalCertificateByDefault": "Check the digital certificate option by default",
     "confidentialContact": "Confidential contact",
     "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled",
-    "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API"
+    "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API",
+    "inSignatureBook_attachment": "Integrate by default into the signature book",
+    "inSignatureBook_attachmentDesc": "Integrates the attachment into the signature book by default"
 }

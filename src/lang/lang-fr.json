@@ -3091,5 +3091,7 @@
   "digitalCertificateByDefault": "Cocher par défaut l’option certificat électronique",
   "confidentialContact": "Contact confidentiel",
   "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé",
-  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag"
+  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag",
+  "inSignatureBook_attachment": "Intégrer par défaut au parapheur",
+  "inSignatureBook_attachmentDesc": "Intègre par défaut la pièce jointe dans le parapheur"
 }

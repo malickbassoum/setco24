@@ -10,6 +10,8 @@ import { finalize, tap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { AttachmentTypeInterface } from "@models/attachment.model";
+
 @Component({
     templateUrl: 'attachment-type-administration.component.html'
 })
@@ -21,13 +23,14 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
 
     adminFormGroup: UntypedFormGroup;
 
-    attachmentType: any = {
+    attachmentType: AttachmentTypeInterface = {
         typeId: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
         label: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
         visible: new UntypedFormControl({ value: true, disabled: false }),
         chrono: new UntypedFormControl({ value: true, disabled: false }),
         emailLink: new UntypedFormControl({ value: false, disabled: false }),
         signable: new UntypedFormControl({ value: false, disabled: false }),
+        inSignatureBook: new UntypedFormControl({ value: false, disabled: false }),
         icon: new UntypedFormControl({ value: '', disabled: false }),
         versionEnabled: new UntypedFormControl({ value: false, disabled: false }),
         newVersionDefault: new UntypedFormControl({ value: false, disabled: false }),
@@ -51,7 +54,6 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
     }
 
     ngOnInit(): void {
-
         this.adminFormGroup = this._formBuilder.group(this.attachmentType);
         this.loading = true;
         this.route.params.subscribe(async (params) => {
@@ -70,8 +72,11 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
                                 this.attachmentType[key].disable();
                             }
                             if (this.attachmentType['typeId'].value === 'signed_response') {
-                                if (['visible', 'signedByDefault', 'signable'].indexOf(key) > -1) {
+                                if (['visible', 'signedByDefault', 'signable', 'inSignatureBook'].indexOf(key) > -1) {
                                     this.attachmentType[key].disable();
+                                    if (key === 'inSignatureBook') {
+                                        this.attachmentType[key].setValue(true);
+                                    }
                                     if (key === 'visible') {
                                         this.attachmentType[key].setValue(false);
                                     }
@@ -90,7 +95,7 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         });
     }
 
-    onSubmit() {
+    onSubmit(): void {
         if (this.creationMode) {
             this.create();
         } else {
@@ -98,7 +103,7 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         }
     }
 
-    getOptions() {
+    getOptions(): string[] {
         return Object.keys(this.attachmentType).filter((id: any) => typeof this.attachmentType[id].value === 'boolean');
     }
 
@@ -110,7 +115,7 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         return formattedTag;
     }
 
-    create() {
+    create(): void {
         this.http.post('../rest/attachmentsTypes', this.formatData()).pipe(
             tap(() => {
                 this.notify.success(this.translate.instant('lang.attachmentTypeAdded'));
@@ -123,8 +128,7 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    update() {
-
+    update(): void {
         this.http.put(`../rest/attachmentsTypes/${this.id}`, this.formatData()).pipe(
             tap(() => {
                 this.notify.success(this.translate.instant('lang.attachmentTypeUpdated'));
@@ -137,12 +141,18 @@ export class AttachmentTypeAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    isValidToggle(id: string) {
+    isValidToggle(id: string): boolean {
         if (id === 'newVersionDefault' && !this.attachmentType['versionEnabled'].value) {
             this.attachmentType['newVersionDefault'].setValue(false);
             return false;
         } else {
             return true;
+        }
+    }
+
+    onToggleChange(id: string): void {
+        if (id === 'signable' && this.attachmentType['signable'].value) {
+            this.attachmentType['inSignatureBook'].setValue(true);
         }
     }
 }
