@@ -22,6 +22,7 @@ use Exception;
 use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
 use MaarchCourrier\User\Infrastructure\ApiTokenScheduleService;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
@@ -58,6 +59,10 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
     {
         try {
             $this->init();
+
+            // Set admin has login for crontab history
+            $adminUser = (new UserRepository())->getSuperAdmin();
+            (new Environment())->setGlobalVariable('login', $adminUser->getLogin());
 
             $this->databaseService->beginTransaction();
             $count = count($this->apiTokenRepository->getAllTokens());
