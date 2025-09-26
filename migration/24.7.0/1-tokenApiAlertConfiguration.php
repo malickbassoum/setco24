@@ -69,6 +69,10 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
 
             if ($count >= 1 && !$this->apiTokenScheduleService->doesNotifAlert()) {
                 $this->apiTokenScheduleService->createNotifAlert();
+            } else {
+                throw new Exception(
+                    "No access tokens found from webservice users or notification alert already exists"
+                );
             }
             $this->databaseService->commitTransaction();
         } catch (Throwable $th) {
