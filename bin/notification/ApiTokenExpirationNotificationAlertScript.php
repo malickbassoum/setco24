@@ -78,9 +78,9 @@ class ApiTokenExpirationNotificationAlertScript
         // Create the processor and execute
         try {
             //1. get all api tokens
-            $tokensOfAlert = self::processApiTokens();
+            $tokensOfAlert = self::processApiTokens($logger);
             //2. build notification foreach user of the token and a summary for root users
-            $emails = self::buildEmails($tokensOfAlert);
+            $emails = self::buildEmails($tokensOfAlert, $logger);
             //3. send all emails
             self::sendAllEmails($logger, $emails);
         } catch (Exception $e) {
@@ -90,9 +90,12 @@ class ApiTokenExpirationNotificationAlertScript
     }
 
     /**
+     * @param LoggerInterface $logger
+     *
+     * @return array
      * @throws Exception
      */
-    private static function processApiTokens(): array
+    private static function processApiTokens(LoggerInterface $logger): array
     {
         //1. fetch all webservice users with api token
         $apiTokenRepository = new ApiTokenRepository(new UserRepository());
@@ -136,18 +139,27 @@ class ApiTokenExpirationNotificationAlertScript
             }
         }
 
+        $totalTokensToProcess = count($apiTokens['expired'] ?? [])
+            + count($apiTokens['expireIn1Day'] ?? [])
+            + count($apiTokens['expireIn14Days'] ?? [])
+            + count($apiTokens['expireIn30Days'] ?? []);
+        $logger->info("API Tokens found: " . count($apiTokens));
+        $logger->info("API Tokens to process: $totalTokensToProcess");
+
         return $buckets;
     }
 
     /**
      * @param array $tokensOfAlert
+     * @param LoggerInterface $logger
      *
      * @return EmailInterface[]
      * @throws Exception
      */
-    private static function buildEmails(array $tokensOfAlert): array
+    private static function buildEmails(array $tokensOfAlert, LoggerInterface $logger): array
     {
         if (empty($tokensOfAlert)) {
+            $logger->notice("No tokens to alert yet.");
             return [];
         }
 
@@ -255,6 +267,11 @@ class ApiTokenExpirationNotificationAlertScript
      */
     private static function sendAllEmails(LoggerInterface $logger, array $emails): void
     {
+        if (empty($emails)) {
+            $logger->notice("No emails to send");
+            return;
+        }
+
         $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
         $sendEmail = SendEmailFactory::create($logger);
         $sendEmail->setEmailServerConfig($serverEmailConfig);
