@@ -19,4 +19,6 @@ interface EmailRepositoryInterface
     public function getById(int $id): ?EmailInterface;
 
     public function updateEmail(EmailInterface $email, array $set): void;
+
+    public function doesEmailExist(EmailInterface $email): bool;
 }

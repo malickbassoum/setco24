@@ -11,11 +11,13 @@
 
 declare(strict_types=1);
 
+use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
 use MaarchCourrier\Email\Domain\Port\EmailInterface;
+use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
 use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
@@ -28,6 +30,8 @@ use SrcCore\models\DatabasePDO;
 
 class ApiTokenExpirationNotificationAlertScript
 {
+    private static ?ConfigurationInterface $serverEmailConfig;
+
     /**
      * @throws Exception
      */
@@ -77,6 +81,8 @@ class ApiTokenExpirationNotificationAlertScript
 
         // Create the processor and execute
         try {
+            self::$serverEmailConfig = (new ConfigurationRepository())
+                ->getByPrivilege(new AdminEmailServerPrivilege());
             //1. get all api tokens
             $tokensOfAlert = self::processApiTokens($logger);
             //2. build notification foreach user of the token and a summary for root users
@@ -139,10 +145,10 @@ class ApiTokenExpirationNotificationAlertScript
             }
         }
 
-        $totalTokensToProcess = count($apiTokens['expired'] ?? [])
-            + count($apiTokens['expireIn1Day'] ?? [])
-            + count($apiTokens['expireIn14Days'] ?? [])
-            + count($apiTokens['expireIn30Days'] ?? []);
+        $totalTokensToProcess = count($buckets['expired'] ?? [])
+            + count($buckets['expireIn1Day'] ?? [])
+            + count($buckets['expireIn14Days'] ?? [])
+            + count($buckets['expireIn30Days'] ?? []);
         $logger->info("API Tokens found: " . count($apiTokens));
         $logger->info("API Tokens to process: $totalTokensToProcess");
 
@@ -167,6 +173,7 @@ class ApiTokenExpirationNotificationAlertScript
         $rootUserBody = '';
         $adminUser = (new UserRepository())->getSuperAdmin();
         $rootUsers = (new UserRepository())->getRootUsers();
+        $emailRepository = new EmailRepository(new UserRepository());
 
         $oldEmails = DatabaseModel::select([
             'select' => ['recipients', 'object'],
@@ -228,7 +235,9 @@ class ApiTokenExpirationNotificationAlertScript
 
                 $body .= _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN;
 
-                $emails[] = (new Email())
+                // check if en email already exists to this user for this object
+                $email_ = (new Email())
+                    ->setSender(['email' => self::$serverEmailConfig->getValue()['from']])
                     ->setUser($adminUser)
                     ->setStatus(EmailStatus::EXPRESS)
                     ->setCreationDate(new DateTimeImmutable())
@@ -236,6 +245,10 @@ class ApiTokenExpirationNotificationAlertScript
                     ->setObject($object)
                     ->setIsHtml(true)
                     ->setBody($body);
+
+                if (!$emailRepository->doesEmailExist($email_)) {
+                    $emails[] = $email_;
+                }
             }
 
             $rootUserBody .= "</table><br/>";
@@ -245,7 +258,8 @@ class ApiTokenExpirationNotificationAlertScript
         $rootUserBody = _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION . "<br/>$rootUserBody<br/><br/>";
 
         foreach ($rootUsers as $rootUser) {
-            $emails[] = (new Email())
+            $email_ = (new Email())
+                ->setSender(['email' => self::$serverEmailConfig->getValue()['from']])
                 ->setUser($adminUser)
                 ->setStatus(EmailStatus::EXPRESS)
                 ->setCreationDate(new DateTimeImmutable())
@@ -253,6 +267,10 @@ class ApiTokenExpirationNotificationAlertScript
                 ->setObject(_SUMMARY_OF_API_TOKEN_EXPIRATION)
                 ->setIsHtml(true)
                 ->setBody($rootUserBody);
+
+            if (!$emailRepository->doesEmailExist($email_)) {
+                $emails[] = $email_;
+            }
         }
 
         return $emails;
@@ -272,9 +290,8 @@ class ApiTokenExpirationNotificationAlertScript
             return;
         }
 
-        $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
         $sendEmail = SendEmailFactory::create($logger);
-        $sendEmail->setEmailServerConfig($serverEmailConfig);
+        $sendEmail->setEmailServerConfig(self::$serverEmailConfig);
 
         $dbEmailsValues = [];
         foreach ($emails as $email) {
