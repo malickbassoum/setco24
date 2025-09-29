@@ -34,6 +34,7 @@ use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
+use SrcCore\controllers\LogsController;
 use SrcCore\http\Response;
 use SrcCore\controllers\AutoCompleteController;
 use SrcCore\models\CoreConfigModel;
@@ -255,7 +256,12 @@ class ContactController
         }
 
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
-            if (isset($body[$frontField]['value']) && is_array($body[$frontField])) {
+            if (
+                isset($body[$frontField]) && is_array($body[$frontField]) && array_key_exists(
+                    'value',
+                    $body[$frontField]
+                )
+            ) {
                 $body[$frontField] = $body[$frontField]['value'];
             }
         }
@@ -430,7 +436,7 @@ class ContactController
                 count($inAttachments);
         }
 
-        \SrcCore\controllers\LogsController::add([
+        LogsController::add([
             'isTech'    => true,
             'moduleId'  => 'contact',
             'level'     => 'DEBUG',
@@ -2365,8 +2371,13 @@ class ContactController
         }
 
         $validationBody = $body;
-        foreach (ContactController::MAPPING_FIELDS as $frontField => $dbField) {
-            if (isset($validationBody[$frontField]['value']) && is_array($validationBody[$frontField])) {
+        foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
+            if (
+                isset($validationBody[$frontField]) && is_array($validationBody[$frontField]) && array_key_exists(
+                    'value',
+                    $validationBody[$frontField]
+                )
+            ) {
                 $validationBody[$frontField] = $validationBody[$frontField]['value'];
             }
         }
@@ -2379,8 +2390,8 @@ class ContactController
         } elseif (!empty($validationBody['email']) && !filter_var($validationBody['email'], FILTER_VALIDATE_EMAIL)) {
             return ['errors' => 'Body email is not valid'];
         } elseif (
-            !empty($validationBody['phone']) &&
-            !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone'])
+            !empty($validationBody['phone']['value']) &&
+            !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone']['value'])
         ) {
             return ['errors' => 'Body phone is not valid'];
         }
@@ -2921,7 +2932,7 @@ class ContactController
                         $value = $contact[$frontField] ?? null;
 
                         $contact[$frontField] = [
-                            'value' => $value,
+                            'value'        => $value,
                             'confidential' => $contact['isConfidential']
                         ];
                     }
