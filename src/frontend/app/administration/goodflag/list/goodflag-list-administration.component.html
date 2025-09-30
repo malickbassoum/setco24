@@ -112,30 +112,23 @@
                                 <div class="col-md-6">
                                     <mat-form-field appearance="outline">
                                         <mat-label>{{ 'lang.invitePeriod' | translate }}</mat-label>
-                                        <input #invitePeriodModel="ngModel"
-                                               (blur)="saveConfiguration(invitePeriodModel)"
-                                               [(ngModel)]="goodflagConfig.options.invitePeriod"
-                                               [placeholder]="'lang.invitePeriod' | translate"
-                                               [title]="'lang.invitePeriod' | translate"
-                                               aria-describedby="invitePeriodError"
-                                               id="invitePeriod"
-                                               matInput
-                                               min="1"
-                                               name="invitePeriod"
-                                               required
-                                               type="number"
-                                        >
-                                        <mat-error
-                                                *ngIf="invitePeriodModel.invalid && (invitePeriodModel.dirty || invitePeriodModel.touched)"
-                                                id="invitePeriodError"
-                                                role="alert">
-                                        <span *ngIf="invitePeriodModel.errors?.['required']">
-                                            {{ 'lang.validityPeriodRequired' | translate }}
-                                        </span>
-                                            <span *ngIf="invitePeriodModel.errors?.['min']">
-                                            {{ 'lang.validityPeriodMin' | translate }}
-                                        </span>
-                                        </mat-error>
+                                        <mat-select
+                                                id="invitePeriod"
+                                                name="invitePeriod"
+                                                required
+                                                [(ngModel)]="goodflagConfig.options.invitePeriod"
+                                                [placeholder]="'lang.invitePeriod' | translate"
+                                                [title]="'lang.invitePeriod' | translate"
+                                                [attr.aria-label]="'lang.invitePeriod' | translate"
+                                                (selectionChange)="saveConfiguration()">
+                                            <mat-option
+                                                    *ngFor="let period of invitePeriods"
+                                                    [value]="period.value"
+                                                    [title]="period.label"
+                                            >
+                                                {{ period.label }}
+                                            </mat-option>
+                                        </mat-select>
                                     </mat-form-field>
                                 </div>
                             </div>
