@@ -2390,8 +2390,8 @@ class ContactController
         } elseif (!empty($validationBody['email']) && !filter_var($validationBody['email'], FILTER_VALIDATE_EMAIL)) {
             return ['errors' => 'Body email is not valid'];
         } elseif (
-            !empty($validationBody['phone']['value']) &&
-            !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone']['value'])
+            !empty($validationBody['phone']) &&
+            !preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $validationBody['phone'])
         ) {
             return ['errors' => 'Body phone is not valid'];
         }
