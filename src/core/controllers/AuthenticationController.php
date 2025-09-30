@@ -482,7 +482,9 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['azure_saml_identity'] = $ssoIdentity;
         } elseif ($proConnectAuthentication) {
             $authorizationCode = $body['code'];
