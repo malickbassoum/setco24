@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
@@ -66,7 +67,9 @@ class ApiTokenExpirationNotificationAlertScript
         require 'vendor/autoload.php';
         // phpcs:enable
 
-        $GLOBALS['customId'] = $config['config']['customID'] ?? null;  // if needed by models
+        $env = new Environment();
+
+        $env->setGlobalVariable('customId', $config['config']['customID'] ?? null); // if needed by models
         $language = CoreConfigModel::getLanguage();
         if (file_exists("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php")) {
             require_once("custom/{$GLOBALS['customId']}/src/core/lang/lang-$language.php");
@@ -78,6 +81,11 @@ class ApiTokenExpirationNotificationAlertScript
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
         $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, $GLOBALS['customId']);
+
+        // Set admin has login for crontab history
+        $adminUser = (new UserRepository())->getSuperAdmin();
+        $env->setGlobalVariable('id', $adminUser->getId());
+        $env->setGlobalVariable('login', $adminUser->getLogin());
 
         // Create the processor and execute
         try {
