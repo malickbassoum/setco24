@@ -61,8 +61,10 @@ class TokenApiAlertConfiguration implements AutoUpdateInterface
             $this->init();
 
             // Set admin has login for crontab history
+            $env = new Environment();
             $adminUser = (new UserRepository())->getSuperAdmin();
-            (new Environment())->setGlobalVariable('login', $adminUser->getLogin());
+            $env->setGlobalVariable('id', $adminUser->getId());
+            $env->setGlobalVariable('login', $adminUser->getLogin());
 
             $this->databaseService->beginTransaction();
             $count = count($this->apiTokenRepository->getAllTokens());
