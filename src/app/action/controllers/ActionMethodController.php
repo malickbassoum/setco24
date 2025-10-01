@@ -138,14 +138,25 @@ class ActionMethodController
         );
         $action['parameters'] = json_decode($action['parameters'], true);
 
+        $closedActions = ActionModel::get([
+            'select' => ['distinct id_status'],
+            'where'  => ['component in (?)'],
+            'data'   => [['closeMailAction', 'closeMailWithAttachmentsOrNotesAction', 'closeAndIndexAction']]
+        ]);
+        $closedStatus = array_column($closedActions, 'id_status');
+
         if (empty($args['finishInScript'])) {
             $status = !empty($action['parameters']['successStatus'])
                 ? $action['parameters']['successStatus'] : $action['id_status'];
             if (!empty($status) && $status != '_NOSTATUS_') {
                 $set['status'] = $status;
+                $closingDate = in_array($status, $closedStatus) ? 'CURRENT_TIMESTAMP' : null;
+                $set['closing_date'] = $closingDate;
             }
         } elseif (!empty($action['id_status']) && $action['id_status'] != '_NOSTATUS_') {
             $set['status'] = $action['id_status'];
+            $closingDate = in_array($action, $closedStatus) ? 'CURRENT_TIMESTAMP' : null;
+            $set['closing_date'] = $closingDate;
         }
 
         ResModel::update([

@@ -599,11 +599,17 @@ class AttachmentController
             $attachments[$key]['external_id'] = json_decode($attachment['external_id'], true);
 
             if ($attachment['status'] == 'SIGN') {
-                $signedResponse = AttachmentModel::get([
-                    'select' => ['creation_date', 'typist', 'signatory_user_serial_id'],
-                    'where'  => ['origin = ?', 'status not in (?)'],
-                    'data'   => ["{$attachment['resId']},res_attachments", ['DEL']]
+                $signedResponse = AttachmentModel::getWithRecursive([
+                    'select'       => [
+                        'res_id', 'creation_date', 'typist', 'signatory_user_serial_id', 'in_send_attach'
+                    ],
+                    'where'        => ['res_id = ?'],
+                    'data'         => [$attachment['resId']],
+                    'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+                    'orderBy'      => ['res_id DESC'],
+                    'limit'        => 1
                 ]);
+
                 if (!empty($signedResponse[0])) {
                     if (!empty($signedResponse[0]['signatory_user_serial_id'])) {
                         $attachments[$key]['signatory'] = UserModel::getLabelledUserById([
@@ -618,6 +624,7 @@ class AttachmentController
                         ]);
                     }
                     $attachments[$key]['signDate'] = $signedResponse[0]['creation_date'];
+                    $attachments[$key]['inSendAttach'] = $signedResponse[0]['in_send_attach'];
                 }
             }
 
