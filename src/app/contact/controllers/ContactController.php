@@ -2929,7 +2929,7 @@ class ContactController
                         $value = $contact[$frontField]['value'] ?? null;
                     } else {
                         // Le champ n'est pas encore formaté
-                        $value = $contact[$frontField] ?? null;
+                        $value = $contact[$frontField];
 
                         $contact[$frontField] = [
                             'value'        => $value,
@@ -2951,6 +2951,18 @@ class ContactController
                             'value'        => $value
                         ];
                     }
+                }
+            } elseif ($contact[$frontField] == null && in_array($frontField, $confidentialParams)) {
+                if (!$contact['isConfidential']) {
+                    $contact[$frontField] = [
+                        'confidential' => false,
+                        'value'        => null
+                    ];
+                } else {
+                    $contact[$frontField] = [
+                        'confidential' => true,
+                        'value'        => null
+                    ];
                 }
             }
         }
