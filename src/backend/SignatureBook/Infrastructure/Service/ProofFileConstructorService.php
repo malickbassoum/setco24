@@ -95,7 +95,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
     {
         $environnement = new Environment();
 
-        $imagesDirectory = 'src/frontend/assets/';
+        $imagesDirectory = 'dist/assets/';
 
         /* En-tête du fichier PDF */
         $pdf = new Fpdi('P', 'pt');
@@ -134,7 +134,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
         $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];
 
-        $imagesDirectory = 'src/frontend/assets/';
+        $imagesDirectory = 'dist/assets/';
 
         $widthNoMargins = $dimensions['w'] - $dimensions['rm'] - $dimensions['lm'];
         $widthTitleCell = $widthNoMargins * 0.25;
@@ -377,7 +377,7 @@ class ProofFileConstructorService implements ProofFileConstructorServiceInterfac
      */
     private function addWorkflowInformations(Fpdi $pdf, array $data, array $dimensions): void
     {
-        $imagesDirectory = 'src/frontend/assets/';
+        $imagesDirectory = 'dist/assets/';
 
         $langService = new LangService(new Environment());
         $lang = $langService->getLanguage()['lang'];

@@ -25,6 +25,9 @@ use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
 use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -64,7 +67,8 @@ class AuthenticationController
         'GET/languages/{lang}',
         'GET/languages',
         'POST/administration/shippings/{id}/notifications',
-        'POST/signatureBook/webhook'
+        'POST/signatureBook/webhook',
+        'POST/goodflag/webhook'
     ];
 
     /**
@@ -137,16 +141,13 @@ class AuthenticationController
                     $externalSignatoryBook['integratedWorkflow'] = true;
 
                     if ($externalSignatoryBook['id'] == 'goodflag') {
-                        foreach ($loadedXml->signatoryBook as $value) {
-                            if ((string)$value->id === $externalSignatoryBook['id']) {
-                                $externalSignatoryBook['optionOtp'] =
-                                    filter_var(
-                                        (string)($value->optionOtp ?? ''),
-                                        FILTER_VALIDATE_BOOLEAN
-                                    );
-                                break;
-                            }
-                        }
+                        $goodflagRetrieveConfiguration = (new GoodflagRetrieveConfiguration(
+                            new ConfigurationRepository(),
+                            new ExternalSignatureBookConfigService()
+                        ))->retrieveAccountConfiguration();
+
+                        $externalSignatoryBook['optionOtp'] =
+                            $goodflagRetrieveConfiguration->getOptions()['optionOtp'] ?? false;
                     }
                 } else {
                     foreach ($loadedXml->signatoryBook as $value) {
@@ -482,7 +483,9 @@ class AuthenticationController
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['azure_saml_identity'] = $ssoIdentity;
         } elseif ($proConnectAuthentication) {
             $authorizationCode = $body['code'];

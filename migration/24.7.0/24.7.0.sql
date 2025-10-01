@@ -5,7 +5,7 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
---DATABASE_BACKUP|contacts|contacts_parameters
+--DATABASE_BACKUP|contacts|contacts_parameters|configurations
 
 -- Ajout de la nouvelle colonne is_confidential si elle n'existe pas
 ALTER TABLE contacts DROP COLUMN IF EXISTS is_confidential;
@@ -45,3 +45,5 @@ WHERE identifier IN (
     'addressAdditional1',
     'addressAdditional2'
 );
+
+INSERT INTO configurations (privilege, value) VALUES ('admin_goodflag', '{}') ON CONFLICT (id) DO NOTHING;

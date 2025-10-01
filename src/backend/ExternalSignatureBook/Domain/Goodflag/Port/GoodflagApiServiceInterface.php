@@ -18,6 +18,8 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBook
 
 interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServiceInterface
 {
+    public function getConfig(): GoodflagConfigInterface;
+
     public function retrieveSignatureProfiles(): array;
 
     public function retrieveConsentPages(): array;
@@ -27,6 +29,7 @@ interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServ
     public function retrieveContacts(?string $search): array;
 
     public function retrieveSpecificContact(string $contactId): array;
+
     public function retrieveSpecificUser(string $userId): array;
 
     public function setCurrentUserInformations(): void;
@@ -34,7 +37,9 @@ interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServ
     public function createWorkflow(GoodflagWorkflowInterface $workflow): array;
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): array;
+
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array;
+
     public function retrieveWorkflow(string $workflowId): array;
 
     public function createDocumentBlob(

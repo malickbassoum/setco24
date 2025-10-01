@@ -55,6 +55,7 @@ class GoodflagProcessWebhookEvent
      * @throws GoodflagWehbookEventNotValid
      * @throws GoodflagWorkflowIdNotFound
      * @throws ResourceDoesNotExistProblem
+     * @throws Exception
      */
     public function execute(string $webhookEventId, string $eventType, int $timestampEvent): void
     {
@@ -272,12 +273,17 @@ class GoodflagProcessWebhookEvent
             $resIdMainResource = $mainResource->getResId();
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
-            $resIdMainResource = $attachment->getMainResource()->getResId();
+            $mainResource = $attachment->getMainResource();
+            $resIdMainResource = $mainResource->getResId();
         } else {
             throw new GoodflagWorkflowIdNotFound($workflowId);
         }
 
-        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowStoppedStatus'] ?? null;
+        if ($status) {
+            $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        }
+
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
@@ -294,12 +300,18 @@ class GoodflagProcessWebhookEvent
     private function processWorkflowFinishedEvent(string $workflowId): array
     {
         $workflow = (new GoodflagWorkflow())->setId($workflowId);
-        $resIdMainResource = $this->goodflagRetrieveAndSaveSignedFile->execute($workflow);
+        $mainResource = $this->goodflagRetrieveAndSaveSignedFile->execute($workflow);
 
         $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
+
+        $status = $this->goodflagApiService->getConfig()->getOptions()['workflowFinishedStatus'] ?? null;
+        if ($status) {
+            $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);
+        }
+
         return [
             'tableName' => 'res_letterbox',
-            'resId'     => $resIdMainResource,
+            'resId'     => $mainResource->getResId(),
             'message' => '[Goodflag] Parapheur terminé'
         ];
     }

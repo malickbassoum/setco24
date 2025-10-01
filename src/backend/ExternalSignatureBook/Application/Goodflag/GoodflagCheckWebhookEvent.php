@@ -34,6 +34,9 @@ class GoodflagCheckWebhookEvent
         $this->goodflagApiService->setCurrentUserInformations();
 
         $webhookEvent = $this->goodflagApiService->retrieveWebhookEvent($webhookEventId);
+        if (empty($webhookEvent)) {
+            return false;
+        }
 
         // 300 seconds = 5 minutes
         $currentTimestamp = time();

@@ -49,6 +49,7 @@ use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\controllers\LogsController;
+use SrcCore\controllers\PasswordController;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 
@@ -66,7 +67,16 @@ class GoodflagController
             new ConfigurationRepository(),
             new ExternalSignatureBookConfigService()
         ))->retrieveAccountConfiguration();
-        return $response->withJson($retrieveGoodflagConfiguration);
+
+        $accessToken = $retrieveGoodflagConfiguration->getAccessToken();
+        $goodflagConfiguration = $retrieveGoodflagConfiguration->jsonSerialize();
+        if (!empty($accessToken)) {
+            $retrieveGoodflagConfiguration->setAccessToken("");
+            $goodflagConfiguration['accessToken'] = "";
+            $goodflagConfiguration['accessTokenAlreadySet'] = true;
+        }
+
+        return $response->withJson($goodflagConfiguration);
     }
 
     /**
@@ -75,11 +85,16 @@ class GoodflagController
      * @return Response
      * @throws InvalidUrlFormatProblem
      * @throws ParameterStringCanNotBeEmptyProblem
+     * @throws Exception
      */
     public function updateConfiguration(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
         if (!empty($body)) {
+            $body['accessToken'] = !empty($body['accessToken'])
+                ? PasswordController::encrypt(['dataToEncrypt' => $body['accessToken']])
+                : "";
+
             (new GoodflagUpdateConfiguration(
                 new ConfigurationRepository()
             ))->execute($body);

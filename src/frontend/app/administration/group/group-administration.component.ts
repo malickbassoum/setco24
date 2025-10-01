@@ -39,8 +39,8 @@ export class GroupAdministrationComponent implements OnInit {
     creationMode: boolean;
     menus: any = {};
 
-    usersDisplayedColumns = ['firstname', 'lastname'];
-    basketsDisplayedColumns = ['basket_name', 'basket_desc'];
+    usersDisplayedColumns: string[] = ['firstname', 'lastname'];
+    basketsDisplayedColumns: string[] = ['basket_name', 'basket_desc'];
     usersDataSource: any;
     basketsDataSource: any;
 
@@ -49,7 +49,7 @@ export class GroupAdministrationComponent implements OnInit {
     administrationPrivileges: any[] = [];
 
     authorizedGroupsUserParams: any[] = [];
-    panelMode = 'keywordInfos';
+    panelMode: string = 'keywordInfos';
 
     constructor(
         public translate: TranslateService,
@@ -505,7 +505,7 @@ export class GroupAdministrationComponent implements OnInit {
     // Function to verify and potentially add a plugin privilege
     verifyAndAddPluginPrivilege(privilege: string, pluginId: string): void {
         /*
-        * Find the index of the given privilege in the group's privileges array
+        * Find the index of the given privilege in the group's privilege array
         * Returns -1 if the privilege is not found
         */
         const privilegeIndex: number = this.group.privileges.indexOf(privilege);
@@ -545,12 +545,12 @@ export class GroupAdministrationComponent implements OnInit {
                     updateConfidentialContact.disabled = !hasUpdateContacts;
                 }
 
-
                 const updateConfidentialContactService = contactUnit.services.find((service: { id: string }) =>
                     service.id === 'update_confidential_contact_information');
 
                 if (updateConfidentialContactService) {
                     updateConfidentialContactService.disabled = !(hasUpdateContacts && hasViewConfidentialContacts);
+                    viewConfidentialContact.disabled = false;
                 }
             } else {
                 if (!hasViewConfidentialContacts) {
