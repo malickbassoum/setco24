@@ -3097,7 +3097,6 @@
     "everyWeek": "Every week",
     "everyTwoWeeks": "Every two weeks",
     "everyMonth": "Every month",
-    "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API",
     "inSignatureBook_attachment": "Integrate by default into the signature book",
     "inSignatureBook_attachmentDesc": "Integrates the attachment into the signature book by default"
 }
