@@ -67,7 +67,8 @@ class AttachmentTypeController
                 'icon'              => $rawAttachmentsType['icon'],
                 'chrono'            => $rawAttachmentsType['chrono'],
                 'versionEnabled'    => $rawAttachmentsType['version_enabled'],
-                'newVersionDefault' => $rawAttachmentsType['new_version_default']
+                'newVersionDefault' => $rawAttachmentsType['new_version_default'],
+                'inSignatureBook'   => $rawAttachmentsType['in_signatory_book_default'],
             ];
         }
 
@@ -100,7 +101,8 @@ class AttachmentTypeController
             'icon'              => $attachmentType['icon'],
             'chrono'            => $attachmentType['chrono'],
             'versionEnabled'    => $attachmentType['version_enabled'],
-            'newVersionDefault' => $attachmentType['new_version_default']
+            'newVersionDefault' => $attachmentType['new_version_default'],
+            'inSignatureBook'   => $attachmentType['in_signatory_book_default']
         ];
 
         return $response->withJson($attachmentType);
@@ -137,16 +139,17 @@ class AttachmentTypeController
         }
 
         $id = AttachmentTypeModel::create([
-            'type_id'               => $body['typeId'],
-            'label'                 => $body['label'],
-            'visible'               => empty($body['visible']) ? 'false' : 'true',
-            'email_link'            => empty($body['emailLink']) ? 'false' : 'true',
-            'signable'              => empty($body['signable']) ? 'false' : 'true',
-            'signed_by_default'     => empty($body['signedByDefault']) ? 'false' : 'true',
-            'chrono'                => empty($body['chrono']) ? 'false' : 'true',
-            'icon'                  => $body['icon'] ?? null,
-            'version_enabled'       => empty($body['versionEnabled']) ? 'false' : 'true',
-            'new_version_default'   => empty($body['newVersionDefault']) ? 'false' : 'true'
+            'type_id'                   => $body['typeId'],
+            'label'                     => $body['label'],
+            'visible'                   => empty($body['visible']) ? 'false' : 'true',
+            'email_link'                => empty($body['emailLink']) ? 'false' : 'true',
+            'signable'                  => empty($body['signable']) ? 'false' : 'true',
+            'signed_by_default'         => empty($body['signedByDefault']) ? 'false' : 'true',
+            'chrono'                    => empty($body['chrono']) ? 'false' : 'true',
+            'icon'                      => $body['icon'] ?? null,
+            'version_enabled'           => empty($body['versionEnabled']) ? 'false' : 'true',
+            'new_version_default'       => empty($body['newVersionDefault']) ? 'false' : 'true',
+            'in_signatory_book_default' => empty($body['inSignatureBook']) ? 'false' : 'true'
         ]);
 
         return $response->withJson(['id' => $id]);
@@ -207,7 +210,9 @@ class AttachmentTypeController
         if (isset($body['icon'])) {
             $set['icon'] = $body['icon'];
         }
-
+        if (isset($body['inSignatureBook'])) {
+            $set['in_signatory_book_default'] = empty($body['inSignatureBook']) ? 'false' : 'true';
+        }
         if (
             $set['visible'] == 'true' &&
             in_array($attachmentType['type_id'], AttachmentTypeController::UNLISTED_ATTACHMENT_TYPES)
