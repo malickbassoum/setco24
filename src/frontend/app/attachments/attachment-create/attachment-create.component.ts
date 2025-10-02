@@ -335,19 +335,6 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
                         await this.generateMailling(resId);
                     }
 
-                    for (const attachment of this.attachmentDetails.filter((attachment: {
-                        signable: boolean
-                    }) => !attachment.signable)) {
-                        this.http.put('../rest/attachments/' + attachment.resId + '/inSignatureBook', {}).pipe(
-                            tap(() => {
-                            }),
-                            catchError((err: any) => {
-                                this.notify.handleSoftErrors(err.error.errors);
-                                return of(false);
-                            })
-                        ).subscribe();
-                    }
-
                     this.sendingData = false;
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
