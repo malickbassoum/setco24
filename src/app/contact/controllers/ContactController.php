@@ -1143,11 +1143,11 @@ class ContactController
                 if (
                     str_contains($ratingColumn['identifier'], 'contactCustomField_') &&
                     !empty(
-                        $customFields[str_replace(
-                            "contactCustomField_",
-                            "",
-                            $ratingColumn['identifier']
-                        )]
+                    $customFields[str_replace(
+                        "contactCustomField_",
+                        "",
+                        $ratingColumn['identifier']
+                    )]
                     )
                 ) {
                     $percent++;
@@ -2922,6 +2922,10 @@ class ContactController
 
         // Formater TOUS les champs (confidentiels ou non) au bon format
         foreach (self::MAPPING_FIELDS as $frontField => $dbField) {
+            if (!array_key_exists($frontField, $contact)) {
+                continue;
+            }
+
             if (isset($contact[$frontField])) {
                 if (in_array($frontField, $confidentialParams)) {
                     if (is_array($contact[$frontField]) && isset($contact[$frontField]['confidential'])) {
@@ -2960,8 +2964,7 @@ class ContactController
                     ];
                 } else {
                     $contact[$frontField] = [
-                        'confidential' => true,
-                        'value'        => null
+                        'confidential' => true
                     ];
                 }
             }
