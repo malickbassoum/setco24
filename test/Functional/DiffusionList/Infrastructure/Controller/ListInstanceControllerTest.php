@@ -815,7 +815,6 @@ class ListInstanceControllerTest extends CourrierTestCase
             "validationDate"  => null,
             "encodedFile"     => $encodedFile,
             "format"          => "txt",
-            "inSignatureBook" => true,
             "status"          => "A_TRA"
         ];
 
