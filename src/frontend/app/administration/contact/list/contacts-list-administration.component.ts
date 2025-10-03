@@ -200,22 +200,9 @@ export class ContactsListAdministrationComponent implements OnInit {
     processPostData(data: any) {
         data.contacts.forEach((element: any) => {
             const contactAddress: AddressContactInterface = this.contactService.setContactAddress(element);
-            const hasConfidential = Object.values(contactAddress).some(field => field.confidential);
             const addressOnlyValues: { [key: string]: string } = this.contactService.getAddressValues(contactAddress);
-            let canShowValue: boolean = true;
 
-            Object.keys(addressOnlyValues).forEach(key => {
-                if (addressOnlyValues[key] === undefined) {
-                    canShowValue = false;
-                    return;
-                }
-            });
-
-            if (hasConfidential) {
-                element.formatedAddress = canShowValue ? this.contactService.formatContactAddress(addressOnlyValues) : this.contactService.getConfidentialValue();
-            } else {
-                element.formatedAddress = this.contactService.formatContactAddress(addressOnlyValues);
-            }
+            element.formatedAddress = this.contactService.formatContactAddress(addressOnlyValues);
         });
 
         if (!this.functions.empty(data.contacts[0]) && !this.functions.empty(data.contacts[0].filling)) {
