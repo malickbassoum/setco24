@@ -279,8 +279,6 @@ class GoodflagProcessWebhookEvent
             throw new GoodflagWorkflowIdNotFound($workflowId);
         }
 
-        $this->goodflagApiService->archiveWorkflow((new GoodflagWorkflow())->setId($workflowId));
-
         $status = $this->goodflagApiService->getConfig()->getOptions()['workflowStoppedStatus'] ?? null;
         if ($status) {
             $this->mainResourceRepository->updateMainResourceStatus($mainResource, $status);

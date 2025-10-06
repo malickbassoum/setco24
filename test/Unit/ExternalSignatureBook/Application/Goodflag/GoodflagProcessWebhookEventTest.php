@@ -839,7 +839,7 @@ class GoodflagProcessWebhookEventTest extends TestCase
             time()
         );
 
-        $this->assertTrue($this->goodflagApiService->workflowArchived);
+        $this->assertFalse($this->goodflagApiService->workflowArchived);
         $this->assertSame('REJ_SIGN', $this->mainResourceRepository->newStatus);
     }
 

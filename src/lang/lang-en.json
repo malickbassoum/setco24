@@ -3077,7 +3077,6 @@
     "reorganizeWorkflow": "Reorganize the circuit",
     "goodflag": "Goodflag",
     "validityPeriod": "Validity period of a stage (in days)",
-    "invitePeriod": "Validity period of an invitation (in days)",
     "validityPeriodRequired": "The validity period is mandatory.",
     "validityPeriodMin": "The validity period must be greater than 0.",
     "goodflagStatus": "Goodflag Status",
@@ -3093,5 +3092,10 @@
     "confidentialContact": "Confidential contact",
     "theExternalSignatureBookGoodFlagIsNotEnabled": "The external signature book 'GoodFlad' is not enabled",
     "goodflagApiCouldNotFetchWorkflow": "Could not fetch workflow from Goodflag API",
+    "invitePeriod": "Frequency of invitations",
+    "everyDay": "Every day",
+    "everyWeek": "Every week",
+    "everyTwoWeeks": "Every two weeks",
+    "everyMonth": "Every month",
     "filterActions": "Filter available actions"
 }

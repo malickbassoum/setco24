@@ -3076,7 +3076,7 @@
   "init": "Initiateur",
   "theExternalSignatureBookFastParapheurIsNotEnabled": "Le parapheur externe « Fast Parapheur » n'est pas activé",
   "validityPeriod": "Durée de validité d'une étape (en jours)",
-  "invitePeriod": "Durée de validité d'une invitation (en jours)",
+  "invitePeriod": "Fréquence des invitations",
   "validityPeriodRequired": "La durée de validité est obligatoire.",
   "validityPeriodMin": "La durée de validité doit être supérieure à 0.",
   "goodflagStatus": "Statut Goodflag",
@@ -3092,5 +3092,10 @@
   "confidentialContact": "Contact confidentiel",
   "theExternalSignatureBookGoodFlagIsNotEnabled": "Le parapheur externe « GoodFlag » n'est pas activé",
   "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag",
-  "filterActions": "Filtrer les actions disponibles"
+  "filterActions": "Filtrer les actions disponibles",
+  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag",
+  "everyDay": "Tous les jours",
+  "everyWeek": "Toutes les semaines",
+  "everyTwoWeeks": "Toutes les deux semaines",
+  "everyMonth": "Tous les mois"
 }

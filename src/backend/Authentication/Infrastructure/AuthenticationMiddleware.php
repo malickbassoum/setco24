@@ -139,7 +139,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
     ): array {
         $loggingMethod = CoreConfigModel::getLoggingMethod();
 
-        if (in_array($loggingMethod['id'], ['standard', 'ldap'])) {
+        if (in_array($loggingMethod['id'], ['standard', 'ldap', 'azure_saml'])) {
             return ['valid' => true];
         }
 
