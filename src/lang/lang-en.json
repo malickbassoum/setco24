@@ -3096,5 +3096,7 @@
     "everyDay": "Every day",
     "everyWeek": "Every week",
     "everyTwoWeeks": "Every two weeks",
-    "everyMonth": "Every month"
+    "everyMonth": "Every month",
+    "basketResources": "List of mail from the basket",
+    "docToSign": "Document to sign"
 }
