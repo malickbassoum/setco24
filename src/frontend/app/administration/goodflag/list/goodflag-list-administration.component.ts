@@ -25,6 +25,12 @@ export class GoodflagListAdministrationComponent implements OnInit {
     @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
     @ViewChild(MatSort, { static: false }) sort: MatSort;
 
+    // Define time constants in milliseconds
+    readonly DAY = 24 * 60 * 60 * 1000;   // One day = 86,400,000 ms
+    readonly WEEK = 7 * this.DAY;              // One week = 604,800,000 ms
+    readonly TWO_WEEKS = 2 * this.WEEK;        // Two weeks = 1,209,600,000 ms
+    readonly MONTH = 30 * this.DAY;            // Approx. one month = 2,592,000,000 ms (30 days)
+
     loading: boolean = false;
 
     goodflagConfig: GoodFlagConfigurationInterface = {
@@ -40,11 +46,13 @@ export class GoodflagListAdministrationComponent implements OnInit {
         }
     };
 
+    // Invitation periods with translated labels
+    invitePeriods: { label: string; value: number }[] = [];
+
     workflowFinishedStatus = new UntypedFormControl('');
     workflowStoppedStatus = new UntypedFormControl('');
 
     defaultValidityPeriod: number = 8553600000;
-    defaultInvitePeriod: number = 86400000;
 
     displayedColumns: string[] = ['label', 'description', 'actions'];
     filterColumns: string[] = ['label', 'description'];
@@ -69,6 +77,12 @@ export class GoodflagListAdministrationComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
+        this.invitePeriods = [
+            { label: this.translate.instant('lang.everyDay'), value: this.DAY },
+            { label: this.translate.instant('lang.everyWeek'), value: this.WEEK },
+            { label: this.translate.instant('lang.everyTwoWeeks'), value: this.TWO_WEEKS },
+            { label: this.translate.instant('lang.everyMonth'), value: this.MONTH }
+        ]
         this.headerService.setHeader(`${this.translate.instant('lang.administration')} ${this.translate.instant('lang.adminGoodflag')}`);
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
         await this.getStatuses();
@@ -83,13 +97,12 @@ export class GoodflagListAdministrationComponent implements OnInit {
                     if (typeof this.goodflagConfig.options.optionOtp === 'string') {
                         this.goodflagConfig.options.optionOtp = this.goodflagConfig.options.optionOtp === 'true';
                     }
+
                     this.goodflagConfig.options.validityPeriod = this.functions.msToDays(
                         this.functions.empty(this.goodflagConfig.options.validityPeriod) ? this.defaultValidityPeriod : this.goodflagConfig.options.validityPeriod
                     );
 
-                    this.goodflagConfig.options.invitePeriod = this.functions.msToDays(
-                        this.functions.empty(this.goodflagConfig.options.invitePeriod) ? this.defaultInvitePeriod : this.goodflagConfig.options.invitePeriod
-                    );
+                    this.goodflagConfig.options.invitePeriod = this.functions.empty(this.goodflagConfig.options.invitePeriod) ? this.invitePeriods[0].value : this.goodflagConfig.options.invitePeriod;
 
                     this.workflowFinishedStatus.setValue(this.goodflagConfig.options.workflowFinishedStatus ?? '');
                     this.workflowStoppedStatus.setValue(this.goodflagConfig.options.workflowStoppedStatus ?? '');
@@ -170,7 +183,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
             options: {
                 ...this.goodflagConfig.options,
                 validityPeriod: this.functions.daysToms(this.goodflagConfig.options.validityPeriod),
-                invitePeriod: this.functions.daysToms(this.goodflagConfig.options.invitePeriod),
+                invitePeriod: this.goodflagConfig.options.invitePeriod,
                 workflowFinishedStatus: this.workflowFinishedStatus.value,
                 workflowStoppedStatus: this.workflowStoppedStatus.value
             }
@@ -180,7 +193,7 @@ export class GoodflagListAdministrationComponent implements OnInit {
     getStatuses(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get('../rest/statuses').pipe(
-                map((res: { statuses }) => res.statuses),
+                map((res: { statuses: { id: string, label_status: string }[] }) => res.statuses),
                 tap((statuses: any) => {
                     this.statuses = statuses.map((status: { id: string, label_status: string }) => ({
                         id: status.id,

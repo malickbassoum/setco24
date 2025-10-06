@@ -304,7 +304,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         label: string,
                         component: string,
                         categories: string[],
-                        parameters: {}
+                        parameters: object
                     }) => ({
                         id: action.id,
                         label: action.label,
