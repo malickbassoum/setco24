@@ -29,7 +29,7 @@ export class AuthService {
     user: any = {};
     maarchUrl: string = '';
     noInstall: boolean = false;
-    externalSignatoryBook: any = null;
+    externalSignatoryBook: { id: string, from?: string, integratedWorkflow?: boolean, optionOtp?: boolean } = { id: '', from: '', integratedWorkflow: false, optionOtp: false };
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
 
