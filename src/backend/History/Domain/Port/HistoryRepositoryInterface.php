@@ -34,4 +34,11 @@ interface HistoryRepositoryInterface
         string $info,
         string|DateTimeImmutable $eventDate
     ): bool;
+
+    public function doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+        string $info,
+        string|DateTimeImmutable $eventDate,
+        string $recordId,
+        string $tableName
+    ): bool;
 }

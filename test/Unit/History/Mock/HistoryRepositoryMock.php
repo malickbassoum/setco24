@@ -39,4 +39,13 @@ class HistoryRepositoryMock implements HistoryRepositoryInterface
     ): bool {
         return $this->doesHistoryRecordExist;
     }
+
+    public function doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+        string $info,
+        DateTimeImmutable|string $eventDate,
+        string $recordId,
+        string $tableName
+    ): bool {
+        return $this->doesHistoryRecordExist;
+    }
 }

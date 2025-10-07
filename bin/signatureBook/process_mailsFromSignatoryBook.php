@@ -373,9 +373,10 @@ $nbRetrievedMailsAttach = count($retrievedMails['noVersion'] ?? []);
 
 Bt_writeLog(['level' => 'INFO', 'message' => "$nbRetrievedMailsAttach attachments to process"]);
 
+$historyRepository = new HistoryRepository();
 $addHistoryRecord = new AddHistoryRecord(
     $logger,
-    new HistoryRepository(),
+    $historyRepository,
     new NotificationsEventsService()
 );
 $superAdmin = (new UserRepository())->getSuperAdmin();
@@ -389,26 +390,45 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     );
 
     if (!empty($value['history'] ?? null)) {
-        foreach ($value['history'] as $historyMassage) {
-            if (!empty($historyMassage['message'] ?? null)) {
-                $addHistoryRecord->add(
-                    tableName: 'res_attachments',
-                    recordId: $resId,
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
-                $addHistoryRecord->add(
-                    tableName: 'res_letterbox',
-                    recordId: $value['res_id_master'],
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
+        foreach ($value['history'] as $historyMessage) {
+            if (!empty($historyMessage['message'] ?? null)) {
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $resId,
+                        'res_attachments'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_attachments',
+                        recordId: $resId,
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
+
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $value['res_id_master'],
+                        'res_letterbox'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_letterbox',
+                        recordId: $value['res_id_master'],
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
             }
         }
     }
@@ -599,17 +619,26 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
     );
 
     if (!empty($value['history'] ?? null)) {
-        foreach ($value['history'] as $historyMassage) {
-            if (!empty($historyMassage['message'] ?? null)) {
-                $addHistoryRecord->add(
-                    tableName: 'res_letterbox',
-                    recordId: $resId,
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
+        foreach ($value['history'] as $historyMessage) {
+            if (!empty($historyMessage['message'] ?? null)) {
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $resId,
+                        'res_letterbox'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_letterbox',
+                        recordId: $resId,
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
             }
         }
     }

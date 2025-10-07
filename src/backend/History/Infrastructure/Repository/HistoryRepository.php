@@ -74,4 +74,27 @@ class HistoryRepository implements HistoryRepositoryInterface
 
         return !empty($result);
     }
+
+    /**
+     * @throws Exception
+     */
+    public function doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+        string $info,
+        DateTimeImmutable|string $eventDate,
+        string $recordId,
+        string $tableName
+    ): bool {
+        if ($eventDate instanceof DateTimeImmutable) {
+            $eventDate = $eventDate->format('Y-m-d H:i:s.u');
+        }
+
+        $result = DatabaseModel::select([
+            'select' => ['*'],
+            'table'  => ['history'],
+            'where'  => ['info = ? AND event_date = ? AND record_id = ? AND table_name = ?'],
+            'data'   => [$info, $eventDate, $recordId, $tableName]
+        ]);
+
+        return !empty($result);
+    }
 }
