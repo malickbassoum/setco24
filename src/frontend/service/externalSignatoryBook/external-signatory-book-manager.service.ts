@@ -31,7 +31,7 @@ export class ExternalSignatoryBookManagerService {
         const externalBook = this.authService.externalSignatoryBook;
         const isAllowed: boolean = this.allowedSignatoryBook.includes(externalBook?.id ?? '');
 
-        if (isAllowed) {
+        if (isAllowed && externalBook.integratedWorkflow) {
             const { id, integratedWorkflow } = externalBook;
 
             this.signatoryBookEnabled = id;
