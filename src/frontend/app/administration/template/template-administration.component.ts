@@ -592,7 +592,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                             };
                             const dialogRef = this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
                             dialogRef.afterClosed().pipe(
-                                tap(() => {
+                                finalize(() => {
                                     this.lockSubmit = false;
                                 })
                             ).subscribe();
@@ -604,6 +604,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
+                        this.lockSubmit = false;
                         return of(false);
                     })
                 ).subscribe();
@@ -620,7 +621,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                             };
                             this.dialogRef = this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
                             this.dialogRef.afterClosed().pipe(
-                                tap(() => {
+                                finalize(() => {
                                     this.lockSubmit = false;
                                 })
                             ).subscribe();
@@ -632,6 +633,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
+                        this.lockSubmit = false;
                         return of(false);
                     })
                 ).subscribe();
