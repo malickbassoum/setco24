@@ -97,7 +97,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
                     new UserRepository(),
                     new AuthenticateService(),
                     new TokenService(),
-                    new ApiTokenRepository()
+                    new ApiTokenRepository(new UserRepository())
                 ))->execute($authorizationHeaders);
 
                 if (!empty($user)) {

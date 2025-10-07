@@ -97,8 +97,8 @@ class UserRepositoryMock implements UserRepositoryInterface
 
         if ($this->isMaarchCourrierMobileEnabled) {
             $this->userArray['external_id'] = [
-                'tokenMCM'              => ['token1', 'token2'],
-                'preferenceNotifMCM'    => ['bannette1', 'bannette2']
+                'tokenMCM'           => ['token1', 'token2'],
+                'preferenceNotifMCM' => ['bannette1', 'bannette2']
             ];
         }
 
@@ -188,6 +188,48 @@ class UserRepositoryMock implements UserRepositoryInterface
             'signature_substitutes' => '[]',
             'mode'                  => UserMode::INVISIBLE_ROOT
         ]);
+    }
+
+    /**
+     * @return UserInterface[]
+     */
+    public function getRootUsers(): array
+    {
+        return [
+            $this->getSuperAdmin(),
+            User::createFromArray([
+                'id'                    => 1,
+                'user_id'               => 'admin2',
+                'firstName'             => 'Second',
+                'lastName'              => 'Admin',
+                'mail'                  => 'test@test.com',
+                'phone'                 => '0712345999',
+                'external_id'           => '[]',
+                'signature_substitutes' => '[]',
+                'mode'                  => UserMode::VISIBLE_ROOT
+            ])
+        ];
+    }
+
+    /**
+     * @return UserInterface[]
+     */
+    public function getAllWebServiceUsers(): array
+    {
+        return [
+            User::createFromArray([
+                'id'                    => 1,
+                'user_id'               => 'admin2',
+                'firstName'             => 'Second',
+                'lastName'              => 'Admin',
+                'mail'                  => 'test@test.com',
+                'phone'                 => '0712345999',
+                'external_id'           => '[]',
+                'signature_substitutes' => '[]',
+                'mode'                  => UserMode::REST,
+                'long_time_token'       => '[]'
+            ])
+        ];
     }
 
     public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array

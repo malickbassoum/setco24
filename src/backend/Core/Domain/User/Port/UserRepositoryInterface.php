@@ -37,6 +37,16 @@ interface UserRepositoryInterface
 
     public function getSuperAdmin(): UserInterface;
 
+    /**
+     * @return UserInterface[]
+     */
+    public function getRootUsers(): array;
+
+    /**
+     * @return UserInterface[]
+     */
+    public function getAllWebServiceUsers(): array;
+
     public function getUserLinkedWithProConnect(array $proConnect): UserInterface|array;
 
     public function linkUserWithProConnect(UserInterface $user, array $userInfos): void;

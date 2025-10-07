@@ -14,7 +14,9 @@
 
 namespace MaarchCourrier\User\Infrastructure\Factory;
 
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
 use MaarchCourrier\User\Application\Action\ApiToken\RevokeApiTokenAction;
+use MaarchCourrier\User\Infrastructure\ApiTokenScheduleService;
 use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 
@@ -22,8 +24,13 @@ class RevokeApiTokenActionFactory
 {
     public function revokeApiTokenAction(): RevokeApiTokenAction
     {
-        $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
-        return new RevokeApiTokenAction($tokenRepository, $userRepository);
+        $tokenRepository = new ApiTokenRepository($userRepository);
+        return new RevokeApiTokenAction(
+            $tokenRepository,
+            $userRepository,
+            new DatabaseService(),
+            new ApiTokenScheduleService()
+        );
     }
 }

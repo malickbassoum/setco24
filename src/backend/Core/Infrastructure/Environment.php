@@ -77,7 +77,7 @@ class Environment implements EnvironmentInterface
         return $GLOBALS;
     }
 
-    public function setGlobalVariable(string $key, string $value): void
+    public function setGlobalVariable(string $key, string|int $value): void
     {
         $GLOBALS[$key] = $value;
     }

@@ -22,8 +22,8 @@ class UpdateLastUseActionFactory
 {
     public function updateLastUseAction(): UpdateLastUseAction
     {
-        $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
+        $tokenRepository = new ApiTokenRepository($userRepository);
         return new UpdateLastUseAction($tokenRepository, $userRepository);
     }
 }

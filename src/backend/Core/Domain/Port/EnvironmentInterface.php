@@ -30,7 +30,7 @@ interface EnvironmentInterface
 
     public function getGlobalVariables(): array;
 
-    public function setGlobalVariable(string $key, string $value): void;
+    public function setGlobalVariable(string $key, string|int $value): void;
 
     public function getLoggingMethod(): string;
 
