@@ -12,6 +12,7 @@
 declare(strict_types=1);
 
 use MaarchCourrier\Core\Domain\Configuration\Port\ConfigurationInterface;
+use MaarchCourrier\Core\Domain\Problem\ParameterStringCanNotBeEmptyProblem;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
@@ -177,6 +178,14 @@ class ApiTokenExpirationNotificationAlertScript
             return [];
         }
 
+        $maarchUrl = CoreConfigModel::getApplicationUrl();
+        if (empty($maarchUrl)) {
+            throw new ParameterStringCanNotBeEmptyProblem(
+                'maarchUrl',
+                ['info' => "The config 'maarchUrl' in config.json is empty or null."]
+            );
+        }
+
         $emails = [];
         $rootUserBody = '';
         $adminUser = (new UserRepository())->getSuperAdmin();
@@ -209,7 +218,8 @@ class ApiTokenExpirationNotificationAlertScript
             $rootUserBody .= "<table style=\"width:100%; border:1px solid black;\">";
             $rootUserBody .= "<tr><th $borderStyle>" . _TOKEN_CREATION_DATE . "</th>";
             $rootUserBody .= "<th $borderStyle>" . _USER_FULL_NAME . "</th>";
-            $rootUserBody .= "<th $borderStyle>" . _USER_EMAIL . "</th></tr>";
+            $rootUserBody .= "<th $borderStyle>" . _USER_EMAIL . "</th>";
+            $rootUserBody .= "<th $borderStyle>" . _USER_INTERFACE_LINK . "</th></tr>";
 
             foreach ($tokens as $token) {
                 $body = _HELLO . " {$token->getUser()->getFullName()}<br/><br/>";
@@ -228,8 +238,11 @@ class ApiTokenExpirationNotificationAlertScript
                     $body .= _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE;
                 }
 
+                $url = "$maarchUrl/users/{$token->getUser()->getId()}";
+                $userLinkElement = "<a href=\"$url\" target=\"_blank\">{$token->getUser()->getFullName()}</a>";
+
                 $rootUserBody .= "<tr><td $borderStyle>{$token->getCreationDate()->format('Y-m-d H:i:s')}</td>";
-                $rootUserBody .= "<td $borderStyle>{$token->getUser()->getFullName()}</td>";
+                $rootUserBody .= "<td $borderStyle>$userLinkElement</td>";
                 $rootUserBody .= "<td $borderStyle>{$token->getUser()->getMail()}</td></tr>";
 
                 foreach ($oldEmails as $oldEmail) {
