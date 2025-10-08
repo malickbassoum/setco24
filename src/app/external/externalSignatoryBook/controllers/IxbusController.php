@@ -598,7 +598,8 @@ class IxbusController
                             'level'     => 'WARNING',
                             'tableName' => $GLOBALS['batchName'],
                             'eventType' => 'script',
-                            'eventId'   => "[ixbus api] Unknown MIME type detected: {$mimeType} for resId: {$resId}, using original format: {$value['format']}"
+                            'eventId'   => "[ixbus api] Unknown MIME type detected: {$mimeType} for resId: {$resId},
+                            using original format: {$value['format']}"
                         ]);
                         // Utiliser le format d'origine comme fallback
                         $idsToRetrieve[$version][$resId]['format'] = $value['format'] ?? 'pdf';
