@@ -199,7 +199,7 @@ class MaarchParapheurUserService implements SignatureBookUserServiceInterface
         if ($response['code'] === 204) {
             return true;
         } else {
-            return $response['response'] ??
+            return $response['errors'] ??
                 ['errors' => 'An error occurred when adding the user to the group.'];
         }
     }
