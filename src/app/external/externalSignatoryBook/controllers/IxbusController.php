@@ -20,6 +20,7 @@ use Convert\controllers\ConvertPdfController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use finfo;
 use History\controllers\HistoryController;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
 use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
@@ -540,7 +541,72 @@ class IxbusController
                     $config,
                     $folderData['data']['documents']['principal']['identifiant']
                 );
-                $idsToRetrieve[$version][$resId]['format'] = 'pdf';
+
+                // Validation du contenu encodé
+                if (empty($signedDocument['encodedDocument'])) {
+                    LogsController::add([
+                        'isTech'    => true,
+                        'moduleId'  => $GLOBALS['moduleId'],
+                        'level'     => 'ERROR',
+                        'tableName' => $GLOBALS['batchName'],
+                        'eventType' => 'script',
+                        'eventId'   => "[ixbus api] Empty encoded document for resId: {$resId}"
+                    ]);
+                    unset($idsToRetrieve[$version][$resId]);
+                    continue;
+                }
+
+                if ($idsToRetrieve[$version][$resId]['status'] == 'validated') {
+                    $idsToRetrieve[$version][$resId]['format'] = 'pdf';
+                } else {
+                    // Document refusé : détecter le format réel retourné par Ixbus
+                    $decodedContent = base64_decode($signedDocument['encodedDocument'], true);
+
+                    if ($decodedContent === false) {
+                        logsController::add([
+                            'isTech'    => true,
+                            'moduleId'  => $GLOBALS['moduleId'],
+                            'level'     => 'ERROR',
+                            'tableName' => $GLOBALS['batchName'],
+                            'eventType' => 'script',
+                            'eventId'   => "[ixbus api] Failed to decode document for resId: {$resId}"
+                        ]);
+                        unset($idsToRetrieve[$version][$resId]);
+                        continue;
+                    }
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $mimeType = $finfo->buffer($decodedContent);
+
+                    // Mapping des types MIME vers extensions
+                    $mimeToExt = [
+                        'application/pdf'                                                           => 'pdf',
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'   => 'docx',
+                        'application/msword'                                                        => 'doc',
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'         => 'xlsx',
+                        'application/vnd.ms-excel'                                                  => 'xls',
+                        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+                        'application/vnd.ms-powerpoint'                                             => 'ppt',
+                    ];
+
+                    // Utiliser le format détecté
+                    $detectedFormat = $mimeToExt[$mimeType] ?? null;
+
+                    if ($detectedFormat === null) {
+                        LogsController::add([
+                            'isTech'    => true,
+                            'moduleId'  => $GLOBALS['moduleId'],
+                            'level'     => 'WARNING',
+                            'tableName' => $GLOBALS['batchName'],
+                            'eventType' => 'script',
+                            'eventId'   => "[ixbus api] Unknown MIME type detected: {$mimeType} for resId: {$resId}, using original format: {$value['format']}"
+                        ]);
+                        // Utiliser le format d'origine comme fallback
+                        $idsToRetrieve[$version][$resId]['format'] = $value['format'] ?? 'pdf';
+                    } else {
+                        $idsToRetrieve[$version][$resId]['format'] = $detectedFormat;
+                    }
+                }
+
                 $idsToRetrieve[$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                 if (!empty($folderData['data']['detailEtat'])) {
                     $idsToRetrieve[$version][$resId]['notes'][] = [
