@@ -13,9 +13,6 @@ import { NotificationService } from "@service/notification/notification.service"
 })
 
 export class ShippingDetailsComponent implements OnInit {
-
-    loading: boolean = true;
-
     @Input() shippingDetails: AttachListInterface = null;
     @Input() digitalPackageLength: number = null;
 
@@ -23,7 +20,17 @@ export class ShippingDetailsComponent implements OnInit {
     @Output() showThumbnail: EventEmitter<{ type: string, resId: number}> = new EventEmitter<{ type: string, resId: number}>();
     @Output() hideThumbnail: EventEmitter<void> = new EventEmitter<void>();
 
-    formattedShippingDetails: any[] = [];
+    loading: boolean = true;
+
+    formattedShippingDetails: {
+        contactLabel: string,
+        documents: {
+            title: string,
+            type: string,
+            chrono: string,
+            res_id: number
+        }[]
+    }[] = [];
 
     constructor(
         private translate: TranslateService,
@@ -43,7 +50,8 @@ export class ShippingDetailsComponent implements OnInit {
             type: string,
             chrono: string,
             res_id: number
-        } }[] {
+        }[]
+    }[] {
         const arrayToSend: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         Object.entries(this.shippingDetails).forEach(([resId, contacts]) => {

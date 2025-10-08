@@ -1469,7 +1469,12 @@ class PreProcessActionController
                 $contactId = $resource['recipient_id'];
                 $resource['contactLabel'] = null;
 
-                $contact = ContactModel::get(['select' => ['firstname', 'lastname', 'company'], 'where' => ['id = ?'], 'data' => [$resource['recipient_id']]]);
+                $contact = ContactModel::get([
+                    'select' => ['firstname', 'lastname', 'company'],
+                    'where' => ['id = ?'],
+                    'data' => [$resource['recipient_id']]
+                ]);
+
                 $contactData = $contact[0];
                 $firstname = $contactData['firstname'];
                 $lastname = $contactData['lastname'];
@@ -1505,7 +1510,12 @@ class PreProcessActionController
                         $contactId = $resourceContact['item_id'];
                         $resource['contactLabel'] = null;
 
-                        $contact = ContactModel::get(['select' => ['firstname', 'lastname', 'company'], 'where' => ['id = ?'], 'data' => [$resourceContact['item_id']]]);
+                        $contact = ContactModel::get([
+                            'select' => ['firstname', 'lastname', 'company'],
+                            'where' => ['id = ?'],
+                            'data' => [$resourceContact['item_id']]
+                        ]);
+
                         $contactData = $contact[0];
                         $firstname = $contactData['firstname'];
                         $lastname = $contactData['lastname'];
