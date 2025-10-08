@@ -13,6 +13,8 @@ import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { AttachListInterface, AttachListProperties, ShippingConfigInterface } from '@models/send-shipping-action.model';
 import { DatasActionSendInterface } from "@models/actions.model";
+import { AppService } from "@service/app.service";
+import { MatSidenav } from "@angular/material/sidenav";
 
 @Component({
     templateUrl: 'send-shipping-action.component.html',
@@ -21,6 +23,7 @@ import { DatasActionSendInterface } from "@models/actions.model";
 export class SendShippingActionComponent implements OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
+    @ViewChild('shippingDetailsSidenav', { static: false }) public shippingDetailsSidenav: MatSidenav;
 
     shippings: ShippingConfigInterface[] = [{
         id: null,
@@ -123,13 +126,16 @@ export class SendShippingActionComponent implements OnInit {
     showToggle: boolean = false;
     inLocalStorage: boolean = false;
 
+    thumbnailUrl: string = '';
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialogRef: MatDialogRef<SendShippingActionComponent>,
         @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
+        public appService: AppService,
+        private notify: NotificationService,
         private sessionStorage: SessionStorageService
     ) {
     }
@@ -319,5 +325,16 @@ export class SendShippingActionComponent implements OnInit {
         await this.checkShipping(sendMode).then(() => {
             this.currentShipping = this.shippings.find(shipping => shipping.id === value.id);
         });
+    }
+
+    viewThumbnail(value: { resId: number, type: string}) {
+        this.thumbnailUrl = `../rest/${value.type}/${value.resId}/thumbnail`;
+        $('#thumbnailDoc').show();
+    }
+
+    closeThumbnail(): void {
+        this.thumbnailUrl = null;
+        $('#thumbnailDoc').hide();
+
     }
 }

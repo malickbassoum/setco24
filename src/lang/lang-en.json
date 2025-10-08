@@ -3098,5 +3098,8 @@
     "everyTwoWeeks": "Every two weeks",
     "everyMonth": "Every month",
     "basketResources": "List of mail from the basket",
-    "docToSign": "Document to sign"
+    "docToSign": "Document to sign",
+    "digitalPackageOrder": "Digital package N°",
+    "shippingDetails": "Shipping details",
+    "showShippingDetails": "Show shipping details"
 }

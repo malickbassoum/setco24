@@ -1467,6 +1467,10 @@ class PreProcessActionController
             if ($resource['type'] === 'attachment') {
                 $courrierId = $resource['res_id_master'];
                 $contactId = $resource['recipient_id'];
+                $resource['contactLabel'] = null;
+
+                $contact = ContactModel::get(['select' => ['firstname', 'lastname'], 'where' => ['id = ?'], 'data' => [$resource['recipient_id']]]);
+                $resource['contactLabel'] = $contact[0]['firstname'] . " " . $contact[0]['lastname'];
 
                 if (!empty($courrierId) && !empty($contactId)) {
                     if (!isset($resourcesByContactAndCourrier[$courrierId])) {
@@ -1491,6 +1495,10 @@ class PreProcessActionController
                     foreach ($resourceContacts as $resourceContact) {
                         $courrierId = $resource['res_id'];
                         $contactId = $resourceContact['item_id'];
+                        $resource['contactLabel'] = null;
+
+                        $contact = ContactModel::get(['select' => ['firstname', 'lastname'], 'where' => ['id = ?'], 'data' => [$resourceContact['item_id']]]);
+                        $resource['contactLabel'] = $contact[0]['firstname'] . " " . $contact[0]['lastname'];
 
                         if (!empty($courrierId) && !empty($contactId)) {
                             if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
