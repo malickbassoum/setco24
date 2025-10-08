@@ -92,9 +92,10 @@ class CoreController
         ValidatorModel::notEmpty($args, ['userId']);
         ValidatorModel::intVal($args, ['userId']);
 
-        $user = UserModel::getById(['id' => $args['userId'], 'select' => ['user_id']]);
+        $user = UserModel::getById(['id' => $args['userId'], 'select' => ['user_id', 'mail']]);
         $GLOBALS['login'] = $user['user_id'];
         $GLOBALS['id'] = $args['userId'];
+        $GLOBALS['mail'] = $user['mail'];
     }
 
     /**

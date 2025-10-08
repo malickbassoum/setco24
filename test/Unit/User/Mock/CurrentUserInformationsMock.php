@@ -41,6 +41,11 @@ class CurrentUserInformationsMock implements CurrentUserInterface
         return '';
     }
 
+    public function getCurrentUserEmail(): string
+    {
+        return '';
+    }
+
     public function getCurrentUserToken(): string
     {
         return $this->token;

@@ -400,8 +400,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         }
 
         $body = [
-            "name"  => $workflow->getName(),
-            "steps" => $steps,
+            "name"   => $workflow->getName(),
+            "steps"  => $steps,
         ];
 
         $curlRequest = new CurlRequest();
@@ -426,6 +426,42 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             );
 
             throw new GoodflagApiCouldNotCreateWorkflowProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content;
+    }
+
+    public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array
+    {
+        $body = [
+            "userId" => $workflow->getUserId(),
+        ];
+
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() . "/api/workflows/" . $workflow->getId(),
+            'method'     => 'PATCH',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ]),
+            'body'       => $body
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] Workflow update owner failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            //TODO : Modifier le message d'erreur
+            throw new GoodflagApiCouldNotStartWorkflowProblem(
                 $content['error'],
                 $curlRequest->getCurlResponse()->getHttpCode()
             );

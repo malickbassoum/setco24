@@ -39,6 +39,12 @@ class CurrentUserInformations implements CurrentUserInterface
         return $GLOBALS['login'];
     }
 
+
+    public function getCurrentUserEmail(): string
+    {
+        return $GLOBALS['mail'];
+    }
+
     /**
      * @return string
      */

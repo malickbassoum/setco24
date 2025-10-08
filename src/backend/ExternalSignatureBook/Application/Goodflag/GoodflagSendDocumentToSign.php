@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentFileRetrieverFactoryInt
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\RetrieveMainResourceFileFactoryInterface;
 use MaarchCourrier\Core\Domain\Problem\ParameterMustBeGreaterThanZeroException;
+use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocServerDoesNotExistProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\DocumentFingerprintDoesNotMatchInDocServerProblem;
 use MaarchCourrier\DocumentStorage\Domain\Problem\FileNotFoundInDocServerProblem;
@@ -46,7 +47,8 @@ class GoodflagSendDocumentToSign
         private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly RetrieveMainResourceFileFactoryInterface $retrieveMainResourceFileFactory,
         private readonly AttachmentFileRetrieverFactoryInterface $attachmentFileRetrieverFactory,
-        private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService
+        private readonly GoodflagWorkflowDatabaseServiceInterface $workflowDatabaseService,
+        private readonly CurrentUserInterface $currentUser
     ) {
     }
 
@@ -122,10 +124,30 @@ class GoodflagSendDocumentToSign
         $goodflagWorkflow = $this->goodflagApiService->createWorkflow($workflow);
         $workflow->setId($goodflagWorkflow['id']);
 
-        // Step 4 : Ajout du/des documents
+        // Step 4.1 : Récupération des utilisateurs Goodflag
+        $currentUserMail = $this->currentUser->getCurrentUserEmail();
+        $users = $this->goodflagApiService->retrieveUsers($currentUserMail);
+        $userGoodflag = null;
+        foreach ($users as $userGoodflag) {
+            if ($userGoodflag['email'] === $currentUserMail) {
+                $userGoodflagId = $userGoodflag['id'];
+                break;
+            }
+        }
+        // Si l'utilisateur Goodflg n'existe pas, on le créée
+        // TODO : Effectuer la création de l'utilisateur Goodflag
+        if (!$userGoodflagId) {
+            return ['error' => 'User not found'];
+        }
+
+        // Step 4.2 : Modification du workflow pour ajouter modifier le propriétaire du circuit
+        $workflow->setUserId($userGoodflagId);
+        $this->goodflagApiService->updateWorkflowOwner($workflow);
+
+        // Step 5 : Ajout du/des documents
         $isMainResourceAttached = false;
 
-        // 4.1 : Pour chaque document à signer, l'ajouter au circuit
+        // 5.1 : Pour chaque document à signer, l'ajouter au circuit
         foreach ($workflowAndDocsToSign['resourcesToSign'] as $keyDoc => $document) {
             $splitKeyDoc = explode('_', $keyDoc);
             if ($splitKeyDoc[0] === 'mainDocument') {
@@ -159,7 +181,7 @@ class GoodflagSendDocumentToSign
             }
         }
 
-        // 4.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
+        // 5.2 : Récupération du document principal s'il n'est pas dans les pièces à signer
         // et l'ajouter en tant qu'annexe au circuit
         if (!$isMainResourceAttached) {
             $mainDocument = $this->retrieveMainResourceFileFactory::create()->getResourceFile($resId, false);
@@ -178,10 +200,10 @@ class GoodflagSendDocumentToSign
             );
         }
 
-        // Step 5: Démarrer le workflow
+        // Step 6: Démarrer le workflow
         $this->goodflagApiService->startWorkflow($workflow);
 
-        // Step 6: Enregistrer les informations du workflow en BDD
+        // Step 7: Enregistrer les informations du workflow en BDD
         $this->saveWorkflowToDatabase($resId, $workflow, $workflowAndDocsToSign['steps'], $sentResource);
 
         return [

@@ -22,6 +22,8 @@ interface CurrentUserInterface
 
     public function getCurrentUserLogin(): string;
 
+    public function getCurrentUserEmail(): string;
+
     public function getCurrentUserToken(): string;
 
     public function generateNewToken(): string;

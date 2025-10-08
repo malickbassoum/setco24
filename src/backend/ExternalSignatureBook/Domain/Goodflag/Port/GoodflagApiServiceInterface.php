@@ -36,6 +36,8 @@ interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServ
 
     public function createWorkflow(GoodflagWorkflowInterface $workflow): array;
 
+    public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array;
+
     public function startWorkflow(GoodflagWorkflowInterface $workflow): array;
 
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array;

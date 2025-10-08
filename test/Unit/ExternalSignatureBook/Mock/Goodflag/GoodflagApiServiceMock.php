@@ -51,6 +51,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public int $nbPartToSign = 0;
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
+    public bool $ownerUpdated = false;
     public bool $doesConfigExist = true;
     public bool $isEnabled = true;
     public bool $webhookCreated = false;
@@ -616,6 +617,12 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public function startWorkflow(GoodflagWorkflowInterface $workflow): array
     {
         $this->workflowStarted = true;
+        return [];
+    }
+
+    public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array
+    {
+        $this->ownerUpdated = true;
         return [];
     }
 
