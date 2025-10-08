@@ -125,22 +125,21 @@ class GoodflagSendDocumentToSign
         $workflow->setId($goodflagWorkflow['id']);
 
         // Step 4.1 : Récupération des utilisateurs Goodflag
-        $currentUserMail = $this->currentUser->getCurrentUserEmail();
-        $users = $this->goodflagApiService->retrieveUsers($currentUserMail);
-        $userGoodflag = null;
+        $currentUser = $this->currentUser->getFullCurrentUser();
+        $users = $this->goodflagApiService->retrieveUsers($currentUser->getMail());
+        $userGoodflagId = null;
         foreach ($users as $userGoodflag) {
-            if ($userGoodflag['email'] === $currentUserMail) {
+            if ($userGoodflag['email'] === $currentUser->getMail()) {
                 $userGoodflagId = $userGoodflag['id'];
                 break;
             }
         }
-        // Si l'utilisateur Goodflg n'existe pas, on le créée
-        // TODO : Effectuer la création de l'utilisateur Goodflag
+        // Si l'utilisateur Goodflag n'existe pas, on le crée
         if (!$userGoodflagId) {
-            return ['error' => 'User not found'];
+            $userGoodflagId = $this->goodflagApiService->createNewUser($currentUser);
         }
 
-        // Step 4.2 : Modification du workflow pour ajouter modifier le propriétaire du circuit
+        // Step 4.2 : Modification du workflow pour modifier le propriétaire du circuit
         $workflow->setUserId($userGoodflagId);
         $this->goodflagApiService->updateWorkflowOwner($workflow);
 

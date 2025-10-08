@@ -21,6 +21,7 @@ use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
 use MaarchCourrier\Core\Domain\Port\CurlServiceInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagInstanceConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
@@ -44,6 +45,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotRetrieveWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotStartWorkflowProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotUpdateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodFlagExternalSignatureBookIsNotEnabledProblem;
 use Psr\Log\LoggerInterface;
@@ -309,6 +311,57 @@ class GoodflagApiService implements GoodflagApiServiceInterface
     }
 
     /**
+     * @param UserInterface $user
+     * @return string
+     * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
+     */
+    public function createNewUser(UserInterface $user): string
+    {
+        if (empty($this->goodflagConfig->getGroupId())) {
+            $this->setCurrentUserInformations();
+        }
+        $body = [
+            "groupId"     => $this->goodflagConfig->getGroupId(),
+            "email"       => $user->getMail(),
+            "firstName"   => $user->getFirstName(),
+            "lastName"    => $user->getLastName()
+        ];
+
+        if (!empty($user->getPhone())) {
+            $body['phoneNumber'] = $user->getPhone();
+        }
+
+        $curlRequest = new CurlRequest();
+        $curlRequest = $curlRequest->createFromArray([
+            'url'        => $this->goodflagConfig->getUrl() .
+                "/api/tenants/" . $this->goodflagConfig->getTenantId() . "/users",
+            'method'     => 'POST',
+            'headers'    => ['Content-Type: application/json'],
+            'authBearer' => PasswordController::decrypt([
+                'encryptedData' => $this->goodflagConfig->getAccessToken()
+            ]),
+            'body'       => $body
+        ]);
+
+        $curlRequest = $this->curlService->call($curlRequest);
+        $content = $curlRequest->getCurlResponse()->getContentReturn();
+
+        if ($curlRequest->getCurlResponse()->getHttpCode() != 200) {
+            $this->logger->error(
+                '[Goodflag API] User creation failed',
+                ['httpCode' => $curlRequest->getCurlResponse()->getHttpCode(), 'errors' => $content['error']]
+            );
+
+            throw new GoodflagApiCouldNotCreateUserProblem(
+                $content['error'],
+                $curlRequest->getCurlResponse()->getHttpCode()
+            );
+        }
+
+        return $content['id'];
+    }
+
+    /**
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
      * @throws Exception
      */
@@ -341,6 +394,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
 
         $this->goodflagConfig->setUsrId($content['id']);
         $this->goodflagConfig->setTenantId($content['tenantId']);
+        $this->goodflagConfig->setGroupId($content['groupId']);
     }
 
     /**
@@ -434,6 +488,11 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         return $content;
     }
 
+    /**
+     * @param GoodflagWorkflowInterface $workflow
+     * @return array
+     * @throws GoodflagApiCouldNotUpdateWorkflowProblem
+     */
     public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array
     {
         $body = [
@@ -461,7 +520,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             );
 
             //TODO : Modifier le message d'erreur
-            throw new GoodflagApiCouldNotStartWorkflowProblem(
+            throw new GoodflagApiCouldNotUpdateWorkflowProblem(
                 $content['error'],
                 $curlRequest->getCurlResponse()->getHttpCode()
             );

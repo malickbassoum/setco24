@@ -39,6 +39,7 @@ use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiSer
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use PHPUnit\Framework\TestCase;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -58,6 +59,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public RetrieveMainResourceFileFactoryMock $retrieveMainResourceFileFactory;
     public AttachmentFileRetrieverFactoryMock $attachmentFileRetrieverFactory;
     public FileSystemServiceMock $fileSystemService;
+    public CurrentUserInformationsMock $currentUserInformations;
 
     public array $steps = [];
 
@@ -81,13 +83,16 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->retrieveMainResourceFileFactory::$resourceFileMock = null;
         $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = null;
 
+        $this->currentUserInformations = new CurrentUserInformationsMock();
+
         $this->goodflagSendDocumentToSign = new GoodflagSendDocumentToSign(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
             $this->mainResourceRepository,
             $this->retrieveMainResourceFileFactory,
             $this->attachmentFileRetrieverFactory,
-            $this->goodflagWorkflowDatabaseService
+            $this->goodflagWorkflowDatabaseService,
+            $this->currentUserInformations
         );
 
         $this->steps = [

@@ -708,8 +708,19 @@ const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "The external
 is not enabled";
 const _PAST_PARAPHEUR_USER = "Fast Parapheur User";
 const _GOODFLAG_CONFIG_NOT_FOUND_ = "Goodflag configuration does not exist";
-const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles from Goodflag API";
-const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages from Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Could not retrieve signature profiles with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Could not retrieve consent pages with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_USERS_ = "Could not retrieve users with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONTACTS_ = "Could not retrieve contacts with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_CREATE_BLOB_ = "Could not create blob with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_CREATE_PARTS_ = "Could not create parts with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_CREATE_USER_ = "Could not create user with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_ADD_SIGNATURE_POSITIONS_ = "Could not add signature positions with Goodflag API";
+const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Could not create Goodflag API workflow";
+const _GOODFLAG_API_COULD_NOT_UPDATE_WORKFLOW_ = "Could not update Goodflag API workflow";
+const _GOODFLAG_API_COULD_NOT_START_WORKFLOW_ = "Could not start Goodflag API workflow";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATION_ = "Could not retrieve current user information 
+with Goodflag API";
 const _INVALID_URL_VALUE = "This parameter must have a valid URL value";
 const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "This consent page ID does not exist in Goodflag API";
 const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "This signature profile ID does not exist in Goodflag API";

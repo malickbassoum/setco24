@@ -16,6 +16,7 @@ namespace MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag;
 
 use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagConfig;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagConfigInterface;
@@ -757,6 +758,11 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 "grp_currentGroupId"
             ]
         ];
+    }
+
+    public function createNewUser(UserInterface $user): string
+    {
+        return '';
     }
 
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array

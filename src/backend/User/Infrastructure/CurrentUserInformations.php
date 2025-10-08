@@ -20,6 +20,7 @@ use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
+use User\models\UserModel;
 
 class CurrentUserInformations implements CurrentUserInterface
 {
@@ -29,6 +30,25 @@ class CurrentUserInformations implements CurrentUserInterface
             'id' => $GLOBALS['id']
         ]);
     }
+
+    /**
+     * @return UserInterface
+     * @throws Exception
+     */
+    public function getFullCurrentUser(): UserInterface
+    {
+        $user = UserModel::getById(['id' => $GLOBALS['id']]);
+
+        return User::createFromArray([
+            'id'        => $GLOBALS['id'],
+            'login'     => $user['user_id'],
+            'firstname' => $user['firstname'],
+            'lastname'  => $user['lastname'],
+            'mail'      => $user['mail'],
+            'phone'     => $user['phone']
+        ]);
+    }
+
     public function getCurrentUserId(): int
     {
         return $GLOBALS['id'];
@@ -37,12 +57,6 @@ class CurrentUserInformations implements CurrentUserInterface
     public function getCurrentUserLogin(): string
     {
         return $GLOBALS['login'];
-    }
-
-
-    public function getCurrentUserEmail(): string
-    {
-        return $GLOBALS['mail'];
     }
 
     /**
