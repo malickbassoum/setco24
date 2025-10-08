@@ -29,6 +29,7 @@ export interface AttachListProperties {
     chrono: string;
     title: string;
     type: string;
-    docserver_id: string;
+    docserver_id?: string;
     integrations: string;
+    contactLabel?: string;
 }
