@@ -1469,8 +1469,16 @@ class PreProcessActionController
                 $contactId = $resource['recipient_id'];
                 $resource['contactLabel'] = null;
 
-                $contact = ContactModel::get(['select' => ['firstname', 'lastname'], 'where' => ['id = ?'], 'data' => [$resource['recipient_id']]]);
-                $resource['contactLabel'] = $contact[0]['firstname'] . " " . $contact[0]['lastname'];
+                $contact = ContactModel::get(['select' => ['firstname', 'lastname', 'company'], 'where' => ['id = ?'], 'data' => [$resource['recipient_id']]]);
+                $contactData = $contact[0];
+                $firstname = $contactData['firstname'];
+                $lastname = $contactData['lastname'];
+                $company = $contactData['company'];
+
+                $resource['contactLabel'] = $firstname . " " . $lastname;
+                if (!empty($company)) {
+                    $resource['contactLabel'] .= " (" . $company . ")";
+                }
 
                 if (!empty($courrierId) && !empty($contactId)) {
                     if (!isset($resourcesByContactAndCourrier[$courrierId])) {
@@ -1497,8 +1505,17 @@ class PreProcessActionController
                         $contactId = $resourceContact['item_id'];
                         $resource['contactLabel'] = null;
 
-                        $contact = ContactModel::get(['select' => ['firstname', 'lastname'], 'where' => ['id = ?'], 'data' => [$resourceContact['item_id']]]);
-                        $resource['contactLabel'] = $contact[0]['firstname'] . " " . $contact[0]['lastname'];
+                        $contact = ContactModel::get(['select' => ['firstname', 'lastname', 'company'], 'where' => ['id = ?'], 'data' => [$resourceContact['item_id']]]);
+                        $contactData = $contact[0];
+                        $firstname = $contactData['firstname'];
+                        $lastname = $contactData['lastname'];
+                        $company = $contactData['company'];
+
+                        $resource['contactLabel'] = $firstname . " " . $lastname;
+
+                        if (!empty($company)) {
+                            $resource['contactLabel'] .= " (" . $company . ")";
+                        }
 
                         if (!empty($courrierId) && !empty($contactId)) {
                             if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
