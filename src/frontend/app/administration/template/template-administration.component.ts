@@ -35,7 +35,7 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
 
     creationMode: boolean;
 
-    lockSubmit: boolean = false
+    lockSubmit: boolean = false;
 
     template: any = {
         id: 0,
