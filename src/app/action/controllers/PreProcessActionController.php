@@ -1475,19 +1475,20 @@ class PreProcessActionController
                     'data' => [$resource['recipient_id']]
                 ]);
 
-                $contactData = $contact[0];
-                $firstname = $contactData['firstname'];
-                $lastname = $contactData['lastname'];
-                $company = $contactData['company'];
+                if (!empty($contact[0])) {
+                    $firstname = $contact[0]['firstname'] ?? '';
+                    $lastname = $contact[0]['lastname'] ?? '';
+                    $company = $contact[0]['company'] ?? '';
 
-                $resource['contactLabel'] = $firstname . " " . $lastname;
-                if (!empty($company)) {
-                    $resource['contactLabel'] .= " (" . $company . ")";
+                    $resource['contactLabel'] = "$firstname $lastname";
+                    if (!empty($contact[0]['company'])) {
+                        $resource['contactLabel'] .= " ($company)";
+                    }
+
+                    $resource['contactId'] = $resource['recipient_id'];
+
+                    unset($resource['recipient_id']);
                 }
-
-                $resource['contactId'] = $resource['recipient_id'];
-
-                unset($resource['recipient_id']);
 
                 if (!empty($courrierId) && !empty($contactId)) {
                     if (!isset($resourcesByContactAndCourrier[$courrierId])) {
@@ -1520,20 +1521,20 @@ class PreProcessActionController
                             'data' => [$resourceContact['item_id']]
                         ]);
 
-                        $contactData = $contact[0];
-                        $firstname = $contactData['firstname'];
-                        $lastname = $contactData['lastname'];
-                        $company = $contactData['company'];
+                        if (!empty($contact[0])) {
+                            $firstname = $contact[0]['firstname'] ?? '';
+                            $lastname = $contact[0]['lastname'] ?? '';
+                            $company = $contact[0]['company'] ?? '';
 
-                        $resource['contactLabel'] = $firstname . " " . $lastname;
+                            $resource['contactLabel'] = "$firstname $lastname";
+                            if (!empty($contact[0]['company'])) {
+                                $resource['contactLabel'] .= " ($company)";
+                            }
 
-                        if (!empty($company)) {
-                            $resource['contactLabel'] .= " (" . $company . ")";
+                            $resource['contactId'] = $resourceContact['item_id'];
+
+                            unset($resourceContact['item_id']);
                         }
-
-                        $resource['contactId'] = $resourceContact['item_id'];
-
-                        unset($resourceContact['item_id']);
 
                         if (!empty($courrierId) && !empty($contactId)) {
                             if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
