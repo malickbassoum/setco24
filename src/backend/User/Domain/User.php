@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -28,6 +28,8 @@ class User implements UserInterface
     private string $phone;
     private array $signatureSubstitutes = [];
     private UserMode $mode;
+    private array $longTimeToken = [];
+    private string $status;
 
     /**
      * Create User from an array
@@ -46,7 +48,9 @@ class User implements UserInterface
             ->setLogin($array['login'] ?? $array['user_id'] ?? '')
             ->setPhone($array['phone'] ?? '')
             ->setSignatureSubstitutes(json_decode($array['signature_substitutes'] ?? '[]', true))
-            ->setMode(UserMode::tryFrom($array['mode'] ?? null) ?? UserMode::STANDARD);
+            ->setMode(UserMode::tryFrom($array['mode'] ?? null) ?? UserMode::STANDARD)
+            ->setLongTimeToken(json_decode($array['long_time_token'] ?? '[]', true))
+            ->setStatus($array['status'] ?? 'OK');
     }
 
     /**
@@ -205,6 +209,28 @@ class User implements UserInterface
         return $this;
     }
 
+    public function getLongTimeToken(): array
+    {
+        return $this->longTimeToken;
+    }
+
+    public function setLongTimeToken(array $longTimeToken): UserInterface
+    {
+        $this->longTimeToken = $longTimeToken;
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): UserInterface
+    {
+        $this->status = $status;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -217,7 +243,8 @@ class User implements UserInterface
             'login'                => $this->getLogin(),
             'phone'                => $this->getPhone(),
             'signatureSubstitutes' => $this->getSignatureSubstitutes(),
-            'mode'                 => $this->getMode()->value
+            'mode'                 => $this->getMode()->value,
+            'status'               => $this->getStatus()
         ];
     }
 }

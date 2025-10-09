@@ -31,7 +31,7 @@ class Email implements EmailInterface
     private array $cci = [];
     private ?string $object = null;
     private ?string $body = null;
-    private ?array $documents = null;
+    private array $documents = [];
     private bool $isHtml = true;
     private EmailStatus $status;
     /**
@@ -52,7 +52,7 @@ class Email implements EmailInterface
             ->setCci($data['cci'])
             ->setObject($data['object'] ?? null)
             ->setBody($data['body'] ?? null)
-            ->setDocuments($data['documents'] ?? null)
+            ->setDocuments($data['documents'] ?? [])
             ->setIsHtml($data['isHtml'] ?? true)
             ->setStatus($data['status'])
             ->setMessageExchangeId($data['messageExchangeId'] ?? null)

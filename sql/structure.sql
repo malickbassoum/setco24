@@ -794,7 +794,7 @@ CREATE TABLE contacts
     external_id jsonb DEFAULT '{}',
     sector CHARACTER VARYING(256),
     lad_indexation BOOLEAN DEFAULT FALSE NOT NULL,
-    hidden_fields jsonb DEFAULT '[]',
+    is_confidential BOOLEAN DEFAULT FALSE NOT NULL,
     CONSTRAINT contacts_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
@@ -807,6 +807,7 @@ CREATE TABLE contacts_parameters
     filling boolean NOT NULL DEFAULT FALSE,
     searchable boolean NOT NULL DEFAULT FALSE,
     displayable boolean NOT NULL DEFAULT FALSE,
+    confidential boolean NOT NULL DEFAULT FALSE,
     CONSTRAINT contacts_parameters_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);

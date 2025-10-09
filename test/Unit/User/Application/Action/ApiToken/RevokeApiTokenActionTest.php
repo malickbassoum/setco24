@@ -18,7 +18,9 @@ namespace MaarchCourrier\Tests\Unit\User\Application\Action\ApiToken;
 
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
+use MaarchCourrier\Tests\Unit\Core\Mock\DatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenScheduleServiceMock;
 use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\User\Mock\ApiTokenMock;
 use MaarchCourrier\User\Application\Action\ApiToken\RevokeApiTokenAction;
@@ -34,12 +36,19 @@ class RevokeApiTokenActionTest extends CourrierTestCase
     {
         $this->apiTokenRepository = new ApiTokenRepositoryMock();
         $this->userRepository = new UserRepositoryMock();
+        $databaseService = new DatabaseServiceMock();
+        $apiTokenScheduleService = new ApiTokenScheduleServiceMock();
         $this->revokeApiTokenAction = new RevokeApiTokenAction(
             $this->apiTokenRepository,
-            $this->userRepository
+            $this->userRepository,
+            $databaseService,
+            $apiTokenScheduleService
         );
     }
 
+    /**
+     * @throws UserTokenNotFoundProblem
+     */
     public function testExecuteThrowsProblemWhenUserDoesNotExist(): void
     {
         $this->userRepository->user = null;
@@ -49,6 +58,9 @@ class RevokeApiTokenActionTest extends CourrierTestCase
         $this->revokeApiTokenAction->execute(0);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     */
     public function testExecuteThrowsProblemWhenUserHasNoToken(): void
     {
         $this->apiTokenRepository->token = null;
@@ -58,6 +70,10 @@ class RevokeApiTokenActionTest extends CourrierTestCase
         $this->revokeApiTokenAction->execute(1);
     }
 
+    /**
+     * @throws UserDoesNotExistProblem
+     * @throws UserTokenNotFoundProblem
+     */
     public function testExecuteRevokesTokenSuccessfully(): void
     {
         $this->apiTokenRepository->token = new ApiTokenMock();
@@ -66,4 +82,4 @@ class RevokeApiTokenActionTest extends CourrierTestCase
 
         $this->assertTrue($this->apiTokenRepository->tokenDeleted);
     }
-} 
+}

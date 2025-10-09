@@ -17,11 +17,14 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Application\Action\ApiToken;
 
 use DateTimeImmutable;
+use Exception;
+use MaarchCourrier\Core\Domain\Port\DatabaseServiceInterface;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 use MaarchCourrier\Core\Domain\User\UserMode;
 use MaarchCourrier\User\Domain\ApiToken;
+use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
 use MaarchCourrier\User\Domain\Problem\ExpirationDateMustBeInTheFutureProblem;
 use MaarchCourrier\User\Domain\Problem\TokenExpirationDateExceedProblem;
 use MaarchCourrier\User\Domain\Problem\UserHaveAlreadyTokenProblem;
@@ -31,16 +34,23 @@ class CreateApiTokenAction
 {
     public function __construct(
         private readonly ApiTokenRepositoryInterface $apiTokenRepository,
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly DatabaseServiceInterface $databaseService,
+        private readonly ApiTokenScheduleServiceInterface $apiTokenScheduleService
     ) {
     }
 
     /**
-     * @throws UserDoesNotExistProblem
+     * @param int $userId
+     * @param DateTimeImmutable $expirationDate
+     *
+     * @return ApiToken
      * @throws ExpirationDateMustBeInTheFutureProblem
-     * @throws UserHaveAlreadyTokenProblem
      * @throws TokenExpirationDateExceedProblem
+     * @throws UserDoesNotExistProblem
+     * @throws UserHaveAlreadyTokenProblem
      * @throws UserIsNotInRestModeProblem
+     * @throws Exception
      */
     public function execute(int $userId, DateTimeImmutable $expirationDate): ApiToken
     {
@@ -73,8 +83,21 @@ class CreateApiTokenAction
             ->setCreationDate(new DateTimeImmutable())
             ->setExpirationDate($expirationDate);
 
+        $this->databaseService->beginTransaction();
         $this->apiTokenRepository->save($token);
 
+        $count = count($this->apiTokenRepository->getAllTokens());
+
+        if ($count >= 1 && !$this->apiTokenScheduleService->doesNotifAlert()) {
+            try {
+                $this->apiTokenScheduleService->createNotifAlert();
+            } catch (Exception $e) {
+                $this->databaseService->rollbackTransaction();
+                throw $e;
+            }
+        }
+
+        $this->databaseService->commitTransaction();
         return $token;
     }
 }

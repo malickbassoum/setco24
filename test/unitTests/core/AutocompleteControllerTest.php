@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ActionsControllerTest
  * @author  dev <dev@maarch.org>
@@ -15,6 +15,7 @@ use Exception;
 use SrcCore\controllers\AutoCompleteController;
 use SrcCore\http\Response;
 use MaarchCourrier\Tests\CourrierTestCase;
+use User\models\UserModel;
 use Zend_Search_Lucene_Exception;
 
 class AutocompleteControllerTest extends CourrierTestCase
@@ -61,7 +62,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         $aArgs = [
-            'search'                 => 'manfred',
+            'search'                  => 'manfred',
             'excludeAlreadyConnected' => 'true'
         ];
         $fullRequest = $request->withQueryParams($aArgs);
@@ -199,7 +200,7 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         // TEST WITH BBLIER
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $aArgs = [
@@ -222,7 +223,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
@@ -324,6 +325,9 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetStatuses(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -439,7 +443,7 @@ class AutocompleteControllerTest extends CourrierTestCase
     public function testGetFolders(): void
     {
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $autocompleteController = new AutoCompleteController();
@@ -466,7 +470,7 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 

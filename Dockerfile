@@ -66,6 +66,12 @@ RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initializ
 # Set default healthcheck
 COPY --chown=root:root --chmod=500 container/healthcheck.sh /bin/healthcheck.sh
 
+RUN printf '%s\n' \
+  '# www-data crontab' \
+  'MAILTO=""' \
+  > /tmp/cron.www-data
+RUN crontab -u www-data /tmp/cron.www-data && rm -f /tmp/cron.www-data
+
 # run cron in the background
 RUN sed -i 's/^exec /service cron start\n\nexec /' /usr/local/bin/apache2-foreground
 

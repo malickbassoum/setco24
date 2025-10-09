@@ -3097,5 +3097,8 @@
     "everyWeek": "Every week",
     "everyTwoWeeks": "Every two weeks",
     "everyMonth": "Every month",
-    "filterActions": "Filter available actions"
+    "filterActions": "Filter available actions",
+    "everyMonth": "Every month",
+    "basketResources": "List of mail from the basket",
+    "docToSign": "Document to sign"
 }

@@ -1,55 +1,67 @@
 <div class="signatorybook-header">
     <div class="signatorybook-header-left">
-        <div class="signatorybook-header-left-stream" [attr.aria-label]="'lang.toggleResListDrawer' | translate">
-            <button tabindex="1"
-                mat-icon-button
-                [title]="'lang.toggleResListDrawer' | translate"
-                (click)="toggleResListDrawer.emit()">
-                <mat-icon class="fa fa-stream material-icons" aria-hidden="true"></mat-icon>
+        <div [attr.aria-label]="'lang.toggleResListDrawer' | translate"
+             [title]="'lang.toggleResListDrawer' | translate"
+             class="signatorybook-header-left-stream">
+            <button
+                    (click)="toggleResListDrawer.emit()"
+                    [attr.aria-label]="'lang.toggleResListDrawer' | translate"
+                    [title]="'lang.toggleResListDrawer' | translate"
+                    mat-icon-button>
+                <mat-icon aria-hidden="true" class="fa fa-stream material-icons"></mat-icon>
             </button>
         </div>
-        <div class="signatorybook-header-left-label" [attr.aria-label]="signatureBookService.basketLabel">
-            <button tabindex="2"
-                mat-button
-                class="maarch-logo"
-                [title]="'lang.home' | translate"
-                (click)="goToHome()">
-                <mat-icon class="maarchLogo" svgIcon="maarchLogoFull" aria-hidden="true"></mat-icon>
+        <div [attr.aria-label]="signatureBookService.basketLabel"
+             [title]="signatureBookService.basketLabel"
+             class="signatorybook-header-left-label">
+            <button (click)="goToHome()"
+                    [attr.aria-label]="'lang.home' | translate"
+                    [title]="'lang.home' | translate"
+                    class="maarch-logo"
+                    mat-button>
+                <mat-icon aria-hidden="true" class="maarchLogo" svgIcon="maarchLogoFull"></mat-icon>
             </button>
-            <span class="basket-label" [title]="signatureBookService.basketLabel">{{ signatureBookService.basketLabel }}</span>
+            <span [title]="signatureBookService.basketLabel"
+                  class="basket-label">{{ signatureBookService.basketLabel }}</span>
         </div>
     </div>
     <div class="signatorybook-header-right">
         <div class="prev-next-container">
-            <button mat-button class="prev-button" tabindex="3"
-                    [title]="'lang.prevParaph' | translate"
+            <button
+                    (click)="$event.stopPropagation(); goToResource('previous')"
                     [disabled]="!canGoToPrevious"
-                    (click)="$event.stopPropagation(); goToResource('previous')">
-                <mat-icon class="fa fa-angle-left" style="height: auto" aria-hidden="true"></mat-icon>
+                    [title]="'lang.prevParaph' | translate"
+                    class="prev-button"
+                    mat-button>
+                <mat-icon aria-hidden="true" class="fa fa-angle-left" style="height: auto"></mat-icon>
                 <span style="margin-left: 18px;">{{ 'lang.prevParaph' | translate }}</span>
             </button>
-            <div style="display: flex;flex-direction: column;font-size: 10px;color: white;align-items: center;">
+            <div class="mark-as-target-action-mass">
                 <mat-checkbox
-                        class="checkbox-mass-sign"
-                        [title]="'lang.markAsTargetActionMass' | translate"
+                        (change)="toggleCurrentResource($event.checked)"
+                        [attr.aria-label]="'lang.markAsTargetActionMass' | translate"
+                        [checked]="signatureBookService.isSelectedResource(resId)"
                         [matBadgeHidden]="signatureBookService.selectedMailsCount <= 0"
                         [matBadge]="signatureBookService.selectedMailsCount"
-                        [checked]="signatureBookService.isSelectedResource(resId)"
-                        (change)="toggleCurrentResource($event.checked)">
+                        [title]="'lang.markAsTargetActionMass' | translate"
+                        class="checkbox-mass-sign">
                 </mat-checkbox>
             </div>
-            <button mat-button class="next-button" tabindex="4"
+            <button (click)="$event.stopPropagation(); goToResource('next')" [disabled]="!canGoToNext"
                     [title]="'lang.nextParaph' | translate"
-                    [disabled]="!canGoToNext"
-                    (click)="$event.stopPropagation(); goToResource('next')">
+                    class="next-button"
+                    mat-button>
                 <span style="margin-right: 18px;">{{ 'lang.nextParaph' | translate }}</span>
-                <mat-icon class="fa fa-angle-right" style="height: auto;" aria-hidden="true"></mat-icon>
+                <mat-icon aria-hidden="true" class="fa fa-angle-right" style="height: auto;"></mat-icon>
             </button>
         </div>
-        <button mat-icon-button tabindex="5"
+        <button (click)="backToBasket()"
+                [attr.aria-label]="'lang.backBasket' | translate"
                 [title]="'lang.backBasket' | translate"
-                (click)="backToBasket()">
-            <mat-icon class="fa-regular fa-circle-xmark" color="primary" style="color:white;font-size: 30px" aria-hidden="true"></mat-icon>
+                mat-icon-button>
+            <mat-icon aria-hidden="true" class="fa-regular fa-circle-xmark" color="primary"
+                      style="color:white;font-size: 30px">
+            </mat-icon>
         </button>
     </div>
 </div>

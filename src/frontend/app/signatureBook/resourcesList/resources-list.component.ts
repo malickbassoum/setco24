@@ -185,7 +185,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         // Set the selected resource
         this.resId = resId;
 
-        // Call the actions service to navigate to the resource
+        // Call the action service to navigate to the resource
         const resIds: number[] = this.resources.map((resource: ResourcesList) => resource.resId);
         this.actionsService
             .goToResource(resIds, this.userId, this.groupId, this.basketId)
@@ -205,7 +205,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
                     this.unlockResource();
 
                 } else {
-                    // Notify user that the resource is locked
+                    // Notify the user that the resource is locked
                     this.notifications.error(this.translate.instant('lang.warnResourceLockedByUser'));
                 }
             });
@@ -227,7 +227,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
              * changing the container height. This should be delayed with a "setTimeout"
              * because we want it to be executed after the container has effectively
              * changed its height. Another option would be a resize listener for the
-             * container and call this line there but it may requires a library to detect the resize event.
+             * container and call this line there, but it may require a library to detect the resize event.
              * */
             this.viewport.checkViewportSize();
         }, 50);
@@ -237,7 +237,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         if (resourcesLength <= visibleItems) {
             return itemHeight * resourcesLength;
         }
-        // This function is called from the template so it ensures the container will have
+        // This function is called from the template, so it ensures the container will have
         // the final height if number of items are greater than the value in "visibleItems".
         return itemHeight * visibleItems;
     }

@@ -24,8 +24,8 @@ class GetApiTokenActionFactory
 {
     public function getApiTokenAction(): getApiTokenAction
     {
-        $tokenRepository = new ApiTokenRepository();
         $userRepository = new UserRepository();
+        $tokenRepository = new ApiTokenRepository($userRepository);
         return new getApiTokenAction($tokenRepository, $userRepository);
     }
 }
