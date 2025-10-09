@@ -125,7 +125,7 @@ class GoodflagSendDocumentToSign
         $workflow->setId($goodflagWorkflow['id']);
 
         // Step 4.1 : Récupération des utilisateurs Goodflag
-        $currentUser = $this->currentUser->getFullCurrentUser();
+        $currentUser = $this->currentUser->getCurrentUser();
         $users = $this->goodflagApiService->retrieveUsers($currentUser->getMail());
         $userGoodflagId = null;
         foreach ($users as $userGoodflag) {

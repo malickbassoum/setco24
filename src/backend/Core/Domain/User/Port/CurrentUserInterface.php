@@ -18,8 +18,6 @@ interface CurrentUserInterface
 {
     public function getCurrentUser(): UserInterface;
 
-    public function getFullCurrentUser(): UserInterface;
-
     public function getCurrentUserId(): int;
 
     public function getCurrentUserLogin(): string;

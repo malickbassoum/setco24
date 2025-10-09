@@ -694,7 +694,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public function testOwnerIsNotCreatedIfUserGoodflagAlreadyExistOnSendResource(): void
     {
         $this->goodflagApiService->returnUsers[0]['email'] =
-            $this->currentUserInformations->getFullCurrentUser()->getMail();
+            $this->currentUserInformations->getCurrentUser()->getMail();
 
         $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
         $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;

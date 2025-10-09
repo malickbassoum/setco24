@@ -26,19 +26,7 @@ class CurrentUserInformations implements CurrentUserInterface
 {
     public function getCurrentUser(): UserInterface
     {
-        return User::createFromArray([
-            'id' => $GLOBALS['id']
-        ]);
-    }
-
-    /**
-     * @return UserInterface
-     * @throws Exception
-     */
-    public function getFullCurrentUser(): UserInterface
-    {
         $user = UserModel::getById(['id' => $GLOBALS['id']]);
-
         return User::createFromArray([
             'id'        => $GLOBALS['id'],
             'login'     => $user['user_id'],
