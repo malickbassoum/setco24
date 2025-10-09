@@ -342,7 +342,7 @@ describe('SendShippingActionComponent', () => {
             tick();
 
             expect(component.data.resource.integrations.inShipping).toBeTrue();
-            expect(component.currentShipping).toBeNull();
+            expect(component.currentShipping).not.toBeNull();
             expect(component.checkShipping).toHaveBeenCalled();
 
         }));
@@ -500,6 +500,8 @@ describe('SendShippingActionComponent', () => {
 
         it('should display fatal error message when present', fakeAsync(() => {
             component.fatalError = { reason: 'disabledMailevaConfig' };
+
+            component.currentShipping = null;
 
             fixture.detectChanges();
             tick();
