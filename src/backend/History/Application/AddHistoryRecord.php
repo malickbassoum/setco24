@@ -78,7 +78,7 @@ class AddHistoryRecord
 
         $this->logger->$logLevel($info, $record->jsonSerialize());
 
-        $this->historyRepository->save($record, $isRecordEventDateSet);
+        $this->historyRepository->save($record, !$isRecordEventDateSet);
         $this->notificationsEventsService->fillEventStack($record->jsonSerialize());
     }
 }
