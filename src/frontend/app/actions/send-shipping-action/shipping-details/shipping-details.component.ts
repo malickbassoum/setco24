@@ -41,7 +41,7 @@ export class ShippingDetailsComponent implements OnInit {
     ) {
     }
     
-    ngOnInit() {
+    ngOnInit(): void {
         this.formattedShippingDetails =  this.formatShippingDetails();
     }
 

@@ -1485,6 +1485,10 @@ class PreProcessActionController
                     $resource['contactLabel'] .= " (" . $company . ")";
                 }
 
+                $resource['contactId'] = $resource['recipient_id'];
+
+                unset($resource['recipient_id']);
+
                 if (!empty($courrierId) && !empty($contactId)) {
                     if (!isset($resourcesByContactAndCourrier[$courrierId])) {
                         $resourcesByContactAndCourrier[$courrierId] = [];
@@ -1526,6 +1530,10 @@ class PreProcessActionController
                         if (!empty($company)) {
                             $resource['contactLabel'] .= " (" . $company . ")";
                         }
+
+                        $resource['contactId'] = $resourceContact['item_id'];
+
+                        unset($resourceContact['item_id']);
 
                         if (!empty($courrierId) && !empty($contactId)) {
                             if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
