@@ -64,7 +64,7 @@ class ReassignUsersToGroupInSignatoryBook
                 $isUserAddedToGroup = $this->signatureBookUserService->addUserToGroup($group, $user);
                 if (
                     !empty($isUserAddedToGroup['errors']) &&
-                    $isUserAddedToGroup['errors'] !== _USER_ALREADY_LINK_GROUP
+                    $isUserAddedToGroup['errors'] !== 'This user already has this group'
                 ) {
                     throw new AddUserToAGroupInSignatoryBookFailedProblem($isUserAddedToGroup);
                 }
