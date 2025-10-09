@@ -35,6 +35,8 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
 
     creationMode: boolean;
 
+    lockSubmit: boolean = false;
+
     template: any = {
         id: 0,
         label: '',
@@ -575,53 +577,66 @@ export class TemplateAdministrationComponent implements OnInit, OnDestroy {
                     return of(false);
                 })
             ).subscribe();
-        } else {
-            if (this.isValidTemplate()) {
-                if (this.creationMode) {
-                    this.http.post('../rest/templates', this.formatTemplate()).pipe(
-                        tap((data: any) => {
-                            if (data.checkEntities) {
-                                this.config = {
-                                    panelClass: 'maarch-modal',
-                                    data: {
-                                        entitiesList: data.checkEntities,
-                                        template_attachment_type: this.template.template_attachment_type
-                                    }
-                                };
-                                this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
-                            } else {
-                                this.router.navigate(['/administration/templates']);
-                                this.notify.success(this.translate.instant('lang.templateAdded'));
-                            }
-                        }),
-                        catchError((err: any) => {
-                            this.notify.handleSoftErrors(err);
-                            return of(false);
-                        })
-                    ).subscribe();
-                } else {
-                    this.http.put('../rest/templates/' + this.template.id, this.formatTemplate()).pipe(
-                        tap((data: any) => {
-                            if (!this.functionsService.empty(data) && data.checkEntities) {
-                                this.config = {
-                                    panelClass: 'maarch-modal',
-                                    data: {
-                                        entitiesList: data.checkEntities,
-                                        template_attachment_type: this.template.template_attachment_type
-                                    }
-                                };
-                                this.dialogRef = this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
-                            } else {
-                                this.router.navigate(['/administration/templates']);
-                                this.notify.success(this.translate.instant('lang.templateUpdated'));
-                            }
-                        }),
-                        catchError((err: any) => {
-                            this.notify.handleSoftErrors(err);
-                            return of(false);
-                        })
-                    ).subscribe();
-                }
+        } else if (this.isValidTemplate()) {
+            this.lockSubmit = true;
+            if (this.creationMode) {
+                this.http.post('../rest/templates', this.formatTemplate()).pipe(
+                    tap((data: any) => {
+                        if (data.checkEntities) {
+                            this.config = {
+                                panelClass: 'maarch-modal',
+                                data: {
+                                    entitiesList: data.checkEntities,
+                                    template_attachment_type: this.template.template_attachment_type
+                                }
+                            };
+                            const dialogRef = this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
+                            dialogRef.afterClosed().pipe(
+                                finalize(() => {
+                                    this.lockSubmit = false;
+                                })
+                            ).subscribe();
+                        } else {
+                            this.router.navigate(['/administration/templates']);
+                            this.notify.success(this.translate.instant('lang.templateAdded'));
+                            this.lockSubmit = false;
+                        }
+                    }),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        this.lockSubmit = false;
+                        return of(false);
+                    })
+                ).subscribe();
+            } else {
+                this.http.put('../rest/templates/' + this.template.id, this.formatTemplate()).pipe(
+                    tap((data: any) => {
+                        if (!this.functionsService.empty(data) && data.checkEntities) {
+                            this.config = {
+                                panelClass: 'maarch-modal',
+                                data: {
+                                    entitiesList: data.checkEntities,
+                                    template_attachment_type: this.template.template_attachment_type
+                                },
+                            };
+                            this.dialogRef = this.dialog.open(TemplateAdministrationCheckEntitiesModalComponent, this.config);
+                            this.dialogRef.afterClosed().pipe(
+                                finalize(() => {
+                                    this.lockSubmit = false;
+                                })
+                            ).subscribe();
+                        } else {
+                            this.router.navigate(['/administration/templates']);
+                            this.notify.success(this.translate.instant('lang.templateUpdated'));
+                            this.lockSubmit = false;
+                        }
+                    }),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        this.lockSubmit = false;
+                        return of(false);
+                    })
+                ).subscribe();
             }
         }
     }
