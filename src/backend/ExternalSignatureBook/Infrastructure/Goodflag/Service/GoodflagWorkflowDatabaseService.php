@@ -80,17 +80,25 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
     /**
      * @param string $workflowId
      * @param array $workflowData
+     * @param string|null $lastSignatoryLabel
      * @return void
      * @throws Exception
      */
-    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
-    {
+    public function updateWorkflowStateInDatabase(
+        string $workflowId,
+        array $workflowData,
+        ?string $lastSignatoryLabel = null
+    ): void {
         $externalState = [
             'signatureBookWorkflow' => [
                 'workflow'  => $workflowData,
                 'fetchDate' => (new DateTime())->format('c')
             ]
         ];
+
+        if ($lastSignatoryLabel) {
+            $externalState['signatoryUser'] = $lastSignatoryLabel;
+        }
 
         ResModel::update([
             'set'   => [

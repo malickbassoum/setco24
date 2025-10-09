@@ -250,7 +250,8 @@ class GoodflagProcessWebhookEvent
 
         $this->workflowDatabaseService->updateWorkflowStateInDatabase(
             $workflowId,
-            $currentWorkflow['workflow']
+            $currentWorkflow['workflow'],
+            $relativeStep['recipientName']
         );
 
         return [
