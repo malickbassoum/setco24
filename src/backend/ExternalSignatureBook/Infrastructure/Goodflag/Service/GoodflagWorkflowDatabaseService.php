@@ -104,22 +104,22 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
             'set'   => [
                 'external_state' => json_encode($externalState)
             ],
-            'where'  => ['external_id->>\'goodflag\' = ?'],
-            'data'   => [$workflowId]
+            'where' => ['external_id->>\'goodflag\' = ?'],
+            'data'  => [$workflowId]
         ]);
 
         AttachmentModel::update([
             'set'   => [
                 'external_state' => json_encode($externalState)
             ],
-            'where'  => ['external_id->>\'goodflag\' = ?'],
-            'data'   => [$workflowId]
+            'where' => ['external_id->>\'goodflag\' = ?'],
+            'data'  => [$workflowId]
         ]);
 
         $this->logger->info(
             '[Goodflag API] Workflow data updated to database',
             [
-                'workflowId'      => $workflowId
+                'workflowId' => $workflowId
             ]
         );
     }

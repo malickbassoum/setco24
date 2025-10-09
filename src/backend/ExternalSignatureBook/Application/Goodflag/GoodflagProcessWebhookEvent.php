@@ -23,7 +23,6 @@ use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\GoodflagWorkflow;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagApiServiceInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port\GoodflagWorkflowDatabaseServiceInterface;
-use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagConfigNotFoundProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWehbookEventNotValid;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagWorkflowIdNotFound;
 use MaarchCourrier\History\Application\AddHistoryRecord;
@@ -51,7 +50,6 @@ class GoodflagProcessWebhookEvent
      * @param string $eventType
      * @param int $timestampEvent
      * @return void
-     * @throws GoodflagConfigNotFoundProblem
      * @throws GoodflagWehbookEventNotValid
      * @throws GoodflagWorkflowIdNotFound
      * @throws ResourceDoesNotExistProblem
@@ -174,8 +172,10 @@ class GoodflagProcessWebhookEvent
                 ->setIdentifier($resIdMainResource)
                 ->setCreator($superAdmin)
                 ->setCreationDate(new DateTimeImmutable($eventDate))
-                ->setNoteText("[Goodflag] Motif de refus par {$relativeStep['recipientName']} " .
-                    ": {$relativeStep['noteContent']}");
+                ->setNoteText(
+                    "[Goodflag] Motif de refus par {$relativeStep['recipientName']} " .
+                    ": {$relativeStep['noteContent']}"
+                );
 
             $this->noteRepository->add($note);
         }
@@ -183,7 +183,7 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
-            'message' => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientName']
+            'message'   => '[Goodflag] Refus de signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
 
@@ -257,7 +257,7 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdSigned,
-            'message' => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientName']
+            'message'   => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientName']
         ];
     }
 
@@ -288,14 +288,13 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdMainResource,
-            'message' => '[Goodflag] Parapheur stoppé'
+            'message'   => '[Goodflag] Parapheur stoppé'
         ];
     }
 
     /**
      * @param string $workflowId
      * @return array
-     * @throws GoodflagConfigNotFoundProblem
      * @throws ResourceDoesNotExistProblem
      */
     private function processWorkflowFinishedEvent(string $workflowId): array
@@ -313,7 +312,7 @@ class GoodflagProcessWebhookEvent
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $mainResource->getResId(),
-            'message' => '[Goodflag] Parapheur terminé'
+            'message'   => '[Goodflag] Parapheur terminé'
         ];
     }
 }
