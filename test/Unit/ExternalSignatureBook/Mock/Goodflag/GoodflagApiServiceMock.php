@@ -53,6 +53,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public int $nbPartAnnex = 0;
     public bool $workflowStarted = false;
     public bool $ownerUpdated = false;
+    public ?string $userCreated = null;
     public bool $doesConfigExist = true;
     public bool $isEnabled = true;
     public bool $webhookCreated = false;
@@ -60,6 +61,58 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
     public bool $webhookExists = false;
     public array $webhookEvent = [];
     public array $currentWorkflow = [];
+    public array $returnUsers = [
+        [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => false,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1749632650721,
+            "email"                      => "mailUser1@toto.fr",
+            "firstName"                  => "PrénomUser1",
+            "groupId"                    => "grp_groupIdA",
+            "id"                         => "usr_UserId1",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1756478843142,
+            "lastName"                   => "NomUser1",
+            "name"                       => "PrénomUser1 NomUser1",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "subject-id-1",
+            "tenantId"                   => "ten_currentTenantId",
+            "updated"                    => 1756478843142,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_groupIdA"
+            ]
+        ],
+        [
+            "approveAllowed"             => true,
+            "comanageAllowed"            => true,
+            "comments"                   => "",
+            "country"                    => "FR",
+            "created"                    => 1750769698939,
+            "email"                      => "mailUser2@toto.fr",
+            "firstName"                  => "PrénomUser2",
+            "groupId"                    => "grp_groupIdB",
+            "id"                         => "usr_UserId2",
+            "isDisabled"                 => false,
+            "lastLogin"                  => 1751527600579,
+            "lastName"                   => "NomUser2",
+            "name"                       => "PrénomUser2 NomUser2",
+            "organizationTitles"         => [],
+            "phoneNumber"                => "",
+            "signAllowed"                => true,
+            "subject"                    => "subject-id-2",
+            "tenantId"                   => "ten_currentTenantId",
+            "updated"                    => 1751527600579,
+            "userGroupedInvitationsMode" => true,
+            "viewAuthorizedGroups"       => [
+                "grp_groupIdB"
+            ]
+        ]
+    ];
 
     public function getName(): string
     {
@@ -516,58 +569,7 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
                 400
             );
         }
-        return [
-            [
-                "approveAllowed"             => true,
-                "comanageAllowed"            => false,
-                "comments"                   => "",
-                "country"                    => "FR",
-                "created"                    => 1749632650721,
-                "email"                      => "mailUser1@toto.fr",
-                "firstName"                  => "PrénomUser1",
-                "groupId"                    => "grp_groupIdA",
-                "id"                         => "usr_UserId1",
-                "isDisabled"                 => false,
-                "lastLogin"                  => 1756478843142,
-                "lastName"                   => "NomUser1",
-                "name"                       => "PrénomUser1 NomUser1",
-                "organizationTitles"         => [],
-                "phoneNumber"                => "",
-                "signAllowed"                => true,
-                "subject"                    => "subject-id-1",
-                "tenantId"                   => "ten_currentTenantId",
-                "updated"                    => 1756478843142,
-                "userGroupedInvitationsMode" => true,
-                "viewAuthorizedGroups"       => [
-                    "grp_groupIdA"
-                ]
-            ],
-            [
-                "approveAllowed"             => true,
-                "comanageAllowed"            => true,
-                "comments"                   => "",
-                "country"                    => "FR",
-                "created"                    => 1750769698939,
-                "email"                      => "mailUser2@toto.fr",
-                "firstName"                  => "PrénomUser2",
-                "groupId"                    => "grp_groupIdB",
-                "id"                         => "usr_UserId2",
-                "isDisabled"                 => false,
-                "lastLogin"                  => 1751527600579,
-                "lastName"                   => "NomUser2",
-                "name"                       => "PrénomUser2 NomUser2",
-                "organizationTitles"         => [],
-                "phoneNumber"                => "",
-                "signAllowed"                => true,
-                "subject"                    => "subject-id-2",
-                "tenantId"                   => "ten_currentTenantId",
-                "updated"                    => 1751527600579,
-                "userGroupedInvitationsMode" => true,
-                "viewAuthorizedGroups"       => [
-                    "grp_groupIdB"
-                ]
-            ]
-        ];
+        return $this->returnUsers;
     }
 
     /**
@@ -762,7 +764,8 @@ class GoodflagApiServiceMock implements GoodflagApiServiceInterface
 
     public function createNewUser(UserInterface $user): string
     {
-        return '';
+        $this->userCreated = 'usr_newUserCreated';
+        return 'usr_newUserCreated';
     }
 
     public function archiveWorkflow(GoodflagWorkflowInterface $workflow): array

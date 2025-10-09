@@ -272,6 +272,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
             ]
         ];
 
+        $this->currentUserInformations->userId = 99;
+
         $this->mainResourceRepository->mainResource = (new MainResource())
             ->setResId(100)
             ->setSubject('Courrier Test')
@@ -619,6 +621,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertSame(2, $this->goodflagApiService->nbPartToSign);
         $this->assertSame(0, $this->goodflagApiService->nbPartAnnex);
 
+        $this->assertSame('usr_newUserCreated', $this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
@@ -663,8 +667,46 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertTrue($this->goodflagApiService->partCreated);
         $this->assertSame(1, $this->goodflagApiService->nbPartToSign);
         $this->assertSame(1, $this->goodflagApiService->nbPartAnnex);
+        $this->assertSame('usr_newUserCreated', $this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertFalse($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testOwnerIsNotCreatedIfUserGoodflagAlreadyExistOnSendResource(): void
+    {
+        $this->goodflagApiService->returnUsers[0]['email'] =
+            $this->currentUserInformations->getFullCurrentUser()->getMail();
+
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+
+        $this->assertNull($this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
     }
 }
