@@ -178,6 +178,7 @@ export class SendShippingActionComponent implements OnInit {
                     resolve(true);
                 }),
                 finalize(() => {
+                    this.currentShipping = this.functions.empty(this.shippings) ? null : this.shippings[0];
                     this.loading = false;
                 }),
                 catchError((err: any) => {

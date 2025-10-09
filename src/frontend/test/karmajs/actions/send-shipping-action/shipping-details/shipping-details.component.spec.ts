@@ -31,6 +31,7 @@ describe('ShippingDetailsComponent', () => {
         '123': {
             '456': [
                 {
+                    contactId: '456',
                     contactLabel: 'Bernard PASCONTENT',
                     title: 'Courrier de test',
                     chrono: 'MAARCH/2025D/26 ',
@@ -39,6 +40,7 @@ describe('ShippingDetailsComponent', () => {
                     integrations: '{ "inShipping": true }'
                 },
                 {
+                    contactId: '456',
                     contactLabel: 'Bernard PASCONTENT',
                     title: 'Pièce jointe de test',
                     chrono: 'MAARCH/2025D/27',
@@ -51,6 +53,7 @@ describe('ShippingDetailsComponent', () => {
         '124': {
             '457': [
                 {
+                    contactId: '457',
                     contactLabel: 'Hamza HRAMCHI',
                     title: 'Courrier de test 2',
                     chrono: 'MAARCH/2025D/10',
@@ -130,6 +133,7 @@ describe('ShippingDetailsComponent', () => {
                 '123': {
                     '456': [
                         {
+                            contactId: '456',
                             contactLabel: 'Bernard PASCONTENT',
                             title: 'Document 1',
                             chrono: 'MAARCH/2025A/13',

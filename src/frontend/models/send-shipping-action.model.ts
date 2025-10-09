@@ -32,4 +32,5 @@ export interface AttachListProperties {
     docserver_id?: string;
     integrations: string;
     contactLabel?: string;
+    contactId?: string;
 }

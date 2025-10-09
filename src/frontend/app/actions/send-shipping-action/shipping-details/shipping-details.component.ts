@@ -24,6 +24,7 @@ export class ShippingDetailsComponent implements OnInit {
     loading: boolean = true;
 
     formattedShippingDetails: {
+        recipientId: number,
         contactLabel: string,
         documents: {
             title: string,
@@ -45,7 +46,19 @@ export class ShippingDetailsComponent implements OnInit {
         this.formattedShippingDetails =  this.formatShippingDetails();
     }
 
+    /**
+     * Formats the shipping details into a standardized structure.
+     *
+     * This method processes the `shippingDetails` property, extracting relevant information about recipients,
+     * their associated documents, and other contact details. The resulting structure organizes this data
+     * to be easily consumable elsewhere.
+     *
+     * @return {Array<{recipientId: number, contactLabel: string, documents: {title: string, type: string, chrono: string, res_id: number}[]}>}
+     *         An array of objects where each object contains the recipient's ID, a contact label, and an array of associated documents
+     *         (with attributes such as title, type, chrono, and resource ID).
+     */
     formatShippingDetails(): {
+        recipientId: number,
         contactLabel: string,
         documents: {
             title: string,
@@ -59,10 +72,11 @@ export class ShippingDetailsComponent implements OnInit {
         if (!this.functions.empty(this.shippingDetails)) {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             Object.entries(this.shippingDetails).forEach(([resId, contacts]) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 Object.entries(contacts).forEach(([contactId, documents]) => {
                     const contactLabel = documents[0].contactLabel;
+                    const recipientId: number = parseInt(contactId, 10);
                     arrayToSend.push({
+                        recipientId,
                         contactLabel,
                         documents
                     });
