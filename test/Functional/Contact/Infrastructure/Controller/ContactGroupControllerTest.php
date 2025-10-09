@@ -4,6 +4,7 @@ namespace Functional\Contact\Infrastructure\Controller;
 
 use Contact\controllers\ContactController;
 use Contact\controllers\ContactGroupController;
+use Contact\models\ContactModel;
 use Exception;
 use Group\models\PrivilegeModel;
 use MaarchCourrier\Tests\CourrierTestCase;
@@ -472,6 +473,13 @@ class ContactGroupControllerTest extends CourrierTestCase
     {
         if (!$this->hasUpdateConfidentialityPrivilege) {
             $this->addUsergroupPrivilege('update_confidential_contact_information');
+        }
+
+        $nextId = DatabaseModel::getNextSequenceValue(['sequenceId' => 'contacts_id_seq']);
+
+        while (!empty(ContactModel::getById(['id' => $nextId, 'select' => ['id']]))) {
+            $nextId++;
+            DatabaseModel::updateSequence(['id' => 'contacts_id_seq', 'value' => $nextId]);
         }
 
         $fullRequest = $this->createRequestWithBody('POST', $this->bodyContact);

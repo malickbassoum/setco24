@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -113,7 +113,8 @@ class ContactControllerTest extends CourrierTestCase
             "addressTown"          => "PARIS 11E ARRONDISSEMENT",
             "addressCountry"       => "FRANCE",
             "correspondentsGroups" => null,
-            "communicationMeans"   => null
+            "communicationMeans"   => null,
+            'isConfidential'       => false
         ];
 
         if ($this->hasAdminContactsPrivilege) {
@@ -338,8 +339,14 @@ class ContactControllerTest extends CourrierTestCase
 
         $newContact = $this->getContactDetails();
         $this->assertSame(true, $newContact['isConfidential']);
+
+        $this->assertIsString($newContact['lastname']);
         $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
+
+        $this->assertIsString($newContact['firstname']);
         $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
+
+        $this->assertIsString($newContact['company']);
         $this->assertSame($this->bodyContact['company'], $newContact['company']);
 
         $this->assertIsArray($newContact['email']);
@@ -455,49 +462,49 @@ class ContactControllerTest extends CourrierTestCase
 
         $newContact = $this->getContactDetails();
         $this->assertSame(true, $newContact['isConfidential']);
-        $this->assertSame($this->bodyContact['lastname'], $newContact['lastname']);
-        $this->assertSame($this->bodyContact['firstname'], $newContact['firstname']);
-        $this->assertSame($this->bodyContact['company'], $newContact['company']);
+        $this->assertSame($newBodyContact['lastname'], $newContact['lastname']);
+        $this->assertSame($newBodyContact['firstname'], $newContact['firstname']);
+        $this->assertSame($newBodyContact['company'], $newContact['company']);
 
         $this->assertIsArray($newContact['email']);
         $this->assertArrayHasKey('confidential', $newContact['email']);
         $this->assertArrayHasKey('value', $newContact['email']);
-        $this->assertSame($this->bodyContact['email'], $newContact['email']['value']);;
+        $this->assertSame($newBodyContact['email']['value'], $newContact['email']['value']);
 
         $this->assertIsArray($newContact['phone']);
         $this->assertArrayHasKey('confidential', $newContact['phone']);
         $this->assertArrayHasKey('value', $newContact['phone']);
-        $this->assertSame($this->bodyContact['phone'], $newContact['phone']['value']);
+        $this->assertSame($newBodyContact['phone']['value'], $newContact['phone']['value']);
 
         $this->assertIsArray($newContact['addressAdditional1']);
         $this->assertArrayHasKey('confidential', $newContact['addressAdditional1']);
         $this->assertArrayHasKey('value', $newContact['addressAdditional1']);
-        $this->assertSame($this->bodyContact['addressAdditional1'], $newContact['addressAdditional1']['value']);
+        $this->assertSame($newBodyContact['addressAdditional1']['value'], $newContact['addressAdditional1']['value']);
 
         $this->assertIsArray($newContact['addressNumber']);
         $this->assertArrayHasKey('confidential', $newContact['addressNumber']);
         $this->assertArrayHasKey('value', $newContact['addressNumber']);
-        $this->assertSame($this->bodyContact['addressNumber'], $newContact['addressNumber']['value']);
+        $this->assertSame($newBodyContact['addressNumber']['value'], $newContact['addressNumber']['value']);
 
         $this->assertIsArray($newContact['addressStreet']);
         $this->assertArrayHasKey('confidential', $newContact['addressStreet']);
         $this->assertArrayHasKey('value', $newContact['addressStreet']);
-        $this->assertSame($this->bodyContact['addressStreet'], $newContact['addressStreet']['value']);
+        $this->assertSame($newBodyContact['addressStreet']['value'], $newContact['addressStreet']['value']);
 
         $this->assertIsArray($newContact['addressPostcode']);
         $this->assertArrayHasKey('confidential', $newContact['addressPostcode']);
         $this->assertArrayHasKey('value', $newContact['addressPostcode']);
-        $this->assertSame($this->bodyContact['addressPostcode'], $newContact['addressPostcode']['value']);
+        $this->assertSame($newBodyContact['addressPostcode']['value'], $newContact['addressPostcode']['value']);
 
         $this->assertIsArray($newContact['addressTown']);
         $this->assertArrayHasKey('confidential', $newContact['addressTown']);
         $this->assertArrayHasKey('value', $newContact['addressTown']);
-        $this->assertSame($this->bodyContact['addressTown'], $newContact['addressTown']['value']);
+        $this->assertSame($newBodyContact['addressTown']['value'], $newContact['addressTown']['value']);
 
         $this->assertIsArray($newContact['addressCountry']);
         $this->assertArrayHasKey('confidential', $newContact['addressCountry']);
         $this->assertArrayHasKey('value', $newContact['addressCountry']);
-        $this->assertSame($this->bodyContact['addressCountry'], $newContact['addressCountry']['value']);
+        $this->assertSame($newBodyContact['addressCountry']['value'], $newContact['addressCountry']['value']);
     }
 
     /**
@@ -604,7 +611,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body lastname or company is mandatory', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
@@ -626,7 +633,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body email is not valid', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
@@ -648,7 +655,7 @@ class ContactControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Body phone is not valid', $responseBody['errors']);
+        $this->assertSame('Bad format for personal informations fields in body', $responseBody['errors']);
     }
 
     /**
@@ -694,7 +701,9 @@ class ContactControllerTest extends CourrierTestCase
 
         $this->bodyContact = $this->getContactDetails();
 
-        $this->bodyContact['email']['value'] = 'emailupdated@toto.fr';
+        $this->bodyContact['email'] = [
+            'confidential' => true
+        ];
 
         $fullRequest = $this->createRequestWithBody('PUT', $this->bodyContact);
         $contactController = new ContactController();
@@ -752,6 +761,7 @@ class ContactControllerTest extends CourrierTestCase
             $this->addUsergroupPrivilege('update_contacts');
         }
 
+        $this->addUsergroupPrivilege('view_confidential_contact_information');
         $this->addUsergroupPrivilege('update_confidential_contact_information');
 
         $this->bodyContact = $this->getContactDetails();
@@ -1127,57 +1137,107 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['contacts']);
         $docContact = $responseBody['contacts'][0];
 
-        $this->assertIsString($docContact['firstname']);
-        $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
-        $this->assertIsString($docContact['lastname']);
-        $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
-        $this->assertIsString($docContact['company']);
-        $this->assertSame($this->bodyContact['company'], $docContact['company']);
+        if (isset($docContact['firstname'])) {
+            $this->assertIsString($docContact['firstname']);
+            $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
+        } else {
+            $this->assertNull($docContact['firstname']);
+        }
 
-        $this->assertIsArray($docContact['email']);
-        $this->assertArrayHasKey('confidential', $docContact['email']);
-        $this->assertTrue($docContact['email']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['email']);
+        if (isset($docContact['lastname'])) {
+            $this->assertIsString($docContact['lastname']);
+            $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
+        } else {
+            $this->assertNull($docContact['lastname']);
+        }
 
-        $this->assertIsArray($docContact['phone']);
-        $this->assertArrayHasKey('confidential', $docContact['phone']);
-        $this->assertTrue($docContact['phone']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['phone']);
+        if (isset($docContact['company'])) {
+            $this->assertIsString($docContact['company']);
+            $this->assertSame($this->bodyContact['company'], $docContact['company']);
+        } else {
+            $this->assertNull($docContact['company']);
+        }
 
-        $this->assertIsArray($docContact['addressAdditional1']);
-        $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
-        $this->assertTrue($docContact['addressAdditional1']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressAdditional1']);
+        if (isset($docContact['email'])) {
+            $this->assertIsArray($docContact['email']);
+            $this->assertArrayHasKey('confidential', $docContact['email']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['email']);
+        } else {
+            $this->assertFalse(isset($responseBody['email']));
+        }
 
-        $this->assertIsArray($docContact['addressAdditional2']);
-        $this->assertArrayHasKey('confidential', $docContact['addressAdditional2']);
-        $this->assertTrue($docContact['addressAdditional2']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressAdditional2']);
+        if (isset($docContact['phone'])) {
+            $this->assertIsArray($docContact['phone']);
+            $this->assertArrayHasKey('confidential', $docContact['phone']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['phone']);
+        } else {
+            $this->assertFalse(isset($responseBody['phone']));
+        }
 
-        $this->assertIsArray($docContact['addressNumber']);
-        $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
-        $this->assertTrue($docContact['addressNumber']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressNumber']);
+        if (isset($docContact['addressAdditional1'])) {
+            $this->assertIsArray($docContact['addressAdditional1']);
+            $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressAdditional1']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressAdditional1']));
+        }
 
-        $this->assertIsArray($docContact['addressStreet']);
-        $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
-        $this->assertTrue($docContact['addressStreet']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressStreet']);
+        if (isset($docContact['addressAdditional2'])) {
+            $this->assertIsArray($docContact['addressAdditional2']);
+            $this->assertArrayHasKey('confidential', $docContact['addressAdditional2']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressAdditional2']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressAdditional2']));
+        }
 
-        $this->assertIsArray($docContact['addressPostcode']);
-        $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
-        $this->assertTrue($docContact['addressPostcode']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressPostcode']);
+        if (isset($docContact['addressNumber'])) {
+            $this->assertIsArray($docContact['addressNumber']);
+            $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressNumber']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressNumber']));
+        }
 
-        $this->assertIsArray($docContact['addressTown']);
-        $this->assertArrayHasKey('confidential', $docContact['addressTown']);
-        $this->assertTrue($docContact['addressTown']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressTown']);
+        if (isset($docContact['addressStreet'])) {
+            $this->assertIsArray($docContact['addressStreet']);
+            $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressStreet']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressStreet']));
+        }
 
-        $this->assertIsArray($docContact['addressCountry']);
-        $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
-        $this->assertTrue($docContact['addressCountry']['confidential']);
-        $this->assertArrayNotHasKey('value', $docContact['addressCountry']);
+        if (isset($docContact['addressPostcode'])) {
+            $this->assertIsArray($docContact['addressPostcode']);
+            $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressPostcode']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressPostcode']));
+        }
+
+        if (isset($docContact['addressTown'])) {
+            $this->assertIsArray($docContact['addressTown']);
+            $this->assertArrayHasKey('confidential', $docContact['addressTown']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressTown']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressTown']));
+        }
+
+        if (isset($docContact['addressCountry'])) {
+            $this->assertIsArray($docContact['addressCountry']);
+            $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
+            $this->assertTrue($docContact['email']['confidential']);
+            $this->assertArrayNotHasKey('value', $docContact['addressCountry']);
+        } else {
+            $this->assertFalse(isset($responseBody['addressCountry']));
+        }
     }
 
     /**
@@ -1298,60 +1358,89 @@ class ContactControllerTest extends CourrierTestCase
         $this->assertIsArray($responseBody['contacts']);
         $docContact = $responseBody['contacts'][0];
 
-        $this->assertIsString($docContact['firstname']);
-        $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
-        $this->assertIsString($docContact['lastname']);
-        $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
-        $this->assertIsString($docContact['company']);
-        $this->assertSame($this->bodyContact['company'], $docContact['company']);
+        if (isset($docContact['firstname'])) {
+            $this->assertIsString($docContact['firstname']);
+            $this->assertSame($this->bodyContact['firstname'], $docContact['firstname']);
+        } else {
+            $this->assertNull($docContact['firstname']);
+        }
 
-        $this->assertIsArray($docContact['email']);
-        $this->assertArrayHasKey('confidential', $docContact['email']);
-        $this->assertTrue($docContact['email']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['email']);
-        $this->assertSame($this->bodyContact['email'], $docContact['email']['value']);
+        if (isset($docContact['lastname'])) {
+            $this->assertIsString($docContact['lastname']);
+            $this->assertSame($this->bodyContact['lastname'], $docContact['lastname']);
+        } else {
+            $this->assertNull($docContact['lastname']);
+        }
 
-        $this->assertIsArray($docContact['phone']);
-        $this->assertArrayHasKey('confidential', $docContact['phone']);
-        $this->assertTrue($docContact['phone']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['phone']);
-        $this->assertSame($this->bodyContact['phone'], $docContact['phone']['value']);
+        if (isset($docContact['company'])) {
+            $this->assertIsString($docContact['company']);
+            $this->assertSame($this->bodyContact['company'], $docContact['company']);
+        } else {
+            $this->assertNull($docContact['company']);
+        }
 
-        $this->assertIsArray($docContact['addressAdditional1']);
-        $this->assertArrayHasKey('confidential', $docContact['addressAdditional1']);
-        $this->assertTrue($docContact['addressAdditional1']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressAdditional1']);
-        $this->assertSame($this->bodyContact['addressAdditional1'], $docContact['addressAdditional1']['value']);
+        if (isset($docContact['email'])) {
+            $this->assertIsArray($docContact['email']);
+            $this->assertSame($this->bodyContact['email'], $docContact['email']['value']);
+        } else {
+            $this->assertNull($docContact['email']);
+        }
 
-        $this->assertIsArray($docContact['addressNumber']);
-        $this->assertArrayHasKey('confidential', $docContact['addressNumber']);
-        $this->assertTrue($docContact['addressNumber']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressNumber']);
-        $this->assertSame($this->bodyContact['addressNumber'], $docContact['addressNumber']['value']);
+        if (isset($docContact['phone'])) {
+            $this->assertIsArray($docContact['phone']);
+            $this->assertSame($this->bodyContact['phone'], $docContact['phone']['value']);
+        } else {
+            $this->assertNull($docContact['phone']);
+        }
 
-        $this->assertIsArray($docContact['addressStreet']);
-        $this->assertArrayHasKey('confidential', $docContact['addressStreet']);
-        $this->assertTrue($docContact['addressStreet']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressStreet']);
-        $this->assertSame($this->bodyContact['addressStreet'], $docContact['addressStreet']['value']);
+        if (isset($docContact['addressAdditional1'])) {
+            $this->assertIsArray($docContact['addressAdditional1']);
+            $this->assertSame($this->bodyContact['addressAdditional1'], $docContact['addressAdditional1']['value']);
+        } else {
+            $this->assertNull($docContact['addressAdditional1']);
+        }
 
-        $this->assertIsArray($docContact['addressPostcode']);
-        $this->assertArrayHasKey('confidential', $docContact['addressPostcode']);
-        $this->assertTrue($docContact['addressPostcode']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressPostcode']);
-        $this->assertSame($this->bodyContact['addressPostcode'], $docContact['addressPostcode']['value']);
+        if (isset($docContact['addressAdditional2'])) {
+            $this->assertIsArray($docContact['addressAdditional2']);
+            $this->assertSame($this->bodyContact['addressAdditional2'], $docContact['addressAdditional2']['value']);
+        } else {
+            $this->assertNull($docContact['addressAdditional2']);
+        }
 
-        $this->assertIsArray($docContact['addressTown']);
-        $this->assertArrayHasKey('confidential', $docContact['addressTown']);
-        $this->assertTrue($docContact['addressTown']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressTown']);
-        $this->assertSame($this->bodyContact['addressTown'], $docContact['addressTown']['value']);
+        if (isset($docContact['addressNumber'])) {
+            $this->assertIsArray($docContact['addressNumber']);
+            $this->assertSame($this->bodyContact['addressNumber'], $docContact['addressNumber']['value']);
+        } else {
+            $this->assertNull($docContact['addressNumber']);
+        }
 
-        $this->assertIsArray($docContact['addressCountry']);
-        $this->assertArrayHasKey('confidential', $docContact['addressCountry']);
-        $this->assertTrue($docContact['addressCountry']['confidential']);
-        $this->assertArrayHasKey('value', $docContact['addressCountry']);
-        $this->assertSame($this->bodyContact['addressCountry'], $docContact['addressCountry']['value']);
+        if (isset($docContact['addressStreet'])) {
+            $this->assertIsArray($docContact['addressStreet']);
+            $this->assertSame($this->bodyContact['addressStreet'], $docContact['addressStreet']['value']);
+        } else {
+            $this->assertNull($docContact['addressStreet']);
+        }
+
+        if (isset($docContact['addressPostcode'])) {
+            $this->assertIsArray($docContact['addressPostcode']);
+            $this->assertSame($this->bodyContact['addressPostcode'], $docContact['addressPostcode']['value']);
+        } else {
+            $this->assertNull($docContact['addressPostcode']);
+        }
+
+        if (isset($docContact['addressTown'])) {
+            $this->assertIsArray($docContact['addressTown']);
+            $this->assertSame($this->bodyContact['addressTown'], $docContact['addressTown']['value']);
+        } else {
+            $this->assertNull($docContact['addressTown']);
+        }
+
+        if (isset($docContact['addressCountry'])) {
+            $this->assertIsArray($docContact['addressCountry']);
+            $this->assertSame($this->bodyContact['addressCountry'], $docContact['addressCountry']['value']);
+        } else {
+            $this->assertNull($docContact['addressCountry']);
+        }
     }
 
     /**

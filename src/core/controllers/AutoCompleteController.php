@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -357,13 +357,8 @@ class AutoCompleteController
                 'fieldsNumber' => $fieldsNumber
             ]);
 
-            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
-                'privilegeId' => 'view_confidential_contact_information',
-                'userId'      => $GLOBALS['id']
-            ]);
-
             $contacts = ContactModel::get([
-                'select'  => ['id', 'email', 'hidden_fields'],
+                'select'  => ['id', 'email', 'is_confidential'],
                 'where'   => $requestData['where'],
                 'data'    => $requestData['data'],
                 'orderBy' => ['company', 'lastname NULLS FIRST'],
@@ -371,16 +366,25 @@ class AutoCompleteController
             ]);
 
             foreach ($contacts as $contact) {
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidentialContact = !empty($hiddenFields);
-
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
+                $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'view_confidential_contact_information',
+                    'userId'      => $GLOBALS['id']
+                ]);
 
-                if ($searchOnEmails && empty($autoContact['email']['value'])) {
-                    $autoContact['email']['confidential'] = $isConfidentialContact;
-                    if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
-                        $autoContact['email']['value'] = $contact['email'];
-                    }
+                $hasService = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'admin_contacts',
+                    'userId'      => $GLOBALS['id']
+                ]);
+
+                $emailValue = $contact['email'];
+
+                if ($searchOnEmails && empty($autoContact['email'])) {
+                    $autoContact['email'] = [
+                        'value'        => !$contact['is_confidential'] ||
+                        ($canViewConfidentialContactInformation || $hasService) ? $emailValue : null,
+                        'confidential' => $contact['is_confidential']
+                    ];
                 }
 
                 $autocompleteContacts[] = $autoContact;
@@ -904,7 +908,7 @@ class AutoCompleteController
                 'address_town',
                 'address_postcode',
                 'email',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => $requestData['where'],
             'data'    => $requestData['data'],
@@ -946,7 +950,7 @@ class AutoCompleteController
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
                 'address_country as "addressCountry"',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => ['enabled = ?', $fields],
             'data'    => [true, $queryParams['search'] . '%'],
@@ -959,8 +963,7 @@ class AutoCompleteController
                 'privilegeId' => 'view_confidential_contact_information',
                 'userId'      => $GLOBALS['id']
             ]);
-            $hiddenFields = json_decode($contacts[0]['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
+            $isConfidentialContact = $contacts[0]['is_confidential'];
 
             if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
                 unset($contacts[0]['addressNumber']);
@@ -971,7 +974,7 @@ class AutoCompleteController
                 unset($contacts[0]['addressTown']);
                 unset($contacts[0]['addressCountry']);
             }
-            unset($contacts[0]['hidden_fields']);
+            unset($contacts[0]['is_confidential']);
         }
 
         return $response->withJson($contacts);
@@ -1016,7 +1019,7 @@ class AutoCompleteController
                 'address_postcode as "addressPostcode"',
                 'address_town as "addressTown"',
                 'address_country as "addressCountry"',
-                'hidden_fields'
+                'is_confidential'
             ],
             'where'   => ['enabled = ?', $firstnameField, $lastnameField],
             'data'    => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
@@ -1030,8 +1033,7 @@ class AutoCompleteController
             'userId'      => $GLOBALS['id']
         ]);
         foreach ($contacts as $key => $contact) {
-            $hiddenFields = json_decode($contact['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
+            $isConfidentialContact = $contact['is_confidential'];
 
             if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
                 unset($contacts[$key]['addressNumber']);
@@ -1042,7 +1044,7 @@ class AutoCompleteController
                 unset($contacts[$key]['addressTown']);
                 unset($contacts[$key]['addressCountry']);
             }
-            unset($contacts[$key]['hidden_fields']);
+            unset($contacts[$key]['is_confidential']);
         }
 
         return $response->withJson($contacts);
@@ -1089,7 +1091,6 @@ class AutoCompleteController
         foreach ($addressWords as $key => $value) {
             if (mb_strlen($value) <= 2 && !is_numeric($value)) {
                 unset($addressWords[$key]);
-                continue;
             }
         }
         $data['address'] = implode(' ', $addressWords);
