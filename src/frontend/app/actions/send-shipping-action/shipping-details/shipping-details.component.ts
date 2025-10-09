@@ -57,6 +57,7 @@ export class ShippingDetailsComponent implements OnInit {
         const arrayToSend: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         if (!this.functions.empty(this.shippingDetails)) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             Object.entries(this.shippingDetails).forEach(([resId, contacts]) => {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 Object.entries(contacts).forEach(([contactId, documents]) => {
