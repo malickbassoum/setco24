@@ -574,22 +574,22 @@ class IxbusController
                         unset($idsToRetrieve[$version][$resId]);
                         continue;
                     }
+
+                    // Détection du type MIME réel
                     $finfo = new finfo(FILEINFO_MIME_TYPE);
-                    $mimeType = $finfo->buffer($decodedContent);
+                    $detectedMimeType = $finfo->buffer($decodedContent);
 
-                    // Mapping des types MIME vers extensions
-                    $mimeToExt = [
-                        'application/pdf'                                                           => 'pdf',
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'   => 'docx',
-                        'application/msword'                                                        => 'doc',
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'         => 'xlsx',
-                        'application/vnd.ms-excel'                                                  => 'xls',
-                        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
-                        'application/vnd.ms-powerpoint'                                             => 'ppt',
-                    ];
+                    // Récupérer tous les formats autorisés depuis extensions.xml
+                    $allowedFiles = StoreController::getAllowedFiles();
 
-                    // Utiliser le format détecté
-                    $detectedFormat = $mimeToExt[$mimeType] ?? null;
+                    // Trouver l'extension correspondant au MIME type détecté
+                    $detectedFormat = null;
+                    foreach ($allowedFiles as $allowedFile) {
+                        if (strtolower($allowedFile['mimeType']) == strtolower($detectedMimeType)) {
+                            $detectedFormat = strtolower($allowedFile['extension']);
+                            break;
+                        }
+                    }
 
                     if ($detectedFormat === null) {
                         LogsController::add([
@@ -598,14 +598,15 @@ class IxbusController
                             'level'     => 'WARNING',
                             'tableName' => $GLOBALS['batchName'],
                             'eventType' => 'script',
-                            'eventId'   => "[ixbus api] Unknown MIME type detected: {$mimeType} for resId: {$resId},
+                            'eventId'   => "[ixbus api] Unknown MIME type detected: {$detectedMimeType} for resId: {$resId},
                             using original format: {$value['format']}"
                         ]);
                         // Utiliser le format d'origine comme fallback
-                        $idsToRetrieve[$version][$resId]['format'] = $value['format'] ?? 'pdf';
-                    } else {
-                        $idsToRetrieve[$version][$resId]['format'] = $detectedFormat;
+                        unset($idsToRetrieve[$version][$resId]);
+                        continue;
                     }
+
+                    $idsToRetrieve[$version][$resId]['format'] = $detectedFormat;
                 }
 
                 $idsToRetrieve[$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
