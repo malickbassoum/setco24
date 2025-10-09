@@ -32,6 +32,7 @@ use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCoul
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotArchiveWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateBlobProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreatePartsProblem;
+use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateUserProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWebhookProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotCreateWorkflowProblem;
 use MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Problem\GoodflagApiCouldNotDownloadDocumentsProblem;
@@ -314,6 +315,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param UserInterface $user
      * @return string
      * @throws GoodflagApiCouldNotRetrieveCurrentUserInfosProblem
+     * @throws Exception
      */
     public function createNewUser(UserInterface $user): string
     {
@@ -321,10 +323,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
             $this->setCurrentUserInformations();
         }
         $body = [
-            "groupId"     => $this->goodflagConfig->getGroupId(),
-            "email"       => $user->getMail(),
-            "firstName"   => $user->getFirstName(),
-            "lastName"    => $user->getLastName()
+            "groupId"   => $this->goodflagConfig->getGroupId(),
+            "email"     => $user->getMail(),
+            "firstName" => $user->getFirstName(),
+            "lastName"  => $user->getLastName()
         ];
 
         if (!empty($user->getPhone())) {
@@ -454,8 +456,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         }
 
         $body = [
-            "name"   => $workflow->getName(),
-            "steps"  => $steps,
+            "name"  => $workflow->getName(),
+            "steps" => $steps,
         ];
 
         $curlRequest = new CurlRequest();
@@ -492,6 +494,7 @@ class GoodflagApiService implements GoodflagApiServiceInterface
      * @param GoodflagWorkflowInterface $workflow
      * @return array
      * @throws GoodflagApiCouldNotUpdateWorkflowProblem
+     * @throws Exception
      */
     public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array
     {

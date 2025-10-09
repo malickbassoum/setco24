@@ -24,6 +24,9 @@ use User\models\UserModel;
 
 class CurrentUserInformations implements CurrentUserInterface
 {
+    /**
+     * @throws Exception
+     */
     public function getCurrentUser(): UserInterface
     {
         $user = UserModel::getById(['id' => $GLOBALS['id']]);
