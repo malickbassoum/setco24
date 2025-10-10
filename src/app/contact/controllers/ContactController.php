@@ -657,7 +657,7 @@ class ContactController
 
         $historyInfoContact = '';
         if (!empty($body['firstname']) || !empty($body['lastname'])) {
-            $historyInfoContact .= $body['firstname'] . ' ' . $body['lastname'];
+            $historyInfoContact .= ($body['firstname'] ?? "") . ' ' . ($body['lastname'] ?? "");
         }
         if (!empty($historyInfoContact) && !empty($body['company'])) {
             $historyInfoContact .= ' (' . $body['company'] . ')';
