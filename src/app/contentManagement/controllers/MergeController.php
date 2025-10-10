@@ -33,7 +33,6 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelModel;
-use Microsoft\Graph\Generated\Models\Contract;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use PiBarCode\PiBarCode;
