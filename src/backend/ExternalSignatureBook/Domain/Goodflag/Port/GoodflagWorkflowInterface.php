@@ -20,6 +20,10 @@ interface GoodflagWorkflowInterface
 
     public function setId(string $id): self;
 
+    public function getUserId(): string;
+
+    public function setUserId(string $userId): self;
+
     public function getName(): string;
 
     public function setName(string $name): self;

@@ -24,6 +24,7 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
     private string $accessToken;
     private ?string $tenantId = null;
     private ?string $usrId = null;
+    private ?string $groupId = null;
     private array $options = [];
 
     public function setIsEnabled(bool $isEnabled): self
@@ -81,6 +82,17 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
         return $this->usrId;
     }
 
+    public function setGroupId(string $groupId): self
+    {
+        $this->groupId = $groupId;
+        return $this;
+    }
+
+    public function getGroupId(): ?string
+    {
+        return $this->groupId;
+    }
+
     public function getOptions(): array
     {
         return $this->options;
@@ -98,6 +110,7 @@ class GoodflagConfig implements GoodflagConfigInterface, JsonSerializable
             'url'         => $this->getUrl(),
             'accessToken' => $this->getAccessToken(),
             'usrId'       => $this->getUsrId(),
+            'groupId'     => $this->getGroupId(),
             'options'     => $this->getOptions()
         ];
     }
