@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Migration\_24_6_0;
+namespace Migration\_24_8_0;
 
 require 'vendor/autoload.php';
 

@@ -3099,5 +3099,8 @@
     "everyMonth": "Every month",
     "basketResources": "List of mail from the basket",
     "docToSign": "Document to sign",
+    "digitalPackageOrder": "Digital package N°",
+    "shippingDetails": "Shipping details",
+    "showShippingDetails": "Show shipping details",
     "cannotMergeConfidentialFields": "Personal data of confidential contacts (if present) such as address, email and telephone will not be merged."
 }

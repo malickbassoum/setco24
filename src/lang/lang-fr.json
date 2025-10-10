@@ -3097,6 +3097,9 @@
   "everyTwoWeeks": "Toutes les deux semaines",
   "everyMonth": "Tous les mois",
   "basketResources": "Liste des courriers de la bannette",
+  "digitalPackageOrder": "Pli N°",
+  "shippingDetails": "Détails d'envoi",
+  "showShippingDetails": "Afficher les détails d'envoi",
   "docToSign": "Document à signer",
   "cannotMergeConfidentialFields": "Les données personnelles des contacts confidentiels (si elles sont présentes) telles que l'adresse, l'e-mail et le téléphone ne seront pas fusionnées."
 }

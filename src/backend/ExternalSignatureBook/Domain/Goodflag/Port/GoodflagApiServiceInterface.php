@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\ExternalSignatureBook\Domain\Goodflag\Port;
 
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\ExternalSignatureBook\Domain\Port\CommonExternalSignatureBookApiServiceInterface;
 
 interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServiceInterface
@@ -32,9 +33,13 @@ interface GoodflagApiServiceInterface extends CommonExternalSignatureBookApiServ
 
     public function retrieveSpecificUser(string $userId): array;
 
+    public function createNewUser(UserInterface $user): string;
+
     public function setCurrentUserInformations(): void;
 
     public function createWorkflow(GoodflagWorkflowInterface $workflow): array;
+
+    public function updateWorkflowOwner(GoodflagWorkflowInterface $workflow): array;
 
     public function startWorkflow(GoodflagWorkflowInterface $workflow): array;
 
