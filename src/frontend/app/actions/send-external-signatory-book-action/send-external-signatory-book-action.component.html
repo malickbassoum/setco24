@@ -62,14 +62,14 @@
                         </app-ixbus-paraph>
                         <app-fast-paraph
                             #fastParapheur
-                            *ngIf="!loading && authService.externalSignatoryBook.id === 'fastParapheur' && externalSignatoryBook.signatoryBookEnabled === ''"
+                            *ngIf="!loading && authService.externalSignatoryBook.id === 'fastParapheur' && !authService.externalSignatoryBook.integratedWorkflow"
                             [additionalsInfos]="additionalsInfos"
                             [externalSignatoryBookDatas]="externalSignatoryBookDatas">
                         </app-fast-paraph>
                         <app-maarch-paraph
                             #externalSignatoryBookComponent
                             (workflowUpdated)="visaWorkflowClone = $event"
-                            *ngIf="!functions.empty(externalSignatoryBook.signatoryBookEnabled) && !loading"
+                            *ngIf="!functions.empty(externalSignatoryBook.signatoryBookEnabled) && !loading && authService.externalSignatoryBook.integratedWorkflow"
                             [additionalsInfos]="additionalsInfos"
                             [externalSignatoryBookDatas]="externalSignatoryBookDatas"
                             [resIds]="data.resIds"

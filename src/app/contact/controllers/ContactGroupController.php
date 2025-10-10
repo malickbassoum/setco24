@@ -560,7 +560,7 @@ class ContactGroupController
                         'address_postcode',
                         'sector',
                         'enabled',
-                        'hidden_fields'
+                        'is_confidential'
                     ],
                     'id'     => $correspondent['correspondent_id']
                 ]);
@@ -862,7 +862,7 @@ class ContactGroupController
         $where[] = 'correspondent_type = ?';
         $data[] = $queryParams['correspondentId'];
         $data[] = $queryParams['correspondentType'];
-        $contactsgroupsWhereContactIs = ContactGroupModel::getWithList(
+        $contactsGroupsWhereContactIs = ContactGroupModel::getWithList(
             [
                 'select' => ['contacts_groups.id', 'contacts_groups.label', 'contacts_groups.owner'],
                 'where'  => $where,
@@ -870,7 +870,7 @@ class ContactGroupController
             ]
         );
         $contactsGroups = [];
-        foreach ($contactsgroupsWhereContactIs as $value) {
+        foreach ($contactsGroupsWhereContactIs as $value) {
             $canUpdateCorrespondents = false;
             if ($hasAdmin || $hasPrivilege || $value['owner'] == $GLOBALS['id']) {
                 $canUpdateCorrespondents = true;

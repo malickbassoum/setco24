@@ -1,20 +1,20 @@
 <div class="process-tool">
-    <div class="process-tool-module jiggle"
+    <div (click)="!module.disabled ? changeTab(module.id) : false"
          *ngFor="let module of processTool"
-         [class.tool-disabled]="module.disabled"
          [class.process-tool-module-active]="module.id === currentTool"
-         (click)="!module.disabled ? changeTab(module.id) : false" matRipple [matRippleDisabled]="module.disabled">
-        <i *ngIf="module.count > 0" class="fas fa-circle has-content"></i>
-        <i [class]="module.icon"></i>
+         [class.tool-disabled]="module.disabled"
+         [matRippleDisabled]="module.disabled" class="process-tool-module jiggle" matRipple>
+        <mat-icon *ngIf="module.count > 0" class="fas fa-circle has-content"></mat-icon>
+        <mat-icon [class]="module.icon"></mat-icon>
         <span>{{ module.label }}</span>
     </div>
 </div>
-<div class="toolbar-container" [class.toolbar-container-no-padding]="currentTool === 'history'">
+<div [class.toolbar-container-no-padding]="currentTool === 'history'" class="toolbar-container">
     <app-dashboard-resume
-            *ngIf="currentTool === 'dashboard'"
-            [resId]="resId"
-            [currentTool]="currentTool"
             (goToEvent)="currentTool=$event"
+            *ngIf="currentTool === 'dashboard'"
+            [currentTool]="currentTool"
+            [resId]="resId"
     >
     </app-dashboard-resume>
     <app-history-list
@@ -23,77 +23,77 @@
     >
     </app-history-list>
     <app-notes-list
-            #appNotesList
-            *ngIf="currentTool === 'notes'"
-            [editMode]="true"
-            [resId]="resId"
-            (reloadBadgeNotes)="refreshBadge($event,'notes')"
+        #appNotesList
+        (reloadBadgeNotes)="refreshBadge($event,'notes')"
+        *ngIf="currentTool === 'notes'"
+        [editMode]="true"
+        [resId]="resId"
     >
     </app-notes-list>
     <app-visa-workflow
-            #appVisaWorkflow
-            *ngIf="currentTool === 'visaCircuit'"
-            [adminMode]="privilegeService.hasCurrentUserPrivilege('config_visa_workflow')"
-            [target]="'signatureBook'"
-            [resId]="resId"
-            (refreshActionsList)="updateCurrentWorkflowUserRole()"
-        >
+        #appVisaWorkflow
+        (refreshActionsList)="updateCurrentWorkflowUserRole()"
+        *ngIf="currentTool === 'visaCircuit'"
+        [adminMode]="privilegeService.hasCurrentUserPrivilege('config_visa_workflow')"
+        [resId]="resId"
+        [target]="'signatureBook'"
+    >
     </app-visa-workflow>
     <app-indexing-form
             *ngIf="currentTool === 'info'"
-            [resId]="resId"
+            [canEdit]="false"
             [groupId]="groupId"
+            [hideDiffusionList]="true"
             [indexingFormId]="modelId"
             [mode]="'process'"
-            [canEdit]="false"
-            [hideDiffusionList]="true">
+            [resId]="resId">
     </app-indexing-form>
     <app-linked-resource-list
+            (reloadBadgeLinkedResources)="refreshBadge($event,'linkedResources')"
             *ngIf="currentTool === 'linkedResources'"
             [resId]="resId"
-            (reloadBadgeLinkedResources)="refreshBadge($event,'linkedResources')"
     >
     </app-linked-resource-list>
     <app-diffusions-list
-            #appDiffusionsList
-            *ngIf="currentTool === 'diffusionList'"
-            [adminMode]="false"
-            [target]="'details'"
-            [resId]="resId"
-            [expanded]="true">
+        #appDiffusionsList
+        *ngIf="currentTool === 'diffusionList'"
+        [adminMode]="false"
+        [expanded]="true"
+        [resId]="resId"
+        [target]="'details'">
     </app-diffusions-list>
     <app-sent-resource-list
-            *ngIf="currentTool === 'emails'"
-            [resId]="resId"
-            [currentUserId]="userId"
-            [currentGroupId]="groupId"
-            [currentBasketId]="basketId"
             (reloadBadgeSentResource)="refreshBadge($event,'emails')"
+            *ngIf="currentTool === 'emails'"
+            [currentBasketId]="basketId"
+            [currentGroupId]="groupId"
+            [currentUserId]="userId"
+            [resId]="resId"
     >
     </app-sent-resource-list>
     <app-avis-workflow
-            #appAvisWorkflow
-            *ngIf="currentTool === 'opinionCircuit'"
-            [resId]="resId"
-            [adminMode]="false">
+        #appAvisWorkflow
+        *ngIf="currentTool === 'opinionCircuit'"
+        [adminMode]="false"
+        [resId]="resId">
     </app-avis-workflow>
     <app-attachments-list
-            *ngIf="currentTool === 'attachments'"
-            [resId]="resId"
-            [target]="'process'"
-            [canAdd]="signatureBookService.canAddAttachments"
-            [hideIntegrationActions]="true"
-            [isFromInternalParaph]="true"
-            (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
             (attachmentsCreationSb)="attachmentsCreationSb.emit($event)"
             (attachmentsDeletionSb)="attachmentsDeletionSb.emit($event)"
             (attachmentsModificationSb)="attachmentsModificationSb.emit($event)"
+            (reloadBadgeAttachments)="refreshBadge($event,'attachments')"
+            *ngIf="currentTool === 'attachments'"
+            [canAdd]="signatureBookService.canAddAttachments"
+            [hideIntegrationActions]="true"
+            [isFromInternalParaph]="true"
+            [resId]="resId"
+            [target]="'process'"
     >
     </app-attachments-list>
-    <div style="position: sticky;bottom: 0;text-align:right;">
-        <button mat-fab [title]="'lang.saveModifications' | translate" *ngIf="isToolModified()"
-                (click)="saveTool()" color="accent">
-            <mat-icon style="height:auto;font-size:20px;" class="fas fa-check"></mat-icon>
+    <div class="save-modifications">
+        <button (click)="saveTool()" *ngIf="isToolModified()" [title]="'lang.saveModifications' | translate"
+                color="accent" mat-fab>
+            <mat-icon class="fas fa-check" style="height:auto;font-size:20px;"></mat-icon>
         </button>
     </div>
 </div>

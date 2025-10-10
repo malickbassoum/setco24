@@ -55,7 +55,7 @@ services:
       - "parapheur.courrier.local:172.17.0.1"
 
   plugin-fortify:
-    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:main
+    image: registry.maarch.org/maarch-dev/courrier-plugin-fortify:latest
     restart: unless-stopped
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
@@ -68,7 +68,7 @@ services:
       - traefik
 
   plugin-pdftron:
-    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:main
+    image: registry.maarch.org/maarch-dev/courrier-plugin-pdftron:latest
     environment:
       ALLOWED_ORIGIN: 'https://courrier.local'
     labels:

@@ -3097,6 +3097,8 @@
     "everyWeek": "Every week",
     "everyTwoWeeks": "Every two weeks",
     "everyMonth": "Every month",
+    "basketResources": "List of mail from the basket",
+    "docToSign": "Document to sign",
     "inSignatureBook_attachment": "Integrate by default into the signature book",
     "inSignatureBook_attachmentDesc": "Integrates the attachment into the signature book by default"
 }

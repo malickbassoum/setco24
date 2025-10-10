@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -82,11 +82,14 @@ class AcknowledgementReceiptControllerTest extends CourrierTestCase
 
         if (self::$idSeqAckBeforeTest !== 0) {
             DatabaseModel::updateSequence([
-                'id' => 'acknowledgement_receipts_id_seq', 'value' => self::$idSeqAckBeforeTest
+                'id'    => 'acknowledgement_receipts_id_seq',
+                'value' => self::$idSeqAckBeforeTest
             ]);
         } else {
             DatabaseModel::updateSequence([
-                'id' => 'acknowledgement_receipts_id_seq', 'value' => 1, 'isCalled' => false
+                'id'       => 'acknowledgement_receipts_id_seq',
+                'value'    => 1,
+                'isCalled' => false
             ]);
         }
     }

@@ -21,13 +21,36 @@ use Exception;
 use Firebase\JWT\JWT;
 use MaarchCourrier\Core\Domain\User\Port\ApiTokenRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
 use MaarchCourrier\User\Domain\ApiToken;
 use MaarchCourrier\User\Domain\Port\ApiTokenInterface;
 use SrcCore\models\CoreConfigModel;
-use User\models\UserModel;
 
 class ApiTokenRepository implements ApiTokenRepositoryInterface
 {
+    public function __construct(
+        private readonly UserRepositoryInterface $userRepository
+    ) {
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function createApiToken(UserInterface $user): ApiToken
+    {
+        $token = new ApiToken();
+        $token->setUser($user)
+            ->setToken($user->getLongTimeToken()['token'])
+            ->setCreationDate(new DateTimeImmutable($user->getLongTimeToken()['creation_date']))
+            ->setExpirationDate(new DateTimeImmutable($user->getLongTimeToken()['expiration_date']));
+
+        if (!empty($user->getLongTimeToken()['last_used_date'])) {
+            $token->setLastUsedDate(new DateTimeImmutable($user->getLongTimeToken()['last_used_date']));
+        }
+
+        return $token;
+    }
+
     /**
      * Retrieves an API token by user.
      *
@@ -37,30 +60,39 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
      */
     public function getByUser(UserInterface $user): ?ApiToken
     {
-        $userData = UserModel::getById(['id' => $user->getId(), 'select' => ['long_time_token']]);
-        if (empty($userData['long_time_token'])) {
-            return null;
-        }
+        $user = $this->userRepository->getUserById($user->getId());
 
-        $tokenData = json_decode($userData['long_time_token'], true);
         if (
-            empty($tokenData) || empty($tokenData['token']) || empty($tokenData['creation_date']) ||
-            empty($tokenData['expiration_date'])
+            empty($user->getLongTimeToken()) || empty($user->getLongTimeToken()['token']) ||
+            empty($user->getLongTimeToken()['creation_date']) || empty($user->getLongTimeToken()['expiration_date'])
         ) {
             return null;
         }
 
-        $token = new ApiToken();
-        $token->setUser($user)
-            ->setToken($tokenData['token'])
-            ->setCreationDate(new DateTimeImmutable($tokenData['creation_date']))
-            ->setExpirationDate(new DateTimeImmutable($tokenData['expiration_date']));
+        return $this->createApiToken($user);
+    }
 
-        if (!empty($tokenData['last_used_date'])) {
-            $token->setLastUsedDate(new DateTimeImmutable($tokenData['last_used_date']));
+    /**
+     * @return ApiTokenInterface[]
+     * @throws Exception
+     */
+    public function getAllTokens(): array
+    {
+        $apiTokens = [];
+        $users = $this->userRepository->getAllWebServiceUsers();
+
+        foreach ($users as $user) {
+            if (
+                empty($user->getLongTimeToken()) || empty($user->getLongTimeToken()['token']) ||
+                empty($user->getLongTimeToken()['creation_date']) || empty($user->getLongTimeToken()['expiration_date'])
+            ) {
+                continue;
+            }
+
+            $apiTokens[] = $this->createApiToken($user);
         }
 
-        return $token;
+        return $apiTokens;
     }
 
     /**
@@ -68,11 +100,10 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
      */
     public function save(ApiTokenInterface $token): void
     {
-        UserModel::update([
-            'set'   => ['long_time_token' => json_encode($token->toArray())],
-            'where' => ['id = ?'],
-            'data'  => [$token->getUser()->getId()]
-        ]);
+        $this->userRepository->updateUser(
+            $token->getUser(),
+            ['long_time_token' => json_encode($token->toArray())]
+        );
     }
 
     /**
@@ -80,11 +111,10 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
      */
     public function delete(ApiTokenInterface $token): void
     {
-        UserModel::update([
-            'set'   => ['long_time_token' => '[]'],
-            'where' => ['id = ?'],
-            'data'  => [$token->getUser()->getId()]
-        ]);
+        $this->userRepository->updateUser(
+            $token->getUser(),
+            ['long_time_token' => '[]']
+        );
     }
 
     /**
@@ -104,10 +134,7 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         DateTimeImmutable $creationDate,
         DateTimeImmutable $expirationDate
     ): string {
-        $user = UserModel::getById([
-            'id'     => $userId,
-            'select' => ['id', 'firstname', 'lastname', 'status', 'user_id as login']
-        ]);
+        $user = $this->userRepository->getUserById($userId);
 
         if (empty($user)) {
             throw new Exception('User not found');
@@ -116,7 +143,13 @@ class ApiTokenRepository implements ApiTokenRepositoryInterface
         $token = [
             'iat' => $creationDate->getTimestamp(),
             'exp' => $expirationDate->getTimestamp(),
-            'sub' => $user
+            'sub' => [
+                'id' => $user->getId(),
+                'firstname' => $user->getFirstname(),
+                'lastname' => $user->getLastname(),
+                'status' => $user->getStatus(),
+                'login' => $user->getLogin()
+            ]
         ];
 
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');

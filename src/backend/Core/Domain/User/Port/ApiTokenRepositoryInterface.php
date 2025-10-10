@@ -21,6 +21,8 @@ interface ApiTokenRepositoryInterface
 {
     public function getByUser(UserInterface $user): ?ApiTokenInterface;
 
+    public function getAllTokens(): array;
+
     public function save(ApiTokenInterface $token): void;
 
     public function delete(ApiTokenInterface $token): void;

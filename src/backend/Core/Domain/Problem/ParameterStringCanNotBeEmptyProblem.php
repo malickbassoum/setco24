@@ -16,8 +16,8 @@ namespace MaarchCourrier\Core\Domain\Problem;
 
 class ParameterStringCanNotBeEmptyProblem extends Problem
 {
-    public function __construct(string $parameterName)
+    public function __construct(string $parameterName, array $context = [])
     {
-        parent::__construct(_PARAMETER_STRING . " '$parameterName' " . _CANNOT_BE_EMPTY, 403);
+        parent::__construct(_PARAMETER_STRING . " '$parameterName' " . _CANNOT_BE_EMPTY, 403, $context);
     }
 }

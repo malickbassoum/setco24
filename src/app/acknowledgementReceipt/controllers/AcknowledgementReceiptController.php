@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -81,21 +81,18 @@ class AcknowledgementReceiptController
             $contact = ContactModel::getById(
                 [
                     'id'     => $acknowledgementReceipt['contact_id'],
-                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields']
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential']
                 ]
             );
 
-            $hiddenFields = json_decode($contact['hidden_fields'], true);
-            $isConfidentialContact = !empty($hiddenFields);
-
             $contactEmail = $contact['email'];
             $contact['email'] = [
-                'confidential' => $isConfidentialContact
+                'confidential' => $contact['is_confidential']
             ];
-            if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+            if (!$contact['is_confidential'] || $canViewConfidentialContactInformation) {
                 $contact['email']['value'] = $contactEmail;
             }
-            unset($contact['hidden_fields']);
+            unset($contact['is_confidential']);
 
             $contact['labelToDisplay'] = (!empty($contact['lastname']))
                 ? $contact['firstname'] . ' ' . $contact['lastname']
@@ -170,25 +167,23 @@ class AcknowledgementReceiptController
 
         $contact = ContactModel::getById([
             'id'     => $acknowledgementReceipt['contact_id'],
-            'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields']
+            'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential']
         ]);
 
         $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
             'privilegeId' => 'view_confidential_contact_information',
             'userId'      => $GLOBALS['id']
         ]);
-        $hiddenFields = json_decode($contact['hidden_fields'], true);
-        $isConfidentialContact = !empty($hiddenFields);
 
         $contactEmail = $contact['email'];
         $contact['email'] = [
-            'confidential' => $isConfidentialContact
+            'confidential' => $contact['is_confidential']
         ];
 
-        if (!$isConfidentialContact || $canViewConfidentialContactInformation) {
+        if (!$contact['is_confidential'] || $canViewConfidentialContactInformation) {
             $contact['email']['value'] = $contactEmail;
         }
-        unset($contact['hidden_fields']);
+        unset($contact['is_confidential']);
 
         $contact['labelToDisplay'] = (!empty($contact['lastname']))
             ? $contact['firstname'] . ' ' . $contact['lastname']
@@ -388,11 +383,11 @@ class AcknowledgementReceiptController
                 unset($returnAck['cc'][$key]['confidential']);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential'],
                     'id'     => $recipient['id']
                 ]);
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidential = !empty($hiddenFields);
+
+                $isConfidential = $contact['is_confidential'];
 
                 $returnAck['cc'][$key]['email'] = [
                     'confidential' => $isConfidential
@@ -416,11 +411,10 @@ class AcknowledgementReceiptController
                 unset($returnAck['cci'][$key]['confidential']);
             } elseif ($recipient['type'] == 'contact') {
                 $contact = ContactModel::getById([
-                    'select' => ['firstname', 'lastname', 'company', 'email', 'hidden_fields'],
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential'],
                     'id'     => $recipient['id']
                 ]);
-                $hiddenFields = json_decode($contact['hidden_fields'], true);
-                $isConfidential = !empty($hiddenFields);
+                $isConfidential = $contact['is_confidential'];
 
                 $returnAck['cci'][$key]['email'] = [
                     'confidential' => $isConfidential

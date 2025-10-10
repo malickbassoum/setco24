@@ -85,4 +85,35 @@ class EmailRepository implements EmailRepositoryInterface
             'data'  => [$email->getId()]
         ]);
     }
+
+    /**
+     * @param EmailInterface $email
+     * @return bool
+     * @throws Exception
+     */
+    public function doesEmailExist(EmailInterface $email): bool
+    {
+        $emailExist = DatabaseModel::select([
+            'select' => ['*'],
+            'table'  => ['emails'],
+            'where'  => [
+                'user_id = ?',
+                "sender->>'email' = ?",
+                "recipients->>0 = ?",
+                'object = ?',
+                'body = ?',
+                'status in (?)'
+            ],
+            'data'   => [
+                $email->getUser()->getId(),
+                $email->getSender()['email'],
+                $email->getRecipients()[0],
+                $email->getObject(),
+                $email->getBody(),
+                ['SENT', $email->getStatus()->value]
+            ]
+        ]);
+
+        return !empty($emailExist);
+    }
 }

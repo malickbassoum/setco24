@@ -80,11 +80,15 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
     /**
      * @param string $workflowId
      * @param array $workflowData
+     * @param string|null $lastSignatoryLabel
      * @return void
      * @throws Exception
      */
-    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
-    {
+    public function updateWorkflowStateInDatabase(
+        string $workflowId,
+        array $workflowData,
+        ?string $lastSignatoryLabel = null
+    ): void {
         $externalState = [
             'signatureBookWorkflow' => [
                 'workflow'  => $workflowData,
@@ -92,26 +96,30 @@ class GoodflagWorkflowDatabaseService implements GoodflagWorkflowDatabaseService
             ]
         ];
 
+        if ($lastSignatoryLabel) {
+            $externalState['signatoryUser'] = $lastSignatoryLabel;
+        }
+
         ResModel::update([
             'set'   => [
                 'external_state' => json_encode($externalState)
             ],
-            'where'  => ['external_id->>\'goodflag\' = ?'],
-            'data'   => [$workflowId]
+            'where' => ['external_id->>\'goodflag\' = ?'],
+            'data'  => [$workflowId]
         ]);
 
         AttachmentModel::update([
             'set'   => [
                 'external_state' => json_encode($externalState)
             ],
-            'where'  => ['external_id->>\'goodflag\' = ?'],
-            'data'   => [$workflowId]
+            'where' => ['external_id->>\'goodflag\' = ?'],
+            'data'  => [$workflowId]
         ]);
 
         $this->logger->info(
             '[Goodflag API] Workflow data updated to database',
             [
-                'workflowId'      => $workflowId
+                'workflowId' => $workflowId
             ]
         );
     }
