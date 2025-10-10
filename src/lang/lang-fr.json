@@ -3099,5 +3099,8 @@
   "docToSign": "Document à signer",
   "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag",
   "inSignatureBook_attachment": "Intégrer par défaut au parapheur",
-  "inSignatureBook_attachmentDesc": "Intègre par défaut la pièce jointe dans le parapheur"
+  "inSignatureBook_attachmentDesc": "Intègre par défaut la pièce jointe dans le parapheur",
+  "digitalPackageOrder": "Pli N°",
+  "shippingDetails": "Détails d'envoi",
+  "showShippingDetails": "Afficher les détails d'envoi"
 }

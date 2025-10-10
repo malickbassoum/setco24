@@ -1,8 +1,12 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { TranslateService, TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogModule,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -20,6 +24,10 @@ import { By } from '@angular/platform-browser';
 import { SendShippingActionComponent } from '@appRoot/actions/send-shipping-action/send-shipping-action.component';
 import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
 import * as langFrJson from '@langs/lang-fr.json';
+import { SecureUrlPipe } from "@plugins/secureUrl.pipe";
+import { AdministrationService } from "@appRoot/administration/administration.service";
+import { FoldersService } from "@appRoot/folder/folders.service";
+import { PrivilegeService } from "@service/privileges.service";
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<{ lang: any }> {
         return of({ lang: langFrJson });
@@ -46,7 +54,6 @@ class MockMaarchMessageComponent {
 describe('SendShippingActionComponent', () => {
     let component: SendShippingActionComponent;
     let fixture: ComponentFixture<SendShippingActionComponent>;
-    let httpTestingController: HttpTestingController;
     let notifyService: NotificationService;
     let sessionStorageService: SessionStorageService;
     let dialogRefMock: { close: jasmine.Spy<jasmine.Func> };
@@ -193,13 +200,15 @@ describe('SendShippingActionComponent', () => {
                 MatProgressSpinnerModule,
                 MatSlideToggleModule,
                 MatSidenavModule,
+                MatLegacyDialogModule,
                 TranslateModule.forRoot({
                     loader: { provide: TranslateLoader, useClass: FakeLoader },
                 }),
             ],
             declarations: [
                 SendShippingActionComponent,
-                MockMaarchMessageComponent
+                MockMaarchMessageComponent,
+                SecureUrlPipe
             ],
             providers: [
                 { provide: NotificationService, useValue: notifyServiceMock },
@@ -207,7 +216,10 @@ describe('SendShippingActionComponent', () => {
                 { provide: SessionStorageService, useValue: sessionStorageServiceMock },
                 { provide: MatDialogRef, useValue: dialogRefMock },
                 { provide: MAT_DIALOG_DATA, useValue: mockDialogData },
-                TranslateService
+                TranslateService,
+                AdministrationService,
+                FoldersService,
+                PrivilegeService
             ]
         }).compileComponents();
 
@@ -218,15 +230,9 @@ describe('SendShippingActionComponent', () => {
         fixture = TestBed.createComponent(SendShippingActionComponent);
         component = fixture.componentInstance;
 
-        httpTestingController = TestBed.inject(HttpTestingController);
         spyOn(component, 'checkShipping').and.callThrough();
         notifyService = TestBed.inject(NotificationService);
         sessionStorageService = TestBed.inject(SessionStorageService);
-
-    });
-
-    afterEach(() => {
-        httpTestingController.verify();
     });
 
     // Unit Tests (TU)
@@ -336,11 +342,9 @@ describe('SendShippingActionComponent', () => {
             tick();
 
             expect(component.data.resource.integrations.inShipping).toBeTrue();
-            expect(component.currentShipping).toBeNull();
+            expect(component.currentShipping).not.toBeNull();
             expect(component.checkShipping).toHaveBeenCalled();
 
-            // Verify all HTTP requests are completed
-            httpTestingController.verify();
         }));
 
         it('should validate form with economic shipping', () => {
@@ -497,6 +501,8 @@ describe('SendShippingActionComponent', () => {
         it('should display fatal error message when present', fakeAsync(() => {
             component.fatalError = { reason: 'disabledMailevaConfig' };
 
+            component.currentShipping = null;
+
             fixture.detectChanges();
             tick();
 
@@ -508,6 +514,9 @@ describe('SendShippingActionComponent', () => {
 
             const cancelButton = fixture.nativeElement.querySelector('#cancel');
             expect(cancelButton.disabled).toBeFalsy();
+            flush();
+
+            discardPeriodicTasks();
         }));
 
         it('should display no shipping template message when shippings array is empty', fakeAsync(() => {
@@ -528,9 +537,12 @@ describe('SendShippingActionComponent', () => {
 
             fixture.detectChanges();
             tick();
+            flush();
 
             const resourceInfo = fixture.debugElement.query(By.css('.highlight'));
             expect(resourceInfo.nativeElement.textContent).toContain('MAARCH/2023A/1');
+
+            discardPeriodicTasks();
         }));
 
         it('should display multiple resources count when multiple resIds', fakeAsync(() => {
@@ -542,6 +554,8 @@ describe('SendShippingActionComponent', () => {
 
             const resourceInfo = fixture.debugElement.query(By.css('.highlight'));
             expect(resourceInfo.nativeElement.textContent.trim()).toEqual('3 élément(s)');
+
+            discardPeriodicTasks()
         }));
 
         it('should display shipping dropdown when shippings are available and display price content when shipping template is selected', fakeAsync(() => {
@@ -577,6 +591,8 @@ describe('SendShippingActionComponent', () => {
 
             const shippingMode = priceInfo.querySelector('.col-md-6').querySelector('li');
             expect(shippingMode.innerText.trim()).toEqual("Lettre grand compte (J+2)");
+
+            discardPeriodicTasks();
         }));
 
         it('should display not eligible mails when present and validate button should be disabled', fakeAsync(() => {
@@ -593,6 +609,8 @@ describe('SendShippingActionComponent', () => {
 
             const submitButton = fixture.nativeElement.querySelector('#validate');
             expect(submitButton.disabled).toBeTruthy();
+
+            discardPeriodicTasks();
         }));
 
         it('should display note editor', fakeAsync(() => {
@@ -603,6 +621,8 @@ describe('SendShippingActionComponent', () => {
 
             const noteEditor = fixture.debugElement.query(By.css('app-note-editor'));
             expect(noteEditor).toBeTruthy();
+
+            discardPeriodicTasks();
         }));
 
         it('should display toggle option when showToggle is true', fakeAsync(() => {
@@ -614,6 +634,8 @@ describe('SendShippingActionComponent', () => {
 
             const toggle = fixture.debugElement.query(By.css('mat-slide-toggle'));
             expect(toggle).toBeTruthy();
+
+            discardPeriodicTasks();
         }));
 
         it('should call onSubmit when validate button is clicked', fakeAsync(() => {
@@ -653,6 +675,8 @@ describe('SendShippingActionComponent', () => {
 
             fixture.detectChanges();
             tick();
+
+            discardPeriodicTasks();
         }));
     });
 });

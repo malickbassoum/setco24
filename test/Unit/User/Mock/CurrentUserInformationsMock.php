@@ -27,7 +27,11 @@ class CurrentUserInformationsMock implements CurrentUserInterface
     public function getCurrentUser(): UserInterface
     {
         return User::createFromArray([
-            'id' => $this->userId
+            'id'        => $this->userId,
+            'user_id'   => 'jdupont',
+            'firstname' => 'Jean',
+            'lastname'  => 'DUPONT',
+            'mail'      => 'test@toto.fr'
         ]);
     }
 
@@ -37,6 +41,11 @@ class CurrentUserInformationsMock implements CurrentUserInterface
     }
 
     public function getCurrentUserLogin(): string
+    {
+        return '';
+    }
+
+    public function getCurrentUserEmail(): string
     {
         return '';
     }

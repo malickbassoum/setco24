@@ -39,6 +39,7 @@ use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagApiSer
 use MaarchCourrier\Tests\Unit\ExternalSignatureBook\Mock\Goodflag\GoodflagWorkflowDatabaseServiceMock;
 use MaarchCourrier\Tests\Unit\MainResource\Factory\RetrieveMainResourceFileFactoryMock;
 use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
 use PHPUnit\Framework\TestCase;
 use Resource\Domain\Exceptions\ConvertedResultException;
 use Resource\Domain\Exceptions\ResourceDocserverDoesNotExistException;
@@ -58,6 +59,7 @@ class GoodflagSendDocumentToSignTest extends TestCase
     public RetrieveMainResourceFileFactoryMock $retrieveMainResourceFileFactory;
     public AttachmentFileRetrieverFactoryMock $attachmentFileRetrieverFactory;
     public FileSystemServiceMock $fileSystemService;
+    public CurrentUserInformationsMock $currentUserInformations;
 
     public array $steps = [];
 
@@ -81,13 +83,16 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->retrieveMainResourceFileFactory::$resourceFileMock = null;
         $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = null;
 
+        $this->currentUserInformations = new CurrentUserInformationsMock();
+
         $this->goodflagSendDocumentToSign = new GoodflagSendDocumentToSign(
             $goodflagRetrieveConfiguration,
             $this->goodflagApiService,
             $this->mainResourceRepository,
             $this->retrieveMainResourceFileFactory,
             $this->attachmentFileRetrieverFactory,
-            $this->goodflagWorkflowDatabaseService
+            $this->goodflagWorkflowDatabaseService,
+            $this->currentUserInformations
         );
 
         $this->steps = [
@@ -266,6 +271,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
                 "workflowFinishedStatus" => "EENV"
             ]
         ];
+
+        $this->currentUserInformations->userId = 99;
 
         $this->mainResourceRepository->mainResource = (new MainResource())
             ->setResId(100)
@@ -614,6 +621,8 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertSame(2, $this->goodflagApiService->nbPartToSign);
         $this->assertSame(0, $this->goodflagApiService->nbPartAnnex);
 
+        $this->assertSame('usr_newUserCreated', $this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
@@ -658,8 +667,46 @@ class GoodflagSendDocumentToSignTest extends TestCase
         $this->assertTrue($this->goodflagApiService->partCreated);
         $this->assertSame(1, $this->goodflagApiService->nbPartToSign);
         $this->assertSame(1, $this->goodflagApiService->nbPartAnnex);
+        $this->assertSame('usr_newUserCreated', $this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
         $this->assertTrue($this->goodflagApiService->workflowStarted);
         $this->assertTrue($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForAttachment);
         $this->assertFalse($this->goodflagWorkflowDatabaseService->saveWorkflowInfosToDatabaseCalledForLetterbox);
+    }
+
+    /**
+     * @return void
+     * @throws AttachmentNotFoundProblem
+     * @throws ConvertedResultException
+     * @throws DocServerDoesNotExistProblem
+     * @throws DocumentFingerprintDoesNotMatchInDocServerProblem
+     * @throws FileNotFoundInDocServerProblem
+     * @throws GoodflagConfigNotFoundProblem
+     * @throws GoodflagTemplateIdNotFound
+     * @throws ParameterMustBeGreaterThanZeroException
+     * @throws ResourceDocserverDoesNotExistException
+     * @throws ResourceDoesNotExistException
+     * @throws ResourceFailedToGetDocumentFromDocserverException
+     * @throws ResourceFingerPrintDoesNotMatchException
+     * @throws ResourceHasNoFileException
+     * @throws ResourceNotFoundInDocserverException
+     */
+    public function testOwnerIsNotCreatedIfUserGoodflagAlreadyExistOnSendResource(): void
+    {
+        $this->goodflagApiService->returnUsers[0]['email'] =
+            $this->currentUserInformations->getCurrentUser()->getMail();
+
+        $this->fileSystemService->fingerPrint = 'CONVERTED_FILE_FINGERPRINT';
+        $this->attachmentFileRetrieverFactory::$fileSystemServiceMock = $this->fileSystemService;
+        $this->retrieveMainResourceFileFactory::$resourceFileMock = new ResourceFileMock();
+
+        $this->goodflagSendDocumentToSign->execute(
+            100,
+            'test_91e9032f_20250718151447',
+            $this->steps
+        );
+
+        $this->assertNull($this->goodflagApiService->userCreated);
+        $this->assertTrue($this->goodflagApiService->ownerUpdated);
     }
 }
