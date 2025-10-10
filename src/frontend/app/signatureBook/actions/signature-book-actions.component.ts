@@ -8,7 +8,6 @@ import { Subscription, catchError, of, tap, firstValueFrom } from 'rxjs';
 import { SignatureBookService } from '../signature-book.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { Attachment } from "@models/attachment.model";
-import { BasketGroupListActionInterface } from "@models/actions.model";
 import { ActionInterface } from '@models/actions.model';
 
 @Component({
