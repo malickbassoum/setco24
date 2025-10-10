@@ -130,3 +130,26 @@
   margin-left: 15px;
   margin-top: 10px;
 }
+
+.digital-package {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+
+  app-maarch-message {
+    flex: 1;
+  }
+
+  button {
+    font-size: 20px;
+    color: var(--maarch-color-primary);
+  }
+}
+
+.thumbnail-doc {
+  display:none;
+  position: fixed;
+  z-index: 2;
+  margin-left: -28px;
+  top: 0;
+}
