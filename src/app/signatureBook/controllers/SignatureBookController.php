@@ -1021,7 +1021,10 @@ class SignatureBookController
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
         }
 
-        $attachment = AttachmentModel::getById(['id' => $args['id'], 'select' => ['res_id_master', 'attachment_type', 'identifier']]);
+        $attachment = AttachmentModel::getById([
+            'id'     => $args['id'],
+            'select' => ['res_id_master', 'attachment_type', 'identifier']
+        ]);
 
         $signedDocument = AttachmentModel::get([
             'select' => ['signatory_user_serial_id', 'typist'],
