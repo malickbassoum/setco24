@@ -330,7 +330,10 @@ class GoodflagApiService implements GoodflagApiServiceInterface
         ];
 
         if (!empty($user->getPhone())) {
-            $body['phoneNumber'] = $user->getPhone();
+            $phone = str_replace('.', '', $user->getPhone());
+            if (preg_match('/^\+(?:[0-9] ?){6,14}[0-9]$/', $phone)) {
+                $body['phoneNumber'] = $phone;
+            }
         }
 
         $curlRequest = new CurlRequest();
