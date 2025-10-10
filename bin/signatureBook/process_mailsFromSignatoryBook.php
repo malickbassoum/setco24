@@ -541,23 +541,25 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             }
 
             if ($hashedOriginalFile != md5($value['encodedFile'])) {
-                $return = Bt_createAttachment([
-                    'resIdMaster'     => $value['res_id_master'],
-                    'title'           => '[REFUSE] ' . $value['title'],
-                    'chrono'          => $value['identifier'],
-                    'recipientId'     => $value['recipient_id'],
-                    'recipientType'   => $value['recipient_type'],
-                    'typist'          => $value['typist'],
-                    'format'          => $value['format'],
-                    'type'            => $value['attachment_type'],
-                    'status'          => 'A_TRA',
-                    'encodedFile'     => $value['encodedFile'],
-                    'inSignatureBook' => false
-                ]);
-                if (!empty($return['id'])) {
-                    Bt_writeLog(['level' => 'INFO', 'message' => "Refused attachment created : {$return['id']}"]);
-                } else {
-                    continue;
+                if ($value['format'] == 'PDF') {
+                    $return = Bt_createAttachment([
+                        'resIdMaster'     => $value['res_id_master'],
+                        'title'           => '[REFUSE] ' . $value['title'],
+                        'chrono'          => $value['identifier'],
+                        'recipientId'     => $value['recipient_id'],
+                        'recipientType'   => $value['recipient_type'],
+                        'typist'          => $value['typist'],
+                        'format'          => $value['format'],
+                        'type'            => $value['attachment_type'],
+                        'status'          => 'A_TRA',
+                        'encodedFile'     => $value['encodedFile'],
+                        'inSignatureBook' => false
+                    ]);
+                    if (!empty($return['id'])) {
+                        Bt_writeLog(['level' => 'INFO', 'message' => "Refused attachment created : {$return['id']}"]);
+                    } else {
+                        continue;
+                    }
                 }
             }
         }
