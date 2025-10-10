@@ -161,24 +161,11 @@ export class ActionsService implements OnDestroy {
 
     getActions(userId: number, groupId: number, basketId: number, resId: number): Observable<ActionInterface[]> {
         return this.http
-            .get(
-                '../rest/resourcesList/users/' +
-                userId +
-                '/groups/' +
-                groupId +
-                '/baskets/' +
-                basketId +
-                '/actions?resId=' +
-                resId
-            )
+            .get<{ actions: ActionInterface[] }>(
+            `../rest/resourcesList/users/${userId}/groups/${groupId}/baskets/${basketId}/actions?resId=${resId}`
+        )
             .pipe(
-                map((data: any) => {
-                    return data.actions
-                }),
-                catchError((err: any) => {
-                    this.notify.handleSoftErrors(err.error.errors);
-                    return of(false);
-                })
+                map((data) => data.actions || [])
             );
     }
 
