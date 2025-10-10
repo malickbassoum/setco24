@@ -1010,10 +1010,15 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     confirmEditTemplate(templateId: number) {
         let confirmMsg = '';
+        const hasPrivilege: boolean = this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1;
         if (this.mode === 'attachment') {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmThird');
         } else {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmSecond');
+        }
+
+        if (!hasPrivilege) {
+            confirmMsg += '<br><br><b>' + this.translate.instant('lang.cannotMergeConfidentialFields') + '</b><br>';
         }
         this.dialogRef = this.dialog.open(ConfirmComponent, {
             panelClass: 'maarch-modal',

@@ -3096,7 +3096,7 @@
   "everyWeek": "Toutes les semaines",
   "everyTwoWeeks": "Toutes les deux semaines",
   "everyMonth": "Tous les mois",
-  "goodflagApiCouldNotFetchWorkflow": "Erreur lors de la récupération de la liste de diffusion Goodflag",
   "basketResources": "Liste des courriers de la bannette",
-  "docToSign": "Document à signer"
+  "docToSign": "Document à signer",
+  "cannotMergeConfidentialFields": "Les données personnelles des contacts confidentiels (si elles sont présentes) telles que l'adresse, l'e-mail et le téléphone ne seront pas fusionnées."
 }
