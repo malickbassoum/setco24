@@ -1021,7 +1021,10 @@ class SignatureBookController
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
         }
 
-        $attachment = AttachmentModel::getById(['id' => $args['id'], 'select' => ['res_id_master', 'attachment_type']]);
+        $attachment = AttachmentModel::getById([
+            'id'     => $args['id'],
+            'select' => ['res_id_master', 'attachment_type', 'identifier']
+        ]);
 
         $signedDocument = AttachmentModel::get([
             'select' => ['signatory_user_serial_id', 'typist'],
@@ -1084,6 +1087,14 @@ class SignatureBookController
             'eventType' => 'UNSIGN',
             'eventId'   => 'attachmentUnsign',
             'info'      => _DOCUMENT_UNSIGNED
+        ]);
+
+        HistoryController::add([
+            'tableName' => 'res_letterbox',
+            'recordId'  => $attachment['res_id_master'],
+            'eventType' => 'UNSIGN',
+            'eventId'   => 'attachmentUnsign',
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['identifier']
         ]);
 
         return $response->withStatus(204);
