@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 
 @Component({
     templateUrl: 'notification-administration.component.html',
+    styleUrls: ['notification-administration.component.scss'],
     providers: [SortPipe]
 })
 export class NotificationAdministrationComponent implements OnInit {
@@ -35,11 +36,11 @@ export class NotificationAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
+        public headerService: HeaderService,
+        public appService: AppService,
         private route: ActivatedRoute,
         private router: Router,
         private notify: NotificationService,
-        private headerService: HeaderService,
-        public appService: AppService,
         private viewContainerRef: ViewContainerRef,
         private sortPipe: SortPipe
     ) { }
