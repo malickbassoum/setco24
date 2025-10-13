@@ -50,7 +50,7 @@
                         <div *ngIf="notification.template_id && headerService.user.privileges.indexOf('view_confidential_contact_information') === -1"
                         style="margin-left: 5px; margin-top: 5px;">
                             <app-maarch-message
-                                    [mode]="'warning'"
+                                    [mode]="'info'"
                                     [content]="'lang.cannotMergeConfidentialFields' | translate">
                             </app-maarch-message>
                         </div>
