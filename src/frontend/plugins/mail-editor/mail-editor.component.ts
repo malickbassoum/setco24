@@ -1233,21 +1233,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             return acc;
         }, []);
     }
-
-    iscConfidentialEmail(): boolean {
-        const targets: string[] = ['recipients', 'copies', 'invisibleCopies'];
-        return targets.some((target: string) =>
-            (this[target] || []).some((contact: {
-                type: string;
-                confidential?: boolean,
-                email: string,
-                label?: string
-            }) =>
-                contact.type === 'contact' &&
-                    contact.confidential && this.functions.empty(contact.email)
-            )
-        );
-    }
 }
 
 type CorrespondentItem = {

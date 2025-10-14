@@ -3025,7 +3025,6 @@
     "updateConfidentialContactInformationDesc": "Ability to change the privacy of contact personal information",
     "viewConfidentialContactInformation": "View personal information of confidential contacts",
     "viewConfidentialContactInformationDesc": "Ability to view personal information of confidential contacts",
-    "confidentialEmail": "The email address of some contacts is confidential (personal data) and will not be displayed.",
     "confidentialPersonalData": "Confidential personal data",
     "notificationNotFound": "Notification not found",
     "notificationIsDisabled": "Notification is disabled",
