@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FunctionsService } from './functions.service';
 import { Router } from '@angular/router';
 import { AddressContactInterface } from "@models/contact.model";
+import { HeaderService } from "@service/header.service";
 
 @Injectable()
 export class ContactService {
@@ -22,7 +23,8 @@ export class ContactService {
         public translate: TranslateService,
         public http: HttpClient,
         public functions: FunctionsService,
-        public router: Router
+        public router: Router,
+        public headerService: HeaderService
     ) {
     }
 
@@ -193,7 +195,7 @@ export class ContactService {
                     const value: string | null | undefined = contact[element].value;
                     contact[element] = {
                         confidential: contact[element].confidential,
-                        value: value === undefined ? this.getConfidentialValue() : value
+                        value: contact[element].confidential && (!this.headerService.user.privileges.includes('view_confidential_contact_information') || !this.headerService.user.privileges.includes('admin_contacts')) ? this.getConfidentialValue() : value
                     }
                 }
             }
@@ -204,7 +206,7 @@ export class ContactService {
 
     getContactValueByType(contactField, type: string): string {
         if (type === 'contact') {
-            return contactField.value === this.getConfidentialValue() ? this.translate.instant('lang.confidentialData') : contactField.value;
+            return contactField.confidential && (!this.headerService.user.privileges.includes('view_confidential_contact_information') || !this.headerService.user.privileges.includes('admin_contacts')) ? this.translate.instant('lang.confidentialData') : contactField.value;
         }
         return contactField;
     }
