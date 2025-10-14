@@ -412,8 +412,8 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             case 'contact':
                 this.http.get(`../rest/contacts/${sender.id}`).pipe(
                     tap((data: any) => {
-                        const isConfidential = data.email?.confidential || false;
-                        const canViewConfidential = this.headerService.user.privileges.includes('view_confidential_contact_information') ||
+                        const isConfidential: boolean = data.email?.confidential || false;
+                        const canViewConfidential: boolean = this.headerService.user.privileges.includes('view_confidential_contact_information') ||
                             this.headerService.user.privileges.includes('admin_contacts');
 
                         if (isConfidential && !canViewConfidential) {
