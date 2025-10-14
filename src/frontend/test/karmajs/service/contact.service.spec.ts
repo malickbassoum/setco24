@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { ContactService } from "@service/contact.service";
 import { FunctionsService } from "@service/functions.service";
 import createSpyObj = jasmine.createSpyObj;
+import { HeaderService } from "@service/header.service";
+import { TestBed } from "@angular/core/testing";
 
 describe('ContactService', () => {
     let service: ContactService;
@@ -11,15 +13,30 @@ describe('ContactService', () => {
     let http: jasmine.SpyObj<HttpClient>;
     let functions: jasmine.SpyObj<FunctionsService>;
     let router: jasmine.SpyObj<Router>;
+    let headerService: jasmine.SpyObj<HeaderService>;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: HeaderService, useValue: { user: { privileges: [] } } }
+            ]
+        });
+    });
 
     beforeEach(() => {
         translate = createSpyObj('TranslateService', ['instant']);
         http = createSpyObj('HttpClient', ['get', 'post']);
         functions = createSpyObj('FunctionsService', ['empty']);
         router = createSpyObj('Router', ['navigate'], { url: '/administration/contacts' });
+        headerService = createSpyObj('HeaderService', [], {
+            user: {
+                privileges: []
+            }
+        }) as any;
+
 
         translate.instant.and.callFake((key) => key);
-        service = new ContactService(translate, http, functions, router);
+        service = new ContactService(translate, http, functions, router, headerService);
     });
 
     describe('TU: formatCivilityObject', () => {

@@ -8,6 +8,9 @@ import { NotificationService } from '@service/notification/notification.service'
 import { ContactService } from '@service/contact.service';
 import { FunctionsService } from '@service/functions.service';
 import { ContactResourceComponent } from "@appRoot/contact/contact-resource/contact-resource.component";
+import { HeaderService } from "@service/header.service";
+import { FoldersService } from "@appRoot/folder/folders.service";
+import { MatLegacyDialogModule } from "@angular/material/legacy-dialog";
 
 // Test host component to test @Input properties
 @Component({
@@ -92,12 +95,15 @@ describe('ContactResourceComponent - Functional Tests', () => {
             declarations: [ContactResourceComponent, TestHostComponent],
             imports: [
                 HttpClientTestingModule,
+                MatLegacyDialogModule,
                 TranslateModule.forRoot()
             ],
             providers: [
                 { provide: NotificationService, useValue: notificationSpy },
                 { provide: ContactService, useValue: contactSpy },
-                { provide: FunctionsService, useValue: functionsSpy }
+                { provide: FunctionsService, useValue: functionsSpy },
+                HeaderService,
+                FoldersService,
             ]
         }).compileComponents();
 
