@@ -3,9 +3,12 @@
         <mat-spinner style="margin:auto;"></mat-spinner>
     </div>
     <app-maarch-message *ngIf="msgToDisplay !== ''" [mode]="'danger'" [content]="msgToDisplay"></app-maarch-message>
-    <app-maarch-message *ngIf="iscConfidentialEmail()"
-                        [mode]="'warning'"
-                        [content]="'lang.confidentialEmail' | translate"></app-maarch-message>
+    <ng-container *ngIf="!loading && headerService.user.privileges.indexOf('view_confidential_contact_information') === -1">
+        <app-maarch-message
+                [mode]="'info'"
+                [content]="'<b>' + ('lang.emailModel' | translate) + ' : </b>' + ('lang.cannotMergeConfidentialFields' | translate)">
+        </app-maarch-message>
+    </ng-container>
     <mat-form-field *ngIf="!senderHide">
         <span matPrefix class="mailLabel">{{ 'lang.senderShort' | translate }}&nbsp;:&nbsp;</span>
         <input *ngIf="senderDisabled" matInput [value]="currentSender.email" disabled>

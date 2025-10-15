@@ -3061,7 +3061,6 @@
   "viewConfidentialContactInformation": "Visualiser les informations personnelles des contacts confidentiels",
   "viewConfidentialContactInformationDesc": "Pouvoir visualiser les informations personnelles des contacts confidentiels",
   "confidentialData": "Donnée personnelle",
-  "confidentialEmail": "L’adresse e-mail de certains contacts est confidentielle (donnée personnelle) et ne sera pas affichée.",
   "confidentialPersonalData": "Données personnelles confidentielles",
   "notificationNotFound": "Notification introuvable",
   "notificationIsDisabled": "Notification désactivée",
@@ -3097,8 +3096,9 @@
   "everyTwoWeeks": "Toutes les deux semaines",
   "everyMonth": "Tous les mois",
   "basketResources": "Liste des courriers de la bannette",
-  "docToSign": "Document à signer",
   "digitalPackageOrder": "Pli N°",
   "shippingDetails": "Détails d'envoi",
-  "showShippingDetails": "Afficher les détails d'envoi"
+  "showShippingDetails": "Afficher les détails d'envoi",
+  "docToSign": "Document à signer",
+  "cannotMergeConfidentialFields": "Les données personnelles des contacts confidentiels (si elles sont présentes) telles que l'adresse, l'e-mail et le téléphone ne seront pas fusionnées."
 }

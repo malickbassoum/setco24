@@ -50,7 +50,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() tmpFilename: string;
 
     /**
-     * base64 of document  (@format is required!)
+     * base64 of a document (@format is required!)
      */
     @Input() base64: any = null;
     @Input() format: string = null;
@@ -68,12 +68,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
 
     /**
-     * Resource of document link to attachment (@mode = 'attachment' required!)
+     * Resource of a document link to attachment (@mode = 'attachment' required!)
      */
     @Input() resIdMaster: number = null;
 
     /**
-     * Can manage document ? (create, delete, update)
+     * Can manage a document? (create, delete, update)
      */
     @Input() editMode: boolean = false;
 
@@ -83,12 +83,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() hideTools: boolean = false;
 
     /**
-     * Title of new tab when open document in external tab
+     * Title of a new tab when open a document in an external tab
      */
     @Input() title: string = '';
 
     /**
-     * To load specific attachment type in template list (to create document)
+     * To load a specific attachment type in a template list (to create a document)
      */
     @Input() attachType: string = null;
 
@@ -112,7 +112,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() isFromInternalParaph: boolean = false;
 
     /**
-     * To load specific attachment type in template list (to create document)
+     * To load a specific attachment type in a template list (to create a document)
      */
     @Input() lastUnannotatedVersionFormat: string = null;
 
@@ -746,11 +746,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     canBeConverted(file: any): boolean {
         const fileExtension = '.' + file.name.toLowerCase().split('.').pop();
-        if (this.allowedExtensions.filter(ext => ext.canConvert === true && ext.mimeType === file.type && ext.extension === fileExtension).length > 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.allowedExtensions.filter(ext => ext.canConvert === true && ext.mimeType === file.type && ext.extension === fileExtension).length > 0;
     }
 
     isExtensionAllowed(file: any) {
@@ -969,9 +965,9 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                     let signedDocVersions = false;
                     let commentedDocVersions = false;
                     if (data.DOC[data.DOC.length - 1] !== undefined) {
-                        signedDocVersions = data.SIGN.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
-                        commentedDocVersions = data.NOTE.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
-                        mainDocPDFVersions = data.PDF.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
+                        signedDocVersions = data.SIGN.indexOf(data.DOC[data.DOC.length - 1]) > -1;
+                        commentedDocVersions = data.NOTE.indexOf(data.DOC[data.DOC.length - 1]) > -1;
+                        mainDocPDFVersions = data.PDF.indexOf(data.DOC[data.DOC.length - 1]) > -1;
                     }
 
                     let lastUnsignedVersion = -1;
@@ -1010,10 +1006,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     confirmEditTemplate(templateId: number) {
         let confirmMsg = '';
+        const canViewConfidentialInformation: boolean = this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1;
+
         if (this.mode === 'attachment') {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmThird');
         } else {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmSecond');
+        }
+
+        if (!canViewConfidentialInformation) {
+            confirmMsg += '<br><br><b>' + this.translate.instant('lang.cannotMergeConfidentialFields') + '</b><br>';
         }
         this.dialogRef = this.dialog.open(ConfirmComponent, {
             panelClass: 'maarch-modal',
@@ -1672,7 +1674,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * @param type - Zoom operation type : 'in' for zoom in and 'out' for zoom out.
+     * @param type - Zoom operation type: 'in' for zoom in and 'out' for zoom out.
      */
     zoomDocument(type: string) {
         const zoomFactor: number = 1.2; // Increases or decreases the zoom level by 20% for each click
