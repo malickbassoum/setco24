@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
+
+/**
+ * @brief Visa Workflow Repository Mock
+ * @author dev@maarch.org
+ */
+
 declare(strict_types=1);
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository;
