@@ -235,4 +235,28 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
 
         return $workflow;
     }
+
+    /**
+     * @param MainResourceInterface $mainResource
+     * @return int|null
+     * @throws Exception
+     */
+    public function getLastSignatoryId(MainResourceInterface $mainResource): ?int
+    {
+        $step = DatabaseModel::select([
+            'select'    => ['listinstance.item_id'],
+            'table'     => ['listinstance', 'users'],
+            'left_join' => ['listinstance.item_id = users.id'],
+            'where'     => ['res_id = ?', 'item_type = ?', 'difflist_type = ?', 'item_mode = ?'],
+            'data'      => [$mainResource->getResId(), 'user_id', 'VISA_CIRCUIT', 'sign'],
+            'order_by'  => ['listinstance_id DESC'],
+            'limit'     => 1
+        ]);
+
+        if (empty($step)) {
+            return null;
+        }
+
+        else return $step[0]['item_id'];
+    }
 }

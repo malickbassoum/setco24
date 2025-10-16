@@ -37,4 +37,5 @@ interface VisaWorkflowRepositoryInterface
     public function hasWorkflow(MainResourceInterface $mainResource): bool;
     public function restWorkflowByMainResource(MainResourceInterface $mainResource): void;
     public function getFullVisaCircuit(MainResourceInterface $mainResource): array;
+    public function getLastSignatoryId(MainResourceInterface $mainResource): ?int;
 }

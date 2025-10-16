@@ -83,4 +83,9 @@ class VisaWorkflowRepositoryMock implements VisaWorkflowRepositoryInterface
     {
         return $this->fullWorkflow;
     }
+
+    public function getLastSignatoryId(MainResourceInterface $mainResource): ?int
+    {
+        return 10;
+    }
 }
