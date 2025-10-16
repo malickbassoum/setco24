@@ -19,6 +19,7 @@ use clsTinyButStrong;
 use Contact\controllers\ContactCivilityController;
 use Contact\controllers\ContactController;
 use Contact\models\ContactModel;
+use Contact\models\ContactParameterModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use CustomField\models\CustomFieldModel;
@@ -30,6 +31,7 @@ use Endroid\QrCode\Writer\PngWriter;
 use Entity\models\EntityModel;
 use Entity\models\ListInstanceModel;
 use Exception;
+use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelModel;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
@@ -1043,7 +1045,8 @@ class MergeController
                         'address_country',
                         'phone',
                         'email',
-                        'custom_fields'
+                        'custom_fields',
+                        'is_confidential'
                     ]
                 ]);
                 $postalAddress = ContactController::getContactAfnor($person);
@@ -1055,6 +1058,27 @@ class MergeController
                 }
                 $postalAddress = array_values($postalAddress);
                 $person['postal_address'] = implode("\n", $postalAddress);
+
+                $canViewConfidentiality = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'view_confidential_contact_information',
+                    'userId'      => $GLOBALS['id']
+                ]);
+
+                if ($person['is_confidential'] && !$canViewConfidentiality) {
+                    $confidentialParams = ContactParameterModel::get([
+                        'select' => ['identifier'],
+                        'where'  => ['confidential = ?'],
+                        'data'   => [true]
+                    ]);
+                    $confidentialParams = array_column($confidentialParams, 'identifier');
+                    foreach (ContactController::MAPPING_FIELDS as $frontField => $dbField) {
+                        if (in_array($frontField, $confidentialParams) && isset($person[$dbField])) {
+                            $person[$dbField] = "";
+                        }
+                    }
+                    $person['postal_address'] = "";
+                }
+
                 if (!empty($person['civility'])) {
                     $person['civility'] = ContactCivilityController::getLabelById(['id' => $person['civility']]);
                 } else {
