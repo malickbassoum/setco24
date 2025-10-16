@@ -257,6 +257,6 @@ class VisaWorkflowRepository implements VisaWorkflowRepositoryInterface
             return null;
         }
 
-        else return $step[0]['item_id'];
+        return $step[0]['item_id'];
     }
 }
