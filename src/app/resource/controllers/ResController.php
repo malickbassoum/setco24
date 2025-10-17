@@ -114,7 +114,7 @@ class ResController extends ResourceControlController
                         }
                     }
                 } elseif (empty($body[$ladKey]) && !empty($ladValue)) {
-                    $body[$ladKey] = $ladResult;
+                    $body[$ladKey] = $ladValue;
                 }
             }
         }
