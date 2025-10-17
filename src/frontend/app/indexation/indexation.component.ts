@@ -183,7 +183,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     onSubmit() {
         if (this.indexingForm.isValidForm() && this.appIndexationAttachmentsList.isValid()) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             const formatdatas = this.indexingForm.formatDatas(this.indexingForm.getDatas());
 
             formatdatas['modelId'] = this.currentIndexingModel.master !== null ? this.currentIndexingModel.master : this.currentIndexingModel.id;
@@ -200,7 +200,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
                     if (formatdatas['encodedFile'] === null && this.currentIndexingModel.mandatoryFile) {
                         this.notify.error(this.translate.instant('lang.mandatoryFile'));
-                        this.actionService.loading = false;
+                        this.actionService.setLoading(false);
                     } else if (formatdatas['encodedFile'] === null && this.currentIndexingModel.category !== 'registeredMail') {
                         this.dialogRef = this.dialog.open(
                             ConfirmComponent, {
@@ -217,7 +217,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                         this.dialogRef.afterClosed().pipe(
                             tap((result: string) => {
                                 if (result !== 'ok') {
-                                    this.actionService.loading = false;
+                                    this.actionService.setLoading(false);
                                 }
                             }),
                             filter((result: string) => result === 'ok'),
