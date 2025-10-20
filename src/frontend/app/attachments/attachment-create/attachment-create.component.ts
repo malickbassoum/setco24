@@ -11,9 +11,9 @@ import {
 } from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
 import { DocumentViewerComponent } from '../../viewer/document-viewer.component';
-import { SortPipe } from '../../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
@@ -91,7 +91,6 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
         await this.loadResource();
 
         this.loading = false;
-
         setTimeout(() => {
             if (this.sendMassMode) {
                 this.appDocumentViewer.toArray()[0].setDatas({ inMailing: true });
@@ -305,7 +304,8 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
                 validationDate: element.validationDate.value !== '' ? element.validationDate.value : null,
                 encodedFile: element.encodedFile.value,
                 format: element.format.value,
-                templateId: element.templateId.value
+                templateId: element.templateId.value,
+                inSignatureBook: this.attachmentsTypes.find((type) => type.id === element.type.value).inSignatureBook
             });
         });
 
@@ -333,19 +333,6 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
 
                     if (this.sendMassMode && resId !== null && mode === 'mailing') {
                         await this.generateMailling(resId);
-                    }
-
-                    for (const attachment of this.attachmentDetails.filter((attachment: {
-                        signable: boolean
-                    }) => !attachment.signable)) {
-                        this.http.put('../rest/attachments/' + attachment.resId + '/inSignatureBook', {}).pipe(
-                            tap(() => {
-                            }),
-                            catchError((err: any) => {
-                                this.notify.handleSoftErrors(err.error.errors);
-                                return of(false);
-                            })
-                        ).subscribe();
                     }
 
                     this.sendingData = false;

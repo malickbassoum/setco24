@@ -40,20 +40,30 @@
                             <mat-list *ngFor="let idOpt of getOptions()">
                                 <mat-list-item>
                                     <div mat-line style="display: flex;">
-                                        <mat-slide-toggle [formControlName]="idOpt" [name]="idOpt"
-                                            color="primary" [checked]="attachmentType[idOpt].value" [disabled]="!isValidToggle(idOpt)">
-                                            {{'lang.' + idOpt + '_attachment' | translate}}</mat-slide-toggle>
+                                        <mat-slide-toggle
+                                                color="primary"
+                                                [title]="'lang.' + idOpt + '_attachment' | translate"
+                                                [formControlName]="idOpt"
+                                                [name]="idOpt"
+                                                [checked]="attachmentType[idOpt].value"
+                                                [disabled]="!isValidToggle(idOpt)"
+                                                (change)="onToggleChange(idOpt)">
+                                            {{'lang.' + idOpt + '_attachment' | translate}}
+                                        </mat-slide-toggle>
                                         &nbsp;
-                                        <i class="fa fa-question-circle" color="primary" style="cursor: help;"
-                                            [title]="'lang.' + idOpt + '_attachmentDesc' | translate"></i>
+                                        <mat-icon
+                                                aria-hidden="true"
+                                                class="fa fa-question-circle"
+                                                color="primary" style="cursor: help;"
+                                                [title]="'lang.' + idOpt + '_attachmentDesc' | translate"></mat-icon>
                                     </div>
                                 </mat-list-item>
                             </mat-list>
                             <div mat-line>
-                                <mat-form-field style="padding: 0px 16px">
+                                <mat-form-field style="padding: 0 16px">
                                     <span mattPrefix color="primary">{{'lang.iconLetter' | translate}} 
-                                        <i class="fa fa-question-circle" color="primary" style="cursor: help;"
-                                            [title]="'lang.iconLetter_attachmentDesc' | translate"></i> : </span>
+                                        <mat-icon aria-hidden="true" class="fa fa-question-circle" color="primary" style="cursor: help;"
+                                            [title]="'lang.iconLetter_attachmentDesc' | translate"></mat-icon> : </span>
                                     <input matInput formControlName="icon" name="icon" type="text" maxlength="2">
                                 </mat-form-field>
                             </div>

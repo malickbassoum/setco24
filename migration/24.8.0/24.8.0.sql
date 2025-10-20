@@ -5,7 +5,7 @@
 --                                                                          --
 --                                                                          --
 -- *************************************************************************--
---DATABASE_BACKUP|contacts|contacts_parameters|configurations
+--DATABASE_BACKUP|contacts|contacts_parameters|configurations|attachment_types
 
 -- Ajout de la nouvelle colonne is_confidential si elle n'existe pas
 ALTER TABLE contacts DROP COLUMN IF EXISTS is_confidential;
@@ -46,4 +46,6 @@ WHERE identifier IN (
     'addressAdditional2'
 );
 
-INSERT INTO configurations (privilege, value) VALUES ('admin_goodflag', '{}') ON CONFLICT (id) DO NOTHING;
+ALTER TABLE attachment_types DROP COLUMN IF EXISTS in_signatory_book_default;
+ALTER TABLE attachment_types ADD COLUMN in_signatory_book_default boolean DEFAULT FALSE NOT NULL;
+UPDATE attachment_types SET in_signatory_book_default = true WHERE signable = true;

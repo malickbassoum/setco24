@@ -1,6 +1,7 @@
 import { SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
 import { WorkflowItemsInterface } from "./maarch-plugin-fortify-model";
 import { SignaturePositionInterface } from "./signature-position.model";
+import { UntypedFormControl } from "@angular/forms";
 
 export interface AttachmentInterface {
     /**
@@ -137,4 +138,18 @@ export class Attachment implements AttachmentInterface {
 export interface DocumentVersionsInterface {
     resId: number;
     relation: number;
+}
+
+export interface AttachmentTypeInterface {
+    typeId: UntypedFormControl,
+    label: UntypedFormControl,
+    visible: UntypedFormControl,
+    chrono: UntypedFormControl,
+    emailLink: UntypedFormControl,
+    signable: UntypedFormControl,
+    inSignatureBook: UntypedFormControl,
+    icon: UntypedFormControl,
+    versionEnabled: UntypedFormControl,
+    newVersionDefault: UntypedFormControl,
+    signedByDefault: UntypedFormControl
 }

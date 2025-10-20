@@ -807,15 +807,15 @@ class ListInstanceControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $bodyAttachment = [
-            "resIdMaster"    => $this->mainResourceId,
-            "type"           => "response_project",
-            "title"          => "Reponse PASCONTENT",
-            "recipientId"    => 6,
-            "recipientType"  => "contact",
-            "validationDate" => null,
-            "encodedFile"    => $encodedFile,
-            "format"         => "txt",
-            "status"         => "A_TRA"
+            "resIdMaster"     => $this->mainResourceId,
+            "type"            => "response_project",
+            "title"           => "Reponse PASCONTENT",
+            "recipientId"     => 6,
+            "recipientType"   => "contact",
+            "validationDate"  => null,
+            "encodedFile"     => $encodedFile,
+            "format"          => "txt",
+            "status"          => "A_TRA"
         ];
 
         $attachmentController = new AttachmentController();

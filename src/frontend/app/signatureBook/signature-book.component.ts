@@ -397,6 +397,9 @@ export class SignatureBookComponent implements OnDestroy {
                 this.signatureBookService.resourcesAttached.find((attachment: Attachment) => attachment.resId === data.resId).resId = resId;
             }
         }
+
+        const inSignatureBook: boolean = await this.setInSignatureBook(resId);
+
         // Fetch updated lists of attachments
         const updatedResources: { resourcesToSign: Attachment[], resourcesAttached: Attachment[] } =
             await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
@@ -413,8 +416,10 @@ export class SignatureBookComponent implements OnDestroy {
             const indexInDocsToSign = this.signatureBookService.docsToSign.findIndex((attachment: Attachment) => attachment.resId === resId);
             const indexInAttachments = this.signatureBookService.resourcesAttached.findIndex((attachment: Attachment) => attachment.resId === resId);
 
+            const canIntegrate: boolean = indexInAttachments !== -1 || (inSignatureBook && !this.functions.empty(foundInResourcesToSign));
+
             // Case 1: Moving from `resourcesAttached` to `docsToSign`
-            if (indexInAttachments !== -1 && foundInResourcesToSign) {
+            if (canIntegrate) {
                 const isEmpty: boolean = JSON.parse(JSON.stringify(this.signatureBookService.docsToSign.length === 0));
                 this.signatureBookService.deleteResource(resId);
                 const selectedAttachment: Attachment[] = [resourcesToSign.find((attachment: Attachment) => attachment.resId === resId)].map(mapAttachment);
@@ -518,5 +523,21 @@ export class SignatureBookComponent implements OnDestroy {
                 this.signatureBookService.pluginsVersionsWarning = '';
             }
         });
+    }
+
+    setInSignatureBook(resId: number): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.http.get(`../rest/attachments/${resId}`).pipe(
+                tap((data: { inSignatureBook: boolean }) => {
+                    const inSignatureBook = data.inSignatureBook ?? false;
+                    resolve(inSignatureBook);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
+                })
+            ).subscribe();
+        })
     }
 }

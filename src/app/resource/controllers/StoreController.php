@@ -688,7 +688,7 @@ class StoreController
             );
         }
 
-        if ($args['onlyDocument']) {
+        if (!empty($args['onlyDocument'])) {
             $preparedData = [
                 'modified_by'       => $GLOBALS['id'],
                 'modification_date' => 'CURRENT_TIMESTAMP'
@@ -704,6 +704,10 @@ class StoreController
                 'modified_by'       => $GLOBALS['id'],
                 'modification_date' => 'CURRENT_TIMESTAMP'
             ];
+
+            if (!empty($args['inSignatureBook'])) {
+                $preparedData['in_signature_book'] = 'true';
+            }
         }
 
         if (!empty($chrono)) {
