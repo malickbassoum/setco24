@@ -131,10 +131,10 @@
     </mat-dialog-content>
     <div mat-dialog-actions class="actions">
         <button mat-raised-button color="primary" *ngIf="creationMode && !loading" (click)="onSubmit()"
-            [disabled]="canValidatePj()">{{'lang.validate' | translate}}</button>
+            [disabled]="isActionDisabled">{{'lang.validate' | translate}}</button>
         <button mat-raised-button color="primary" *ngIf="sendMassMode && !loading" (click)="onSubmit('mailing')"
-            [disabled]="canValidatePj()">{{'lang.mailing' | translate}}</button>
-        <button mat-raised-button mat-button *ngIf="creationMode && !loading" [disabled]="canValidatePj()"
-            [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+            [disabled]="isActionDisabled">{{'lang.mailing' | translate}}</button>
+        <button mat-raised-button mat-button *ngIf="creationMode && !loading" [mat-dialog-close]=""
+            [disabled]="isActionDisabled">{{'lang.cancel' | translate}}</button>
     </div>
 </div>

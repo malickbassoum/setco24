@@ -19,6 +19,7 @@ import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
 import { HeaderService } from "@service/header.service";
 import { Router } from "@angular/router";
+import { ActionsService } from "@appRoot/actions/actions.service";
 
 @Component({
     templateUrl: 'attachment-create.component.html',
@@ -68,6 +69,14 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
 
     attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
 
+    get isActionDisabled(): boolean {
+        const currentViewer = this.appDocumentViewer?.toArray()[this.indexTab];
+
+        return this.canValidatePj()
+            || this.actionService.loading
+            || (currentViewer !== undefined && !currentViewer.isEditorLoaded());
+    }
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -80,7 +89,8 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
         public functions: FunctionsService,
         private contactService: ContactService,
         private headerService: HeaderService,
-        private router: Router
+        private router: Router,
+        public actionService: ActionsService
     ) {
     }
 
@@ -313,6 +323,7 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     }
 
     onSubmit(mode: string = 'default') {
+        this.actionService.setLoading(true);
         const templateId: number = this.appDocumentViewer.toArray()[this.indexTab].templateId;
         this.appDocumentViewer.toArray()[this.indexTab].getFile().pipe(
             distinctUntilChanged(),
@@ -349,11 +360,13 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
                     }
 
                     this.sendingData = false;
+                    this.actionService.setLoading(false);
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
 
                 } else {
                     this.sendingData = false;
+                    this.actionService.setLoading(false);
                     this.notify.error(this.translate.instant('lang.mustCompleteAllAttachments'));
                 }
             })
