@@ -248,6 +248,9 @@ import { WelcomeMessageComponent } from "@appRoot/home/welcome-message/welcome-m
 import { DelegatedUsersComponent } from './profile/parameters/delegated-users/delegated-users.component';
 import { AddUserEntityAsCopyActionComponent } from './actions/add-user-entity-as-copy/add-user-entity-as-copy.component';
 import { BuildCacheService } from '@service/cache/build-cache.service';
+import {
+    ShippingDetailsComponent
+} from "@appRoot/actions/send-shipping-action/shipping-details/shipping-details.component";
 
 registerLocaleData(localeFr, 'fr-FR');
 
@@ -428,6 +431,7 @@ export function initApp(buildCacheService: BuildCacheService) {
         JavaEditorComponent,
         DelegatedUsersComponent,
         AddUserEntityAsCopyActionComponent,
+        ShippingDetailsComponent
     ],
     exports: [
         SharedModule

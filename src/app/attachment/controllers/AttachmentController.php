@@ -75,6 +75,19 @@ class AttachmentController
         }
 
         $queryParams = $request->getQueryParams();
+
+        // If the document is not in the signature book, check parameter from attachment type
+        if (empty($body['inSignatureBook'])) {
+            $attachmentType = AttachmentTypeModel::getByTypeId([
+                'select' => ['in_signatory_book_default'],
+                'typeId' => $body['type']
+            ]);
+
+            if ($attachmentType) {
+                $body['inSignatureBook'] = $attachmentType['in_signatory_book_default'];
+            }
+        }
+
         $id = StoreController::storeAttachment($body, $queryParams);
         if (empty($id) || !empty($id['errors'])) {
             return $response->withStatus(500)->withJson(
@@ -344,6 +357,17 @@ class AttachmentController
             $control = AttachmentController::controlDates(['body' => $body]);
             if (!empty($control['errors'])) {
                 return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+            }
+
+            if (!$attachment['inSignatureBook'] && empty($body['inSignatureBook'])) {
+                $attachmentType = AttachmentTypeModel::getByTypeId([
+                    'select' => ['in_signatory_book_default'],
+                    'typeId' => $body['type']
+                ]);
+
+                if ($attachmentType) {
+                    $body['inSignatureBook'] = $attachmentType['in_signatory_book_default'];
+                }
             }
         }
 

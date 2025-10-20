@@ -21,6 +21,7 @@ class GoodflagWorkflow implements GoodflagWorkflowInterface
 {
     private ?string $id;
     private string $name;
+    private string $userId;
     private array $steps = [];
 
     public function getId(): string
@@ -31,6 +32,17 @@ class GoodflagWorkflow implements GoodflagWorkflowInterface
     public function setId(string $id): self
     {
         $this->id = $id;
+        return $this;
+    }
+
+    public function getUserId(): string
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(string $userId): self
+    {
+        $this->userId = $userId;
         return $this;
     }
 

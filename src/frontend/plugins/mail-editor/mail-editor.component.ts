@@ -412,6 +412,14 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             case 'contact':
                 this.http.get(`../rest/contacts/${sender.id}`).pipe(
                     tap((data: any) => {
+                        const isConfidential: boolean = data.email?.confidential || false;
+                        const canViewConfidential: boolean = this.headerService.user.privileges.includes('view_confidential_contact_information') ||
+                            this.headerService.user.privileges.includes('admin_contacts');
+
+                        if (isConfidential && !canViewConfidential) {
+                            return;
+                        }
+
                         if (!this.functions.empty(data.email)) {
                             this.recipients.push(
                                 {
@@ -1232,21 +1240,6 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             }
             return acc;
         }, []);
-    }
-
-    iscConfidentialEmail(): boolean {
-        const targets: string[] = ['recipients', 'copies', 'invisibleCopies'];
-        return targets.some((target: string) =>
-            (this[target] || []).some((contact: {
-                type: string;
-                confidential?: boolean,
-                email: string,
-                label?: string
-            }) =>
-                contact.type === 'contact' &&
-                    contact.confidential && this.functions.empty(contact.email)
-            )
-        );
     }
 }
 

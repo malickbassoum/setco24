@@ -35,6 +35,7 @@ interface GoodflagWorkflowDatabaseServiceInterface
 
     public function updateWorkflowStateInDatabase(
         string $workflowId,
-        array $workflowData
+        array $workflowData,
+        ?string $lastSignatoryLabel = null
     ): void;
 }

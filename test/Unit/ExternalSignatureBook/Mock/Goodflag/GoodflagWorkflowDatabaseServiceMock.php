@@ -45,8 +45,11 @@ class GoodflagWorkflowDatabaseServiceMock implements GoodflagWorkflowDatabaseSer
         ];
     }
 
-    public function updateWorkflowStateInDatabase(string $workflowId, array $workflowData): void
-    {
+    public function updateWorkflowStateInDatabase(
+        string $workflowId,
+        array $workflowData,
+        ?string $lastSignatoryLabel = null
+    ): void {
         // TODO: Implement updateWorkflowStateInDatabase() method.
     }
 }

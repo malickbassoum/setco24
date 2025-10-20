@@ -14,6 +14,9 @@ import { MatLegacyCardModule } from "@angular/material/legacy-card";
 import { Observable, of } from "rxjs";
 import * as langFrJson from "@langs/lang-fr.json";
 import { Pipe, PipeTransform } from "@angular/core";
+import { HeaderService } from "@service/header.service";
+import { FoldersService } from "@appRoot/folder/folders.service";
+import { MatLegacyDialogModule } from "@angular/material/legacy-dialog";
 
 @Pipe({ name: 'splitLoginPwd' })
 class MockSplitLoginPwdPipe implements PipeTransform {
@@ -120,6 +123,7 @@ describe('ContactDetailComponent', () => {
                 MatLegacyListModule,
                 MatLegacyButtonModule,
                 MatLegacyProgressSpinnerModule,
+                MatLegacyDialogModule,
                 TranslateModule.forRoot({
                     loader: { provide: TranslateLoader, useClass: FakeLoader },
                 })
@@ -129,6 +133,8 @@ describe('ContactDetailComponent', () => {
                 { provide: NotificationService, useValue: notificationServiceSpy },
                 { provide: FunctionsService, useValue: functionsServiceSpy },
                 TranslateService,
+                HeaderService,
+                FoldersService
             ]
         }).compileComponents();
 
