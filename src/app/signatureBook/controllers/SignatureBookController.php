@@ -760,7 +760,10 @@ class SignatureBookController
             'limit'   => 1
         ]);
 
-        $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['typist', 'version']]);
+        $resource = ResModel::getById([
+            'resId' => $args['resId'],
+            'select' => ['typist', 'version', 'subject', 'alt_identifier']
+        ]);
         if (!empty($listInstance)) {
             if ($listInstance[0]['item_id'] != $GLOBALS['id']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Privilege forbidden']);
@@ -803,7 +806,8 @@ class SignatureBookController
             'recordId'  => $args['resId'],
             'eventType' => 'UNSIGN',
             'eventId'   => 'resourceUnsign',
-            'info'      => _DOCUMENT_UNSIGNED
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $resource['subject']
+                . " - " . $resource['alt_identifier']
         ]);
 
         return $response->withStatus(204);
@@ -1023,13 +1027,18 @@ class SignatureBookController
 
         $attachment = AttachmentModel::getById([
             'id'     => $args['id'],
-            'select' => ['res_id_master', 'attachment_type', 'identifier']
+            'select' => ['res_id_master', 'attachment_type', 'identifier', 'title']
         ]);
 
-        $signedDocument = AttachmentModel::get([
-            'select' => ['signatory_user_serial_id', 'typist'],
-            'where'  => ['origin = ?', 'status != ?'],
-            'data'   => ["{$args['id']},res_attachments", 'DEL']
+        $signedDocument = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'signatory_user_serial_id', 'typist', 'res_id'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$args['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC'],
+            'limit'        => 1
         ]);
 
         if (
@@ -1086,7 +1095,8 @@ class SignatureBookController
             'recordId'  => $args['id'],
             'eventType' => 'UNSIGN',
             'eventId'   => 'attachmentUnsign',
-            'info'      => _DOCUMENT_UNSIGNED
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['title']
+                . " - " . $attachment['identifier']
         ]);
 
         HistoryController::add([
@@ -1094,7 +1104,8 @@ class SignatureBookController
             'recordId'  => $attachment['res_id_master'],
             'eventType' => 'UNSIGN',
             'eventId'   => 'attachmentUnsign',
-            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['identifier']
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['title']
+                . " - " . $attachment['identifier']
         ]);
 
         return $response->withStatus(204);
