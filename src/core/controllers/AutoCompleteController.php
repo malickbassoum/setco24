@@ -377,7 +377,12 @@ class AutoCompleteController
                     'userId'      => $GLOBALS['id']
                 ]);
 
-                if ($contact['is_confidential'] && !$canViewConfidentialContactInformation && !$hasService && $searchOnEmails) {
+                if (
+                    $contact['is_confidential'] &&
+                    !$canViewConfidentialContactInformation &&
+                    !$hasService &&
+                    $searchOnEmails
+                ) {
                     continue;
                 }
 
