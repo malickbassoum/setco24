@@ -217,8 +217,8 @@ class ApiTokenExpirationNotificationAlertScript
             $rootUserBody .= "<h3></h3>";
             $rootUserBody .= "<table style=\"width:100%; border:1px solid black;\">";
             $rootUserBody .= "<tr><th $borderStyle>" . _TOKEN_CREATION_DATE . "</th>";
-            $rootUserBody .= "<th $borderStyle>" . _USER_FULL_NAME . "</th>";
-            $rootUserBody .= "<th $borderStyle>" . _USER_EMAIL . "</th></tr>";
+            $rootUserBody .= "<th $borderStyle>" . _OWNER_FULL_NAME . "</th>";
+            $rootUserBody .= "<th $borderStyle>" . _OWNER_EMAIL . "</th></tr>";
 
             foreach ($tokens as $token) {
                 $body = _HELLO . " {$token->getUser()->getFullName()}<br/><br/>";

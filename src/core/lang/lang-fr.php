@@ -768,8 +768,8 @@ const _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS = 'Jeton API expire dans 30 jours ou
 const _API_TOKEN_EXPIRED = 'Jeton API expiré';
 const _SUMMARY_OF_API_TOKEN_EXPIRATION = "Résumé de l'expiration du jeton API";
 const _TOKEN_CREATION_DATE = "Date de création du jeton";
-const _USER_FULL_NAME = "Nom complet de l'utilisateur";
-const _USER_EMAIL = "E-mail de l'utilisateur";
+const _OWNER_FULL_NAME = "Nom complet du propriétaire";
+const _OWNER_EMAIL = "Courriel du propriétaire";
 const _HELLO = "Bonjour";
 const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Bonjour<br/><br/>
 Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons d'accès :";

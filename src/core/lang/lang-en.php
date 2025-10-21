@@ -745,8 +745,8 @@ const _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS = 'API token expires in 30 days or l
 const _API_TOKEN_EXPIRED = 'API Token Expired';
 const _SUMMARY_OF_API_TOKEN_EXPIRATION = 'Summary of API Token Expiration';
 const _TOKEN_CREATION_DATE = "Token creation date";
-const _USER_FULL_NAME = "User full name";
-const _USER_EMAIL = "User email";
+const _OWNER_FULL_NAME = "Owner full name";
+const _OWNER_EMAIL = "Owner email";
 const _HELLO = "Hello";
 const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Hello<br/><br/>
 Please find below a summary of alerts regarding access token expiration:";
