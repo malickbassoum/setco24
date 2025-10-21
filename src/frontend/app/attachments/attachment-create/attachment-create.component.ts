@@ -64,18 +64,12 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     selectedContact = new UntypedFormControl();
 
     loadingContact: boolean = false;
+    isSavingAttachment: boolean = false;
 
     defaultType: any = null;
 
     attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
-
-    get isActionDisabled(): boolean {
-        const currentViewer = this.appDocumentViewer?.toArray()[this.indexTab];
-
-        return this.canValidatePj()
-            || this.actionService.loading
-            || (currentViewer !== undefined && !currentViewer.isEditorLoaded());
-    }
+    
 
     constructor(
         public translate: TranslateService,
@@ -323,7 +317,7 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     }
 
     onSubmit(mode: string = 'default') {
-        this.actionService.setLoading(true);
+        this.isSavingAttachment = true;
         const templateId: number = this.appDocumentViewer.toArray()[this.indexTab].templateId;
         this.appDocumentViewer.toArray()[this.indexTab].getFile().pipe(
             distinctUntilChanged(),
@@ -360,15 +354,19 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
                     }
 
                     this.sendingData = false;
-                    this.actionService.setLoading(false);
                     this.notify.success(this.translate.instant('lang.attachmentAdded'));
                     this.dialogRef.close('success');
 
                 } else {
                     this.sendingData = false;
-                    this.actionService.setLoading(false);
                     this.notify.error(this.translate.instant('lang.mustCompleteAllAttachments'));
                 }
+                this.isSavingAttachment = false;
+            }),
+            catchError((err) => {
+                this.notify.handleSoftErrors(err);
+                this.isSavingAttachment = false;
+                return of(false);
             })
         ).subscribe();
     }
