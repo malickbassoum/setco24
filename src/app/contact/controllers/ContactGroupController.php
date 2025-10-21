@@ -522,7 +522,7 @@ class ContactGroupController
                 'fields'       => $fields,
                 'where'        => $where,
                 'data'         => $data,
-                'fieldsNumber' => 14,
+                'fieldsNumber' => 15,
             ]);
 
             $rawCorrespondents = ContactGroupListModel::getWithCorrespondents([
