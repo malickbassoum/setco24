@@ -35,7 +35,6 @@ export class SignatureBookComponent implements OnDestroy {
     @ViewChild('signatureBookContent', { static: false }) signatureBookContent: MaarchSbContentComponent;
     @ViewChild('maarchSbTabsLeft', { static: false }) maarchSbTabsLeft: MaarchSbTabsComponent;
     @ViewChild('maarchSbTabsRight', { static: false }) maarchSbTabsRight: MaarchSbTabsComponent;
-    @ViewChild('myPlugin', { read: ViewContainerRef, static: true }) myPlugin: ViewContainerRef;
 
     loadingAttachments: boolean = true;
     loadingDocsToSign: boolean = true;
@@ -160,17 +159,6 @@ export class SignatureBookComponent implements OnDestroy {
             this.loadingAttachments = false;
             this.loadingDocsToSign = false;
             this.loading = false;
-        }).then(async () => {
-            try {
-                if (this.signatureBookService.canCheckInconsistentPlugin && sessionStorage.getItem('ignorePluginsWarning') !== 'true') {
-                    await this.getPluginsInfo();
-                }
-                if (!this.functions.empty(this.signatureBookService.pluginsVersionsWarning) && sessionStorage.getItem('ignorePluginsWarning') !== 'true') {
-                    this.showPluginVersionWarning();
-                }
-            } catch (err) {
-                this.notify.handleSoftErrors(err);
-            }
         });
     }
 
@@ -483,46 +471,6 @@ export class SignatureBookComponent implements OnDestroy {
         }
 
         this.loading = false;
-    }
-
-    async getPluginsInfo(): Promise<void> {
-        await this.signatureBookService.getMaarchParapheurApiInfo();
-        const plugins = await this.pluginService.getPluginsInfo(this.myPlugin);
-        this.myPlugin.detach();
-        this.signatureBookService.checkVersionsConsistency(environment.FULL_VERSION, {
-            fortify: plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-fortify').version,
-            pdftron: plugins.find((plugin: { name: string }) => plugin.name === 'maarch-plugins-pdftron').version,
-            mpApi: this.signatureBookService.mpAPiPlugin.version
-        });
-    }
-
-    /**
-     * Displays a warning dialog about plugin version inconsistencies.
-     * The dialog includes a message and two options: ignoring the warning or addressing the issue.
-     * If the "ignoreWarning" option is selected, the decision is stored in session storage.
-     * Otherwise, the warning state in the related service is reset.
-     *
-     * @return {void} This method does not return any value.
-     */
-    showPluginVersionWarning(): void {
-        this.dialogRef = this.dialog.open(AlertComponent, {
-            panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: {
-                title: this.translate.instant('lang.warning') + ' !',
-                msg: this.signatureBookService.pluginsVersionsWarning,
-                ignoreButton: this.translate.instant('lang.ignoreWarning'),
-                mode: 'warning'
-
-            }
-        });
-
-        this.dialogRef.afterClosed().subscribe(result => {
-            if (result === 'ignoreWarning') {
-                sessionStorage.setItem('ignorePluginsWarning', 'true');
-            } else {
-                this.signatureBookService.canCheckInconsistentPlugin = false;
-                this.signatureBookService.pluginsVersionsWarning = '';
-            }
-        });
     }
 
     setInSignatureBook(resId: number): Promise<boolean> {
