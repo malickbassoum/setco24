@@ -92,7 +92,6 @@
   }
 
   .mat-icon {
-    font-size: 20px;
     height: auto;
   }
 
@@ -236,7 +235,7 @@
       border-right: none;
     }
 
-    i {
+    mat-icon {
       font-size: 30px;
     }
 
@@ -277,7 +276,7 @@
 }
 
 .jiggle:active:not(.tool-disabled) {
-  i {
+  mat-icon {
     -webkit-animation: jiggle 0.2s;
     -moz-animation-duration: 0.2s;
     -moz-animation-name: jiggle;
@@ -439,7 +438,7 @@
   }
 
   ::ng-deep .mat-expansion-panel-header.mat-expansion-toggle-indicator-before {
-    margin: 0px 50px 5px 50px;
+    margin: 0 50px 5px 50px;
   }
 
   ::ng-deep .mat-expansion-panel-body {
@@ -470,4 +469,21 @@
     align-items: center;
     text-align: center;
   }
+}
+
+.toggle-integration {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.save-modifications-btn {
+  position: sticky;
+  bottom: 0;
+  text-align: right;
+  padding: 15px;
 }

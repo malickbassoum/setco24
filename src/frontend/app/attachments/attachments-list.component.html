@@ -1,6 +1,6 @@
 <ng-container *ngIf="loading; else elseLoading">
     <div class="loading">
-        <mat-spinner></mat-spinner>
+        <mat-spinner aria-live="polite" role="status"></mat-spinner>
     </div>
 </ng-container>
 <ng-template #elseLoading>
@@ -49,38 +49,26 @@
                   *ngFor="let attachment of attachments | filterList:currentFilter:'type'"
                   [class.signed]="attachment.status === 'SIGN'"
                   [style.background-image]="'url('+(attachment.thumbnailUrl | secureUrl | async)+')'"
-                  class="attachment-item">
-            <div
-                    (click)="showAttachment(attachment)"
-                    *ngIf="attachment.hideMainInfo"
-                    [@myAnimation] class="layout">
-                <button
-                        (click)="$event.stopPropagation();showAttachment(attachment)"
-                        color="primary"
-                        mat-raised-button>
-                    {{ 'lang.viewResource' | translate }}
+                  style="padding:0;margin: 30px;min-height: 300px;background-size: cover;overflow: hidden;">
+            <div (click)="showAttachment(attachment)" *ngIf="attachment.hideMainInfo" [@myAnimation] class="layout">
+                <button (click)="$event.stopPropagation();showAttachment(attachment)" color="primary"
+                        mat-raised-button>{{ 'lang.viewResource' | translate }}
                 </button>
-                <button
-                        (click)="$event.stopPropagation();deleteAttachment(attachment)"
+                <button (click)="$event.stopPropagation();deleteAttachment(attachment)"
                         *ngIf="attachment.type !=='reply_record_management' && attachment.type !=='acknowledgement_record_management' && attachment.status!=='SIGN' && attachment.status!=='FRZ' && attachment.canDelete && (canDelete || canDelete === null)"
                         color="warn"
                         mat-raised-button
-                        name="delete">
-                    {{ 'lang.deleteResource' | translate }}
+                        name="delete">{{ 'lang.deleteResource' | translate }}
                 </button>
             </div>
             <div class="pjToolsContent">
                 <span *ngIf="attachment.relation > 1" class="versionButton"
                       color="primary">{{ 'lang.version' | translate }} <b
                         color="secondary">{{ attachment.relation }}</b></span>
-                <button
-                    #menuTrigger="matMenuTrigger"
-                    [matMenuTriggerFor]="menuPjAction"
-                    class="actionsButton"
-                    color="primary"
-                    mat-icon-button
-                    name="menuPjAction">
-                    <mat-icon fontIcon="fa-ellipsis-v" fontSet="fas"></mat-icon>
+                <button #menuTrigger="matMenuTrigger" [matMenuTriggerFor]="menuPjAction" class="actionsButton"
+                        color="primary"
+                        mat-icon-button name="menuPjAction">
+                    <mat-icon aria-hidden="true" fontIcon="fa-ellipsis-v" fontSet="fas"></mat-icon>
                 </button>
                 <mat-menu #menuPjAction="matMenu">
                     <button
@@ -111,7 +99,8 @@
                             [disabled]="downloadingProof"
                             [title]="'lang.downloadProof' | translate"
                             mat-menu-item>
-                        <mat-icon class="fas fa-award" color="primary" style="font-size: 17px;"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fas fa-award" color="primary"
+                                  style="font-size: 17px;"></mat-icon>
                         <span style="white-space: pre-wrap;">{{ 'lang.downloadProof' | translate }}</span>
                     </button>
                     <ng-container *ngIf="attachment.status === 'FRZ'">
@@ -128,10 +117,10 @@
 
             <div class="infosPj">
                 <div class="stateInfo">
-                    <mat-icon *ngIf="attachment.inSignatureBook" class="fas fa-file-signature"
-                              title="{{'lang.inSignatureBook' | translate}}"></mat-icon>&nbsp;
-                    <mat-icon *ngIf="attachment.inSendAttach" class="fa fa-shipping-fast"
-                              title="{{'lang.inShipping' | translate}}"></mat-icon>
+                    <i *ngIf="attachment.inSignatureBook" class="fas fa-file-signature"
+                       title="{{'lang.inSignatureBook' | translate}}"></i>&nbsp;
+                    <i *ngIf="attachment.inSendAttach" class="fa fa-shipping-fast"
+                       title="{{'lang.inShipping' | translate}}"></i>
                     <span *ngIf="attachment.inSignatureBook"
                           [title]="(attachment.signable ? 'lang.signTargetDesc' : 'lang.annexTargetDesc') | translate"
                           class="integrationTarget"
@@ -176,6 +165,6 @@
             [class.addPjProcess]="target === 'process'"
             [title]="'lang.addAttachment' | translate" class="addPj" color="primary"
             mat-fab>
-        <mat-icon class="fa fa-plus"></mat-icon>
+        <mat-icon aria-hidden="true" class="fa fa-plus"></mat-icon>
     </button>
 </ng-template>
