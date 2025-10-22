@@ -44,6 +44,12 @@ class StoreSignedResource
 
             $isLastStepVisa = $this->visaWorkflowRepository->isLastStepWorkflowByMainResource($mainResource);
 
+            if ($isLastStepVisa) {
+                $lastSignatoryId = $this->visaWorkflowRepository->getLastSignatoryId($mainResource);
+                if (!empty($lastSignatoryId)) {
+                    $signedResource->setUserSerialId($lastSignatoryId);
+                }
+            }
             $id = $this->storeSignedResourceService->storeAttachement($signedResource, $attachment, $isLastStepVisa);
 
             $externalId = [

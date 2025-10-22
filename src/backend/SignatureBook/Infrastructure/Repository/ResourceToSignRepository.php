@@ -139,6 +139,7 @@ class ResourceToSignRepository implements ResourceToSignRepositoryInterface
     /**
      * @param int $resId
      * @return bool
+     * @throws Exception
      */
     public function isResourceSigned(int $resId): bool
     {

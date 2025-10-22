@@ -1,7 +1,7 @@
 <ng-container
         *ngIf="editInProgress && editor.mode !== 'onlyoffice' && editor.mode !== 'collaboraOnline' && editor.mode !== 'office365sharepoint'">
     <div class="editInProgress">
-        <i class="fas fa-file-word bounce"></i>
+        <mat-icon aria-hidden="true" class="fas fa-file-word bounce"></mat-icon>
         <div>
             {{ 'lang.editInProgress' | translate }}
         </div>
@@ -13,7 +13,7 @@
 <ng-container *ngIf="!editInProgress">
     <ng-container *ngIf="noFile; else elseHaveFile">
         <div class="noFile">
-            <i class="far fa-times-circle"></i>
+            <mat-icon aria-hidden="true" class="far fa-times-circle"></mat-icon>
             {{ 'lang.noFile' | translate }}
         </div>
     </ng-container>
@@ -25,21 +25,27 @@
         </div>
         <div (fileDropped)="dndUploadFile($event)" *ngIf="file.content === null && !loading" [disabled]="!editMode"
              appUploadFileDragDrop class="view-doc-container">
-            <i class="fa fa-file-upload upload-icon"></i><br/>
-            {{ 'lang.dragAndDrop' | translate }}<br/>{{ 'lang.or' | translate }}
+            <mat-icon aria-hidden="true" class="fa fa-file-upload upload-icon"></mat-icon>
+            <br/>
+            <span [title]="'lang.dragAndDrop' | translate">
+                {{ 'lang.dragAndDrop' | translate }}<br/>{{ 'lang.or' | translate }}
+            </span>
             <div style="display: flex;">
                 <div
                         style="margin-right:20px;align-items: center;justify-content: center;text-align: center;display: flex;">
-                    <app-plugin-select-search #templateList (afterSelected)="editTemplate($event)"
-                                              *ngIf="listTemplates.length > 0"
-                                              [class]="'input-form-filled'"
-                                              [datas]="listTemplates" [formControlSelect]="templateListForm"
-                                              [label]="'lang.chooseModel' | translate"
-                                              [placeholderLabel]="'lang.chooseModel' | translate"
-                                              style="width: 240px;text-align: left;font-weight:normal;font-size: 13px;">
+                    <app-plugin-select-search
+                        #templateList
+                        (afterSelected)="editTemplate($event)"
+                        *ngIf="listTemplates.length > 0"
+                        [class]="'input-form-filled'"
+                        [datas]="listTemplates" [formControlSelect]="templateListForm"
+                        [label]="'lang.chooseModel' | translate"
+                        [placeholderLabel]="'lang.chooseModel' | translate"
+                        style="width: 240px;text-align: left;font-weight:normal;font-size: 13px;">
                     </app-plugin-select-search>
                 </div>
-                <button (click)="docToUpload.click()" class="button-form-primary-alt" mat-button
+                <button (click)="docToUpload.click()" [title]="'lang.chooseFile' | translate"
+                        class="button-form-primary-alt" mat-button
                         style="align-items: center;justify-content: center;text-align: center;display: flex;">{{ 'lang.chooseFile' | translate }}
                 </button>
             </div>
@@ -54,13 +60,13 @@
                 <button *ngIf="downloadActions.length > 0" [matMenuTriggerFor]="formatListMenu"
                         [matTooltip]="'lang.downloadOriginalFile' | translate"
                         mat-icon-button>
-                    <mat-icon class="fa fa-download"></mat-icon>
+                    <mat-icon aria-hidden="true" class="fa fa-download"></mat-icon>
                 </button>
                 <mat-menu #formatListMenu="matMenu" [class]="'optionsListMenu'">
                     <ng-container *ngFor="let action of downloadActions">
                         <button (click)="action.id === 'original' ? downloadOriginalFile(action.fileData) : downloadConvertedFile()"
-                                mat-menu-item>
-                            <mat-icon [class]="action.icon" color="primary"></mat-icon>
+                                [title]="action.label" mat-menu-item>
+                            <mat-icon [class]="action.icon" aria-hidden="true" color="primary"></mat-icon>
                             <span>{{ action.label }}</span>
                         </button>
                     </ng-container>
@@ -69,7 +75,7 @@
                 <button (click)="downloadConvertedFile()" *ngIf="downloadActions.length === 0"
                         [matTooltip]="(resId !== null ? 'lang.downloadFile' : 'lang.downloadOriginalFile') | translate"
                         mat-icon-button>
-                    <mat-icon class="fa fa-download"></mat-icon>
+                    <mat-icon aria-hidden="true" class="fa fa-download"></mat-icon>
                 </button>
                 <div class="divider"></div>
                 <!-- Rotation buttons -->
@@ -78,12 +84,12 @@
                             [title]="'lang.leftRotation' | translate"
                             mat-icon-button
                             style="margin-right: -15px;">
-                        <mat-icon class="fa fa-rotate-left"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fa fa-rotate-left"></mat-icon>
                     </button>
                     <button (click)="$event.stopPropagation(); rotateDocument('right')"
                             [title]="'lang.rightRotation' | translate"
                             mat-icon-button>
-                        <mat-icon class="fa fa-rotate-right"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fa fa-rotate-right"></mat-icon>
                     </button>
                 </ng-container>
                 <!-- / -->
@@ -93,12 +99,12 @@
                     <button (click)="$event.stopPropagation(); zoomDocument('out')" [title]="'lang.zoomOut' | translate"
                             color="light"
                             mat-icon-button>
-                        <mat-icon class="fa fa-minus"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fa fa-minus"></mat-icon>
                     </button>
                     <button (click)="$event.stopPropagation(); zoomDocument('in')" [title]="'lang.zoomIn' | translate"
                             color="light"
                             mat-icon-button>
-                        <mat-icon class="fa fa-plus"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fa fa-plus"></mat-icon>
                     </button>
                 </ng-container>
                 <!-- / -->
@@ -111,25 +117,26 @@
                             [matTooltip]="functions.empty(file.subinfos) || (!functions.empty(file.subinfos) && !file.subinfos.signedDocVersions) ? '' : ('lang.documentSignedMsg' | translate)"
                             mat-button
                     >
-                        <mat-icon class="fa fa-edit" style="font-size: 14px;padding-right: 5px;"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fa fa-edit"
+                                  style="font-size: 14px;padding-right: 5px;"></mat-icon>
                         <span>{{ 'lang.editDocument' | translate }}</span>
                     </button>
                 </ng-container>
                 <div class="divider"></div>
-                <button [matMenuTriggerFor]="menuOptions" mat-icon-button>
-                    <mat-icon class="fas fa-chevron-down"></mat-icon>
+                <button [matMenuTriggerFor]="menuOptions" [title]="'lang.moreActions' | translate" mat-icon-button>
+                    <mat-icon aria-hidden="true" class="fas fa-chevron-down"></mat-icon>
                 </button>
                 <div class="divider"></div>
                 <mat-menu #menuOptions="matMenu" [class]="'optionsListMenu'">
                     <button (click)="openPdfInTab()" *ngIf="file.contentView !== undefined || base64 !== null"
-                            mat-menu-item>
-                        <mat-icon class="fas fa-external-link-alt" color="primary"></mat-icon>
+                            [title]="'lang.openInExternalModal' | translate" mat-menu-item>
+                        <mat-icon aria-hidden="true" class="fas fa-external-link-alt" color="primary"></mat-icon>
                         <span>{{ 'lang.openInExternalModal' | translate }}</span>
                     </button>
                     <button (click)="isNewVersion = true; docToUpload.click()" *ngIf="canUploadNewVersion() && !loading"
                             [title]="'lang.uploadNewVersion' | translate"
                             mat-menu-item>
-                        <mat-icon class="fas fa-file-upload" color="primary"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fas fa-file-upload" color="primary"></mat-icon>
                         <span style="white-space: pre-wrap;">{{ 'lang.uploadNewVersion' | translate }}</span>
                     </button>
                     <button (click)="openExternalSignatoryBookWorkflow()"
@@ -137,35 +144,42 @@
                             [disabled]="!externalSignatoryBook.canViewWorkflow()"
                             [title]="getTitle()"
                             mat-menu-item>
-                        <mat-icon class="fas fa-list-ol" color="primary"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fas fa-list-ol" color="primary"></mat-icon>
                         <span>{{ ('lang.' + externalSignatoryBook.signatoryBookEnabled + 'Workflow') | translate }}</span>
                     </button>
-                    <button (click)="docToUpload.click()" *ngIf="editMode && resId === null" mat-menu-item>
-                        <mat-icon class="fa fa-file-upload" color="primary"></mat-icon>
+                    <button (click)="docToUpload.click()" *ngIf="editMode && resId === null"
+                            [title]="'lang.uploadAnOtherFile' | translate"
+                            mat-menu-item>
+                        <mat-icon aria-hidden="true" class="fa fa-file-upload" color="primary"></mat-icon>
                         <span>{{ 'lang.uploadAnOtherFile' | translate }}</span>
                     </button>
-                    <button (click)="cleanFile()" *ngIf="editMode && resId === null" mat-menu-item>
-                        <mat-icon class="fa fa-trash" color="warn"></mat-icon>
+                    <button (click)="cleanFile()" *ngIf="editMode && resId === null"
+                            [title]="'lang.removeFile' | translate"
+                            mat-menu-item>
+                        <mat-icon aria-hidden="true" class="fa fa-trash" color="warn"></mat-icon>
                         <span>{{ 'lang.removeFile' | translate }}</span>
                     </button>
-                    <button (click)="$event.stopPropagation(); downloadProof({ resId: resId, chrono: chrono, externalId: externalId })"
+                    <button (click)="$event.stopPropagation(); downloadProof({resId: resId, chrono: chrono, externalId: externalId })"
                             *ngIf="!loading && canDownloadProof()"
                             [disabled]="downloadingProof"
                             [title]="'lang.downloadProof' | translate"
                             mat-menu-item>
-                        <mat-icon class="fas fa-award" color="primary" style="font-size: 17px;"></mat-icon>
+                        <mat-icon aria-hidden="true" class="fas fa-award" color="primary"
+                                  style="font-size: 17px;"></mat-icon>
                         <span style="white-space: pre-wrap;">{{ 'lang.downloadProof' | translate }}</span>
                     </button>
                 </mat-menu>
                 <ng-container *ngIf="mode === 'mainDocument' && !functions.empty(file.subinfos)">
                     <button *ngIf="file.subinfos.mainDocVersions.length > 1 && !file.subinfos.signedDocVersions"
                             [matBadge]="file.subinfos.mainDocVersions.length"
-                            [matMenuTriggerFor]="menuVersionsDoc" mat-button>
+                            [matMenuTriggerFor]="menuVersionsDoc"
+                            [title]="'lang.versions' | translate" mat-button>
                         {{ 'lang.versions' | translate }}
                     </button>
                     <mat-menu #menuVersionsDoc="matMenu">
                         <button (click)="openResourceVersion(version,'PDF')"
                                 *ngFor="let version of file.subinfos.mainDocVersions"
+                                [title]="('lang.version' | translate) + ' ' + version"
                                 mat-menu-item>
                             <span>{{ 'lang.version' | translate }} {{ version }}</span>
                         </button>
@@ -197,12 +211,14 @@
         <div (fileDropped)="dndUploadFile($event)" *ngIf="file.content !== null && noConvertedFound"
              [disabled]="!editMode"
              appUploadFileDragDrop class="no-doc-container">
-            <div class="loaded-file"><i class="fa fa-file"></i>&nbsp;<a
+            <div class="loaded-file">
+                <mat-icon aria-hidden="true" class="fa fa-file"></mat-icon>&nbsp;<a
                     (click)="downloadConvertedFile()">{{ file.name }}</a>&nbsp;<b>{{ 'lang.loaded' | translate }}</b>
             </div>
 
-            <div class="no-view"><i
-                    class="far fa-eye-slash no-view-icon"></i><br/>{{ 'lang.noAvailablePreview' | translate }}
+            <div class="no-view">
+                <mat-icon aria-hidden="true" class="far fa-eye-slash no-view-icon"></mat-icon>
+                <br/>{{ 'lang.noAvailablePreview' | translate }}
             </div>
 
         </div>
@@ -263,14 +279,14 @@
         [title]="'lang.saveModifications' | translate"
         color="accent" mat-fab
         style="position: absolute;z-index: 3;bottom: 40px;right: 60px;">
-    <mat-icon class="fas fa-check" style="height:auto;font-size:20px;"></mat-icon>
+    <mat-icon aria-hidden="true" class="fas fa-check" style="height:auto;font-size:20px;"></mat-icon>
 </button>
 <button (click)="saveTmpDocument()" *ngIf="canSaveModifications('attachment')" [class.defaultMode]="!isFullScreen"
         [class.fullscreenMode]="isFullScreen"
         [title]="'lang.saveModifications' | translate"
         color="accent" mat-fab
         style="position: absolute;z-index: 3;">
-    <mat-icon class="fas fa-check" style="height:auto;font-size:20px;"></mat-icon>
+    <mat-icon aria-hidden="true" class="fas fa-check" style="height:auto;font-size:20px;"></mat-icon>
 </button>
 <button (click)="unsignMainDocument()"
         *ngIf="(!isDocModified && mode === 'mainDocument' && resId !== null && !functions.empty(file.subinfos) && file.subinfos.signedDocVersions && this.headerService.user.id === file.signatoryId) && !hideTools && editMode"

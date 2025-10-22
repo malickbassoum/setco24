@@ -646,14 +646,14 @@ export class ProcessComponent implements OnInit, OnDestroy {
 
     async processAction(): Promise<void> {
         if (this.indexingForm.isValidForm()) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             if (this.isToolModified()) {
                 const dialogRef = this.openConfirmModification();
                 dialogRef.afterClosed().pipe(
                     tap((data: string) => {
                         if (data !== 'ok') {
                             this.refreshTool();
-                            this.actionService.loading = false;
+                            this.actionService.setLoading(false);
                         }
                     }),
                     tap(async (data: string) => {
@@ -667,7 +667,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
-                        this.actionService.loading = false;
+                        this.actionService.setLoading(false);
                         return of(false);
                     })
                 ).subscribe();
@@ -894,7 +894,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         if (this.indexingForm.isValidForm()) {
                             this.currentResourceInformations.categoryId = !this.functions.empty(this.currentCategory) ? this.currentCategory : this.currentResourceInformations.categoryId;
                             this.prevCategory = this.currentResourceInformations.categoryId;
-                            this.actionService.loading = false;
+                            this.actionService.setLoading(false);
                         }
                         await this.indexingForm.saveData();
                         if (!this.detailMode) {
@@ -1049,7 +1049,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     canLaunchAction(): void {
         const currentActions: any[] = this.actionsList.filter((action: any) => action.categoryUse.indexOf(this.currentResourceInformations.categoryId) > -1);
         if (currentActions.length > 0 && currentActions.find((action: any) => action.id === this.selectedAction.id) !== undefined) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             this.actionService.launchAction(this.selectedAction, this.currentUserId, this.currentGroupId, this.currentBasketId, [this.currentResourceInformations.resId], this.currentResourceInformations, false);
         }
     }

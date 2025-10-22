@@ -373,9 +373,10 @@ $nbRetrievedMailsAttach = count($retrievedMails['noVersion'] ?? []);
 
 Bt_writeLog(['level' => 'INFO', 'message' => "$nbRetrievedMailsAttach attachments to process"]);
 
+$historyRepository = new HistoryRepository();
 $addHistoryRecord = new AddHistoryRecord(
     $logger,
-    new HistoryRepository(),
+    $historyRepository,
     new NotificationsEventsService()
 );
 $superAdmin = (new UserRepository())->getSuperAdmin();
@@ -389,26 +390,45 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
     );
 
     if (!empty($value['history'] ?? null)) {
-        foreach ($value['history'] as $historyMassage) {
-            if (!empty($historyMassage['message'] ?? null)) {
-                $addHistoryRecord->add(
-                    tableName: 'res_attachments',
-                    recordId: $resId,
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
-                $addHistoryRecord->add(
-                    tableName: 'res_letterbox',
-                    recordId: $value['res_id_master'],
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
+        foreach ($value['history'] as $historyMessage) {
+            if (!empty($historyMessage['message'] ?? null)) {
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $resId,
+                        'res_attachments'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_attachments',
+                        recordId: $resId,
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
+
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $value['res_id_master'],
+                        'res_letterbox'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_letterbox',
+                        recordId: $value['res_id_master'],
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
             }
         }
     }
@@ -521,23 +541,25 @@ foreach ($retrievedMails['noVersion'] ?? [] as $resId => $value) {
             }
 
             if ($hashedOriginalFile != md5($value['encodedFile'])) {
-                $return = Bt_createAttachment([
-                    'resIdMaster'     => $value['res_id_master'],
-                    'title'           => '[REFUSE] ' . $value['title'],
-                    'chrono'          => $value['identifier'],
-                    'recipientId'     => $value['recipient_id'],
-                    'recipientType'   => $value['recipient_type'],
-                    'typist'          => $value['typist'],
-                    'format'          => $value['format'],
-                    'type'            => $value['attachment_type'],
-                    'status'          => 'A_TRA',
-                    'encodedFile'     => $value['encodedFile'],
-                    'inSignatureBook' => false
-                ]);
-                if (!empty($return['id'])) {
-                    Bt_writeLog(['level' => 'INFO', 'message' => "Refused attachment created : {$return['id']}"]);
-                } else {
-                    continue;
+                if ($value['format'] == 'PDF') {
+                    $return = Bt_createAttachment([
+                        'resIdMaster'     => $value['res_id_master'],
+                        'title'           => '[REFUSE] ' . $value['title'],
+                        'chrono'          => $value['identifier'],
+                        'recipientId'     => $value['recipient_id'],
+                        'recipientType'   => $value['recipient_type'],
+                        'typist'          => $value['typist'],
+                        'format'          => $value['format'],
+                        'type'            => $value['attachment_type'],
+                        'status'          => 'A_TRA',
+                        'encodedFile'     => $value['encodedFile'],
+                        'inSignatureBook' => false
+                    ]);
+                    if (!empty($return['id'])) {
+                        Bt_writeLog(['level' => 'INFO', 'message' => "Refused attachment created : {$return['id']}"]);
+                    } else {
+                        continue;
+                    }
                 }
             }
         }
@@ -599,17 +621,26 @@ foreach ($retrievedMails['resLetterbox'] as $resId => $value) {
     );
 
     if (!empty($value['history'] ?? null)) {
-        foreach ($value['history'] as $historyMassage) {
-            if (!empty($historyMassage['message'] ?? null)) {
-                $addHistoryRecord->add(
-                    tableName: 'res_letterbox',
-                    recordId: $resId,
-                    eventId: '1',
-                    eventType: 'ACTION#1',
-                    info: $historyMassage['message'],
-                    eventDate: $historyMassage['eventDate'],
-                    user: $superAdmin
-                );
+        foreach ($value['history'] as $historyMessage) {
+            if (!empty($historyMessage['message'] ?? null)) {
+                if (
+                    !$historyRepository->doesHistoryRecordExistFromInfoMsgAndEventDateAndRecordId(
+                        $historyMessage['message'],
+                        $historyMessage['eventDate'],
+                        $resId,
+                        'res_letterbox'
+                    )
+                ) {
+                    $addHistoryRecord->add(
+                        tableName: 'res_letterbox',
+                        recordId: $resId,
+                        eventId: '1',
+                        eventType: 'ACTION#1',
+                        info: $historyMessage['message'],
+                        eventDate: $historyMessage['eventDate'],
+                        user: $superAdmin
+                    );
+                }
             }
         }
     }

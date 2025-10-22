@@ -19,6 +19,7 @@ import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
 import { HeaderService } from "@service/header.service";
 import { Router } from "@angular/router";
+import { ActionsService } from "@appRoot/actions/actions.service";
 
 @Component({
     templateUrl: 'attachment-create.component.html',
@@ -63,10 +64,12 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     selectedContact = new UntypedFormControl();
 
     loadingContact: boolean = false;
+    isSavingAttachment: boolean = false;
 
     defaultType: any = null;
 
     attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
+    
 
     constructor(
         public translate: TranslateService,
@@ -80,7 +83,8 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
         public functions: FunctionsService,
         private contactService: ContactService,
         private headerService: HeaderService,
-        private router: Router
+        private router: Router,
+        public actionService: ActionsService
     ) {
     }
 
@@ -313,6 +317,7 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
     }
 
     onSubmit(mode: string = 'default') {
+        this.isSavingAttachment = true;
         const templateId: number = this.appDocumentViewer.toArray()[this.indexTab].templateId;
         this.appDocumentViewer.toArray()[this.indexTab].getFile().pipe(
             distinctUntilChanged(),
@@ -343,6 +348,12 @@ export class AttachmentCreateComponent implements OnInit, OnDestroy {
                     this.sendingData = false;
                     this.notify.error(this.translate.instant('lang.mustCompleteAllAttachments'));
                 }
+                this.isSavingAttachment = false;
+            }),
+            catchError((err) => {
+                this.notify.handleSoftErrors(err);
+                this.isSavingAttachment = false;
+                return of(false);
             })
         ).subscribe();
     }

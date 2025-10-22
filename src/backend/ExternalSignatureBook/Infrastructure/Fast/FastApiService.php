@@ -78,6 +78,7 @@ class FastApiService implements CommonExternalSignatureBookApiServiceInterface, 
 
         if (
             !empty($resource->getExternalState()['signatureBookWorkflow']['fetchDate']) &&
+            !empty($resource->getExternalState()['signatureBookWorkflow']['data']) &&
             $fetchDate->getTimestamp() >= $timeAgo->getTimestamp()
         ) {
             $newDate = $fetchDate->modify('+30 minutes');
