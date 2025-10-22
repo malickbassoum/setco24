@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,8 +19,6 @@ import { mapAttachment } from './signature-book.utils';
 import { MaarchSbTabsComponent } from './tabs/signature-book-tabs.component';
 import { AlertComponent } from "@plugins/modal/alert.component";
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
-import { PluginManagerService } from "@service/plugin-manager.service";
-import { environment } from '@environments/environment';
 
 @Component({
     templateUrl: 'signature-book.component.html',
@@ -69,7 +67,6 @@ export class SignatureBookComponent implements OnDestroy {
         private router: Router,
         private notify: NotificationService,
         private actionsService: ActionsService,
-        private pluginService: PluginManagerService
     ) {
 
         this.initParams();
@@ -256,7 +253,7 @@ export class SignatureBookComponent implements OnDestroy {
             await this.signatureBookService.loadAttachments(this.userId, this.groupId, this.basketId, this.resId);
 
         if (!this.functions.empty(loadedAttachments)) {
-            // Separate attachments into signable and non-signable groups
+            // Separate attachments into signable and nonsignable groups
             const signableAttachments = attachments.filter((attachment) => attachment.signable);
             const nonSignableAttachments = attachments.filter((attachment) => !attachment.signable);
 
@@ -269,7 +266,7 @@ export class SignatureBookComponent implements OnDestroy {
                 .filter((resource: Attachment) => signableAttachmentsResId.indexOf(resource.resId) > -1)
                 .map(mapAttachment) ?? [];
 
-            // Filter and map non-signable attachments
+            // Filter- and map-nonsignable attachments
             const resourcesAttached: Attachment[] = loadedAttachments?.resourcesAttached
                 .filter((resource: Attachment) => nonSignableAttachmentsResId.indexOf(resource.resId) > -1)
                 .map(mapAttachment) ?? [];
@@ -284,7 +281,7 @@ export class SignatureBookComponent implements OnDestroy {
                 }
             });
 
-            // Add new non-signable documents if they are not already present
+            // Add new nonsignable documents if they are not already present
             resourcesAttached.forEach((doc: Attachment) => {
                 if (this.signatureBookService.resourcesAttached.findIndex((attachment: Attachment) => attachment.resId === doc.resId) === -1) {
                     this.signatureBookService.resourcesAttached.push(doc);
@@ -434,7 +431,7 @@ export class SignatureBookComponent implements OnDestroy {
                 this.signatureBookService.resourcesAttached.push(selectedAttachment[0]);
             }
 
-            // Case 3: Update existing attachment in `docsToSign`
+            // Case 3: Update the existing attachment in `docsToSign`
             else if (indexInDocsToSign !== -1 && foundInResourcesToSign) {
                 this.signatureBookContent.loading = true;
                 const selectedAttachment: Attachment = mapAttachment(foundInResourcesToSign);
