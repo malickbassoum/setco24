@@ -53,10 +53,10 @@ define('_DOCTYPE_SECONDLEVEL_ADDED', 'Sous-chemise ajoutée');
 define('_DOCTYPE_SECONDLEVEL_DELETED', 'Sous-chemise supprimée');
 define('_DOCTYPE_SECONDLEVEL_UPDATED', 'Sous-chemise modifiée');
 define('_DOCUMENT_NOT_FOUND', 'Document introuvable');
-define('_EMAIL_ADDED', 'Courriel ajouté');
-define('_EMAIL_REMOVED', 'Courriel supprimé');
-define('_EMAIL_UPDATED', 'Courriel mis à jour');
-define('_SENDER_EMAIL_REPLACED_SMTP_SENDER', "L'email de l'expéditeur est remplacé par l'expéditeur SMTP");
+define('_EMAIL_ADDED', 'Adresse électronique ajoutée');
+define('_EMAIL_REMOVED', 'Adresse électronique supprimée');
+define('_EMAIL_UPDATED', 'Adresse électronique mise à jour');
+define('_SENDER_EMAIL_REPLACED_SMTP_SENDER', "L'adresse électronique de l'expéditeur est remplacé par l'expéditeur SMTP");
 define('_ENTITY_CREATION', 'Création entité');
 define('_ENTITY_MODIFICATION', 'Modification entité');
 define('_ENTITY_SUPPRESSION', 'Suppression entité');
@@ -245,7 +245,7 @@ define(
 define('_REDIRECTION', 'Rediriger');
 define('_NOT_INCOMING_CATEGORY', 'Catégorie différente de \'Courrier arrivée\'');
 define('_NO_CONTACT', 'Pas de contact associé');
-define('_USER_MISSING_INFORMATIONS', 'Un contact n\'a pas de courriel, ni d\'adresse postale valide');
+define('_USER_MISSING_INFORMATIONS', 'Un contact n\'a pas d\'adresse électronique, ni d\'adresse postale valide');
 define('_NO_TEMPLATE', 'Pas de modèle');
 define('_NO_EMAIL_TEMPLATE', 'Pas de modèle électronique');
 define('_NO_PAPER_TEMPLATE', 'Pas de modèle papier');
@@ -407,7 +407,7 @@ define("_UPDATE_VISA_CIRCUIT", "Circuit de visa mis à jour");
 define("_UPDATE_AVIS_CIRCUIT", "Circuit d'avis mis à jour");
 define("_VISA_CIRCUIT_DELETED", "Circuit de visa supprimé");
 define("_AVIS_CIRCUIT_DELETED", "Circuit d'avis supprimé");
-define("_COMMUNICATION_MEANS_VALIDATOR", "Le moyen de communication doit être une uri ou un courriel");
+define("_COMMUNICATION_MEANS_VALIDATOR", "Le moyen de communication doit être une uri ou une adresse électronique");
 define("_EXTERNALID_M2M_VALIDATOR", "L'identifiant Maarch2Maarch doit être au format SIRET/entityId");
 define("_NUMERIC_PACKAGE_ADDED", "Pli numérique ajouté");
 define('_ON_DOC_NUM', ' sur le document n°');
@@ -494,7 +494,7 @@ define('_SIGNED', 'Signé');
 const _REFUSED = 'Refusé';
 const _PENDING = 'En attente de signature';
 define('_VALIDATED', 'Validé');
-define('_NO_SENDER_EMAIL', "Aucun courriel défini pour envoyer les AR électronique");
+define('_NO_SENDER_EMAIL', "Aucune adresse électronique définie pour envoyer les AR électronique");
 define('_SIZE', "Taille");
 define('_FILENAME', "Nom du fichier");
 define('_DOCSERVER_PATH_FILE', "Chemin du fichier stocké");
@@ -628,7 +628,7 @@ const _NOT_FOUND = "non trouvé(es)";
 const _PLUGIN = "Plugin";
 const _GET_MESSAGE_EXCHANGE_FAILED = "Erreur de récupération du message Exchange";
 const _BASKET = "Bannette";
-const _EMAIL_SERVER_CONFIGURATION = "Configuration du serveur de mail";
+const _EMAIL_SERVER_CONFIGURATION = "Configuration du serveur de messagerie";
 const _COULD_NOT_LOAD_JSON_FILE = "Impossible de charger le fichier JSON";
 const _FILE_TYPE_NOT_ALLOWED = "Type de fichier non autorisé";
 const _NEW_INTERNAL_SIGNATORY_BOOK_DISABLED = "Le nouveau parapheur interne est désactivé";
@@ -662,7 +662,7 @@ const _PROCONNECT_INVALID_TOKEN_ = "Le token d'accès renvoyé par ProConnect es
 const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = "Erreur lors de la récupération des données utilisateurs dans 
 ProConnect";
 const _NO_MATCHING_USER_FOUND = "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier";
-const _NO_UNIQUE_USER_MAIL = "Plusieurs utilisateurs MaarchCourrier utilisent cet email. 
+const _NO_UNIQUE_USER_MAIL = "Plusieurs utilisateurs MaarchCourrier utilisent cette adresse électronique. 
 Adressez vous à votre administrateur";
 const _AUTHORIZATION_CODE_IS_EMPTY = "Le code d'autorisation ProConnect est vide";
 const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";
@@ -683,7 +683,7 @@ const _THE_CONTACT_POSTAL_ADDRESS = "L'adresse postale du contact";
 const _OF = "de";
 const _IS_NOT_IN_FRANCE = "n'est pas en France";
 const _IS_NOT_COMPLETE_ENOUGH = "n'est pas assez complet";
-const _THE_CONTACT_EMAIL = "Courriel du contact";
+const _THE_CONTACT_EMAIL = "L'adresse électronique du contact";
 const _IS_REQUIRED = "is required";
 const _IS_INVALID = "est invalide";
 const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant dans l'enregistrement 
@@ -769,7 +769,7 @@ const _API_TOKEN_EXPIRED = 'Jeton API expiré';
 const _SUMMARY_OF_API_TOKEN_EXPIRATION = "Résumé de l'expiration du jeton API";
 const _TOKEN_CREATION_DATE = "Date de création du jeton";
 const _OWNER_FULL_NAME = "Nom complet du propriétaire";
-const _OWNER_EMAIL = "Courriel du propriétaire";
+const _OWNER_EMAIL = "Adresse électronique du propriétaire";
 const _HELLO = "Bonjour";
 const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Bonjour<br/><br/>
 Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons d'accès :";
