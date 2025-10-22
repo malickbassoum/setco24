@@ -56,7 +56,10 @@ define('_DOCUMENT_NOT_FOUND', 'Document introuvable');
 define('_EMAIL_ADDED', 'Adresse électronique ajoutée');
 define('_EMAIL_REMOVED', 'Adresse électronique supprimée');
 define('_EMAIL_UPDATED', 'Adresse électronique mise à jour');
-define('_SENDER_EMAIL_REPLACED_SMTP_SENDER', "L'adresse électronique de l'expéditeur est remplacé par l'expéditeur SMTP");
+define(
+    '_SENDER_EMAIL_REPLACED_SMTP_SENDER',
+    "L'adresse électronique de l'expéditeur est remplacée par l'expéditeur SMTP"
+);
 define('_ENTITY_CREATION', 'Création entité');
 define('_ENTITY_MODIFICATION', 'Modification entité');
 define('_ENTITY_SUPPRESSION', 'Suppression entité');
