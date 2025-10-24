@@ -107,8 +107,32 @@ class WatermarkController
 
                 for ($i = 1; $i <= $nbPages; $i++) {
                     $page = $pages->getPage($i);
-                    $pageHeight = $page->getHeight();
+                    //$pageHeight = $page->getHeight();
+
                     $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
+
+                    $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false);
+                    if ($rect === false) {
+                        $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
+                    }
+
+                    if ($rect instanceof SetaPDF_Core_DataStructure_Rectangle) {
+                        [$llx, $lly, $urx, $ury] = $rect->toPhp();
+                        $pageWidth  = $urx - $llx;
+                        $pageHeight = $ury - $lly;
+                    } else {
+                        // fallback
+                        $pageWidth  = $page->getWidth();
+                        $pageHeight = $page->getHeight();
+                    }
+
+                    $draw = $canvas->draw();
+                    $canvas->setStrokingColor([0, 1, 0]);
+                    $draw->rect(0, 0, $pageWidth, $pageHeight);
+                    $canvas->path('S');
+                    $draw->rect(0, $pageHeight - 30, 30, 30);
+                    $canvas->path('S');
+
 
                     $font = $watermark['font'] ?? 'helvetica';
                     $originalFontSize = $watermark['size'] ?? 8;
@@ -493,32 +517,128 @@ class WatermarkController
     private static function resetCanvasTransformationMatrix(
         SetaPDF_Core_Document_Page $page
     ): SetaPDF_Core_Canvas {
-        // 1) Get the page canvas
+        // 1) Récupère le canvas
         $canvas = $page->getCanvas();
 
-        // 2) Save the global graphic state
+        // 2) Sauvegarde l’état graphique
         $canvas->saveGraphicState();
 
-        // 3) Reset the transformation matrix to identity ("1 0 0 1 0 0 cm")
-        $canvas = $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, 0, 0);
+        $stream = $page->getContents()->getStream();
+        $offset = 0;
+        $A = [1,0,0,1,0,0];
 
-        // 4) Handle potential Y-axis inversion
-        $contents = $page->getContents()->getStream();
-        preg_match_all(
-            '/([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+([\d\.\-]+)\s+cm/',
-            $contents,
-            $matches
-        );
-        foreach ($matches[0] as $key => $matrix) {
-            $d = (float)$matches[4][$key];
-            if ($d < 0) { // Y-axis inverted
-                $canvas->translate(0, 842);
-                $canvas->scale(1, -1);
+        // sauter espaces/commentaires
+        if (preg_match('/\G(?:\s+|%[^\r\n]*[\r\n])*/A', $stream, $m, 0, $offset)) {
+            $offset += strlen($m[0]);
+        }
+
+        $maxCm = 6;
+        while ($maxCm-- > 0) {
+            if (preg_match(
+                '/\G([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+cm\b/A',
+                $stream, $m, 0, $offset
+            )) {
+                $M = [(float)$m[1], (float)$m[2], (float)$m[3], (float)$m[4], (float)$m[5], (float)$m[6]];
+                // Pré-mult PDF : CTM := M × CTM
+                $A = self::multiplyPdfMatrices($M, $A);
+                $offset += strlen($m[0]);
+
+                // sauter espaces/commentaires entre deux cm d'entête
+                if (preg_match('/\G(?:\s+|%[^\r\n]*[\r\n])*/A', $stream, $m2, 0, $offset)) {
+                    $offset += strlen($m2[0]);
+                }
+                continue;
             }
-            break;
+            break; // fin du bloc d'entête
+        }
+
+        // 2) Appliquer l’inverse de la composée d’entête (si ≠ identité)
+        if ($A !== [1,0,0,1,0,0]) {
+            if ($inv = self::invertPdfMatrix(...$A)) {
+                $canvas->addCurrentTransformationMatrix($inv[0], $inv[1], $inv[2], $inv[3], $inv[4], $inv[5]);
+            }
+        }
+
+        // 3) Neutraliser la rotation de page (après avoir aplati la CTM du contenu)
+        self::neutralizePageRotate($page, $canvas);
+
+        // 1) Get the visible box (CropBox if present, else MediaBox)
+        $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false);
+        if ($rect === false) {
+            $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
+        }
+
+        if ($rect instanceof SetaPDF_Core_DataStructure_Rectangle) {
+            // Either use getters...
+            $llx = $rect->getLlx();
+            $lly = $rect->getLly();
+            // ...or: [$llx,$lly,$urx,$ury] = $rect->toPhp();
+
+            // Move origin to CropBox lower-left (or MediaBox if no CropBox)
+            $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, -$llx, -$lly);
         }
 
         return $canvas;
+    }
+
+    private static function invertPdfMatrix(float $a, float $b, float $c, float $d, float $e, float $f): ?array
+    {
+        $det = $a * $d - $b * $c;
+        if (abs($det) < 1e-12) {
+            return null; // non inversible
+        }
+
+        $ia =  $d / $det;
+        $ib = -$b / $det;
+        $ic = -$c / $det;
+        $id =  $a / $det;
+        $ie = -($ia * $e + $ic * $f);
+        $if = -($ib * $e + $id * $f);
+
+        return [$ia, $ib, $ic, $id, $ie, $if];
+    }
+
+    /**
+     * Compose deux matrices PDF 2D (A ∘ B) selon la convention PDF.
+     * A et B sont des tableaux [a,b,c,d,e,f]
+     */
+    private static function multiplyPdfMatrices(array $A, array $B): array
+    {
+        [$a1,$b1,$c1,$d1,$e1,$f1] = $A;
+        [$a2,$b2,$c2,$d2,$e2,$f2] = $B;
+
+        $a = $a1*$a2 + $c1*$b2;
+        $b = $b1*$a2 + $d1*$b2;
+        $c = $a1*$c2 + $c1*$d2;
+        $d = $b1*$c2 + $d1*$d2;
+        $e = $a1*$e2 + $c1*$f2 + $e1;
+        $f = $b1*$e2 + $d1*$f2 + $f1;
+
+        return [$a,$b,$c,$d,$e,$f];
+    }
+
+    private static function neutralizePageRotate(SetaPDF_Core_Document_Page $page, SetaPDF_Core_Canvas $canvas): void
+    {
+        $rotation = $page->getRotation() % 360;
+        if ($rotation < 0) $rotation += 360;
+
+        // Dimensions dans le repère PDF
+        [$w, $h] = $page->getWidthAndHeight(SetaPDF_Core_PageBoundaries::CROP_BOX, true);
+
+        switch ($rotation) {
+            case 90:
+                // Inverse de R90 = [0 1 -1 0 h 0]  =>  [0 -1 1 0 0 h]
+                $canvas->addCurrentTransformationMatrix(0, -1, 1, 0, 0, $h);
+                break;
+            case 180:
+                // R180 auto-inverse
+                $canvas->addCurrentTransformationMatrix(-1, 0, 0, -1, $w, $h);
+                break;
+            case 270:
+                // Inverse de R270 = [0 -1 1 0 0 w] => [0 1 -1 0 w 0]
+                $canvas->addCurrentTransformationMatrix(0, 1, -1, 0, $w, 0);
+                break;
+        }
     }
 
     /**
