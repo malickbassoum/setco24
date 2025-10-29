@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { KeyValue } from '@angular/common';
+import { of } from 'rxjs';
 import { UntypedFormControl, Validators } from '@angular/forms';
 import { catchError, debounceTime, filter, finalize, map, tap } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
@@ -26,7 +27,6 @@ import {
     yellow,
 } from 'material-colors';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { CheckSaeInterconnectionComponent } from './checkSaeInterconnection/check-sae-interconnection.component';
@@ -367,12 +367,14 @@ export class OtherParametersComponent implements OnInit {
     }
 
     async ngOnInit() {
-        this.getStatuses();
-        this.getDoctypes();
-        this.getIndexingModels();
-        this.getAttachmentTypes();
-        this.setMaarchUrl();
+        await this.getStatuses();
+        await this.getDoctypes();
+        await this.getIndexingModels();
+        await this.getAttachmentTypes();
+        await this.setMaarchUrl();
+        console.log('avant getWatermarConiguration');
         await this.getWatermarkConfiguration();
+        console.log('apres getWatermarConiguration');
         await this.getEditorsConfiguration();
         await this.getAddinOutlookConfConfiguration();
         await this.getSaeConfig();
@@ -431,10 +433,11 @@ export class OtherParametersComponent implements OnInit {
         })
     }
 
-    getWatermarkConfiguration() {
-        return new Promise((resolve) => {
+    getWatermarkConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/watermark/configuration').pipe(
                 tap((data: any) => {
+                    console.log('6 = watermark configuration data', data);
                     const documentsWatermark = data.configuration.documents;
 
                     if (!this.functions.empty(documentsWatermark)) {
@@ -486,14 +489,21 @@ export class OtherParametersComponent implements OnInit {
                             dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'd/m/Y H:i:s'),
                         }
                     }
+                    console.log('6 = watermark configuration data', data);
                     resolve(true);
+                }),
+                catchError((err: any) => {
+                    console.error('getWatermarkConfiguration error:', err);
+                    this.notify.handleErrors(err);
+                    resolve(false);
+                    return of(false);
                 })
             ).subscribe();
         });
     }
 
-    getAddinOutlookConfConfiguration() {
-        return new Promise((resolve) => {
+    getAddinOutlookConfConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/plugins/outlook/configuration').pipe(
                 tap(async (data: any) => {
                     if (!this.functions.empty(data.configuration) && Object.keys(data.configuration).length > 1) {
@@ -512,13 +522,18 @@ export class OtherParametersComponent implements OnInit {
                         this.saveAddinOutlookConf();
                     }
                     resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getEditorsConfiguration() {
-        return new Promise((resolve) => {
+    getEditorsConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/configurations/admin_document_editors').pipe(
                 map((data: any) => data.configuration.value),
                 tap((data: any) => {
@@ -685,8 +700,8 @@ export class OtherParametersComponent implements OnInit {
         return obj;
     }
 
-    getDoctypes() {
-        return new Promise((resolve) => {
+    getDoctypes(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/doctypes').pipe(
                 tap((data: any) => {
                     let arrValues: any[] = [];
@@ -721,26 +736,38 @@ export class OtherParametersComponent implements OnInit {
                     });
                     this.doctypes = arrValues;
                     const defaultDoctype = arrValues.filter((struct: any) => !struct.disabled)[0].id;
-                    resolve(defaultDoctype);
+                    console.log('2 = defaultDoctype getDoctypes : ', defaultDoctype);
+                    resolve(defaultDoctype || null);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getIndexingModels() {
-        return new Promise((resolve) => {
+    getIndexingModels(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/indexingModels').pipe(
                 tap((data: any) => {
                     this.indexingModels = data.indexingModels.filter((info: any) => info.private === false);
                     const defaultIndexingModel = data.indexingModels[0].id;
                     resolve(defaultIndexingModel);
+                    console.log('3= getIndexingModels : ', defaultIndexingModel);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getStatuses() {
-        return new Promise((resolve) => {
+    getStatuses(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/statuses').pipe(
                 tap((data: any) => {
                     this.statuses = data.statuses.map((status: any) => ({
@@ -749,14 +776,20 @@ export class OtherParametersComponent implements OnInit {
                         statusId: status.id
                     }));
                     const defaultStatus = data.statuses[0].identifier;
-                    resolve(defaultStatus);
+                    console.log('1 = getStatuses defaultStatus', defaultStatus);
+                    resolve(defaultStatus || null);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getAttachmentTypes() {
-        return new Promise((resolve) => {
+    getAttachmentTypes(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/attachmentsTypes').pipe(
                 tap((data: any) => {
                     Object.keys(data.attachmentsTypes).forEach(templateType => {
@@ -766,7 +799,13 @@ export class OtherParametersComponent implements OnInit {
                         });
                     });
                     const defAttachment: any = Object.values(data.attachmentsTypes)[0];
-                    resolve(defAttachment.id);
+                    resolve(defAttachment?.id || null);
+                    console.log('4 = getAttachmentTypes : ', defAttachment);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
@@ -784,8 +823,8 @@ export class OtherParametersComponent implements OnInit {
         });
     }
 
-    getSaeConfig() {
-        return new Promise((resolve) => {
+    getSaeConfig(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/seda/configuration').pipe(
                 map((data: any) => data.configuration),
                 tap((data: any) => {
@@ -816,7 +855,8 @@ export class OtherParametersComponent implements OnInit {
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    this.notify.handleErrors(err);
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
                     return of(false);
                 })
             ).subscribe();
@@ -983,16 +1023,22 @@ export class OtherParametersComponent implements OnInit {
         });
     }
 
-    setMaarchUrl(): void {
-        this.http.get('../rest/authenticationInformations').pipe(
-            tap((data: { maarchUrl: string }) => {
-                this.authService.maarchUrl = data.maarchUrl;
-            }),
-            catchError((err: any) => {
-                this.notify.handleSoftErrors(err);
-                return of(false);
-            })
-        ).subscribe();
+    setMaarchUrl(): Promise<void> {
+        return new Promise<void>((resolve) => {
+            this.http.get<{ maarchUrl: string }>('../rest/authenticationInformations').pipe(
+                tap((data) => {
+                    this.authService.maarchUrl = data.maarchUrl;
+                    console.log("5= GetMaarchURL : ", data.maarchUrl);
+                    resolve();
+                }),
+                catchError((err: any) => {
+                    console.error('setMaarchUrl error:', err);
+                    this.notify.handleSoftErrors(err);
+                    resolve();
+                    return of(false);
+                })
+            ).subscribe();
+        });
     }
 
     isAppSecure() {
