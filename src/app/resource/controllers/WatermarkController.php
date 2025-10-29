@@ -129,7 +129,7 @@ class WatermarkController
                     [$llx,$lly,$urx,$ury] = $rect->toPhp();
 
                     // 3) Translate origin to the lower-left corner of the box
-                    $canvas->addCurrentTransformationMatrix(1,0,0,1,-$llx,-$lly);
+                    $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, -$llx, -$lly);
 
                     // 4) Neutralize any residual scaling/rotation left by previous page content
                     self::neutralizeEndCtm($page, $canvas);
@@ -306,7 +306,7 @@ class WatermarkController
                     [$llx,$lly,$urx,$ury] = $rect->toPhp();
 
                     // 3) Translate origin to the lower-left corner of the box
-                    $canvas->addCurrentTransformationMatrix(1,0,0,1,-$llx,-$lly);
+                    $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, -$llx, -$lly);
 
                     // 4) Neutralize any residual scaling/rotation left by previous page content
                     self::neutralizeEndCtm($page, $canvas);
@@ -518,9 +518,13 @@ class WatermarkController
         // Texte
         $t = $canvas->text();
         $t->begin()->setFont($font, $fontSize);
-        $t->setNonStrokingColor(new SetaPDF_Core_DataStructure_Color_Rgb(
-            $rgb01[0], $rgb01[1], $rgb01[2]
-        ));
+        $t->setNonStrokingColor(
+            new SetaPDF_Core_DataStructure_Color_Rgb(
+                $rgb01[0],
+                $rgb01[1],
+                $rgb01[2]
+            )
+        );
 
         if ($angleDraw != 0.0) {
             $canvas->rotate($xp, $yp, $angleDraw);
@@ -586,7 +590,9 @@ class WatermarkController
 
         $WS = '/\G(?:\s+|%[^\r\n]*[\r\n])*/A';
         while ($off < $len) {
-            if (preg_match($WS, $s, $m, 0, $off)) $off += strlen($m[0]);
+            if (preg_match($WS, $s, $m, 0, $off)) {
+                $off += strlen($m[0]);
+            }
 
             if (preg_match('/\Gq\b/A', $s, $m, 0, $off)) {
                 $stack[] = $CTM;
@@ -594,23 +600,27 @@ class WatermarkController
                 continue;
             }
             if (preg_match('/\GQ\b/A', $s, $m, 0, $off)) {
-                if ($stack) $CTM = array_pop($stack);
+                if ($stack) {
+                    $CTM = array_pop($stack);
+                }
                 $off += strlen($m[0]);
                 continue;
             }
 
-            if (preg_match(
-                '/\G([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
-                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
-                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
-                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
-                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
-                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+cm\b/A',
-                $s,
-                $m,
-                0,
-                $off
-            )) {
+            if (
+                preg_match(
+                    '/\G([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                    '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                    '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                    '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                    '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                    '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+cm\b/A',
+                    $s,
+                    $m,
+                    0,
+                    $off
+                )
+            ) {
                 $M = [(float)$m[1], (float)$m[2], (float)$m[3], (float)$m[4], (float)$m[5], (float)$m[6]];
                 $CTM = self::multiplyPdfMatrices($M, $CTM);   // PDF: CTM := M × CTM
                 $off += strlen($m[0]);
@@ -653,7 +663,8 @@ class WatermarkController
      *
      * @return array<int,float>|null [a', b', c', d', e', f'] or null if non-invertible
      */
-    private static function invertPdfMatrix(float $a,float $b,float $c,float $d,float $e,float $f): ?array {
+    private static function invertPdfMatrix(float $a, float $b, float $c, float $d, float $e, float $f): ?array
+    {
         // Compute determinant of the 2×2 linear part
         $det = $a * $d - $b * $c;
 
