@@ -89,6 +89,11 @@ class WatermarkController
             $watermarkText = str_replace("[{$value}]", $tmp, $watermarkText);
         }
 
+        $font = $watermark['font'] ?? 'helvetica';
+        $originalFontSize = $watermark['size'] ?? 8;
+        $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
+        $opacity = $watermark['opacity'] ?? 0.5;
+
         $preProcessWatermarkFile = CoreConfigModel::getTmpPath() . "tmp_file_{$GLOBALS['id']}_" .
             rand() . "_preprocess_watermark.pdf";
         file_put_contents($preProcessWatermarkFile, $args['fileContent']);
@@ -106,99 +111,60 @@ class WatermarkController
                 $nbPages = $pages->count();
 
                 for ($i = 1; $i <= $nbPages; $i++) {
+                    // Retrieve current page
                     $page = $pages->getPage($i);
-                    //$pageHeight = $page->getHeight();
 
-                    $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
+                    // 0) Append a new stream at the end of the page content
+                    // Ensures that the watermark is drawn ON TOP of existing content
+                    $page->getContents()->pushStream(true);
 
-                    $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false);
-                    if ($rect === false) {
-                        $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
-                    }
+                    // 1) Prepare a clean canvas
+                    $canvas = $page->getCanvas();
+                    $canvas->saveGraphicState(); // Save current graphics state (colors, CTM, etc.)
+                    $canvas->path('n'); // Clear any active clipping path
 
-                    if ($rect instanceof SetaPDF_Core_DataStructure_Rectangle) {
-                        [$llx, $lly, $urx, $ury] = $rect->toPhp();
-                        $pageWidth  = $urx - $llx;
-                        $pageHeight = $ury - $lly;
-                    } else {
-                        // fallback
-                        $pageWidth  = $page->getWidth();
-                        $pageHeight = $page->getHeight();
-                    }
+                    // 2) Get the effective page box (CropBox or MediaBox)
+                    $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false)
+                        ?: $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
+                    [$llx,$lly,$urx,$ury] = $rect->toPhp();
 
-                    $draw = $canvas->draw();
-                    $canvas->setStrokingColor([0, 1, 0]);
-                    $draw->rect(0, 0, $pageWidth, $pageHeight);
-                    $canvas->path('S');
-                    $draw->rect(0, $pageHeight - 30, 30, 30);
-                    $canvas->path('S');
+                    // 3) Translate origin to the lower-left corner of the box
+                    $canvas->addCurrentTransformationMatrix(1,0,0,1,-$llx,-$lly);
 
+                    // 4) Neutralize any residual scaling/rotation left by previous page content
+                    self::neutralizeEndCtm($page, $canvas);
 
-                    $font = $watermark['font'] ?? 'helvetica';
-                    $originalFontSize = $watermark['size'] ?? 8;
-                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, $originalFontSize);
-                    $fontColor = [$watermark['color'][0], $watermark['color'][1], $watermark['color'][2]];
-                    $opacity = $watermark['opacity'] ?? 0.5;
+                    // Rotation requested by the user configuration
+                    $angleUser = (float)($watermark['angle'] ?? 0);
 
-                    // Définir les options de police et de couleur pour le texte du filigrane
-                    $font = match ($font) {
-                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
-                        'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
-                        'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
-                        'courierI' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
-                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
-                        'helveticaB' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
-                        'helveticaBI' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
-                        'helveticaI' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
-                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
-                        'timesB' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
-                        'timesBI' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
-                        'timesI' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
-                        'times' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
-                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
-                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
-                    };
-
-                    $extGState = new SetaPDF_Core_Resource_ExtGState(
-                        SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
+                    // 5) Compute the final position and responsive size for the watermark
+                    [$xp, $yp, $angleDraw, $fontSize] = self::computeWatermarkPosition(
+                        $page,
+                        $originalFontSize,
+                        $watermark['posX'],
+                        $watermark['posY'],
+                        $angleUser
                     );
-                    $extGState->setConstantOpacityNonStroking((float)$opacity);
-                    $canvas->setGraphicState($extGState, $document);
 
-                    $computedPositions = WatermarkController::computeWatermarkPosition(
+                    // 6) Convert RGB color (0–255) to normalized [0–1]
+                    $rgb = [$fontColor[0] / 255, $fontColor[1] / 255, $fontColor[2] / 255];
+
+                    // 7) Draw the watermark text
+                    self::drawWatermark(
+                        $document,
+                        $canvas,
                         $watermarkText,
                         $font,
                         $fontSize,
-                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posX']),
-                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posY']),
-                        $watermark['angle'],
-                        $pageHeight
+                        $rgb,
+                        $opacity,
+                        $angleDraw,
+                        $xp,
+                        $yp
                     );
 
-                    $canvas->rotate(
-                        $computedPositions['actualPosX'],
-                        $computedPositions['actualPosY'],
-                        $watermark['angle']
-                    );
-
-                    // Création du texte
-                    $text = $canvas->text();
-                    $text->begin()->setFont($font, $fontSize);
-
-                    // Couleur
-                    $text->setNonStrokingColor(
-                        new SetaPDF_Core_DataStructure_Color_Rgb(
-                            $fontColor[0] / 255,
-                            $fontColor[1] / 255,
-                            $fontColor[2] / 255
-                        )
-                    );
-
-                    $text->setTextMatrix(1, 0, 0, 1, $computedPositions['actualPosX'], $computedPositions['actualPosY'])
-                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
-                        ->end();
-
-                    $canvas->restoreGraphicState(); // return the initial canvas state for the PDF page
+                    // 8) Restore previous graphics state (avoid side effects for next page)
+                    $canvas->restoreGraphicState();
                 }
 
                 $document->save()->finish();
@@ -322,72 +288,60 @@ class WatermarkController
                 $nbPages = $pages->count();
 
                 for ($i = 1; $i <= $nbPages; $i++) {
+                    // Retrieve current page
                     $page = $pages->getPage($i);
-                    $pageHeight = $page->getHeight();
-                    $canvas = WatermarkController::resetCanvasTransformationMatrix($page);
 
-                    $fontSize = WatermarkController::calculateResponsiveNumericValue($page, (float)$originalFontSize);
-                    $opacity = $position[3] ?? 0.5;
+                    // 0) Append a new stream at the end of the page content
+                    // Ensures that the watermark is drawn ON TOP of existing content
+                    $page->getContents()->pushStream(true);
 
-                    // Définir les options de police et de couleur pour le texte du filigrane
-                    $font = match ($font) {
-                        'courier' => SetaPDF_Core_Font_Standard_Courier::create($document),
-                        'courierB' => SetaPDF_Core_Font_Standard_CourierBold::create($document),
-                        'courierBI' => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
-                        'courierI' => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
-                        'helvetica' => SetaPDF_Core_Font_Standard_Helvetica::create($document),
-                        'helveticaB' => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
-                        'helveticaBI' => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
-                        'helveticaI' => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
-                        'symbol' => SetaPDF_Core_Font_Standard_Symbol::create($document),
-                        'timesB' => SetaPDF_Core_Font_Standard_TimesBold::create($document),
-                        'timesBI' => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
-                        'timesI' => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
-                        'times' => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
-                        'zapfdingbats' => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
-                        default => SetaPDF_Core_Font_Standard_Helvetica::create($document),
-                    };
+                    // 1) Prepare a clean canvas
+                    $canvas = $page->getCanvas();
+                    $canvas->saveGraphicState(); // Save current graphics state (colors, CTM, etc.)
+                    $canvas->path('n'); // Clear any active clipping path
 
-                    $extGState = new SetaPDF_Core_Resource_ExtGState(
-                        SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
+                    // 2) Get the effective page box (CropBox or MediaBox)
+                    $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false)
+                        ?: $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
+                    [$llx,$lly,$urx,$ury] = $rect->toPhp();
+
+                    // 3) Translate origin to the lower-left corner of the box
+                    $canvas->addCurrentTransformationMatrix(1,0,0,1,-$llx,-$lly);
+
+                    // 4) Neutralize any residual scaling/rotation left by previous page content
+                    self::neutralizeEndCtm($page, $canvas);
+
+                    // Rotation requested by the user configuration
+                    $angleUser = (float)($watermark['angle'] ?? 0);
+
+                    // 5) Compute the final position and responsive size for the watermark
+                    [$xp, $yp, $angleDraw, $fontSize] = self::computeWatermarkPosition(
+                        $page,
+                        $originalFontSize,
+                        $watermark['posX'],
+                        $watermark['posY'],
+                        $angleUser
                     );
-                    $extGState->setConstantOpacityNonStroking((float)$opacity);
-                    $canvas->setGraphicState($extGState, $document);
 
-                    $newPositions = WatermarkController::computeWatermarkPosition(
+                    // 6) Convert RGB color (0–255) to normalized [0–1]
+                    $rgb = [$fontColor[0] / 255, $fontColor[1] / 255, $fontColor[2] / 255];
+
+                    // 7) Draw the watermark text
+                    self::drawWatermark(
+                        $document,
+                        $canvas,
                         $watermarkText,
                         $font,
                         $fontSize,
-                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posX']),
-                        WatermarkController::calculateResponsiveNumericValue($page, $watermark['posY']),
-                        $watermark['angle'],
-                        $pageHeight
+                        $rgb,
+                        $opacity,
+                        $angleDraw,
+                        $xp,
+                        $yp
                     );
 
-                    $canvas->rotate(
-                        $newPositions['actualPosX'],
-                        $newPositions['actualPosY'],
-                        $watermark['angle']
-                    ); // rotation autour du point (pivot)
-
-                    // Création du texte
-                    $text = $canvas->text();
-                    $text->begin()->setFont($font, $fontSize);
-
-                    // Couleur
-                    $text->setNonStrokingColor(
-                        new SetaPDF_Core_DataStructure_Color_Rgb(
-                            $fontColor[0] / 255,
-                            $fontColor[1] / 255,
-                            $fontColor[2] / 255
-                        )
-                    );
-
-                    $text->setTextMatrix(1, 0, 0, 1, $newPositions['actualPosX'], $newPositions['actualPosY'])
-                        ->showText($font->getCharCodes($watermarkText, 'UTF-8'))
-                        ->end();
-
-                    $canvas->restoreGraphicState(); // return the initial canvas state for the PDF page
+                    // 8) Restore previous graphics state (avoid side effects for next page)
+                    $canvas->restoreGraphicState();
                 }
 
                 $document->save()->finish();
@@ -446,199 +400,313 @@ class WatermarkController
     }
 
     /**
-     * Compute the absolute position for a rotated watermark text.
+     * Compute the final position of a watermark on a PDF page.
      *
-     * Calculates the corrected X and Y coordinates so that a watermark string,
-     * when rotated by a given angle around a pivot point, will remain within
-     * the visible page bounds and not be clipped on the left edge.
+     * Converts user coordinates (posX, posY) expressed in the visual coordinate system
+     * into the internal PDF "page" space, taking into account:
+     *  - Page rotation (/Rotate)
+     *  - Effective page box (MediaBox/CropBox)
+     *  - Responsive font scaling
      *
-     * @param string             $text       The watermark text.
-     * @param SetaPDF_Core_Font  $font       The font used to render the text.
-     * @param float              $fontSize   The font size in points.
-     * @param float              $posX       The X coordinate of the rotation pivot (user space units, from left).
-     * @param float              $posY       The Y coordinate of the rotation pivot (user space units, from bottom).
-     * @param float              $angle      Rotation angle in degrees (clockwise).
-     * @param float              $pageHeight The total page height in points,
-     *                                       used to convert from bottom‐based to top‐based coordinates.
+     * @param SetaPDF_Core_Document_Page $page Current PDF page
+     * @param float $fontSizeUser Base font size before responsive scaling
+     * @param float $posXUser Horizontal position (margin from left)
+     * @param float $posYUser Vertical position (margin from top)
+     * @param float $angleUser Desired text rotation in degrees
      *
-     * @return float[] An associative array with:
-     *                 - 'actualPosX' => float, The corrected X coordinate for text placement.
-     *                 - 'actualPosY' => float, The corrected Y coordinate for text placement.
+     * @return array [xp, yp, angleDraw, fontSize] Transformed position, final rotation, and scaled font size
+     * @throws Exception
      */
     private static function computeWatermarkPosition(
-        string $text,
-        SetaPDF_Core_Font $font,
-        float $fontSize,
-        float $posX,
-        float $posY,
-        float $angle,
-        float $pageHeight
+        SetaPDF_Core_Document_Page $page,
+        float $fontSizeUser,
+        float $posXUser,
+        float $posYUser,
+        float $angleUser
     ): array {
-        $glyphWidths = $font->getGlyphsWidth($text, 'UTF-8');
-        $textWidth = $glyphWidths / 1000 * $fontSize;
+        // 1) Get the page dimensions (CropBox or MediaBox)
+        $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false)
+            ?: $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
+        [$llx,$lly,$urx,$ury] = $rect->toPhp();
+        $w = $urx - $llx;    // largeur en repère page
+        $h = $ury - $lly;    // hauteur en repère page
 
-        $pivotX = $posX;
-        $pivotY = $pageHeight - $posY;
+        // 2) Normalize page rotation (0, 90, 180, 270)
+        $rot   = ($page->getRotation() % 360 + 360) % 360;
 
-        $rad = deg2rad($angle);
+        // 3) Adjust the drawing angle to compensate for page rotation
+        $angleDraw = fmod($angleUser + $rot, 360.0);
 
-        // Ajout manuel pour éviter que le texte sorte du cadre vers la gauche
-        $correctionX = $fontSize * cos($rad);
-        $correctionY = ($textWidth / 2) * sin($rad);
+        // 4) Determine visible height depending on rotation
+        $Hview = ($rot === 90 || $rot === 270) ? $w : $h;
 
-        $actualPosX = $pivotX + $correctionX;
-        $actualPosY = $pivotY + $correctionY;
+        // 5) Compute font size responsively
+        $fontSize = self::calculateResponsiveNumericValue($page, $fontSizeUser);
 
-        // Empêche le texte de commencer trop proche de 0 ou en négatif
-        if ($actualPosX < $fontSize) {
-            $actualPosX = $fontSize;
-        }
+        /**
+         * Convert a point (xv, yv) expressed in the VIEW coordinate system
+         * (as seen by the user) to PAGE coordinates (PDF internal space).
+         *
+         * xv,yv correspond to the **bottom-left** corner of the watermark box.
+         */
+        $viewToPage = function (float $xv, float $yv, float $fontSize) use ($rot, $w, $h): array {
+            switch ($rot) {
+                case 0:
+                    return [$xv, $yv];
+                case 90:
+                    return [$w - $yv - $fontSize, $xv];
+                case 180:
+                    return [$w - $xv - $fontSize, $h - $yv - $fontSize];
+                case 270:
+                    return [$yv, $h - $xv - $fontSize];
+            }
+            return [$xv, $yv];
+        };
 
-        return [
-            'actualPosX' => $actualPosX,
-            'actualPosY' => $actualPosY
-        ];
+        // 6) Compute margins responsively
+        $marginX   = self::calculateResponsiveNumericValue($page, $posXUser);
+        $marginY   = self::calculateResponsiveNumericValue($page, $posYUser);
+
+        // 7) Compute visual-space coordinates (top-left reference)
+        $xv = $marginX;
+        $yv = $Hview - $marginY - $fontSize;
+
+        // 8) Convert to PDF page coordinates
+        [$xp, $yp] = $viewToPage($xv, $yv, $fontSize);
+
+        return [$xp, $yp, $angleDraw, $fontSize];
     }
 
     /**
-     * Acquire the page canvas, neutralizes its current transformation matrix (CTM),
-     * and handles any detected Y-axis inversion in the page’s content stream.
+     * Render the watermark text onto the given canvas.
      *
-     * This method:
-     * 1. Retrieves the canvas from the given page.
-     * 2. Saves the current graphic state (saveGraphicState).
-     * 3. Resets the CTM to the identity matrix (via addCurrentTransformationMatrix(1, 0, 0, 1, 0, 0)).
-     * 4. Scans all "cm" operators in the page content to detect a flipped Y-axis
-     *    and applies a translate+scale inversion if needed.
+     * @param SetaPDF_Core_Document $document The target PDF document
+     * @param SetaPDF_Core_Canvas $canvas Canvas of the current page
+     * @param string $text Watermark text content
+     * @param string $fontId Standard font identifier
+     * @param float $fontSize Font size in points
+     * @param array $rgb01 RGB color array [r, g, b] with values between 0–1
+     * @param float $opacity Text opacity between 0–1
+     * @param float $angleDraw Final rotation angle in degrees
+     * @param float $xp X position in page coordinates
+     * @param float $yp Y position in page coordinates
      *
-     * @param SetaPDF_Core_Document_Page $page The PDF page whose canvas and CTM should be reset.
-     * @return SetaPDF_Core_Canvas             The canvas instance with CTM neutralized and Y-axis corrected.
+     * @return void
      */
-    private static function resetCanvasTransformationMatrix(
-        SetaPDF_Core_Document_Page $page
-    ): SetaPDF_Core_Canvas {
-        // 1) Récupère le canvas
-        $canvas = $page->getCanvas();
+    private static function drawWatermark(
+        SetaPDF_Core_Document $document,
+        SetaPDF_Core_Canvas $canvas,
+        string $text,
+        string $fontId,
+        float $fontSize,
+        array $rgb01,     // [r,g,b] entre 0..1
+        float $opacity,   // 0..1
+        float $angleDraw, // degrés
+        float $xp,
+        float $yp
+    ): void {
+        // Police
+        $font = self::loadStandardFont($document, $fontId);
 
-        // 2) Sauvegarde l’état graphique
-        $canvas->saveGraphicState();
+        // Opacité
+        $gs = new SetaPDF_Core_Resource_ExtGState(
+            SetaPDF_Core_Resource_ExtGState::createExtGStateDictionary()
+        );
+        $gs->setConstantOpacityNonStroking($opacity);
+        $canvas->setGraphicState($gs, $document);
 
-        $stream = $page->getContents()->getStream();
-        $offset = 0;
-        $A = [1,0,0,1,0,0];
+        // Texte
+        $t = $canvas->text();
+        $t->begin()->setFont($font, $fontSize);
+        $t->setNonStrokingColor(new SetaPDF_Core_DataStructure_Color_Rgb(
+            $rgb01[0], $rgb01[1], $rgb01[2]
+        ));
 
-        // sauter espaces/commentaires
-        if (preg_match('/\G(?:\s+|%[^\r\n]*[\r\n])*/A', $stream, $m, 0, $offset)) {
-            $offset += strlen($m[0]);
+        if ($angleDraw != 0.0) {
+            $canvas->rotate($xp, $yp, $angleDraw);
         }
 
-        $maxCm = 6;
-        while ($maxCm-- > 0) {
-            if (preg_match(
-                '/\G([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+([\-0-9.]+)\s+cm\b/A',
-                $stream, $m, 0, $offset
-            )) {
-                $M = [(float)$m[1], (float)$m[2], (float)$m[3], (float)$m[4], (float)$m[5], (float)$m[6]];
-                // Pré-mult PDF : CTM := M × CTM
-                $A = self::multiplyPdfMatrices($M, $A);
-                $offset += strlen($m[0]);
+        $t->setTextMatrix(1, 0, 0, 1, $xp, $yp)
+            ->showText($font->getCharCodes($text, 'UTF-8'))
+            ->end();
+    }
 
-                // sauter espaces/commentaires entre deux cm d'entête
-                if (preg_match('/\G(?:\s+|%[^\r\n]*[\r\n])*/A', $stream, $m2, 0, $offset)) {
-                    $offset += strlen($m2[0]);
-                }
+    /**
+     * Load one of the 14 standard PDF fonts.
+     *
+     * @param SetaPDF_Core_Document $document PDF document instance
+     * @param string $id Font identifier (case-insensitive)
+     *
+     * @return SetaPDF_Core_Font
+     */
+    private static function loadStandardFont(SetaPDF_Core_Document $document, string $id): SetaPDF_Core_Font
+    {
+        return match (strtolower($id)) {
+            'courier'       => SetaPDF_Core_Font_Standard_Courier::create($document),
+            'courierb'      => SetaPDF_Core_Font_Standard_CourierBold::create($document),
+            'courierbi'     => SetaPDF_Core_Font_Standard_CourierBoldOblique::create($document),
+            'courieri'      => SetaPDF_Core_Font_Standard_CourierOblique::create($document),
+            'helvetica'     => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+            'helveticab'    => SetaPDF_Core_Font_Standard_HelveticaBold::create($document),
+            'helveticabi'   => SetaPDF_Core_Font_Standard_HelveticaBoldOblique::create($document),
+            'helveticai'    => SetaPDF_Core_Font_Standard_HelveticaOblique::create($document),
+            'symbol'        => SetaPDF_Core_Font_Standard_Symbol::create($document),
+            'timesb'        => SetaPDF_Core_Font_Standard_TimesBold::create($document),
+            'timesbi'       => SetaPDF_Core_Font_Standard_TimesBoldItalic::create($document),
+            'timesi'        => SetaPDF_Core_Font_Standard_TimesItalic::create($document),
+            'times'         => SetaPDF_Core_Font_Standard_TimesRoman::create($document),
+            'zapfdingbats'  => SetaPDF_Core_Font_Standard_ZapfDingbats::create($document),
+            default         => SetaPDF_Core_Font_Standard_Helvetica::create($document),
+        };
+    }
+
+    /**
+     * Inspect the page content stream and neutralize any residual CTM (current transformation matrix)
+     * left active at the end of the graphics operations.
+     *
+     * This ensures that any previous scaling, translation, or rotation
+     * from existing content does not affect new drawings (e.g. watermarks).
+     *
+     * @param SetaPDF_Core_Document_Page $page Target PDF page
+     * @param SetaPDF_Core_Canvas $canvas Page canvas to adjust
+     *
+     * @return void
+     */
+    private static function neutralizeEndCtm(SetaPDF_Core_Document_Page $page, SetaPDF_Core_Canvas $canvas): void
+    {
+        $s = $page->getContents()->getStream();
+        if ($s === '') {
+            return;
+        }
+
+        $off = 0;
+        $len = strlen($s);
+        $stack = [];
+        $CTM = [1, 0, 0, 1, 0, 0];
+
+        $WS = '/\G(?:\s+|%[^\r\n]*[\r\n])*/A';
+        while ($off < $len) {
+            if (preg_match($WS, $s, $m, 0, $off)) $off += strlen($m[0]);
+
+            if (preg_match('/\Gq\b/A', $s, $m, 0, $off)) {
+                $stack[] = $CTM;
+                $off += strlen($m[0]);
                 continue;
             }
-            break; // fin du bloc d'entête
+            if (preg_match('/\GQ\b/A', $s, $m, 0, $off)) {
+                if ($stack) $CTM = array_pop($stack);
+                $off += strlen($m[0]);
+                continue;
+            }
+
+            if (preg_match(
+                '/\G([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+' .
+                '([\-+]?\d*\.?\d+(?:[eE][\-+]?\d+)?)\s+cm\b/A',
+                $s,
+                $m,
+                0,
+                $off
+            )) {
+                $M = [(float)$m[1], (float)$m[2], (float)$m[3], (float)$m[4], (float)$m[5], (float)$m[6]];
+                $CTM = self::multiplyPdfMatrices($M, $CTM);   // PDF: CTM := M × CTM
+                $off += strlen($m[0]);
+                continue;
+            }
+
+            if (preg_match('/\G\S+/A', $s, $m, 0, $off)) {
+                $off += strlen($m[0]);
+            } else {
+                break;
+            }
         }
 
-        // 2) Appliquer l’inverse de la composée d’entête (si ≠ identité)
-        if ($A !== [1,0,0,1,0,0]) {
-            if ($inv = self::invertPdfMatrix(...$A)) {
+        if ($CTM !== [1, 0, 0, 1, 0, 0]) {
+            $inv = self::invertPdfMatrix($CTM[0], $CTM[1], $CTM[2], $CTM[3], $CTM[4], $CTM[5]);
+            if ($inv) {
                 $canvas->addCurrentTransformationMatrix($inv[0], $inv[1], $inv[2], $inv[3], $inv[4], $inv[5]);
             }
         }
-
-        // 3) Neutraliser la rotation de page (après avoir aplati la CTM du contenu)
-        self::neutralizePageRotate($page, $canvas);
-
-        // 1) Get the visible box (CropBox if present, else MediaBox)
-        $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::CROP_BOX, false);
-        if ($rect === false) {
-            $rect = $page->getBoundary(SetaPDF_Core_PageBoundaries::MEDIA_BOX, false);
-        }
-
-        if ($rect instanceof SetaPDF_Core_DataStructure_Rectangle) {
-            // Either use getters...
-            $llx = $rect->getLlx();
-            $lly = $rect->getLly();
-            // ...or: [$llx,$lly,$urx,$ury] = $rect->toPhp();
-
-            // Move origin to CropBox lower-left (or MediaBox if no CropBox)
-            $canvas->addCurrentTransformationMatrix(1, 0, 0, 1, -$llx, -$lly);
-        }
-
-        return $canvas;
     }
 
-    private static function invertPdfMatrix(float $a, float $b, float $c, float $d, float $e, float $f): ?array
-    {
+    /**
+     * Compute the inverse of a 2D PDF transformation matrix.
+     *
+     * A PDF transformation matrix has the form:
+     *     [ a b c d e f ]
+     * representing the affine transformation:
+     *     x' = a*x + c*y + e
+     *     y' = b*x + d*y + f
+     *
+     * This function returns the inverse matrix that undoes that transformation.
+     * If the matrix is not invertible (determinant = 0), it returns null.
+     *
+     * @param float $a Matrix component a (scaleX / rotation)
+     * @param float $b Matrix component b (shearY)
+     * @param float $c Matrix component c (shearX)
+     * @param float $d Matrix component d (scaleY / rotation)
+     * @param float $e Matrix component e (translateX)
+     * @param float $f Matrix component f (translateY)
+     *
+     * @return array<int,float>|null [a', b', c', d', e', f'] or null if non-invertible
+     */
+    private static function invertPdfMatrix(float $a,float $b,float $c,float $d,float $e,float $f): ?array {
+        // Compute determinant of the 2×2 linear part
         $det = $a * $d - $b * $c;
+
+        // Avoid division by zero (singular matrix)
         if (abs($det) < 1e-12) {
-            return null; // non inversible
+            return null;
         }
 
+        // Invert the 2×2 portion
         $ia =  $d / $det;
         $ib = -$b / $det;
         $ic = -$c / $det;
         $id =  $a / $det;
+
+        // Invert the translation (apply inverse linear transform to -[e,f])
         $ie = -($ia * $e + $ic * $f);
         $if = -($ib * $e + $id * $f);
 
-        return [$ia, $ib, $ic, $id, $ie, $if];
+        return [$ia,$ib,$ic,$id,$ie,$if];
     }
 
     /**
-     * Compose deux matrices PDF 2D (A ∘ B) selon la convention PDF.
-     * A et B sont des tableaux [a,b,c,d,e,f]
+     * Multiply two 2D PDF transformation matrices.
+     *
+     * The multiplication follows PDF semantics:
+     *     CTM := A × B
+     * which means that matrix A is applied *after* matrix B
+     * (post-multiplication order consistent with the PDF specification).
+     *
+     * Each matrix has the form [a, b, c, d, e, f]:
+     *     [ a b 0 ]
+     *     [ c d 0 ]
+     *     [ e f 1 ]
+     *
+     * @param array<int,float> $A Left matrix [a, b, c, d, e, f]
+     * @param array<int,float> $B Right matrix [a, b, c, d, e, f]
+     *
+     * @return array<int,float> The resulting matrix [a, b, c, d, e, f]
      */
     private static function multiplyPdfMatrices(array $A, array $B): array
     {
         [$a1,$b1,$c1,$d1,$e1,$f1] = $A;
         [$a2,$b2,$c2,$d2,$e2,$f2] = $B;
 
-        $a = $a1*$a2 + $c1*$b2;
-        $b = $b1*$a2 + $d1*$b2;
-        $c = $a1*$c2 + $c1*$d2;
-        $d = $b1*$c2 + $d1*$d2;
-        $e = $a1*$e2 + $c1*$f2 + $e1;
-        $f = $b1*$e2 + $d1*$f2 + $f1;
+        // Standard 3×3 affine matrix multiplication (PDF convention)
+        $a = $a1 * $a2 + $c1 * $b2;
+        $b = $b1 * $a2 + $d1 * $b2;
+        $c = $a1 * $c2 + $c1 * $d2;
+        $d = $b1 * $c2 + $d1 * $d2;
+        $e = $a1 * $e2 + $c1 * $f2 + $e1;
+        $f = $b1 * $e2 + $d1 * $f2 + $f1;
 
         return [$a,$b,$c,$d,$e,$f];
-    }
-
-    private static function neutralizePageRotate(SetaPDF_Core_Document_Page $page, SetaPDF_Core_Canvas $canvas): void
-    {
-        $rotation = $page->getRotation() % 360;
-        if ($rotation < 0) $rotation += 360;
-
-        // Dimensions dans le repère PDF
-        [$w, $h] = $page->getWidthAndHeight(SetaPDF_Core_PageBoundaries::CROP_BOX, true);
-
-        switch ($rotation) {
-            case 90:
-                // Inverse de R90 = [0 1 -1 0 h 0]  =>  [0 -1 1 0 0 h]
-                $canvas->addCurrentTransformationMatrix(0, -1, 1, 0, 0, $h);
-                break;
-            case 180:
-                // R180 auto-inverse
-                $canvas->addCurrentTransformationMatrix(-1, 0, 0, -1, $w, $h);
-                break;
-            case 270:
-                // Inverse de R270 = [0 -1 1 0 0 w] => [0 1 -1 0 w 0]
-                $canvas->addCurrentTransformationMatrix(0, 1, -1, 0, $w, 0);
-                break;
-        }
     }
 
     /**
@@ -648,11 +716,11 @@ class WatermarkController
      *  actual width and height of the given page, ensuring the value adapts proportionally
      *  without exceeding either dimension.
      *
-     * @param SetaPDF_Core_Document_Page    $page             The page whose size will be used for scaling.
-     * @param float                         $originalValue    The numeric value intended for the base format.
-     * @param string                        $baseFormat       A page format constant
+     * @param SetaPDF_Core_Document_Page $page The page whose size will be used for scaling.
+     * @param float $originalValue The numeric value intended for the base format.
+     * @param string $baseFormat A page format constant
      *                                                        (e.g. SetaPDF_Core_PageFormats::A4). Defaults to A4.
-     * @param string                        $baseOrientation  (Optional) One of
+     * @param string $baseOrientation (Optional) One of
      *                                                        SetaPDF_Core_PageFormats::ORIENTATION_PORTRAIT
      *                                                        or SetaPDF_Core_PageFormats::ORIENTATION_LANDSCAPE.
      *                                                        Defaults to portrait.
