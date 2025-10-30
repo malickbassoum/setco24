@@ -520,7 +520,7 @@ class ContactController
         foreach ($body as $keyField => $valueField) {
             if (in_array($keyField, $confidentialParams)) {
                 if (is_array($valueField) && !isset($valueField['value'])) {
-                    if (!$canViewConfidentiality) {
+                    if (!$canViewConfidentiality && $valueField['confidential']) {
                         return $response->withStatus(403)->withJson([
                             'errors' => 'Forbidden to update personal informations fields for this contact'
                         ]);
