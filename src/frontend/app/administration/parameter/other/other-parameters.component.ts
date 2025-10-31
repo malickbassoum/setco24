@@ -372,9 +372,7 @@ export class OtherParametersComponent implements OnInit {
         await this.getIndexingModels();
         await this.getAttachmentTypes();
         await this.setMaarchUrl();
-        console.log('avant getWatermarConiguration');
         await this.getWatermarkConfiguration();
-        console.log('apres getWatermarConiguration');
         await this.getEditorsConfiguration();
         await this.getAddinOutlookConfConfiguration();
         await this.getSaeConfig();
@@ -437,7 +435,6 @@ export class OtherParametersComponent implements OnInit {
         return new Promise<boolean>((resolve) => {
             this.http.get('../rest/watermark/configuration').pipe(
                 tap((data: any) => {
-                    console.log('6 = watermark configuration data', data);
                     const documentsWatermark = data.configuration.documents;
 
                     if (!this.functions.empty(documentsWatermark)) {
@@ -489,12 +486,10 @@ export class OtherParametersComponent implements OnInit {
                             dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'd/m/Y H:i:s'),
                         }
                     }
-                    console.log('6 = watermark configuration data', data);
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    console.error('getWatermarkConfiguration error:', err);
-                    this.notify.handleErrors(err);
+                    this.notify.handleSoftErrors(err);
                     resolve(false);
                     return of(false);
                 })
@@ -555,7 +550,8 @@ export class OtherParametersComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
-                    return of(false);
+                    resolve(false);
+                    return of (false);
                 })
             ).subscribe();
         });
@@ -736,7 +732,6 @@ export class OtherParametersComponent implements OnInit {
                     });
                     this.doctypes = arrValues;
                     const defaultDoctype = arrValues.filter((struct: any) => !struct.disabled)[0].id;
-                    console.log('2 = defaultDoctype getDoctypes : ', defaultDoctype);
                     resolve(defaultDoctype || null);
                 }),
                 catchError((err: any) => {
@@ -755,7 +750,6 @@ export class OtherParametersComponent implements OnInit {
                     this.indexingModels = data.indexingModels.filter((info: any) => info.private === false);
                     const defaultIndexingModel = data.indexingModels[0].id;
                     resolve(defaultIndexingModel);
-                    console.log('3= getIndexingModels : ', defaultIndexingModel);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
@@ -776,7 +770,6 @@ export class OtherParametersComponent implements OnInit {
                         statusId: status.id
                     }));
                     const defaultStatus = data.statuses[0].identifier;
-                    console.log('1 = getStatuses defaultStatus', defaultStatus);
                     resolve(defaultStatus || null);
                 }),
                 catchError((err: any) => {
@@ -800,7 +793,6 @@ export class OtherParametersComponent implements OnInit {
                     });
                     const defAttachment: any = Object.values(data.attachmentsTypes)[0];
                     resolve(defAttachment?.id || null);
-                    console.log('4 = getAttachmentTypes : ', defAttachment);
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
@@ -1028,11 +1020,9 @@ export class OtherParametersComponent implements OnInit {
             this.http.get<{ maarchUrl: string }>('../rest/authenticationInformations').pipe(
                 tap((data) => {
                     this.authService.maarchUrl = data.maarchUrl;
-                    console.log("5= GetMaarchURL : ", data.maarchUrl);
                     resolve();
                 }),
                 catchError((err: any) => {
-                    console.error('setMaarchUrl error:', err);
                     this.notify.handleSoftErrors(err);
                     resolve();
                     return of(false);
