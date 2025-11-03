@@ -433,7 +433,7 @@ export class ContinueVisaCircuitActionNewSbComponent implements OnInit, OnDestro
         return this.loading || this.isEmptyWorkflow || !this.isValidAction() ||
             this.data.resource.docsToSign?.length === 0 ||
             (this.data.resIds.length === 1 && this.visaWorkflow.items.length === 0) ||
-            (this.data.resIds.length === 1 && this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate) ||
+            (this.data.resIds.length === 1 && this.atLeastOneDocumentHasNoStamp() && !this.parameters.digitalCertificate && this.visaWorkflow.items[this.visaWorkflow.currentUserIndex]?.mode === 'sign') ||
             (this.parameters.stampSelection &&
                 this.noSignaturePositionsAvailableErrors.length > 0 &&
                 this.data.resource.docsToSign?.filter((resource: Attachment) => this.functions.empty(resource.signaturePositions)).length === this.noSignaturePositionsAvailableErrors.length
