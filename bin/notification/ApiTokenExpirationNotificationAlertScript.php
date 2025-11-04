@@ -237,7 +237,7 @@ class ApiTokenExpirationNotificationAlertScript
                     $body .= _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE;
                 }
 
-                $url = "$maarchUrl/users/{$token->getUser()->getId()}";
+                $url = "$maarchUrl/dist/index.html#/administration/users/{$token->getUser()->getId()}";
                 $userLinkElement = "<a href=\"$url\" target=\"_blank\">{$token->getUser()->getFullName()}</a>";
 
                 $rootUserBody .= "<tr><td $borderStyle>{$token->getCreationDate()->format('Y-m-d H:i:s')}</td>";
