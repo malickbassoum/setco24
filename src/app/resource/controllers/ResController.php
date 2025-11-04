@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -1658,7 +1658,7 @@ class ResController extends ResourceControlController
 
         if (!empty($body['diffusionList'])) {
             foreach ($body['diffusionList'] as $diffusion) {
-                if ($diffusion['mode'] == 'dest') {
+                if ($diffusion['mode'] == 'dest' && $diffusion['type'] == 'user') {
                     ResModel::update(
                         [
                             'set'   => ['dest_user' => $diffusion['id']],
@@ -1697,7 +1697,6 @@ class ResController extends ResourceControlController
                         if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
                             if ($listTemplate['type'] == 'diffusionList') {
                                 unset($listTemplateItems[$itemKey]);
-                                continue;
                             }
                         }
                     }
@@ -1705,10 +1704,10 @@ class ResController extends ResourceControlController
                 $listTemplate['items'] = array_values($listTemplateItems);
                 if (!empty($listTemplateItems)) {
                     foreach ($listTemplateItems as $diffusion) {
-                        if ($diffusion['item_mode'] == 'dest') {
+                        if ($diffusion['item_mode'] == 'dest' && $diffusion['item_type'] == 'user') {
                             ResModel::update(
                                 [
-                                    'set'   => ['dest_user' => $diffusion['id']],
+                                    'set'   => ['dest_user' => $diffusion['item_id']],
                                     'where' => ['res_id = ?'],
                                     'data'  => [$args['resId']]
                                 ]
